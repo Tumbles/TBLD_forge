@@ -101,14 +101,24 @@ check(await count('#half-me [data-row="back"] .card[data-id="11"]') === 1, "a no
 check(await count('#half-me [data-row="back"] .landstack') === 1, "matching lands are stacked, tapped and untapped together");
 const fiveBox = await page.locator('#half-me .landstack').first().boundingBox();
 const countBox = await page.locator('#half-me .landstack .stackcount').boundingBox();
-check((await page.locator('#half-me .landstack .stackcount').textContent()) === "×5" && countBox.y > fiveBox.y + fiveBox.height - 6
-  && Math.abs((countBox.x + countBox.width / 2) - (fiveBox.x + fiveBox.width / 2)) < 2, "a stack of 5 lands shows its count under the stack");
+check((await page.locator('#half-me .landstack .stackcount').textContent()) === "×3 (5)" && countBox.y > fiveBox.y + fiveBox.height - 6
+  && Math.abs((countBox.x + countBox.width / 2) - (fiveBox.x + fiveBox.width / 2)) < 2, "a stack of 5 lands, 2 of them tapped, shows its untapped lands and the total in brackets under the stack");
 await page.screenshot({ path: path.join(here, "out/ui-land-count.png") });
 const fourLands = makeState();
 fourLands.players[0].battlefield = fourLands.players[0].battlefield.filter(c => c.id !== 5);
 send({ t: "state", state: fourLands });
 await settle(300);
-check((await page.locator('#half-me .landstack .stackcount').textContent()) === "×4", "a stack of 4 lands shows its count");
+check((await page.locator('#half-me .landstack .stackcount').textContent()) === "×3 (4)", "a stack of 4 lands, one tapped, shows 3 untapped and the total of 4");
+const untappedFour = makeState();
+untappedFour.players[0].battlefield = untappedFour.players[0].battlefield.filter(c => c.id !== 5).map(c => c.id === 4 ? { ...c, tapped: false } : c);
+send({ t: "state", state: untappedFour });
+await settle(300);
+check((await page.locator('#half-me .landstack .stackcount').textContent()) === "×4", "a stack with nothing tapped shows just its count");
+const allTapped = makeState();
+allTapped.players[0].battlefield = allTapped.players[0].battlefield.filter(c => c.id !== 5).map(c => c.id <= 4 ? { ...c, tapped: true } : c);
+send({ t: "state", state: allTapped });
+await settle(300);
+check((await page.locator('#half-me .landstack .stackcount').textContent()) === "×0 (4)", "a stack with every land tapped shows none untapped");
 const threeLands = makeState();
 threeLands.players[0].battlefield = threeLands.players[0].battlefield.filter(c => c.id !== 4 && c.id !== 5);
 send({ t: "state", state: threeLands });

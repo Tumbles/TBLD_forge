@@ -1082,10 +1082,12 @@ function landStack(group) {
     x.classList.toggle("stack-under", i < n - 1);
     return x;
   });
-  // Only a stack of 4 or more lands shows its count, under the stack
+  // Only a stack of 4 or more shows its count, under the stack: the untapped ones, and with tapped ones in the stack the
+  // total in brackets ("3 (5)"), so the number can't be mistaken for mana that is available (Brett, 2026-11-28)
   if (n >= 4) {
     const count = st.querySelector(":scope > .stackcount") || el("div", "badge stackcount");
-    count.textContent = "×" + n;
+    count.textContent = "×" + (n - t) + (t ? " (" + n + ")" : "");
+    count.title = (n - t) + " untapped" + (t ? ", " + t + " tapped" : "");
     nodes.push(count);
   }
   setChildren(st, nodes);
