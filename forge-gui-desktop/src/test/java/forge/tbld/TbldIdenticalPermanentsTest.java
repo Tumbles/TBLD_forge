@@ -42,4 +42,14 @@ public class TbldIdenticalPermanentsTest extends TbldCardTest {
         AssertJUnit.assertEquals("[\"Menace\"]", BrowserSeat.grantedKeywords(vanilla.getView()).toString());
         AssertJUnit.assertEquals("only the given keyword is listed, not the printed one", "[\"Menace\"]", BrowserSeat.grantedKeywords(flyer.getView()).toString());
     }
+
+    /** Augury Raven prints "Foretell U"; its keyword is "Foretell {U}". That is not a keyword an effect gave it (Brett, 2026-11-28). */
+    @Test
+    public void aPrintedKeywordWithACostIsNotListedAsGiven() {
+        newGame();
+        final Card raven = creature("Augury Raven", me);
+        AssertJUnit.assertEquals("a keyword with a cost was listed as given", "[]", BrowserSeat.grantedKeywords(raven.getView()).toString());
+        raven.addChangedCardKeywords(List.of("Menace"), List.of(), false, game.getNextTimestamp(), null);
+        AssertJUnit.assertEquals("[\"Menace\"]", BrowserSeat.grantedKeywords(raven.getView()).toString());
+    }
 }

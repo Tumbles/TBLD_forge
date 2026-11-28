@@ -886,15 +886,27 @@ public final class BrowserSeat implements IRemote {
         if (s == null || s.getKeywords() == null) {
             return granted;
         }
-        final String printed = s.getOracleText() == null ? "" : s.getOracleText().toLowerCase(Locale.ROOT);
+        final String printed = plainText(s.getOracleText());
         final Set<String> seen = new HashSet<>();
         for (final KeywordView k : s.getKeywords()) {
             final String title = k.title();
-            if (title != null && !title.isBlank() && !printed.contains(title.toLowerCase(Locale.ROOT)) && seen.add(title)) {
+            if (title == null || title.isBlank()) {
+                continue;
+            }
+            // Printed with its cost written differently ("Foretell U" in the text, "Foretell {U}" as the keyword) still counts
+            // as printed, and so does a keyword whose name is in the text with another cost
+            final String name = k.keyword() == null ? "" : plainText(k.keyword().toString());
+            final boolean isPrinted = printed.contains(plainText(title)) || !name.isEmpty() && printed.contains(name);
+            if (!isPrinted && seen.add(title)) {
                 granted.add(title);
             }
         }
         return granted;
+    }
+
+    /** Lower case, without braces, with single spaces: so "Foretell {U}" and "foretell U" compare equal. */
+    private static String plainText(final String text) {
+        return text == null ? "" : text.toLowerCase(Locale.ROOT).replace("{", "").replace("}", "").replaceAll("\\s+", " ").trim();
     }
 
     /**
