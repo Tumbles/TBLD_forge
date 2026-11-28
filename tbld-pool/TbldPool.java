@@ -111,6 +111,7 @@ public class TbldPool {
         System.out.println("""
             java tbld-pool/TbldPool.java <command>
               import [--no-pics]   read the card XML, token XML and pictures named in tbld-pool/sources.properties
+                                   (--pics-only: only the pictures; the pool files and edition are left alone)
               status               counts of scripted, out-of-date and unscripted cards
               list [filters]       filters: --todo --done --outdated --blocked --auto (todo, reference has the same text)
                                    --ref (todo with a reference script) --noref --tag T --color C --type T
@@ -227,6 +228,12 @@ public class TbldPool {
         final Map<String, Entry> cards = parseXml(Paths.get(src.getProperty("cards")), false, warnings);
         final Map<String, Entry> tokens = parseXml(Paths.get(src.getProperty("tokens")), true, warnings);
         applyCorrections(cards, warnings);
+        final List<Path> extra = Arrays.stream(src.getProperty("pictures.extra", "").split(";"))
+            .map(String::trim).filter(s -> !s.isEmpty()).map(Paths::get).toList();
+        if (args.contains("--pics-only")) {
+            importPictures(Paths.get(src.getProperty("pictures")), extra, cards, tokens);
+            return;
+        }
         final Map<String, Entry> oldCards = readPool(CARDS_FILE);
         final Map<String, Entry> oldTokens = readPool(TOKENS_FILE);
         writePool(CARDS_FILE, "card pool", cards);
@@ -242,8 +249,6 @@ public class TbldPool {
         }
         warnings.forEach(w -> System.out.println("Warning: " + w));
         if (!args.contains("--no-pics")) {
-            final List<Path> extra = Arrays.stream(src.getProperty("pictures.extra", "").split(";"))
-                .map(String::trim).filter(s -> !s.isEmpty()).map(Paths::get).toList();
             importPictures(Paths.get(src.getProperty("pictures")), extra, cards, tokens);
         }
         final Map<String, Script> scripts = readScripts();
@@ -457,7 +462,14 @@ public class TbldPool {
             }
             final String target = "TBLD " + name + ".jpg";
             if (wanted.containsKey(target)) {
-                unmatched.add(f.getFileName().toString() + " (another file has the same name)");
+                // Brett replaces old JPG pictures with PNG ones, so a PNG beats a JPG of the same card
+                if (isPng(f) && !isPng(sourceOf.get(target))) {
+                    unmatched.add(wanted.get(target) + " (older: a PNG of the same card is in the folder)");
+                    wanted.put(target, f.getFileName().toString());
+                    sourceOf.put(target, f);
+                } else {
+                    unmatched.add(f.getFileName().toString() + " (another file has the same name)");
+                }
                 continue;
             }
             wanted.put(target, f.getFileName().toString());
@@ -528,6 +540,10 @@ public class TbldPool {
         System.out.println("  " + String.join(", ", unmatched));
         final List<String> missing = cards.values().stream().filter(e -> !e.isBasic() && !newManifest.containsKey("TBLD " + e.name + ".jpg")).map(e -> e.name).toList();
         System.out.printf("%d cards (not counting basic lands) have no picture.%n", missing.size());
+    }
+
+    static boolean isPng(final Path f) {
+        return f.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".png");
     }
 
     static List<Path> pictureFiles(final Path dir) throws IOException {
