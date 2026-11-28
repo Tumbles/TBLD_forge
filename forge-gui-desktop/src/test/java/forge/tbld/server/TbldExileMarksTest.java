@@ -63,4 +63,19 @@ public class TbldExileMarksTest extends TbldCardTest {
         final String real = BrowserSeat.imageUrl(view, view.getAlternateState(), true);
         AssertJUnit.assertTrue("the real face has no picture: " + real, real != null && real.contains("Augury"));
     }
+
+    /** The other player sees that a face-down card in exile is foretold, and nothing about what it is (Brett, 2026-11-28). */
+    @Test
+    public void theOpponentSeesThatAFaceDownCardIsForetoldButNotWhatItIs() {
+        newGame();
+        final Card raven = addCardToZone("Augury Raven", me, ZoneType.Exile);
+        raven.setForetold(true);
+        raven.turnFaceDown(true);
+        final JsonArray marks = ExileMarks.publicOf(raven.getView());
+        AssertJUnit.assertTrue("the foretold status isn't shown: " + marks, has(marks, "foretold", "foretell cost"));
+        AssertJUnit.assertFalse("the card's name leaks: " + marks, marks.toString().contains("Augury"));
+        final Card plain = addCardToZone("Woolly Thoctar", me, ZoneType.Exile);
+        plain.turnFaceDown(true);
+        AssertJUnit.assertEquals("a face-down card that isn't foretold was marked", 0, ExileMarks.publicOf(plain.getView()).size());
+    }
 }

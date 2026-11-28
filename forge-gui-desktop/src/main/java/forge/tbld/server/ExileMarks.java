@@ -3,6 +3,8 @@ package forge.tbld.server;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import forge.game.card.Card;
+import forge.game.card.CardView;
+import forge.game.zone.ZoneType;
 import forge.game.card.CounterEnumType;
 import forge.game.trigger.Trigger;
 
@@ -20,6 +22,18 @@ final class ExileMarks {
         m.addProperty("kind", kind);
         m.addProperty("label", label);
         marks.add(m);
+    }
+
+    /**
+     * What anyone may know about a face-down card in exile they may not look at: that it is foretold (public information), not
+     * what it is (Brett, 2026-11-28).
+     */
+    static JsonArray publicOf(final CardView card) {
+        final JsonArray marks = new JsonArray();
+        if (card.getZone() == ZoneType.Exile && card.isForeTold()) {
+            add(marks, "foretold", "Foretold: its owner may cast it for its foretell cost on a later turn");
+        }
+        return marks;
     }
 
     static JsonArray of(final Card card) {

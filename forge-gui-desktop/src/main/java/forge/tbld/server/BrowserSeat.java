@@ -1168,6 +1168,11 @@ public final class BrowserSeat implements IRemote {
         final PlayerView me = player;
         if (!known && me != null && !cv.canBeShownTo(me)) {
             j.addProperty("hidden", true);
+            // Foretold is public information: the card stays face down, and says so
+            final JsonArray publicMarks = ExileMarks.publicOf(cv);
+            if (!publicMarks.isEmpty()) {
+                j.add("exileMarks", publicMarks);
+            }
             return j;
         }
         addFace(j, cv);

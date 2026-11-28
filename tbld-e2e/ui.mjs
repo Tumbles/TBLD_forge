@@ -579,6 +579,18 @@ await page.hover('#viewer .card[data-id="122"]');
 check(await visible("#preview") && (await page.locator("#preview img").first().getAttribute("src")).includes("Augury"), "hovering a foretold card of yours shows the card, not the foretell token");
 await page.mouse.move(5, 5);
 await page.click('#viewer button:text-is("Close")');
+// the other player's foretold card: face down, marked as foretold, and nothing to see on hover
+const theirs = makeState();
+theirs.players[1].exile = [{ id: 140, hidden: true, exileMarks: [{ kind: "foretold", label: "Foretold: its owner may cast it for its foretell cost on a later turn" }] }];
+send({ t: "state", state: theirs });
+await settle();
+await page.click('#half-opp .pile[data-zone="Exile"]');
+check(await count('#viewer .card[data-id="140"].back') === 1 && await count('#viewer .card[data-id="140"] .cnt-chip[data-mark="foretold"]') === 1,
+  "the opponent's foretold card is face down and says it is foretold");
+await page.hover('#viewer .card[data-id="140"]');
+check(!(await visible("#preview")), "hovering it shows nothing of the card");
+await page.mouse.move(5, 5);
+await page.click('#viewer button:text-is("Close")');
 send({ t: "state", state: makeState() });
 await settle();
 
