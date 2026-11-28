@@ -105,6 +105,15 @@ public abstract class SpellAbilityEffect implements IHasForgeParams {
     public void resolve(SpellAbility sa) {}
 
     /**
+     * TBLD: true when {@code decider} is asked for the objects this optional effect chooses (the permanents to sacrifice,
+     * the card to put onto the battlefield) with a way to choose none. The effect, or the trigger "you may" that leads to
+     * it, then doesn't first ask "do you want to ...?": one prompt lists the objects and has a button for doing nothing.
+     */
+    public boolean choosingIncludesDeclining(SpellAbility sa, Player decider) {
+        return false;
+    }
+
+    /**
      * CR 605.1a: an activated ability is not a mana ability if its cost or effect moves any
      * card to or from a library. Effects that can do so override this to return true.
      *

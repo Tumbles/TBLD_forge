@@ -408,6 +408,55 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
                 host.getTranslatedName()), min, max, min + 9);
     }
 
+    /** TBLD: a person's prompt for the objects of an optional effect has a button for choosing none. */
+    @Override
+    public boolean choosingIncludesDeclining() {
+        return true;
+    }
+
+    /**
+     * TBLD: the label of the button that chooses nothing in an optional choice for {@code sa} ("Don't sacrifice"), or
+     * null when the effect has no particular wording and the button stays "Cancel".
+     */
+    static String declineLabel(final SpellAbility sa) {
+        if (sa == null || sa.getApi() == null) {
+            return null;
+        }
+        final Localizer l = Localizer.getInstance();
+        switch (sa.getApi()) {
+            case Sacrifice:
+                return l.getMessage("lblDontSacrifice");
+            case Destroy:
+                return l.getMessage("lblDontDestroy");
+            case Discard:
+                return l.getMessage("lblDontDiscard");
+            case Clone:
+                return l.getMessage("lblDontCopy");
+            case ChangeZone:
+            case ChangeZoneAll:
+                final ZoneType destination = ZoneType.smartValueOf(sa.getParam("Destination"));
+                if (destination == null) {
+                    return null;
+                }
+                switch (destination) {
+                    case Battlefield:
+                        return l.getMessage("lblDontPutOntoBattlefield");
+                    case Hand:
+                        return l.getMessage("lblDontPutIntoHand");
+                    case Graveyard:
+                        return l.getMessage("lblDontPutIntoGraveyard");
+                    case Library:
+                        return l.getMessage("lblDontPutIntoLibrary");
+                    case Exile:
+                        return l.getMessage("lblDontExile");
+                    default:
+                        return null;
+                }
+            default:
+                return null;
+        }
+    }
+
     @Override
     public CardCollectionView choosePermanentsToSacrifice(final SpellAbility sa, final int min, final int max,
                                                           final CardCollectionView valid, final String message) {
@@ -433,6 +482,9 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         final InputSelectCardsFromList inp = new InputSelectCardsFromList(this, min, max, valid, sa);
         inp.setMessage(inpMessage);
         inp.setCancelAllowed(min == 0);
+        if (min == 0) {
+            inp.setDeclineLabel(declineLabel(sa));
+        }
         inp.showAndWait();
         return new CardCollection(inp.getSelected());
     }
@@ -498,6 +550,9 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
             final InputSelectCardsFromList sc = new InputSelectCardsFromList(this, min, max, sourceList, sa);
             sc.setMessage(title);
             sc.setCancelAllowed(isOptional);
+            if (isOptional) {
+                sc.setDeclineLabel(declineLabel(sa));
+            }
             sc.showAndWait();
             endTempShowCards();
             return new CardCollection(sc.getSelected());
@@ -614,6 +669,9 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
             final InputSelectEntitiesFromList<T> input = new InputSelectEntitiesFromList<>(this, 1, 1,
                     optionList, sa);
             input.setCancelAllowed(isOptional);
+            if (isOptional) {
+                input.setDeclineLabel(declineLabel(sa));
+            }
             input.setMessage(MessageUtil.formatMessage(title, player, targetedPlayer));
             input.showAndWait();
             endTempShowCards();
@@ -654,6 +712,9 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         if (useSelectCardsInput(optionList, sa)) {
             final InputSelectEntitiesFromList<T> input = new InputSelectEntitiesFromList<>(this, min, max, optionList, sa);
             input.setCancelAllowed(min == 0);
+            if (min == 0) {
+                input.setDeclineLabel(declineLabel(sa));
+            }
             input.setMessage(MessageUtil.formatMessage(title, player, targetedPlayer));
             input.showAndWait();
             endTempShowCards();

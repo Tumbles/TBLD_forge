@@ -165,6 +165,15 @@ public abstract class PlayerController {
 
     public abstract SpellAbility chooseSingleSpellForEffect(List<SpellAbility> spells, SpellAbility sa, String title, Map<String, Object> params);
 
+    /**
+     * TBLD: true when this player's prompt for choosing the objects of an optional effect also offers not choosing any
+     * ("Don't sacrifice"), so the effect doesn't first ask "do you want to ...?". A person's controller says yes; the AI
+     * and the tests' controllers decide with {@link #confirmAction} as before.
+     */
+    public boolean choosingIncludesDeclining() {
+        return false;
+    }
+
     public final boolean confirmAction(SpellAbility sa, PlayerActionConfirmMode mode, String message, Map<String, Object> params) {
         return confirmAction(sa, mode, message, Lists.newArrayList(), null, params);
     }

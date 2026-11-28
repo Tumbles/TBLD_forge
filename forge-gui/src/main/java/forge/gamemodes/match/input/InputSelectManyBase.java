@@ -9,6 +9,7 @@ import forge.gamemodes.match.Selection;
 import forge.localinstance.properties.ForgePreferences;
 import forge.model.FModel;
 import forge.player.PlayerControllerHuman;
+import forge.util.Localizer;
 
 import java.util.Collection;
 
@@ -19,6 +20,8 @@ public abstract class InputSelectManyBase<T extends GameEntity> extends InputSyn
     protected final int min;
     protected final int max;
     protected boolean allowCancel = false;
+    /** TBLD: names what the Cancel button does for an optional choice ("Don't sacrifice"); null leaves it Cancel. */
+    protected String declineLabel = null;
     protected SpellAbility sa = null;
     protected CardView card;
     protected String tallyType;
@@ -94,7 +97,20 @@ public abstract class InputSelectManyBase<T extends GameEntity> extends InputSyn
         } else {
             showMessage(getMessage());
         }
-        getController().getGui().updateButtons(getOwner(), hasEnoughTargets(), allowCancel, true);
+        updateSelectionButtons();
+    }
+
+    /**
+     * TBLD: with a decline label the choice includes not choosing at all, so OK needs something chosen and the
+     * labelled button is the way to choose nothing.
+     */
+    protected final void updateSelectionButtons() {
+        if (declineLabel == null) {
+            getController().getGui().updateButtons(getOwner(), hasEnoughTargets(), allowCancel, true);
+            return;
+        }
+        getController().getGui().updateButtons(getOwner(), Localizer.getInstance().getMessage("lblOK"), declineLabel,
+                hasEnoughTargets() && !getSelected().isEmpty(), allowCancel, true);
     }
 
     @Override
@@ -114,7 +130,7 @@ public abstract class InputSelectManyBase<T extends GameEntity> extends InputSyn
     @Override
     protected final void onOk() {
         // The button is disabled until enough is chosen, but a remote client can still send the press
-        if (!hasEnoughTargets()) {
+        if (!hasEnoughTargets() || (declineLabel != null && getSelected().isEmpty())) {
             return;
         }
         this.stop();
@@ -131,5 +147,10 @@ public abstract class InputSelectManyBase<T extends GameEntity> extends InputSyn
 
     public final void setCancelAllowed(boolean allow) {
         this.allowCancel = allow;
+    }
+
+    /** TBLD: the label of the button that chooses nothing, for an optional choice (null: "Cancel"). */
+    public final void setDeclineLabel(String label) {
+        this.declineLabel = label;
     }
 }

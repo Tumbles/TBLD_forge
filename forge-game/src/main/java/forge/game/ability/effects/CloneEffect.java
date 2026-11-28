@@ -104,7 +104,9 @@ public class CloneEffect extends SpellAbilityEffect {
                 // CR 614.12a what it can copy is decided by how they looked before the event
                 choices.retainAll(CardLists.getValidCards(lastState, sa.getParam("Choices"), activator, host, sa));
             }
-            boolean choiceOpt = sa.hasParam("ChoiceOptional");
+            // TBLD: "you may have it become a copy of a card exiled with it": a person picks the card, or none, in one prompt
+            final boolean choiceIncludesOptional = sa.hasParam("Optional") && activator.getController().choosingIncludesDeclining();
+            boolean choiceOpt = sa.hasParam("ChoiceOptional") || choiceIncludesOptional;
 
             String title = sa.hasParam("ChoiceTitle") ? sa.getParam("ChoiceTitle") :
                     Localizer.getInstance().getMessage("lblChooseaCard") + " ";
@@ -125,7 +127,8 @@ public class CloneEffect extends SpellAbilityEffect {
         }
 
         final boolean optional = sa.hasParam("Optional");
-        if (optional && !host.getController().getController().confirmAction(sa, null, Localizer.getInstance().getMessage("lblDoYouWantCopy", cardToCopy.getTranslatedName()), cardToCopy, null)) {
+        final boolean chosenFromOptions = sa.hasParam("Choices") && activator.getController().choosingIncludesDeclining();
+        if (optional && !chosenFromOptions && !host.getController().getController().confirmAction(sa, null, Localizer.getInstance().getMessage("lblDoYouWantCopy", cardToCopy.getTranslatedName()), cardToCopy, null)) {
             return;
         }
 

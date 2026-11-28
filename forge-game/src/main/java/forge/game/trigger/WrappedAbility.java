@@ -428,7 +428,11 @@ public class WrappedAbility extends Ability {
             if (!decider.isInGame()) {
                 decider = SpellAbilityEffect.getNewChooser(sa, decider);
             }
-            if (!decider.getController().confirmTrigger(this)) {
+            if (sa.getApi() != null && sa.getApi().getSpellEffect().choosingIncludesDeclining(sa, decider)) {
+                // TBLD: "you may sacrifice/put a card from your hand ...": the effect's own prompt lists the objects and has a
+                // button for choosing none, so the person isn't asked whether to use the ability first
+                sa.putParam("Optional", "True");
+            } else if (!decider.getController().confirmTrigger(this)) {
                 return;
             }
         }

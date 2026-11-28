@@ -31,6 +31,24 @@ import forge.util.Localizer;
 
 public class SacrificeEffect extends SpellAbilityEffect {
 
+    /**
+     * TBLD: "you may sacrifice a creature" shows the creatures and a button for sacrificing none; it isn't first asked
+     * whether the person wants to. Sacrificing this card has no choice to make, so it keeps its question.
+     */
+    @Override
+    public boolean choosingIncludesDeclining(final SpellAbility sa, final Player decider) {
+        if (!decider.getController().choosingIncludesDeclining() || sa.hasParam("Random") || sa.hasParam("Echo")
+                || sa.hasParam("CumulativeUpkeep") || sa.hasParam("SacEachValid") || sa.usesTargeting()) {
+            return false;
+        }
+        final String valid = sa.getParamOrDefault("SacValid", "Self");
+        if (valid.equals("Self")) {
+            return false;
+        }
+        final List<Player> sacrificers = getTargetPlayers(sa);
+        return sacrificers.size() == 1 && sacrificers.get(0).equals(decider);
+    }
+
     @Override
     public void resolve(SpellAbility sa) {
         final Player activator = sa.getActivatingPlayer();
@@ -139,9 +157,12 @@ public class SacrificeEffect extends SpellAbilityEffect {
                     int minTargets = optional && !isStrict ? 0 : amount;
                     boolean notEnoughTargets = isStrict && validTargets.size() < minTargets;
 
+                    // TBLD: a person's prompt for the permanents to sacrifice (minimum 0 when optional) has a button for
+                    // sacrificing none, so they aren't first asked whether they want to
                     if (sa.hasParam("Random")) {
                         choosenToSacrifice = new CardCollection(Aggregates.random(validTargets, Math.min(amount, validTargets.size())));
-                    } else if (notEnoughTargets || (optional && !p.getController().confirmAction(sa, null, Localizer.getInstance().getMessage("lblDoYouWantSacrifice"), null))) {
+                    } else if (notEnoughTargets || (optional && !p.getController().choosingIncludesDeclining()
+                            && !p.getController().confirmAction(sa, null, Localizer.getInstance().getMessage("lblDoYouWantSacrifice"), null))) {
                         choosenToSacrifice = CardCollection.EMPTY;
                     } else {
                         choosenToSacrifice = destroy ?

@@ -929,6 +929,25 @@ public class ChangeZoneEffect extends SpellAbilityEffect {
      * @param sa
      *            a {@link forge.game.spellability.SpellAbility} object.
      */
+    /**
+     * TBLD: choosing the cards for a change of zone from a hidden zone other than a library (a card from your hand, a
+     * creature card from your graveyard) includes choosing none, so an optional one doesn't first ask whether the person
+     * wants to ("you may put a land card from your hand onto the battlefield"). Searching a library keeps the question,
+     * since declining to search is not looking at the library.
+     */
+    @Override
+    public boolean choosingIncludesDeclining(final SpellAbility sa, final Player decider) {
+        if (!sa.isHidden() || sa.usesTargeting() || !decider.getController().choosingIncludesDeclining()) {
+            return false;
+        }
+        if (sa.hasParam("Mandatory") || sa.hasParam("OriginAlternative") || sa.hasParam("AtRandom")
+                || (sa.hasParam("Defined") && !sa.hasParam("ChooseFromDefined")) || !sa.hasParam("Origin")) {
+            return false;
+        }
+        final List<ZoneType> origin = ZoneType.listValueOf(sa.getParam("Origin"));
+        return !origin.isEmpty() && !origin.contains(ZoneType.Library) && !origin.contains(ZoneType.Sideboard);
+    }
+
     private void changeHiddenOriginResolve(final SpellAbility sa) {
         final Card source = sa.getHostCard();
         final Game game = source.getGame();
@@ -1011,7 +1030,8 @@ public class ChangeZoneEffect extends SpellAbilityEffect {
                     prompt = Localizer.getInstance().getMessage("lblSearchPlayerZoneConfirm", "{player's}", Lang.joinHomogenous(origin, ZoneType::getTranslatedName).toLowerCase());
                 }
                 String message = MessageUtil.formatMessage(prompt , decider, player);
-                if (!decider.getController().confirmAction(sa, PlayerActionConfirmMode.ChangeZoneGeneral, message, null)) {
+                if (!choosingIncludesDeclining(sa, decider)
+                        && !decider.getController().confirmAction(sa, PlayerActionConfirmMode.ChangeZoneGeneral, message, null)) {
                     continue;
                 }
             }
@@ -1254,7 +1274,7 @@ public class ChangeZoneEffect extends SpellAbilityEffect {
                         final int num = Math.min(fetchList.size(), changeNum - i);
                         String message = Localizer.getInstance().getMessage("lblCancelSearchUpToSelectNumCards", String.valueOf(num));
 
-                        if (fetchList.isEmpty() || sa.hasParam("SkipCancelPrompt") ||
+                        if (fetchList.isEmpty() || sa.hasParam("SkipCancelPrompt") || (sa.hasParam("Optional") && choosingIncludesDeclining(sa, decider)) ||
                                 decider.getController().confirmAction(sa, PlayerActionConfirmMode.ChangeZoneGeneral, message, null)) {
                             break;
                         }
