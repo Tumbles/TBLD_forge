@@ -45,4 +45,22 @@ public class TbldExileMarksTest extends TbldCardTest {
         final Card plain = addCardToZone("Woolly Thoctar", opp, ZoneType.Exile);
         AssertJUnit.assertEquals("a card that is just gone was marked", 0, ExileMarks.of(plain).size());
     }
+
+    /**
+     * Hovering a foretold card of yours shows the real card, so its real face needs a picture; the face-down card has none
+     * (Brett, 2026-11-28: "no image for Augury Raven").
+     */
+    @Test
+    public void aForetoldCardsRealFaceHasItsPicture() {
+        newGame();
+        final Card raven = addCardToZone("Augury Raven", me, ZoneType.Exile);
+        raven.setForetold(true);
+        raven.turnFaceDown(true);
+        final forge.game.card.CardView view = raven.getView();
+        AssertJUnit.assertTrue("the card isn't face down", view.isFaceDown());
+        AssertJUnit.assertNull("the face-down card has a picture", BrowserSeat.imageUrl(view, view.getCurrentState()));
+        AssertJUnit.assertNotNull("a foretold card has no real face to show", view.getAlternateState());
+        final String real = BrowserSeat.imageUrl(view, view.getAlternateState(), true);
+        AssertJUnit.assertTrue("the real face has no picture: " + real, real != null && real.contains("Augury"));
+    }
 }

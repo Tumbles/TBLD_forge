@@ -991,10 +991,11 @@ public final class BrowserSeat implements IRemote {
 
     /** What is printed on the card: name, cost, type, text, power and toughness, colors and a picture. */
     private static void addFace(final JsonObject j, final CardView cv) {
-        addFace(j, cv, cv.getCurrentState());
+        addFace(j, cv, cv.getCurrentState(), false);
     }
 
-    private static void addFace(final JsonObject j, final CardView cv, final CardStateView s) {
+    /** {@code real}: the face of a face-down card that its player may look at, which does have a picture. */
+    private static void addFace(final JsonObject j, final CardView cv, final CardStateView s, final boolean real) {
         if (s == null) {
             return;
         }
@@ -1020,7 +1021,7 @@ public final class BrowserSeat implements IRemote {
         if (effect) {
             j.addProperty("effect", true);
         }
-        final String img = effect ? sourceImageUrl(s.getImageKey()) : imageUrl(cv, s);
+        final String img = effect ? sourceImageUrl(s.getImageKey()) : imageUrl(cv, s, real);
         if (img != null) {
             j.addProperty("img", img);
         }
@@ -1118,7 +1119,11 @@ public final class BrowserSeat implements IRemote {
      * colors ({@link TbldPictures#tokenUrlFor}). Face-down cards have no picture.
      */
     static String imageUrl(final CardView cv, final CardStateView s) {
-        if (cv.isFaceDown()) {
+        return imageUrl(cv, s, false);
+    }
+
+    static String imageUrl(final CardView cv, final CardStateView s, final boolean real) {
+        if (cv.isFaceDown() && !real) {
             return null;
         }
         if (cv.isToken()) {
@@ -1171,7 +1176,7 @@ public final class BrowserSeat implements IRemote {
         if (cv.isFaceDown() && cv.getAlternateState() != null && me != null
                 && (cv.getZone() == ZoneType.Exile ? cv.canBeShownTo(me) : cv.canFaceDownBeShownTo(me))) {
             final JsonObject peek = new JsonObject();
-            addFace(peek, cv, cv.getAlternateState());
+            addFace(peek, cv, cv.getAlternateState(), true);
             j.add("peek", peek);
         }
         // What marks a card in exile as one that comes back or can still be used
