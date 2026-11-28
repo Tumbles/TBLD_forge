@@ -69,6 +69,10 @@ public abstract class TbldCardTest extends AITest {
         public Map<Card, Card> blocks = Map.of();
         /** The players for whom this player chose a vote (the AI chooses), in order. */
         public final List<Player> votedFor = new ArrayList<>();
+        /** The title, the asking ability and what the browser is told of the ability that was resolving (as it was then) at the last choice of cards or players for an effect. */
+        public String lastChoiceTitle;
+        public SpellAbility lastChoiceAsker;
+        public com.google.gson.JsonObject lastChoiceSource;
     }
 
     /** An AI player whose choices a test can override. */
@@ -200,6 +204,9 @@ public abstract class TbldCardTest extends AITest {
         @Override
         public <T extends GameEntity> T chooseSingleEntityForEffect(final FCollectionView<T> optionList, final DelayedReveal delayedReveal,
                 final SpellAbility sa, final String title, final boolean isOptional, final Player targetedPlayer, final Map<String, Object> params) {
+            choices.lastChoiceTitle = title;
+            choices.lastChoiceAsker = sa;
+            choices.lastChoiceSource = forge.tbld.server.BrowserSeat.promptSource(getGame().getStack().getResolvingAbility());
             if (choices.prefer == null) {
                 return super.chooseSingleEntityForEffect(optionList, delayedReveal, sa, title, isOptional, targetedPlayer, params);
             }

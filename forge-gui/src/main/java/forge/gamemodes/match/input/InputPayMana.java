@@ -455,7 +455,7 @@ public abstract class InputPayMana extends InputSyncronizedBase {
         }
         // Just-tapped sources leave the highlights, and the AI's auto-tap plan is emphasized
         showSelection();
-        showMessage(getMessage(), saPaidFor.getView());
+        showMessage(getMessage(), saPaidFor.getView().getHostCard(), aboutText(saPaidFor));
     }
 
     @Override

@@ -101,7 +101,12 @@ public final class InputSelectTargets extends InputSyncronizedBase {
         // Display targeting card in cardDetailPane in case it's not obviously visible.
         getController().getGui().setCard(CardView.get(sa.getHostCard()));
         final StringBuilder sb = new StringBuilder();
-        if (FModel.getPreferences().getPrefBoolean(ForgePreferences.FPref.UI_DETAILED_SPELLDESC_IN_PROMPT)) {
+        // TBLD: just the instruction; the chosen targets are shown as such and the ability's text apart from it
+        final boolean separate = getController().separatesAbilityText();
+        if (separate) {
+            final String instruction = tgt.getVTSelection();
+            sb.append(instruction.startsWith("Select ") ? "Choose " + instruction.substring("Select ".length()) : instruction);
+        } else if (FModel.getPreferences().getPrefBoolean(ForgePreferences.FPref.UI_DETAILED_SPELLDESC_IN_PROMPT)) {
             // sb.append(sa.getStackDescription().replace("(Targeting ERROR)", "")).append("\n").append(tgt.getVTSelection());
             // Apparently <b>...</b> tags do not work in mobile Forge, so don't include them (for now)
             sb.append(sa.getHostCard().toString()).append(" - ");
@@ -115,10 +120,10 @@ public final class InputSelectTargets extends InputSyncronizedBase {
         } else {
             sb.append(sa.getHostCard()).append(" - ").append(tgt.getVTSelection());
         }
-        if (!targets.isEmpty()) {
+        if (!separate && !targets.isEmpty()) {
             sb.append("\nTargeted: ");
         }
-        for (final GameEntity o : targets) {
+        for (final GameEntity o : separate ? List.<GameEntity>of() : targets) {
             //if it's not in gdx port landscape mode, append the linebreak
             if (!ForgeConstants.isGdxPortLandscape)
                 sb.append("\n");
@@ -127,7 +132,7 @@ public final class InputSelectTargets extends InputSyncronizedBase {
             if (ForgeConstants.isGdxPortLandscape)
                 sb.append(", ");
         }
-        if (!sa.getUniqueTargets().isEmpty()) {
+        if (!separate && !sa.getUniqueTargets().isEmpty()) {
             sb.append("\nParent Targeted:");
             sb.append(sa.getUniqueTargets());
         }
@@ -142,7 +147,7 @@ public final class InputSelectTargets extends InputSyncronizedBase {
         String message = TextUtil.fastReplace(TextUtil.fastReplace(sb.toString(),
                 "CARDNAME", name), "(Targeting ERROR)", "");
         message = TextUtil.fastReplace(message, "NICKNAME", Lang.getInstance().getNickName(name));
-        showMessage(message, sa.getView());
+        showMessage(message, sa.getView().getHostCard(), aboutText(sa));
 
         if (divisionValues != null && !divisionValues.isEmpty() && sa.getMinTargets() == 0 && sa.getTargets().size() == 0) {
             // extra logic for Divided with min targets = 0, should only work if num targets are 0 too
@@ -159,6 +164,10 @@ public final class InputSelectTargets extends InputSyncronizedBase {
             if (mandatory && tgt.hasCandidates(sa)) {
                 // Player has to click on a target or ok
                 getController().getGui().updateButtons(getOwner(), true, false, true);
+            } else if (separate && targets.isEmpty() && numTargets == null) {
+                // TBLD: an optional target ("up to one"): choosing none is declining (Cancel would abandon the whole spell)
+                getController().getGui().updateButtons(getOwner(), Localizer.getInstance().getMessage("lblDecline"),
+                        Localizer.getInstance().getMessage("lblCancel"), true, true, false);
             } else {
                 getController().getGui().updateButtons(getOwner(), true, true, true);
             }

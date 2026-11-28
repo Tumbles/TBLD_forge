@@ -256,6 +256,14 @@
   #focus:empty { display: none; }
   #decision .dbody > div:last-child { flex: 1; min-width: 0; }
   #prompt { white-space: pre-wrap; font-size: 14px; line-height: 1.4; min-height: 1.4em; }
+  #decision.mine #prompt { font-size: 15px; font-weight: 600; }
+  #dsource { color: var(--accent); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 3px; }
+  #dsource:empty { display: none; }
+  /* What the spell or ability says: apart from the instruction, small and muted (Brett, 2026-11-28) */
+  #about { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; line-height: 1.4;
+    white-space: pre-wrap; }
+  #about:empty { display: none; }
+  #about::before { content: "Ability text"; display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 3px; opacity: .8; }
   #dnote { color: var(--accent); font-size: 13px; margin-top: 6px; cursor: pointer; }
   #dnote:empty { display: none; }
   #decision.waiting #prompt { color: var(--muted); }
@@ -371,6 +379,9 @@
   .popup .p-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
   .popup .p-title { flex: 1; font-size: 16px; font-weight: 700; line-height: 1.35; white-space: pre-wrap; }
   .popup .p-sub { color: var(--muted); font-size: 13px; margin-top: 4px; white-space: pre-wrap; font-weight: 400; }
+  /* Which card and ability asks the question, above its title, and what the ability says below it */
+  .popup .p-from { color: var(--accent); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 3px; }
+  .popup .p-from b { font-weight: 700; }
   .popup .p-hide { font-size: 12px; padding: 4px 10px; }
   .popup .p-body { display: flex; gap: 16px; align-items: flex-start; }
   .popup .p-ref { --ch: 230px; flex: none; }
@@ -461,9 +472,10 @@
   <aside id="side">
     <div class="panel waiting" id="decision">
       <div class="dhead"><span class="dot"></span><span id="dhead-text">Waiting</span></div>
-      <div class="dbody"><div id="focus"></div><div><div id="prompt"></div><div id="dnote"></div></div></div>
+      <div class="dbody"><div id="focus"></div><div><div id="dsource"></div><div id="prompt"></div><div id="dnote"></div></div></div>
       <div id="chosen"></div>
       <div id="buttons"></div>
+      <div id="about"></div>
     </div>
     <div class="panel" id="stack-panel">
       <div class="zone-label stack-head">Stack <button id="log-open" title="Show the game log">Game log</button></div>
@@ -512,6 +524,8 @@ let state = null;
 let dialogQueue = [];
 let selection = null;
 let promptCard = null;
+/** What the spell or ability the prompt is for says; shown apart from the instruction. */
+let promptAbout = "";
 let awaitTimer = null;
 let waiting = true;
 function cancelAwait() { if (awaitTimer) { clearTimeout(awaitTimer); awaitTimer = null; } }
@@ -922,7 +936,7 @@ function handle(msg) {
   if (msg.t === "hello") { document.getElementById("status").textContent = "Seat " + msg.seat + ". Waiting for the other player..."; showDecks(msg.decks, msg.deck); sendPrefs(); return; }
   if (msg.t === "state") { state = msg.state; render(); return; }
   if (msg.t === "reset") {
-    dialogQueue = []; selection = null; promptCard = null;
+    dialogQueue = []; selection = null; promptCard = null; promptAbout = "";
     closeDialogBox();
     document.getElementById("prompt").textContent = "";
     clearButtons();
@@ -939,6 +953,7 @@ function handle(msg) {
       cancelAwait(); waiting = false;
       document.getElementById("prompt").textContent = a[1] || "";
       promptCard = a[2] && a[2].card !== undefined && !a[2].hidden ? a[2] : null;
+      promptAbout = msg.about || "";
       renderDecision();
       break;
     case "updateButtons": cancelAwait(); waiting = false; renderButtons(a[1], a[2], a[3], a[4]); break;
@@ -948,7 +963,7 @@ function handle(msg) {
       awaitTimer = setTimeout(() => {
         awaitTimer = null;
         waiting = true;
-        promptCard = null;
+        promptCard = null; promptAbout = "";
         document.getElementById("prompt").textContent = "Waiting for opponent...";
         clearButtons();
         renderDecision();
@@ -958,7 +973,7 @@ function handle(msg) {
     case "flashIncorrectAction": flash(); break;
     case "setSelection": selection = a[0]; if (state) render(); break;
     default:
-      if (msg.rid !== undefined) queueDialog({ kind: msg.m, rid: msg.rid, a, arrange: msg.arrange });
+      if (msg.rid !== undefined) queueDialog({ kind: msg.m, rid: msg.rid, a, arrange: msg.arrange, source: msg.source, decline: msg.decline });
   }
 }
 
@@ -981,7 +996,7 @@ function renderButtons(l1, l2, en1, en2) {
   const b = document.getElementById("buttons");
   clearButtons();
   if (l1) {
-    const x = el("button", "btn primary dbtn", l1); x.disabled = !en1; x.onclick = () => press("ok");
+    const x = el("button", "btn dbtn" + (l1 === "Decline" ? "" : " primary"), l1); x.disabled = !en1; x.onclick = () => press("ok");
     // Auto, and the button that confirms X while it is paid for as the mana goes in ("Confirm X = 2"), sit in the player's bar
     (l1 === "Auto" || l1.startsWith("Confirm X") ? payBox() : b).append(x);
   }
@@ -1441,6 +1456,8 @@ function renderDecision() {
   note.onclick = () => document.getElementById("dialog").classList.remove("collapsed");
   const focus = document.getElementById("focus");
   setChildren(focus, promptCard ? [cardEl({ ...promptCard, id: promptCard.card }, "focus", { noClick: true })] : []);
+  document.getElementById("dsource").textContent = mine && promptCard && promptCard.name ? promptCard.name : "";
+  document.getElementById("about").textContent = mine ? promptAbout : "";
   renderChosen();
 }
 
@@ -1778,6 +1795,15 @@ function showDialog() {
       setTitle("Unsupported request: " + d.kind);
       addButton("Skip", () => answer(null), true);
   }
+  // Which card and ability asks, and what it says (Brett, 2026-11-28: a bare "Choose a card" gave no way to tell what was being
+  // chosen)
+  if (d.source && d.source.name) {
+    const from = el("div", "p-from");
+    from.append(el("b", "", d.source.name));
+    if (d.source.kind) from.append(" · " + d.source.kind.toLowerCase());
+    titleBox.prepend(from);
+    if (d.source.text) titleBox.append(el("div", "p-sub p-about", d.source.text));
+  }
 
   /**
    * Choose between {@code min} and {@code max} of {@code options}. Cards are shown as cards; cards
@@ -1835,7 +1861,7 @@ function showDialog() {
     body.append(grid);
     const need = el("div", "need");
     actions.append(need);
-    if (none) addButton(min === 0 ? "Choose none" : "Cancel", none);
+    if (none) addButton(d.decline || (min === 0 ? "Choose none" : "Cancel"), none);
     const confirm = addButton("Confirm", () => done(picked.slice()), true);
     confirm.title = "Space";
     update();

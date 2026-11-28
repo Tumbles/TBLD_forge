@@ -77,7 +77,10 @@ public abstract class InputSelectManyBase<T extends GameEntity> extends InputSyn
 
     @Override
     public void showMessage() {
-        if (FModel.getPreferences().getPrefBoolean(ForgePreferences.FPref.UI_DETAILED_SPELLDESC_IN_PROMPT) &&
+        if (getController().separatesAbilityText() && card != null) {
+            // TBLD: just the instruction; what the ability says is sent apart from it
+            showMessage(getMessage(), card, aboutText(sa));
+        } else if (FModel.getPreferences().getPrefBoolean(ForgePreferences.FPref.UI_DETAILED_SPELLDESC_IN_PROMPT) &&
                 card != null) {
             final StringBuilder sb = new StringBuilder();
             sb.append(card.toString());

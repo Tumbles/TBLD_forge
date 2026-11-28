@@ -645,6 +645,50 @@ send({ t: "state", state: makeState() });
 await settle();
 check(await count('.exiled-with') === 0, "the stack goes when the cards leave exile");
 
+// a question about a choice names the card and ability it comes from, and an optional one words the button that chooses nothing
+const lazavChoice = [card(150, "Woolly Thoctar", "Creature - Beast", { cost: "{R}{G}{W}" }), card(151, "Hill Giant", "Creature - Giant", { cost: "{3}{R}" })];
+send({ t: "call", m: "chooseSingleEntityForEffect", rid: 80, a: ["Choose a creature card for Lazav Wearer of Faces to become a copy of", lazavChoice.map(ref), null, true],
+  source: { name: "Lazav Wearer of Faces", kind: "Triggered ability", text: "Whenever you sacrifice a Clue, this turn, you may have Lazav become a copy of a creature card exiled by it." },
+  decline: "Don't copy" });
+await settle();
+check((await page.locator("#dialog .p-from").textContent()).includes("Lazav Wearer of Faces") && (await page.locator("#dialog .p-from").textContent()).toLowerCase().includes("triggered ability"),
+  "the question names the card and kind of ability it comes from");
+check((await page.locator("#dialog .p-title").textContent()).includes("become a copy of") && (await page.locator("#dialog .p-about").textContent()).includes("exiled by it"),
+  "and says what the choice is for and what the ability does");
+check(await count('#dialog button:text-is("Don\'t copy")') === 1 && await count('#dialog button:text-is("Cancel")') === 0, "declining says \"Don't copy\", not \"Cancel\"");
+await page.screenshot({ path: path.join(here, "out/ui-choice-source.png") });
+const beforeDecline = received.length;
+await page.click('#dialog button:text-is("Don\'t copy")');
+check(!!(await waitFor(() => received.slice(beforeDecline).find(m => m.t === "reply" && m.rid === 80 && m.v === null), "the decline")), "it chooses nothing");
+send({ t: "call", m: "chooseSingleEntityForEffect", rid: 81, a: ["Choose a card", lazavChoice.map(ref), null, true] });
+await settle();
+check(await count("#dialog .p-from") === 0 && await count('#dialog button:text-is("Cancel")') === 1, "a question with no source has no label, and the usual Cancel");
+await page.click('#dialog button:text-is("Cancel")');
+await settle();
+
+// the decision panel: the instruction, apart from what the ability says (small and muted, below the buttons); an optional target has Decline
+const essence = creature(10, "Essence Capture", 0, 0, { type: "Sorcery", cost: "{1}{U}{U}" });
+send({ t: "call", m: "showPromptMessage", a: [{ player: 1 }, "Select target creature you control", ref(essence)],
+  about: "Counter target creature spell. Put a +1/+1 counter on up to one target creature you control." });
+call("updateButtons", [{ player: 1 }, "Decline", "Cancel", true, true, false]);
+await settle();
+check((await page.locator("#prompt").textContent()) === "Select target creature you control", "the prompt is just the instruction");
+check(!(await page.locator("#prompt").textContent()).includes("Parent Targeted") && !(await page.locator("#prompt").textContent()).includes("Counter target"), "with no engine text and no ability text");
+check((await page.locator("#about").textContent()).includes("Put a +1/+1 counter on up to one target creature you control"), "the ability's text is in its own zone");
+check(await page.evaluate(() => {
+  const about = document.getElementById("about"), prompt = document.getElementById("prompt"), buttons = document.getElementById("buttons");
+  return parseFloat(getComputedStyle(about).fontSize) < parseFloat(getComputedStyle(prompt).fontSize)
+    && !!(buttons.compareDocumentPosition(about) & Node.DOCUMENT_POSITION_FOLLOWING) && !about.closest(".dbody");
+}), "which is smaller, muted and below the buttons");
+check((await page.locator("#dsource").textContent()) === "Essence Capture", "the card it is for is named above the instruction");
+check(await count('#buttons button:text-is("Decline")') === 1 && await count('#buttons button.primary:text-is("Decline")') === 0, "an optional target has a Decline button, which isn't the main one");
+await page.screenshot({ path: path.join(here, "out/ui-decision.png") });
+call("updateButtons", [{ player: 1 }, "", "", false, false, false]);
+send({ t: "call", m: "awaitNextInput", a: [] });
+await settle(400);
+check((await page.locator("#about").textContent()) === "", "nothing of it is left once the prompt has gone");
+call("showPromptMessage", [{ player: 1 }, "", null]);
+
 // emblems: each player's starting emblem is shown at the end of the battlefield's back row, with its
 // picture; this player's can be used
 check(await count('#half-me [data-row="back"] [data-zone="Command"] .card[data-name="Player One"]') === 1, "this player's emblem is in the back row");

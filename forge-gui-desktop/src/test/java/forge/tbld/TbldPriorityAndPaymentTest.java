@@ -85,6 +85,15 @@ public class TbldPriorityAndPaymentTest extends AITest {
             AssertJUnit.assertEquals("seat 1 (hold priority off) got priority over its own spell" + report, 0, bot1.heldAfterCast);
             AssertJUnit.assertTrue("seat 2 (hold priority on) never got priority over its own spell" + report, bot2.heldAfterCast >= 1);
 
+            // A prompt is just its instruction; what the spell says comes apart from it, and no engine text is shown (Brett, 2026-11-28)
+            AssertJUnit.assertTrue("no prompt came with Searing Touch's text apart from it: " + bot1.promptsWithAbout.stream().map(p -> p[0] + " // " + p[1]).toList() + report,
+                    bot1.promptsWithAbout.stream().anyMatch(p -> p[1].contains("2 damage to any target")));
+            for (final String[] p : bot1.promptsWithAbout) {
+                AssertJUnit.assertFalse("the instruction repeats the ability's text: " + p[0], p[0].contains(p[1]) || p[0].contains("damage to"));
+                AssertJUnit.assertFalse("the instruction starts with the card's name: " + p[0], p[0].startsWith("Searing Touch"));
+            }
+            AssertJUnit.assertTrue("engine text in a prompt: " + bot1.promptsWithEngineText + report, bot1.promptsWithEngineText.isEmpty());
+
             // Stack items name their targets by id, so the browser can draw a line to each
             AssertJUnit.assertTrue("seat 2 never saw its id among a stack item's targets" + report, bot2.sawTargetIdOnStack);
 

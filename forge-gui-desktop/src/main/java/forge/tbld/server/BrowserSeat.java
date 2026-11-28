@@ -25,6 +25,7 @@ import forge.game.event.GameEventShuffle;
 import forge.game.phase.PhaseType;
 import forge.game.player.DelayedReveal;
 import forge.game.player.PlayerView;
+import forge.game.spellability.SpellAbility;
 import forge.game.spellability.SpellAbilityView;
 import forge.game.spellability.StackItemView;
 import forge.game.tbld.TbldEmblems;
@@ -88,6 +89,11 @@ public final class BrowserSeat implements IRemote {
     private static final java.util.Set<ProtocolMethod> STATE_ONLY = java.util.EnumSet.of(
             ProtocolMethod.setGameView, ProtocolMethod.applyDelta, ProtocolMethod.applyYieldUpdate,
             ProtocolMethod.applyMacroState);
+
+    /** Questions about a choice: the browser is told which card and ability ask them ({@code source}) and how to word declining. */
+    private static final java.util.Set<ProtocolMethod> CHOICE_DIALOGS = java.util.EnumSet.of(
+            ProtocolMethod.getChoices, ProtocolMethod.chooseEntitiesForEffect, ProtocolMethod.chooseSingleEntityForEffect,
+            ProtocolMethod.showOptionDialog, ProtocolMethod.showInputDialog);
 
     /** Logs prompts, buttons and selections to standard output. Set with -Dtbld.debug=true. */
     private static final boolean DEBUG = Boolean.getBoolean("tbld.debug");
@@ -356,6 +362,15 @@ public final class BrowserSeat implements IRemote {
             // The browser shows both piles at once, each in order, instead of two questions
             call.addProperty("arrange", true);
         }
+        if (rid != null && CHOICE_DIALOGS.contains(method)) {
+            addPromptSource(call, method, args);
+        }
+        if (method == ProtocolMethod.showPromptMessage && getController() instanceof PlayerControllerHuman pch) {
+            final String about = pch.takePromptAbout();
+            if (about != null) {
+                call.addProperty("about", about);
+            }
+        }
         final String callJson = withoutIds(call).toString();
         if (DEBUG && (method == ProtocolMethod.setSelection || method == ProtocolMethod.updateButtons
                 || method == ProtocolMethod.showPromptMessage)) {
@@ -371,6 +386,47 @@ public final class BrowserSeat implements IRemote {
             lastSelection = callJson;
         }
         write(callJson);
+    }
+
+    /**
+     * Says which card and ability a question about a choice comes from (the one resolving: it is on the stack, so nothing is
+     * given away), so the browser can show them, and the label of the button that chooses nothing in an optional choice
+     * ("Don't copy"). Brett, 2026-11-28: "Choose a card" listed three creatures and he couldn't tell what he was choosing.
+     */
+    private void addPromptSource(final JsonObject call, final ProtocolMethod method, final Object[] args) {
+        if (!(getController() instanceof PlayerControllerHuman pch) || pch.getGame() == null) {
+            return;
+        }
+        final JsonObject source = promptSource(pch.getGame().getStack().getResolvingAbility());
+        if (source != null) {
+            call.add("source", source);
+        }
+        final boolean optional = switch (method) {
+            case chooseSingleEntityForEffect -> args.length > 3 && Boolean.TRUE.equals(args[3]);
+            case chooseEntitiesForEffect -> args.length > 2 && args[2] instanceof Integer min && min <= 0;
+            default -> false;
+        };
+        final String decline = optional ? PlayerControllerHuman.declineLabel(pch.getAsking()) : null;
+        if (decline != null) {
+            call.addProperty("decline", decline);
+        }
+    }
+
+    /** The card and the text of a spell or ability that is resolving: {name, kind, text}; null for none. */
+    public static JsonObject promptSource(final SpellAbility sa) {
+        if (sa == null || sa.getHostCard() == null || sa.getHostCard().getName().isEmpty()) {
+            return null;
+        }
+        final JsonObject j = new JsonObject();
+        j.addProperty("name", sa.getHostCard().getName());
+        j.addProperty("kind", sa.isSpell() ? "Spell" : sa.isTrigger() || sa instanceof forge.game.trigger.WrappedAbility ? "Triggered ability" : "Ability");
+        final String description = sa.getStackDescription();
+        // Without what triggered it ("[Sacrificed: Clue Token]")
+        final String text = description == null ? "" : description.replaceAll("\\s*\\[[^\\]]*\\]\\s*$", "").trim();
+        if (!text.isEmpty()) {
+            j.addProperty("text", text);
+        }
+        return j;
     }
 
     private void sendState() {
@@ -693,6 +749,8 @@ public final class BrowserSeat implements IRemote {
                 setPref(controller, FPref.YIELD_AUTO_STACK_ABILITIES, String.valueOf(autoStack));
                 // The X of a spell is paid for as the mana goes in, not chosen first (Brett, 2026-11-28)
                 setPref(controller, FPref.YIELD_X_WHILE_PAYING, "true");
+                // A prompt is just its instruction; what the spell or ability says is shown apart from it (Brett, 2026-11-28)
+                setPref(controller, FPref.YIELD_SEPARATE_ABILITY_TEXT, "true");
                 // "Yield all" passes everything until the end of the turn: an opponent's spell or attack does not
                 // end it (Forge's defaults do); the player switches it off to respond
                 setPref(controller, FPref.YIELD_INTERRUPT_ON_OPPONENT_SPELL, "false");

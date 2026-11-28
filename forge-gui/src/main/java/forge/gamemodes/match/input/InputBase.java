@@ -152,7 +152,31 @@ public abstract class InputBase implements java.io.Serializable, Input {
         showMessage(message, sav.getHostCard());
     }
     protected final void showMessage(final String message, final CardView card) {
+        showMessage(message, card, null);
+    }
+    /** {@code about}: what the spell or ability the prompt is for says, for a client that shows it apart from the instruction. */
+    protected final void showMessage(final String message, final CardView card, final String about) {
+        controller.setPromptAbout(about);
         controller.getGui().showPromptMessage(getOwner(), message, card);
+    }
+
+    /**
+     * TBLD: what a spell or ability says, for a client that shows it apart from the prompt's instruction (Brett, 2026-11-28);
+     * null for any other client, whose prompt has it in the message, or when there is nothing to say.
+     */
+    protected final String aboutText(final SpellAbility sa) {
+        if (sa == null || !controller.separatesAbilityText()) {
+            return null;
+        }
+        String text = sa.toString();
+        if (text.isEmpty() && sa.getRootAbility() != null) {
+            text = sa.getRootAbility().toString();
+        }
+        if (sa.getHostCard() != null) {
+            text = text.replace("CARDNAME", sa.getHostCard().getTranslatedName());
+        }
+        text = text.replace("(Targeting ERROR)", "").trim();
+        return text.isEmpty() ? null : text;
     }
 
     protected String getTurnPhasePriorityMessage(final Game game) {

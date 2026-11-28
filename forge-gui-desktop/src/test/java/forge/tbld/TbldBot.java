@@ -151,6 +151,10 @@ final class TbldBot implements WebSocket.Listener {
     volatile int promptsAfterCast;
     /** Each optional-cost question: its arguments, and the mana this player had (untapped lands and pool). */
     final List<JsonObject> optionalCostAsks = new CopyOnWriteArrayList<>();
+    /** Prompts that came with what the spell or ability says apart from the instruction: {instruction, text}. */
+    final List<String[]> promptsWithAbout = new CopyOnWriteArrayList<>();
+    /** Prompts that showed engine text such as "Parent Targeted:". */
+    final List<String> promptsWithEngineText = new CopyOnWriteArrayList<>();
     /** Idle priority prompts while this player had no mana ability to use (no untapped land, no Player Two emblem). */
     volatile int idleWithoutManaSource;
 
@@ -324,6 +328,12 @@ final class TbldBot implements WebSocket.Listener {
                 switch (m) {
                     case "showPromptMessage" -> {
                         prompt = a.get(1).isJsonNull() ? "" : a.get(1).getAsString();
+                        if (msg.has("about")) {
+                            promptsWithAbout.add(new String[] { prompt, msg.get("about").getAsString() });
+                        }
+                        if (prompt.contains("Parent Targeted") || prompt.contains("Targeted:")) {
+                            promptsWithEngineText.add(prompt);
+                        }
                         if (floatCastPending && prompt.toLowerCase().contains("pay mana cost")) {
                             paymentPromptsAfterFloat++;
                         }

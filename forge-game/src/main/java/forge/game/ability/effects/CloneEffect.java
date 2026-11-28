@@ -59,6 +59,25 @@ public class CloneEffect extends SpellAbilityEffect {
         return sb.toString();
     }
 
+    /** "Choose a creature card for Lazav to become a copy of": what the player chooses, and what the choice is for. */
+    private static String choiceTitle(final SpellAbility sa, final Card host, final ZoneType choiceZone) {
+        final String valid = sa.getParam("Choices");
+        final String type = valid.split("[.+,&]")[0];
+        final boolean any = type.isEmpty() || type.equals("Card") || type.equals("Permanent");
+        String noun = any ? (type.equals("Permanent") ? "permanent" : "card") : type.toLowerCase();
+        if (!any && choiceZone != ZoneType.Battlefield) {
+            noun += " card";
+        }
+        Card becomes = host;
+        if (sa.hasParam("CloneTarget")) {
+            final List<Card> defined = AbilityUtils.getDefinedCards(host, sa.getParam("CloneTarget"), sa);
+            if (!defined.isEmpty()) {
+                becomes = defined.get(0);
+            }
+        }
+        return Localizer.getInstance().getMessage("lblChooseCardToCopy", (Lang.startsWithVowel(noun) ? "an " : "a ") + noun, becomes.getName());
+    }
+
     @Override
     public void resolve(SpellAbility sa) {
         if (!checkValidDuration(sa.getParam("Duration"), sa)) {
@@ -108,8 +127,8 @@ public class CloneEffect extends SpellAbilityEffect {
             final boolean choiceIncludesOptional = sa.hasParam("Optional") && activator.getController().choosingIncludesDeclining();
             boolean choiceOpt = sa.hasParam("ChoiceOptional") || choiceIncludesOptional;
 
-            String title = sa.hasParam("ChoiceTitle") ? sa.getParam("ChoiceTitle") :
-                    Localizer.getInstance().getMessage("lblChooseaCard") + " ";
+            // TBLD: the prompt says what the choice is for ("Choose a creature card for Lazav to become a copy of"), not just "Choose a card"
+            String title = sa.hasParam("ChoiceTitle") ? sa.getParam("ChoiceTitle") : choiceTitle(sa, host, choiceZone);
             cardToCopy = activator.getController().chooseSingleEntityForEffect(choices, sa, title, choiceOpt, null);
         } else if (sa.hasParam("Defined")) {
             List<Card> cloneSources = AbilityUtils.getDefinedCards(host, sa.getParam("Defined"), sa);

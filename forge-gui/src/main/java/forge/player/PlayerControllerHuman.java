@@ -462,7 +462,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
      * TBLD: the label of the button that chooses nothing in an optional choice for {@code sa} ("Don't sacrifice"), or
      * null when the effect has no particular wording and the button stays "Cancel".
      */
-    static String declineLabel(final SpellAbility sa) {
+    public static String declineLabel(final SpellAbility sa) {
         if (sa == null || sa.getApi() == null) {
             return null;
         }
@@ -686,10 +686,52 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         return chooseSingleEntityForEffect(optionList, null, sa, title, true, null, null);
     }
 
+    private volatile SpellAbility asking;
+    private volatile String promptAbout;
+
+    /**
+     * TBLD (Brett, 2026-11-28, from Essence Capture's cluttered prompt): whether this person's client shows what a spell or ability
+     * says apart from the prompt's instruction (see {@link #takePromptAbout()}), which is then only the instruction.
+     */
+    public boolean separatesAbilityText() {
+        return yieldController.getBoolPref(FPref.YIELD_SEPARATE_ABILITY_TEXT);
+    }
+
+    /** TBLD: what the spell or ability that the next prompt is for says, set by the input that shows the prompt. */
+    public void setPromptAbout(final String about) {
+        promptAbout = about;
+    }
+
+    /** TBLD: the text set for the prompt being shown, once. */
+    public String takePromptAbout() {
+        final String about = promptAbout;
+        promptAbout = null;
+        return about;
+    }
+
+    /**
+     * TBLD: the spell or ability whose effect is asking this person to choose objects right now (a dialog the browser shows), or
+     * null; the browser names it in the question and words its decline button after it.
+     */
+    public SpellAbility getAsking() {
+        return asking;
+    }
+
     @Override
     public <T extends GameEntity> T chooseSingleEntityForEffect(final FCollectionView<T> optionList,
                                                                 final DelayedReveal delayedReveal, final SpellAbility sa, final String title, final boolean isOptional,
                                                                 final Player targetedPlayer, Map<String, Object> params) {
+        asking = sa;
+        try {
+            return chooseSingleEntityForEffectAsking(optionList, delayedReveal, sa, title, isOptional, targetedPlayer);
+        } finally {
+            asking = null;
+        }
+    }
+
+    private <T extends GameEntity> T chooseSingleEntityForEffectAsking(final FCollectionView<T> optionList,
+                                                                final DelayedReveal delayedReveal, final SpellAbility sa, final String title, final boolean isOptional,
+                                                                final Player targetedPlayer) {
         // Human is supposed to read the message and understand from it what to choose
         if (optionList.isEmpty()) {
             if (delayedReveal != null) {
@@ -736,6 +778,16 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
     @Override
     public <T extends GameEntity> List<T> chooseEntitiesForEffect(final FCollectionView<T> optionList, final int min, final int max,
                                                                   final DelayedReveal delayedReveal, final SpellAbility sa, final String title, final Player targetedPlayer, Map<String, Object> params) {
+        asking = sa;
+        try {
+            return chooseEntitiesForEffectAsking(optionList, min, max, delayedReveal, sa, title, targetedPlayer);
+        } finally {
+            asking = null;
+        }
+    }
+
+    private <T extends GameEntity> List<T> chooseEntitiesForEffectAsking(final FCollectionView<T> optionList, final int min, final int max,
+                                                                  final DelayedReveal delayedReveal, final SpellAbility sa, final String title, final Player targetedPlayer) {
         // useful details for debugging problems with the mass select logic
         Sentry.setExtra("Card", sa.getCardView().toString());
         Sentry.setExtra("SpellAbility", sa.toString());

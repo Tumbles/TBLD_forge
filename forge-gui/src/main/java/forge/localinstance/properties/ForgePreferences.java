@@ -155,6 +155,8 @@ public class ForgePreferences extends AbstractPreferences<ForgePreferences.FPref
         YIELD_AUTO_STACK_ABILITIES ("false"),
         // TBLD: on, the X of a spell is paid for as the mana goes in (it counts up, and the player confirms) instead of chosen first
         YIELD_X_WHILE_PAYING ("false"),
+        // TBLD: on, a prompt is just the instruction ("Select target creature you control"); what the spell or ability says is sent apart from it
+        YIELD_SEPARATE_ABILITY_TEXT ("false"),
         YIELD_AVAILABLE_ACTIONS_BUDGET_MS ("0"),
         YIELD_SKIP_PHASE_DELAY ("false"),
         YIELD_SKIP_RESOLVE_DELAY ("false"),

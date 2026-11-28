@@ -179,7 +179,7 @@ public class InputPayManaOfCostPayment extends InputPayMana {
         if (messagePrefix != null) {
             msg.append(messagePrefix).append("\n");
         }
-        if (FModel.getPreferences().getPrefBoolean(ForgePreferences.FPref.UI_DETAILED_SPELLDESC_IN_PROMPT)) {
+        if (!getController().separatesAbilityText() && FModel.getPreferences().getPrefBoolean(ForgePreferences.FPref.UI_DETAILED_SPELLDESC_IN_PROMPT)) {
             if (saPaidFor.isSpell()) {
                 msg.append(saPaidFor.getStackDescription().replace("(Targeting ERROR)", "")).append("\n\n");
             } else {
