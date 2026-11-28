@@ -9,7 +9,9 @@ import forge.game.GameRules;
 import forge.game.GameStage;
 import forge.game.GameType;
 import forge.game.Match;
+import forge.card.mana.ManaAtom;
 import forge.game.card.Card;
+import forge.game.mana.Mana;
 import forge.game.mana.ManaCostBeingPaid;
 import forge.game.phase.PhaseType;
 import forge.game.player.Player;
@@ -174,6 +176,36 @@ public class TbldPayForXTest extends AITest {
         flushEdt();
         waitFor(() -> lastButtons() != null, "no buttons for the payment for a spell");
         AssertJUnit.assertEquals("paying for a spell is cancelled", "Cancel", lastButtons()[2]);
+        spell.selectButtonCancel();
+    }
+
+    /**
+     * Floating mana that covers the cost of a spell is spent without asking, but not for a payment for an effect (extort, "you may
+     * pay"): mana that was already floating isn't spent unless the player pays (Brett, 2026-11-28).
+     */
+    @Test(timeOut = 60000)
+    public void floatingManaIsNotSpentOnAPaymentForAnEffect() throws Exception {
+        final Game game = newGame();
+        final Player person = game.getPlayers().get(0);
+        final PlayerControllerHuman controller = (PlayerControllerHuman) person.getController();
+        controller.setGui(recordingGui());
+        final Card source = addCardToZone("Condescend", person, ZoneType.Hand);
+        final SpellAbility sa = source.getFirstSpellAbility();
+        sa.setActivatingPlayer(person);
+
+        person.getManaPool().addMana(new Mana((byte) ManaAtom.BLUE, source, null, person));
+        final ManaCostBeingPaid forEffect = new ManaCostBeingPaid(forge.card.mana.ManaCost.get(1));
+        final InputPayManaOfCostPayment effect = new InputPayManaOfCostPayment(controller, forEffect, sa, person, null, true);
+        effect.showMessageInitial();
+        flushEdt();
+        AssertJUnit.assertFalse("floating mana was spent on a payment for an effect", forEffect.isPaid());
+        AssertJUnit.assertEquals("the floating mana is still in the pool", 1, person.getManaPool().totalMana());
+        effect.selectButtonCancel();
+
+        final ManaCostBeingPaid forSpell = new ManaCostBeingPaid(forge.card.mana.ManaCost.get(1));
+        final InputPayManaOfCostPayment spell = new InputPayManaOfCostPayment(controller, forSpell, sa, person, null, false);
+        AssertJUnit.assertTrue("floating mana that covers a spell's cost is still spent without asking", forSpell.isPaid());
+        AssertJUnit.assertEquals(0, person.getManaPool().totalMana());
         spell.selectButtonCancel();
     }
 }

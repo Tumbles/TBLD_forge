@@ -47,8 +47,10 @@ public class InputPayManaOfCostPayment extends InputPayMana {
         player.pushPaidForSA(saPaidFor);
         saPaidFor.setManaCostBeingPaid(manaCost);
 
-        // TBLD: when the floating mana covers the whole cost, it is spent without asking
-        if (!xAsTheyPay && !manaCost.isPaid() && !payer.getManaPool().isEmpty()) {
+        // TBLD: when the floating mana covers the whole cost of a spell or ability, it is spent without asking. Not for a payment
+        // for an effect (extort, "you may pay", "unless you pay"): mana that was already floating isn't spent unless the player
+        // pays; mana they add during the prompt pays as usual (Brett, 2026-11-28).
+        if (!effect && !xAsTheyPay && !manaCost.isPaid() && !payer.getManaPool().isEmpty()) {
             List<Mana> test = new ArrayList<>();
             boolean covered = payer.getManaPool().payManaCostFromPool(new ManaCostBeingPaid(manaCost), spellAbility, true, test);
             payer.getManaPool().refundMana(test);
