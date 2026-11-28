@@ -80,6 +80,15 @@
   .handbacks { display: flex; margin-left: auto; --ch: 40px; }
   .handbacks .card { margin-left: -16px; cursor: default; }
   .handbacks .card:first-child { margin-left: 0; }
+  /* A card in another player's hand that this player knows is face up, apart from the backs; hovering shows it.
+     One that has just become known turns over, enlarged, and then glows three times. */
+  .handbacks .card.known, .handbacks .card.known + .card { margin-left: 3px; }
+  .handbacks .card.revealing { z-index: 30; transform-origin: 50% 0;
+    animation: reveal-turn .8s cubic-bezier(.2, .7, .3, 1) both, reveal-glow 1s ease-in-out .8s 3; }
+  @keyframes reveal-turn { 0% { transform: perspective(400px) scale(2.4) rotateY(90deg); }
+    40% { transform: perspective(400px) scale(2.4) rotateY(0deg); } 100% { transform: none; } }
+  @keyframes reveal-glow { 0%, 100% { box-shadow: 0 1px 4px rgba(0, 0, 0, .7); }
+    50% { box-shadow: 0 0 0 2px var(--gold), 0 0 14px 4px rgba(242, 193, 78, .75); } }
 
   /* ---- hand ---- */
   .hand { --ch: var(--hand-h); display: flex; justify-content: center; align-items: flex-end; gap: 6px;
@@ -1151,12 +1160,50 @@ function renderPbar(bar, p, mine) {
   nodes.push(pool);
   if (mine) nodes.push(payBox());
 
-  if (!mine) {
-    const backs = el("div", "handbacks");
-    for (let i = 0; i < Math.min(handCount, 12); i++) backs.append(cardEl({ id: "back" + i, hidden: true }, "back", { noClick: true }));
-    nodes.push(backs);
-  }
+  if (!mine) nodes.push(otherHand(p, handCount));
   bar.replaceChildren(...nodes);
+}
+
+// When each card in another player's hand was first shown as known, by id, for its reveal animation
+const knownSince = new Map();
+const REVEAL_TURN_MS = 800, REVEAL_MS = 3800;
+/**
+ * Another player's hand: card backs, with the cards this player knows (revealed, or returned to the hand from a zone
+ * everyone sees) face up in their places. At most 12 cards are shown, every known one among them.
+ */
+function otherHand(p, handCount) {
+  const box = el("div", "handbacks");
+  box.dataset.zone = "OtherHand";
+  const known = new Map((p.handKnown || []).map(c => [c.pos, c]));
+  for (const id of [...knownSince.keys()]) if (![...known.values()].some(c => c.id === id)) knownSince.delete(id);
+  let backs = Math.max(0, 12 - known.size);
+  for (let i = 0; i < handCount; i++) {
+    const c = known.get(i);
+    if (c) box.append(knownCardEl(c));
+    else if (backs-- > 0) box.append(cardEl({ id: "back" + i, hidden: true }, "back", { noClick: true }));
+  }
+  return box;
+}
+/**
+ * A known card in another player's hand. For its first seconds as known it turns over and glows; the animation's
+ * delay is set back by the time already gone, so redrawing the bar (which restarts animations) continues it.
+ */
+function knownCardEl(c) {
+  const d = cardEl(c, "known", { noClick: true });
+  d.classList.add("known");
+  const now = performance.now();
+  if (!knownSince.has(c.id)) knownSince.set(c.id, now);
+  const gone = now - knownSince.get(c.id);
+  if (gone < REVEAL_MS) {
+    d.classList.add("revealing");
+    d.style.animationDelay = -gone + "ms, " + (REVEAL_TURN_MS - gone) + "ms";
+    clearTimeout(d._revealEnd);
+    d._revealEnd = setTimeout(() => { d.classList.remove("revealing"); d.style.animationDelay = ""; }, REVEAL_MS - gone);
+  } else {
+    d.classList.remove("revealing");
+    d.style.animationDelay = "";
+  }
+  return d;
 }
 /** An effect (such as "can't gain life this turn"): the art of the card that made it. Hovering shows what it does. */
 function effectEl(c) {

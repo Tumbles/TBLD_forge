@@ -316,6 +316,42 @@ await page.mouse.move(700, 495);
 send({ t: "state", state: makeState() });
 await settle();
 
+// known cards in the other player's hand: face up in their places among the backs, shown on hover; a card that has
+// just become known turns over and glows, and redrawing the board doesn't restart that
+check(await count("#half-opp .handbacks .card.back") === 5 && (await count("#half-opp .handbacks .card.known")) === 0,
+  "an unknown hand is all card backs");
+const ghoul = card(70, "Sightless Ghoul", "Creature - Zombie Soldier", { set: "TBLD", cost: "{3}{B}", colors: "B", power: 2, toughness: 2,
+  img: "/pics/" + encodeURIComponent("TBLD Sightless Ghoul.jpg"), pos: 3 });
+const withKnown = makeState();
+withKnown.players[1].handKnown = [ghoul];
+send({ t: "state", state: withKnown });
+await settle(150);
+const handOrder = await page.locator("#half-opp .handbacks .card").evaluateAll(cs => cs.map(c => c.classList.contains("known") ? c.dataset.id : "back"));
+check(JSON.stringify(handOrder) === JSON.stringify(["back", "back", "back", "70", "back"]), "a known card is face up in its place in the hand " + JSON.stringify(handOrder));
+const knownCard = page.locator('#half-opp .handbacks .card.known[data-id="70"]');
+check(await knownCard.locator("img").count() === 1, "the known card shows its picture");
+check(await knownCard.evaluate(c => c.classList.contains("revealing") && getComputedStyle(c).animationName.includes("reveal-turn")),
+  "a card that has just become known is animated");
+await page.screenshot({ path: path.join(here, "out/ui-known-hand-reveal.png"), clip: { x: 700, y: 0, width: 700, height: 220 } });
+const delayBefore = await knownCard.evaluate(c => parseFloat(c.style.animationDelay));
+await settle(300);
+send({ t: "state", state: withKnown });
+await settle(100);
+check(await knownCard.evaluate(c => parseFloat(c.style.animationDelay)) <= delayBefore - 300,
+  "redrawing the board continues the reveal animation instead of restarting it");
+await settle(3800);
+check(!(await knownCard.evaluate(c => c.classList.contains("revealing"))), "the reveal animation ends");
+await knownCard.hover();
+check(await visible("#preview") && (await page.locator("#preview img").count()) === 1, "hovering a known card in the other hand shows it large");
+await page.screenshot({ path: path.join(here, "out/ui-known-hand.png") });
+await page.mouse.move(700, 495);
+await knownCard.click();
+await settle();
+check(!received.some(m => m.t === "act" && m.id === 70), "clicking a known card in the other hand does nothing");
+send({ t: "state", state: makeState() });
+await settle();
+check(await count("#half-opp .handbacks .card.known") === 0, "a card that is no longer known turns back over");
+
 // stack
 check(await count("#stack .stack-item.spell .card") === 1, "a spell on the stack is shown as a card");
 check(await count("#stack .stack-item.ability") === 1 && (await page.locator("#stack .stack-item.ability .si-kind").textContent()).startsWith("Triggered ability"),

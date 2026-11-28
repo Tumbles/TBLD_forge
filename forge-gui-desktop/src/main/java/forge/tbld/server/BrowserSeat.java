@@ -18,6 +18,8 @@ import forge.game.card.CardView;
 import forge.game.card.CardView.CardStateView;
 import forge.game.card.CounterType;
 import forge.game.combat.CombatView;
+import forge.game.event.GameEventCardChangeZone;
+import forge.game.event.GameEventShuffle;
 import forge.game.phase.PhaseType;
 import forge.game.player.DelayedReveal;
 import forge.game.player.PlayerView;
@@ -27,6 +29,7 @@ import forge.game.tbld.TbldEmblems;
 import forge.game.zone.ZoneType;
 import forge.gamemodes.match.Selection;
 import forge.gamemodes.match.YieldUpdate;
+import forge.gamemodes.net.DeltaPacket;
 import forge.gamemodes.net.IRemote;
 import forge.gamemodes.net.event.IdentifiableNetEvent;
 import forge.gamemodes.net.event.NetEvent;
@@ -49,8 +52,11 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -135,6 +141,19 @@ public final class BrowserSeat implements IRemote {
     private volatile Map<Integer, CardView> visibleCards = Map.of();
     private volatile Map<Integer, PlayerView> visiblePlayers = Map.of();
     private volatile Map<Integer, StackItemView> visibleStack = Map.of();
+
+    /**
+     * The cards in other players' hands that this seat's player knows, which the client shows face up: cards that came to
+     * the hand from a zone everyone sees (Ghoulraiser's Zombie, a creature returned to its owner's hand), cards revealed or
+     * shown to this player while in the hand, and cards this player saw in that player's library that then went to the hand
+     * before the library was shuffled. Kept by identity: Forge makes a new card, with a new view, each time a card changes
+     * zones, so a card that leaves the hand and comes back is no longer known. Guarded by itself, as are the two below.
+     */
+    private final Set<CardView> knownInHand = Collections.newSetFromMap(new IdentityHashMap<>());
+    /** Ids of the cards that went to a hand in a way this player saw, since the last snapshot. */
+    private final Set<Integer> enteredHandSeen = new HashSet<>();
+    /** Ids of the cards this player was shown in another player's library, with that player's id, until it is shuffled. */
+    private final Map<Integer, Integer> seenInLibrary = new HashMap<>();
 
     /** The triggered abilities this player chose "Always yield" for, by Forge's yield key: the source's name and the ability's text. */
     private final Map<String, String[]> alwaysYields = new ConcurrentHashMap<>();
@@ -239,6 +258,13 @@ public final class BrowserSeat implements IRemote {
             }
             g = new GuiGameEvent(ProtocolMethod.getAbilityToPlay, a[0], playable, a[2]);
         }
+        if (isHandReveal(g)) {
+            for (final Object o : asList(g.getObjects()[3])) {
+                noteShown((CardView) o);
+            }
+            sendState();
+            return new ArrayList<>();
+        }
         final Object auto = autoAnswer(g);
         if (auto != null || AUTO_ANSWERED.contains(g.getMethod())) {
             return auto;
@@ -281,12 +307,11 @@ public final class BrowserSeat implements IRemote {
             applyPrefsLater();
         }
 
-        final JsonObject state = new JsonObject();
-        state.addProperty("t", "state");
-        state.add("state", snapshot());
-        final String stateJson = withoutIds(state).toString();
-        lastState = stateJson;
-        write(stateJson);
+        if (method == ProtocolMethod.applyDelta && args.length > 0 && args[0] instanceof DeltaPacket delta && delta.getEvents() != null) {
+            noteZoneChanges(delta.getEvents());
+        }
+
+        sendState();
 
         if (STATE_ONLY.contains(method)) {
             return;
@@ -322,6 +347,101 @@ public final class BrowserSeat implements IRemote {
             lastSelection = callJson;
         }
         write(callJson);
+    }
+
+    private void sendState() {
+        final JsonObject state = new JsonObject();
+        state.addProperty("t", "state");
+        state.add("state", snapshot());
+        final String stateJson = withoutIds(state).toString();
+        lastState = stateJson;
+        write(stateJson);
+    }
+
+    /** The game state as this seat's player is allowed to see it now, as the next update would send it. */
+    public JsonObject state() {
+        return withoutIds(snapshot()).getAsJsonObject();
+    }
+
+    /**
+     * Notes the cards that went to a hand in a way this player saw: from a zone everyone sees, or from a library in which
+     * this player had been shown them. A shuffle makes the cards seen in that library unknown again.
+     */
+    private void noteZoneChanges(final List<Object> events) {
+        synchronized (knownInHand) {
+            for (final Object e : events) {
+                if (e instanceof GameEventShuffle shuffle && shuffle.player() != null) {
+                    final int owner = shuffle.player().getId();
+                    seenInLibrary.values().removeIf(id -> id == owner);
+                } else if (e instanceof GameEventCardChangeZone move && move.card() != null) {
+                    final int id = move.card().getId();
+                    final ZoneType from = move.from() == null ? null : move.from().zoneType();
+                    final ZoneType to = move.to() == null ? null : move.to().zoneType();
+                    final boolean seen = isPublic(from, move.card()) || from == ZoneType.Library && seenInLibrary.containsKey(id);
+                    if (to == ZoneType.Hand && seen) {
+                        enteredHandSeen.add(id);
+                    } else {
+                        enteredHandSeen.remove(id);
+                    }
+                    if (from == ZoneType.Library) {
+                        seenInLibrary.remove(id);
+                    }
+                }
+            }
+        }
+    }
+
+    /** Whether everyone sees a card in this zone (a card leaving the battlefield or the stack face down is revealed). */
+    private static boolean isPublic(final ZoneType zone, final CardView card) {
+        if (zone == null) {
+            return false;
+        }
+        return switch (zone) {
+            case Battlefield, Graveyard, Stack, Command, Ante, Flashback, Junkyard -> true;
+            case Exile -> !card.isFaceDown();
+            default -> false;
+        };
+    }
+
+    /**
+     * Notes that this player was shown {@code cv}'s face: a card in another player's hand is then known, and a card in
+     * another player's library is remembered in case it goes to the hand.
+     */
+    private void noteShown(final CardView cv) {
+        final PlayerView me = player;
+        final PlayerView owner = cv.getController() != null ? cv.getController() : cv.getOwner();
+        if (me == null || owner == null || owner.getId() == me.getId() || cv.getZone() == null) {
+            return;
+        }
+        synchronized (knownInHand) {
+            if (cv.getZone() == ZoneType.Hand) {
+                knownInHand.add(cv);
+            } else if (cv.getZone() == ZoneType.Library) {
+                seenInLibrary.put(cv.getId(), owner.getId());
+            }
+        }
+    }
+
+    /**
+     * A reveal (Forge's {@code getChoices} with no choice to make) of cards that are all in hands, such as the Zombie that
+     * Ghoulraiser returns. The client shows revealed cards face up in the hand instead of in a popup.
+     */
+    private static boolean isHandReveal(final GuiGameEvent g) {
+        final Object[] a = g.getObjects();
+        if (g.getMethod() != ProtocolMethod.getChoices || a.length < 4 || !(a[1] instanceof Integer min) || !(a[2] instanceof Integer max)
+                || min != -1 || max != -1) {
+            return false;
+        }
+        final List<Object> cards = asList(a[3]);
+        if (cards.isEmpty()) {
+            return false;
+        }
+        for (final Object o : cards) {
+            if (!(o instanceof CardView cv) || cv.getZone() != ZoneType.Hand) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
@@ -824,6 +944,7 @@ public final class BrowserSeat implements IRemote {
         j.addProperty("card", cv.getId());
         final PlayerView me = player;
         if (me == null || cv.canBeShownTo(me)) {
+            noteShown(cv);
             final CardStateView s = cv.getCurrentState();
             j.addProperty("name", s == null ? "?" : shownName(s.getName()));
             addFace(j, cv);
@@ -1002,11 +1123,16 @@ public final class BrowserSeat implements IRemote {
     }
 
     private JsonObject cardJson(final CardView cv, final CombatView combat, final Map<Integer, CardView> seen) {
+        return cardJson(cv, combat, seen, false);
+    }
+
+    /** A card's state; {@code known}: a card in another player's hand that this player knows, shown although they may not look at it now. */
+    private JsonObject cardJson(final CardView cv, final CombatView combat, final Map<Integer, CardView> seen, final boolean known) {
         seen.put(cv.getId(), cv);
         final JsonObject j = new JsonObject();
         j.addProperty("id", cv.getId());
         final PlayerView me = player;
-        if (me != null && !cv.canBeShownTo(me)) {
+        if (!known && me != null && !cv.canBeShownTo(me)) {
             j.addProperty("hidden", true);
             return j;
         }
@@ -1082,6 +1208,37 @@ public final class BrowserSeat implements IRemote {
         return result;
     }
 
+    /**
+     * The cards in another player's hand that this player knows (see {@link #knownInHand}), with {@code pos}, their
+     * place in the hand. Also adds every card of the hand to {@code inHand}.
+     */
+    private JsonArray knownHand(final Collection<CardView> hand, final CombatView combat, final Set<CardView> inHand) {
+        final JsonArray arr = new JsonArray();
+        final PlayerView me = player;
+        if (hand == null || me == null) {
+            return arr;
+        }
+        int pos = 0;
+        for (final CardView cv : hand) {
+            inHand.add(cv);
+            final boolean known;
+            synchronized (knownInHand) {
+                if (cv.canBeShownTo(me) || enteredHandSeen.contains(cv.getId())) {
+                    knownInHand.add(cv);
+                }
+                known = knownInHand.contains(cv);
+            }
+            if (known) {
+                // Not added to the cards this player can click
+                final JsonObject c = cardJson(cv, combat, new HashMap<>(), true);
+                c.addProperty("pos", pos);
+                arr.add(c);
+            }
+            pos++;
+        }
+        return arr;
+    }
+
     private JsonArray zone(final Collection<CardView> cards, final CombatView combat, final Map<Integer, CardView> seen) {
         final JsonArray arr = new JsonArray();
         if (cards != null) {
@@ -1109,6 +1266,7 @@ public final class BrowserSeat implements IRemote {
         final Map<Integer, PlayerView> players = new LinkedHashMap<>();
         final Map<Integer, StackItemView> stack = new LinkedHashMap<>();
         final CombatView combat = gv.getCombat();
+        final Set<CardView> inOtherHands = Collections.newSetFromMap(new IdentityHashMap<>());
 
         j.addProperty("turn", gv.getTurn());
         j.addProperty("phase", gv.getPhase() == null ? "" : gv.getPhase().nameForUi);
@@ -1141,6 +1299,11 @@ public final class BrowserSeat implements IRemote {
                     p.add("hand", zone(pv.getCards(ZoneType.Hand), combat, cards));
                 } else {
                     p.addProperty("hand", size(pv.getCards(ZoneType.Hand)));
+                    // The cards this player knows in that hand, face up, each with its place in the hand
+                    final JsonArray known = knownHand(pv.getCards(ZoneType.Hand), combat, inOtherHands);
+                    if (!known.isEmpty()) {
+                        p.add("handKnown", known);
+                    }
                 }
                 p.add("battlefield", zone(pv.getCards(ZoneType.Battlefield), combat, cards));
                 p.add("graveyard", zone(pv.getCards(ZoneType.Graveyard), combat, cards));
@@ -1165,6 +1328,11 @@ public final class BrowserSeat implements IRemote {
             }
         }
         j.add("players", ps);
+        synchronized (knownInHand) {
+            // A known card that left the hand is forgotten, even if it came back
+            knownInHand.removeIf(cv -> !inOtherHands.contains(cv));
+            enteredHandSeen.clear();
+        }
 
         final JsonArray st = new JsonArray();
         if (gv.getStack() != null) {
