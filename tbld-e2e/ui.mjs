@@ -339,7 +339,8 @@ send({ t: "state", state: withKnown });
 await settle(100);
 check(await knownCard.evaluate(c => parseFloat(c.style.animationDelay)) <= delayBefore - 300,
   "redrawing the board continues the reveal animation instead of restarting it");
-await settle(3800);
+check((await knownCard.evaluate(c => getComputedStyle(c).animationIterationCount)) === "1, 1", "the card turns over once and glows once");
+await settle(1700);
 check(!(await knownCard.evaluate(c => c.classList.contains("revealing"))), "the reveal animation ends");
 await knownCard.hover();
 check(await visible("#preview") && (await page.locator("#preview img").count()) === 1, "hovering a known card in the other hand shows it large");

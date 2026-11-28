@@ -81,10 +81,10 @@
   .handbacks .card { margin-left: -16px; cursor: default; }
   .handbacks .card:first-child { margin-left: 0; }
   /* A card in another player's hand that this player knows is face up, apart from the backs; hovering shows it.
-     One that has just become known turns over, enlarged, and then glows three times. */
+     One that has just become known turns over, enlarged, and then glows once. */
   .handbacks .card.known, .handbacks .card.known + .card { margin-left: 3px; }
   .handbacks .card.revealing { z-index: 30; transform-origin: 50% 0;
-    animation: reveal-turn .8s cubic-bezier(.2, .7, .3, 1) both, reveal-glow 1s ease-in-out .8s 3; }
+    animation: reveal-turn .8s cubic-bezier(.2, .7, .3, 1) both, reveal-glow 1s ease-in-out .8s 1; }
   @keyframes reveal-turn { 0% { transform: perspective(400px) scale(2.4) rotateY(90deg); }
     40% { transform: perspective(400px) scale(2.4) rotateY(0deg); } 100% { transform: none; } }
   @keyframes reveal-glow { 0%, 100% { box-shadow: 0 1px 4px rgba(0, 0, 0, .7); }
@@ -1167,7 +1167,7 @@ function renderPbar(bar, p, mine) {
 
 // When each card in another player's hand was first shown as known, by id, for its reveal animation
 const knownSince = new Map();
-const REVEAL_TURN_MS = 800, REVEAL_MS = 3800;
+const REVEAL_TURN_MS = 800, REVEAL_MS = 1800;
 /**
  * Another player's hand: card backs, with the cards this player knows (revealed, or returned to the hand from a zone
  * everyone sees) face up in their places. At most 12 cards are shown, every known one among them.
