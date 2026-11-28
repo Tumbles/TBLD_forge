@@ -112,6 +112,7 @@ public class TbldPool {
             java tbld-pool/TbldPool.java <command>
               import [--no-pics]   read the card XML, token XML and pictures named in tbld-pool/sources.properties
                                    (--pics-only: only the pictures; the pool files and edition are left alone)
+                                   (pictures= lists folders separated by ";"; a later folder wins for the same card)
               status               counts of scripted, out-of-date and unscripted cards
               list [filters]       filters: --todo --done --outdated --blocked --auto (todo, reference has the same text)
                                    --ref (todo with a reference script) --noref --tag T --color C --type T
@@ -213,8 +214,11 @@ public class TbldPool {
         final Properties p = new Properties();
         if (!Files.exists(SOURCES)) {
             throw new IllegalStateException(SOURCES + " is missing. Create it with three lines:\n"
-                + "cards=<path of tumbled-mtg-cards.xml>\ntokens=<path of tokens.xml>\npictures=<folder of the card pictures>\n"
-                + "(use forward slashes; the file is not committed)");
+                + "cards=<path of tumbled-mtg-cards.xml>\ntokens=<path of tokens.xml>\n"
+                + "pictures=<folders of the card pictures, separated by ;, lowest priority first>\n"
+                + "(use forward slashes; the file is not committed. On Brett's PC the picture folders are\n"
+                + "<repo>/tbld-pool/sources/cockatrice-auto/data/pics/CUSTOM, a clone of OKThomas1/TumbledMTG-Cockatrice\n"
+                + "(see CLAUDE.md), then his Dropbox \"TumbledMTG Spoiler/Next Patch\" folder)");
         }
         try (var r = Files.newBufferedReader(SOURCES, StandardCharsets.UTF_8)) {
             p.load(r);
@@ -229,7 +233,7 @@ public class TbldPool {
         final Map<String, Entry> tokens = parseXml(Paths.get(src.getProperty("tokens")), true, warnings);
         applyCorrections(cards, warnings);
         if (args.contains("--pics-only")) {
-            importPictures(Paths.get(src.getProperty("pictures")), cards, tokens);
+            importPictures(pictureDirs(src), cards, tokens);
             return;
         }
         final Map<String, Entry> oldCards = readPool(CARDS_FILE);
@@ -247,7 +251,7 @@ public class TbldPool {
         }
         warnings.forEach(w -> System.out.println("Warning: " + w));
         if (!args.contains("--no-pics")) {
-            importPictures(Paths.get(src.getProperty("pictures")), cards, tokens);
+            importPictures(pictureDirs(src), cards, tokens);
         }
         final Map<String, Script> scripts = readScripts();
         final List<String> outdated = new ArrayList<>();
@@ -429,11 +433,17 @@ public class TbldPool {
     /** Recorded with each picture's source hash: changing how pictures are made converts them all again. */
     static final String PICTURE_FORMAT = "/jpeg90-375";
 
+    /** The folders named in "pictures=" (separated by ";"), lowest priority first. */
+    static List<Path> pictureDirs(final Properties src) {
+        return Arrays.stream(src.getProperty("pictures", "").split(";")).map(String::trim).filter(s -> !s.isEmpty()).map(Paths::get).toList();
+    }
+
     /**
      * Pictures are stored as JPEG files (quality 0.9, at most 375 x 523) to keep the repository small.
-     * They come only from the pictures folder.
+     * Within one folder a PNG beats a JPG of the same card; a later folder beats an earlier one for the same
+     * card, whatever the extension.
      */
-    static void importPictures(final Path dir, final Map<String, Entry> cards, final Map<String, Entry> tokens) throws Exception {
+    static void importPictures(final List<Path> dirs, final Map<String, Entry> cards, final Map<String, Entry> tokens) throws Exception {
         final Map<String, String> manifest = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
         if (Files.exists(PIC_MANIFEST)) {
             for (final String l : Files.readAllLines(PIC_MANIFEST, StandardCharsets.UTF_8)) {
@@ -443,31 +453,44 @@ public class TbldPool {
                 }
             }
         }
-        final Map<String, String> wanted = new TreeMap<>(String.CASE_INSENSITIVE_ORDER); // target file -> source file name
+        final Map<String, String> wanted = new TreeMap<>(String.CASE_INSENSITIVE_ORDER); // target file -> "folder/file" of its source
         final Map<String, Path> sourceOf = new ConcurrentHashMap<>();
-        final List<String> unmatched = new ArrayList<>();
         final Map<String, String> byKey = new TreeMap<>();
         Stream.concat(cards.keySet().stream(), tokens.keySet().stream()).forEach(n -> byKey.putIfAbsent(key(n), n));
-        for (final Path f : pictureFiles(dir)) {
-            final String name = pictureName(f, cards, tokens, byKey);
-            if (name == null) {
-                unmatched.add(f.getFileName().toString());
-                continue;
-            }
-            final String target = "TBLD " + name + ".jpg";
-            if (wanted.containsKey(target)) {
-                // Brett replaces old JPG pictures with PNG ones, so a PNG beats a JPG of the same card
-                if (isPng(f) && !isPng(sourceOf.get(target))) {
-                    unmatched.add(wanted.get(target) + " (older: a PNG of the same card is in the folder)");
-                    wanted.put(target, f.getFileName().toString());
-                    sourceOf.put(target, f);
-                } else {
-                    unmatched.add(f.getFileName().toString() + " (another file has the same name)");
+        for (final Path dir : dirs) {
+            final Map<String, Path> inFolder = new TreeMap<>(String.CASE_INSENSITIVE_ORDER); // target file -> source
+            final List<String> unmatched = new ArrayList<>();
+            final List<Path> files = pictureFiles(dir);
+            for (final Path f : files) {
+                final String name = pictureName(f, cards, tokens, byKey);
+                if (name == null) {
+                    unmatched.add(f.getFileName().toString());
+                    continue;
                 }
-                continue;
+                final String target = "TBLD " + name + ".jpg";
+                if (inFolder.containsKey(target)) {
+                    // Brett replaces old JPG pictures with PNG ones, so a PNG beats a JPG of the same card
+                    if (isPng(f) && !isPng(inFolder.get(target))) {
+                        unmatched.add(inFolder.get(target).getFileName() + " (older: a PNG of the same card is in the folder)");
+                        inFolder.put(target, f);
+                    } else {
+                        unmatched.add(f.getFileName().toString() + " (another file has the same name)");
+                    }
+                    continue;
+                }
+                inFolder.put(target, f);
             }
-            wanted.put(target, f.getFileName().toString());
-            sourceOf.put(target, f);
+            int replaced = 0;
+            for (final Map.Entry<String, Path> e : inFolder.entrySet()) {
+                if (wanted.containsKey(e.getKey())) {
+                    replaced++;
+                }
+                wanted.put(e.getKey(), dir.getFileName() + "/" + e.getValue().getFileName());
+                sourceOf.put(e.getKey(), e.getValue());
+            }
+            System.out.printf("%s: %d picture files, %d pictures of cards or tokens (%d replace an earlier folder's). %d files match no card:%n",
+                dir, files.size(), inFolder.size(), replaced, unmatched.size());
+            System.out.println("  " + String.join(", ", unmatched));
         }
         Files.createDirectories(PICS);
         final Map<String, String> newManifest = new ConcurrentHashMap<>();
@@ -499,9 +522,7 @@ public class TbldPool {
             b.append(t).append('\t').append(wanted.get(t)).append('\t').append(newManifest.get(t)).append('\n');
         }
         Files.writeString(PIC_MANIFEST, b.toString(), StandardCharsets.UTF_8);
-        System.out.printf("Pictures: %d in the repo, %d converted now, %d removed. %d files in the picture folder match no card:%n",
-            newManifest.size(), converted.get(), removed, unmatched.size());
-        System.out.println("  " + String.join(", ", unmatched));
+        System.out.printf("Pictures: %d in the repo, %d converted now, %d removed.%n", newManifest.size(), converted.get(), removed);
         final List<String> missing = cards.values().stream().filter(e -> !e.isBasic() && !newManifest.containsKey("TBLD " + e.name + ".jpg")).map(e -> e.name).toList();
         System.out.printf("%d cards (not counting basic lands) have no picture.%n", missing.size());
     }

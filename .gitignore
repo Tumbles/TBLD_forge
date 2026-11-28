@@ -111,3 +111,6 @@ forge-gui-ios/robovm.properties
 
 # TBLD pool tool: local paths of Brett's card files
 tbld-pool/sources.properties
+
+# Picture sources cloned locally (see CLAUDE.md, "Card pool")
+tbld-pool/sources/
