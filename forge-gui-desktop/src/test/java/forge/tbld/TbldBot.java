@@ -109,6 +109,10 @@ final class TbldBot implements WebSocket.Listener {
     /** The first scry of two or more cards: the card put on the bottom and the one kept on top. */
     volatile int scryBottom = -1;
     volatile int scryTop = -1;
+    /** Answer every scry in one step: nothing to the bottom, and the order of the cards on top goes with the answer. */
+    volatile boolean scryOneStep;
+    /** With scryOneStep, the first of the first scry's two cards that reached this player's hand. */
+    volatile int firstScryDrawn = -1;
     volatile boolean scryTopDrawn;
     volatile boolean scryBottomDrawn;
     /** The player whose turn turn 1 was, or -1 before turn 1. */
@@ -422,6 +426,9 @@ final class TbldBot implements WebSocket.Listener {
                 if (p.get("hand").isJsonArray()) {
                     for (final JsonElement ce : p.getAsJsonArray("hand")) {
                         final int id = ce.getAsJsonObject().get("id").getAsInt();
+                        if ((id == scryTop || id == scryBottom) && firstScryDrawn < 0) {
+                            firstScryDrawn = id;
+                        }
                         if (id == scryTop) {
                             scryTopDrawn = true;
                         }
@@ -922,12 +929,27 @@ final class TbldBot implements WebSocket.Listener {
             optionalCostAsks.add(ask);
         }
         final JsonElement v;
+        JsonArray topOrder = null;
         switch (m) {
             case "order" -> {
                 // Scry: the first time, put the first card on the bottom; later, keep everything on top
                 final String title = a.get(0).isJsonNull() ? "" : a.get(0).getAsString();
                 final JsonArray source = a.get(4).getAsJsonArray();
-                if (title.contains("bottom") && source.size() >= 2) {
+                if (title.contains("bottom") && source.size() >= 2 && scryOneStep) {
+                    // Nothing to the bottom. The first time the second card goes on top of the first; later the order is kept.
+                    topOrder = new JsonArray();
+                    if (scryTop < 0) {
+                        scryBottom = source.get(0).getAsJsonObject().get("card").getAsInt();
+                        scryTop = source.get(1).getAsJsonObject().get("card").getAsInt();
+                        topOrder.add(1);
+                        topOrder.add(0);
+                    } else {
+                        for (int i = 0; i < source.size(); i++) {
+                            topOrder.add(i);
+                        }
+                    }
+                    v = new JsonArray();
+                } else if (title.contains("bottom") && source.size() >= 2) {
                     final JsonArray chosen = new JsonArray();
                     if (scryTop < 0) {
                         scryBottom = source.get(0).getAsJsonObject().get("card").getAsInt();
@@ -962,6 +984,9 @@ final class TbldBot implements WebSocket.Listener {
         o.addProperty("t", "reply");
         o.addProperty("rid", rid);
         o.add("v", v);
+        if (topOrder != null) {
+            o.add("top", topOrder);
+        }
         timer.schedule(() -> send(o), 20, TimeUnit.MILLISECONDS);
     }
 

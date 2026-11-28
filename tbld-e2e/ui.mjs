@@ -399,6 +399,58 @@ check(await visible("#viewer") && (await count('#viewer .card[data-name="Lava Ax
 await page.click('#viewer button:text-is("Close")');
 check(!(await visible("#viewer")), "the zone viewer closes");
 
+// a prompt that offers cards in a graveyard opens it by itself and keeps it open while the choices are clicked
+const axe = card(30, "Lava Axe", "Sorcery", { cost: "{4}{R}", colors: "R" }), giant = card(31, "Hill Giant", "Creature - Giant", { power: 3, toughness: 3, colors: "R" });
+const gyState = makeState();
+gyState.players[0].graveyard = [axe, giant];
+const offer = (chosen = []) => ({ cards: [30, 31], min: 0, max: 2, targets: [], chosen: chosen.map(c => ref(c)), actionable: [] });
+send({ t: "state", state: gyState });
+call("showPromptMessage", [{ player: 1 }, "Choose up to two target creature cards in your graveyard.", null]);
+call("updateButtons", [{ player: 1 }, "OK", "Cancel", true, true, false]);
+selectionMsg(offer());
+await settle();
+check(await visible("#viewer") && await count("#viewer .card") === 2 && await page.locator("#viewer").evaluate(e => e.classList.contains("auto")),
+  "a prompt that offers graveyard cards opens the graveyard by itself");
+check(await count("#viewer .card.selectable") === 2, "the cards it offers are marked");
+await page.click('#viewer .card[data-id="30"]');
+check(!!(await waitFor(() => received.find(m => m.t === "act" && m.m === "card" && m.id === 30), "a click on a graveyard card")), "a click on a graveyard card is sent");
+selectionMsg(offer([axe]));
+await settle();
+check(await visible("#viewer") && await count("#viewer .card.chosen") === 1, "the graveyard stays open after a choice, showing it");
+await page.click('#viewer .card[data-id="31"]');
+selectionMsg(offer([axe, giant]));
+await settle();
+check(await visible("#viewer") && await count("#viewer .card.chosen") === 2, "and after the second choice");
+await page.screenshot({ path: path.join(here, "out/ui-graveyard-choice.png") });
+// the decision panel is not covered: OK confirms, and the graveyard closes with the prompt
+let okReachable = true;
+await page.locator("#decision button.dbtn.primary").click({ trial: true, timeout: 2000 }).catch(() => { okReachable = false; });
+check(okReachable, "OK can be pressed while the graveyard is open (nothing covers it)");
+selectionMsg({ cards: [], min: 0, max: 0, targets: [], chosen: [], actionable: [] });
+await settle();
+check(!(await visible("#viewer")), "the graveyard closes when the prompt is confirmed");
+// closing it by hand keeps it closed for that prompt, but not for the next one
+selectionMsg(offer());
+await settle();
+check(await visible("#viewer"), "the next prompt opens it again");
+await page.click('#viewer button:text-is("Close")');
+selectionMsg(offer([axe]));
+await settle();
+check(!(await visible("#viewer")), "closed by hand, it stays closed while the prompt goes on");
+selectionMsg({ cards: [], min: 0, max: 0, targets: [], chosen: [], actionable: [] });
+await settle();
+selectionMsg(offer());
+await settle();
+check(await visible("#viewer"), "and opens again for a new prompt");
+selectionMsg({ cards: [], min: 0, max: 0, targets: [], chosen: [], actionable: [] });
+// a card you could cast from the graveyard (not a choice) doesn't open it
+selectionMsg({ cards: [], min: 0, max: 0, targets: [], chosen: [], actionable: [30] });
+await settle();
+check(!(await visible("#viewer")), "a castable graveyard card doesn't open the graveyard");
+selectionMsg({ cards: [], min: 0, max: 0, targets: [], chosen: [], actionable: [] });
+send({ t: "state", state: makeState() });
+await settle();
+
 // emblems: each player's starting emblem is shown at the end of the battlefield's back row, with its
 // picture; this player's can be used
 check(await count('#half-me [data-row="back"] [data-zone="Command"] .card[data-name="Player One"]') === 1, "this player's emblem is in the back row");
@@ -659,6 +711,44 @@ await page.click('#dialog .card[data-index="0"] .order-btns button:text-is("▶"
 check((await page.locator("#dialog .pile-box.dest .card").evaluateAll(n => n.map(x => x.dataset.index).join(","))) === "1,0,2", "arrows reorder the cards");
 await page.click("#dialog .primary");
 check(JSON.stringify((await replyFor(4))?.v) === "[1,0,2]", "the order is answered");
+
+// scry in one step: the cards are divided into the top and the bottom pile and put in order in the same window
+const scry3 = [ref(creature(90, "Hill Giant", 3, 3)), ref(mountain(91)), ref(creature(92, "Gray Ogre", 2, 2))];
+const pileIds = which => page.locator("#dialog .pile-box[data-pile='" + which + "'] .card").evaluateAll(n => n.map(x => x.dataset.index).join(","));
+send({ t: "call", m: "order", a: ["Select cards to be put on the bottom of your library", "Cards to put on the bottom", -1, -1, scry3, null, null, false, false], rid: 14, arrange: true });
+await settle();
+check(await pileIds("top") === "0,1,2" && await pileIds("bottom") === "", "a scry starts with every card on top, in the order they came");
+check(await count("#dialog .pile-box:not(.dest) .ends") === 1 && (await page.locator("#dialog .pile-box:not(.dest) .ends").textContent()).includes("drawn first"), "the top pile says which end is drawn first");
+await page.screenshot({ path: path.join(here, "out/ui-popup-scry-one-step.png") });
+await page.click('#dialog .pile-box[data-pile="top"] .card[data-index="1"]');
+check(await pileIds("top") === "0,2" && await pileIds("bottom") === "1", "clicking a card moves it to the other pile");
+{
+  const c = await page.locator('#dialog .card[data-index="2"]').boundingBox(), first = await page.locator('#dialog .card[data-index="0"]').boundingBox();
+  await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(first.x + 10, c.y + c.height / 2, { steps: 10 });
+  await page.mouse.up();
+  await settle();
+}
+check(await pileIds("top") === "2,0" && await pileIds("bottom") === "1", "dragging a card in the top pile puts the piles in order while they are divided");
+await page.click("#dialog .primary");
+const scryReply = await replyFor(14);
+check(JSON.stringify(scryReply?.v) === "[1]" && JSON.stringify(scryReply?.top) === "[2,0]", "the answer holds the bottom pile and the order of the top pile: " + JSON.stringify(scryReply));
+// dragging a card into the other pile
+send({ t: "call", m: "order", a: ["Select cards to be put on the bottom of your library", "Cards to put on the bottom", -1, -1, scry3, null, null, false, false], rid: 15, arrange: true });
+await settle();
+{
+  const c = await page.locator('#dialog .card[data-index="0"]').boundingBox(), bottomBox = await page.locator("#dialog .pile-box.dest").boundingBox();
+  await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(bottomBox.x + bottomBox.width / 2, bottomBox.y + bottomBox.height / 2, { steps: 12 });
+  await page.mouse.up();
+  await settle();
+}
+check(await pileIds("top") === "1,2" && await pileIds("bottom") === "0", "a card can be dragged from one pile into the other");
+await page.keyboard.press("Space");
+const scryReply2 = await replyFor(15);
+check(JSON.stringify(scryReply2?.v) === "[0]" && JSON.stringify(scryReply2?.top) === "[1,2]", "the space bar confirms it: " + JSON.stringify(scryReply2));
 
 // ordering simultaneous abilities: a list from the top, the first to resolve; the tiles are dragged into place
 const sas = [

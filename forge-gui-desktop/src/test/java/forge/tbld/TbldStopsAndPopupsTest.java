@@ -119,4 +119,50 @@ public class TbldStopsAndPopupsTest extends AITest {
             server.stop();
         }
     }
+
+    /**
+     * Scry 2 in one step: the browser's answer divides the cards and also orders the ones that stay on top, so the engine's
+     * second question (the order of the top cards) is answered on the server and never reaches the browser. A player who
+     * puts nothing on the bottom and the second card above the first draws the second card first.
+     */
+    @Test(timeOut = 240000)
+    public void scryIsDividedAndOrderedInOneStep() throws Exception {
+        final TbldWebServer server = new TbldWebServer(2, () -> {
+            final Deck d = new Deck("Scry one step test deck");
+            d.getMain().add("Swamp|TBLD|1", 20);
+            d.getMain().add("Twist of Fate", 20);
+            return d;
+        });
+        final int port = server.start(0);
+        TbldBot bot1 = null;
+        TbldBot bot2 = null;
+        try {
+            final HttpClient http = HttpClient.newHttpClient();
+            bot1 = new TbldBot(http, port, 1, true);
+            bot1.scryOneStep = true;
+            bot2 = new TbldBot(http, port, 2, false);
+
+            final long deadline = System.currentTimeMillis() + 150000;
+            while (System.currentTimeMillis() < deadline && !bot1.gameOver
+                    && !(bot1.scryTopDrawn && bot1.scryBottomDrawn) && bot1.maxTurn < 14) {
+                Thread.sleep(250);
+            }
+            final String report = "\n" + bot1.summary() + "\n" + bot2.summary();
+            AssertJUnit.assertTrue("errors: " + bot1.errors + bot2.errors + report, bot1.errors.isEmpty() && bot2.errors.isEmpty());
+            AssertJUnit.assertTrue("seat 1 never scried and drew both cards" + report, bot1.scryTopDrawn && bot1.scryBottomDrawn);
+            AssertJUnit.assertEquals("the card put above the other was not drawn first" + report, bot1.scryTop, bot1.firstScryDrawn);
+            for (final JsonObject d : bot1.dialogs) {
+                AssertJUnit.assertFalse("seat 1 was asked to order the cards on top after answering in one step: " + d + report,
+                        "order".equals(d.get("m").getAsString()) && d.getAsJsonArray("a").get(0).getAsString().contains("top of your library"));
+            }
+        } finally {
+            if (bot1 != null) {
+                bot1.close();
+            }
+            if (bot2 != null) {
+                bot2.close();
+            }
+            server.stop();
+        }
+    }
 }

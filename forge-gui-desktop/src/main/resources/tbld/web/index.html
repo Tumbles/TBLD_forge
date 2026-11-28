@@ -324,6 +324,9 @@
   /* ---- popups ---- */
   #dialog, #viewer { display: none; position: fixed; inset: 0; z-index: 50; background: rgba(6, 8, 12, .62); }
   #viewer { z-index: 45; }
+  /* The viewer that opens by itself for a choice from a graveyard: no dimming, and clicks reach what is behind it */
+  #viewer.auto { background: none; pointer-events: none; }
+  #viewer.auto .popup { pointer-events: auto; }
   #dialog.collapsed { background: none; pointer-events: none; }
   #dialog.collapsed .popup { display: none; }
   #dialog .reopen { display: none; }
@@ -360,6 +363,9 @@
   .popup .order-btns { position: absolute; left: 50%; bottom: -26px; transform: translateX(-50%); display: flex; gap: 4px; z-index: 6; }
   .popup .order-btns button { padding: 1px 8px; font-size: 12px; border-radius: 6px; border: 1px solid #4a5163; background: var(--panel2); cursor: pointer; }
   .popup .ends { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; padding: 0 4px; }
+  /* Scry and surveil in one step: both piles are rows of smaller cards, each wide enough for every card */
+  .popup .piles2.arrange .pile-box { flex: 1 1 auto; min-width: 0; }
+  .popup .piles2.arrange .choices { --ch: 180px; flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; padding-bottom: 36px; }
   /* Ordering simultaneous abilities: a list from the top, the first to resolve; the tiles are dragged */
   .popup .sa-col { position: relative; display: flex; flex-direction: column; gap: 8px; min-width: 520px; padding: 8px 0 4px; }
   .popup .sa-tile { position: relative; display: flex; align-items: center; gap: 14px; padding: 10px 12px; border-radius: 10px;
@@ -476,7 +482,7 @@ function el(tag, cls, text) {
 }
 function send(obj) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); }
 function act(m, id) { send(id === undefined ? { t: "act", m } : { t: "act", m, id }); }
-function reply(rid, v) { send({ t: "reply", rid, v }); }
+function reply(rid, v, extra) { send({ t: "reply", rid, v, ...extra }); }
 /** Replaces the children of a node, unless they are already exactly these nodes. */
 function setChildren(parent, nodes) {
   const cur = parent.childNodes;
@@ -841,7 +847,7 @@ function handle(msg) {
     case "flashIncorrectAction": flash(); break;
     case "setSelection": selection = a[0]; if (state) render(); break;
     default:
-      if (msg.rid !== undefined) queueDialog({ kind: msg.m, rid: msg.rid, a });
+      if (msg.rid !== undefined) queueDialog({ kind: msg.m, rid: msg.rid, a, arrange: msg.arrange });
   }
 }
 
@@ -941,6 +947,7 @@ function render() {
   renderDecision();
   hideStalePreview();
   renderLog();
+  syncViewer();
   requestAnimationFrame(() => { fitAll(); drawArrows(); });
 }
 
@@ -1139,33 +1146,83 @@ function pileEl(p, zone, cards) {
   pile.append(el("div", "pile-label", zone));
   if (cards.length) pile.append(el("div", "pile-count", String(cards.length)));
   pile.title = zone + " (" + cards.length + ")";
-  pile.onclick = () => openViewer(p.name + "'s " + zone.toLowerCase(), cards);
+  pile.onclick = () => openZones([{ pid: p.id, zone }], false);
   const top = cards[cards.length - 1];
   if (top) hoverable(pile, top);
   return pile;
 }
 
-/** Shows the cards of a zone, without asking the engine anything. Playable cards can be clicked. */
-function openViewer(title, cards) {
+/**
+ * The zone viewer (a graveyard or exile pile; or, when a prompt asks for cards from graveyards, those graveyards).
+ * It shows the cards the game has now and is redrawn as they change, so choices click through without it closing
+ * (Brett, 2026-11-28). {@code viewerView} is what it shows: {zones: [{pid, zone}], auto}.
+ */
+let viewerView = null, viewerSignature = "";
+/** The player closed the viewer that opened by itself for the current prompt: it stays closed until that prompt ends. */
+let viewerDismissed = false;
+function openZones(zones, auto) {
   logOpen = false;
+  viewerView = { zones, auto };
+  viewerSignature = "";
+  renderViewer();
+}
+function closeViewer(byPlayer) {
+  if (byPlayer && viewerView && viewerView.auto) viewerDismissed = true;
+  viewerView = null;
+  viewerSignature = "";
+  document.getElementById("viewer").style.display = "none";
+  hidePreview();
+}
+function renderViewer() {
+  if (!viewerView || logOpen) return;
+  const sections = viewerView.zones.map(({ pid, zone }) => {
+    const p = state && state.players && state.players.find(x => x.id === pid);
+    return { title: (p ? p.name : "") + "'s " + zone.toLowerCase(), cards: p ? p[zone.toLowerCase()] || [] : [] };
+  });
+  const sel = selectableCardIds(), chosen = chosenCardIds();
+  const signature = JSON.stringify([viewerView.auto, sections.map(x => [x.title, x.cards.map(c => [c.id, c.name, sel.has(c.id), chosen.has(c.id)])])]);
   const v = document.getElementById("viewer");
+  if (signature === viewerSignature && v.style.display === "block") return;
+  viewerSignature = signature;
+  v.classList.toggle("auto", viewerView.auto);
   const pop = el("div", "popup");
   const head = el("div", "p-head");
-  head.append(el("div", "p-title", title + " (" + cards.length + ")"));
+  head.append(el("div", "p-title", sections.map(x => x.title + " (" + x.cards.length + ")").join(" and ")));
   const close = el("button", "btn", "Close");
-  close.onclick = () => { v.style.display = "none"; hidePreview(); };
+  close.onclick = () => closeViewer(true);
   head.append(close);
-  const grid = el("div", "choices");
-  for (const c of [...cards].reverse()) {
-    const x = cardEl(c, null, { noClick: !selectableCardIds().has(c.id) });
-    if (selectableCardIds().has(c.id)) x.addEventListener("click", () => { v.style.display = "none"; hidePreview(); });
-    grid.append(x);
+  pop.append(head);
+  for (const x of sections) {
+    const grid = el("div", "choices");
+    if (sections.length > 1) grid.append(el("div", "zone-label", x.title));
+    for (const c of [...x.cards].reverse()) grid.append(cardEl(c, "viewer", { noClick: !sel.has(c.id) }));
+    if (!x.cards.length) grid.append(el("div", "zone-label", "Empty"));
+    pop.append(grid);
   }
-  if (!cards.length) grid.append(el("div", "zone-label", "Empty"));
-  pop.append(head, grid);
   v.replaceChildren(pop);
-  v.onclick = e => { if (e.target === v) { v.style.display = "none"; hidePreview(); } };
+  // An automatic viewer lets clicks through to the board and the decision panel; it closes with the prompt or with Close
+  v.onclick = e => { if (e.target === v && !viewerView.auto) closeViewer(true); };
   v.style.display = "block";
+}
+/**
+ * When the prompt offers cards in a graveyard (to target or choose), the viewer opens by itself with those graveyards and
+ * stays open while the player chooses (also what they have chosen, until they confirm), then closes. Closing it by hand
+ * keeps it closed for that prompt.
+ */
+function syncViewer() {
+  const offered = new Set(selection && selection.cards ? selection.cards : []);
+  const chosen = selection && selection.max > 0 ? chosenCardIds() : new Set();
+  const pids = state && state.players && selection
+    ? state.players.filter(p => (p.graveyard || []).some(c => offered.has(c.id) || chosen.has(c.id))).map(p => p.id) : [];
+  if (!pids.length) {
+    viewerDismissed = false;
+    if (viewerView && viewerView.auto) closeViewer(false);
+  } else if (!viewerDismissed && !(viewerView && !viewerView.auto)) {
+    if (!viewerView || JSON.stringify(viewerView.zones.map(z => z.pid)) !== JSON.stringify(pids)) {
+      openZones(pids.map(pid => ({ pid, zone: "Graveyard" })), true);
+    }
+  }
+  renderViewer();
 }
 
 /** Overlaps the items of a row when they don't fit side by side. */
@@ -1308,6 +1365,8 @@ function openLog() {
   const pop = el("div", "popup");
   const head = el("div", "p-head");
   head.append(el("div", "p-title", "Game log"));
+  viewerView = null;
+  v.classList.remove("auto");
   const shut = () => { v.style.display = "none"; logOpen = false; };
   const close = el("button", "btn", "Close");
   close.onclick = shut;
@@ -1341,34 +1400,48 @@ const asCard = o => ({ ...o, id: o.card });
 /**
  * Lets the player drag {@code n}, the item at place {@code pos} of an ordered row (or wrapped rows, or with
  * {@code vertical} a column) of siblings, to another place: it follows the pointer, a gold bar shows where it
- * will land, and on release {@code move(pos, newPos)} is called. A plain click is left alone.
+ * will land, and on release {@code move(pos, newPos, container)} is called. A plain click is left alone. With
+ * {@code containers} (a function giving the rows of several piles), the item can be dropped into another one.
  */
-function dragToReorder(n, pos, move, vertical = false) {
+function dragToReorder(n, pos, move, vertical = false, containers = null) {
   n.classList.add("draggable");
   n.addEventListener("dragstart", e => e.preventDefault());
   n.addEventListener("pointerdown", e => {
     if (e.button !== 0 || e.target.closest(".order-btns")) return;
     const row = n.parentElement;
     const startX = e.clientX, startY = e.clientY;
-    let dragging = false, target = pos, mark = null;
+    let dragging = false, target = pos, mark = null, into = row;
     // Where the dragged item would land: the number of the other items that come before its centre
     const place = () => {
       const r = n.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-      const others = [...row.children].filter(c => c !== n && !c.classList.contains("drop-mark"));
+      // The pile the item is over (its own, when it isn't over another)
+      into = (containers ? containers() : []).find(c => {
+        const b = c.parentElement.getBoundingClientRect();
+        return cx >= b.left && cx <= b.right && cy >= b.top && cy <= b.bottom;
+      }) || row;
+      if (mark.parentElement !== into) into.append(mark);
+      const others = [...into.children].filter(c => c !== n && !c.classList.contains("drop-mark"));
       const rects = others.map(c => c.getBoundingClientRect());
       target = rects.filter(vertical ? o => o.top + o.height / 2 < cy : o => o.bottom <= cy || (o.top <= cy && o.left + o.width / 2 < cx)).length;
-      if (!others.length) return;
+      const box = into.getBoundingClientRect();
+      if (!others.length) {
+        // An empty pile: the bar stands at its left edge
+        mark.style.left = into.scrollLeft + 4 + "px";
+        mark.style.top = "8px";
+        mark.style.width = "4px";
+        mark.style.height = r.height + "px";
+        return;
+      }
       const before = target < others.length, at = rects[before ? target : target - 1];
-      const box = row.getBoundingClientRect();
-      const style = getComputedStyle(row), half = (parseFloat(vertical ? style.rowGap : style.columnGap) || 0) / 2;
+      const style = getComputedStyle(into), half = (parseFloat(vertical ? style.rowGap : style.columnGap) || 0) / 2;
       if (vertical) {
-        mark.style.left = at.left - box.left + row.scrollLeft + "px";
-        mark.style.top = (before ? at.top - half - 2 : at.bottom + half - 2) - box.top + row.scrollTop + "px";
+        mark.style.left = at.left - box.left + into.scrollLeft + "px";
+        mark.style.top = (before ? at.top - half - 2 : at.bottom + half - 2) - box.top + into.scrollTop + "px";
         mark.style.width = at.width + "px";
         mark.style.height = "4px";
       } else {
-        mark.style.left = (before ? at.left - half - 2 : at.right + half - 2) - box.left + row.scrollLeft + "px";
-        mark.style.top = at.top - box.top + row.scrollTop + "px";
+        mark.style.left = (before ? at.left - half - 2 : at.right + half - 2) - box.left + into.scrollLeft + "px";
+        mark.style.top = at.top - box.top + into.scrollTop + "px";
         mark.style.width = "4px";
         mark.style.height = at.height + "px";
       }
@@ -1404,7 +1477,7 @@ function dragToReorder(n, pos, move, vertical = false) {
       const swallow = c => { c.stopImmediatePropagation(); c.preventDefault(); };
       document.addEventListener("click", swallow, { capture: true, once: true });
       setTimeout(() => document.removeEventListener("click", swallow, true), 0);
-      move(pos, target);
+      move(pos, target, into);
     };
     document.addEventListener("pointermove", onMove);
     document.addEventListener("pointerup", finish);
@@ -1442,7 +1515,7 @@ function showDialog() {
   box.style.display = "block";
   hidePreview();
 
-  const answer = v => { reply(d.rid, v); closeDialog(); };
+  const answer = (v, extra) => { reply(d.rid, v, extra); closeDialog(); };
   const setTitle = (t, sub) => { titleBox.textContent = t || ""; if (sub) titleBox.append(el("div", "p-sub", sub)); };
   const addButton = (text, f, primary) => { const b = el("button", "btn" + (primary ? " primary" : ""), text); b.onclick = f; actions.append(b); return b; };
   const ref = c => { if (isCardRef(c) && !c.hidden) { const r = el("div", "p-ref"); r.append(cardEl(asCard(c), null, { noClick: true })); body.append(r); } };
@@ -1517,7 +1590,7 @@ function showDialog() {
       addButton("Cancel", () => answer(null));
       break;
     }
-    case "order": orderDialog(a, answer); break;
+    case "order": (d.arrange ? arrangeDialog : orderDialog)(a, answer); break;
     default:
       setTitle("Unsupported request: " + d.kind);
       addButton("Skip", () => answer(null), true);
@@ -1583,6 +1656,89 @@ function showDialog() {
     const confirm = addButton("Confirm", () => done(picked.slice()), true);
     confirm.title = "Space";
     update();
+  }
+
+  /**
+   * Scry and surveil in one step: the cards start on top; click one to move it to the other pile, drag it (also
+   * between the piles) or use the arrows to put each pile in order. The answer is the cards that moved, in order;
+   * the order of the cards that stay on top goes with it, as `top`, so the engine's second question isn't asked.
+   */
+  function arrangeDialog(a, answer) {
+    const bottomCaption = a[1] || "Cards to put on the bottom";
+    const cards = a[4] || [];
+    const surveil = /graveyard/i.test(bottomCaption);
+    let top = cards.map((_, i) => i), bottom = [];
+    box.dataset.need = "0";
+    setTitle(a[0], a[6] && a[6].name ? "For " + a[6].name : "");
+    ref(a[6]);
+    const column = el("div");
+    column.style.flex = "1";
+    column.append(el("div", "hint", "Click a card to move it to the other pile. Drag cards, or use the arrows, to put each pile in order."));
+    const wrap = el("div", "piles2 arrange");
+    column.append(wrap);
+    body.append(column);
+    addButton("Confirm", () => answer(bottom.slice(), { top: top.slice() }), true).title = "Space";
+    // Each pile has room for every card, so they don't change size as cards move
+    const pileWidth = cards.length * 180 * .716 + (cards.length - 1) * 14 + 28 + "px";
+    let topRow = null, bottomRow = null;
+    const node = (i, which, pos) => {
+      const list = which === "top" ? top : bottom;
+      const n = cardEl(asCard(cards[i]), null, { noClick: true });
+      n.classList.add("opt");
+      if (which === "bottom") n.classList.add("picked");
+      n.dataset.index = i;
+      n.addEventListener("click", () => {
+        const [x] = list.splice(pos, 1);
+        (which === "top" ? bottom : top).push(x);
+        draw();
+      });
+      if (list.length > 1) {
+        const btns = el("div", "order-btns");
+        const step = (delta, e) => {
+          e.stopPropagation();
+          const j = pos + delta;
+          if (j < 0 || j >= list.length) return;
+          [list[pos], list[j]] = [list[j], list[pos]];
+          draw();
+        };
+        const l = el("button", "", "◀"); l.title = "Earlier"; l.onclick = e => step(-1, e);
+        const r = el("button", "", "▶"); r.title = "Later"; r.onclick = e => step(1, e);
+        btns.append(l, r);
+        n.append(btns);
+      }
+      dragToReorder(n, pos, (from, to, into) => {
+        const dest = into && into.parentElement.dataset.pile === "bottom" ? bottom : into && into.parentElement.dataset.pile === "top" ? top : list;
+        const [x] = list.splice(from, 1);
+        dest.splice(to, 0, x);
+        draw();
+      }, false, () => [topRow, bottomRow]);
+      return n;
+    };
+    const pile = (which, cls, label, ends) => {
+      const list = which === "top" ? top : bottom;
+      const b = el("div", "pile-box " + cls);
+      b.dataset.pile = which;
+      b.style.minWidth = pileWidth;
+      b.append(el("div", "zone-label", label + " (" + list.length + ")"));
+      if (list.length > 1) {
+        const e = el("div", "ends");
+        e.append(el("span", "", ends[0]), el("span", "", ends[1]));
+        b.append(e);
+      }
+      const row = el("div", "choices");
+      list.forEach((i, pos) => row.append(node(i, which, pos)));
+      b.append(row);
+      return b;
+    };
+    const draw = () => {
+      hidePreview();
+      const t = pile("top", "", "Stays on top", ["◀ drawn first", "drawn later ▶"]);
+      const b = pile("bottom", "dest", bottomCaption, surveil ? ["◀ first", "last ▶"] : ["◀ higher", "very bottom ▶"]);
+      topRow = t.querySelector(".choices");
+      bottomRow = b.querySelector(".choices");
+      wrap.replaceChildren(t, b);
+    };
+    draw();
   }
 
   /**

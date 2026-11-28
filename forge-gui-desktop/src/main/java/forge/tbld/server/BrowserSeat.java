@@ -39,6 +39,7 @@ import forge.localinstance.properties.ForgePreferences.FPref;
 import forge.player.PlayerControllerHuman;
 import forge.trackable.TrackableCollection;
 import forge.util.ITriggerEvent;
+import forge.util.Localizer;
 import forge.util.collect.FCollection;
 import io.netty.channel.Channel;
 import io.netty.handler.codec.http.websocketx.TextWebSocketFrame;
@@ -117,6 +118,13 @@ public final class BrowserSeat implements IRemote {
     private final Map<Integer, CompletableFuture<JsonElement>> pending = new ConcurrentHashMap<>();
     /** The messages that carried those questions, resent when the browser reconnects. */
     private final Map<Integer, String> pendingMessages = new ConcurrentHashMap<>();
+    /**
+     * Scry and surveil are answered in one step: the browser's reply to "which cards go to the bottom" also carries the order
+     * of the cards that stay on top ({@code top}), by request id. It is held here until the engine asks for that order.
+     */
+    private final Map<Integer, JsonArray> arrangedTop = new ConcurrentHashMap<>();
+    /** The cards that stay on top, in the order the player chose, until the engine asks for that order (null otherwise). */
+    private List<Object> orderedTop;
     private volatile String lastPrompt;
     private volatile String lastButtons;
     private volatile String lastState;
@@ -294,6 +302,10 @@ public final class BrowserSeat implements IRemote {
         if (rid != null) {
             call.addProperty("rid", rid);
         }
+        if (isScryOrSurveil(g)) {
+            // The browser shows both piles at once, each in order, instead of two questions
+            call.addProperty("arrange", true);
+        }
         final String callJson = withoutIds(call).toString();
         if (DEBUG && (method == ProtocolMethod.setSelection || method == ProtocolMethod.updateButtons
                 || method == ProtocolMethod.showPromptMessage)) {
@@ -311,10 +323,43 @@ public final class BrowserSeat implements IRemote {
         write(callJson);
     }
 
+    /**
+     * The engine's question for the cards of a scry or surveil that go to the bottom or the graveyard ({@code many}), which
+     * it follows with a second question, the order of the cards that stay on top.
+     */
+    private static boolean isScryOrSurveil(final GuiGameEvent g) {
+        final Object[] a = g.getObjects();
+        if (g.getMethod() != ProtocolMethod.order || a.length < 6 || !(a[0] instanceof String title)) {
+            return false;
+        }
+        final Localizer l = Localizer.getInstance();
+        return title.equals(l.getMessage("lblSelectCardsToBeOutOnTheBottomOfYourLibrary"))
+                || title.equals(l.getMessage("lblSelectCardsToBePutIntoTheGraveyard"));
+    }
+
+    private static Set<Integer> cardIds(final List<Object> cards) {
+        final Set<Integer> ids = new HashSet<>();
+        for (final Object o : cards) {
+            ids.add(o instanceof CardView cv ? cv.getId() : o.hashCode());
+        }
+        return ids;
+    }
+
     /** Answers that are computed on the server. Returns null if the browser must be asked. */
     private Object autoAnswer(final GuiGameEvent g) {
         final Object[] a = g.getObjects();
         switch (g.getMethod()) {
+            case order: {
+                // The second question of a scry or surveil, the order of the cards that stay on top, was already
+                // answered together with the first: when the engine asks for exactly those cards, use that order
+                final List<Object> top = orderedTop;
+                orderedTop = null;
+                if (top == null || !(a[2] instanceof Integer min) || !(a[3] instanceof Integer max) || min != 0 || max != 0
+                        || !asList(a[5]).isEmpty() || !cardIds(asList(a[4])).equals(cardIds(top))) {
+                    return null;
+                }
+                return new IGuiGame.OrderResult<>(top, false);
+            }
             case assignCombatDamage: {
                 // All damage to the first blocker in the damage assignment order, which is always legal.
                 @SuppressWarnings("unchecked")
@@ -394,6 +439,11 @@ public final class BrowserSeat implements IRemote {
                 final List<Object> all = new ArrayList<>(source);
                 all.addAll(asList(a[5]));
                 final List<Object> ordered = none ? source : pick(all, v);
+                final JsonArray top = arrangedTop.remove(g.getId());
+                if (top != null) {
+                    final List<Object> keptOnTop = pick(all, top);
+                    orderedTop = keptOnTop.size() > 1 ? keptOnTop : null;
+                }
                 return new IGuiGame.OrderResult<>(ordered, false);
             }
             default:
@@ -466,8 +516,12 @@ public final class BrowserSeat implements IRemote {
             return;
         }
         if ("reply".equals(t)) {
-            final CompletableFuture<JsonElement> f = pending.get(msg.get("rid").getAsInt());
+            final int rid = msg.get("rid").getAsInt();
+            final CompletableFuture<JsonElement> f = pending.get(rid);
             if (f != null) {
+                if (msg.has("top") && msg.get("top").isJsonArray()) {
+                    arrangedTop.put(rid, msg.getAsJsonArray("top"));
+                }
                 f.complete(msg.get("v"));
             }
             return;
