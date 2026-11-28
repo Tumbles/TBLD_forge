@@ -24,6 +24,7 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -433,8 +434,8 @@ public class TbldPool {
 
     /**
      * Pictures are stored as JPEG files (quality 0.9, at most 375 x 523) to keep the repository small.
-     * The folders in "pictures.extra" only fill gaps: a card or back face with no picture in the main
-     * folder. There, a picture wider than tall of a double-faced card shows both faces side by side; its
+     * The folders in "pictures.extra" fill gaps (a card or back face with no picture in the main folder),
+     * and a PNG there replaces a JPG from the main folder. There, a picture wider than tall of a double-faced card shows both faces side by side; its
      * left half is the card's picture and its right half its back face's.
      */
     static void importPictures(final Path dir, final List<Path> extraDirs, final Map<String, Entry> cards, final Map<String, Entry> tokens)
@@ -486,21 +487,23 @@ public class TbldPool {
                 final String target = "TBLD " + name + ".jpg";
                 final String back = cards.containsKey(name) ? cards.get(name).get("back") : "";
                 final String backTarget = "TBLD " + back + ".jpg";
+                // A PNG is newer than a JPG of the same card, so it also replaces a JPG from the main folder
+                final Predicate<String> takes = t -> !wanted.containsKey(t)
+                    || isPng(f) && !isPng(sourceOf.get(t)) && sourceOf.get(t).getParent().equals(dir);
                 final boolean bothFaces = !back.isEmpty() && tokens.containsKey(back)
-                    && !(wanted.containsKey(target) && wanted.containsKey(backTarget)) && isWide(f);
-                if (bothFaces) {
-                    for (final String t : List.of(target, backTarget)) {
-                        if (!wanted.containsKey(t)) {
-                            wanted.put(t, source);
-                            sourceOf.put(t, f);
-                            halfOf.put(t, t.equals(target) ? 1 : 2);
-                            filled++;
+                    && (takes.test(target) || takes.test(backTarget)) && isWide(f);
+                for (final String t : bothFaces ? List.of(target, backTarget) : List.of(target)) {
+                    if (takes.test(t)) {
+                        if (wanted.containsKey(t)) {
+                            unmatched.add(wanted.get(t) + " (older: a PNG of the same card is in " + d.getFileName() + ")");
                         }
+                        wanted.put(t, source);
+                        sourceOf.put(t, f);
+                        if (bothFaces) {
+                            halfOf.put(t, t.equals(target) ? 1 : 2);
+                        }
+                        filled++;
                     }
-                } else if (!wanted.containsKey(target)) {
-                    wanted.put(target, source);
-                    sourceOf.put(target, f);
-                    filled++;
                 }
             }
         }
