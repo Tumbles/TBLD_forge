@@ -1,13 +1,17 @@
 package forge.ai;
 
+import forge.game.GameEntity;
 import forge.game.card.Card;
 import forge.game.card.CardLists;
 import forge.game.card.CardView;
 import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
+import forge.game.spellability.TargetChoices;
+import forge.game.spellability.TargetRestrictions;
 import forge.game.zone.ZoneType;
 import org.tinylog.Logger;
 
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -110,7 +114,36 @@ public final class AvailableActions {
             return true;
         }
         // TODO include RemoveDeck:All when they weren't used
-        return ComputerUtilMana.canPayManaCost(sa, player, 0, false);
+        return ComputerUtilMana.canPayManaCost(sa, player, 0, false) || canAffordWithTargets(sa, player);
+    }
+
+    /**
+     * TBLD (Brett, 2026-11-28, Battlefield Thaumaturge): some cost reductions depend on what the spell targets ("costs 1 less for
+     * each creature it targets"), and nothing is targeted while looking for plays. When the cost isn't payable as it is, try it as
+     * if the most the spell can target were targeted, creatures first, so a spell that would be affordable once its targets are
+     * chosen counts as a play (and is highlighted, and isn't passed over by auto-pass).
+     */
+    private static boolean canAffordWithTargets(SpellAbility sa, Player player) {
+        if (!sa.usesTargeting() || sa.getTargetRestrictions() == null || sa.getActivatingPlayer() == null) {
+            return false;
+        }
+        final TargetRestrictions tr = sa.getTargetRestrictions();
+        final List<GameEntity> candidates = tr.getAllCandidates(sa);
+        final int most = Math.min(candidates.size(), tr.getMaxTargets(sa.getHostCard(), sa));
+        if (most < 1) {
+            return false;
+        }
+        candidates.sort(Comparator.comparing((GameEntity e) -> !(e instanceof Card c && c.isCreature())));
+        final TargetChoices before = sa.getTargets();
+        try {
+            sa.resetTargets();
+            for (int i = 0; i < most; i++) {
+                sa.getTargets().add(candidates.get(i));
+            }
+            return ComputerUtilMana.canPayManaCost(sa, player, 0, false);
+        } finally {
+            sa.setTargets(before);
+        }
     }
 
     private static boolean checkTimeout(long deadlineNanos, long timeoutMs) {
