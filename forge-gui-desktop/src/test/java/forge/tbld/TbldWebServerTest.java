@@ -85,6 +85,10 @@ public class TbldWebServerTest extends AITest {
             AssertJUnit.assertTrue("seat 2 was not asked to put a card on the bottom" + report, bot2.returnPrompts > 0);
             AssertJUnit.assertFalse("seat 2 was asked to put a card on the bottom before keeping" + report, bot2.returnPromptBeforeKeep);
             AssertJUnit.assertTrue("seat 2 never had 6 cards in hand and 34 in library" + report, bot2.sawMulliganResult);
+            // The client lights the hand up for the whole of the mulligans: the snapshot says so until the last card is on the bottom
+            AssertJUnit.assertTrue("the snapshot never said the mulligans were on" + report, bot2.mulliganFlagWasOn);
+            AssertJUnit.assertTrue("the snapshot said the mulligans were over while a card was still to be put on the bottom" + report, bot2.mulliganFlagOnWhileBottoming);
+            AssertJUnit.assertTrue("the snapshot never said the mulligans were over" + report, bot2.mulliganFlagWentOff);
 
             // Auto-pass: seat 1 is never asked for priority when it has nothing to do, but still is when it has
             AssertJUnit.assertEquals("seat 1 (auto-pass on) got priority prompts with nothing to play" + report, 0, bot1.idlePriorityPrompts);

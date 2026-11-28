@@ -583,6 +583,16 @@ function counterChip(name, n) {
   return chip;
 }
 
+/** What marks a card in exile as one that comes back or can still be used: a symbol, with the label on hover. */
+const EXILE_MARK_SYMBOLS = { delayed: "↺", foretold: "✦", plotted: "◎", suspended: "⏳", adventure: "❖", mayplay: "▶", exiledwith: "⚓" };
+function exileMarkChip(m) {
+  const chip = el("div", "cnt-chip sym kw");
+  chip.append(el("i", "", EXILE_MARK_SYMBOLS[m.kind] || "?"));
+  chip.dataset.mark = m.kind;
+  chip.dataset.label = chip.title = m.label;
+  return chip;
+}
+
 /** A keyword an effect has given a card: its symbol (the initials when it has none), with its name on hover. */
 function keywordChip(name) {
   const chip = el("div", "cnt-chip sym kw");
@@ -634,6 +644,21 @@ function cardEl(c, ctx, extra = {}) {
   if (c.attacking !== undefined) d.classList.add("attacking");
   if (c.blocking !== undefined) d.classList.add("blocking");
   d.append(face(c));
+  if (ctx === "viewer" && (c.exileMarks || c.counters)) {
+    // In the zone viewer: what marks an exiled card as one that comes back or can still be used, and its counters
+    const b = el("div", "badges");
+    if (c.exileMarks && c.exileMarks.length) {
+      const kws = el("div", "kws");
+      for (const m of c.exileMarks) kws.append(exileMarkChip(m));
+      b.append(kws);
+    }
+    if (c.counters) {
+      const cnts = el("div", "cnts");
+      for (const [k, v] of Object.entries(c.counters)) cnts.append(counterChip(k, v));
+      b.append(cnts);
+    }
+    d.append(b);
+  }
 
   if (!c.hidden && (ctx === "bf" || ctx === "chosen")) {
     const b = el("div", "badges");
@@ -695,6 +720,8 @@ document.addEventListener("mousemove", e => {
 function hideStalePreview() { if (previewNode && !previewNode.isConnected) hidePreview(); }
 function showPreview(c, e) {
   const pv = document.getElementById("preview");
+  // A face-down card this player may look at (their foretold card) is shown as what it is
+  if (c.peek) c = { ...c, ...c.peek, faceDown: false, peek: undefined };
   previewFor = c;
   if (c.effect) {
     // An effect: its art, larger, and what it does
@@ -718,6 +745,7 @@ function showPreview(c, e) {
   if (c.tapped) lines.push("Tapped");
   for (const [, , full] of statusTags(c)) lines.push(full[0].toUpperCase() + full.slice(1));
   for (const k of c.granted || []) lines.push(k);
+  for (const m of c.exileMarks || []) lines.push(m.label);
   if (c.counters) for (const [k, v] of Object.entries(c.counters)) lines.push(v + " " + k + " counter" + (v > 1 ? "s" : ""));
   if (c.token) lines.push("Token");
   if (c.known) lines.push("Your opponent knows this card");
@@ -928,7 +956,6 @@ function clearButtons() { document.getElementById("buttons").replaceChildren(); 
 let spentTimer = null;
 function renderButtons(l1, l2, en1, en2) {
   if (spentTimer) { clearTimeout(spentTimer); spentTimer = null; }
-  mulliganDecision = l1 === "Keep" && l2 === "Mulligan";
   lightHand();
   const b = document.getElementById("buttons");
   clearButtons();
@@ -1062,13 +1089,12 @@ function renderHalf(sec, p, mine, attachments) {
 }
 
 /**
- * The hand is lit up while the prompt asks for cards from it (not just a spell to cast), and while the player decides on a
- * mulligan (the buttons are Keep and Mulligan; Brett, 2026-11-28).
+ * The hand is lit up while the prompt asks for cards from it (not just a spell to cast), and for the whole of the mulligans, from
+ * the first hand to the last card put on the bottom, also between the questions (the snapshot's `mulligan`; Brett, 2026-11-28).
  */
-let mulliganDecision = false;
 function handIsLit(p) {
   const inHand = new Set(Array.isArray(p.hand) ? p.hand.map(c => c.id) : []);
-  return mulliganDecision || (!!selection && (selection.cards || []).some(id => inHand.has(id)));
+  return !!(state && state.mulligan) || (!!selection && (selection.cards || []).some(id => inHand.has(id)));
 }
 function lightHand() {
   const me = state && state.players ? state.players.find(p => p.id === state.me) : null;
@@ -1313,7 +1339,16 @@ function renderViewer() {
   for (const x of sections) {
     const grid = el("div", "choices");
     if (sections.length > 1) grid.append(el("div", "zone-label", x.title));
-    for (const c of [...x.cards].reverse()) grid.append(cardEl(c, "viewer", { noClick: !sel.has(c.id) }));
+    for (const c of [...x.cards].reverse()) {
+      const node = cardEl(c, "viewer", { noClick: !sel.has(c.id) });
+      // Casting or playing a card from the viewer (foretold, flashback, "you may play it from exile") closes it; choosing a card
+      // from it (a target) doesn't: the window stays open for the next choice
+      if (sel.has(c.id) && !(selection && (selection.cards || []).includes(c.id)) && !node._closesViewer) {
+        node._closesViewer = true;
+        node.addEventListener("click", () => closeViewer(false));
+      }
+      grid.append(node);
+    }
     if (!x.cards.length) grid.append(el("div", "zone-label", "Empty"));
     pop.append(grid);
   }

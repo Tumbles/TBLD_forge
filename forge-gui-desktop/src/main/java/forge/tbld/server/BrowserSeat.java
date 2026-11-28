@@ -11,9 +11,11 @@ import forge.card.MagicColor;
 import forge.card.mana.ManaAtom;
 import forge.deck.CardPool;
 import forge.game.GameEntityView;
+import forge.game.GameStage;
 import forge.game.GameLogEntry;
 import forge.game.GameView;
 import forge.game.keyword.KeywordView;
+import forge.game.card.Card;
 import forge.game.card.CardView;
 import forge.game.card.CardView.CardStateView;
 import forge.game.card.CounterType;
@@ -989,7 +991,10 @@ public final class BrowserSeat implements IRemote {
 
     /** What is printed on the card: name, cost, type, text, power and toughness, colors and a picture. */
     private static void addFace(final JsonObject j, final CardView cv) {
-        final CardStateView s = cv.getCurrentState();
+        addFace(j, cv, cv.getCurrentState());
+    }
+
+    private static void addFace(final JsonObject j, final CardView cv, final CardStateView s) {
         if (s == null) {
             return;
         }
@@ -1161,6 +1166,22 @@ public final class BrowserSeat implements IRemote {
             return j;
         }
         addFace(j, cv);
+        // A face-down card this player may look at (their foretold card in exile, a morph they control) shows its real face when
+        // hovered: the face-down picture stays on the board (Brett, 2026-11-28)
+        if (cv.isFaceDown() && cv.getAlternateState() != null && me != null
+                && (cv.getZone() == ZoneType.Exile ? cv.canBeShownTo(me) : cv.canFaceDownBeShownTo(me))) {
+            final JsonObject peek = new JsonObject();
+            addFace(peek, cv, cv.getAlternateState());
+            j.add("peek", peek);
+        }
+        // What marks a card in exile as one that comes back or can still be used
+        if (cv.getZone() == ZoneType.Exile && getController() instanceof PlayerControllerHuman pch && pch.getGame() != null) {
+            final Card found = pch.getGame().findById(cv.getId());
+            final JsonArray marks = ExileMarks.of(found);
+            if (!marks.isEmpty()) {
+                j.add("exileMarks", marks);
+            }
+        }
         j.addProperty("tapped", cv.isTapped());
         j.addProperty("sick", cv.isSick());
         j.addProperty("damage", cv.getDamage());
@@ -1331,6 +1352,8 @@ public final class BrowserSeat implements IRemote {
         j.addProperty("phaseId", gv.getPhase() == null ? "" : gv.getPhase().name());
         j.addProperty("activePlayer", gv.getPlayerTurn() == null ? -1 : gv.getPlayerTurn().getId());
         j.addProperty("gameOver", gv.isGameOver());
+        // The mulligans, from the first hand to the last card put on the bottom: the client lights the hand up for all of it
+        j.addProperty("mulligan", gv.getGame() != null && gv.getGame().getAge() == GameStage.Mulligan);
         // This player is passing priority until the end of the turn ("Yield all", or End Turn)
         final IGameController controller = getController();
         j.addProperty("yieldAll", controller != null && controller.getYieldController().autoPassUntilEndOfTurn());

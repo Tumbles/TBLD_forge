@@ -59,6 +59,25 @@ public class TriggerHandler {
         delayedTriggers.add(trig);
     }
 
+    /**
+     * TBLD: the delayed triggers waiting to do something with this card: rebound's "cast it at your next upkeep", the return of
+     * a card that was exiled for a while. The client marks such a card in the exile zone.
+     */
+    public final List<Trigger> getDelayedTriggersRemembering(final Card card) {
+        final List<Trigger> all = new ArrayList<>(delayedTriggers);
+        all.addAll(playerDefinedDelayedTriggers.values());
+        final List<Trigger> result = new ArrayList<>();
+        for (final Trigger t : all) {
+            for (final Object o : t.getTriggerRemembered()) {
+                if (o instanceof Card c && c.getId() == card.getId()) {
+                    result.add(t);
+                    break;
+                }
+            }
+        }
+        return result;
+    }
+
     public final void clearDelayedTrigger() {
         delayedTriggers.clear();
     }

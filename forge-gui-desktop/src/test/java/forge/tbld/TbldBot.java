@@ -92,6 +92,11 @@ final class TbldBot implements WebSocket.Listener {
     volatile int myLife = Integer.MIN_VALUE;
     volatile boolean keepPressed;
     volatile int returnPrompts;
+    /** The snapshot's `mulligan` flag as last seen, whether it was ever on, whether it went off after being on, and whether it was on when the cards for the bottom were asked for. */
+    volatile boolean mulliganFlag;
+    volatile boolean mulliganFlagWasOn;
+    volatile boolean mulliganFlagWentOff;
+    volatile boolean mulliganFlagOnWhileBottoming;
     volatile boolean returnPromptBeforeKeep;
     volatile boolean sawMulliganResult;
     volatile boolean resetReceived;
@@ -324,6 +329,9 @@ final class TbldBot implements WebSocket.Listener {
                         }
                         if (prompt.contains("Return ") && prompt.contains("bottom of your library")) {
                             returnPrompts++;
+                            if (mulliganFlag) {
+                                mulliganFlagOnWhileBottoming = true;
+                            }
                             if (!keepPressed) {
                                 returnPromptBeforeKeep = true;
                             }
@@ -369,6 +377,14 @@ final class TbldBot implements WebSocket.Listener {
 
     private void observe(final JsonObject s) {
         state = s;
+        if (s.has("mulligan")) {
+            mulliganFlag = s.get("mulligan").getAsBoolean();
+            if (mulliganFlag) {
+                mulliganFlagWasOn = true;
+            } else if (mulliganFlagWasOn) {
+                mulliganFlagWentOff = true;
+            }
+        }
         if (!s.has("turn")) {
             return;
         }

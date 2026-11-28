@@ -556,6 +556,49 @@ selectionMsg({ cards: [], min: 0, max: 0, targets: [], chosen: [], actionable: [
 send({ t: "state", state: makeState() });
 await settle();
 
+// exiled cards that come back or can still be used are marked in the exile zone, with the label on hover; a foretold card shows its real face
+const reboundCard = card(120, "Artful Maneuver", "Flash Sorcery", { cost: "{W}", colors: "W", set: "TBLD", img: undefined,
+  exileMarks: [{ kind: "delayed", label: "At the beginning of your next upkeep, you may cast Artful Maneuver without paying its mana cost." }] });
+const suspendedCard = card(121, "Rift Bolt", "Sorcery", { cost: "{2}{R}", colors: "R", counters: { Time: 2 }, exileMarks: [{ kind: "suspended", label: "Suspended with 2 time counter(s)" }] });
+const foretoldCard = card(122, "Face-down card", "", { img: "/pics/" + encodeURIComponent("TBLD Player One.jpg"), faceDown: true,
+  exileMarks: [{ kind: "foretold", label: "Foretold: you may cast it for its foretell cost on a later turn" }],
+  peek: { name: "Augury Raven", type: "Creature - Bird", cost: "{3}{U}", colors: "U", img: img("Augury Raven") } });
+const withExile = makeState();
+withExile.players[0].exile = [reboundCard, suspendedCard, foretoldCard, card(123, "Gone", "Sorcery")];
+send({ t: "state", state: withExile });
+await settle();
+await page.click('#half-me .pile[data-zone="Exile"]');
+check(await count('#viewer .kws .cnt-chip[data-mark="delayed"]') === 1 && await count('#viewer .kws .cnt-chip[data-mark="suspended"]') === 1
+  && await count('#viewer .kws .cnt-chip[data-mark="foretold"]') === 1, "exiled cards that come back or can still be used have a chip");
+check(await count('#viewer .card[data-id="123"] .cnt-chip') === 0, "a card that is just gone has none");
+check((await page.locator('#viewer .cnt-chip[data-mark="delayed"]').getAttribute("data-label")).includes("next upkeep"), "the chip's label says what will happen");
+check(await count('#viewer .card[data-id="121"] .cnt-chip[data-counter="Time"]') === 1, "a suspended card shows its time counters");
+await page.hover('#viewer .card[data-id="120"]');
+check((await page.locator("#preview .pv-info").textContent()).includes("next upkeep"), "hovering an exiled card lists what will happen to it");
+await page.hover('#viewer .card[data-id="122"]');
+check(await visible("#preview") && (await page.locator("#preview img").first().getAttribute("src")).includes("Augury"), "hovering a foretold card of yours shows the card, not the foretell token");
+await page.mouse.move(5, 5);
+await page.click('#viewer button:text-is("Close")');
+send({ t: "state", state: makeState() });
+await settle();
+
+// casting or playing a card from the exile zone (or a graveyard) closes the window; it is a play (actionable), not a choice
+const castable = card(130, "Foretold Thing", "Sorcery", { cost: "{1}{U}", colors: "U" });
+const exileCast = makeState();
+exileCast.players[0].exile = [castable, card(131, "Gone", "Sorcery")];
+send({ t: "state", state: exileCast });
+selectionMsg({ cards: [], min: 0, max: 0, targets: [], chosen: [], actionable: [130] });
+await settle();
+await page.click('#half-me .pile[data-zone="Exile"]');
+check(await visible("#viewer") && await count("#viewer .card.selectable") === 1, "the exile window marks the card that can be cast");
+const beforeCast = received.length;
+await page.click('#viewer .card[data-id="130"]');
+check(!!(await waitFor(() => received.slice(beforeCast).find(m => m.t === "act" && m.m === "card" && m.id === 130), "a cast from exile")), "clicking it casts it");
+check(!(await visible("#viewer")), "and the exile window closes");
+selectionMsg({ cards: [], min: 0, max: 0, targets: [], chosen: [], actionable: [] });
+send({ t: "state", state: makeState() });
+await settle();
+
 // emblems: each player's starting emblem is shown at the end of the battlefield's back row, with its
 // picture; this player's can be used
 check(await count('#half-me [data-row="back"] [data-zone="Command"] .card[data-name="Player One"]') === 1, "this player's emblem is in the back row");
@@ -591,13 +634,21 @@ check(!!(await waitFor(() => received.find(m => m.t === "act" && m.m === "player
 selectionMsg({ cards: [], min: 0, max: 0, targets: [], chosen: [], actionable: [] });
 await settle();
 check(!(await page.locator("#half-me .hand").evaluate(e => e.classList.contains("choosing"))), "the hand is not lit up while only casting");
-// the hand is lit up during the mulligan decision (the buttons are Keep and Mulligan), and no longer afterwards
+// the hand is lit up for the whole of the mulligans (the snapshot says so), also between the questions, and no longer afterwards
+send({ t: "state", state: makeState({ mulligan: true }) });
 call("updateButtons", [{ player: 1 }, "Keep", "Mulligan", true, true, false]);
 await settle();
 check(await page.locator("#half-me .hand").evaluate(e => e.classList.contains("choosing")), "the hand is lit up while deciding on a mulligan");
-call("updateButtons", [{ player: 1 }, "OK", "End Turn", true, true, false]);
+call("updateButtons", [{ player: 1 }, "", "", false, false, false]);
 await settle();
-check(!(await page.locator("#half-me .hand").evaluate(e => e.classList.contains("choosing"))), "and not once the decision is made");
+check(await page.locator("#half-me .hand").evaluate(e => e.classList.contains("choosing")), "and between the mulligan questions, when there are no buttons");
+call("updateButtons", [{ player: 1 }, "OK", "", true, false, false]);
+send({ t: "state", state: makeState({ mulligan: true }) });
+await settle();
+check(await page.locator("#half-me .hand").evaluate(e => e.classList.contains("choosing")), "and while choosing the cards to put on the bottom");
+send({ t: "state", state: makeState() });
+await settle();
+check(!(await page.locator("#half-me .hand").evaluate(e => e.classList.contains("choosing"))), "and not once the mulligans are over");
 call("updateButtons", [{ player: 1 }, "", "", false, false, false]);
 
 // choosing cards from the hand (discard, exile): the whole hand is lit up like the decision panel

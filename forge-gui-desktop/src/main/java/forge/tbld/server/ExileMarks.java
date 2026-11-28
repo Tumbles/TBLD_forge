@@ -1,0 +1,54 @@
+package forge.tbld.server;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import forge.game.card.Card;
+import forge.game.card.CounterEnumType;
+import forge.game.trigger.Trigger;
+
+/**
+ * What marks a card in the exile zone as one that isn't just gone (Brett, 2026-11-28): a rebound card waiting for its upkeep, a
+ * foretold, suspended or plotted card, one on an adventure, one the player may play from exile, one exiled with another card.
+ * Each mark is {kind, label}; the client shows a chip for it, with the label on hover.
+ */
+final class ExileMarks {
+    private ExileMarks() {
+    }
+
+    private static void add(final JsonArray marks, final String kind, final String label) {
+        final JsonObject m = new JsonObject();
+        m.addProperty("kind", kind);
+        m.addProperty("label", label);
+        marks.add(m);
+    }
+
+    static JsonArray of(final Card card) {
+        final JsonArray marks = new JsonArray();
+        if (card == null || card.getGame() == null) {
+            return marks;
+        }
+        // Rebound, or a card that comes back later: the delayed trigger says what will happen
+        for (final Trigger t : card.getGame().getTriggerHandler().getDelayedTriggersRemembering(card)) {
+            final String description = t.getParamOrDefault("TriggerDescription", "");
+            add(marks, "delayed", description.isEmpty() ? "Something will happen to it later" : description.replace("CARDNAME", card.getName()));
+        }
+        if (card.isForetold()) {
+            add(marks, "foretold", "Foretold: you may cast it for its foretell cost on a later turn");
+        }
+        if (card.isPlotted()) {
+            add(marks, "plotted", "Plotted: you may cast it without paying its mana cost on a later turn");
+        }
+        if (card.hasSuspend()) {
+            add(marks, "suspended", "Suspended with " + card.getCounters(CounterEnumType.TIME) + " time counter(s): it is cast when the last one is removed");
+        }
+        if (card.isOnAdventure()) {
+            add(marks, "adventure", "On an adventure: you may cast it later as the creature");
+        } else if (marks.isEmpty() && !card.getMayPlay().isEmpty()) {
+            add(marks, "mayplay", "You may play it from exile");
+        }
+        if (marks.isEmpty() && card.getExiledWith() != null && !card.getExiledWith().equals(card)) {
+            add(marks, "exiledwith", "Exiled with " + card.getExiledWith().getName());
+        }
+        return marks;
+    }
+}
