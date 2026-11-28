@@ -142,6 +142,16 @@ public abstract class PlayerController {
     public abstract CardCollectionView choosePermanentsToDestroy(SpellAbility sa, int min, int max, CardCollectionView validTargets, String message);
 
     public abstract Integer announceRequirements(SpellAbility ability, int min, int max, String announce);
+
+    /** TBLD: whether this player pays for the X of a spell or ability as the mana goes in, instead of choosing it first. */
+    public boolean paysForXAsTheyPay(final SpellAbility ability) {
+        return false;
+    }
+
+    /** TBLD: the most X this player could pay for, as the starting point when X is paid for as the mana goes in. */
+    public int maxXToPayFor(final SpellAbility ability) {
+        return 0;
+    }
     public abstract TargetChoices chooseNewTargetsFor(SpellAbility ability, Predicate<GameObject> filter, boolean optional);
     public abstract boolean chooseTargetsFor(SpellAbility currentAbility); // this is bad a function for it assigns targets to sa inside its body
 

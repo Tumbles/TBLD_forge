@@ -667,6 +667,8 @@ public final class BrowserSeat implements IRemote {
             if (controller != null) {
                 setPref(controller, FPref.YIELD_HOLD_PRIORITY, String.valueOf(holdPriority));
                 setPref(controller, FPref.YIELD_AUTO_STACK_ABILITIES, String.valueOf(autoStack));
+                // The X of a spell is paid for as the mana goes in, not chosen first (Brett, 2026-11-28)
+                setPref(controller, FPref.YIELD_X_WHILE_PAYING, "true");
                 // "Yield all" passes everything until the end of the turn: an opponent's spell or attack does not
                 // end it (Forge's defaults do); the player switches it off to respond
                 setPref(controller, FPref.YIELD_INTERRUPT_ON_OPPONENT_SPELL, "false");

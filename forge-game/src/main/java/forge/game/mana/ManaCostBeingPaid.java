@@ -427,6 +427,36 @@ public class ManaCostBeingPaid {
         }
     }
 
+    /** TBLD: how much of what is still unpaid is for X (X is paid last, after the rest of the cost). */
+    public final int getUnpaidXMana() {
+        int unpaid = 0;
+        for (final ShardCount sc : unpaidShards.values()) {
+            unpaid += Math.min(sc.xCount, sc.totalCount);
+        }
+        return unpaid;
+    }
+
+    /** TBLD: takes the unpaid mana for X out of the cost, and says how much it was. */
+    public final int removeUnpaidXMana() {
+        int removed = 0;
+        for (final Iterator<ShardCount> it = unpaidShards.values().iterator(); it.hasNext();) {
+            final ShardCount sc = it.next();
+            final int x = Math.min(sc.xCount, sc.totalCount);
+            sc.totalCount -= x;
+            sc.xCount = 0;
+            removed += x;
+            if (sc.totalCount <= 0) {
+                it.remove();
+            }
+        }
+        return removed;
+    }
+
+    /** TBLD: puts mana for X back into the cost (generic). */
+    public final void addUnpaidXMana(final int toAdd) {
+        increaseShard(ManaCostShard.GENERIC, toAdd, true);
+    }
+
     public final int getGenericManaAmount() {
         ShardCount sc = unpaidShards.get(ManaCostShard.GENERIC);
         if (sc != null) {

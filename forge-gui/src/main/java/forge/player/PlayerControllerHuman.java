@@ -408,6 +408,50 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
                 host.getTranslatedName()), min, max, min + 9);
     }
 
+    /** The parts of a targeting ability that can name X: when they do, X has to be chosen before the targets are. */
+    private static final String[] TARGET_PARAMS = { "TargetMin", "TargetMax", "ValidTgts", "TargetRestriction", "TgtPrompt", "TargetsWithDefinedController" };
+
+    /**
+     * TBLD (Brett, 2026-11-28): the X of a spell or ability is paid for as the mana goes in: it counts up as the player puts in
+     * mana beyond the rest of the cost, and they confirm. Not when X is paid with one colour or announced by the card, appears
+     * in a cost other than mana, or decides the targets (up to X targets, a creature with mana value X or less, damage divided
+     * among targets): those still ask first.
+     */
+    @Override
+    public boolean paysForXAsTheyPay(final SpellAbility sa) {
+        if (sa == null || sa.getPayCosts() == null || !yieldController.getBoolPref(FPref.YIELD_X_WHILE_PAYING)) {
+            return false;
+        }
+        final Cost cost = sa.getPayCosts();
+        if (cost.getTotalMana().countX() != 1 || sa.hasParam("XColor") || sa.hasParam("Announce") || sa.isCopied()) {
+            return false;
+        }
+        for (final CostPart part : cost.getCostParts()) {
+            if (!(part instanceof CostPartMana) && "X".equals(part.getAmount())) {
+                return false;
+            }
+        }
+        for (SpellAbility part = sa; part != null; part = part.getSubAbility()) {
+            if (!part.usesTargeting()) {
+                continue;
+            }
+            if (part.hasParam("DividedAsYouChoose")) {
+                return false;
+            }
+            for (final String key : TARGET_PARAMS) {
+                if (part.getParamOrDefault(key, "").contains("X")) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    @Override
+    public int maxXToPayFor(final SpellAbility sa) {
+        return Math.max(0, ComputerUtilMana.getAvailableManaEstimate(player) - sa.getPayCosts().getTotalMana().getCMC());
+    }
+
     /** TBLD: a person's prompt for the objects of an optional effect has a button for choosing none. */
     @Override
     public boolean choosingIncludesDeclining() {

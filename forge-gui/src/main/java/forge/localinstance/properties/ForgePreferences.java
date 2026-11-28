@@ -153,6 +153,8 @@ public class ForgePreferences extends AbstractPreferences<ForgePreferences.FPref
         YIELD_HOLD_PRIORITY ("true"),
         // TBLD: on, the player's simultaneous triggered abilities go on the stack in the order they triggered, without asking
         YIELD_AUTO_STACK_ABILITIES ("false"),
+        // TBLD: on, the X of a spell is paid for as the mana goes in (it counts up, and the player confirms) instead of chosen first
+        YIELD_X_WHILE_PAYING ("false"),
         YIELD_AVAILABLE_ACTIONS_BUDGET_MS ("0"),
         YIELD_SKIP_PHASE_DELAY ("false"),
         YIELD_SKIP_RESOLVE_DELAY ("false"),

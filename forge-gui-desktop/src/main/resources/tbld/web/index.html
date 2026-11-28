@@ -909,7 +909,8 @@ function renderButtons(l1, l2, en1, en2) {
   clearButtons();
   if (l1) {
     const x = el("button", "btn primary dbtn", l1); x.disabled = !en1; x.onclick = () => press("ok");
-    (l1 === "Auto" ? payBox() : b).append(x);
+    // Auto, and the button that confirms X while it is paid for as the mana goes in ("Confirm X = 2"), sit in the player's bar
+    (l1 === "Auto" || l1.startsWith("Confirm X") ? payBox() : b).append(x);
   }
   // While an action can be undone, Forge's priority prompt shows Undo in End Turn's place. End Turn
   // stays in its usual place (it turns on Yield all) and Undo comes after it.

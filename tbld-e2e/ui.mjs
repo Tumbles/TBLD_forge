@@ -847,6 +847,18 @@ check(JSON.stringify(await dmgValues()) === '["3","2","1"]' && !(await page.loca
 await page.keyboard.press("Space");
 check(JSON.stringify((await replyFor(17))?.v) === "[3,2,1]", "the answer holds the defender's damage last");
 
+// the button that confirms X while it is paid for as the mana goes in sits in the player's bar, like Auto
+call("updateButtons", [{ player: 1 }, "Auto", "Cancel", true, true, false]);
+await settle();
+check(await count("#paybtn button:text-is('Auto')") === 1, "Auto sits in the player's bar");
+call("updateButtons", [{ player: 1 }, "Confirm X = 2", "Cancel", true, true, false]);
+await settle();
+check(await count("#paybtn button:text-is('Confirm X = 2')") === 1 && await count("#buttons button:text-is('Confirm X = 2')") === 0, "the button that confirms X sits in the player's bar too");
+call("updateButtons", [{ player: 1 }, "Auto", "Decline", true, true, false]);
+await settle();
+check(await count("#buttons button:text-is('Decline')") === 1, "a payment for an effect shows a Decline button");
+call("updateButtons", [{ player: 1 }, "", "", false, false, false]);
+
 // ordering simultaneous abilities: a list from the top, the first to resolve; the tiles are dragged into place
 const sas = [
   { sa: 301, text: "Crackling Cyclops - Whenever you cast a noncreature spell, Crackling Cyclops gets +3/+0 until end of turn." },

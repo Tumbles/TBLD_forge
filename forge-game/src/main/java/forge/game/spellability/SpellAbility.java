@@ -2576,6 +2576,18 @@ public abstract class SpellAbility extends CardTraitBase implements ISpellAbilit
     public Integer getXManaCostPaid() {
         return xManaCostPaid;
     }
+
+    /**
+     * TBLD: -1, or the least X when X is paid for as the mana goes in: the player pays the rest of the cost, then more
+     * mana for X, and confirms. Until they do, the X above is the most they could pay for.
+     */
+    private int xPaidAsTheyPay = -1;
+    public int getXPaidAsTheyPay() {
+        return xPaidAsTheyPay;
+    }
+    public void setXPaidAsTheyPay(final int minX) {
+        xPaidAsTheyPay = minX;
+    }
     public void setXManaCostPaid(final Integer n) {
         xManaCostPaid = n;
     }

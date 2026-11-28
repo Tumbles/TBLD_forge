@@ -771,6 +771,14 @@ public class PlaySpellAbility {
                 boolean replacedXshard = ability.isSpell() && ability.getHostCard().getManaCost().countX() > 0 && !cost.hasXInAnyCostPart();
                 if (("Count$xPaid".equals(sVar) && !replacedXshard) || sVar.isEmpty()) {
                     Range<Integer> range = AbilityUtils.getAnnouncementBounds(ability, "X");
+                    if (controller.paysForXAsTheyPay(ability)) {
+                        // TBLD: X isn't asked: the cost starts with as much X as the player could pay for, and the payment input
+                        // takes out what they don't pay for when they confirm
+                        final int most = Math.max(range.getMinimum(), Math.min(range.getMaximum(), controller.maxXToPayFor(ability)));
+                        ability.setXManaCostPaid(most);
+                        ability.setXPaidAsTheyPay(range.getMinimum());
+                        return true;
+                    }
                     final Integer value = controller.announceRequirements(ability, range.getMinimum(), range.getMaximum(), "X");
                     if (value == null) {
                         return false;

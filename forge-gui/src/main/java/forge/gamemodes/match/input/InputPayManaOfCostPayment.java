@@ -18,9 +18,20 @@ import java.util.List;
 
 public class InputPayManaOfCostPayment extends InputPayMana {
 
+    /**
+     * TBLD (Brett, 2026-11-28): X is paid for as the mana goes in. The cost starts with as much X as the player could pay for
+     * ({@code xMost}); they pay the rest of the cost, then as much more mana as they want for X, and press OK, which takes
+     * the mana they didn't pay out of X. X is what they paid. Auto pays only the rest of the cost.
+     */
+    private final boolean xAsTheyPay;
+    private final int xMost;
+    private volatile boolean autoHolding;
+
     public InputPayManaOfCostPayment(final PlayerControllerHuman controller, ManaCostBeingPaid cost, SpellAbility spellAbility, Player payer, ManaConversionMatrix matrix, boolean effect) {
         super(controller, spellAbility, payer, effect);
         manaCost = cost;
+        xMost = cost.getUnpaidXMana();
+        xAsTheyPay = spellAbility.getXPaidAsTheyPay() >= 0 && xMost > 0;
         extraMatrix = matrix;
         applyMatrix();
 
@@ -37,13 +48,77 @@ public class InputPayManaOfCostPayment extends InputPayMana {
         saPaidFor.setManaCostBeingPaid(manaCost);
 
         // TBLD: when the floating mana covers the whole cost, it is spent without asking
-        if (!manaCost.isPaid() && !payer.getManaPool().isEmpty()) {
+        if (!xAsTheyPay && !manaCost.isPaid() && !payer.getManaPool().isEmpty()) {
             List<Mana> test = new ArrayList<>();
             boolean covered = payer.getManaPool().payManaCostFromPool(new ManaCostBeingPaid(manaCost), spellAbility, true, test);
             payer.getManaPool().refundMana(test);
             if (covered) {
                 payer.getManaPool().payManaCostFromPool(manaCost, spellAbility, false, spellAbility.getPayingMana());
             }
+        }
+    }
+
+    /** The cost without the mana for X. */
+    private ManaCostBeingPaid withoutX() {
+        final ManaCostBeingPaid fixed = new ManaCostBeingPaid(manaCost);
+        fixed.removeUnpaidXMana();
+        return fixed;
+    }
+
+    private boolean xMayBeConfirmed() {
+        return xAsTheyPay && withoutX().isPaid();
+    }
+
+    private int xSoFar() {
+        return xMost - manaCost.getUnpaidXMana();
+    }
+
+    @Override
+    protected boolean isAlreadyPaid() {
+        return !autoHolding && super.isAlreadyPaid();
+    }
+
+    @Override
+    protected String mainButtonLabel() {
+        return xMayBeConfirmed() ? "Confirm X = " + xSoFar() : super.mainButtonLabel();
+    }
+
+    @Override
+    protected boolean mainButtonEnabled(final boolean autoPayable) {
+        return xMayBeConfirmed() ? xSoFar() >= spellAbilityMinX() : super.mainButtonEnabled(autoPayable);
+    }
+
+    private int spellAbilityMinX() {
+        return Math.max(0, saPaidFor.getXPaidAsTheyPay());
+    }
+
+    @Override
+    protected void onOk() {
+        if (xMayBeConfirmed()) {
+            if (xSoFar() >= spellAbilityMinX()) {
+                final int notPaid = manaCost.removeUnpaidXMana();
+                saPaidFor.setXManaCostPaid(xMost - notPaid);
+                onStateChanged();
+            }
+            return;
+        }
+        super.onOk();
+    }
+
+    @Override
+    protected int holdBackFromAuto() {
+        if (!xAsTheyPay) {
+            return 0;
+        }
+        autoHolding = true;
+        return manaCost.removeUnpaidXMana();
+    }
+
+    @Override
+    protected void restoreAfterAuto(final int held) {
+        if (xAsTheyPay) {
+            manaCost.addUnpaidXMana(held);
+            autoHolding = false;
         }
     }
 
@@ -79,6 +154,7 @@ public class InputPayManaOfCostPayment extends InputPayMana {
 
     @Override
     protected void done() {
+        saPaidFor.setXPaidAsTheyPay(-1); // the ability keeps its X, but it isn't being paid for any more
         if (this.phyLifeToLose > 0) {
             player.payLife(this.phyLifeToLose, saPaidFor, this.effect);
         }
@@ -86,12 +162,13 @@ public class InputPayManaOfCostPayment extends InputPayMana {
 
     @Override
     protected void onCancel() {
+        saPaidFor.setXPaidAsTheyPay(-1);
         stop();
     }
 
     @Override
     protected String getMessage() { 
-        final String displayMana = manaCost.toString(false, player.getManaPool());
+        final String displayMana = xAsTheyPay ? xDisplay() : manaCost.toString(false, player.getManaPool());
         final StringBuilder msg = new StringBuilder();
         final Localizer localizer = Localizer.getInstance();
 
@@ -127,6 +204,13 @@ public class InputPayManaOfCostPayment extends InputPayMana {
         }
 
         return msg.toString();
+    }
+
+    /** What is left to pay while X is paid for as the mana goes in. */
+    private String xDisplay() {
+        final ManaCostBeingPaid fixed = withoutX();
+        final String x = "X = " + xSoFar();
+        return fixed.isPaid() ? x + " (pay more mana to raise it; OK when it is right)" : fixed.toString(false, player.getManaPool()) + " and then more mana for X (" + x + ")";
     }
 
     private void applyMatrix() {

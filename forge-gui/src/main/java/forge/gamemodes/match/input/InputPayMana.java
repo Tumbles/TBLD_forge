@@ -399,20 +399,45 @@ public abstract class InputPayMana extends InputSyncronizedBase {
             locked = true;
             //use AI utility to automatically pay mana cost if possible
             // a person's emblems are left for them to use (TBLD)
+            final int held = holdBackFromAuto();
             final Runnable proc = () -> ComputerUtilMana.sparingPersonsEmblems(() -> ComputerUtilMana.payManaCost(manaCost, saPaidFor, player, effect));
             //must run in game thread as certain payment actions can only be automated there
             game.getAction().invoke(() -> {
                 runAsAi(proc);
+                restoreAfterAuto(held);
                 onStateChanged();
             });
         }
     }
 
+    /** TBLD: what Auto must leave unpaid (the mana for X while X is paid for as the mana goes in); it is restored afterwards. */
+    protected int holdBackFromAuto() {
+        return 0;
+    }
+
+    protected void restoreAfterAuto(final int held) {
+    }
+
+    /** TBLD: the label of the main button: Auto, or OK once the player may confirm what they have paid. */
+    protected String mainButtonLabel() {
+        return Localizer.getInstance().getMessage("lblAuto");
+    }
+
+    /** TBLD: whether the main button is enabled; {@code autoPayable} says Auto could pay what is left. */
+    protected boolean mainButtonEnabled(final boolean autoPayable) {
+        return autoPayable;
+    }
+
+    /** TBLD: the other button declines a payment for an effect ("unless you pay"), which is not cancelling anything. */
+    protected String cancelButtonLabel() {
+        return Localizer.getInstance().getMessage(effect && !mandatory ? "lblDecline" : "lblCancel");
+    }
+
     protected void updateButtons() {
         if (supportAutoPay()) {
-            getController().getGui().updateButtons(getOwner(), Localizer.getInstance().getMessage("lblAuto"), Localizer.getInstance().getMessage("lblCancel"), false, !mandatory, false);
+            getController().getGui().updateButtons(getOwner(), mainButtonLabel(), cancelButtonLabel(), mainButtonEnabled(false), !mandatory, false);
         } else {
-            getController().getGui().updateButtons(getOwner(), "", Localizer.getInstance().getMessage("lblCancel"), false, !mandatory, false);
+            getController().getGui().updateButtons(getOwner(), "", cancelButtonLabel(), false, !mandatory, false);
         }
     }
 
@@ -423,8 +448,9 @@ public abstract class InputPayMana extends InputSyncronizedBase {
         }
         if (supportAutoPay()) {
             ensureAutoPayManaSources();
-            if (autoPayManaSources != null) { //enabled Auto button if mana cost can be paid
-                getController().getGui().updateButtons(getOwner(), Localizer.getInstance().getMessage("lblAuto"), Localizer.getInstance().getMessage("lblCancel"), true, !mandatory, true);
+            final boolean enabled = mainButtonEnabled(autoPayManaSources != null);
+            if (autoPayManaSources != null || enabled) { //enabled Auto button if mana cost can be paid
+                getController().getGui().updateButtons(getOwner(), mainButtonLabel(), cancelButtonLabel(), enabled, !mandatory, true);
             }
         }
         // Just-tapped sources leave the highlights, and the AI's auto-tap plan is emphasized
@@ -461,6 +487,7 @@ public abstract class InputPayMana extends InputSyncronizedBase {
             return;
         }
         final ManaCostBeingPaid costCopy = new ManaCostBeingPaid(manaCost);
+        costCopy.removeUnpaidXMana(); // TBLD: Auto leaves the mana for X to the player
         Evaluator<CardCollection> proc = new Evaluator<>() {
             @Override
             public CardCollection evaluate() {
