@@ -412,6 +412,15 @@ public final class BrowserSeat implements IRemote {
         }
     }
 
+    /** The name of the card a permanent is a copy of through a copy effect (a Clone, Lazav's), or null when it isn't one. */
+    static String copiedName(final Card card) {
+        if (card == null || !card.isCloned()) {
+            return null;
+        }
+        final Card from = card.getClonedFrom();
+        return from != null ? from.getName() : card.getName();
+    }
+
     /** The card and the text of a spell or ability that is resolving: {name, kind, text}; null for none. */
     public static JsonObject promptSource(final SpellAbility sa) {
         if (sa == null || sa.getHostCard() == null || sa.getHostCard().getName().isEmpty()) {
@@ -1244,6 +1253,11 @@ public final class BrowserSeat implements IRemote {
             return j;
         }
         addFace(j, cv);
+        // A permanent that is a copy of another card says what it copies (the client marks it a clone)
+        if (cv.isCloned() && cv.getZone() == ZoneType.Battlefield && getController() instanceof PlayerControllerHuman pch && pch.getGame() != null) {
+            final String copied = copiedName(pch.getGame().findById(cv.getId()));
+            j.addProperty("clone", copied != null ? copied : cv.getName());
+        }
         // A face-down card this player may look at (their foretold card in exile, a morph they control) shows its real face when
         // hovered: the face-down picture stays on the board (Brett, 2026-11-28)
         if (cv.isFaceDown() && cv.getAlternateState() != null && me != null

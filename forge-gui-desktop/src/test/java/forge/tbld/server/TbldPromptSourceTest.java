@@ -40,6 +40,27 @@ public class TbldPromptSourceTest extends TbldCardTest {
         AssertJUnit.assertEquals("Don't copy", PlayerControllerHuman.declineLabel(c.lastChoiceAsker));
     }
 
+    /** While Lazav is a copy of a creature he is marked as a copy of it (the client shows a clone chip); when it ends he isn't (Brett, 2026-11-28). */
+    @Test
+    public void aPermanentThatCopiesACreatureIsMarkedAsACopyOfIt() {
+        newGame();
+        final Card lazav = creature("Lazav Wearer of Faces", me);
+        AssertJUnit.assertNull("a plain permanent is marked a copy", BrowserSeat.copiedName(lazav));
+        final Card victim = grave("Woolly Thoctar", opp);
+        choices(me).targets = List.of(victim);
+        attack(me, null, lazav);
+        final Card clue = tokens(me).get(0);
+        lands("Swamp", 2, me);
+        choices(me).confirm = true;
+        choices(me).prefer = c -> c instanceof Card card && card.getName().equals("Woolly Thoctar");
+        activate(clue, "Scan");
+        AssertJUnit.assertEquals("Woolly Thoctar", current(lazav).getName());
+        AssertJUnit.assertEquals("Woolly Thoctar", BrowserSeat.copiedName(current(lazav)));
+        playUntil(opp, forge.game.phase.PhaseType.MAIN1);
+        AssertJUnit.assertEquals("Lazav Wearer of Faces", current(lazav).getName());
+        AssertJUnit.assertNull("still marked a copy after the effect ended", BrowserSeat.copiedName(current(lazav)));
+    }
+
     /** With nothing resolving there is no source to name. */
     @Test
     public void withNothingResolvingThereIsNoSource() {

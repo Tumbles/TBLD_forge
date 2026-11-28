@@ -152,11 +152,12 @@
   .card.has-exiled { isolation: isolate; z-index: 6; }
   .exiled-with { position: absolute; left: calc(100% - var(--bf-h) * .04); top: calc(var(--bf-h) * .05); z-index: -1; display: flex;
     --ch: calc(var(--bf-h) * .44); }
+  .exiled-with { pointer-events: auto; }
   .exiled-with .card { margin-left: calc(var(--ch) * -.31); cursor: default; }
   .exiled-with .card:first-child { margin-left: 0; }
   .exiled-with .card:hover { z-index: 3; }
   .card.tapped { width: var(--ch); }
-  .card.tapped .face { left: calc(var(--ch) * .142); transform: rotate(90deg); }
+  .card.tapped > .face { left: calc(var(--ch) * .142); transform: rotate(90deg); }
   .card .art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
   .card.selectable .face { box-shadow: 0 0 0 2px var(--accent), 0 0 14px rgba(63, 210, 192, .6); }
   .card.chosen .face { box-shadow: 0 0 0 3px var(--gold), 0 0 16px rgba(242, 193, 78, .7); }
@@ -167,7 +168,7 @@
   .half.me .card.attacking { transform: translateY(-14px); }
   .half.opp .card.attacking { transform: translateY(14px); }
   .badges { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
-  .card.tapped .badges { inset: 14.2% 0; }
+  .card.tapped > .badges { inset: 14.2% 0; }
   .badge { position: absolute; font-size: 11px; font-weight: 700; line-height: 1; padding: 3px 5px; border-radius: 6px;
     background: rgba(10, 12, 16, .88); border: 1px solid #444b5c; white-space: nowrap; }
   .badge.pt { right: -3px; bottom: -3px; font-size: 12px; }
@@ -190,7 +191,7 @@
   .badge.stackcount { background: #0d0f14; border-color: #6b7386; }
   .tags { position: absolute; left: 50%; transform: translateX(-50%); top: 4px; display: flex; flex-direction: column; align-items: center;
     gap: 2px; z-index: 5; pointer-events: none; }
-  .card.tapped .tags { top: calc(14.2% + 4px); }
+  .card.tapped > .tags { top: calc(14.2% + 4px); }
   .tag { font-size: 10px; padding: 1px 6px; border-radius: 8px; white-space: nowrap; font-weight: 600; text-transform: capitalize;
     box-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
   .tag.attacking { background: var(--danger); color: #1a0808; }
@@ -224,15 +225,15 @@
   /* Tapped lands lie along the bottom of the stack, under the untapped ones, so the stack forms an L.
      Only the turned card itself takes clicks, not the empty corner above it. */
   .landstack > .card.tapped { pointer-events: none; left: calc(var(--tap-x) + var(--i) * 13px); }
-  .landstack > .card.tapped .face { pointer-events: auto; transform: translateY(calc(var(--ch) * .142)) rotate(90deg); }
-  .landstack > .card.tapped .badges { inset: 28.4% 0 0; }
-  .landstack > .card.tapped .tags { top: calc(28.4% + 4px); }
+  .landstack > .card.tapped > .face { pointer-events: auto; transform: translateY(calc(var(--ch) * .142)) rotate(90deg); }
+  .landstack > .card.tapped > .badges { inset: 28.4% 0 0; }
+  .landstack > .card.tapped > .tags { top: calc(28.4% + 4px); }
   /* Every tapped card in the back row (a lone land, a land with an aura, an artifact) lies on the same
      baseline as the tapped lands of a stack, so tapped cards line up whatever stands next to them. */
   .row[data-row="back"] .card.tapped { pointer-events: none; }
-  .row[data-row="back"] .card.tapped .face { pointer-events: auto; transform: translateY(calc(var(--ch) * .142)) rotate(90deg); }
-  .row[data-row="back"] .card.tapped .badges { inset: 28.4% 0 0; }
-  .row[data-row="back"] .card.tapped .tags { top: calc(28.4% + 4px); }
+  .row[data-row="back"] .card.tapped > .face { pointer-events: auto; transform: translateY(calc(var(--ch) * .142)) rotate(90deg); }
+  .row[data-row="back"] .card.tapped > .badges { inset: 28.4% 0 0; }
+  .row[data-row="back"] .card.tapped > .tags { top: calc(28.4% + 4px); }
   .paybtn { display: flex; } .paybtn:empty { display: none; }
   /* The copies in a stack are identical, so only the top one shows power/toughness, counters and tags */
   .landstack > .card.stack-under .badges, .landstack > .card.stack-under .tags { display: none; }
@@ -615,6 +616,17 @@ function exileMarkChip(m) {
   return chip;
 }
 
+/**
+ * A permanent that is a copy of another card (Lazav after copying a creature): in TBLD, copies don't interact with the legend
+ * rule, so it says so (Brett, 2026-11-28), with what it copies on hover.
+ */
+function cloneChip(name) {
+  const chip = el("div", "cnt-chip kw", "Clone");
+  chip.dataset.mark = "clone";
+  chip.dataset.label = chip.title = "Copy of " + name;
+  return chip;
+}
+
 /** A keyword an effect has given a card: its symbol (the initials when it has none), with its name on hover. */
 function keywordChip(name) {
   const chip = el("div", "cnt-chip sym kw");
@@ -691,9 +703,10 @@ function cardEl(c, ctx, extra = {}) {
     }
     if (c.damage) b.append(el("div", "badge dmg", c.damage + " dmg"));
     if (ctx === "bf" && c.sick && isCreature) { const s = el("div", "badge sick", "zZ"); s.title = "Summoning sick"; b.append(s); }
-    if (ctx === "bf" && c.granted && c.granted.length) {
+    if (ctx === "bf" && (c.clone || (c.granted && c.granted.length))) {
       const kws = el("div", "kws");
-      for (const k of c.granted) kws.append(keywordChip(k));
+      if (c.clone) kws.append(cloneChip(c.clone));
+      for (const k of c.granted || []) kws.append(keywordChip(k));
       b.append(kws);
     }
     if (c.counters) {
@@ -779,6 +792,7 @@ function showPreview(c, e) {
   if (c.sick && c.power !== undefined && c.tapped !== undefined) lines.push("Summoning sick");
   if (c.tapped) lines.push("Tapped");
   for (const [, , full] of statusTags(c)) lines.push(full[0].toUpperCase() + full.slice(1));
+  if (c.clone) lines.push("Copy of " + c.clone);
   for (const k of c.granted || []) lines.push(k);
   for (const m of c.exileMarks || []) lines.push(m.label);
   if (c.counters) for (const [k, v] of Object.entries(c.counters)) lines.push(v + " " + k + " counter" + (v > 1 ? "s" : ""));

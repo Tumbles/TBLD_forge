@@ -639,6 +639,26 @@ check(await visible("#preview") && (await page.locator("#preview img").first().g
 check((await page.locator("#preview .pv-info").textContent()).includes("Exiled with Lazav"), "and says what it was exiled with");
 await page.hover('#half-me .card[data-id="14"] .face');
 check(await visible("#preview") && (await page.locator("#preview img").first().getAttribute("src")).includes("Lazav"), "moving back onto Lazav shows Lazav again");
+// they stay upright when Lazav taps, and the tapped permanent is still the only one turned
+const tappedLazav = makeState();
+tappedLazav.players[0].battlefield.push(creature(14, "Lazav, Wearer of Faces", 1, 3, { type: "Legendary Creature - Shapeshifter", tapped: true, clone: "Woolly Thoctar" }));
+tappedLazav.players[1].exile = withExile2.players[1].exile;
+send({ t: "state", state: tappedLazav });
+await settle();
+check(await page.locator('#half-me .card[data-id="14"] > .face').evaluate(e => getComputedStyle(e).transform !== "none"), "a tapped Lazav is turned");
+check(await page.locator('#half-me .card[data-id="14"] .exiled-with .card .face').evaluateAll(es => es.length === 2 && es.every(e => getComputedStyle(e).transform === "none")),
+  "the cards exiled with him stay upright");
+const tapBox = await page.locator('#half-me .card[data-id="14"] .exiled-with .card').first().boundingBox();
+check(tapBox.height > tapBox.width, "they are taller than wide (" + Math.round(tapBox.width) + " x " + Math.round(tapBox.height) + ")");
+// a permanent that is a copy of another card is marked a clone, with what it copies on hover and in its preview
+check(await count('#half-me .card[data-id="14"] .cnt-chip[data-mark="clone"]') === 1, "a permanent that is a copy has a clone chip");
+check((await page.locator('#half-me .card[data-id="14"] .cnt-chip[data-mark="clone"]').getAttribute("data-label")) === "Copy of Woolly Thoctar", "its label says what it copies");
+await page.hover('#half-me .card[data-id="14"] > .face');
+check((await page.locator("#preview .pv-info").textContent()).includes("Copy of Woolly Thoctar"), "and so does its preview");
+await page.mouse.move(5, 5);
+check(await count('#half-me .card[data-id="10"] .cnt-chip[data-mark="clone"]') === 0, "another permanent has none");
+send({ t: "state", state: withExile2 });
+await settle();
 await page.screenshot({ path: path.join(here, "out/ui-lazav.png") });
 await page.mouse.move(5, 5);
 send({ t: "state", state: makeState() });

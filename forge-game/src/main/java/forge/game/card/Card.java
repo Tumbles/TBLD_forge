@@ -4293,6 +4293,12 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
         return changed;
     }
 
+    /** TBLD: the card this one is a copy of through a copy effect (a Clone, Lazav's), or null when it isn't one. */
+    public final Card getClonedFrom() {
+        final CardCloneStates clStates = getLastClonedState();
+        return isCloned() && clStates != null ? clStates.getOrigin() : null;
+    }
+
     public final Card getCloner() {
         CardCloneStates clStates = getLastClonedState();
         if (!isCloned() || clStates == null) {
