@@ -147,6 +147,14 @@
   .card .face { position: absolute; left: 0; top: 0; width: calc(var(--ch) * .716); height: var(--ch); border-radius: inherit;
     overflow: hidden; container-type: size; box-shadow: 0 1px 4px rgba(0, 0, 0, .7); transition: transform .18s ease, box-shadow .12s, filter .2s; }
   .card .face::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+  /* A permanent with cards exiled with it (Lazav's): they are shown small, stacked behind it and peeking out at its side, each one
+     larger and in full on hover. The permanent is raised above its neighbours so they don't cover the stack. */
+  .card.has-exiled { isolation: isolate; z-index: 6; }
+  .exiled-with { position: absolute; left: calc(100% - var(--bf-h) * .04); top: calc(var(--bf-h) * .05); z-index: -1; display: flex;
+    --ch: calc(var(--bf-h) * .44); }
+  .exiled-with .card { margin-left: calc(var(--ch) * -.31); cursor: default; }
+  .exiled-with .card:first-child { margin-left: 0; }
+  .exiled-with .card:hover { z-index: 3; }
   .card.tapped { width: var(--ch); }
   .card.tapped .face { left: calc(var(--ch) * .142); transform: rotate(90deg); }
   .card .art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
@@ -686,6 +694,19 @@ function cardEl(c, ctx, extra = {}) {
     d.append(tags);
   }
   if (ctx === "hand" && c.known) d.append(seenEye());
+  if (ctx === "bf" && c.exiledCards && c.exiledCards.length) {
+    d.classList.add("has-exiled");
+    const stack = el("div", "exiled-with");
+    for (const x of c.exiledCards) {
+      const m = cardEl(x, "", { noClick: !selectableCardIds().has(x.id) });
+      m.classList.add("exiled-mini");
+      if (m.onclick === null) m.onclick = e => e.stopPropagation();
+      // Back from a small card onto the permanent itself: still inside it, so no mouseenter comes for it
+      m.addEventListener("mouseleave", e => { if (e.relatedTarget && d.contains(e.relatedTarget) && !m.contains(e.relatedTarget)) { previewNode = d; showPreview(c, e); } });
+      stack.append(m);
+    }
+    d.append(stack);
+  }
   if (!extra.noClick) d.onclick = e => { e.stopPropagation(); act("card", c.id); };
   hoverable(d, c);
   if (ctx) cardCache.set(cacheKey, { key, el: d });
@@ -1029,6 +1050,13 @@ function render() {
       if (!attachments.has(c.attachedTo)) attachments.set(c.attachedTo, []);
       attachments.get(c.attachedTo).push(c);
     }
+  }
+  // Cards exiled with a permanent (Lazav's) are shown small behind it
+  for (const p of state.players) for (const c of p.battlefield) delete c.exiledCards;
+  const byId = new Map(state.players.flatMap(p => p.battlefield).map(c => [c.id, c]));
+  for (const p of state.players) for (const c of p.exile || []) {
+    const host = c.exiledWith !== undefined ? byId.get(c.exiledWith) : null;
+    if (host) (host.exiledCards = host.exiledCards || []).push(c);
   }
   if (opp) renderHalf(document.getElementById("half-opp"), opp, false, attachments);
   renderHalf(document.getElementById("half-me"), me, true, attachments);

@@ -3,8 +3,10 @@ package forge.tbld.server;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import forge.game.card.Card;
+import forge.game.tbld.TbldEmblems;
 import forge.game.zone.ZoneType;
 import forge.tbld.TbldCardTest;
+import java.util.List;
 import org.testng.AssertJUnit;
 import org.testng.annotations.Test;
 
@@ -77,5 +79,45 @@ public class TbldExileMarksTest extends TbldCardTest {
         final Card plain = addCardToZone("Woolly Thoctar", me, ZoneType.Exile);
         plain.turnFaceDown(true);
         AssertJUnit.assertEquals("a face-down card that isn't foretold was marked", 0, ExileMarks.publicOf(plain.getView()).size());
+    }
+
+    /**
+     * A card exiled with a permanent that is still on the battlefield (Lazav's) is linked to it, so the client can show it small
+     * behind that permanent; when the permanent is gone it is exiled like any other card (Brett, 2026-11-28).
+     */
+    @Test
+    public void aCardExiledWithAPermanentIsLinkedToItWhileItStaysOnTheBattlefield() {
+        newGame();
+        final Card lazav = creature("Lazav Wearer of Faces", me);
+        final Card victim = grave("Woolly Thoctar", opp);
+        choices(me).targets = List.of(victim);
+        attack(me, null, lazav);
+        final Card exiled = opp.getCardsIn(ZoneType.Exile).getFirst();
+        AssertJUnit.assertEquals("Woolly Thoctar", exiled.getName());
+        AssertJUnit.assertNotNull("not linked to Lazav", ExileMarks.host(exiled));
+        AssertJUnit.assertEquals(lazav.getId(), ExileMarks.host(exiled).getId());
+        AssertJUnit.assertTrue("not marked: " + ExileMarks.of(exiled), has(ExileMarks.of(exiled), "exiledwith", "Lazav"));
+        kill(lazav);
+        AssertJUnit.assertTrue("Lazav is still on the battlefield", in(lazav, ZoneType.Graveyard));
+        AssertJUnit.assertNull("still linked to a permanent that is gone", ExileMarks.host(exiled));
+        AssertJUnit.assertEquals("still marked", 0, ExileMarks.of(exiled).size());
+    }
+
+    /** A card the Player One emblem exiled isn't marked or linked: being exiled that way means nothing (Brett, 2026-11-28). */
+    @Test
+    public void aCardExiledByThePlayerOneEmblemIsNotMarked() {
+        newGame();
+        final Card emblem = TbldEmblems.give(game, me, 0);
+        lands("Plains", 3, me);
+        library(me, "Plains", "Plains");
+        final Card kept = hand("Woolly Thoctar", me);
+        choices(me).prefer = c -> c instanceof Card card && card.getName().equals("Woolly Thoctar");
+        activate(emblem, "Draw two");
+        final List<Card> exile = me.getCardsIn(ZoneType.Exile).stream().filter(c -> !c.isEmblem()).toList();
+        AssertJUnit.assertEquals("what the emblem exiled: " + exile, 1, exile.size());
+        AssertJUnit.assertEquals(kept.getName(), exile.get(0).getName());
+        AssertJUnit.assertNotNull("the card wasn't exiled with the emblem, so this test says nothing", exile.get(0).getExiledWith());
+        AssertJUnit.assertNull("linked to the emblem", ExileMarks.host(exile.get(0)));
+        AssertJUnit.assertEquals("marked: " + ExileMarks.of(exile.get(0)), 0, ExileMarks.of(exile.get(0)).size());
     }
 }

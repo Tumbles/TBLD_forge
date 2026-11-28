@@ -1160,6 +1160,13 @@ public final class BrowserSeat implements IRemote {
         return cardJson(cv, combat, seen, false);
     }
 
+    /** A card in exile linked to a permanent ("exiled with" Lazav) says which: the client shows it small behind that permanent. */
+    private static void addExiledWith(final JsonObject j, final Card host) {
+        if (host != null) {
+            j.addProperty("exiledWith", host.getId());
+        }
+    }
+
     /** A card's state; {@code known}: a card in another player's hand that this player knows, shown although they may not look at it now. */
     private JsonObject cardJson(final CardView cv, final CombatView combat, final Map<Integer, CardView> seen, final boolean known) {
         seen.put(cv.getId(), cv);
@@ -1172,6 +1179,9 @@ public final class BrowserSeat implements IRemote {
             final JsonArray publicMarks = ExileMarks.publicOf(cv);
             if (!publicMarks.isEmpty()) {
                 j.add("exileMarks", publicMarks);
+            }
+            if (cv.getZone() == ZoneType.Exile && getController() instanceof PlayerControllerHuman pch && pch.getGame() != null) {
+                addExiledWith(j, ExileMarks.host(pch.getGame().findById(cv.getId())));
             }
             return j;
         }
@@ -1191,6 +1201,7 @@ public final class BrowserSeat implements IRemote {
             if (!marks.isEmpty()) {
                 j.add("exileMarks", marks);
             }
+            addExiledWith(j, ExileMarks.host(found));
         }
         j.addProperty("tapped", cv.isTapped());
         j.addProperty("sick", cv.isSick());

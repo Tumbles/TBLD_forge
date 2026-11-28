@@ -60,9 +60,24 @@ final class ExileMarks {
         } else if (marks.isEmpty() && !card.getMayPlay().isEmpty()) {
             add(marks, "mayplay", "You may play it from exile");
         }
-        if (marks.isEmpty() && card.getExiledWith() != null && !card.getExiledWith().equals(card)) {
-            add(marks, "exiledwith", "Exiled with " + card.getExiledWith().getName());
+        // Only while the card it was exiled with is still on the battlefield: that is when the link means something (Lazav's exile,
+        // a Hostage Taker). Exiled by a spell that is gone, or by the Player One emblem, is exiled like any other card (Brett, 2026-11-28).
+        final Card host = host(card);
+        if (marks.isEmpty() && host != null) {
+            add(marks, "exiledwith", "Exiled with " + host.getName());
         }
         return marks;
+    }
+
+    /**
+     * The permanent this card in exile is linked to by "exiled with", if that is still on the battlefield (and isn't an emblem):
+     * the client shows the card small behind it (Brett, 2026-11-28: Lazav's exiled cards). Null for any other exiled card.
+     */
+    static Card host(final Card card) {
+        if (card == null || card.getGame() == null || card.getExiledWith() == null || card.getExiledWith().equals(card)) {
+            return null;
+        }
+        final Card with = card.getGame().findById(card.getExiledWith().getId());
+        return with != null && with.isInPlay() && !with.isEmblem() ? with : null;
     }
 }

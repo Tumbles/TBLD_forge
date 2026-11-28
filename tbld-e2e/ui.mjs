@@ -611,6 +611,40 @@ selectionMsg({ cards: [], min: 0, max: 0, targets: [], chosen: [], actionable: [
 send({ t: "state", state: makeState() });
 await settle();
 
+// cards exiled with a permanent (Lazav's) are shown small behind it, each in full on hover; one exiled with something that is gone isn't
+const withExile2 = makeState();
+withExile2.players[0].battlefield.push(creature(14, "Lazav, Wearer of Faces", 1, 3, { type: "Legendary Creature - Shapeshifter", cost: "{U}{B}", colors: "UB" }));
+withExile2.players[1].exile = [
+  card(150, "Woolly Thoctar", "Creature - Beast", { cost: "{R}{G}{W}", exiledWith: 14, exileMarks: [{ kind: "exiledwith", label: "Exiled with Lazav, Wearer of Faces" }] }),
+  card(151, "Giant Growth", "Instant", { cost: "{G}", exiledWith: 14, exileMarks: [{ kind: "exiledwith", label: "Exiled with Lazav, Wearer of Faces" }] }),
+];
+withExile2.players[0].exile = [card(152, "Gone", "Sorcery", { exiledWith: 999 })];
+send({ t: "state", state: withExile2 });
+await settle();
+check(await count('#half-me .card[data-id="14"] .exiled-with .card') === 2, "the cards exiled with Lazav are stacked behind him");
+check(await count('.exiled-with') === 1, "a card exiled with something that isn't on the battlefield isn't shown anywhere");
+const lazavBox = await page.locator('#half-me .card[data-id="14"]').boundingBox();
+const miniBox = await page.locator('#half-me .card[data-id="14"] .exiled-with .card').first().boundingBox();
+check(miniBox.height < lazavBox.height * 0.6 && miniBox.height > lazavBox.height * 0.3, "they are small (" + Math.round(miniBox.height) + " against " + Math.round(lazavBox.height) + ")");
+check(miniBox.x + miniBox.width > lazavBox.x + lazavBox.width + 4, "and peek out at his side");
+check(await page.evaluate(() => {
+  const r = document.querySelector('#half-me .card[data-id="14"] .exiled-with .card:last-child').getBoundingClientRect();
+  const x = r.right - 3, y = r.top + r.height / 2, at = document.elementFromPoint(x, y);
+  return !!at && !!at.closest('.exiled-with');
+}), "the small cards can be pointed at, not covered by his neighbours");
+// the first small card is partly covered by the next, so the pointer goes to its visible edge
+const firstMini = await page.locator('#half-me .card[data-id="14"] .exiled-with .card[data-id="150"]').boundingBox();
+await page.hover('#half-me .card[data-id="14"] .exiled-with .card[data-id="150"]', { position: { x: lazavBox.x + lazavBox.width - firstMini.x + 6, y: 20 } });
+check(await visible("#preview") && (await page.locator("#preview img").first().getAttribute("src")).includes("Woolly"), "hovering a small card shows it in full");
+check((await page.locator("#preview .pv-info").textContent()).includes("Exiled with Lazav"), "and says what it was exiled with");
+await page.hover('#half-me .card[data-id="14"] .face');
+check(await visible("#preview") && (await page.locator("#preview img").first().getAttribute("src")).includes("Lazav"), "moving back onto Lazav shows Lazav again");
+await page.screenshot({ path: path.join(here, "out/ui-lazav.png") });
+await page.mouse.move(5, 5);
+send({ t: "state", state: makeState() });
+await settle();
+check(await count('.exiled-with') === 0, "the stack goes when the cards leave exile");
+
 // emblems: each player's starting emblem is shown at the end of the battlefield's back row, with its
 // picture; this player's can be used
 check(await count('#half-me [data-row="back"] [data-zone="Command"] .card[data-name="Player One"]') === 1, "this player's emblem is in the back row");
