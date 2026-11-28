@@ -24,7 +24,6 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -229,10 +228,8 @@ public class TbldPool {
         final Map<String, Entry> cards = parseXml(Paths.get(src.getProperty("cards")), false, warnings);
         final Map<String, Entry> tokens = parseXml(Paths.get(src.getProperty("tokens")), true, warnings);
         applyCorrections(cards, warnings);
-        final List<Path> extra = Arrays.stream(src.getProperty("pictures.extra", "").split(";"))
-            .map(String::trim).filter(s -> !s.isEmpty()).map(Paths::get).toList();
         if (args.contains("--pics-only")) {
-            importPictures(Paths.get(src.getProperty("pictures")), extra, cards, tokens);
+            importPictures(Paths.get(src.getProperty("pictures")), cards, tokens);
             return;
         }
         final Map<String, Entry> oldCards = readPool(CARDS_FILE);
@@ -250,7 +247,7 @@ public class TbldPool {
         }
         warnings.forEach(w -> System.out.println("Warning: " + w));
         if (!args.contains("--no-pics")) {
-            importPictures(Paths.get(src.getProperty("pictures")), extra, cards, tokens);
+            importPictures(Paths.get(src.getProperty("pictures")), cards, tokens);
         }
         final Map<String, Script> scripts = readScripts();
         final List<String> outdated = new ArrayList<>();
@@ -434,12 +431,9 @@ public class TbldPool {
 
     /**
      * Pictures are stored as JPEG files (quality 0.9, at most 375 x 523) to keep the repository small.
-     * The folders in "pictures.extra" fill gaps (a card or back face with no picture in the main folder),
-     * and a PNG there replaces a JPG from the main folder. There, a picture wider than tall of a double-faced card shows both faces side by side; its
-     * left half is the card's picture and its right half its back face's.
+     * They come only from the pictures folder.
      */
-    static void importPictures(final Path dir, final List<Path> extraDirs, final Map<String, Entry> cards, final Map<String, Entry> tokens)
-            throws Exception {
+    static void importPictures(final Path dir, final Map<String, Entry> cards, final Map<String, Entry> tokens) throws Exception {
         final Map<String, String> manifest = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
         if (Files.exists(PIC_MANIFEST)) {
             for (final String l : Files.readAllLines(PIC_MANIFEST, StandardCharsets.UTF_8)) {
@@ -451,7 +445,6 @@ public class TbldPool {
         }
         final Map<String, String> wanted = new TreeMap<>(String.CASE_INSENSITIVE_ORDER); // target file -> source file name
         final Map<String, Path> sourceOf = new ConcurrentHashMap<>();
-        final Map<String, Integer> halfOf = new ConcurrentHashMap<>(); // target -> 1 left half, 2 right half of its source
         final List<String> unmatched = new ArrayList<>();
         final Map<String, String> byKey = new TreeMap<>();
         Stream.concat(cards.keySet().stream(), tokens.keySet().stream()).forEach(n -> byKey.putIfAbsent(key(n), n));
@@ -476,48 +469,16 @@ public class TbldPool {
             wanted.put(target, f.getFileName().toString());
             sourceOf.put(target, f);
         }
-        int filled = 0;
-        for (final Path d : extraDirs) {
-            for (final Path f : pictureFiles(d)) {
-                final String name = pictureName(f, cards, tokens, byKey);
-                if (name == null) {
-                    continue;
-                }
-                final String source = d.getFileName() + "/" + f.getFileName();
-                final String target = "TBLD " + name + ".jpg";
-                final String back = cards.containsKey(name) ? cards.get(name).get("back") : "";
-                final String backTarget = "TBLD " + back + ".jpg";
-                // A PNG is newer than a JPG of the same card, so it also replaces a JPG from the main folder
-                final Predicate<String> takes = t -> !wanted.containsKey(t)
-                    || isPng(f) && !isPng(sourceOf.get(t)) && sourceOf.get(t).getParent().equals(dir);
-                final boolean bothFaces = !back.isEmpty() && tokens.containsKey(back)
-                    && (takes.test(target) || takes.test(backTarget)) && isWide(f);
-                for (final String t : bothFaces ? List.of(target, backTarget) : List.of(target)) {
-                    if (takes.test(t)) {
-                        if (wanted.containsKey(t)) {
-                            unmatched.add(wanted.get(t) + " (older: a PNG of the same card is in " + d.getFileName() + ")");
-                        }
-                        wanted.put(t, source);
-                        sourceOf.put(t, f);
-                        if (bothFaces) {
-                            halfOf.put(t, t.equals(target) ? 1 : 2);
-                        }
-                        filled++;
-                    }
-                }
-            }
-        }
         Files.createDirectories(PICS);
         final Map<String, String> newManifest = new ConcurrentHashMap<>();
         final AtomicInteger converted = new AtomicInteger();
         wanted.keySet().parallelStream().forEach(target -> {
             try {
                 final Path src = sourceOf.get(target);
-                final int half = halfOf.getOrDefault(target, 0);
-                final String hash = sha1(src) + PICTURE_FORMAT + (half == 1 ? "/left" : half == 2 ? "/right" : "");
+                final String hash = sha1(src) + PICTURE_FORMAT;
                 final Path out = PICS.resolve(target);
                 if (!hash.equals(manifest.get(target)) || !Files.exists(out)) {
-                    toJpeg(src, out, half);
+                    toJpeg(src, out);
                     converted.incrementAndGet();
                 }
                 newManifest.put(target, hash);
@@ -538,8 +499,8 @@ public class TbldPool {
             b.append(t).append('\t').append(wanted.get(t)).append('\t').append(newManifest.get(t)).append('\n');
         }
         Files.writeString(PIC_MANIFEST, b.toString(), StandardCharsets.UTF_8);
-        System.out.printf("Pictures: %d in the repo (%d from pictures.extra), %d converted now, %d removed. %d files in the picture folder match no card:%n",
-            newManifest.size(), filled, converted.get(), removed, unmatched.size());
+        System.out.printf("Pictures: %d in the repo, %d converted now, %d removed. %d files in the picture folder match no card:%n",
+            newManifest.size(), converted.get(), removed, unmatched.size());
         System.out.println("  " + String.join(", ", unmatched));
         final List<String> missing = cards.values().stream().filter(e -> !e.isBasic() && !newManifest.containsKey("TBLD " + e.name + ".jpg")).map(e -> e.name).toList();
         System.out.printf("%d cards (not counting basic lands) have no picture.%n", missing.size());
@@ -566,11 +527,6 @@ public class TbldPool {
         return name != null && (cards.containsKey(name) || tokens.containsKey(name)) ? name : null;
     }
 
-    static boolean isWide(final Path f) throws IOException {
-        final BufferedImage in = ImageIO.read(f.toFile());
-        return in != null && in.getWidth() > in.getHeight();
-    }
-
     static String sha1(final Path p) throws IOException {
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-1").digest(Files.readAllBytes(p))).substring(0, 16);
@@ -579,14 +535,10 @@ public class TbldPool {
         }
     }
 
-    /** half: 0 the whole picture, 1 its left half, 2 its right half. */
-    static void toJpeg(final Path src, final Path out, final int half) throws IOException {
-        BufferedImage in = ImageIO.read(src.toFile());
+    static void toJpeg(final Path src, final Path out) throws IOException {
+        final BufferedImage in = ImageIO.read(src.toFile());
         if (in == null) {
             throw new IOException("not a picture: " + src);
-        }
-        if (half != 0) {
-            in = in.getSubimage(half == 2 ? in.getWidth() / 2 : 0, 0, in.getWidth() / 2, in.getHeight());
         }
         // Large pictures are scaled down to the usual 375 x 523 (the client shows cards at most 300 pixels wide)
         final double scale = Math.min(1.0, Math.min(375.0 / Math.min(in.getWidth(), in.getHeight()), 523.0 / Math.max(in.getWidth(), in.getHeight())));
