@@ -331,6 +331,9 @@ public class TbldWebTriggersTest extends AITest {
                 look(defender);
                 Thread.sleep(100);
             }
+            // The game can end in the very combat in which a Hydra got its counter: look at the last snapshots too
+            look(attacker);
+            look(defender);
             final String report = "\n" + attacker.summary() + "\n" + defender.summary();
             AssertJUnit.assertTrue("errors: " + attacker.errors + defender.errors + report,
                     attacker.errors.isEmpty() && defender.errors.isEmpty());

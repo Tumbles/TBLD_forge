@@ -949,12 +949,26 @@ public class CombatUtil {
         List<Card> attackers = combat.getAttackers();
         if (attackers.isEmpty()) { return false; }
 
-        for (Card c : creatures) {
-            for (Card a : attackers) {
+        // TBLD: a player with no legal block isn't asked to declare blockers. An attacker that needs several blockers (menace)
+        // can't be blocked by the one creature that could block it, and a creature that can't block alone needs company.
+        for (Card a : attackers) {
+            final CardCollection possible = new CardCollection();
+            for (Card c : creatures) {
                 if (canBlock(a, c, combat)) {
-                    return true;
+                    possible.add(c);
                 }
             }
+            if (possible.isEmpty() || !canBeBlocked(a, possible, combat)) {
+                continue;
+            }
+            if (possible.size() == 1) {
+                final Card only = possible.getFirst();
+                if ((only.hasKeyword("CARDNAME can't attack or block alone.") || only.hasKeyword("CARDNAME can't block alone."))
+                        && creatures.stream().noneMatch(c -> c != only && canBlockAtLeastOne(c, attackers))) {
+                    continue;
+                }
+            }
+            return true;
         }
         return false;
     }
