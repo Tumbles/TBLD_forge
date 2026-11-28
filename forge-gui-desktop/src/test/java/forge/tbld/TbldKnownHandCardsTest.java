@@ -31,32 +31,66 @@ import java.util.concurrent.ConcurrentLinkedQueue;
  */
 public class TbldKnownHandCardsTest extends TbldCardTest {
 
+    /** {@code opp}'s seat, and {@code me}'s when a test watches both hands. */
     private BrowserSeat seat;
-    private GameEventForwarder forwarder;
-    /** The messages the seat sent to its browser. */
+    private BrowserSeat ownerSeat;
+    private final List<GameEventForwarder> forwarders = new ArrayList<>();
+    /** The messages {@code opp}'s seat sent to its browser. */
     private final Queue<String> sent = new ConcurrentLinkedQueue<>();
 
     private void watchAsOpponent() {
+        forwarders.clear();
+        seat = seatFor(opp, 2, sent);
+    }
+
+    /** Seats for both players, which know of each other as in a match. */
+    private void watchBothHands() {
+        watchAsOpponent();
+        ownerSeat = seatFor(me, 1, new ConcurrentLinkedQueue<>());
+        seat.setPeers(List.of(ownerSeat, seat));
+        ownerSeat.setPeers(List.of(ownerSeat, seat));
+    }
+
+    private BrowserSeat seatFor(final forge.game.player.Player p, final int index, final Queue<String> out) {
         final EmbeddedChannel channel = new EmbeddedChannel(new ChannelOutboundHandlerAdapter() {
             @Override
             public void write(final ChannelHandlerContext ctx, final Object msg, final ChannelPromise promise) {
-                sent.add(((TextWebSocketFrame) msg).text());
+                out.add(((TextWebSocketFrame) msg).text());
                 ((TextWebSocketFrame) msg).release();
                 promise.setSuccess();
             }
         });
-        seat = new BrowserSeat(2, () -> channel);
-        final ProtocolGuiGame gui = (ProtocolGuiGame) seat.getGui();
+        final BrowserSeat s = new BrowserSeat(index, () -> channel);
+        final ProtocolGuiGame gui = (ProtocolGuiGame) s.getGui();
         gui.setGameView(game.getView());
-        forwarder = new GameEventForwarder(gui);
+        final GameEventForwarder forwarder = new GameEventForwarder(gui);
         gui.setForwarder(forwarder);
         game.subscribeToEvents(forwarder);
-        gui.openView(new TrackableCollection<>(opp.getView()));
+        forwarders.add(forwarder);
+        gui.openView(new TrackableCollection<>(p.getView()));
+        return s;
+    }
+
+    /** The cards of {@code me}'s own hand that its seat marks as known to the other player, by name. */
+    private List<String> ownKnown() {
+        forwarders.forEach(GameEventForwarder::flush);
+        final List<String> result = new ArrayList<>();
+        for (final JsonElement p : ownerSeat.state().getAsJsonArray("players")) {
+            final JsonObject o = p.getAsJsonObject();
+            if (o.get("id").getAsInt() == me.getId()) {
+                for (final JsonElement c : o.getAsJsonArray("hand")) {
+                    if (c.getAsJsonObject().has("known")) {
+                        result.add(c.getAsJsonObject().get("name").getAsString());
+                    }
+                }
+            }
+        }
+        return result;
     }
 
     /** The cards of {@code me}'s hand that {@code opp}'s seat shows face up. */
     private JsonArray knownCards() {
-        forwarder.flush();
+        forwarders.forEach(GameEventForwarder::flush);
         final JsonObject state = seat.state();
         for (final JsonElement p : state.getAsJsonArray("players")) {
             final JsonObject o = p.getAsJsonObject();
@@ -138,6 +172,30 @@ public class TbldKnownHandCardsTest extends TbldCardTest {
         me.shuffle(null);
         game.getAction().moveToHand(raiser, null);
         AssertJUnit.assertEquals("a card seen before a shuffle is known", List.of("0:Sightless Ghoul"), known());
+    }
+
+    @Test(timeOut = 60000)
+    public void yourOwnCardsThatTheOtherPlayerKnowsAreMarked() {
+        newGame();
+        hand("Woolly Thoctar", me);
+        final Card revealed = hand("Ghoulraiser", me);
+        grave("Sightless Ghoul", me);
+        watchBothHands();
+        AssertJUnit.assertEquals(List.of(), ownKnown());
+
+        // Revealed to the other player, who keeps the card in mind
+        seat.getGui().reveal("Revealed", List.of(revealed.getView()));
+        AssertJUnit.assertEquals(List.of("Ghoulraiser"), ownKnown());
+
+        // Returned from the graveyard, which everyone sees; a drawn card isn't known
+        enter("Ghoulraiser", me);
+        me.drawCard();
+        AssertJUnit.assertEquals(List.of("Ghoulraiser", "Sightless Ghoul"), ownKnown());
+
+        // Discarded, the revealed card has left the hand
+        discard(me, revealed);
+        AssertJUnit.assertEquals(List.of("Sightless Ghoul"), ownKnown());
+        AssertJUnit.assertEquals("the other player's seat agrees", List.of("1:Sightless Ghoul"), known());
     }
 
     /** Reveals the top card of {@code me}'s library to {@code opp}'s seat, as a popup that the test closes. */

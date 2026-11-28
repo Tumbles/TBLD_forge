@@ -154,6 +154,10 @@ public final class BrowserSeat implements IRemote {
     private final Set<Integer> enteredHandSeen = new HashSet<>();
     /** Ids of the cards this player was shown in another player's library, with that player's id, until it is shuffled. */
     private final Map<Integer, Integer> seenInLibrary = new HashMap<>();
+    /** The cards in this player's own hand that came there from a zone everyone sees, so every other player knows them. */
+    private final Set<CardView> ownSeenByAll = Collections.newSetFromMap(new IdentityHashMap<>());
+    /** The seats of this match, this one included, so this seat can tell which of its own cards the others know. */
+    private volatile List<BrowserSeat> peers = List.of();
 
     /** The triggered abilities this player chose "Always yield" for, by Forge's yield key: the source's name and the ability's text. */
     private final Map<String, String[]> alwaysYields = new ConcurrentHashMap<>();
@@ -180,6 +184,18 @@ public final class BrowserSeat implements IRemote {
 
     public PlayerView getPlayer() {
         return player;
+    }
+
+    /** The seats of this seat's match, this one included. */
+    public void setPeers(final List<BrowserSeat> seats) {
+        peers = List.copyOf(seats);
+    }
+
+    /** Whether this seat's player knows this card in another player's hand (see {@link #knownInHand}). */
+    boolean knows(final CardView cv) {
+        synchronized (knownInHand) {
+            return knownInHand.contains(cv);
+        }
     }
 
     /** Sends a newly connected browser everything it needs to show the current situation. */
@@ -263,6 +279,12 @@ public final class BrowserSeat implements IRemote {
                 noteShown((CardView) o);
             }
             sendState();
+            // The owner of the revealed cards sees at once that they are known
+            for (final BrowserSeat peer : peers) {
+                if (peer != this && !peer.retired) {
+                    peer.sendState();
+                }
+            }
             return new ArrayList<>();
         }
         final Object auto = autoAnswer(g);
@@ -1211,6 +1233,40 @@ public final class BrowserSeat implements IRemote {
     }
 
     /**
+     * Marks {@code known} the cards of this player's own hand that another player knows: they came to the hand from a zone
+     * everyone sees, or another seat's player was shown them (a reveal, a choice from this hand). {@code json} holds the
+     * hand's cards in the same order.
+     */
+    private void markKnownToOthers(final Collection<CardView> hand, final JsonArray json) {
+        if (hand == null) {
+            return;
+        }
+        final Set<CardView> inHand = Collections.newSetFromMap(new IdentityHashMap<>());
+        inHand.addAll(hand);
+        synchronized (knownInHand) {
+            ownSeenByAll.removeIf(c -> !inHand.contains(c));
+        }
+        int i = 0;
+        for (final CardView cv : hand) {
+            boolean known;
+            synchronized (knownInHand) {
+                if (enteredHandSeen.contains(cv.getId())) {
+                    ownSeenByAll.add(cv);
+                }
+                known = ownSeenByAll.contains(cv);
+            }
+            // Asked outside this seat's lock, so two seats asking each other can't wait on each other
+            for (final BrowserSeat peer : peers) {
+                known |= peer != this && peer.knows(cv);
+            }
+            if (known && i < json.size()) {
+                json.get(i).getAsJsonObject().addProperty("known", true);
+            }
+            i++;
+        }
+    }
+
+    /**
      * The cards in another player's hand that this player knows (see {@link #knownInHand}), with {@code pos}, their
      * place in the hand. Also adds every card of the hand to {@code inHand}.
      */
@@ -1298,7 +1354,9 @@ public final class BrowserSeat implements IRemote {
                 p.addProperty("library", size(pv.getCards(ZoneType.Library)));
                 final boolean mine = me != null && pv.getId() == me.getId();
                 if (mine) {
-                    p.add("hand", zone(pv.getCards(ZoneType.Hand), combat, cards));
+                    final JsonArray hand = zone(pv.getCards(ZoneType.Hand), combat, cards);
+                    markKnownToOthers(pv.getCards(ZoneType.Hand), hand);
+                    p.add("hand", hand);
                 } else {
                     p.addProperty("hand", size(pv.getCards(ZoneType.Hand)));
                     // The cards this player knows in that hand, face up, each with its place in the hand

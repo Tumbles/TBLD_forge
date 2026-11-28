@@ -253,6 +253,7 @@ public final class TbldWebServer {
         final List<RegisteredPlayer> players = new ArrayList<>();
         final Map<RegisteredPlayer, IGuiGame> guis = new LinkedHashMap<>();
         for (final BrowserSeat s : seats) {
+            s.setPeers(seats);
             final RegisteredPlayer rp = new RegisteredPlayer(deckFor(s.getSeatIndex()))
                     .setPlayer(new LobbyPlayerHuman("Player " + s.getSeatIndex()));
             players.add(rp);

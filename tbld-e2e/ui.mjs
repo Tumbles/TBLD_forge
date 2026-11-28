@@ -362,6 +362,25 @@ send({ t: "state", state: makeState() });
 await settle();
 check(await count("#half-opp .handbacks .card.known") === 0, "a card that is no longer known turns back over");
 
+// a card in this player's own hand that the other player knows has a small eye at its top, and says so on hover
+check(await count("#half-me .hand .seen-eye") === 0, "no eye on cards the other player doesn't know");
+const ownKnown = makeState();
+ownKnown.players[0].hand = ownKnown.players[0].hand.map(c => c.id === 21 ? { ...c, known: true } : c);
+send({ t: "state", state: ownKnown });
+await settle();
+check(await count("#half-me .hand .seen-eye") === 1 && (await count('#half-me .hand .card[data-id="21"] .seen-eye')) === 1,
+  "a card the other player knows has an eye");
+const eyeBox = await page.locator('#half-me .hand .card[data-id="21"] .seen-eye').boundingBox();
+const eyeCard = await page.locator('#half-me .hand .card[data-id="21"]').boundingBox();
+check(eyeBox.y - eyeCard.y < 8 && Math.abs(eyeBox.x + eyeBox.width / 2 - (eyeCard.x + eyeCard.width / 2)) < 2 && eyeBox.width < eyeCard.width / 2,
+  "the eye is small, at the top middle of the card");
+await page.hover('#half-me .hand .card[data-id="21"]');
+check((await page.locator("#preview .pv-info").textContent()).includes("Your opponent knows this card"), "hovering it says the other player knows it");
+await page.screenshot({ path: path.join(here, "out/ui-own-known.png"), clip: { x: 300, y: 780, width: 800, height: 220 } });
+await page.mouse.move(700, 495);
+send({ t: "state", state: makeState() });
+await settle();
+
 // stack
 check(await count("#stack .stack-item.spell .card") === 1, "a spell on the stack is shown as a card");
 check(await count("#stack .stack-item.ability") === 1 && (await page.locator("#stack .stack-item.ability .si-kind").textContent()).startsWith("Triggered ability"),
