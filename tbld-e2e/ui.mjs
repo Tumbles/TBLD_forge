@@ -94,6 +94,15 @@ await waitFor(() => lastPref(), "the page to send its preferences");
 send({ t: "state", state: makeState() });
 await settle(300);
 
+// clicking and dragging on the board doesn't select text or elements
+check((await page.evaluate(() => getComputedStyle(document.body).userSelect)) === "none" && (await page.locator("#half-me .card").first().evaluate(e => getComputedStyle(e).userSelect)) === "none"
+  && (await page.locator("#stack").evaluate(e => getComputedStyle(e).userSelect)) === "none", "text on the board can't be selected by dragging");
+await page.mouse.move(300, 600);
+await page.mouse.down();
+await page.mouse.move(900, 300, { steps: 8 });
+await page.mouse.up();
+check((await page.evaluate(() => String(window.getSelection()))) === "", "dragging across the board selects nothing");
+
 // ------------------------------------------------------------------ battlefield
 
 check(await count('#half-me [data-row="creatures"] .card[data-id="10"]') === 1, "creatures are in the front row");
@@ -361,6 +370,13 @@ const spellH = (await page.locator("#stack .stack-item.spell .card").boundingBox
 const abilityH = (await page.locator("#stack .stack-item.ability .card").boundingBox()).height;
 check(spellH > abilityH * 1.5, "spells are shown larger than abilities");
 check((await page.locator("#stack .stack-item.spell .si-targets").textContent()).includes("Gray Ogre"), "a stack item lists its targets");
+// the stack zone is lit up whenever something is on the stack
+check(await page.locator("#stack-panel").evaluate(e => e.classList.contains("lit") && getComputedStyle(e).backgroundImage.includes("gradient")), "the stack zone is lit up while it holds something");
+send({ t: "state", state: makeState({ stack: [] }) });
+await settle();
+check(!(await page.locator("#stack-panel").evaluate(e => e.classList.contains("lit"))), "and not while it is empty");
+send({ t: "state", state: makeState() });
+await settle();
 
 // "Always yield" on a triggered ability: shown on the trigger only, sent with its key, shown at once, listed in the settings
 const goblinKey = "Battlefield: Raging Goblin (10): When it attacks, it deals 1 damage.";
@@ -412,6 +428,8 @@ await settle();
 await page.click("#log-open");
 await settle();
 check(await visible("#viewer #log") && (await page.locator("#viewer .p-title").textContent()) === "Game log", "the Game log button opens the log as a popup");
+check((await page.locator("#log").evaluate(e => getComputedStyle(e).userSelect)) === "text" && (await page.locator("#log div").first().evaluate(e => getComputedStyle(e).userSelect)) === "text",
+  "the game log can be selected and copied");
 check(await count("#viewer #log div") === 30, "the popup shows the log");
 check(await page.locator("#log").evaluate(e => e.scrollTop + e.clientHeight >= e.scrollHeight - 4), "the log opens at the newest line");
 send({ t: "state", state: makeState({ log: [...longLog.log, "Log line 31"] }) });
@@ -554,6 +572,14 @@ check(!!(await waitFor(() => received.find(m => m.t === "act" && m.m === "player
 selectionMsg({ cards: [], min: 0, max: 0, targets: [], chosen: [], actionable: [] });
 await settle();
 check(!(await page.locator("#half-me .hand").evaluate(e => e.classList.contains("choosing"))), "the hand is not lit up while only casting");
+// the hand is lit up during the mulligan decision (the buttons are Keep and Mulligan), and no longer afterwards
+call("updateButtons", [{ player: 1 }, "Keep", "Mulligan", true, true, false]);
+await settle();
+check(await page.locator("#half-me .hand").evaluate(e => e.classList.contains("choosing")), "the hand is lit up while deciding on a mulligan");
+call("updateButtons", [{ player: 1 }, "OK", "End Turn", true, true, false]);
+await settle();
+check(!(await page.locator("#half-me .hand").evaluate(e => e.classList.contains("choosing"))), "and not once the decision is made");
+call("updateButtons", [{ player: 1 }, "", "", false, false, false]);
 
 // choosing cards from the hand (discard, exile): the whole hand is lit up like the decision panel
 selectionMsg({ cards: [20, 21], min: 1, max: 1, targets: [], chosen: [], actionable: [] });
@@ -996,6 +1022,7 @@ await settle();
 await page.locator("#dialog input").pressSequentially("Hill Giant");
 await settle();
 check(!received.find(m => m.t === "reply" && m.rid === 9), "typing a space in a text field doesn't confirm");
+check((await page.locator("#dialog input").evaluate(e => getComputedStyle(e).userSelect)) === "text", "text in a text field can be selected");
 await page.click('#dialog .p-actions button:text-is("OK")');
 check((await replyFor(9))?.v === "Hill Giant", "the typed text is answered");
 
