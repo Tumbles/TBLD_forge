@@ -1737,7 +1737,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         // spell once it has resolved.
         if (passAfterPlay) {
             final SpellAbilityStackInstance top = stack.peek();
-            if (!isMacroActive() && top != null && top.isTrigger() && shouldAutoYield(yieldNameKey(top.getSpellAbility().getHostCard().getName(), top.getSpellAbility().yieldKey()))) {
+            if (!isMacroActive() && top != null && top.isAbility() && shouldAutoYield(yieldNameKey(top.getSpellAbility().getHostCard().getName(), top.getSpellAbility().yieldKey()))) {
                 getGui().awaitNextInput();
                 return null;
             }
@@ -4054,7 +4054,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         final StackItemView top = gameView.peekStack();
         if (top != null) {
             return !isMacroActive() && top.isAbility() && (shouldAutoYield(top.getKey())
-                    || top.isTrigger() && top.getSourceCard() != null && shouldAutoYield(yieldNameKey(top.getSourceCard().getName(), top.getKey())));
+                    || top.getSourceCard() != null && shouldAutoYield(yieldNameKey(top.getSourceCard().getName(), top.getKey())));
         }
         final PlayerView turnPlayer = gameView.getPlayerTurn();
         final PhaseType phase = gameView.getPhase();

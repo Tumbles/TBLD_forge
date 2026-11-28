@@ -168,6 +168,8 @@ final class TbldBot implements WebSocket.Listener {
     // "Always yield"
     /** Switch "Always yield" on for each of this player's triggered abilities when it first gets priority over one. */
     volatile boolean alwaysYieldOwnTriggers;
+    /** Activate an ability of a permanent that is highlighted as playable, once each turn, in the main phase. */
+    volatile boolean activateAbilities;
     /** Stack ids of the triggered abilities this player switched "Always yield" on at. */
     final Set<Integer> yieldSetOn = ConcurrentHashMap.newKeySet();
     /** Stack ids of triggered abilities that were always yielded to from the moment they were seen. */
@@ -869,6 +871,16 @@ final class TbldBot implements WebSocket.Listener {
             final Set<Integer> playable = idSet("actionable");
             final JsonArray hand = me.getAsJsonArray("hand");
             final int lands = myLands(false);
+            if (activateAbilities && me.get("battlefield").isJsonArray()) {
+                for (final JsonElement ce : me.getAsJsonArray("battlefield")) {
+                    final JsonObject c = ce.getAsJsonObject();
+                    final int id = c.get("id").getAsInt();
+                    if (!isLand(c) && playable.contains(id) && attempted.add("activate:" + turn() + ":" + id)) {
+                        act("card", id, "activate " + c.get("name").getAsString());
+                        return;
+                    }
+                }
+            }
             // A land first, then creatures, then other spells
             for (int pass = 0; pass < 3; pass++) {
                 for (final JsonElement ce : hand) {

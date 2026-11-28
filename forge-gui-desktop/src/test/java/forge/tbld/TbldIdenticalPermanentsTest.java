@@ -27,4 +27,19 @@ public class TbldIdenticalPermanentsTest extends TbldCardTest {
         AssertJUnit.assertTrue("gaining flying did not change the fingerprint",
                 !before.equals(BrowserSeat.effectsKey(b.getView())));
     }
+
+    /** Keywords an effect gives a creature (Lord of the Accursed's menace) are listed for the client; printed ones are not. */
+    @Test
+    public void keywordsGivenByAnEffectAreListedAndPrintedOnesAreNot() {
+        newGame();
+        final Card vanilla = creature("Woolly Thoctar", me);
+        final Card flyer = creature("Ornithopter", me);
+        AssertJUnit.assertEquals("a vanilla creature has nothing given", "[]", BrowserSeat.grantedKeywords(vanilla.getView()).toString());
+        AssertJUnit.assertEquals("a printed keyword was listed as given", "[]", BrowserSeat.grantedKeywords(flyer.getView()).toString());
+
+        vanilla.addChangedCardKeywords(List.of("Menace"), List.of(), false, game.getNextTimestamp(), null);
+        flyer.addChangedCardKeywords(List.of("Menace"), List.of(), false, game.getNextTimestamp(), null);
+        AssertJUnit.assertEquals("[\"Menace\"]", BrowserSeat.grantedKeywords(vanilla.getView()).toString());
+        AssertJUnit.assertEquals("only the given keyword is listed, not the printed one", "[\"Menace\"]", BrowserSeat.grantedKeywords(flyer.getView()).toString());
+    }
 }

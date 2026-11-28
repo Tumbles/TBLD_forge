@@ -13,6 +13,7 @@ import forge.deck.CardPool;
 import forge.game.GameEntityView;
 import forge.game.GameLogEntry;
 import forge.game.GameView;
+import forge.game.keyword.KeywordView;
 import forge.game.card.CardView;
 import forge.game.card.CardView.CardStateView;
 import forge.game.card.CounterType;
@@ -52,6 +53,7 @@ import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -72,8 +74,7 @@ public final class BrowserSeat implements IRemote {
 
     /** Calls that are answered on the server, without asking the browser. */
     private static final java.util.Set<ProtocolMethod> AUTO_ANSWERED = java.util.EnumSet.of(
-            ProtocolMethod.assignCombatDamage, ProtocolMethod.assignGenericAmount,
-            ProtocolMethod.sideboard, ProtocolMethod.manipulateCardList);
+            ProtocolMethod.assignGenericAmount, ProtocolMethod.sideboard, ProtocolMethod.manipulateCardList);
 
     /** Calls that only update state and have no meaning to the browser on their own. */
     private static final java.util.Set<ProtocolMethod> STATE_ONLY = java.util.EnumSet.of(
@@ -360,16 +361,6 @@ public final class BrowserSeat implements IRemote {
                 }
                 return new IGuiGame.OrderResult<>(top, false);
             }
-            case assignCombatDamage: {
-                // All damage to the first blocker in the damage assignment order, which is always legal.
-                @SuppressWarnings("unchecked")
-                final List<CardView> blockers = (List<CardView>) a[1];
-                final Map<CardView, Integer> result = new LinkedHashMap<>();
-                if (blockers != null && !blockers.isEmpty()) {
-                    result.put(blockers.get(0), (Integer) a[2]);
-                }
-                return result;
-            }
             case assignGenericAmount: {
                 @SuppressWarnings("unchecked")
                 final Map<Object, Integer> targets = (Map<Object, Integer>) a[1];
@@ -432,6 +423,11 @@ public final class BrowserSeat implements IRemote {
             case getAbilityToPlay: {
                 final List<Object> picked = pick(asList(a[1]), v);
                 return picked.isEmpty() ? null : picked.get(0);
+            }
+            case assignCombatDamage: {
+                @SuppressWarnings("unchecked")
+                final List<CardView> blockers = (List<CardView>) a[1];
+                return CombatDamageDivision.divide(blockers, (Integer) a[2], a[3] != null, v);
             }
             case order: {
                 // The browser answers with indices into the source list followed by the destination list
@@ -666,9 +662,9 @@ public final class BrowserSeat implements IRemote {
                 final String key = msg.has("key") ? msg.get("key").getAsString() : "";
                 final boolean on = !msg.has("on") || msg.get("on").getAsBoolean();
                 if (on) {
-                    // Only for a triggered ability the player can see on the stack
+                    // Only for an ability (triggered or activated) the player can see on the stack
                     for (final StackItemView si : visibleStack.values()) {
-                        if (si.isTrigger() && key.equals(nameKey(si))) {
+                        if (si.isAbility() && key.equals(nameKey(si))) {
                             alwaysYields.put(key, new String[] {
                                     si.getSourceCard() == null ? "" : si.getSourceCard().getName(), si.getText() });
                             controller.applyYieldUpdate(new YieldUpdate.CardAutoYield(key, true));
@@ -881,6 +877,27 @@ public final class BrowserSeat implements IRemote {
     }
 
     /**
+     * The keywords the card has now that its text doesn't print: given by an effect (Lord of the Accursed gives Zombies
+     * menace). The client lists them with the card's other statuses and shows them as chips.
+     */
+    public static JsonArray grantedKeywords(final CardView cv) {
+        final JsonArray granted = new JsonArray();
+        final CardStateView s = cv.getCurrentState();
+        if (s == null || s.getKeywords() == null) {
+            return granted;
+        }
+        final String printed = s.getOracleText() == null ? "" : s.getOracleText().toLowerCase(Locale.ROOT);
+        final Set<String> seen = new HashSet<>();
+        for (final KeywordView k : s.getKeywords()) {
+            final String title = k.title();
+            if (title != null && !title.isBlank() && !printed.contains(title.toLowerCase(Locale.ROOT)) && seen.add(title)) {
+                granted.add(title);
+            }
+        }
+        return granted;
+    }
+
+    /**
      * A short fingerprint of what the card currently does, abilities and keywords it was given included.
      * It is the same for identical copies and differs once one has gained something (such as flying until
      * end of turn), so the client keeps those apart when it stacks identical permanents.
@@ -987,6 +1004,10 @@ public final class BrowserSeat implements IRemote {
         j.addProperty("damage", cv.getDamage());
         j.addProperty("faceDown", cv.isFaceDown());
         j.addProperty("fx", effectsKey(cv));
+        final JsonArray granted = grantedKeywords(cv);
+        if (!granted.isEmpty()) {
+            j.add("granted", granted);
+        }
         if (cv.getCounters() != null && !cv.getCounters().isEmpty()) {
             final JsonObject counters = new JsonObject();
             for (final CounterType ct : cv.getCounters().elementSet()) {
@@ -1142,8 +1163,8 @@ public final class BrowserSeat implements IRemote {
                 s.addProperty("text", si.getText());
                 s.addProperty("ability", si.isAbility());
                 s.addProperty("trigger", si.isTrigger());
-                // A triggered ability can be set to "Always yield"; the key names it (its source and its ability)
-                if (si.isTrigger() && si.getKey() != null) {
+                // An ability, triggered or activated, can be set to "Always yield"; the key names it (its source and its ability)
+                if (si.isAbility() && si.getKey() != null) {
                     final String nameKey = nameKey(si);
                     s.addProperty("yieldKey", nameKey);
                     s.addProperty("alwaysYield", controller != null && controller.shouldAutoYield(nameKey));

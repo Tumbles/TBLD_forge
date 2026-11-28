@@ -117,6 +117,58 @@ public class TbldWebTriggersTest extends AITest {
         }
     }
 
+    private static long activations(final TbldBot bot) {
+        return bot.actions.stream().filter(a -> a.contains("activate Basking Rootwalla")).count();
+    }
+
+    /** Basking Rootwalla: a green creature with a "1G: +2/+2" ability that a bot can activate. */
+    private static Deck rootwallaDeck() {
+        final Deck d = new Deck("Activated ability test deck");
+        d.getMain().add("Forest|TBLD|11", 20);
+        d.getMain().add("Basking Rootwalla", 20);
+        return d;
+    }
+
+    /**
+     * "Always yield" covers activated abilities too (Brett, 2026-11-28): switched on at Basking Rootwalla's pump ability, which is
+     * the same ability of the same card name, the player passes priority over it every later time, and the snapshot lists it.
+     */
+    @Test(timeOut = 300000)
+    public void alwaysYieldPassesOverAnActivatedAbility() throws Exception {
+        final TbldWebServer server = new TbldWebServer(2, TbldWebTriggersTest::rootwallaDeck);
+        final int port = server.start(0);
+        TbldBot bot1 = null;
+        TbldBot bot2 = null;
+        try {
+            final HttpClient http = HttpClient.newHttpClient();
+            bot1 = new TbldBot(http, port, 1, true);
+            bot1.activateAbilities = true;
+            bot1.alwaysYieldOwnTriggers = true;
+            bot2 = new TbldBot(http, port, 2, false);
+            final long deadline = System.currentTimeMillis() + 240000;
+            // Until the ability was activated three times: the first switched Always yield on, the later ones were yielded to
+            while (System.currentTimeMillis() < deadline && !(bot1.gameOver && bot2.gameOver) && activations(bot1) < 3) {
+                Thread.sleep(100);
+            }
+            final String report = "\n" + bot1.summary() + "\n" + bot2.summary();
+            AssertJUnit.assertTrue("errors: " + bot1.errors + bot2.errors + report, bot1.errors.isEmpty() && bot2.errors.isEmpty());
+            AssertJUnit.assertFalse("seat 1 never switched Always yield on at an activated ability" + report, bot1.yieldSetOn.isEmpty());
+            AssertJUnit.assertTrue("the snapshot did not list Basking Rootwalla as always yielded to" + report,
+                    bot1.alwaysYieldsListed.contains("Basking Rootwalla"));
+            AssertJUnit.assertTrue("the ability was activated only " + activations(bot1) + " times" + report, activations(bot1) >= 3);
+            AssertJUnit.assertEquals("Always yield was switched on again for a later activation of the same ability" + report, 1, bot1.yieldSetOn.size());
+            AssertJUnit.assertEquals("seat 1 got priority over an ability it always yields to" + report, 0, bot1.promptsOverYieldedTrigger);
+        } finally {
+            if (bot1 != null) {
+                bot1.close();
+            }
+            if (bot2 != null) {
+                bot2.close();
+            }
+            server.stop();
+        }
+    }
+
     /** Jungleborn Pioneers and their Merfolk, for Stand Together's two targets. */
     private static Deck standTogetherDeck() {
         final Deck d = new Deck("Two targets test deck");

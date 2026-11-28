@@ -179,6 +179,18 @@ check(await page.locator('#half-opp .card[data-id="41"] .cnt-chip').evaluateAll(
 await chip("Flying").hover();
 check((await chip("Flying").evaluate(c => getComputedStyle(c, "::after").content)) === '"1 Flying counter"', "hovering a symbol chip shows its label");
 await page.screenshot({ path: path.join(here, "out/ui-counters.png"), clip: { x: 300, y: 80, width: 700, height: 300 } });
+// keywords an effect has given a card: a chip with a label, and listed on hover with the other statuses
+const withMenace = makeState();
+withMenace.players[1].battlefield.find(c => c.id === 41).granted = ["Menace", "First Strike"];
+send({ t: "state", state: withMenace });
+await settle(300);
+check(await count('#half-opp .card[data-id="41"] .kws .cnt-chip') === 2 && (await page.locator('#half-opp .card[data-id="41"] .kws .cnt-chip[data-keyword="Menace"]').getAttribute("data-label")) === "Menace",
+  "a keyword an effect has given a card is a chip labelled with its name");
+await page.hover('#half-opp .card[data-id="41"]');
+const hoverInfo = await page.locator("#preview .pv-info").textContent();
+check(await visible("#preview") && hoverInfo.includes("Menace") && hoverInfo.includes("First Strike"),
+  "hovering the card lists the keywords given to it with its other statuses");
+await page.mouse.move(5, 5);
 send({ t: "state", state: makeState() });
 await settle(300);
 check((await page.locator('#half-opp .card[data-id="41"] .badge.pt').textContent()) === "3/3", "a damaged creature shows its toughness unchanged");
@@ -310,6 +322,15 @@ send({ t: "state", state: withKey(false) });
 await settle();
 check(await count("#stack .stack-item .ayield") === 1 && (await count('#stack .stack-item[data-stack="101"] .ayield')) === 1, "only the triggered ability offers Always yield");
 check(!(await visible("#yields")), "the settings list no abilities while none is yielded to");
+// an activated ability offers it too (Brett, 2026-11-28), a spell does not
+const withActivated = withKey(false);
+withActivated.stack.push({ id: 102, text: "Flamekin Brawler gets +1/+0 this turn.", ability: true, trigger: false, controller: 1, source: ref(creature(14, "Flamekin Brawler", 0, 2)),
+  yieldKey: "Flamekin Brawler: Flamekin Brawler gets +1/+0 this turn.", alwaysYield: false });
+send({ t: "state", state: withActivated });
+await settle();
+check(await count('#stack .stack-item[data-stack="102"] .ayield') === 1 && await count("#stack .stack-item.spell .ayield") === 0, "an activated ability offers Always yield too, a spell does not");
+send({ t: "state", state: withKey(false) });
+await settle();
 let ny = received.length;
 await page.click('#stack .stack-item[data-stack="101"] .ayield');
 check(!!(await waitFor(() => received.slice(ny).find(m => m.t === "act" && m.m === "alwaysYield" && m.key === goblinKey && m.on === true), "always yield on")),
@@ -749,6 +770,36 @@ check(await pileIds("top") === "1,2" && await pileIds("bottom") === "0", "a card
 await page.keyboard.press("Space");
 const scryReply2 = await replyFor(15);
 check(JSON.stringify(scryReply2?.v) === "[0]" && JSON.stringify(scryReply2?.top) === "[1,2]", "the space bar confirms it: " + JSON.stringify(scryReply2));
+
+// an attacker blocked by two creatures divides its combat damage
+const attackerRef = ref(creature(94, "Ogre Brute", 4, 4));
+const blockA = ref(creature(95, "Hill Giant", 3, 3)), blockB = ref(creature(96, "Gray Ogre", 3, 3));
+const dmgValues = () => page.locator("#dialog .dmg-row .dmg-val").allTextContents();
+send({ t: "call", m: "assignCombatDamage", a: [attackerRef, [blockA, blockB], 4, null, true, false], rid: 16 });
+await settle();
+check(await count("#dialog .dmg-row") === 2 && JSON.stringify(await dmgValues()) === '["3","1"]', "a double block asks how to divide the damage, starting with lethal on the first blocker");
+check(!(await page.locator("#dialog .primary").isDisabled()), "the default division can be confirmed");
+await page.screenshot({ path: path.join(here, "out/ui-popup-damage.png") });
+check(await page.locator('#dialog .dmg-row[data-row="1"] .dmg-step button:text-is("+")').isDisabled(), "no damage is left to assign more");
+await page.click('#dialog .dmg-row[data-row="0"] .dmg-step button:text-is("−")');
+check(await page.locator("#dialog .primary").isDisabled(), "with damage left over it can't be confirmed");
+await page.click('#dialog .dmg-row[data-row="1"] .dmg-step button:text-is("+")');
+check(JSON.stringify(await dmgValues()) === '["2","2"]', "damage moves between the blockers");
+await page.click("#dialog .primary");
+check(JSON.stringify((await replyFor(16))?.v) === "[2,2]", "the division is answered, a number for each blocker");
+// trample: the defender takes damage only once every blocker has lethal
+const small = [ref(creature(97, "Hill Giant", 2, 2)), ref(creature(98, "Gray Ogre", 2, 2))];
+send({ t: "call", m: "assignCombatDamage", a: [attackerRef, small, 6, { player: 2, name: "Player 2" }, true, false], rid: 17 });
+await settle();
+check(await count("#dialog .dmg-row.defender") === 1 && JSON.stringify(await dmgValues()) === '["2","2","2"]', "trample starts with lethal on each blocker and the rest on the defender");
+await page.click('#dialog .dmg-row[data-row="0"] .dmg-step button:text-is("−")');
+check(await page.locator('#dialog .dmg-row.defender .dmg-step button:text-is("+")').isDisabled(), "the defender can't be assigned more while a blocker is short of lethal");
+await page.click('#dialog .dmg-row[data-row="0"] .dmg-step button:text-is("+")');
+await page.click('#dialog .dmg-row.defender .dmg-step button:text-is("−")');
+await page.click('#dialog .dmg-row[data-row="0"] .dmg-step button:text-is("+")');
+check(JSON.stringify(await dmgValues()) === '["3","2","1"]' && !(await page.locator("#dialog .primary").isDisabled()), "damage can be moved from the defender to a blocker");
+await page.keyboard.press("Space");
+check(JSON.stringify((await replyFor(17))?.v) === "[3,2,1]", "the answer holds the defender's damage last");
 
 // ordering simultaneous abilities: a list from the top, the first to resolve; the tiles are dragged into place
 const sas = [

@@ -152,6 +152,9 @@
   .cnt-chip.neg { background: #4a1d22; border-color: #d0545c; }
   .cnt-chip.sym { background: #2b2748; border-color: #8f82e0; }
   .cnt-chip.sym i { font-style: normal; font-size: 12px; }
+  /* Keywords an effect has given the card: symbol chips in the top-right corner, labelled on hover */
+  .kws { position: absolute; right: -3px; top: -3px; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+  .kws .cnt-chip:hover::after { left: auto; right: 0; bottom: auto; top: calc(100% + 4px); }
   .cnt-chip:hover::after { content: attr(data-label); position: absolute; left: 0; bottom: calc(100% + 4px); z-index: 9; padding: 3px 7px; border-radius: 6px;
     font-size: 11px; font-weight: 600; background: #0d0f14; border: 1px solid #6b7386; color: var(--text); box-shadow: 0 2px 8px rgba(0, 0, 0, .7); }
   .badge.stackcount { background: #0d0f14; border-color: #6b7386; }
@@ -366,6 +369,17 @@
   /* Scry and surveil in one step: both piles are rows of smaller cards, each wide enough for every card */
   .popup .piles2.arrange .pile-box { flex: 1 1 auto; min-width: 0; }
   .popup .piles2.arrange .choices { --ch: 180px; flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; padding-bottom: 36px; }
+  /* Dividing combat damage among blockers */
+  .popup .dmg-list { display: flex; flex-direction: column; gap: 8px; min-width: 440px; }
+  .popup .dmg-row { display: flex; align-items: center; gap: 14px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255, 255, 255, .02); }
+  .popup .dmg-row.defender { border-color: rgba(255, 110, 110, .5); }
+  .popup .dmg-card { --ch: 110px; flex: none; }
+  .popup .dmg-name { flex: 1; font-weight: 700; }
+  .popup .dmg-sub { color: var(--muted); font-size: 12px; font-weight: 400; margin-top: 2px; }
+  .popup .dmg-step { display: flex; align-items: center; gap: 10px; }
+  .popup .dmg-step .btn { padding: 4px 12px; font-size: 18px; line-height: 1; }
+  .popup .dmg-val { min-width: 34px; text-align: center; font-size: 22px; font-weight: 800; }
+  .popup .dmg-val.lethal { color: var(--danger); }
   /* Ordering simultaneous abilities: a list from the top, the first to resolve; the tiles are dragged */
   .popup .sa-col { position: relative; display: flex; flex-direction: column; gap: 8px; min-width: 520px; padding: 8px 0 4px; }
   .popup .sa-tile { position: relative; display: flex; align-items: center; gap: 14px; padding: 10px 12px; border-radius: 10px;
@@ -547,6 +561,16 @@ function counterChip(name, n) {
   return chip;
 }
 
+/** A keyword an effect has given a card: its symbol (the initials when it has none), with its name on hover. */
+function keywordChip(name) {
+  const chip = el("div", "cnt-chip sym kw");
+  const words = name.split(/\s+/);
+  chip.append(el("i", "", COUNTER_SYMBOLS[name] || (words.length > 1 ? words[0][0] + words[1][0] : name.slice(0, 2)).toUpperCase()));
+  chip.dataset.keyword = name;
+  chip.dataset.label = chip.title = name;
+  return chip;
+}
+
 function statusTags(c) {
   const tags = [];
   if (c.attacking !== undefined) tags.push(["attacking", "attacking", "attacking" + (c.attacking ? " " + c.attacking : "")]);
@@ -598,6 +622,11 @@ function cardEl(c, ctx, extra = {}) {
     }
     if (c.damage) b.append(el("div", "badge dmg", c.damage + " dmg"));
     if (ctx === "bf" && c.sick && isCreature) { const s = el("div", "badge sick", "zZ"); s.title = "Summoning sick"; b.append(s); }
+    if (ctx === "bf" && c.granted && c.granted.length) {
+      const kws = el("div", "kws");
+      for (const k of c.granted) kws.append(keywordChip(k));
+      b.append(kws);
+    }
     if (c.counters) {
       const cnts = el("div", "cnts");
       for (const [k, v] of Object.entries(c.counters)) cnts.append(counterChip(k, v));
@@ -657,6 +686,7 @@ function showPreview(c, e) {
   if (c.sick && c.power !== undefined && c.tapped !== undefined) lines.push("Summoning sick");
   if (c.tapped) lines.push("Tapped");
   for (const [, , full] of statusTags(c)) lines.push(full[0].toUpperCase() + full.slice(1));
+  for (const k of c.granted || []) lines.push(k);
   if (c.counters) for (const [k, v] of Object.entries(c.counters)) lines.push(v + " " + k + " counter" + (v > 1 ? "s" : ""));
   if (c.token) lines.push("Token");
   info.textContent = lines.join("\n");
@@ -1591,6 +1621,7 @@ function showDialog() {
       break;
     }
     case "order": (d.arrange ? arrangeDialog : orderDialog)(a, answer); break;
+    case "assignCombatDamage": damageDialog(a, answer); break;
     default:
       setTitle("Unsupported request: " + d.kind);
       addButton("Skip", () => answer(null), true);
@@ -1656,6 +1687,88 @@ function showDialog() {
     const confirm = addButton("Confirm", () => done(picked.slice()), true);
     confirm.title = "Space";
     update();
+  }
+
+  /**
+   * An attacker blocked by several creatures (or one with trample) divides its combat damage. One row for each blocker, and
+   * for the defender when it may assign to them: − and + move damage between them and the unassigned pool. The damage starts
+   * as lethal for each blocker in turn, the rest on the defender (trample) or the last blocker. The answer is the amount for
+   * each row, in order.
+   */
+  function damageDialog(a, answer) {
+    const attacker = a[0], blockers = a[1] || [], damage = a[2], defender = a[3], free = a[4] !== false;
+    const onBoard = id => (state && state.players ? state.players.flatMap(p => p.battlefield).find(c => c.id === id) : null) || {};
+    const deathtouch = !!attacker && ((attacker.text || "").includes("Deathtouch") || (onBoard(attacker.card).granted || []).includes("Deathtouch"));
+    const rows = blockers.map(b => {
+      const live = onBoard(b.card);
+      const left = Math.max(0, (b.toughness !== undefined ? b.toughness : live.toughness || 0) - (live.damage || 0));
+      return { card: b, lethal: deathtouch ? Math.min(1, left) : left };
+    });
+    const n = rows.length + (defender ? 1 : 0);
+    const amounts = new Array(n).fill(0);
+    let pool = damage;
+    rows.forEach((r, i) => { const x = Math.min(pool, r.lethal); amounts[i] = x; pool -= x; });
+    amounts[Math.max(0, n - 1)] += pool;
+    box.dataset.need = "0";
+    setTitle("Assign " + damage + " combat damage", attacker && attacker.name ? "From " + attacker.name : "");
+    ref(attacker);
+    const column = el("div");
+    column.style.flex = "1";
+    column.append(el("div", "hint", "Divide the damage among the blockers with + and −." + (defender ? " Damage to the defender needs lethal damage on every blocker first." : "")));
+    const list = el("div", "dmg-list");
+    column.append(list);
+    body.append(column);
+    const need = el("div", "need");
+    actions.append(need);
+    const confirm = addButton("Confirm", () => answer(amounts.slice()), true);
+    confirm.title = "Space";
+    const stepper = (i, delta) => {
+      const b = el("button", "btn", delta > 0 ? "+" : "−");
+      b.title = delta > 0 ? "Assign one more" : "Assign one less";
+      b.onclick = () => { amounts[i] += delta; draw(); };
+      return b;
+    };
+    const allLethal = () => rows.every((r, i) => amounts[i] >= r.lethal);
+    const draw = () => {
+      hidePreview();
+      const sum = amounts.reduce((x, y) => x + y, 0), unassigned = damage - sum;
+      list.replaceChildren(...rows.map((r, i) => {
+        const row = el("div", "dmg-row");
+        row.dataset.row = i;
+        const c = cardEl(asCard(r.card), null, { noClick: true });
+        c.classList.add("dmg-card");
+        const name = el("div", "dmg-name");
+        name.append(el("div", "", r.card.name || "Blocker"), el("div", "dmg-sub", "lethal damage: " + r.lethal));
+        const step = el("div", "dmg-step");
+        const minus = stepper(i, -1), plus = stepper(i, 1);
+        minus.disabled = amounts[i] <= 0;
+        plus.disabled = unassigned <= 0;
+        step.append(minus, el("div", "dmg-val" + (amounts[i] >= r.lethal ? " lethal" : ""), String(amounts[i])), plus);
+        row.append(c, name, step);
+        return row;
+      }));
+      if (defender) {
+        const i = n - 1;
+        const row = el("div", "dmg-row defender");
+        row.dataset.row = i;
+        const name = el("div", "dmg-name");
+        name.append(el("div", "", defender.name || "The defending player"), el("div", "dmg-sub", "trample"));
+        const step = el("div", "dmg-step");
+        const minus = stepper(i, -1), plus = stepper(i, 1);
+        minus.disabled = amounts[i] <= 0;
+        plus.disabled = unassigned <= 0 || !allLethal();
+        step.append(minus, el("div", "dmg-val", String(amounts[i])), plus);
+        row.append(name, step);
+        list.append(row);
+      }
+      // In order, each blocker has to be assigned lethal damage before the next one is assigned any (the old combat rules)
+      const inOrder = free || rows.every((r, i) => i === 0 || amounts[i] === 0 || amounts[i - 1] >= rows[i - 1].lethal);
+      const ok = unassigned === 0 && inOrder && (!defender || amounts[n - 1] === 0 || allLethal());
+      confirm.disabled = !ok;
+      need.textContent = unassigned > 0 ? unassigned + " damage left to assign" : unassigned < 0 ? "Too much damage assigned"
+        : !inOrder ? "Assign lethal damage to each blocker before the next" : (defender && amounts[n - 1] > 0 && !allLethal() ? "Lethal damage on every blocker comes first" : "");
+    };
+    draw();
   }
 
   /**
