@@ -360,16 +360,21 @@ Herald of Kozilek
 Herald of the Pantheon
 Heroic Reinforcements
 Hidden Herbalists
+Hidetsugus Second Rite
 High Fae Trickster
 High Priest of Penance
 Highspire Infusion
+Highway Robbery
+Hijack
 Homunculus Horde
 Honored Hydra
 Hooting Mandrills
 Hope-Ender Coatl
+Hordeling Outburst
 Horned Kavu
 Horribly Awry
 Hound of Griselbrand
+Howl of the Horde
 Hunger of the Howlpack
 Hunters Mark
 Hussar Patrol
@@ -379,15 +384,20 @@ Ideas Unbound
 Illness in the Ranks
 Illusion of Choice
 Illusionary Armor
+Impact Tremors
 Impervious Greatwurm
 Indulgent Aristocrat
 Infernal Tribute
 Infernal Tutor
 Infinite Obliteration
+Ingot Chewer
 Ink-Eyes Servant of Oni
 Innocent Blood
+Insolent Neonate
 Inspiration from Beyond
+Irencrag Feat
 Ironscale Hydra
+Irreverent Revelers
 Isperias Skywatch
 Jaspera Sentinel
 Jeskai Ascendancy
@@ -395,13 +405,23 @@ Jeskai Shrinekeeper
 Jump
 Jungleborn Pioneer
 Kalonian Tusker
+Kami of Celebration
 Karametras Acolyte
 Kavu Climber
+Kiki-Jiki Mirror Breaker
+Kiln Fiend
 Knowledge is Power
 Knucklebone Witch
+Krark-Clan Stoker
 Kraul Whipcracker
+Krenko Tin Street Kingpin
+Kuldotha Rebirth
+Lathnu Hellion
+Lava Coil
+Lava Dart
 Lay Claim
 Lazav Wearer of Faces
+Lightning Axe
 Lightning Helix
 Lilianas Mastery
 Lilianas Steward
@@ -416,14 +436,20 @@ Lullmage Mentor
 Lunar Force
 Lys Alana Huntmaster
 Macabre Waltz
+Magic Missile
+Magma Spray
 Magus of the Bazaar
 Magus of the Library
 Magus of the Vineyard
+Makeshift Munitions
 Mammoth Growth
+Mana Flare
 Mana Leak
 Mana Severance
 Marauding Blight-Priest
+Mardu Scout
 Mardu Shadowspear
+Markov Blademaster
 Markov Dreadknight
 Marrow Chomper
 Marwyn the Nurturer
@@ -431,6 +457,7 @@ Mass Manipulation
 Massacre Girl
 Masterminds Acquisition
 Maximize Altitude
+Maximize Velocity
 Meeting of Minds
 Megrim
 Memoricide
@@ -445,8 +472,11 @@ Metallic Rebuke
 Micromancer
 Miming Slime
 Minister of Inquiries
+Minotaur Skullcleaver
+Mirror March
 Miscalculation
 Mist Intruder
+Mizzium Mortars
 Mnemonic Deluge
 Mob
 Moderation
@@ -460,9 +490,11 @@ Moonsnare Specialist
 Moriok Scavenger
 Mortify
 Mossborn Hydra
+Mudbutton Torchrunner
 Muddle the Mixture
 Mulldrifter
 Murk Strider
+Mutiny
 Mycoloth
 Mystic Reflection
 Mystical Teachings
@@ -481,6 +513,7 @@ Nullmage Shepherd
 Nullpriest of Oblivion
 Nyleas Colossus
 Nyxborn Hydra
+Nyxborn Rollicker
 Nyxborn Triton
 Oathsworn Vampire
 Obeka Brute Chronologist
@@ -490,16 +523,19 @@ On the Trail
 Oran-Rief Ooze
 Ordeal of Erebos
 Ordeal of Nylea
+Ordeal of Purphoros
 Ordeal of Thassa
 Orochi Merge-Keeper
 Orzhov Enforcer
 Out of Air
 Outcaster Trailblazer
+Outpost Siege
 Over the Edge
 Overgrowth
 Overwhelm
 Palace Siege
 Paleoloth
+Pardic Dragon
 Peema Aether-Seer
 Perilous Predicament
 Persistent Petitioners
@@ -512,38 +548,52 @@ Pieces of the Puzzle
 Piper of the Swarm
 Pitiless Carnage
 Pitiless Horde
+Plasma Bolt
+Play with Fire
 Plunge into Darkness
 Poison Dart Frog
 Poison the Cup
 Pounce
 Precognitive Perception
+Predator Dragon
 Prey Upon
 Priest of the Blood Rite
 Primal Prayers
 Prophet of Distortion
+Prophetic Flamespeaker
 Prosperous Thief
 Psychic Surgery
 Pulse Tracker
 Putrid Goblin
 Putrid Leech
+Pyretic Charge
 Qarsi Sadist
 Quasiduplicate
 Queens Agent
 Qumulox
+Radiant Flames
 Radical Idea
+Raging Redcap
 Raiders Spoils
+Rain of Riches
 Rakdos Headliner
 Rancid Rats
 Ransack the Lab
 Ravenous Rats
 Ravens Crime
+Raze
 Razorfin Hunter
+Reality Scramble
 Reap and Sow
 Reapers Talisman
 Reaping the Graves
 Reason
 Reaver Drone
+Reckless Abandon
+Reckless Bushwhacker
+Reckless Impulse
 Recoil
+Renegade Tactics
 Retraction Helix
 Return Upon the Tide
 Return to Nature

@@ -40,3 +40,7 @@ Swift Warden | type=Flash Creature - Merfolk Warrior
 Goblin Arsonist | type=Creature - Goblin Artificer
 Goblin Firebug | type=Creature - Goblin
 Flame Jab | text=This deals 1 damage to any target. If a creature dealt damage this way would die this turn, exile it instead.\nRetrace (You may cast this card from your graveyard by discarding a land card in addition to paying its other costs.)
+Krenko Tin Street Kingpin | text=Whenever this attacks, put a +1/+1 counter on it, then create X 1/1 red Goblin tokens that can't attack or block alone, where X is the number of +1/+1 counters this has.
+Kuldotha Rebirth | text=As an additional cost to cast this, sacrifice an artifact.\nCreate three 1/1 red Goblin tokens that can't attack or block alone.
+Minotaur Skullcleaver | text=Haste\nWhenever this enters or becomes blocked, it gets +2/+0 until end of turn.
+Mudbutton Torchrunner | text=This can't block.\nWhen this dies, it deals 3 damage to any target.
