@@ -1,0 +1,6 @@
+Name:Sinister Edict
+ManaCost:B B
+Types:Flash Sorcery
+A:SP$ Sacrifice | ValidTgts$ Player | TgtPrompt$ Select target player | SacValid$ Creature | SubAbility$ DBScan | SpellDescription$ Target player sacrifices a creature.
+SVar:DBScan:DB$ Dig | DigNum$ 2 | ChangeNum$ 1 | DestinationZone$ Exile | DestinationZone2$ Library | LibraryPosition2$ 0 | SpellDescription$ Scan. (Look at the top two cards of your library and exile one of them.)
+Oracle:Target player sacrifices a creature.\nScan. (Look at the top two cards of your library and exile one of them.)

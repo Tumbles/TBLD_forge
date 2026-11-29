@@ -1,0 +1,12 @@
+Name:Eldritch Gate
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ DBChoose | Description$ As this enters, an opponent of your choice may have this deal 3 damage to them. If they do, this enters tapped.
+SVar:DBChoose:DB$ ChoosePlayer | Defined$ You | Choices$ Player.Opponent | SubAbility$ DBDamage
+SVar:DBDamage:DB$ DealDamage | Defined$ ChosenPlayer | NumDmg$ 3 | Optional$ True | OptionalDecider$ ChosenPlayer | RememberDamaged$ True | SubAbility$ DBTap
+SVar:DBTap:DB$ Tap | Defined$ Self | ETB$ True | ConditionDefined$ Remembered | ConditionPresent$ Player | ConditionCompare$ GE1 | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+A:AB$ Mana | Cost$ T | Produced$ C | SpellDescription$ Add C.
+A:AB$ Mana | Cost$ T PayLife<1> | Produced$ Any | SpellDescription$ Add one mana of any color.
+A:AB$ PutCounter | Cost$ 1 Discard<1/CARDNAME> | ActivationZone$ Hand | ValidTgts$ Creature | TgtPrompt$ Select target creature | CounterType$ P1P1 | CounterNum$ 1 | SpellDescription$ Put a +1/+1 counter on target creature.
+Oracle:As this enters, an opponent of your choice may have this deal 3 damage to them. If they do, this enters tapped.\nT: Add C.\nT, Pay 1 life: Add one mana of any color.\n1, Discard this: Put a +1/+1 counter on target creature.

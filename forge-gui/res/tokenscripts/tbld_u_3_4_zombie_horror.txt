@@ -1,0 +1,6 @@
+Name:Zombie Horror Token
+ManaCost:no cost
+Colors:blue
+Types:Creature Zombie Horror
+PT:3/4
+Oracle:

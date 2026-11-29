@@ -1,0 +1,8 @@
+Name:Yixilid Silencer
+ManaCost:1 W
+Types:Flash Creature Snake Cleric
+PT:2/2
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self+wasCast | Execute$ TrigEffect | TriggerDescription$ When this enters, if it was cast, players can't cast spells this turn.
+SVar:TrigEffect:DB$ Effect | StaticAbilities$ STCantCast | StackDescription$ Players can't cast spells this turn.
+SVar:STCantCast:Mode$ CantBeCast | ValidCard$ Card | Caster$ Player | Description$ Players can't cast spells this turn.
+Oracle:When this enters, if it was cast, players can’t cast spells this turn.

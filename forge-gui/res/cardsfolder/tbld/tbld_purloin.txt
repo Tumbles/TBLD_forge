@@ -1,0 +1,8 @@
+Name:Purloin
+ManaCost:1 B
+Types:Sorcery
+K:Cycling:1
+A:SP$ Discard | ValidTgts$ Player | TgtPrompt$ Select target player | Mode$ RevealYouChoose | DiscardValid$ Card.Flash | NumCards$ 1 | RememberDiscarded$ True | SubAbility$ DBTreasure | SpellDescription$ Target player reveals their hand and discards a flash card of your choice. If a card is discarded this way, create a Treasure token.
+SVar:DBTreasure:DB$ Token | TokenScript$ c_a_treasure_sac | TokenOwner$ You | ConditionDefined$ Remembered | ConditionPresent$ Card | ConditionCompare$ GE1 | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:Target player reveals their hand and discards a flash card of your choice. If a card is discarded this way, create a Treasure token.\nCycling 1 (1, Discard this card: Draw a card.)

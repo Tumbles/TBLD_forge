@@ -1,0 +1,13 @@
+Name:Hollowed Confessor
+ManaCost:W B
+Types:Creature Zombie Cleric
+PT:2/2
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigDiscard | TriggerDescription$ When this enters, you may discard a card. When you do, choose one -
+SVar:TrigDiscard:DB$ Discard | Defined$ You | NumCards$ 1 | Mode$ TgtChoose | Optional$ True | RememberDiscarded$ True | SubAbility$ DBReflex
+SVar:DBReflex:DB$ ImmediateTrigger | ConditionDefined$ Remembered | ConditionPresent$ Card | ConditionCompare$ GE1 | Execute$ TrigCharm | RememberObjects$ Remembered | SubAbility$ DBCleanup | TriggerDescription$ When you do, choose one -
+SVar:TrigCharm:DB$ Charm | Choices$ DBSpirit,DBExile
+SVar:DBSpirit:DB$ Token | TokenScript$ w_1_1_spirit_flying | TokenOwner$ You | SpellDescription$ Create a 1/1 white Spirit creature token with flying.
+SVar:DBExile:DB$ RevealHand | ValidTgts$ Opponent | TgtPrompt$ Select target opponent | SubAbility$ DBTake | SpellDescription$ Target opponent reveals their hand. Exile an enchantment or sorcery card from it.
+SVar:DBTake:DB$ ChangeZone | Origin$ Hand | Destination$ Exile | DefinedPlayer$ Targeted | Chooser$ You | ChangeType$ Enchantment,Sorcery | ChangeNum$ 1 | Hidden$ True | Mandatory$ True
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:When this enters, you may discard a card. When you do, choose one -\n• Create a 1/1 white Spirit creature token with flying.\n• Target opponent reveals their hand. Exile an enchantment or sorcery card from it.

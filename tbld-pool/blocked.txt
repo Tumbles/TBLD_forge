@@ -41,3 +41,12 @@ Lurking Terrors | Voting (TBLD voting rules not done yet)
 Pesky Cave-Bat | Experience (TBLD keyword, not in the engine yet)
 Happy Paddler | Experience (TBLD keyword, not in the engine yet)
 Twisted Myr | Cost "3HH" and "XHH": generic Phyrexian mana (H) has no Forge equivalent
+Tidepool Scavenger | Experience (TBLD keyword, not in the engine yet)
+Budding Chick | Experience (TBLD keyword, not in the engine yet)
+Myr Dabblers | Spirited (TBLD mechanic, not in the engine yet)
+The Road Ahead | Journey (TBLD mechanic, not in the engine yet)
+Mechashredder | Voting (TBLD voting rules not done yet)
+Positronic Ritual | Upload (TBLD mechanic, not in the engine yet)
+Emrakul Unfathomable Will | Eradicator (TBLD keyword, not in the engine yet) and casting an opponent's exiled cards for free need custom work
+Phyrexian Factory | Activation cost HH: generic Phyrexian mana (H) has no Forge equivalent
+Steelarm Outfitter | Arm (create an attached Equipment token): needs a TBLD token script

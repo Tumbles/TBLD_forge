@@ -46,16 +46,20 @@ Arcane Sanctum
 Arcbond
 Arcbound Bruiser
 Arcbound Worker
+Archemages Academy
 Archweaver
 Arena Athlete
 Armored Skaab
 Army of the Damned
 Arrest
 Arresters Zeal
+Arrogant Slayer
 Artful Maneuver
 As Foretold
 Ascended Lawmage
+Ashen Stronghold
 Ashling the Pilgrim
+Ashmaw Tyrant
 Aspect of Hydra
 Assault Strobe
 Astral Cornucopia
@@ -90,6 +94,7 @@ Battle Screech
 Battlefield Thaumaturge
 Battlegrace Angel
 Battlewise Hoplite
+Bazaar of Urshad
 Bazaar Trademage
 Beamsplitter Mage
 Bearer of Silence
@@ -106,6 +111,7 @@ Blade Instructor
 Blade-Blizzard Kitsune
 Blanchwood Armor
 Blaze
+Bleak Hold
 Blessed Fountain
 Blightning
 Blind Obedience
@@ -140,6 +146,7 @@ Breath of Fury
 Brimstone Volley
 Brine Giant
 Bring Down
+Broken Angel
 Bronze Guardian
 Brood Monitor
 Brutalizer Exarch
@@ -150,6 +157,7 @@ Burning-Tree Bloodcrow
 Butcher of the Horde
 Cabal Therapist
 Calciform Pools
+Caller of Forgotten Faces
 Callous Bloodmage
 Campus Renovation
 Candelabra of Tawnos
@@ -157,6 +165,7 @@ Capsize
 Captain Ripley Vance
 Captains Claws
 Careening Mine Cart
+Carnivorous Coppice
 Carrion Feeder
 Casualties of War
 Catastrophe
@@ -166,6 +175,7 @@ Cathartic Reunion
 Caustic Crawler
 Caustic Tar
 Centaur Battlemaster
+Ceremonial Boneyard
 Chain of Lightning
 Chamber of Secrets
 Charcoal Diamond
@@ -173,6 +183,7 @@ Charging Badger
 Chart a Course
 Chimeric Mass
 Chromanticore
+Chronoboost
 Circular Logic
 Citadel Siege
 Citywatch Sphinx
@@ -232,6 +243,7 @@ Darksteel Ingot
 Darksteel Juggernaut
 Darksteel Myr
 Darksteel Reactor
+Davriel Cane Diabolist
 Dawn to Dusk
 Dawnbringer Charioteers
 Days Undoing
@@ -267,6 +279,7 @@ Devious Cover-Up
 Diabolic Intent
 Diabolic Revelation
 Diabolic Tutor
+Diffuse
 Dimir Aqueduct
 Direct Current
 Disciple of the Vault
@@ -285,6 +298,7 @@ Doom Foretold
 Doomsday
 Dormant Volcano
 Double Cleave
+Double Tap
 Drag to the Bottom
 Dragonlords Servant
 Dragonsguard Elite
@@ -298,8 +312,10 @@ Dreadship Reef
 Dream Devourer
 Dream Halls
 Dream Twist
+Dreamy Fen
 Dreg Mangler
 Dregscape Zombie
+Drifting Glacier
 Drossclaw
 Drown in Filth
 Drowned Secrets
@@ -321,6 +337,7 @@ Eladamris Call
 Elas il-Kor Sadistic Pilgrim
 Elder Pines
 Eldrazi Skyspawner
+Eldritch Gate
 Electric Revelation
 Electrodominance
 Electrosiphon
@@ -332,6 +349,7 @@ Elves of Deep Shadow
 Elvish Branchbender
 Elvish Vanguard
 Elvish Visionary
+Embernut Orchard
 Emergent Sequence
 Endless Ranks of the Dead
 Enlightened Ascetic
@@ -353,6 +371,7 @@ Exclude
 Execute
 Exhaustion
 Exotic Orchard
+Expansive Tundra
 Experimental Frenzy
 Explore
 Extirpate
@@ -459,12 +478,15 @@ Gladecover Scout
 Glare of Subdual
 Glaze Fiend
 Gleam of Battle
+Glimmermoth
+Glimpse of Glory
 Glint Hawk
 Glint-Sleeve Siphoner
 Glorious End
 Gluttonous Slime
 Glyph Keeper
 Gnarlback Rhino
+Gnarled Knotwood
 Gnarled Scarhide
 Gnawing Vermin
 Go Blank
@@ -522,6 +544,7 @@ Heir of the Wilds
 Hellspark Elemental
 Herald of Kozilek
 Herald of the Pantheon
+Hermit Shack
 Heroic Reinforcements
 Hexplate Golem
 Hidden Herbalists
@@ -531,6 +554,7 @@ High Priest of Penance
 Highspire Infusion
 Highway Robbery
 Hijack
+Hollowed Confessor
 Holy Strength
 Homunculus Horde
 Honored Hydra
@@ -552,6 +576,7 @@ Ice Float
 Ideas Unbound
 Idol of Oblivion
 Idyllic Tutor
+Igniclasm
 Illness in the Ranks
 Illusion of Choice
 Illusionary Armor
@@ -591,6 +616,7 @@ Jump
 Jungle Basin
 Jungle Shrine
 Jungleborn Pioneer
+Junkshop Assistant
 Justice
 Kalonian Tusker
 Kami of Celebration
@@ -632,12 +658,15 @@ Lord of the Accursed
 Lotus Cobra
 Lucid Dreams
 Lullmage Mentor
+Lunar Charm
 Lunar Force
 Lurid Vision
 Lys Alana Huntmaster
 Macabre Waltz
 Mage-Eater Spider
 Magic Missile
+Magma Sink
+Magma Spikes
 Magma Spray
 Magus of the Bazaar
 Magus of the Disk
@@ -701,6 +730,7 @@ Monastery Siege
 Monstrify
 Monstrous Onslaught
 Monstrous Vortex
+Monumental Tragedy
 Moon-Blessed Cleric
 Moonglove Winnower
 Moonsnare Specialist
@@ -717,6 +747,7 @@ Mutiny
 Mycoloth
 Mycosynth Golem
 Myr Enforcer
+Myr Galvanizer
 Myr Propagator
 Myr Retriever
 Myr Scrapling
@@ -742,6 +773,7 @@ Nissa Revane Animist
 Nivmagus Elemental
 No Witnesses
 Noose Constrictor
+Norns Disdain
 Novijen Sages
 Nullmage Shepherd
 Nullpriest of Oblivion
@@ -756,6 +788,7 @@ Ochran Assassin
 Ojutai Exemplars
 Okiba-Gang Shinobi
 On the Trail
+Open Grave
 Oran-Rief Ooze
 Ordeal of Erebos
 Ordeal of Heliod
@@ -771,12 +804,14 @@ Outcaster Trailblazer
 Outpost Siege
 Outpost Treefort
 Over the Edge
+Overgrown Crypt
 Overgrowth
 Overwhelm
 Painful Truths
 Palace Siege
 Paladin of Atonement
 Paleoloth
+Paragon of Honor
 Pardic Dragon
 Part the Waterveil
 Peema Aether-Seer
@@ -812,16 +847,20 @@ Priest of the Blood Rite
 Primal Prayers
 Prismatic Lens
 Profound Journey
+Prolific Necromancer
 Prophet of Distortion
 Prophetic Flamespeaker
 Prosperous Thief
 Psychic Surgery
+Psychobstruct
 Pulse Tracker
+Purloin
 Putrid Goblin
 Putrid Leech
 Pyretic Charge
 Pyrodominate
 Qarsi Sadist
+Quakestep Behemoth
 Quasiduplicate
 Queens Agent
 Quilled Sliver
@@ -865,8 +904,8 @@ Rescind
 Resolute Archangel
 Retract
 Retraction Helix
-Return Upon the Tide
 Return to Nature
+Return Upon the Tide
 Revenge of the Rats
 Rewind
 Riddle Gate Gargoyle
@@ -923,10 +962,12 @@ Scholar of the Ages
 Scion of the Swarm
 Scorch
 Scrap Mastery
+Scrappy Myr
 Scroll Thief
 Scrounge
 Scurry Oak
 Sea-Dasher Octopus
+Seacoast Caretaker
 Seagraf Skaab
 Seance
 Searing Blood
@@ -949,6 +990,7 @@ Servo Exhibition
 Setessan Oathsworn
 Settle the Wreckage
 Shades Craving
+Shadow Ritual
 Shared Summons
 Sheoldred the Apocalypse
 Shipwreck Dowser
@@ -967,6 +1009,7 @@ Sightless Ghoul
 Sign in Blood
 Silent Skimmer
 Silverclad Ferocidons
+Sinister Edict
 Skaab Ruinator
 Skarrg Goliath
 Skarrgan Firebird
@@ -1052,6 +1095,7 @@ Strength of the Pack
 Stroke of Midnight
 Stromkirk Condemned
 Strongarm Monk
+Submerged Tower
 Subvert
 Sudden Edict
 Sultai Scavenger
@@ -1112,6 +1156,7 @@ Thrill of Possibility
 Thriving Grubs
 Thriving Rats
 Tilling Treefolk
+Timberprong
 Timeless Witness
 Timely Hordemate
 Timestream Navigator
@@ -1134,6 +1179,7 @@ Tower of Fortunes
 Tragic Slip
 Train of Thought
 Tranquility
+Transguild Promenade
 Trapjaw Tyrant
 Treacherous Pit-Dweller
 Treasure Mage
@@ -1161,6 +1207,7 @@ Unexpected Windfall
 Unmake
 Unnatural Predation
 Unpiphany
+Unstable Geyser
 Unsummon
 Urabrask Heretic Praetor
 Urtet Remnant of Memnarch
@@ -1182,6 +1229,7 @@ Viashino Fangtail
 Vicious Conquistador
 Vicious Rumors
 Victim of Night
+Victor Obsessive Stitcher
 Victory Chimes
 Vile Aggregate
 Vile Manifestation
@@ -1204,6 +1252,7 @@ Warhorn Blast
 Warren Pilferers
 Warren Soultrader
 Warriors Lesson
+Waterlogged Tomb
 Wavecrash Triton
 Weaver of Harmony
 Welcome to the Fold
@@ -1226,6 +1275,7 @@ World at War
 Worldsouls Rage
 Wreath of Geists
 Wrench Mind
+Yixilid Silencer
 Young Wolf
 Youthful Valkyrie
 Zetalpa Primal Dawn

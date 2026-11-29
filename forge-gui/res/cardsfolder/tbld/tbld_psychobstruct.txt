@@ -1,0 +1,5 @@
+Name:Psychobstruct
+ManaCost:U
+Types:Flash Sorcery
+A:SP$ Counter | TargetType$ Spell | ValidTgts$ Sorcery.nonFlash,Enchantment.nonFlash | TgtPrompt$ Select target nonflash sorcery or nonflash enchantment spell | SpellDescription$ Counter target nonflash sorcery or nonflash enchantment spell.
+Oracle:Counter target nonflash sorcery or nonflash enchantment spell.

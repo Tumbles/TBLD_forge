@@ -1,0 +1,8 @@
+Name:Ashmaw Tyrant
+ManaCost:3 R R
+Types:Creature Dragon
+PT:3/6
+K:Flying
+T:Mode$ Attacks | ValidCard$ Card.Self | TriggerZones$ Battlefield | Execute$ TrigBlight | TriggerDescription$ Whenever this attacks, each opponent creates three Blight tokens. (They are enchantments with "At your end step, lose 1 life" and "2: Exile this.")
+SVar:TrigBlight:DB$ Token | TokenAmount$ 3 | TokenScript$ tbld_e_blight | TokenOwner$ Player.Opponent
+Oracle:Flying\nWhenever this attacks, each opponent creates three Blight tokens. (They are enchantments with “At your end step, lose 1 life” and “2: Exile this.”)

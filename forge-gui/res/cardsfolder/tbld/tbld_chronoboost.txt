@@ -1,0 +1,10 @@
+Name:Chronoboost
+ManaCost:2U 2U 2U 2U
+Types:Sorcery
+A:SP$ AddTurn | ValidTgts$ Player | TgtPrompt$ Select target player | NumTurns$ 2 | SubAbility$ DBEffect | SpellDescription$ Target player takes two extra turns after this one. That player can't draw cards until they begin a turn that isn't an extra turn.
+SVar:DBEffect:DB$ Effect | RememberObjects$ Targeted | StaticAbilities$ STNoDraw | Triggers$ TrigEnd | Duration$ Permanent | IsCurse$ True | StackDescription$ None
+SVar:STNoDraw:Mode$ CantDraw | ValidPlayer$ Player.IsRemembered | Description$ That player can't draw cards until they begin a turn that isn't an extra turn.
+SVar:TrigEnd:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ Player.IsRemembered | TriggerZones$ Command | CheckSVar$ ET | SVarCompare$ EQ0 | Execute$ DBEnd | Static$ True
+SVar:ET:Count$ExtraTurn.1.0
+SVar:DBEnd:DB$ ChangeZone | Origin$ Command | Destination$ Exile | Defined$ Self
+Oracle:(This has mana value 8.)\nTarget player takes two extra turns after this one. That player can’t draw cards until they begin a turn that isn’t an extra turn.

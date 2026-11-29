@@ -1,0 +1,9 @@
+Name:Double Tap
+ManaCost:1 R
+Types:Flash Sorcery
+A:SP$ Charm | Choices$ DBPlayer,DBCreatures
+SVar:DBPlayer:DB$ DealDamage | ValidTgts$ Player | TgtPrompt$ Select target player | NumDmg$ 2 | SubAbility$ DBNoGain | SpellDescription$ CARDNAME deals 2 damage to target player. They can't gain life this turn.
+SVar:DBNoGain:DB$ Effect | RememberObjects$ Targeted | StaticAbilities$ STCantGain | IsCurse$ True | StackDescription$ None
+SVar:STCantGain:Mode$ CantGainLife | ValidPlayer$ Player.IsRemembered | Description$ That player can't gain life this turn.
+SVar:DBCreatures:DB$ DealDamage | ValidTgts$ Creature | TgtPrompt$ Select one or two target creatures | TargetMin$ 1 | TargetMax$ 2 | NumDmg$ 2 | DividedAsYouChoose$ 2 | ReplaceDyingDefined$ Targeted | SpellDescription$ CARDNAME deals 2 damage divided among one or two target creatures. If a creature dealt damage this way would die this turn, exile it instead.
+Oracle:Choose one —\n• This deals 2 damage to target player. They can’t gain life this turn.\n•  This deals 2 damage divided among one or two target creatures. If a creature dealt damage this way would die this turn, exile it instead.

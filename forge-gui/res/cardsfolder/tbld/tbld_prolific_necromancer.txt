@@ -1,0 +1,8 @@
+Name:Prolific Necromancer
+ManaCost:B
+Types:Creature Human Wizard
+PT:1/1
+A:AB$ Mill | Cost$ T | NumCards$ 2 | Defined$ You | SpellDescription$ Mill two cards.
+A:AB$ Token | Cost$ B ExileFromGrave<1/Creature> | TokenScript$ b_2_2_zombie_decayed | TokenOwner$ You | SpellDescription$ Create a 2/2 black Zombie token with decayed.
+A:AB$ Token | Cost$ B ExileFromGrave<1/CARDNAME> | ActivationZone$ Graveyard | TokenScript$ b_2_2_zombie_decayed | TokenOwner$ You | SpellDescription$ Create a 2/2 black Zombie token with decayed.
+Oracle:T: Mill two cards.\nB, Exile a creature card from your graveyard: Create a 2/2 black Zombie token with decayed.\nB, Exile this from your graveyard: Create a 2/2 black Zombie token with decayed.

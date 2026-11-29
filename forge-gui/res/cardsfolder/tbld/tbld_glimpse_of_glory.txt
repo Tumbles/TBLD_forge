@@ -1,0 +1,7 @@
+Name:Glimpse of Glory
+ManaCost:W
+Types:Sorcery
+A:SP$ Effect | Triggers$ TrigCast | SpellDescription$ Whenever you cast a creature spell with mana value 1 or greater this turn, draw a card.
+SVar:TrigCast:Mode$ SpellCast | ValidCard$ Creature.cmcGE1 | ValidActivatingPlayer$ You | TriggerZones$ Command | Execute$ TrigDraw | TriggerDescription$ Whenever you cast a creature spell with mana value 1 or greater this turn, draw a card.
+SVar:TrigDraw:DB$ Draw | Defined$ You | NumCards$ 1
+Oracle:Whenever you cast a creature spell with mana value 1 or greater this turn, draw a card.

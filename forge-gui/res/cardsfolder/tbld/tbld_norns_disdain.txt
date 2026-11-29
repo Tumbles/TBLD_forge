@@ -1,0 +1,5 @@
+Name:Norns Disdain
+ManaCost:WP
+Types:Sorcery
+A:SP$ Sacrifice | ValidTgts$ Player | TgtPrompt$ Select target player | SacValid$ Enchantment.!token | SacValidDesc$ nontoken enchantment | SpellDescription$ Target player sacrifices a nontoken enchantment.
+Oracle:(H/W can be paid with either W or 2 life.)\nTarget player sacrifices a nontoken enchantment.

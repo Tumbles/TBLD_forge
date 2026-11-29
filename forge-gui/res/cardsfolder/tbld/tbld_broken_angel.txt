@@ -1,0 +1,8 @@
+Name:Broken Angel
+ManaCost:4 WP WP
+Types:Artifact Creature Phyrexian Angel
+PT:5/2
+K:Flying
+K:Vigilance
+K:Indestructible
+Oracle:(H/W can be paid with either W or 2 life.)\nFlying, vigilance, indestructible

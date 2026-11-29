@@ -1,0 +1,7 @@
+Name:Blight Token
+ManaCost:no cost
+Types:Enchantment Blight
+T:Mode$ Phase | Phase$ End of Turn | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigLose | TriggerDescription$ At your end step, lose 1 life.
+SVar:TrigLose:DB$ LoseLife | Defined$ You | LifeAmount$ 1
+A:AB$ ChangeZone | Cost$ 2 | Defined$ Self | Origin$ Battlefield | Destination$ Exile | SpellDescription$ Exile this.
+Oracle:At your end step, lose 1 life.\n2: Exile this.

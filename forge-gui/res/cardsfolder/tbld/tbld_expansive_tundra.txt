@@ -1,0 +1,10 @@
+Name:Expansive Tundra
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ LandTapped | Description$ This enters tapped unless you control two or more basic-typed lands.
+SVar:LandTapped:DB$ Tap | Defined$ Self | ETB$ True | ConditionCheckSVar$ X | ConditionSVarCompare$ LE1
+SVar:X:Count$Valid Land.YouCtrl+Plains,Land.YouCtrl+Island,Land.YouCtrl+Swamp,Land.YouCtrl+Mountain,Land.YouCtrl+Forest
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigGain | TriggerDescription$ When this enters, gain 1 life.
+SVar:TrigGain:DB$ GainLife | Defined$ You | LifeAmount$ 1
+A:AB$ Mana | Cost$ T | Produced$ Combo W U | SpellDescription$ Add W or U.
+Oracle:This enters tapped unless you control two or more basic-typed lands.\nWhen this enters, gain 1 life.\nT: Add W or U.

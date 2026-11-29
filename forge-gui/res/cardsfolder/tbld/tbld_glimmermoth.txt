@@ -1,0 +1,12 @@
+Name:Glimmermoth
+ManaCost:U
+Types:Creature Insect Illusion
+PT:3/2
+K:Flying
+T:Mode$ Phase | Phase$ Main1 | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigReveal | TriggerDescription$ At your first main phase, you may reveal a sorcery card from your hand and put it on the bottom of your library. If you do, scry 2, then draw a card. Otherwise, sacrifice this.
+SVar:TrigReveal:DB$ ChangeZone | Origin$ Hand | Destination$ Library | LibraryPosition$ -1 | ChangeType$ Sorcery | ChangeNum$ 1 | Hidden$ True | Optional$ True | Reveal$ True | RememberChanged$ True | SubAbility$ DBScry
+SVar:DBScry:DB$ Scry | ScryNum$ 2 | ConditionDefined$ Remembered | ConditionPresent$ Card | ConditionCompare$ GE1 | SubAbility$ DBDraw
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 1 | ConditionDefined$ Remembered | ConditionPresent$ Card | ConditionCompare$ GE1 | SubAbility$ DBSac
+SVar:DBSac:DB$ Sacrifice | Defined$ Self | SacValid$ Self | ConditionDefined$ Remembered | ConditionPresent$ Card | ConditionCompare$ EQ0 | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:Flying\nAt your first main phase, you may reveal a sorcery card from your hand and put it on the bottom of your library. If you do, scry 2, then draw a card. Otherwise, sacrifice this.

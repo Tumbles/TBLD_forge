@@ -1,0 +1,10 @@
+Name:Lunar Charm
+ManaCost:B B
+Types:Flash Sorcery Charm
+A:SP$ Charm | Choices$ DBDrain,DBPump,DBReturn
+SVar:DBDrain:DB$ LoseLife | Defined$ Player.Opponent | LifeAmount$ 2 | SubAbility$ DBGain | SpellDescription$ Each opponent loses 2 life and you gain 2 life.
+SVar:DBGain:DB$ GainLife | Defined$ You | LifeAmount$ 2
+SVar:DBPump:DB$ Pump | ValidTgts$ Creature | TgtPrompt$ Select target creature | NumAtt$ -2 | NumDef$ -2 | SpellDescription$ Target creature gets -2/-2 this turn.
+SVar:DBReturn:DB$ ChangeZone | Origin$ Graveyard | Destination$ Hand | ValidTgts$ Creature.YouOwn | TgtPrompt$ Select up to two target creature cards in your graveyard | TgtZone$ Graveyard | TargetMin$ 0 | TargetMax$ 2 | SubAbility$ DBLoseLife | SpellDescription$ Return up to two target creature cards from your graveyard to your hand. Lose 2 life.
+SVar:DBLoseLife:DB$ LoseLife | Defined$ You | LifeAmount$ 2
+Oracle:Choose one —\n• Each opponent loses 2 life and you gain 2 life.\n• Target creature gets -2/-2 this turn.\n• Return up to two target creature cards from your graveyard to your hand. Lose 2 life.

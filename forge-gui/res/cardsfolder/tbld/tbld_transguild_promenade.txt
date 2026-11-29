@@ -1,0 +1,10 @@
+Name:Transguild Promenade
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ This enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigSac | TriggerDescription$ When this enters, sacrifice it unless you pay 1.
+SVar:TrigSac:DB$ Sacrifice | UnlessCost$ 1 | UnlessPayer$ You
+S:Mode$ Continuous | Affected$ Land | AddAbility$ ManaAny | Description$ All lands have "T: Add one mana of any color."
+SVar:ManaAny:AB$ Mana | Cost$ T | Produced$ Any | SpellDescription$ Add one mana of any color.
+Oracle:This enters tapped.\nWhen this enters, sacrifice it unless you pay 1.\nAll lands have “T: Add one mana of any color.”

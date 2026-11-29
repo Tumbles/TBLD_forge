@@ -1,0 +1,10 @@
+Name:Submerged Tower
+ManaCost:no cost
+Types:Artifact Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ This enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+A:AB$ Mana | Cost$ T | Produced$ U | SpellDescription$ Add U.
+A:AB$ Mana | Cost$ T Sac<1/CARDNAME> | Produced$ C | Amount$ 2 | SpellDescription$ Add CC.
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Card.Self | Execute$ TrigSearch | TriggerDescription$ When this is put into a graveyard from play, search your library for a Island card and put it into play tapped.
+SVar:TrigSearch:DB$ ChangeZone | Origin$ Library | Destination$ Battlefield | Tapped$ True | ChangeType$ Island | ChangeNum$ 1
+Oracle:This enters tapped.\nT: Add U.\nT, Sacrifice this: Add CC.\nWhen this is put into a graveyard from play, search your library for an Island card and put it into play tapped.

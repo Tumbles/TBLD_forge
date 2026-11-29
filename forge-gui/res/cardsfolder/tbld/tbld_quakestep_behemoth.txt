@@ -1,0 +1,9 @@
+Name:Quakestep Behemoth
+ManaCost:5 G G G
+Types:Creature Rhino
+PT:4/4
+K:Trample
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Creature.YouCtrl | TriggerZones$ Battlefield | Execute$ TrigCounters | TriggerDescription$ Whenever this or another creature enters under your control, put X +1/+1 counters on each creature you control, where X is that creature's power.
+SVar:TrigCounters:DB$ PutCounterAll | ValidCards$ Creature.YouCtrl | CounterType$ P1P1 | CounterNum$ X
+SVar:X:TriggeredCard$CardPower
+Oracle:Trample\nWhenever this or another creature enters under your control, put X +1/+1 counters on each creature you control, where X is that creature's power.

@@ -1,0 +1,14 @@
+Name:Ceremonial Boneyard
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ This enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+K:etbCounter:TIME:4
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigSearch | TriggerDescription$ When this enters, search your library for a card and exile it face down.
+SVar:TrigSearch:DB$ ChangeZone | Origin$ Library | Destination$ Exile | ExileFaceDown$ True | ChangeType$ Card | ChangeNum$ 1 | Mandatory$ True | RememberChanged$ True
+T:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ You | TriggerZones$ Battlefield | IsPresent$ Card.Self+counters_GE1_TIME | Execute$ TrigRemove | TriggerDescription$ At your upkeep, if this has a time counter, remove one from this.
+SVar:TrigRemove:DB$ RemoveCounter | Defined$ Self | CounterType$ TIME | CounterNum$ 1
+T:Mode$ CounterRemoved | ValidCard$ Card.Self | CounterType$ TIME | NewCounterAmount$ 0 | TriggerZones$ Battlefield | Execute$ TrigHand | TriggerDescription$ When the last is removed, put the exiled card into your hand.
+SVar:TrigHand:DB$ ChangeZone | Defined$ Remembered | Origin$ Exile | Destination$ Hand
+A:AB$ Mana | Cost$ T | Produced$ Combo U B | SpellDescription$ Add U or B.
+Oracle:This enters tapped with four time counters.\nWhen this enters, search your library for a card and exile it face down.\nAt your upkeep, if this has a time counter, remove one from this. When the last is removed, put the exiled card into your hand.\nT: Add U or B.

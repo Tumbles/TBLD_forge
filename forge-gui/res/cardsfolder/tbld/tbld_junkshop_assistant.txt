@@ -1,0 +1,8 @@
+Name:Junkshop Assistant
+ManaCost:1
+Types:Artifact Creature Construct
+PT:0/2
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigSearch | TriggerDescription$ When this enters, search your library for an artifact card, reveal it, and put it on top of your library.
+SVar:TrigSearch:DB$ ChangeZone | Origin$ Library | Destination$ Library | LibraryPosition$ 0 | ChangeType$ Artifact | ChangeNum$ 1 | Reveal$ True
+A:AB$ ChangeZone | Cost$ 7 T Sac<1/CARDNAME> | Origin$ Graveyard | Destination$ Battlefield | ValidTgts$ Artifact.YouOwn | TgtPrompt$ Select target artifact card in your graveyard | TgtZone$ Graveyard | SpellDescription$ Return target artifact card from your graveyard to play.
+Oracle:When this enters, search your library for an artifact card, reveal it, and put it on top of your library.\n7, T, Sacrifice this: Return target artifact card from your graveyard to play.

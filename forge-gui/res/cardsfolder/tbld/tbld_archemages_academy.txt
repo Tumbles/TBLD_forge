@@ -1,0 +1,6 @@
+Name:Archemages Academy
+ManaCost:no cost
+Types:Land
+K:DeckLimit:1:A deck may contain only one card named CARDNAME.
+A:AB$ Mana | Cost$ T | Produced$ Combo U R | SpellDescription$ Add U or R.
+Oracle:A deck may contain only one card named Archemage’s Academy.\nT: Add U or R.

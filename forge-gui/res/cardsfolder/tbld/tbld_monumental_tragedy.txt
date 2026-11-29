@@ -1,0 +1,8 @@
+Name:Monumental Tragedy
+ManaCost:2W 2W 2W 2W
+Types:Sorcery
+A:SP$ RepeatEach | RepeatPlayers$ Player | RepeatSubAbility$ DBToken | SubAbility$ DBDestroy | SpellDescription$ Each player who controls a creature creates a white enchantment token with "Creatures you control get +1/+1." Destroy all creatures.
+SVar:DBToken:DB$ Token | TokenScript$ tbld_w_e_memorial | TokenOwner$ Remembered | ConditionCheckSVar$ Y | ConditionSVarCompare$ GE1
+SVar:Y:Count$Valid Creature.RememberedPlayerCtrl
+SVar:DBDestroy:DB$ DestroyAll | ValidCards$ Creature
+Oracle:(This has mana value 8.)\nEach player who controls a creature creates a white enchantment token with “Creatures you control get +1/+1.”\nDestroy all creatures.

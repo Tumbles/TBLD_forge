@@ -1,0 +1,11 @@
+Name:Caller of Forgotten Faces
+ManaCost:2 B
+Types:Flash Creature Shapeshifter
+PT:2/2
+K:Changeling
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigTop | TriggerDescription$ When this enters, put any number of target creature cards from your graveyard on top of your library.
+SVar:TrigTop:DB$ ChangeZone | Origin$ Graveyard | Destination$ Library | LibraryPosition$ 0 | ValidTgts$ Creature.YouOwn | TgtPrompt$ Select any number of target creature cards in your graveyard | TgtZone$ Graveyard | TargetMin$ 0 | TargetMax$ X
+SVar:X:Count$ValidGraveyard Creature.YouOwn
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Card.Self | Execute$ TrigDraw | TriggerDescription$ When this dies, draw a card.
+SVar:TrigDraw:DB$ Draw | Defined$ You | NumCards$ 1
+Oracle:Changeling (This is every creature type at all times.)\nWhen this enters, put any number of target creature cards from your graveyard on top of your library.\nWhen this dies, draw a card.

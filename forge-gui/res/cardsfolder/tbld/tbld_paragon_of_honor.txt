@@ -1,0 +1,13 @@
+Name:Paragon of Honor
+ManaCost:1 W
+Types:Flash Creature Human Samurai
+PT:2/2
+K:Bushido:1
+R:Event$ Moved | ValidCard$ Creature.nonToken+Other+!wasCast | Destination$ Battlefield | ReplaceWith$ DBExile | ReplacementResult$ Replaced | ActiveZones$ Battlefield | Description$ If another nontoken creature would enter and it wasn't cast, exile it until you control no Samurai. (It enters under its owner's control.)
+SVar:DBExile:DB$ ChangeZone | Defined$ ReplacedCard | Origin$ All | Destination$ Exile | RememberChanged$ True | SubAbility$ DBEffect
+SVar:DBEffect:DB$ Effect | RememberObjects$ Remembered | Triggers$ TrigNoSamurai | Duration$ Permanent | ForgetOnMoved$ Exile | SubAbility$ DBCleanup | StackDescription$ None
+SVar:TrigNoSamurai:Mode$ Always | TriggerZones$ Command | IsPresent$ Samurai.YouCtrl | PresentCompare$ EQ0 | Execute$ DBReturn | TriggerDescription$ Return the exiled creature when you control no Samurai.
+SVar:DBReturn:DB$ ChangeZone | Defined$ Remembered | Origin$ Exile | Destination$ Battlefield | GainControl$ RememberedOwner | SubAbility$ DBEnd
+SVar:DBEnd:DB$ ChangeZone | Origin$ Command | Destination$ Exile | Defined$ Self
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:Bushido 1 (When this blocks or becomes blocked, it gets +1/+1 this turn.)\nIf another nontoken creature would enter and it wasn’t cast, exile it until you control no Samurai. (It enters under its owner’s control.)

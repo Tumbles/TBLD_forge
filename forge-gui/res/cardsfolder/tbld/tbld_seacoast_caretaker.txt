@@ -1,0 +1,7 @@
+Name:Seacoast Caretaker
+ManaCost:1 G
+Types:Creature Merfolk Shaman
+PT:1/1
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Land.YouCtrl | TriggerZones$ Battlefield | Execute$ TrigCounter | TriggerDescription$ Landfall - Whenever a land enters under your control, put a +1/+1 counter on target creature.
+SVar:TrigCounter:DB$ PutCounter | ValidTgts$ Creature | TgtPrompt$ Select target creature | CounterType$ P1P1 | CounterNum$ 1
+Oracle:Landfall - Whenever a land enters under your control, put a +1/+1 counter on target creature.

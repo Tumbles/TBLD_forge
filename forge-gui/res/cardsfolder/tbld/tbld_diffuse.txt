@@ -1,0 +1,8 @@
+Name:Diffuse
+ManaCost:W U
+Types:Flash Sorcery
+K:Storm
+A:SP$ Counter | TargetType$ Spell | ValidTgts$ Card | TgtPrompt$ Select target spell | UnlessCost$ 1 | RememberCountered$ True | SubAbility$ DBGain | SpellDescription$ Counter target spell unless its controller pays 1. If that spell is countered this way, gain 2 life.
+SVar:DBGain:DB$ GainLife | Defined$ You | LifeAmount$ 2 | ConditionDefined$ Remembered | ConditionPresent$ Card | ConditionCompare$ GE1 | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:Storm (When you cast this, copy it for each spell cast before it this turn.)\nCounter target spell unless its controller pays 1. If that spell is countered this way, gain 2 life.

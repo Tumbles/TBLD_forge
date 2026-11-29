@@ -1,0 +1,11 @@
+Name:Scrappy Myr
+ManaCost:1
+Types:Artifact Creature Myr
+PT:0/2
+S:Mode$ ReduceCost | ValidCard$ Card.Self | Type$ Spell | Amount$ 1 | EffectZone$ All | CheckSVar$ X | SVarCompare$ GE3 | Description$ Metalcraft — This costs 1 less if you control three or more artifacts.
+SVar:X:Count$Valid Artifact.YouCtrl
+K:Haste
+T:Mode$ Attacks | ValidCard$ Card.Self | TriggerZones$ Battlefield | Execute$ TrigEnergy | TriggerDescription$ Whenever this attacks, you get E (an energy counter).
+SVar:TrigEnergy:DB$ PutCounter | Defined$ You | CounterType$ ENERGY | CounterNum$ 1
+A:AB$ Pump | Cost$ PayEnergy<1> | Defined$ Self | NumAtt$ +1 | SpellDescription$ This gets +1/+0 this turn.
+Oracle:Metalcraft — This costs 1 less if you control three or more artifacts.\nHaste\nWhenever this attacks, you get E (an energy counter).\nPay E: This gets +1/+0 this turn.

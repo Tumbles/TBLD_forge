@@ -1238,6 +1238,56 @@ Type=Custom_Set
 1268 R Unpiphany
 1269 R Volcanic Depths
 1270 R Withering Woods
+1271 U Myr Galvanizer
+1272 U Transguild Promenade
+1273 R Archemages Academy
+1274 R Arrogant Slayer
+1275 R Ashen Stronghold
+1276 R Ashmaw Tyrant
+1277 R Bazaar of Urshad
+1278 R Bleak Hold
+1279 R Broken Angel
+1280 R Caller of Forgotten Faces
+1281 R Carnivorous Coppice
+1282 R Ceremonial Boneyard
+1283 R Chronoboost
+1284 R Davriel Cane Diabolist
+1285 R Diffuse
+1286 R Double Tap
+1287 R Dreamy Fen
+1288 R Drifting Glacier
+1289 R Eldritch Gate
+1290 R Embernut Orchard
+1291 R Expansive Tundra
+1292 R Glimmermoth
+1293 R Glimpse of Glory
+1294 R Gnarled Knotwood
+1295 R Hermit Shack
+1296 R Hollowed Confessor
+1297 R Igniclasm
+1298 R Junkshop Assistant
+1299 R Lunar Charm
+1300 R Magma Sink
+1301 U Magma Spikes
+1302 R Monumental Tragedy
+1303 R Norns Disdain
+1304 R Open Grave
+1305 R Overgrown Crypt
+1306 R Paragon of Honor
+1307 R Prolific Necromancer
+1308 R Psychobstruct
+1309 R Purloin
+1310 R Quakestep Behemoth
+1311 R Scrappy Myr
+1312 R Seacoast Caretaker
+1313 R Shadow Ritual
+1314 R Sinister Edict
+1315 R Submerged Tower
+1316 R Timberprong
+1317 R Unstable Geyser
+1318 R Victor Obsessive Stitcher
+1319 R Waterlogged Tomb
+1320 R Yixilid Silencer
 F1 L Forest
 F2 L Forest
 F3 L Forest

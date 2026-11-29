@@ -1,0 +1,6 @@
+Name:Hermit Shack
+ManaCost:no cost
+Types:Land
+K:DeckLimit:1:A deck may contain only one card named CARDNAME.
+A:AB$ Mana | Cost$ T | Produced$ Combo B G | SpellDescription$ Add B or G.
+Oracle:A deck may contain only one card named Hermit Shack.\nT: Add B or G.

@@ -1,0 +1,8 @@
+Name:Open Grave
+ManaCost:1 B B
+Types:Sorcery
+A:SP$ Sacrifice | ValidTgts$ Player | TgtPrompt$ Select target player | SacValid$ Creature | RememberSacrificed$ True | SubAbility$ DBReturn | SpellDescription$ Target player sacrifices a creature. Then return a creature card with mana value less than or equal to the sacrificed creature's mana value from your graveyard to your hand.
+SVar:DBReturn:DB$ ChangeZone | Origin$ Graveyard | Destination$ Hand | ChangeType$ Creature.YouOwn+cmcLEX | ChangeNum$ 1 | Hidden$ False | Mandatory$ True | ConditionDefined$ Remembered | ConditionPresent$ Card | ConditionCompare$ GE1 | SubAbility$ DBCleanup
+SVar:X:Remembered$CardManaCost
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:Target player sacrifices a creature. Then return a creature card with mana value less than or equal to the sacrificed creature’s mana value from your graveyard to your hand.

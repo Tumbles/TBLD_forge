@@ -1,0 +1,12 @@
+Name:Victor Obsessive Stitcher
+ManaCost:U
+Types:Legendary Creature Human Wizard
+PT:1/1
+A:AB$ Draw | Cost$ U T | NumCards$ 1 | SubAbility$ DBDiscard | SpellDescription$ Draw a card, then discard a card. If a creature card is discarded this way, create a 2/2 black Zombie token with decayed.
+SVar:DBDiscard:DB$ Discard | Defined$ You | NumCards$ 1 | Mode$ TgtChoose | RememberDiscarded$ True | SubAbility$ DBZombie
+SVar:DBZombie:DB$ Token | TokenScript$ b_2_2_zombie_decayed | TokenOwner$ You | ConditionDefined$ Remembered | ConditionPresent$ Creature | ConditionCompare$ GE1 | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+T:Mode$ Phase | Phase$ End of Turn | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigSac | TriggerDescription$ At your end step, you may sacrifice two Zombies. When you do, create a 3/4 blue Zombie Horror token.
+SVar:TrigSac:AB$ ImmediateTrigger | Cost$ Sac<2/Zombie> | Execute$ DBHorror | TriggerDescription$ You may sacrifice two Zombies. When you do, create a 3/4 blue Zombie Horror token.
+SVar:DBHorror:DB$ Token | TokenScript$ tbld_u_3_4_zombie_horror | TokenOwner$ You
+Oracle:U, T: Draw a card, then discard a card. If a creature card is discarded this way, create a 2/2 black Zombie token with decayed.\nAt your end step, you may sacrifice two Zombies. When you do, create a 3/4 blue Zombie Horror token.
