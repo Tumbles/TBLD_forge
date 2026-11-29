@@ -45,6 +45,8 @@ public abstract class TbldCardTest extends AITest {
     public static final class Choices {
         /** The answer to every "you may" question, optional trigger and optional cost. */
         public Boolean confirm;
+        /** The answer to an optional replacement effect ("you may have this enter as a copy"); the AI decides when null. */
+        public Boolean replace;
         /** Charm modes, each named by a part of its description, used in order. */
         public final List<String> modes = new ArrayList<>();
         /** Targets for triggered abilities (cards, players or spells): each targeting part takes those it can target. */
@@ -87,6 +89,12 @@ public abstract class TbldCardTest extends AITest {
         public boolean confirmAction(final SpellAbility sa, final PlayerActionConfirmMode mode, final String message,
                 final List<String> options, final Card cardToShow, final Map<String, Object> params) {
             return choices.confirm != null ? choices.confirm : super.confirmAction(sa, mode, message, options, cardToShow, params);
+        }
+
+        @Override
+        public boolean confirmReplacementEffect(final forge.game.replacement.ReplacementEffect replacementEffect,
+                final SpellAbility effectSA, final GameEntity affected, final String question) {
+            return choices.replace != null ? choices.replace : super.confirmReplacementEffect(replacementEffect, effectSA, affected, question);
         }
 
         @Override

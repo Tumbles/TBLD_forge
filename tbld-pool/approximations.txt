@@ -14,8 +14,8 @@ Sludge Crawler | Its pump costs 2 (the text says 2/C, two or colorless).
 Bountiful Promenade | You add the mana yourself (the text says a player of your choice).
 Voldaren Epicure | Makes Forge's Blood token (1, T, Discard a card, Sacrifice this: Draw a card), as its reminder text says; Brett's Blood token in tokens.xml has no T and can't be activated at flash speed.
 Tocatli Honor Guard | Missing its second ability: creatures don't lose haste (found by "verify": fewer ability lines than paragraphs).
-Astral Cornucopia | Missing "T, Sacrifice this: Draw a card for each charge counter" (found by "verify").
 Sludge Crawler | The pump costs 2, not 2/C: Forge has no {2/C} symbol, so it can't be paid with a single C. Not counted as implemented.
 Augury Raven | Foretell costs U, as its picture says; the card XML says 1U.
 Deep-Sea Kraken | No hexproof, as its picture says; the card XML gives it hexproof.
 Eldrazi Skyspawner | Makes its Spawn token when it enters, as its picture says; the card XML says when you cast it.
+Bountiful Promenade | "A player of your choice adds G/W" is a ChoosePlayer + Mana ability that uses the stack (as Forge's Victory Chimes), not a mana ability, so the mana can't be spent while paying a cost.

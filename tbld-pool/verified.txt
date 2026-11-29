@@ -4,8 +4,11 @@
 Abbot of Keral Keep
 Abzan Ascendancy
 Adorned Pouncer
+Aether Hub
 Aether Snap
+Aetherflux Conduit
 Aethergeode Miner
+Aetheric Amplifier
 Aethertorch Renegade
 Aggressive Mining
 Agony Warp
@@ -14,9 +17,13 @@ Akrasan Squire
 Akroan Conscriptor
 Akroan Crusader
 Akroan Skyguard
+Alchemists Vial
 All That Glitters
+Alloy Myr
 Alms of the Vein
 Alpha Authority
+Alpha Myr
+Altar of the Brood
 Ambitions Cost
 Anax and Cymede
 Ancestral Mask
@@ -34,7 +41,10 @@ Arborback Stomper
 Arc Trail
 Arcane Artisan
 Arcane Flight
+Arcane Sanctum
 Arcbond
+Arcbound Bruiser
+Arcbound Worker
 Archweaver
 Arena Athlete
 Armored Skaab
@@ -47,16 +57,19 @@ Ascended Lawmage
 Ashling the Pilgrim
 Aspect of Hydra
 Assault Strobe
+Astral Cornucopia
 Astral Slide
 Atog
 Auger Spree
 Augur of Bolas
 Augury Raven
+Aunties Hovel
 Auriok Edgewright
 Avacyns Memorial
 Aven Squire
 Avenger of Zendikar
 Axis of Mortality
+Azorius Chancery
 Azorius Justiciar
 Azorius Skyguard
 Azors Elocutors
@@ -67,6 +80,7 @@ Baral Chief of Compliance
 Barbed Lightning
 Barrage Tyrant
 Basilica Bell-Haunt
+Basilisk Collar
 Basking Rootwalla
 Battle Hymn
 Battle Screech
@@ -91,6 +105,7 @@ Blanchwood Armor
 Blaze
 Blightning
 Blind Obedience
+Blinkmoth Well
 Blisterpod
 Blood Aspirant
 Blood Fountain
@@ -105,11 +120,16 @@ Blossoming Defense
 Boar Umbra
 Boltwing Marauder
 Bomber Corps
+Bonders Enclave
 Bone Miser
 Boneyard Wurm
 Boomerang
 Borborygmos Enraged
 Boros Challenger
+Boros Garrison
+Bountiful Promenade
+Brainstone
+Brass Squire
 Breakthrough
 Breath of Fury
 Brimstone Volley
@@ -118,13 +138,18 @@ Bring Down
 Bronze Guardian
 Brood Monitor
 Brutalizer Exarch
+Buried Ruin
 Burning Anger
 Butcher of the Horde
 Cabal Therapist
+Calciform Pools
 Callous Bloodmage
 Campus Renovation
+Candelabra of Tawnos
 Capsize
 Captain Ripley Vance
+Captains Claws
+Careening Mine Cart
 Carrion Feeder
 Casualties of War
 Catastrophe
@@ -134,8 +159,10 @@ Cathartic Reunion
 Caustic Crawler
 Caustic Tar
 Centaur Battlemaster
+Charcoal Diamond
 Charging Badger
 Chart a Course
+Chimeric Mass
 Chromanticore
 Circular Logic
 Citadel Siege
@@ -143,6 +170,7 @@ Citywatch Sphinx
 Cleaving Reaper
 Clever Lumimancer
 Cling to Dust
+Clock of Omens
 Coiling Stalker
 Collective Blessing
 Colossification
@@ -157,8 +185,12 @@ Conduit Goblin
 Confirm Suspicions
 Confound
 Consulate Crackdown
+Consulate Turret
+Copper Myr
 Copperhorn Scout
+Coretapper
 Corpsejack Menace
+Corrupted Crossroads
 Cosmic Intervention
 Count on Luck
 Crackling Cyclops
@@ -167,9 +199,11 @@ Craters Claws
 Creeping Renaissance
 Cruel Celebrant
 Cruel Reality
+Crumbling Necropolis
 Crush of Wurms
 Cryptborn Horror
 Cryptolith Rite
+Crystal Vein
 Culling Drone
 Cultivate
 Curious Inquiry
@@ -179,6 +213,11 @@ Cyclops Electromancer
 Cyclops Superconductor
 Daggerdrome Imp
 Dark-Dweller Oracle
+Darksteel Forge
+Darksteel Ingot
+Darksteel Juggernaut
+Darksteel Myr
+Darksteel Reactor
 Dawn to Dusk
 Dawnbringer Charioteers
 Dazzling Angel
@@ -188,6 +227,7 @@ Deadbridge Goliath
 Deadeye Harpooner
 Deadly Recluse
 Death-Hood Cobra
+Deathless Behemoth
 Debt to the Kami
 Deceiver Exarch
 Deep-Sea Kraken
@@ -200,10 +240,12 @@ Defiant Bloodlord
 Demanding Dragon
 Deprive
 Depth Defiler
+Desolation Twin
 Despark
 Despoiler of Souls
 Devious Cover-Up
 Diabolic Tutor
+Dimir Aqueduct
 Direct Current
 Discordant Piper
 Disdainful Stroke
@@ -217,6 +259,7 @@ Divine Gambit
 Djinn Illuminatus
 Domineer
 Doom Foretold
+Dormant Volcano
 Double Cleave
 Dragonlords Servant
 Dragonsguard Elite
@@ -226,6 +269,7 @@ Dramatic Rescue
 Drannith Stinger
 Dread Defiler
 Dread Shade
+Dreadship Reef
 Dream Devourer
 Dream Halls
 Dream Twist
@@ -235,6 +279,7 @@ Drossclaw
 Drown in Filth
 Drowned Secrets
 Drowner of Hope
+Drownyard Temple
 Drudge Beetle
 Druid of the Anima
 Dubious Challenge
@@ -242,6 +287,7 @@ Dutiful Return
 Dynacharge
 Easy Prey
 Echo of Eons
+Echoing Deeps
 Ecstatic Electromancer
 Eel Umbra
 Eidolon of Blossoms
@@ -251,6 +297,7 @@ Eldrazi Skyspawner
 Electric Revelation
 Electrodominance
 Electrosiphon
+Electrostatic Pummeler
 Elemental Resonance
 Elite Arrester
 Elite Guardmage
@@ -273,10 +320,12 @@ Essence Scatter
 Eternal Taskmaster
 Eureka
 Ever After
+Everglades
 Evernight Shade
 Exclude
 Execute
 Exhaustion
+Exotic Orchard
 Experimental Frenzy
 Explore
 Extirpate
@@ -303,13 +352,16 @@ Felidar Sovereign
 Fell Stinger
 Fertile Ground
 Festering Goblin
+Field of Ruin
 Fierce Empath
 Fiery Temper
+Fire Diamond
 Fire Giants Fury
 Firebolt
 Firedrinker Satyr
 Firemane Avenger
 Fireminds Research
+Fist of Suns
 Fists of Ironwood
 Flame Jab
 Flame Rift
@@ -318,7 +370,9 @@ Flamekin Brawler
 Flamewake Phoenix
 Flaring Pain
 Flayer Drone
+Flayer Husk
 Flayer of the Hatebound
+Fleetfeather Sandals
 Fling
 Flourishing Fox
 Flux Channeler
@@ -335,6 +389,7 @@ Frantic Salvage
 Frazzle
 Freed from the Real
 Frogify
+Frogmite
 From Beyond
 Frontier Siege
 Full Throttle

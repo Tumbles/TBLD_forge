@@ -4,5 +4,6 @@ Types:Artifact
 K:etbCounter:CHARGE:X
 SVar:X:Count$xPaid
 A:AB$ Mana | Cost$ T | Produced$ Any | Amount$ Y | SpellDescription$ Choose a color. Add one mana of that color for each charge counter on this artifact.
+A:AB$ Draw | Cost$ T Sac<1/CARDNAME> | NumCards$ Y | SpellDescription$ Draw a card for each charge counter on CARDNAME.
 SVar:Y:Count$CardCounters.CHARGE
 Oracle:This enters with X charge counters.\nT: Choose a color. Add one mana of that color for each charge counter on this.\nT, Sacrifice this: Draw a card for each charge counter on this.

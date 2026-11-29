@@ -4,5 +4,8 @@ Types:Land
 R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplaceWith$ LandTapped | ReplacementResult$ Updated | Description$ CARDNAME enters tapped unless you have two or more opponents.
 SVar:LandTapped:DB$ Tap | Defined$ Self | ETB$ True | ConditionCheckSVar$ ETBCheckSVar2 | ConditionSVarCompare$ LT2
 SVar:ETBCheckSVar2:PlayerCountOpponents$Amount
-A:AB$ Mana | Cost$ T | Produced$ Combo G W | SpellDescription$ Add {G} or {W}.
+A:AB$ ChoosePlayer | Cost$ T | Defined$ You | Choices$ Player | ChoiceTitle$ Choose a player | SubAbility$ DBManaG | SpellDescription$ A player of your choice adds {G}.
+SVar:DBManaG:DB$ Mana | Produced$ G | Defined$ ChosenPlayer
+A:AB$ ChoosePlayer | Cost$ T | Defined$ You | Choices$ Player | ChoiceTitle$ Choose a player | SubAbility$ DBManaW | SpellDescription$ A player of your choice adds {W}.
+SVar:DBManaW:DB$ Mana | Produced$ W | Defined$ ChosenPlayer
 Oracle:This enters tapped unless you have two or more opponents.\nT: A player of your choice adds G.\nT: A player of your choice adds W.
