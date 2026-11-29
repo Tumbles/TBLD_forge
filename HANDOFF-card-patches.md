@@ -79,9 +79,16 @@ In the repo: `tbld-pool/patch/` (`patch.mjs`, `review.html`, `TRANSCRIBE.md`, `H
 - The review page runs on Brett's PC only, while its process lives. A hosted version (a private Artifact with approvals saved) would need the pictures and decisions to travel; not built to keep usage low.
 - The Cockatrice repo and `Next Patch` folder are still pictures sources (older pictures); nothing writes to them. Pictures there that disagree with the XML are the same problem the first patch solves card by card (e.g. a test drop of the CUSTOM picture of Searing Touch showed its text differs from the XML's), so a bulk audit of the pictures against the XML is a possible later job: drop them all and let `stage` do the diffing, at one transcription per picture.
 
+## Gotchas met by the first launch (2026-11-29)
+
+- **A full import also applies every other difference between Brett's XML and the committed pool.** Agony Warp is not in his XML but is used by `TbldTestDecks` and `TbldMultiCards1Test`, so the import deleted it from the pool and its picture. Launch now prints "Pool changes no approved item asked for"; check that list. Restore Agony Warp by hand until Brett's XML has it again or the deck and test drop it: its `[Agony Warp]` block in `cards.txt` and its hand-kept line in `tbld-pool/pictures.txt` from git, `git checkout` its jpg, then `java tbld-pool/TbldPool.java edition`.
+- Discarding a correction on the page puts the XML's text back into the pool at the next import, so the card's script goes stale (and `verify` exits 1 while `verified.txt` names stale cards). The launch's follow-up list now comes from the import's "Scripts that no longer match" list.
+- The site's `cards:export` runs `verify`, which exits 1 in that state; the launch therefore runs `verify` itself and hands the saved output over with `--verify-output`.
+- The permission check of Brett's PC blocked the first attempt to run `launch` from a session whose only approval was a relayed message; it ran after Brett wrote in the thread that he doesn't want to do it manually.
+
 ## State on 2026-11-29
 
 - Built and tested on a scratch copy of Brett's XML (real pictures, real pool): new card, basic land, edit, rename, removal, a card with a missing `<pt>`, a cost removed, a discarded correction, an unchanged picture skipped, supersede by a later drop, a collision refused. The Java importer read the patched XML: the pool differed from the one made from the original XML only in the intended cards, so moving `corrections.txt` into the XML loses nothing.
-- Not run for real: `launch` against Brett's files (the pipeline's first launch is his to ask for), the site import (its commands were taken from the site's `docs/handoff-data.md` and `import-cards.ts` usage).
-- **Patch 1 is staged:** the 62 cards of `tbld-pool/corrections.txt` (68 lines). Brett skims them on the review page and approves; the corrections then leave `corrections.txt` and the XML carries the pictures' texts.
+- **Patch 1 is launched** (2026-11-29, `tbld-pool/patches/patch-001.md`): Brett approved 50 of the 62 corrections and discarded 12; they are in the XML and out of `corrections.txt`; the site import ran (1 new card, 15 new versions). 15 scripted cards now fail `check` (stale scripts, listed in the record); Agony Warp had to be restored by hand (see above).
+- Brett's Drop folder held six pictures after patch 1 (Minotaur Skullcleaver, Novijen Sages, Summary Dismissal, Swamp78 to Swamp80): the start of patch 2, to be staged.
 - The transcription instructions were exercised by hand on four real pictures (no subagent run yet).

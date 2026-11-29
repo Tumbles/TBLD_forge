@@ -527,7 +527,7 @@ const portOpen = (port) => new Promise((res) => { const s = net.connect(port, "1
 
 function run(cmd, args, opts) {
   const r = spawnSync(cmd, args, { encoding: "utf8", maxBuffer: 1 << 28, ...opts });
-  return { code: r.status ?? 1, out: (r.stdout ?? "") + (r.stderr ?? "") };
+  return { code: r.status ?? 1, out: (r.stdout ?? "") + (r.stderr ?? ""), stdout: r.stdout ?? "" };
 }
 
 async function launch(args) {
@@ -580,11 +580,11 @@ async function launch(args) {
     fs.writeFileSync(CORRECTIONS, kept.join(nl));
   }
 
-  const followUps = [];
+  const followUps = [], unasked = [];
   const trace = traces();
-  for (const it of done) {
-    const t = it.kind === "new" ? [] : trace(it.oldName);
-    if (t.length && (it.kind === "remove" || changedFields(it).length)) followUps.push(`${it.oldName}: ${t.join(", ")} (${it.kind === "remove" ? "removed" : "changed"})`);
+  for (const it of done) { // a corrections item changes nothing in the pool (the correction was already applied), so only removals count here
+    const t = it.kind === "remove" ? trace(it.oldName) : [];
+    if (t.length) followUps.push(`${it.oldName}: removed, but it ${t.join(", ")}`);
   }
 
   let importLog = "(import skipped)", checkLog = "";
@@ -597,10 +597,19 @@ async function launch(args) {
       return tail || /^(Cards:|card changes|token changes|  (added|removed|changed) |Warning|Pictures:|\d+ cards \(not counting)/.test(l);
     }).join("\n");
     if (imp.code !== 0) console.log("IMPORT FAILED:\n" + imp.out.slice(-1500));
+    const lines = imp.out.split(/\r?\n/), at = lines.findIndex((l) => l.startsWith("Scripts that no longer match"));
+    if (at >= 0) for (const l of lines.slice(at + 1)) {
+      const m = /^  (.+?): (.*)$/.exec(l);
+      if (!m) break;
+      followUps.push(`${m[1]}: script out of date (${m[2].length > 110 ? m[2].slice(0, 110) + "..." : m[2]})`);
+    }
+    const asked = new Set(done.flatMap((i) => [i.name, i.oldName]).filter(Boolean).map(key));
+    for (const l of lines) { const m = /^  (added|removed|changed) (.+?)( \(.*)?$/.exec(l); if (m && !asked.has(key(m[2]))) unasked.push(`${m[1]} ${m[2]}${m[3] ?? ""}`); }
     const chk = run(C.java, ["tbld-pool/TbldPool.java", "check"], { cwd: ROOT });
     checkLog = chk.out.trim().split(/\r?\n/).slice(-25).join("\n");
   }
   console.log("\n" + importLog);
+  if (unasked.length) console.log("\nPool changes no approved item asked for (the XML and the pool disagreed before this launch, or a discarded correction put the XML's text back):\n  " + unasked.join("\n  "));
   if (checkLog) console.log("\ncheck:\n" + checkLog);
 
   let siteLog = "skipped";
@@ -617,7 +626,8 @@ async function launch(args) {
 
   mkdir(RECORDS);
   const rec = [`# Patch ${patch.id}, launched ${today()}`, "", ...done.map((it) => "- " + line(it)),
-    ...failed.map(([it, w]) => `- NOT APPLIED ${it.name}: ${w}`), "", followUps.length ? "Follow-ups (scripts or tests touched):" : "No script follow-ups.", ...followUps.map((f) => "- " + f), "",
+    ...failed.map(([it, w]) => `- NOT APPLIED ${it.name}: ${w}`), "", followUps.length ? "Follow-ups (scripts to rewrite, tests and decks to fix):" : "No script follow-ups.", ...followUps.map((f) => "- " + f), "",
+    ...(unasked.length ? ["Pool changes no approved item asked for (the XML and the pool disagreed before, or a discarded correction put the XML's text back):", ...unasked.map((f) => "- " + f), ""] : []),
     `Site import: ${siteLog.split("\n")[0]}`, `Archive (Dropbox): Card Patches/Archive/patch-${pad(patch.id)}`, ""].join("\n");
   fs.writeFileSync(path.join(RECORDS, `patch-${pad(patch.id)}.md`), rec);
   console.log(`\nPatch ${patch.id} launched. Record: tbld-pool/patches/patch-${pad(patch.id)}.md`);
@@ -637,7 +647,9 @@ function runSite(done, dir, web) {
   const rf = path.join(dir ?? C.pending, "site-renames.json");
   fs.writeFileSync(rf, JSON.stringify(renames));
   const q = (s) => `"${s}"`;
-  const ex = run("corepack", ["pnpm", "cards:export", "--forge", q(ROOT), "--out", "../../data/cards.json", "--java", q(C.java)], { cwd: web, shell: true });
+  const vf = path.join(dir ?? C.pending, "verify-list.txt");
+  fs.writeFileSync(vf, run(C.java, ["tbld-pool/TbldPool.java", "verify", "--list", ""], { cwd: ROOT }).stdout); // it exits 1 while verified.txt names stale cards, which would stop the export
+  const ex = run("corepack", ["pnpm", "cards:export", "--forge", q(ROOT), "--out", "../../data/cards.json", "--verify-output", q(vf)], { cwd: web, shell: true });
   if (ex.code !== 0) return "cards:export failed:\n" + ex.out.slice(-1200);
   const im = run("corepack", ["pnpm", "cards:import", "--cards", "../../data/cards.json", "--pictures", q(POOL_PICS), ...(Object.keys(renames).length ? ["--renames", q(rf)] : [])], { cwd: web, shell: true });
   return im.code === 0 ? "cards:export and cards:import ran.\n" + im.out.trim().split(/\r?\n/).slice(-6).join("\n") : "cards:import failed:\n" + im.out.slice(-1200);

@@ -10,6 +10,14 @@ rarity=Rare
 color=W
 tags=CHANGED NEW COUNTERSPELL
 
+[???]
+cost=UB
+type=Flash Sorcery
+text=Target creature gets -2/-0 this turn.\nTarget creature gets -0/-2 this turn.\nInvestigate (Create a Clue enchantment token with “2, Sacrifice this: Scan, then draw a card.”)
+rarity=Rare
+color=MUB
+tags=ADDED NEW
+
 [A Renegade Transcends Flesh]
 cost=RG
 type=Enchantment - Saga
@@ -2011,7 +2019,7 @@ tags=SACOUTLET
 cost=1G
 type=Creature - Wurm
 pt=*/*
-text=This creature’s power and toughness are each equal to the number of creature cards in your graveyard.
+text=Indomitable (This can’t be blocked by creatures with power 2 or less.)\nThis creature’s power and toughness are each equal to the number of creature cards in your graveyard.
 rarity=Uncommon
 color=G
 
@@ -5760,8 +5768,8 @@ tags=RAMP ELF
 
 [Eureka]
 cost=2GG
-type=Sorcery
-text=Starting with you, each player may put a nonsorcery card from their hand into play. Repeat this process until no one puts a card into play.\nCycling 2 (2, Discard this: Draw a card.)
+type=Flash Sorcery
+text=Starting with you, each player may put a nonsorcery card from their hand into play. Repeat this process until no one puts a card into play.
 rarity=Uncommon
 color=G
 
@@ -5990,7 +5998,7 @@ tags=UTILITY WIPE
 
 [Fallow Earth]
 cost=2G
-type=Sorcery
+type=Flash Sorcery
 text=Put target land on top of its owner’s library.\nCycling—Sacrifice a land.
 rarity=Uncommon
 color=G
@@ -6995,7 +7003,7 @@ tags=ADDED NEW
 [Fortifying Draught]
 cost=G
 type=Flash Sorcery
-text=Gain 2 life. Target creature gets +X/+X this turn, where X is the amount of life you gained this turn.
+text=Gain 3 life. Target creature gets +X/+X this turn, where X is the amount of life you gained this turn.
 rarity=Uncommon
 color=G
 
@@ -8061,7 +8069,7 @@ tags=WIPE
 [Grapple with the Past]
 cost=1G
 type=Flash Sorcery
-text=Mill three cards, then you may return a creature or land card from your graveyard to your hand.
+text=Target player mills three cards, then returns up to one creature or land card from their graveyard to their hand.
 rarity=Uncommon
 color=G
 
@@ -11762,8 +11770,8 @@ color=G
 
 [Maximize Altitude]
 cost=U
-type=Flash Sorcery
-text=Target creature gets +1/+2 and gains flying this turn.\nJump-start (You may cast this from your graveyard by discarding a card in addition to paying its other costs. Then exile this.)
+type=Sorcery
+text=Target creature gets +2/+0 and gains flying this turn.\nJump-start (You may cast this from your graveyard by discarding a card in addition to paying its other costs. Then exile this.)
 rarity=Uncommon
 color=U
 
@@ -11873,7 +11881,7 @@ tags=COUNTERSPELL
 [Memorys Journey]
 cost=1U
 type=Flash Sorcery
-text=Target player shuffles up to four target cards from their graveyard into their library.\nFlashback G (You may cast this from your graveyard for its flashback cost. Then exile it.)
+text=Target player shuffles up to six target cards from their graveyard into their library.\nFlashback G (You may cast this from your graveyard for its flashback cost. Then exile it.)
 rarity=Uncommon
 color=MGU
 
@@ -12139,7 +12147,7 @@ tags=MINOTAUR
 cost=2R
 type=Creature - Minotaur Berserker
 pt=2/3
-text=Haste\nWhenever this enters or becomes blocked, it gets +2/+0 until end of turn.
+text=Haste\nWhenever this enters or becomes blocked, it gets +2/+0 this turn.
 rarity=Uncommon
 color=R
 tags=MINOTAUR
@@ -13588,7 +13596,7 @@ tags=CHANGED NEW
 cost=2UU
 type=Creature - Human Advisor Mutant
 pt=0/0
-text=Graft 4 (This enters play with four +1/+1 counters. Whenever another creature enters play, you may move a +1/+1 counter from this onto it.)\n1, Remove two +1/+1 counters from among creatures you control: Draw a card.
+text=Graft 4 (This enters with four +1/+1 counters. Whenever another creature enters, you may move a +1/+1 counter from this onto that creature.)\n1, Remove a +1/+1 counter from a creature you control: Draw a card.
 rarity=Uncommon
 color=U
 tags=PLUSCOUNTER
@@ -18030,9 +18038,9 @@ color=B
 tags=ELDRAZI
 
 [Sightless Ghoul]
-cost=2B
+cost=1B
 type=Creature - Zombie Soldier
-pt=3/1
+pt=2/1
 text=This can't block.\nUndying (When this dies, if it had no +1/+1 counters, return it to play under its owner's control with a +1/+1 counter.)
 rarity=Uncommon
 color=B
@@ -19638,7 +19646,7 @@ color=MBGU
 [Summary Dismissal]
 cost=2UU
 type=Flash Sorcery
-text=Exile all other spells and counter all abilities.
+text=Exile all other spells and counter all abilities.\nCycling 2 (2, Discard this: Draw a card.)
 rarity=Uncommon
 color=U
 tags=COUNTERSPELL
@@ -19750,7 +19758,7 @@ rarity=Common
 color=MGUR
 
 [Surtland Elementalist]
-cost=4UU
+cost=5U
 type=Creature - Giant Elementalist
 pt=8/8
 text=As an additional cost to cast this, reveal a Giant card from your hand or pay 2.\nWhenever this attacks, you may cast a sorcery spell from your hand without paying its mana cost.
@@ -20839,7 +20847,7 @@ tags=ZOMBIE
 [Thought Collapse]
 cost=1UU
 type=Flash Sorcery
-text=Counter target spell. Its controller mills three cards.\nCycling 2 (2, Discard this: Draw a card.)
+text=Counter target spell. Its controller mills two cards for every spell cast this turn.
 rarity=Uncommon
 color=U
 tags=COUNTERSPELL
@@ -21482,9 +21490,9 @@ tags=MERFOLK
 
 [Triton Shorestalker]
 cost=U
-type=Creature - Merfolk Rogue
+type=Enchantment Creature - Merfolk Rogue
 pt=1/1
-text=This can't be blocked.\nCycling 1 (1, Discard this: Draw a card.)
+text=This can't be blocked.
 rarity=Uncommon
 color=U
 tags=MERFOLK
@@ -21586,7 +21594,7 @@ tags=ADDED NEW POKEMON
 [Twiddle]
 cost=U
 type=Flash Sorcery
-text=You may tap or untap target artifact, creature, or land.\nJump-Start (You may cast this from your graveyard by discarding a card in addition to paying its other costs. Then exile this.)
+text=You may tap or untap target permanent.\nJump-Start (You may cast this from your graveyard by discarding a card in addition to paying its other costs. Then exile this.)
 rarity=Uncommon
 color=U
 

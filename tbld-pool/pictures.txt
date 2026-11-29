@@ -1821,8 +1821,8 @@ TBLD Mountain53.jpg	Next Patch/TBLD Mountain53.png	ae923412be4e284a/jpeg90-375
 TBLD Mountain54.jpg	CUSTOM/TBLD Mountain54.png	25a24594c11abd4d/jpeg90-375
 TBLD Mountain55.jpg	Next Patch/TBLD Mountain55.png	507bd5bf1985ec25/jpeg90-375
 TBLD Mountain56.jpg	Next Patch/TBLD Mountain56.png	61a68801ab1aaf55/jpeg90-375
-TBLD Mountain57.jpg	Next Patch/TBLD Mountain57.png	3f0fbf2863438e57/jpeg90-375
-TBLD Mountain58.jpg	Next Patch/TBLD Mountain58.png	3f0fbf2863438e57/jpeg90-375
+TBLD Mountain57.jpg	Next Patch/TBLD Mountain57.png	f2e6bef27e59ae0a/jpeg90-375
+TBLD Mountain58.jpg	Next Patch/TBLD Mountain58.png	0a03e6b8e8baee20/jpeg90-375
 TBLD Mountain59.jpg	CUSTOM/TBLD Mountain59.png	9924d6e716ba706b/jpeg90-375
 TBLD Mountain6.jpg	CUSTOM/TBLD Mountain6.png	00821bf4eea83a3d/jpeg90-375
 TBLD Mountain60.jpg	Next Patch/TBLD Mountain60.png	ba0098a16c5e8db5/jpeg90-375
@@ -2094,7 +2094,7 @@ TBLD Plains30.jpg	CUSTOM/TBLD Plains30.png	6837d8afdcb7dcc1/jpeg90-375
 TBLD Plains31.jpg	Next Patch/TBLD Plains31.png	a234f6c4397f443f/jpeg90-375
 TBLD Plains32.jpg	Next Patch/TBLD Plains32.png	4596e16c4d635d80/jpeg90-375
 TBLD Plains33.jpg	Next Patch/TBLD Plains33.png	21cf25b5430715e5/jpeg90-375
-TBLD Plains34.jpg	Next Patch/TBLD Plains34.png	92d951fd086fe8e2/jpeg90-375
+TBLD Plains34.jpg	Next Patch/TBLD Plains34.png	436d56e677dd679a/jpeg90-375
 TBLD Plains35.jpg	Next Patch/TBLD Plains35.png	ccd8561314f35cab/jpeg90-375
 TBLD Plains36.jpg	CUSTOM/TBLD Plains36.png	52a6ff17fdc5c6e2/jpeg90-375
 TBLD Plains37.jpg	Next Patch/TBLD Plains37.png	f7ce43de2eaf6277/jpeg90-375
@@ -2102,7 +2102,7 @@ TBLD Plains38.jpg	Next Patch/TBLD Plains38.png	83f3c57bd12eba2b/jpeg90-375
 TBLD Plains39.jpg	Next Patch/TBLD Plains39.png	8e7edc070a7beafa/jpeg90-375
 TBLD Plains4.jpg	CUSTOM/TBLD Plains4.png	f3c518919ee25a31/jpeg90-375
 TBLD Plains40.jpg	Next Patch/TBLD Plains40.png	99c55297215592b9/jpeg90-375
-TBLD Plains41.jpg	Next Patch/TBLD Plains41.png	92d951fd086fe8e2/jpeg90-375
+TBLD Plains41.jpg	Next Patch/TBLD Plains41.png	7ea80ae3faa1c89d/jpeg90-375
 TBLD Plains42.jpg	Next Patch/TBLD Plains42.png	6ba1a40da84cd745/jpeg90-375
 TBLD Plains43.jpg	Next Patch/TBLD Plains43.png	bdc2b3abc71f5b1f/jpeg90-375
 TBLD Plains44.jpg	Next Patch/TBLD Plains44.png	6ae982de371f9f04/jpeg90-375
