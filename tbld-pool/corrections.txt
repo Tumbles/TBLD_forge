@@ -36,3 +36,4 @@ Fortifying Draught | text=Gain 2 life. Target creature gets +X/+X this turn, whe
 Grapple with the Past | text=Mill three cards, then you may return a creature or land card from your graveyard to your hand.
 Greenbelt Rampager | text=When this creature enters, pay EE (two energy counters). If you can't, return this to its owner's hand and you get E.
 Herald of the Pantheon | text=Enchantment spells you cast cost 1 less.\nWhenever you cast an enchantment spell, gain 1 life.
+Swift Warden | type=Flash Creature - Merfolk Warrior

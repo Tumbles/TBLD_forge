@@ -20219,7 +20219,7 @@ color=R
 
 [Swift Warden]
 cost=1GG
-type=Creature - Merfolk Warrior
+type=Flash Creature - Merfolk Warrior
 pt=3/3
 text=When this enters, target Merfolk you control gains hexproof this turn.
 rarity=Common

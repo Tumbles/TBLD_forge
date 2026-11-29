@@ -90,6 +90,7 @@ Coiling Stalker
 Collective Blessing
 Colossification
 Commune with Spirits
+Commune with the Gods
 Composer of Spring
 Concentrate
 Condescend
@@ -144,6 +145,7 @@ Doom Foretold
 Double Cleave
 Dragonsguard Elite
 Drakestown Forgotten
+Dramatic Entrance
 Dramatic Rescue
 Dread Defiler
 Dread Shade
@@ -157,6 +159,7 @@ Drown in Filth
 Drowned Secrets
 Drowner of Hope
 Drudge Beetle
+Druid of the Anima
 Dubious Challenge
 Dutiful Return
 Easy Prey
@@ -233,6 +236,7 @@ Gelectrode
 Geralfs Masterpiece
 Geralfs Mindcrusher
 Geth Thane of Contracts
+Ghalta Primal Hunger
 Ghastly Demise
 Ghor-Clan Rampager
 Ghostly Wings
@@ -241,6 +245,7 @@ Ghoultree
 Giant Growth
 Gift of Orzhova
 Gilded Goose
+Gladecover Scout
 Glare of Subdual
 Glaze Fiend
 Gleam of Battle
@@ -270,6 +275,7 @@ Harsh Mentor
 Harvest Season
 Haunted Dead
 Havoc Demon
+Heir of the Wilds
 Herald of Kozilek
 Herald of the Pantheon
 Heroic Reinforcements
@@ -303,6 +309,7 @@ Innocent Blood
 Inspiration from Beyond
 Ironscale Hydra
 Isperias Skywatch
+Jaspera Sentinel
 Jeskai Ascendancy
 Jeskai Shrinekeeper
 Jump
@@ -327,6 +334,7 @@ Lotus Cobra
 Lucid Dreams
 Lullmage Mentor
 Lunar Force
+Lys Alana Huntmaster
 Macabre Waltz
 Magus of the Bazaar
 Magus of the Library
@@ -355,6 +363,7 @@ Merfolk Trickster
 Merrow Commerce
 Metallic Rebuke
 Micromancer
+Miming Slime
 Minister of Inquiries
 Miscalculation
 Mist Intruder
@@ -384,6 +393,7 @@ Neutralizing Blast
 New Perspectives
 Nim Lasher
 Ninja of the Deep Hours
+Nishoba Brawler
 Nivmagus Elemental
 Noose Constrictor
 Novijen Sages
@@ -399,10 +409,18 @@ Okiba-Gang Shinobi
 On the Trail
 Oran-Rief Ooze
 Ordeal of Erebos
+Ordeal of Nylea
 Ordeal of Thassa
+Orochi Merge-Keeper
 Orzhov Enforcer
 Out of Air
+Outcaster Trailblazer
+Over the Edge
+Overgrowth
+Overwhelm
 Palace Siege
+Paleoloth
+Peema Aether-Seer
 Perilous Predicament
 Persistent Petitioners
 Pestermite
@@ -415,9 +433,13 @@ Piper of the Swarm
 Pitiless Carnage
 Pitiless Horde
 Plunge into Darkness
+Poison Dart Frog
 Poison the Cup
+Pounce
 Precognitive Perception
+Prey Upon
 Priest of the Blood Rite
+Primal Prayers
 Prophet of Distortion
 Prosperous Thief
 Psychic Surgery
@@ -436,6 +458,7 @@ Ransack the Lab
 Ravenous Rats
 Ravens Crime
 Razorfin Hunter
+Reap and Sow
 Reapers Talisman
 Reaping the Graves
 Reason
@@ -443,38 +466,56 @@ Reaver Drone
 Recoil
 Retraction Helix
 Return Upon the Tide
+Return to Nature
 Revenge of the Rats
 Rewind
 Riddle Gate Gargoyle
+Rift Sower
 Rigging Runner
 Righteous Authority
 Rise and Shine
 River Herald Scout
+River Heralds Boon
 Riverwise Augur
 Roil Cartographer
 Rooftop Storm
+Root Out
+Root Snare
 Rot Hulk
+Rot Shambler
 Rubblebelt Rioters
 Ruination Guide
 Ruination Rioter
 Sacred Wolf
 Sage of Hours
 Sailor of Means
+Sakura-Tribe Scout
 Salvage Drone
 Salvage Slasher
 Sanctum Seeker
+Satyr Wayfinder
 Scab-Clan Mauler
+Scapeshift
+Scatter the Seeds
+Scattershot Archer
 Scheming Symmetry
 Scholar of the Ages
 Scion of the Swarm
 Scroll Thief
 Scrounge
+Scurry Oak
 Sea-Dasher Octopus
 Seagraf Skaab
 Searing Blood
 Searing Touch
+Seed of Hope
+Seeker of Skybreak
+Seeker of Sunlight
+Selesnya Eulogist
 Serrated Scorpion
 Servant of the Conduit
+Setessan Oathsworn
+Shared Summons
 Shipwreck Dowser
 Shoal Serpent
 Shoreline Looter
@@ -488,10 +529,16 @@ Sightless Ghoul
 Sign in Blood
 Silent Skimmer
 Skaab Ruinator
+Skarrg Goliath
+Skarrgan Pit-Skulk
 Skinrender
 Skirsdag High Priest
 Skulduggery
+Skullwinder
+Skyshroud Claim
+Slaughterhorn
 Sleep of the Dead
+Slime Molding
 Slimebind
 Slippery Bogle
 Smallpox
@@ -504,10 +551,16 @@ Spectral Interference
 Spellstutter Sprite
 Sphinx of Enlightenment
 Sphinx of the Second Sun
+Spider Umbra
 Spike Jester
+Splendid Reclamation
 Spoils of the Vault
+Spore Frog
+Sporecrown Thallid
+Spring-Leaf Avenger
 Spyglass Siren
 Staggering Insight
+Stalking Drone
 Stand Together
 Starlit Mantle
 Stasis
@@ -521,6 +574,7 @@ Stitchers Apprentice
 Stitchwing Skaab
 Stormbound Geist
 Strategic Planning
+Strength of the Pack
 Stroke of Midnight
 Stromkirk Condemned
 Sudden Edict
@@ -528,9 +582,15 @@ Sultai Scavenger
 Sultai Skullkeeper
 Sultai Soothsayer
 Summary Dismissal
+Summer Bloom
 Surtland Elementalist
+Swift Warden
 Swiftblade Vindicator
+Sylvan Anthem
+Sylvan Ranger
+Sylvan Scrying
 Tajic Blade of the Legion
+Tajuru Pathwarden
 Tangled Colony
 Tempest Harvester
 Terminal Agony
