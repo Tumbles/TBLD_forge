@@ -689,11 +689,17 @@ Reapers Talisman
 Reaping the Graves
 Reason
 Reaver Drone
+Rebellious Strike
 Reckless Abandon
 Reckless Bushwhacker
 Reckless Impulse
 Recoil
+Redress Fate
+Refurbish
+Release to Memory
+Remorseful Cleric
 Renegade Tactics
+Resolute Archangel
 Retraction Helix
 Return Upon the Tide
 Return to Nature
@@ -719,7 +725,11 @@ Rot Shambler
 Rubblebelt Rioters
 Ruination Guide
 Ruination Rioter
+Rule of Law
+Rune of Sustenance
+Runed Halo
 Rush of Blood
+Sacred Cat
 Sacred Wolf
 Sage of Hours
 Sailor of Means
@@ -743,19 +753,24 @@ Scrounge
 Scurry Oak
 Sea-Dasher Octopus
 Seagraf Skaab
+Seance
 Searing Blood
 Searing Spear
 Searing Touch
 Seed of Hope
 Seeker of Skybreak
 Seeker of Sunlight
+Seeker of the Way
 Seething Song
 Seismic Spike
 Seize the Spoils
 Selesnya Eulogist
+Sentinels Eyes
 Serrated Scorpion
 Servant of the Conduit
+Servo Exhibition
 Setessan Oathsworn
+Settle the Wreckage
 Shared Summons
 Shipwreck Dowser
 Shoal Serpent
@@ -792,12 +807,18 @@ Slippery Bogle
 Slobad Iron Goblin
 Smallpox
 Smothering Abomination
+Solemn Offering
+Solitary Confinement
 Song of the Dryads
+Song of the Worldsoul
+Soul of Eternity
 Souldrinker
+Soulfire Grand Master
 Sower of Temptation
 Sowing Salt
 Spectral Arcanist
 Spectral Interference
+Spectral Steel
 Spellstutter Sprite
 Sphinx of Enlightenment
 Sphinx of the Second Sun
@@ -811,11 +832,14 @@ Spore Frog
 Sporecrown Thallid
 Spring-Leaf Avenger
 Spyglass Siren
+Squadron Hawk
 Staggering Insight
 Staggershock
 Stalking Drone
 Stand Together
+Standardize
 Starlit Mantle
+Starnheim Aspirant
 Stasis
 Stealth Mission
 Stern Dismissal
@@ -825,19 +849,26 @@ Stitch in Time
 Stitched Assistant
 Stitchers Apprentice
 Stitchwing Skaab
+Stone Haven Outfitter
 Stone Rain
+Stonybrook Schoolmaster
 Stormbound Geist
 Strafe
 Strategic Planning
 Strength of the Pack
 Stroke of Midnight
 Stromkirk Condemned
+Strongarm Monk
 Sudden Edict
 Sultai Scavenger
 Sultai Skullkeeper
 Sultai Soothsayer
 Summary Dismissal
+Summary Judgment
 Summer Bloom
+Summon the School
+Sunblade Angel
+Suppression Field
 Surtland Elementalist
 Surtland Flinger
 Survey the Wreckage
@@ -846,6 +877,7 @@ Swiftblade Vindicator
 Sylvan Anthem
 Sylvan Ranger
 Sylvan Scrying
+Syndic of Tithes
 Tajic Blade of the Legion
 Tajuru Pathwarden
 Tangled Colony
@@ -853,26 +885,34 @@ Tapping at the Window
 Taunting Elf
 Tempest Harvester
 Terminal Agony
+Tethmos High Priest
 Thatcher Revolt
+The Birth of Meletis
 The Creation of Avacyn
 The Last Ride
 Thirst for Knowledge
 Thirst for Meaning
 Thirsting Roots
 Thornado
+Those Who Serve
 Thought Collapse
 Thought Harvester
 Thousand-Faced Shadow
+Thraben Standard Bearer
 Thrashing Brontodon
 Thrill of Possibility
 Thriving Grubs
 Thriving Rats
 Tilling Treefolk
 Timeless Witness
+Timely Hordemate
 Timestream Navigator
 Tin Street Market
 Tinybones Bauble Burglar
 Titans Strength
+Tithe Taker
+To Arms
+Tocatli Honor Guard
 Tolarian Kraken
 Tomb Tyrant
 Tome Scour
@@ -884,13 +924,16 @@ Touch of the Void
 Tragic Slip
 Train of Thought
 Tranquility
+Trapjaw Tyrant
 Treacherous Pit-Dweller
 Treasure Mage
 Treasury Thrull
 Trinket Mage
+Triplicate Spirits
 Triskaidekaphile
 Triton Fortune Hunter
 Triton Shorestalker
+Trove Warden
 Trumpeting Herd
 Twiddle
 Twinflame
@@ -906,13 +949,17 @@ Unmake
 Unnatural Predation
 Unsummon
 Urabrask Heretic Praetor
+Valor of the Worthy
+Valorous Stance
 Vampire Cutthroat
 Vampire Nighthawk
 Vampire of the Dire Moon
 Vengeful Reaper
 Venomthrope
 Vesuvan Duplimancy
+Veteran Armorer
 Veteran Explorer
+Veteran of the Depths
 Viashino Fangtail
 Vicious Conquistador
 Vicious Rumors
@@ -931,13 +978,16 @@ Voracious Null
 Voracious Vermin
 Vorinclex Voice of Hunger
 Wail of War
+Wake the Reflections
 War-Wing Siren
+Warhorn Blast
 Warren Pilferers
 Warren Soultrader
 Warriors Lesson
 Wavecrash Triton
 Weaver of Harmony
 Welcome to the Fold
+Werefox Bodyguard
 Whirlwind
 Whisper Blood Liturgist
 Wild Wasteland
@@ -947,11 +997,14 @@ Winding Way
 Wirewood Herald
 Wish
 Wishclaw Talisman
+Wispweaver Angel
 Withstand Death
 Wits End
 World at War
 Wreath of Geists
 Young Wolf
+Youthful Valkyrie
+Zetalpa Primal Dawn
 Zhur-Taa Ancient
 Zhur-Taa Goblin
 Zo-Zu the Punisher

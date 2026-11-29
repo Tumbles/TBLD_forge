@@ -16856,7 +16856,7 @@ tags=CHANGED NEW
 cost=W
 type=Creature - Cat
 pt=1/1
-text=Lifelink\nEmbalm W (W, Exile this from your graveyard: Create a token that's a copy of it, except it's a white Zombie Cat. Embalm only during your turn.)
+text=Lifelink\nEmbalm W (W, Exile this from your graveyard: Create a token that's a copy of it, except it's a white Zombie Cat. You can't embalm at flash speed.)
 rarity=Common
 color=W
 tags=ZOMBIE
@@ -17696,7 +17696,7 @@ tags=PLUSCOUNTER
 [Settle the Wreckage]
 cost=2WW
 type=Flash Sorcery
-text=Exile all attacking creatures target player controls. That player may search their library for that many basic-typed land cards and put them into play tapped.
+text=Exile all attacking creatures target player controls. That player may search their library for that many land cards with basic land types and put them into play tapped.
 rarity=Uncommon
 color=W
 tags=WIPE
@@ -18580,7 +18580,7 @@ tags=CHANGED NEW RAMP
 
 [Solemn Offering]
 cost=2W
-type=Sorcery
+type=Flash Sorcery
 text=Exile target artifact or enchantment.\nGain 5 life.
 rarity=Uncommon
 color=W
@@ -19116,7 +19116,7 @@ tags=ADDEDED NEW PLUSCOUNTER
 [Standardize]
 cost=3WW
 type=Sorcery
-text=Choose one -\n• Destroy all modified creatures.\n• Destroy all creatures that aren't modified. (Equipment, Auras with the same controller, and counters are modifications.)
+text=Choose one -\n• Destroy all modified creatures.\n• Destroy all creatures that aren't modified. (Counters, Auras you control, and equipment are modifications.)
 rarity=Rare
 color=W
 tags=WIPE
@@ -19646,7 +19646,7 @@ tags=COUNTERSPELL
 [Summary Judgment]
 cost=W
 type=Flash Sorcery
-text=This deals 2 damage to target tapped creature.\nAddendum - If you cast this during your main phase, it deals 5 damage instead.
+text=This deals 2 damage to target tapped creature.\nAddendum - If you cast this during your main phase, it deals 4 damage instead.
 rarity=Uncommon
 color=W
 
@@ -19660,7 +19660,7 @@ color=G
 [Summon the School]
 cost=2WW
 type=Flash Sorcery
-text=Create two 1/1 blue Merfolk creature tokens with hexproof.\nTap four untapped Merfolk you control: Return this from your graveyard to your hand.
+text=Create two 1/1 blue Merfolk tokens with hexproof.\nTap four untapped Merfolk you control: Return this from your graveyard to your hand.
 rarity=Uncommon
 color=W
 tags=MERFOLK
@@ -22108,7 +22108,7 @@ color=U
 
 [Veteran Armorer]
 cost=1W
-type=Creature - Human Soldier Artificer
+type=Creature - Human Artificer Soldier
 pt=2/2
 text=Other creatures you control get +0/+1.
 rarity=Common
