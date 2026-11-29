@@ -1,5 +1,5 @@
 Name:Surtland Elementalist
-ManaCost:4 U U
+ManaCost:5 U
 Types:Creature Giant Elementalist
 PT:8/8
 K:AlternateAdditionalCost:Reveal<1/Giant/Giant>:2

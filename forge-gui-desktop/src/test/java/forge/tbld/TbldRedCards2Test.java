@@ -394,9 +394,9 @@ public class TbldRedCards2Test extends TbldCardTest {
         mountains(4);
         final Card stinger = creature("Drannith Stinger", me);
         AssertJUnit.assertEquals(202, pt(stinger));
-        activate(hand("Triton Shorestalker", me), "Cycling");
+        activate(hand("Flourishing Fox", me), "Cycling");
         AssertJUnit.assertEquals("cycling 1: one damage", 19, opp.getLife());
-        activate(hand("Triton Shorestalker", me), "Cycling");
+        activate(hand("Flourishing Fox", me), "Cycling");
         AssertJUnit.assertEquals(18, opp.getLife());
 
         // Cycling the Stinger itself, in the hand, is another card for the one in play
@@ -410,7 +410,7 @@ public class TbldRedCards2Test extends TbldCardTest {
         mountains(2);
         creature("Drannith Stinger", me);
         creature("Drannith Stinger", me);
-        activate(hand("Triton Shorestalker", me), "Cycling");
+        activate(hand("Flourishing Fox", me), "Cycling");
         AssertJUnit.assertEquals(18, opp.getLife());
 
         // Their cycling doesn't count; a Stinger alone in the hand does nothing
@@ -418,7 +418,7 @@ public class TbldRedCards2Test extends TbldCardTest {
         mountains(1);
         lands("Mountain", 1, opp);
         creature("Drannith Stinger", me);
-        activate(hand("Triton Shorestalker", opp), "Cycling");
+        activate(hand("Flourishing Fox", opp), "Cycling");
         AssertJUnit.assertEquals(20, opp.getLife());
         newGame();
         mountains(1);

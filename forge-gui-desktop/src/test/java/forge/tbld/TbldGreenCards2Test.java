@@ -277,8 +277,8 @@ public class TbldGreenCards2Test extends TbldCardTest {
         AssertJUnit.assertTrue("flash", current(fd).hasFlashSupertype());
         cast(fd, feeder);
         AssertJUnit.assertEquals("cost G", 1, tappedLands(me));
-        AssertJUnit.assertEquals("gain 2 life", 22, me.getLife());
-        AssertJUnit.assertEquals("+2/+2", 303, pt(current(feeder)));
+        AssertJUnit.assertEquals("gain 3 life", 23, me.getLife());
+        AssertJUnit.assertEquals("+3/+3", 404, pt(current(feeder)));
         playUntil(opp, PhaseType.MAIN1);
         AssertJUnit.assertEquals("this turn", 101, pt(current(feeder)));
 
@@ -288,8 +288,8 @@ public class TbldGreenCards2Test extends TbldCardTest {
         final Card feeder2 = creature("Carrion Feeder", me);
         me.gainLife(3, null, null);
         cast(hand("Fortifying Draught", me), feeder2);
-        AssertJUnit.assertEquals(25, me.getLife());
-        AssertJUnit.assertEquals("+5/+5", 606, pt(current(feeder2)));
+        AssertJUnit.assertEquals(26, me.getLife());
+        AssertJUnit.assertEquals("+6/+6", 707, pt(current(feeder2)));
     }
 
     @Test
@@ -664,7 +664,7 @@ public class TbldGreenCards2Test extends TbldCardTest {
         library(me, "Forest", "Carrion Feeder", "Explore");
         choices(me).prefer = called("Carrion Feeder");
         final int lib = count(me, ZoneType.Library);
-        cast(gwp);
+        cast(gwp, me);
         AssertJUnit.assertEquals("cost 1G", 2, tappedLands(me));
         AssertJUnit.assertEquals("milled three", lib - 3, count(me, ZoneType.Library));
         AssertJUnit.assertTrue("returned a milled creature card", owns(me, ZoneType.Hand, "Carrion Feeder"));
@@ -678,14 +678,14 @@ public class TbldGreenCards2Test extends TbldCardTest {
         grave("Ornithopter", me);
         library(me, "Explore", "Explore", "Explore");
         choices(me).prefer = called("Ornithopter");
-        cast(hand("Grapple with the Past", me));
+        cast(hand("Grapple with the Past", me), me);
         AssertJUnit.assertTrue("a creature card from before", owns(me, ZoneType.Hand, "Ornithopter"));
 
         newGame();
         forests(2);
         library(me, "Explore", "Explore", "Forest");
         choices(me).prefer = called("Forest");
-        cast(hand("Grapple with the Past", me));
+        cast(hand("Grapple with the Past", me), me);
         AssertJUnit.assertTrue("a land card", owns(me, ZoneType.Hand, "Forest"));
 
         // Up to one: may take none; a card that is neither can't be taken
@@ -693,7 +693,7 @@ public class TbldGreenCards2Test extends TbldCardTest {
         forests(2);
         library(me, "Explore", "Explore", "Carrion Feeder");
         choices(me).prefer = c -> false;
-        cast(hand("Grapple with the Past", me));
+        cast(hand("Grapple with the Past", me), me);
         AssertJUnit.assertEquals("a may", 0, count(me, ZoneType.Hand));
         AssertJUnit.assertEquals("three milled and the spell", 4, count(me, ZoneType.Graveyard));
 
@@ -701,8 +701,24 @@ public class TbldGreenCards2Test extends TbldCardTest {
         forests(2);
         library(me, "Explore", "Giant Growth", "Hydras Growth");
         choices(me).prefer = c -> true;
-        cast(hand("Grapple with the Past", me));
+        cast(hand("Grapple with the Past", me), me);
         AssertJUnit.assertEquals("only a creature or land card", 0, count(me, ZoneType.Hand));
+
+        // Target player: the opponent mills three and takes the card from their own graveyard
+        newGame();
+        forests(2);
+        library(me, "Carrion Feeder", "Carrion Feeder", "Carrion Feeder");
+        library(opp, "Explore", "Explore", "Ornithopter");
+        choices(opp).prefer = called("Ornithopter");
+        final int myLib = count(me, ZoneType.Library);
+        final int theirLib = count(opp, ZoneType.Library);
+        final int theirHand = count(opp, ZoneType.Hand);
+        cast(hand("Grapple with the Past", me), opp);
+        AssertJUnit.assertEquals("the opponent milled three", theirLib - 3, count(opp, ZoneType.Library));
+        AssertJUnit.assertEquals("I didn't", myLib, count(me, ZoneType.Library));
+        AssertJUnit.assertTrue("they returned a creature card to their hand", owns(opp, ZoneType.Hand, "Ornithopter"));
+        AssertJUnit.assertEquals(theirHand + 1, count(opp, ZoneType.Hand));
+        AssertJUnit.assertEquals("two stay in their graveyard", 2, count(opp, ZoneType.Graveyard));
     }
 
     @Test

@@ -275,14 +275,6 @@ text=You can't play lands.\nSacrifice a land: Draw two cards. Activate only once
 rarity=Common
 color=R
 
-[Agony Warp]
-cost=UB
-type=Flash Sorcery
-text=Target creature gets -2/-0 this turn.\nTarget creature gets -0/-2 this turn.\nInvestigate (Create a Clue enchantment token with “2, Sacrifice this: Scan, then draw a card.”)
-rarity=Rare
-color=MUB
-tags=ADDED NEW
-
 [Aid from the Cowl]
 cost=3GG
 type=Enchantment

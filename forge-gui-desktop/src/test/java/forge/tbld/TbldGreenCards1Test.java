@@ -513,8 +513,8 @@ public class TbldGreenCards1Test extends TbldCardTest {
         grave("Ornithopter", me);
         resolve();
         AssertJUnit.assertEquals("an artifact creature card counts", 303, pt(current(w)));
-        AssertJUnit.assertTrue("no evasion: even power 0 blocks it", CombatUtil.canBlock(current(w), current(creature("Ornithopter", opp))));
-        AssertJUnit.assertFalse(current(w).hasKeyword("Indomitable"));
+        AssertJUnit.assertFalse("indomitable: a 0-power blocker can't block it", CombatUtil.canBlock(current(w), current(creature("Ornithopter", opp))));
+        AssertJUnit.assertTrue("a creature with power 6 can", CombatUtil.canBlock(current(w), current(creature("Woolly Thoctar", opp))));
     }
 
     @Test
@@ -1379,21 +1379,13 @@ public class TbldGreenCards1Test extends TbldCardTest {
         cast(hand("Eureka", me));
         AssertJUnit.assertTrue("may", in(c, ZoneType.Hand));
 
-        // Not a Flash Sorcery
+        // A Flash Sorcery (Brett's text since 2026-11-29): castable on the opponent's turn, no cycling
         newGame();
         playUntil(opp, PhaseType.MAIN1);
         forests(4);
-        AssertJUnit.assertFalse("a sorcery", canCast(hand("Eureka", me), me));
-
-        // Cycling 2
-        newGame();
-        forests(2);
         final Card e = hand("Eureka", me);
-        final int hand = count(me, ZoneType.Hand);
-        activate(e, "ycling");
-        AssertJUnit.assertTrue("discarded", in(e, ZoneType.Graveyard));
-        AssertJUnit.assertEquals("draw a card", hand, count(me, ZoneType.Hand));
-        AssertJUnit.assertEquals("paid 2", 2, tapped(me.getCardsIn(ZoneType.Battlefield)));
+        AssertJUnit.assertTrue("flash", current(e).hasFlashSupertype() && canCast(e, me));
+        AssertJUnit.assertTrue("no cycling", current(e).getAllSpellAbilities().stream().noneMatch(SpellAbility::isCycling));
     }
 
     @Test
@@ -1418,7 +1410,7 @@ public class TbldGreenCards1Test extends TbldCardTest {
         final Card mine = lands("Mountain", 1, me).get(0);
         final Card theirs = lands("Forest", 1, opp).get(0);
         final Card fe = hand("Fallow Earth", me);
-        AssertJUnit.assertFalse("a sorcery, not flash", current(fe).hasFlashSupertype());
+        AssertJUnit.assertTrue("a Flash Sorcery", current(fe).hasFlashSupertype());
         cast(fe, theirs);
         AssertJUnit.assertTrue("an opponent's land goes on top of its owner's library", in(theirs, ZoneType.Library));
         AssertJUnit.assertEquals(current(theirs), top(opp));
@@ -1439,11 +1431,11 @@ public class TbldGreenCards1Test extends TbldCardTest {
         AssertJUnit.assertEquals("draw a card", hand, count(me, ZoneType.Hand));
         AssertJUnit.assertEquals("no mana", 0, tapped(me.getCardsIn(ZoneType.Battlefield)));
 
-        // Not castable at flash speed
+        // Castable at flash speed
         newGame();
         playUntil(opp, PhaseType.MAIN1);
         forests(3);
-        AssertJUnit.assertFalse(canCast(hand("Fallow Earth", me), me));
+        AssertJUnit.assertTrue(canCast(hand("Fallow Earth", me), me));
     }
 
     @Test

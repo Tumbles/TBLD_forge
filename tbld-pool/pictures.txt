@@ -32,7 +32,6 @@ TBLD Aetherworks Reactor.jpg	Next Patch/TBLD Aetherworks Reactor.png	2bad9fa410b
 TBLD Aetherwrought Bauble.jpg	Next Patch/TBLD Aetherwrought Bauble.png	657557438f799c43/jpeg90-375
 TBLD Ageless Prince.jpg	CUSTOM/TBLD Ageless Prince.png	9f1662f3779a50f1/jpeg90-375
 TBLD Aggressive Mining.jpg	Next Patch/TBLD Aggressive Mining.png	e431a4f775beb529/jpeg90-375
-TBLD Agony Warp.jpg	TBLD Agony Warp.jpg	04421ed856e47945/jpeg90-375
 TBLD Aid from the Cowl.jpg	Next Patch/TBLD Aid from the Cowl.png	eef5aa1042337a96/jpeg90-375
 TBLD Ajani Bane of Tyrants.jpg	CUSTOM/TBLD Ajani Bane of Tyrants.png	5955948440a90cc2/jpeg90-375
 TBLD Akki Rockspeaker.jpg	CUSTOM/TBLD Akki Rockspeaker.png	f4bef91ee3227c75/jpeg90-375

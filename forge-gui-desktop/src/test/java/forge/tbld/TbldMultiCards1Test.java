@@ -19,7 +19,7 @@ public class TbldMultiCards1Test extends TbldCardTest {
 
     /** The cards whose abilities this test plays. */
     public static final List<String> VERIFIED = List.of(
-            "Abzan Ascendancy", "Agony Warp", "Anax and Cymede", "Ascended Lawmage", "Auger Spree", "Azorius Skyguard",
+            "Abzan Ascendancy", "Anax and Cymede", "Ascended Lawmage", "Auger Spree", "Azorius Skyguard",
             "Azors Elocutors", "Basilica Bell-Haunt", "Battlewise Hoplite", "Beamsplitter Mage", "Beetleback Chief", "Biovisionary",
             "Blightning", "Blood Spatter Analysis", "Bloodtithe Harvester", "Boltwing Marauder", "Borborygmos Enraged",
             "Boros Challenger", "Butcher of the Horde", "Campus Renovation", "Casualties of War", "Chromanticore",
@@ -87,23 +87,6 @@ public class TbldMultiCards1Test extends TbldCardTest {
         AssertJUnit.assertTrue("not for tokens", tokens(me).isEmpty());
         kill(o);
         AssertJUnit.assertTrue("not for the opponent's", tokens(me).isEmpty() && tokens(opp).isEmpty());
-    }
-
-    @Test
-    public void agonyWarp() {
-        newGame();
-        lands("Island", 1, me);
-        lands("Swamp", 1, me);
-        final Card a = creature("Woolly Thoctar", opp);
-        final Card b = creature("Woolly Thoctar", opp);
-        cast(hand("Agony Warp", me), a, b);
-        AssertJUnit.assertEquals(4, current(a).getNetPower());
-        AssertJUnit.assertEquals(4, current(a).getNetToughness());
-        AssertJUnit.assertEquals(6, current(b).getNetPower());
-        AssertJUnit.assertEquals(2, current(b).getNetToughness());
-        AssertJUnit.assertEquals("investigate", 1, tokens(me).size());
-        final Card clue = tokens(me).get(0);
-        AssertJUnit.assertTrue("a Clue enchantment", clue.isEnchantment() && clue.getType().hasSubtype("Clue"));
     }
 
     @Test

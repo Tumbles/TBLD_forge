@@ -655,17 +655,22 @@ public class TbldBlueCards2Test extends TbldCardTest {
         newGame();
         islands(2);
         final Card c = creature("Carrion Feeder", me);
-        playUntil(opp, PhaseType.MAIN1);
         final Card ma = hand("Maximize Altitude", me);
-        AssertJUnit.assertTrue("flash", canCast(ma, me));
+        AssertJUnit.assertFalse("a sorcery, not flash", current(ma).hasFlashSupertype());
         cast(ma, c);
-        AssertJUnit.assertEquals("+1/+2", 203, pt(current(c)));
+        AssertJUnit.assertEquals("+2/+0", 301, pt(current(c)));
         AssertJUnit.assertTrue(current(c).hasKeyword(Keyword.FLYING));
         hand("Woolly Thoctar", me);
         cast(me, withOptionalCosts(current(ma)), targeting(c));
-        AssertJUnit.assertEquals("jump-start", 305, pt(current(c)));
+        AssertJUnit.assertEquals("jump-start", 501, pt(current(c)));
         AssertJUnit.assertTrue(in(ma, ZoneType.Exile));
         AssertJUnit.assertEquals("discarded a card", 1, count(me, ZoneType.Graveyard));
+
+        newGame();
+        playUntil(opp, PhaseType.MAIN1);
+        islands(2);
+        creature("Carrion Feeder", me);
+        AssertJUnit.assertFalse("a sorcery: not on the opponent's turn", canCast(hand("Maximize Altitude", me), me));
     }
 
     @Test
@@ -704,17 +709,17 @@ public class TbldBlueCards2Test extends TbldCardTest {
     public void memorysJourney() {
         newGame();
         islands(2);
-        final Card[] g = new Card[5];
-        for (int i = 0; i < 5; i++) {
+        final Card[] g = new Card[7];
+        for (int i = 0; i < 7; i++) {
             g[i] = grave(i % 2 == 0 ? "Ornithopter" : "Carrion Feeder", opp);
         }
         final int lib = count(opp, ZoneType.Library);
         final Card mj = hand("Memorys Journey", me);
-        cast(me, mj.getFirstSpellAbility(), targeting(opp, g[0], g[1], g[2], g[3], g[4]));
-        AssertJUnit.assertEquals("up to four", lib + 4, count(opp, ZoneType.Library));
-        AssertJUnit.assertTrue(in(g[4], ZoneType.Graveyard));
+        cast(me, mj.getFirstSpellAbility(), targeting(opp, g[0], g[1], g[2], g[3], g[4], g[5]));
+        AssertJUnit.assertEquals("up to six", lib + 6, count(opp, ZoneType.Library));
+        AssertJUnit.assertTrue(in(g[6], ZoneType.Graveyard));
         lands("Forest", 1, me);
-        cast(me, alternative(mj, SpellAbility::isFlashback), targeting(opp, current(g[4])));
+        cast(me, alternative(mj, SpellAbility::isFlashback), targeting(opp, current(g[6])));
         AssertJUnit.assertTrue("flashback G", in(mj, ZoneType.Exile));
         AssertJUnit.assertEquals(0, count(opp, ZoneType.Graveyard));
     }

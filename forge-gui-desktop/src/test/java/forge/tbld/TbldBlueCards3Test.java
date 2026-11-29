@@ -289,7 +289,7 @@ public class TbldBlueCards3Test extends TbldCardTest {
         AssertJUnit.assertEquals(1, p1p1(current(o)));
         activate(s, "Draw a card");
         AssertJUnit.assertEquals(1, count(me, ZoneType.Hand));
-        AssertJUnit.assertEquals("removed two counters", 2, p1p1(current(s)) + p1p1(current(o)));
+        AssertJUnit.assertEquals("removed one counter", 3, p1p1(current(s)) + p1p1(current(o)));
     }
 
     @Test

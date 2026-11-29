@@ -53,25 +53,10 @@ The 50 corrections Brett approved (the other 12 he discarded; their lines left c
 - edit   Unpiphany (text)
 - edit   Mage-Eater Spider (text)
 
-Follow-ups: scripts that no longer match the pool (the pool now has the XML's text, or text Brett changed on the review page, instead of the correction the script was written for). Their verifying tests still list them in verified.txt, so `verify` exits 1 and TbldCardPoolTest fails until they are rewritten and retested:
-- Boneyard Wurm
-- Eureka
-- Fallow Earth
-- Fortifying Draught
-- Grapple with the Past
-- Maximize Altitude
-- Memorys Journey
-- Minotaur Skullcleaver
-- Novijen Sages
-- Sightless Ghoul
-- Summary Dismissal
-- Surtland Elementalist
-- Thought Collapse
-- Triton Shorestalker
-- Twiddle
+Follow-ups, all done the same day at Brett's request: the 15 scripts that no longer matched the pool were rewritten to the pool's text and their tests updated (Boneyard Wurm gains indomitable; Eureka, Fallow Earth and Triton Shorestalker change type or lose cycling; Summary Dismissal gains cycling; Fortifying Draught gains 3; Grapple with the Past targets a player; Maximize Altitude is a sorcery giving +2/+0; Memorys Journey takes up to six; Novijen Sages removes one counter; Sightless Ghoul is {1}{B} 2/1; Surtland Elementalist is {5}{U}; Thought Collapse mills two for each spell cast this turn; Twiddle targets any permanent; Minotaur Skullcleaver is wording only). Sightless Ghoul and Fallow Earth now contradict their pictures until Brett replaces the pictures.
 
-Pool change nobody asked for, restored by hand: the import removed Agony Warp (gone from Brett's XML since before this patch, still used by a test deck and TbldMultiCards1Test). Its pool entry, picture and manifest line were put back. Every full import will remove it again until Brett's XML has it or the deck and test drop it.
-Also added by the import: the card "???" (it is in Brett's XML since 2026-11-27, no picture).
+Agony Warp: Brett's XML has not had it since before this patch, so the import removed it from the pool. He decided it stays out: script, test, test-deck slot (now Go for the Throat) and verified.txt line removed.
+Also added by the import: the card "???" (in Brett's XML since 2026-11-27, no picture).
 
 Site import: cards:export (with a saved verify output) and cards:import ran: 1 new card, 15 new versions.
 Archive (Dropbox): Card Patches/Archive/patch-001

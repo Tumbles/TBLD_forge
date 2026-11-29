@@ -102,7 +102,7 @@ public final class TbldTestDecks {
         d.getMain().add("Confirm Suspicions", 1);
         d.getMain().add("Grasp of Darkness", 2);
         d.getMain().add("Tyrants Scorn", 1);
-        d.getMain().add("Agony Warp", 1);
+        d.getMain().add("Go for the Throat", 1);
         d.getMain().add("Poison the Cup", 1);
         d.getMain().add("Sign in Blood", 1);
         d.getMain().add("Concentrate", 1);

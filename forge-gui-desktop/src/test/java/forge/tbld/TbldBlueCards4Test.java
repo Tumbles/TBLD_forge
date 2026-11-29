@@ -540,7 +540,7 @@ public class TbldBlueCards4Test extends TbldCardTest {
         final SpellAbility trig = entersWithTrigger("Sultai Skullkeeper", opp);
         final Card sd = hand("Summary Dismissal", me);
         AssertJUnit.assertTrue("flash", sd.hasFlashSupertype());
-        AssertJUnit.assertTrue("no cycling", current(sd).getAllSpellAbilities().stream().noneMatch(SpellAbility::isCycling));
+        AssertJUnit.assertTrue("cycling 2", current(sd).getAllSpellAbilities().stream().anyMatch(SpellAbility::isCycling));
         cast(sd);
         AssertJUnit.assertTrue("other spells are exiled, not countered", in(orn.getHostCard(), ZoneType.Exile));
         AssertJUnit.assertEquals("abilities are countered", 0, count(opp, ZoneType.Hand));
@@ -548,6 +548,15 @@ public class TbldBlueCards4Test extends TbldCardTest {
         AssertJUnit.assertTrue(ab != null && trig != null);
         AssertJUnit.assertTrue("itself is not exiled", in(sd, ZoneType.Graveyard));
         AssertJUnit.assertTrue(game.getStack().isEmpty());
+
+        newGame();
+        islands(2);
+        final Card cyc = hand("Summary Dismissal", me);
+        final int hand = count(me, ZoneType.Hand);
+        activate(cyc, "Cycling");
+        AssertJUnit.assertTrue("discarded", in(cyc, ZoneType.Graveyard));
+        AssertJUnit.assertEquals("draw a card", hand, count(me, ZoneType.Hand));
+        AssertJUnit.assertEquals("cycling 2", 2, tapped(me.getCardsIn(ZoneType.Battlefield)));
     }
 
     /** The card's spells, one for each way of paying its additional cost ("reveal a Giant card or pay 2"). */
@@ -567,13 +576,13 @@ public class TbldBlueCards4Test extends TbldCardTest {
         final List<Card> seven = islands(7);
         final Card s = hand("Surtland Elementalist", me);
         final SpellAbility pay2 = additionalCostSpells(s).stream().filter(x -> !reveals(x)).findFirst().orElseThrow();
-        AssertJUnit.assertFalse("4UU plus 2 is 8 mana", ComputerUtil.handlePlayingSpellAbility(me, pay2, null));
+        AssertJUnit.assertFalse("5U plus 2 is 8 mana", ComputerUtil.handlePlayingSpellAbility(me, pay2, null));
         AssertJUnit.assertEquals("nothing paid", 0, tapped(seven));
         final List<Card> one = islands(1);
         cast(me, additionalCostSpells(s).stream().filter(x -> !reveals(x)).findFirst().orElseThrow(), null);
         AssertJUnit.assertTrue(in(s, ZoneType.Battlefield));
         AssertJUnit.assertEquals(808, pt(current(s)));
-        AssertJUnit.assertEquals("paid 4UU and 2", 8, tapped(seven) + tapped(one));
+        AssertJUnit.assertEquals("paid 5U and 2", 8, tapped(seven) + tapped(one));
 
         newGame();
         final List<Card> six = islands(6);
@@ -581,7 +590,7 @@ public class TbldBlueCards4Test extends TbldCardTest {
         final Card s2 = hand("Surtland Elementalist", me);
         cast(me, additionalCostSpells(s2).stream().filter(SpellAbility::isSpell).filter(TbldBlueCards4Test::reveals).findFirst().orElseThrow(), null);
         AssertJUnit.assertTrue("revealed a Giant instead of paying 2", in(s2, ZoneType.Battlefield));
-        AssertJUnit.assertEquals("4UU", 6, tapped(six));
+        AssertJUnit.assertEquals("5U", 6, tapped(six));
         AssertJUnit.assertTrue(in(giant, ZoneType.Hand));
 
         newGame();
@@ -674,21 +683,22 @@ public class TbldBlueCards4Test extends TbldCardTest {
         newGame();
         islands(4);
         final Card t = creature("Carrion Feeder", me);
-        cast(hand("Jump", me), t); // spells cast this turn don't change what is milled
-        final SpellAbility orn = oppCasts("Ornithopter");
+        cast(hand("Jump", me), t); // one spell cast this turn
+        final SpellAbility orn = oppCasts("Ornithopter"); // two
         final Card tc = hand("Thought Collapse", me);
         AssertJUnit.assertTrue("flash", tc.hasFlashSupertype());
-        cast(tc, orn);
+        AssertJUnit.assertTrue("no cycling", current(tc).getAllSpellAbilities().stream().noneMatch(SpellAbility::isCycling));
+        cast(tc, orn); // three
         AssertJUnit.assertTrue(countered(orn));
-        AssertJUnit.assertEquals("Ornithopter and three milled", 4, count(opp, ZoneType.Graveyard));
-        AssertJUnit.assertEquals("its controller mills", 1 + 1, count(me, ZoneType.Graveyard));
+        AssertJUnit.assertEquals("Ornithopter and two cards for each of the three spells cast this turn", 1 + 6, count(opp, ZoneType.Graveyard));
+        AssertJUnit.assertEquals("its controller mills, not me: Jump and Thought Collapse", 1 + 1, count(me, ZoneType.Graveyard));
 
+        // Alone: two cards for the one spell
         newGame();
-        islands(2);
-        final Card c = hand("Thought Collapse", me);
-        activate(c, "Cycling");
-        AssertJUnit.assertTrue(in(c, ZoneType.Graveyard));
-        AssertJUnit.assertEquals("cycling 2", 1, count(me, ZoneType.Hand));
+        islands(3);
+        final SpellAbility orn2 = oppCasts("Ornithopter"); // one
+        cast(hand("Thought Collapse", me), orn2); // two
+        AssertJUnit.assertEquals("Ornithopter and four milled", 1 + 4, count(opp, ZoneType.Graveyard));
     }
 
     @Test
@@ -955,7 +965,7 @@ public class TbldBlueCards4Test extends TbldCardTest {
     public void tritonShorestalker() {
         newGame();
         final Card s = creature("Triton Shorestalker", me);
-        AssertJUnit.assertTrue(s.isCreature() && !s.isEnchantment());
+        AssertJUnit.assertTrue("an enchantment creature (Brett's card XML)", s.isCreature() && s.isEnchantment());
         AssertJUnit.assertEquals(101, pt(s));
         final Card blocker = creature("Woolly Thoctar", opp);
         AssertJUnit.assertFalse("can't be blocked", CombatUtil.canBlock(current(s), current(blocker)));
@@ -963,11 +973,8 @@ public class TbldBlueCards4Test extends TbldCardTest {
         AssertJUnit.assertTrue(CombatUtil.canBlock(current(plain), current(blocker)));
 
         newGame();
-        islands(1);
         final Card c = hand("Triton Shorestalker", me);
-        activate(c, "Cycling");
-        AssertJUnit.assertTrue(in(c, ZoneType.Graveyard));
-        AssertJUnit.assertEquals("cycling 1", 1, count(me, ZoneType.Hand));
+        AssertJUnit.assertTrue("no cycling", current(c).getAllSpellAbilities().stream().noneMatch(SpellAbility::isCycling));
     }
 
     @Test
@@ -980,13 +987,16 @@ public class TbldBlueCards4Test extends TbldCardTest {
         final Card cr = creature("Carrion Feeder", opp);
         final Card ench = enter("Stasis", opp);
         final Card tw = hand("Twiddle", me);
-        AssertJUnit.assertFalse("artifact, creature or land", canTarget(tw, me, ench));
+        AssertJUnit.assertTrue("any permanent", canTarget(tw, me, ench));
         cast(tw, land);
         AssertJUnit.assertFalse("untapped my land", current(land).isTapped());
         cast(hand("Twiddle", me), cr);
         AssertJUnit.assertTrue("tapped their creature", current(cr).isTapped());
         cast(hand("Twiddle", me), art);
         AssertJUnit.assertTrue("tapped their artifact", current(art).isTapped());
+        islands(1);
+        cast(hand("Twiddle", me), ench);
+        AssertJUnit.assertTrue("tapped their enchantment", current(ench).isTapped());
 
         newGame();
         islands(1);

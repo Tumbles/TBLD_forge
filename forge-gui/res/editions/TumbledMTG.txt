@@ -1085,7 +1085,6 @@ Type=Custom_Set
 1111 U Whisper Blood Liturgist
 1112 C Wishclaw Talisman
 1113 U Wits End
-1114 R Agony Warp
 1115 U Alchemists Vial
 1116 U Alloy Myr
 1117 U Alpha Myr
