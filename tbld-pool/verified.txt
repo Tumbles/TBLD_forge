@@ -331,6 +331,7 @@ Forgotten Creation
 Forked Bolt
 Fortifying Draught
 Foul-Tongue Shriek
+Frantic Salvage
 Frazzle
 Freed from the Real
 Frogify
@@ -345,6 +346,7 @@ Galvanic Blast
 Gaze of Adamaro
 Gelatinous Genesis
 Gelectrode
+Generous Gift
 Geralfs Masterpiece
 Geralfs Mindcrusher
 Geth Thane of Contracts
@@ -352,16 +354,19 @@ Ghalta Primal Hunger
 Ghastly Demise
 Ghitu Lavarunner
 Ghor-Clan Rampager
+Ghostly Prison
 Ghostly Wings
 Ghoulraiser
 Ghoultree
 Giant Growth
+Gift of Immortality
 Gift of Orzhova
 Gilded Goose
 Gladecover Scout
 Glare of Subdual
 Glaze Fiend
 Gleam of Battle
+Glint Hawk
 Glint-Sleeve Siphoner
 Glorious End
 Gluttonous Slime
@@ -390,6 +395,7 @@ Grafted Identity
 Granulate
 Grapple with the Past
 Grasp of Darkness
+Grasp of Fate
 Grave Scrabbler
 Gravitic Punch
 Gray Merchant of Asphodel
@@ -400,10 +406,12 @@ Groundswell
 Grove Rumbler
 Hard Evidence
 Hardened Tactician
+Harpoon Sniper
 Harsh Mentor
 Harvest Season
 Haunted Dead
 Havoc Demon
+Healers Hawk
 Heir of the Wilds
 Hellspark Elemental
 Herald of Kozilek
@@ -416,6 +424,7 @@ High Priest of Penance
 Highspire Infusion
 Highway Robbery
 Hijack
+Holy Strength
 Homunculus Horde
 Honored Hydra
 Hooting Mandrills
@@ -431,11 +440,15 @@ Hussar Patrol
 Hydras Growth
 Hypersonic Dragon
 Ideas Unbound
+Idyllic Tutor
 Illness in the Ranks
 Illusion of Choice
 Illusionary Armor
 Impact Tremors
 Impervious Greatwurm
+In Oketras Name
+Increasing Devotion
+Indestructibility
 Indulgent Aristocrat
 Infernal Tribute
 Infernal Tutor
@@ -445,6 +458,7 @@ Ink-Eyes Servant of Oni
 Innocent Blood
 Insolent Neonate
 Inspiration from Beyond
+Inspiring Cleric
 Irencrag Feat
 Ironscale Hydra
 Irreverent Revelers
@@ -452,16 +466,22 @@ Isperias Skywatch
 Jaspera Sentinel
 Jeskai Ascendancy
 Jeskai Shrinekeeper
+Jolted Awake
+Judge of Currents
 Jump
 Jungleborn Pioneer
+Justice
 Kalonian Tusker
 Kami of Celebration
 Karametras Acolyte
 Kavu Climber
 Kiki-Jiki Mirror Breaker
 Kiln Fiend
+Knight of New Benalia
+Knight of Old Benalia
 Knowledge is Power
 Knucklebone Witch
+Kor Skyfisher
 Krark-Clan Stoker
 Kraul Whipcracker
 Krenko Tin Street Kingpin
@@ -471,6 +491,10 @@ Lava Coil
 Lava Dart
 Lay Claim
 Lazav Wearer of Faces
+Ledev Guardian
+Leonin Arbiter
+Lifelink
+Light of Promise
 Lightning Axe
 Lightning Helix
 Lilianas Mastery
@@ -489,23 +513,29 @@ Macabre Waltz
 Magic Missile
 Magma Spray
 Magus of the Bazaar
+Magus of the Disk
 Magus of the Library
+Magus of the Tabernacle
 Magus of the Vineyard
 Makeshift Munitions
 Mammoth Growth
+Mammoth Umbra
 Mana Flare
 Mana Leak
 Mana Severance
+Mandibular Kite
 Marauding Blight-Priest
 Mardu Scout
 Mardu Shadowspear
 Markov Blademaster
 Markov Dreadknight
 Marrow Chomper
+Martyr of Dusk
 Marwyn the Nurturer
 Mass Manipulation
 Massacre Girl
 Masterminds Acquisition
+Masters Call
 Maximize Altitude
 Maximize Velocity
 Meeting of Minds
@@ -518,10 +548,12 @@ Merfolk Looter
 Merfolk Mistbinder
 Merfolk Trickster
 Merrow Commerce
+Mesa Enchantress
 Metallic Rebuke
 Micromancer
 Miming Slime
 Minister of Inquiries
+Ministrant of Obligation
 Minotaur Skullcleaver
 Mirror March
 Miscalculation
@@ -535,9 +567,11 @@ Monastery Siege
 Monstrify
 Monstrous Onslaught
 Monstrous Vortex
+Moon-Blessed Cleric
 Moonglove Winnower
 Moonsnare Specialist
 Moriok Scavenger
+Mortals Ardor
 Mortify
 Mossborn Hydra
 Mudbutton Torchrunner
@@ -551,12 +585,16 @@ Mystical Teachings
 Natural State
 Natures Lore
 Natures Spiral
+Near-Death Experience
+Nearheath Chaplain
 Neutralizing Blast
+Nevermore
 New Perspectives
 Nim Lasher
 Ninja of the Deep Hours
 Nishoba Brawler
 Nivmagus Elemental
+No Witnesses
 Noose Constrictor
 Novijen Sages
 Nullmage Shepherd
@@ -564,14 +602,17 @@ Nullpriest of Oblivion
 Nyleas Colossus
 Nyxborn Hydra
 Nyxborn Rollicker
+Nyxborn Shieldmate
 Nyxborn Triton
 Oathsworn Vampire
 Obeka Brute Chronologist
 Ochran Assassin
+Ojutai Exemplars
 Okiba-Gang Shinobi
 On the Trail
 Oran-Rief Ooze
 Ordeal of Erebos
+Ordeal of Heliod
 Ordeal of Nylea
 Ordeal of Purphoros
 Ordeal of Thassa
@@ -584,6 +625,7 @@ Over the Edge
 Overgrowth
 Overwhelm
 Palace Siege
+Paladin of Atonement
 Paleoloth
 Pardic Dragon
 Peema Aether-Seer
@@ -591,6 +633,7 @@ Perilous Predicament
 Persistent Petitioners
 Pestermite
 Pestilence
+Phalanx Leader
 Phantasmal Dreadmaw
 Phantom Carriage
 Phyrexian Negator
@@ -598,17 +641,22 @@ Pieces of the Puzzle
 Piper of the Swarm
 Pitiless Carnage
 Pitiless Horde
+Planar Outburst
 Plasma Bolt
 Play with Fire
+Plea for Guidance
 Plunge into Darkness
 Poison Dart Frog
 Poison the Cup
+Porcelain Legionnaire
 Pounce
 Precognitive Perception
 Predator Dragon
+Pressure Point
 Prey Upon
 Priest of the Blood Rite
 Primal Prayers
+Profound Journey
 Prophet of Distortion
 Prophetic Flamespeaker
 Prosperous Thief
@@ -620,6 +668,7 @@ Pyretic Charge
 Qarsi Sadist
 Quasiduplicate
 Queens Agent
+Quilled Sliver
 Qumulox
 Radiant Flames
 Radical Idea
@@ -627,6 +676,7 @@ Raging Redcap
 Raiders Spoils
 Rain of Riches
 Rakdos Headliner
+Rally the Peasants
 Rancid Rats
 Ransack the Lab
 Ravenous Rats
