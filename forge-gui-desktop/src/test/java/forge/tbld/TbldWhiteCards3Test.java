@@ -466,13 +466,13 @@ public class TbldWhiteCards3Test extends TbldCardTest {
         final Card swr = hand("Settle the Wreckage", me); // the AI casts hand cards while turns pass
         AssertJUnit.assertTrue(swr.hasFlashSupertype());
         AssertJUnit.assertTrue(current(a).isAttacking() && current(b).isAttacking());
-        final long oppLandsBefore = opp.getCardsIn(ZoneType.Battlefield).stream().filter(Card::isLand).count();
+        final List<Card> before = opp.getCardsIn(ZoneType.Battlefield).stream().filter(Card::isLand).toList();
         cast(swr, opp);
         AssertJUnit.assertTrue("attackers exiled", in(a, ZoneType.Exile) && in(b, ZoneType.Exile));
         AssertJUnit.assertTrue("non-attacker stays", in(home, ZoneType.Battlefield));
-        final List<Card> gained = opp.getCardsIn(ZoneType.Battlefield).stream().filter(c -> c.isLand() && named(c, "Plains")).toList();
-        AssertJUnit.assertEquals("two lands for two creatures", oppLandsBefore + 2, opp.getCardsIn(ZoneType.Battlefield).stream().filter(Card::isLand).count());
-        AssertJUnit.assertTrue("tapped", gained.stream().allMatch(c -> current(c).isTapped()));
+        final List<Card> gained = opp.getCardsIn(ZoneType.Battlefield).stream().filter(c -> c.isLand() && !before.contains(c)).toList();
+        AssertJUnit.assertEquals("two lands for two creatures", 2, gained.size());
+        AssertJUnit.assertTrue("basic lands, tapped", gained.stream().allMatch(c -> current(c).isTapped() && c.isBasicLand()));
     }
 
     @Test
@@ -929,6 +929,7 @@ public class TbldWhiteCards3Test extends TbldCardTest {
         AssertJUnit.assertTrue("two mana", canPay(ab));
         final Card oppCleric = creature("Remorseful Cleric", opp);
         AssertJUnit.assertFalse("each player's abilities", canPay(opp, ability(current(oppCleric), "Exile all cards")));
+        AssertJUnit.assertTrue("spells aren't affected", canPay(hand("Sacred Cat", me).getFirstSpellAbility()));
         // Mana abilities aren't affected
         final Card land = me.getCardsIn(ZoneType.Battlefield).stream().filter(Card::isLand).findFirst().orElseThrow();
         mana(land, null);
