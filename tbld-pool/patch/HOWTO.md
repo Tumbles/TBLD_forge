@@ -10,10 +10,10 @@ You change the pool with pictures only. You never edit the card XML. Claude keep
    Drop can be filled from anywhere Dropbox runs. Claude empties it when it picks the files up.
 
 2. STAGE (tell Claude: "stage the drop")
-   Claude reads each picture, finds out whether the card is new, an edit of a card already in the pool (even if you renamed it) or a removal, and adds it to the PENDING PATCH. Nothing in the game changes yet.
+   Claude reads each picture, finds out whether the card is new, an edit of a card already in the pool (even if you renamed it) or a removal, and adds it to the PENDING PATCH. Nothing in the game changes yet, with one exception: pictures that change only the art (the card's text is the same) and new basic land arts need no review and are applied right away, the same minute.
 
 3. REVIEW (tell Claude: "show me the patch")
-   A page opens at http://localhost:8765/ with one block per change: the picture (now and proposed), the old text and the proposed text with the changed words marked, and an Approve box.
+   Only changes to a card's text, new cards and removals wait here. A page opens at http://localhost:8765/ with one block per change: the picture (now and proposed), the old text and the proposed text with the changed words marked, and an Approve box.
    - Tick Approve for what is right. "Approve all shown" ticks everything in view.
    - A misread word? Click "Edit the proposed text", fix it, tick Approve again.
    - Claude matched it to the wrong card, or called an edit a new card? Type the right card's name in "Matched to" and press Set (empty = a new card).

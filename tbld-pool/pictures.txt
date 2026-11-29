@@ -1719,7 +1719,7 @@ TBLD Minister of Inquiries.jpg	Next Patch/TBLD Minister of Inquiries.png	1dd6a3b
 TBLD Ministrant of Obligation.jpg	Next Patch/TBLD Ministrant of Obligation.png	67055bf3e7dc2a2b/jpeg90-375
 TBLD Minotaur Goreseeker.jpg	Next Patch/TBLD Minotaur Goreseeker.png	2e4df5160580531d/jpeg90-375
 TBLD Minotaur Savant.jpg	CUSTOM/TBLD Minotaur Savant.png	63a885885e500005/jpeg90-375
-TBLD Minotaur Skullcleaver.jpg	Next Patch/TBLD Minotaur Skullcleaver.png	9994f39dc5fc40c1/jpeg90-375
+TBLD Minotaur Skullcleaver.jpg	Pictures/TBLD Minotaur Skullcleaver.png	f56aec7e2f361926/jpeg90-375
 TBLD Minotaur Younghorn.jpg	CUSTOM/TBLD Minotaur Younghorn.png	8ea1ad65996d18e1/jpeg90-375
 TBLD Miracle Growth.jpg	CUSTOM/TBLD Miracle Growth.png	d6fa709fba9aaa53/jpeg90-375
 TBLD Mirror March.jpg	Next Patch/TBLD Mirror March.png	2a2f77727d009805/jpeg90-375
@@ -1935,7 +1935,7 @@ TBLD No Witnesses.jpg	Next Patch/TBLD No Witnesses.png	8e3a20a82b15d531/jpeg90-3
 TBLD Nomad Outpost.jpg	Next Patch/TBLD Nomad Outpost.png	668371609cb247d8/jpeg90-375
 TBLD Noose Constrictor.jpg	CUSTOM/TBLD Noose Constrictor.png	ae7ce46ddc947d85/jpeg90-375
 TBLD Norns Disdain.jpg	Next Patch/TBLD Norns Disdain.png	a76e6d8d576e6226/jpeg90-375
-TBLD Novijen Sages.jpg	CUSTOM/TBLD Novijen Sages.png	3d3c074580fd2bc3/jpeg90-375
+TBLD Novijen Sages.jpg	Pictures/TBLD Novijen Sages.png	d9fba6162bc73500/jpeg90-375
 TBLD Noxious River.jpg	Next Patch/TBLD Noxious River.png	f8fdb47355ded693/jpeg90-375
 TBLD Nullmage Shepherd.jpg	CUSTOM/TBLD Nullmage Shepherd.png	688e9de2ebb12ee9/jpeg90-375
 TBLD Nullpriest of Oblivion.jpg	Next Patch/TBLD Nullpriest of Oblivion.png	c2ce141c05bb58ba/jpeg90-375
@@ -2792,7 +2792,7 @@ TBLD Sultai Ascendancy.jpg	Next Patch/TBLD Sultai Ascendancy.png	808ab5bc93a424b
 TBLD Sultai Scavenger.jpg	Next Patch/TBLD Sultai Scavenger.png	7aa07ec339b6f458/jpeg90-375
 TBLD Sultai Skullkeeper.jpg	Next Patch/TBLD Sultai Skullkeeper.png	d6e82db0489e1453/jpeg90-375
 TBLD Sultai Soothsayer.jpg	Next Patch/TBLD Sultai Soothsayer.png	e79db6e89be00917/jpeg90-375
-TBLD Summary Dismissal.jpg	CUSTOM/TBLD Summary Dismissal.png	d89c3ddad74f2877/jpeg90-375
+TBLD Summary Dismissal.jpg	Pictures/TBLD Summary Dismissal.png	73e0366c2dc660b1/jpeg90-375
 TBLD Summary Judgment.jpg	Next Patch/TBLD Summary Judgment.png	770d9443149ca9cf/jpeg90-375
 TBLD Summer Bloom.jpg	CUSTOM/TBLD Summer Bloom.png	6464fc03664431cd/jpeg90-375
 TBLD Summon the School.jpg	CUSTOM/TBLD Summon the School.png	3f55985704bea89f/jpeg90-375
@@ -2886,10 +2886,10 @@ TBLD Swamp74.jpg	Next Patch/TBLD Swamp74.png	c6aca7e4da2f07f2/jpeg90-375
 TBLD Swamp75.jpg	Next Patch/TBLD Swamp75.png	7079e00be4e4cdc4/jpeg90-375
 TBLD Swamp76.jpg	CUSTOM/TBLD Swamp76.png	8e247f6fb528ceb4/jpeg90-375
 TBLD Swamp77.jpg	CUSTOM/TBLD Swamp77.png	fdc8c468e2fbe203/jpeg90-375
-TBLD Swamp78.jpg	CUSTOM/TBLD Swamp78.png	7244b60ee0bd8fc9/jpeg90-375
-TBLD Swamp79.jpg	Next Patch/TBLD Swamp79.png	7456f7476cf7b2bc/jpeg90-375
+TBLD Swamp78.jpg	Pictures/TBLD Swamp78.png	d340b021caef1528/jpeg90-375
+TBLD Swamp79.jpg	Pictures/TBLD Swamp79.png	c45807e7cfc24bfd/jpeg90-375
 TBLD Swamp8.jpg	Next Patch/TBLD Swamp8.png	c31d748f3ab52f6a/jpeg90-375
-TBLD Swamp80.jpg	Next Patch/TBLD Swamp80.png	e329128ef0d05d0d/jpeg90-375
+TBLD Swamp80.jpg	Pictures/TBLD Swamp80.png	bbb0a9c05ead1628/jpeg90-375
 TBLD Swamp9.jpg	Next Patch/TBLD Swamp9.png	6e084d1b2c1b42a6/jpeg90-375
 TBLD Swarm Sluiceway.jpg	Next Patch/TBLD Swarm Sluiceway.png	386805d1f89c2321/jpeg90-375
 TBLD Swathcutter Giant.jpg	CUSTOM/TBLD Swathcutter Giant.png	82c006846da788eb/jpeg90-375

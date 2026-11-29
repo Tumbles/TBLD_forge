@@ -37,6 +37,7 @@ In the repo: `tbld-pool/patch/` (`patch.mjs`, `review.html`, `TRANSCRIBE.md`, `H
 - `corrections`: stages the lines of `tbld-pool/corrections.txt` as items (one per card, `source: corrections`). Idempotent.
 - `remove NAME...`: stages removals.
 - `status`: counts.
+- Picture-only items are applied by `stage` itself (`launch --auto`, below); `stage --skip-import --skip-site` is for tests.
 - `review [--port N] [--no-open]`: the local review page, http://localhost:8765/, bound to 127.0.0.1 only, stops after 4 idle hours. Start it hidden (`Start-Process node ... -WindowStyle Hidden`) and give Brett the link.
 - `launch [--dry-run] [--skip-import] [--skip-site]`: applies the approved items. `site` re-runs only the site import.
 
@@ -50,6 +51,10 @@ In the repo: `tbld-pool/patch/` (`patch.mjs`, `review.html`, `TRANSCRIBE.md`, `H
 1. If pictures changed, restart the game servers that cache the picture list (8091 and 8095; see `local-setup` memory) and the site if it serves pictures.
 2. Commit and push what changed in the repo (`forge-gui/res/tbld/pool/*.txt`, `forge-gui/res/tbld/pics/`, `tbld-pool/pictures.txt`, `tbld-pool/corrections.txt`, the edition, `tbld-pool/patches/patch-NNN.md`), as the standing rule says.
 3. Tell Brett what launched, what is left pending, and which cards now need scripting or tests. **A changed card's old script stays and no longer matches its pool text, so `TbldPool check` (and `TbldCardPoolTest` in CI) fails until it is rewritten; a removed card's script and its verifying test, and test decks that hold a removed or changed card, need hand work.** The launch does not touch scripts, tests or `verified.txt`; deciding whether to hold the push, demote stale scripts or script at once is the caller's call (it was left open on purpose: scripting is "separate and on request").
+
+## Picture-only changes skip review (Brett, 2026-11-29: "I don't want image changes to go through this review system")
+
+`stage` marks an item `auto` and approved when it is `isArtOnly`: an edit of a card by its own name whose transcribed text equals the XML's (formatting aside), or a new basic land version (no transcription needed), and the transcriber raised no doubt (no confidence, title or name-match flag). It then runs `launch --auto` at once: only those items, outside the patch numbering (the pending patch keeps its id and every other item), archived in `Archive/pictures-<timestamp>` (`cards.before.xml`, `replaced/`, `items.json`, `import.log`), recorded by appending to `tbld-pool/patches/pictures.md`. A new basic land version adds an XML block; new art for an existing card only moves the picture into `Pictures`. After a `stage` that applied pictures, commit and push the repo changes (`forge-gui/res/tbld/pics/`, `tbld-pool/pictures.txt`, the pool and edition if they changed, `pictures.md`) and restart the game servers that cache the picture list. Anything with a text change, a rename, a new non-basic card, a removal or a doubtful reading still goes to review.
 
 ## How items work
 

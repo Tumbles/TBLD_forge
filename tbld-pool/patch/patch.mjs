@@ -262,7 +262,14 @@ function stageRemovals(patch, db, names) {
   return missing;
 }
 
-function stage() {
+/**
+ * A picture with no text change needs no review (Brett, 2026-11-29): new art for a card whose text is unchanged, or a new
+ * basic land version. "stage" applies these straight away. Anything the transcriber was unsure of still goes to review.
+ */
+const isArtOnly = (it) => it.kind !== "remove" && it.kind !== "other" && !!it.image && !(it.flags ?? []).some((f) => /confidence|^The picture|No type line|is close to|Same cost, type/.test(f))
+  && ((it.kind === "edit" && it.source === "image" && it.name === it.oldName && !changedFields(it).length) || (it.kind === "new" && it.basic));
+
+async function stage(args = []) {
   const C = cfg();
   ensureDirs();
   const patch = loadPatch(), db = loadCards();
@@ -298,6 +305,7 @@ function stage() {
     fs.rmSync(tj, { force: true });
     say.push(`${f}: ${it.kind}${it.kind === "edit" ? " of " + it.oldName : ""}`);
   }
+  for (const it of patch.items) if (isArtOnly(it) && !it.auto) { it.auto = true; it.approved = true; }
   save(patch);
   say.forEach((s) => console.log(s));
   if (waiting.length) {
@@ -305,6 +313,10 @@ function stage() {
     waiting.forEach((w) => console.log("  " + w));
   }
   console.log(`\nPatch ${patch.id}: ${patch.items.length} item(s) staged.`);
+  if (patch.items.some((i) => i.auto && i.approved)) {
+    console.log("\nPicture-only items need no review; applying them now:");
+    await launch(["--auto", ...args.filter((a) => a.startsWith("--skip"))]);
+  }
 }
 
 /** The 72 lines of tbld-pool/corrections.txt as items: the picture is right, the XML text is what changes. */
@@ -531,11 +543,11 @@ function run(cmd, args, opts) {
 }
 
 async function launch(args) {
-  const C = cfg(), dry = args.includes("--dry-run");
+  const C = cfg(), dry = args.includes("--dry-run"), auto = args.includes("--auto"); // --auto: only the picture-only items, outside the patch numbering
   const patch = loadPatch(), db = loadCards();
-  const todo = patch.items.filter((i) => i.approved && i.kind !== "other");
-  const drop = patch.dropCorrections ?? [];
-  if (!todo.length && !drop.length) die("Nothing is approved in the pending patch.");
+  const todo = patch.items.filter((i) => i.approved && i.kind !== "other" && (!auto || i.auto));
+  const drop = auto ? [] : patch.dropCorrections ?? [];
+  if (!todo.length && !drop.length) { if (auto) return console.log("No picture-only items waiting."); die("Nothing is approved in the pending patch."); }
   const livePics = C.pictures.split(";").map((p) => path.resolve(p.trim()).toLowerCase());
   if (!dry && !args.includes("--skip-import") && !livePics.includes(path.resolve(C.live).toLowerCase()))
     die(`The Pictures folder isn't in pictures= of sources.properties, so new pictures would be ignored. Add ";${C.live.replace(/\\/g, "/")}" at the end of the pictures= line.`);
@@ -548,12 +560,13 @@ async function launch(args) {
   const after = parseCards(xml);
   for (const it of done) { const bad = verifyItem(it, after); if (bad) die(`Stopped before writing anything: ${it.name}: ${bad}.`); }
   const line = (it) => `${it.kind === "new" ? "add   " : it.kind === "remove" ? "remove" : "edit  "} ${it.oldName && it.oldName !== it.name ? `${it.oldName} -> ` : ""}${it.name}${changedFields(it).length ? ` (${changedFields(it).join(", ")})` : ""}`;
-  console.log(`Patch ${patch.id}: ${done.length} item(s) to apply, ${failed.length} that can't be applied, ${patch.items.length - todo.length} left for later.`);
+  const stamp = new Date().toISOString().slice(0, 19).replace(/[-:]/g, "").replace("T", "-");
+  console.log(`${auto ? "Pictures" : "Patch " + patch.id}: ${done.length} item(s) to apply, ${failed.length} that can't be applied, ${patch.items.length - todo.length} left for later.`);
   done.forEach((it) => console.log("  " + line(it)));
   failed.forEach(([it, why]) => console.log(`  CAN'T APPLY ${it.name}: ${why}`));
   if (dry) return console.log("(dry run: nothing written)");
 
-  const dir = path.join(C.archive, "patch-" + pad(patch.id)), replaced = path.join(dir, "replaced");
+  const dir = path.join(C.archive, auto ? "pictures-" + stamp : "patch-" + pad(patch.id)), replaced = path.join(dir, "replaced");
   mkdir(replaced);
   fs.writeFileSync(path.join(dir, "cards.before.xml"), db.xml);
   if (exists(CORRECTIONS)) fs.copyFileSync(CORRECTIONS, path.join(dir, "corrections.before.txt"));
@@ -615,6 +628,20 @@ async function launch(args) {
   let siteLog = "skipped";
   if (!args.includes("--skip-site")) siteLog = await siteImport(done, dir);
   console.log("\nsite: " + siteLog);
+
+  if (auto) { // the pending patch keeps its number and everything that was not a picture-only item
+    patch.items = patch.items.map((i) => (done.includes(i) ? { ...i, applied: true } : i));
+    fs.writeFileSync(path.join(dir, "items.json"), JSON.stringify(patch.items.filter((i) => i.applied), null, 1));
+    const left = patch.items.filter((i) => !i.applied);
+    for (const [it, why] of failed) { const l = left.find((x) => x.id === it.id); if (l) { l.approved = false; l.auto = false; l.flags = [...(l.flags ?? []), `Not applied: ${why}.`]; } }
+    save({ ...patch, items: left });
+    mkdir(RECORDS);
+    const art = path.join(RECORDS, "pictures.md");
+    fs.appendFileSync(art, `${exists(art) ? "" : "# Picture-only changes, applied without review\n"}\n## ${stamp}\n${done.map((it) => "- " + line(it).replace(/^edit  /, "new art  ").replace(/^add   /, "new basic ")).join("\n")}\n${failed.map(([it, w]) => `- NOT APPLIED ${it.name}: ${w}`).join("\n")}${followUps.length ? "\nFollow-ups:\n" + followUps.map((f) => "- " + f).join("\n") : ""}\n`);
+    console.log(`\nPicture-only changes applied. Record: tbld-pool/patches/pictures.md`);
+    if (followUps.length) console.log("Follow-ups:\n  " + followUps.join("\n  "));
+    return;
+  }
 
   // archive this patch, start the next one with what is left
   patch.launched = today();
@@ -680,7 +707,7 @@ function init() {
 const [cmd, ...rest] = process.argv.slice(2);
 switch (cmd) {
   case "init": init(); break;
-  case "stage": stage(); break;
+  case "stage": await stage(rest); break;
   case "corrections": stageCorrections(); break;
   case "remove": {
     const patch = loadPatch(), missing = stageRemovals(patch, loadCards(), rest);
