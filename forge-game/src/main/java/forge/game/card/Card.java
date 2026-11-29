@@ -8087,9 +8087,18 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
         return getGame().getCombat().isAttacking(this);
     }
 
+    /** TBLD: a copy of another object: a permanent that became one through a copy effect (a Clone, Lazav's), or a token made as a copy. */
+    public final boolean isCopy() {
+        return isCloned() || copiedPermanent != null;
+    }
+
     public boolean ignoreLegendRule() {
         // not legendary
         if (!getType().isLegendary()) {
+            return true;
+        }
+        // TBLD: copies don't interact with the legend rule (Brett, 2026-11-28), neither as the one that is kept nor as one that isn't
+        if (isCopy() && getGame() != null && getGame().getRules().hasTbldCopiesIgnoreLegendRule()) {
             return true;
         }
         // empty name and no "has non legendary creature names"

@@ -22,6 +22,7 @@ public class GameRules {
     private boolean tbldStartingEmblems;
     /** TBLD: the first land a player plays in their first turn enters the battlefield tapped ({@code Player.playLand}). */
     private boolean tbldFirstLandEntersTapped;
+    private boolean tbldCopiesIgnoreLegendRule;
 
     // it's a preference, not rule... but I could hardly find a better place for it
     private boolean useGrayText;
@@ -171,5 +172,13 @@ public class GameRules {
     }
     public void setTbldFirstLandEntersTapped(final boolean on) {
         this.tbldFirstLandEntersTapped = on;
+    }
+
+    /** TBLD: a permanent that is a copy of another object (a Clone, a token copy) doesn't interact with the legend rule. */
+    public boolean hasTbldCopiesIgnoreLegendRule() {
+        return tbldCopiesIgnoreLegendRule;
+    }
+    public void setTbldCopiesIgnoreLegendRule(final boolean on) {
+        this.tbldCopiesIgnoreLegendRule = on;
     }
 }

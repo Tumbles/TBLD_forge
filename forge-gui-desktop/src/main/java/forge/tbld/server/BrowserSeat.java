@@ -412,12 +412,12 @@ public final class BrowserSeat implements IRemote {
         }
     }
 
-    /** The name of the card a permanent is a copy of through a copy effect (a Clone, Lazav's), or null when it isn't one. */
+    /** The name of what a permanent is a copy of, through a copy effect (a Clone, Lazav's) or as a token copy, or null when it isn't one. */
     static String copiedName(final Card card) {
-        if (card == null || !card.isCloned()) {
+        if (card == null || !card.isCopy()) {
             return null;
         }
-        final Card from = card.getClonedFrom();
+        final Card from = card.isCloned() ? card.getClonedFrom() : card.getCopiedPermanent();
         return from != null ? from.getName() : card.getName();
     }
 
@@ -1254,9 +1254,12 @@ public final class BrowserSeat implements IRemote {
         }
         addFace(j, cv);
         // A permanent that is a copy of another card says what it copies (the client marks it a clone)
-        if (cv.isCloned() && cv.getZone() == ZoneType.Battlefield && getController() instanceof PlayerControllerHuman pch && pch.getGame() != null) {
+        if ((cv.isCloned() || cv.isToken()) && cv.getZone() == ZoneType.Battlefield && getController() instanceof PlayerControllerHuman pch
+                && pch.getGame() != null) {
             final String copied = copiedName(pch.getGame().findById(cv.getId()));
-            j.addProperty("clone", copied != null ? copied : cv.getName());
+            if (copied != null) {
+                j.addProperty("clone", copied);
+            }
         }
         // A face-down card this player may look at (their foretold card in exile, a morph they control) shows its real face when
         // hovered: the face-down picture stays on the board (Brett, 2026-11-28)

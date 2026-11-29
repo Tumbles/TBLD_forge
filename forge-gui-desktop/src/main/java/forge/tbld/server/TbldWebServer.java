@@ -266,6 +266,8 @@ public final class TbldWebServer {
         rules.setTbldStartingEmblems(true);
         // TBLD: the first land each player plays in their first turn enters tapped
         rules.setTbldFirstLandEntersTapped(true);
+        // TBLD: copies (clones, token copies) don't interact with the legend rule
+        rules.setTbldCopiesIgnoreLegendRule(true);
         match.startMatch(rules, null, players, guis, null);
     }
 
