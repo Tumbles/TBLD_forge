@@ -45,6 +45,11 @@ public class CostPayEnergy extends CostPart {
     @Override
     public int paymentOrder() { return 7; }
 
+    // Paid energy is given back by refund, so a mana ability that pays energy (Servant of the Conduit) can be undone like
+    // tapping a land (TBLD, Brett, 2026-11-29)
+    @Override
+    public boolean isUndoable() { return true; }
+
     @Override
     public Integer getMaxAmountX(final SpellAbility ability, final Player payer, final boolean effect) {
         return payer.getCounters(CounterEnumType.ENERGY);
