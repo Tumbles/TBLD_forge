@@ -74,6 +74,9 @@ final class TbldBot implements WebSocket.Listener {
     final List<String> textsWithIds = new CopyOnWriteArrayList<>();
     final List<String> actions = new CopyOnWriteArrayList<>();
     volatile boolean gameOver;
+    /** An online match's latest clocks and its game results. */
+    volatile JsonObject lastClock;
+    final List<JsonObject> results = new CopyOnWriteArrayList<>();
     volatile int maxTurn;
     volatile int maxLands;
     volatile boolean castCreature;
@@ -195,11 +198,20 @@ final class TbldBot implements WebSocket.Listener {
     }
 
     TbldBot(final HttpClient http, final int port, final int seat, final boolean aggressive, final int mulligansToTake) throws Exception {
+        this(http, URI.create("ws://localhost:" + port + "/ws?seat=" + seat), seat, aggressive, mulligansToTake);
+    }
+
+    /** A bot for a seat of an online match, connecting with a seat token. */
+    TbldBot(final HttpClient http, final int port, final String matchId, final String token, final int seat) throws Exception {
+        this(http, URI.create("ws://localhost:" + port + "/ws?match=" + matchId + "&token=" + token), seat, true, 0);
+    }
+
+    private TbldBot(final HttpClient http, final URI uri, final int seat, final boolean aggressive, final int mulligansToTake) throws Exception {
         this.seat = seat;
         this.aggressive = aggressive;
         this.mulligansToTake = mulligansToTake;
         this.ws = http.newWebSocketBuilder()
-                .buildAsync(URI.create("ws://localhost:" + port + "/ws?seat=" + seat), this)
+                .buildAsync(uri, this)
                 .get(10, TimeUnit.SECONDS);
         // If nothing has happened for a while, look again: an action may have arrived before the engine was ready for it.
         timer.scheduleWithFixedDelay(() -> {
@@ -243,6 +255,14 @@ final class TbldBot implements WebSocket.Listener {
         msg.addProperty("t", "pref");
         msg.add("stops", stops);
         send(msg);
+    }
+
+    /** Concedes the game, as the client's Concede button does. */
+    void concede() {
+        final JsonObject o = new JsonObject();
+        o.addProperty("t", "act");
+        o.addProperty("m", "concede");
+        send(o);
     }
 
     void restart() {
@@ -302,6 +322,8 @@ final class TbldBot implements WebSocket.Listener {
         lastMessage = System.currentTimeMillis();
         final String t = msg.get("t").getAsString();
         switch (t) {
+            case "clock" -> lastClock = msg;
+            case "result" -> results.add(msg);
             case "reset" -> {
                 resetReceived = true;
                 gameOver = false;

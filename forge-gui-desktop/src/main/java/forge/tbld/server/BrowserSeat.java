@@ -227,6 +227,31 @@ public final class BrowserSeat implements IRemote {
         }
     }
 
+    /** Answers every open question with nothing, as a browser that declines would (for a player who has lost the game). */
+    public void releasePending() {
+        for (final CompletableFuture<JsonElement> f : pending.values()) {
+            f.complete(JsonNull.INSTANCE);
+        }
+    }
+
+    /**
+     * Whether the engine is waiting for this player: a question sent to the browser, or an input such as
+     * priority, a mulligan or choosing targets. The chess clock runs while it is.
+     */
+    public boolean isDeciding() {
+        if (retired) {
+            return false;
+        }
+        if (!pending.isEmpty()) {
+            return true;
+        }
+        try {
+            return getController() instanceof PlayerControllerHuman pch && pch.getInputQueue().getInput() != null;
+        } catch (final RuntimeException e) {
+            return false;
+        }
+    }
+
     /** This seat's controller in the engine, or null before the match has started. */
     public IGameController getController() {
         final PlayerView me = player;

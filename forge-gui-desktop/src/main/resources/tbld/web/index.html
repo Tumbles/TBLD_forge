@@ -50,6 +50,14 @@
     background: linear-gradient(135deg, #3b4560, #232838); border: 1px solid #4a5370; }
   .half.me .avatar { background: linear-gradient(135deg, #2d6f68, #1d3a3f); border-color: #3f8f86; }
   .pname { font-weight: 600; }
+  .clock { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; padding: 2px 8px; border-radius: 10px;
+    background: var(--panel2); color: var(--muted); }
+  .clock.running { color: var(--text); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .clock.low { color: #ff8a80; }
+  #notice { display: none; position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 1000; max-width: 560px;
+    padding: 12px 18px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 6px 24px rgba(0,0,0,.5); }
+  #notice.shown { display: block; }
+  #notice a, #notice button { color: var(--accent); margin-left: 10px; }
   .life { font-size: 22px; font-weight: 800; min-width: 34px; text-align: center; font-variant-numeric: tabular-nums; }
   .life.low { color: var(--danger); }
   .pcounters { display: flex; gap: 4px; }
@@ -502,6 +510,7 @@
           <input type="checkbox" id="autostack"> Auto stack abilities</label>
       </div>
       <div class="set-row" id="yields"></div>
+      <div class="set-row" id="concede-row" style="display: none"><button class="btn" id="concede" title="Lose this game now">Concede game</button></div>
     </div>
     <div class="panel" id="playtest" title="Temporary controls for playtesting; not part of the finished client">
       <div class="pt-head">Playtest only</div>
@@ -517,9 +526,30 @@
 <div id="viewer"></div>
 <div id="dialog"></div>
 <div id="preview"></div>
+<div id="notice"></div>
 <script>
 "use strict";
-const seat = new URLSearchParams(location.search).get("seat");
+/** An online match from the site: /match/<id>, with the seat token in the URL fragment (kept in sessionStorage for reconnects). */
+const onlineMatch = (location.pathname.match(/^\/match\/([A-Za-z0-9_-]+)/) || [])[1] || null;
+const tokenKey = "tbld.token." + onlineMatch;
+if (onlineMatch) {
+  const fromHash = new URLSearchParams(location.hash.slice(1)).get("token");
+  if (fromHash) {
+    sessionStorage.setItem(tokenKey, fromHash);
+    history.replaceState(null, "", location.pathname + location.search);
+  }
+}
+const onlineToken = onlineMatch ? sessionStorage.getItem(tokenKey) : null;
+function tokenSeat(t) {
+  try { return String(JSON.parse(atob(t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).seat); } catch (e) { return null; }
+}
+const seat = onlineMatch ? (onlineToken ? tokenSeat(onlineToken) : null) : new URLSearchParams(location.search).get("seat");
+/** The online match as the server described it (hello), its latest game result and the clocks. */
+let online = null;
+let matchResult = null;
+let clocks = null;
+/** Set once the server has said this tab shouldn't reconnect (refused, replaced, cancelled). */
+let stayClosed = false;
 let ws = null;
 let state = null;
 let dialogQueue = [];
@@ -830,10 +860,15 @@ function hidePreview() { previewFor = null; previewNode = null; document.getElem
 function connect() {
   // The deck this seat last chose, so the server keeps it after it restarts
   const deck = localStorage.getItem(deckKey);
-  ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws?seat=" + seat
-    + (deck ? "&deck=" + encodeURIComponent(deck) : ""));
+  ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + (onlineMatch
+    ? "/ws?match=" + encodeURIComponent(onlineMatch) + "&token=" + encodeURIComponent(onlineToken)
+    : "/ws?seat=" + seat + (deck ? "&deck=" + encodeURIComponent(deck) : "")));
   ws.onmessage = ev => handle(JSON.parse(ev.data));
-  ws.onclose = () => { document.getElementById("status").textContent = "Disconnected. Reconnecting..."; setTimeout(connect, 2000); };
+  ws.onclose = () => {
+    if (stayClosed) return;
+    document.getElementById("status").textContent = "Disconnected. Reconnecting...";
+    setTimeout(connect, 2000);
+  };
 }
 
 // Auto-pass and hold priority are remembered per seat in this browser. Auto-pass defaults to passing
@@ -947,9 +982,31 @@ function renderPhaseBar() {
 // ------------------------------------------------------------------ messages
 
 function handle(msg) {
-  if (msg.t === "hello") { document.getElementById("status").textContent = "Seat " + msg.seat + ". Waiting for the other player..."; showDecks(msg.decks, msg.deck); sendPrefs(); return; }
+  if (msg.t === "hello") {
+    if (msg.online) {
+      online = msg;
+      if (msg.returnUrl) sessionStorage.setItem("tbld.return." + onlineMatch, msg.returnUrl);
+      document.getElementById("status").textContent = msg.game ? "Game " + msg.game : "Waiting for your opponent to connect...";
+      if (!state) notice("Waiting for your opponent to connect...");
+    } else {
+      document.getElementById("status").textContent = "Seat " + msg.seat + ". Waiting for the other player...";
+      showDecks(msg.decks, msg.deck);
+    }
+    sendPrefs();
+    return;
+  }
+  if (msg.t === "refused") { refused(msg); return; }
+  if (msg.t === "replaced") {
+    stayClosed = true;
+    notice("This match is open in another tab or window.", "Play here", () => location.reload());
+    return;
+  }
+  if (msg.t === "cancelled") { stayClosed = true; notice("This match was cancelled.", ...backLink()); return; }
+  if (msg.t === "clock") { clocks = msg; renderClocks(); return; }
+  if (msg.t === "result") { matchResult = msg; showResult(); renderDecision(); return; }
   if (msg.t === "state") { state = msg.state; render(); return; }
   if (msg.t === "reset") {
+    matchResult = null; notice("");
     dialogQueue = []; selection = null; promptCard = null; promptAbout = "";
     closeDialogBox();
     document.getElementById("prompt").textContent = "";
@@ -1067,6 +1124,7 @@ document.addEventListener("keyup", e => { if (e.key === " " && !isTyping(e)) e.p
 // ------------------------------------------------------------------ board
 
 function render() {
+  if (online && !matchResult) notice("");
   document.getElementById("lobby").style.display = "none";
   document.getElementById("game").style.display = "grid";
   if (!state.players || !state.players.length) return;
@@ -1238,6 +1296,12 @@ function renderPbar(bar, p, mine) {
   who.onclick = () => act("player", p.id);
   const initials = p.name.replace(/[^A-Za-z0-9 ]/g, "").split(" ").map(w => w[0] || "").join("").slice(0, 2).toUpperCase();
   who.append(el("div", "avatar", initials), el("div", "pname", p.name), el("div", "life" + (p.life <= 5 ? " low" : ""), String(p.life)));
+  if (online && online.clock) {
+    const clock = el("div", "clock");
+    clock.dataset.side = mine ? "mine" : "opp";
+    paintClock(clock);
+    who.append(clock);
+  }
   nodes.push(who);
 
   // Player counters (energy, poison, ...) beside the life total
@@ -1466,7 +1530,9 @@ function renderDecision() {
   document.getElementById("dhead-text").textContent = mine ? "Your decision" : (state && state.gameOver ? "Game over" : "Waiting for opponent");
   if (state && state.gameOver && !hasButtons && !dialogQueue.length) {
     const won = [...(state.log || [])].reverse().find(l => / has won /.test(l));
-    document.getElementById("prompt").textContent = (won ? won.replace(/\.?\s*$/, ".") : "The game is over.") + " Restart to play again.";
+    document.getElementById("prompt").textContent = online
+      ? (matchResult ? resultText(matchResult) : "The game is over.")
+      : (won ? won.replace(/\.?\s*$/, ".") : "The game is over.") + " Restart to play again.";
   }
   const note = document.getElementById("dnote");
   note.textContent = dialogQueue.length ? "Answer the question in the popup" + (dialogQueue.length > 1 ? " (" + dialogQueue.length + " waiting)" : "") + "." : "";
@@ -2258,6 +2324,93 @@ for (const id of ["decision", "stack", "half-me", "half-opp"]) {
 document.getElementById("restart").onclick = () => {
   if (window.confirm("Abandon this game and start a new one?")) send({ t: "restart" });
 };
+// ------------------------------------------------------------------ online matches
+
+/** A message over the page, with an optional link (action is a URL) or button (action is a function). Empty text hides it. */
+function notice(text, label, action) {
+  const box = document.getElementById("notice");
+  box.textContent = text;
+  box.classList.toggle("shown", !!text);
+  if (text && label) {
+    const b = el(typeof action === "string" ? "a" : "button", "", label);
+    if (typeof action === "string") b.href = action; else b.onclick = action;
+    box.append(b);
+  }
+}
+
+/** The label and address of the link back to the site, for notice(). */
+function backLink() {
+  const url = (online && online.returnUrl) || sessionStorage.getItem("tbld.return." + onlineMatch);
+  return url ? ["Back to the site", url] : [];
+}
+
+/** The server refused this tab's seat token: get a fresh one from the site, once a minute at most; or say there is no such match. */
+function refused(msg) {
+  stayClosed = true;
+  const triedKey = "tbld.refreshed." + onlineMatch;
+  if (msg.reason === "token" && msg.returnUrl && Date.now() - Number(sessionStorage.getItem(triedKey) || 0) > 60000) {
+    sessionStorage.setItem(triedKey, String(Date.now()));
+    location.href = msg.returnUrl.replace(/\/$/, "") + "/play";
+    return;
+  }
+  notice(msg.reason === "token" ? "This seat isn't yours, or your link has expired." : "This match isn't on the game server any more.", ...backLink());
+}
+
+const isMe = s => Number(s) === Number(seat);
+
+/** How a game, and the match when it is over, ended, from this player's side. */
+function resultText(r) {
+  if (r.reason === "abandoned") return "Nobody connected to the match.";
+  const how = { concede: " by concession", timeout: " on time", disconnect: " by disconnection" }[r.reason] || "";
+  const mine = r.wins[Number(seat) - 1], theirs = r.wins[isMe(1) ? 1 : 0];
+  const game = r.bestOf > 1 ? " game " + r.game : "";
+  let text = r.winnerSeat ? (isMe(r.winnerSeat) ? "You won" : "Your opponent won") + game + how + "."
+    : r.game ? (r.bestOf > 1 ? "Game " + r.game + " is a draw." : "The game is a draw.") : "";
+  if (r.bestOf > 1 && r.game) text += " Games: " + mine + "–" + theirs + ".";
+  if (!r.matchOver) return text + " The next game starts in a moment.";
+  if (r.matchReason === "disconnect" && r.reason !== "disconnect") {
+    text += isMe(r.matchWinnerSeat) ? " You won the match: your opponent stayed disconnected." : " Your opponent won the match: you stayed disconnected.";
+  } else if (r.bestOf > 1) {
+    text += r.matchWinnerSeat ? (isMe(r.matchWinnerSeat) ? " You won the match." : " Your opponent won the match.") : " The match is a draw.";
+  }
+  return text.trim();
+}
+
+function showResult() {
+  if (!matchResult) return;
+  if (matchResult.matchOver) notice("Match over. " + resultText(matchResult), ...backLink());
+  else notice(resultText(matchResult));
+}
+
+function clockText(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+}
+
+function renderClocks() {
+  for (const c of document.querySelectorAll(".pbar .clock")) paintClock(c);
+}
+
+function paintClock(c) {
+  if (!clocks) { c.textContent = ""; return; }
+  const ms = clocks[c.dataset.side];
+  c.textContent = clockText(ms);
+  c.classList.toggle("running", clocks.running === c.dataset.side);
+  c.classList.toggle("low", ms < 60000);
+  c.title = (c.dataset.side === "mine" ? "Your" : "Your opponent's") + " time left for this game";
+}
+
+document.getElementById("concede").onclick = () => {
+  if (window.confirm("Concede this game?")) send({ t: "act", m: "concede" });
+};
+
+if (onlineMatch) {
+  document.getElementById("playtest").style.display = "none";
+  document.getElementById("concede-row").style.display = "";
+  document.getElementById("lobby").innerHTML = "<h2>TBLD match</h2><p>Connecting...</p>";
+  if (!onlineToken) notice("This link has no seat token. Open the match from the site.");
+}
+
 buildPhaseBar();
 renderPhaseBar();
 if (seat) connect();
