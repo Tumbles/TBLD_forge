@@ -3,18 +3,25 @@
 # abilities, as implemented. TbldCardPoolTest fails unless this list and the tests' lists are the same.
 Abbot of Keral Keep
 Abzan Ascendancy
+Adorned Pouncer
 Aether Snap
+Aethergeode Miner
 Aethertorch Renegade
 Aggressive Mining
 Agony Warp
 Aid from the Cowl
+Akrasan Squire
 Akroan Conscriptor
 Akroan Crusader
+Akroan Skyguard
+All That Glitters
 Alms of the Vein
 Alpha Authority
 Ambitions Cost
 Anax and Cymede
 Ancestral Mask
+Angelic Exaltation
+Angelic Gift
 Annul
 Apex Altisaur
 Apex of Power
@@ -32,18 +39,28 @@ Archweaver
 Arena Athlete
 Armored Skaab
 Army of the Damned
+Arrest
+Arresters Zeal
+Artful Maneuver
 As Foretold
 Ascended Lawmage
 Ashling the Pilgrim
 Aspect of Hydra
 Assault Strobe
+Astral Slide
 Atog
 Auger Spree
 Augur of Bolas
 Augury Raven
+Auriok Edgewright
+Avacyns Memorial
+Aven Squire
 Avenger of Zendikar
+Axis of Mortality
+Azorius Justiciar
 Azorius Skyguard
 Azors Elocutors
+Banishing Light
 Bankrupt in Blood
 Banners Raised
 Baral Chief of Compliance
@@ -52,7 +69,9 @@ Barrage Tyrant
 Basilica Bell-Haunt
 Basking Rootwalla
 Battle Hymn
+Battle Screech
 Battlefield Thaumaturge
+Battlegrace Angel
 Battlewise Hoplite
 Bazaar Trademage
 Beamsplitter Mage
@@ -62,11 +81,16 @@ Become Immense
 Beetleback Chief
 Beguiler of Wills
 Benthic Infiltrator
+Binding Mummy
 Biovisionary
 Birthing Hulk
+Bishop of Rebirth
+Blade Instructor
+Blade-Blizzard Kitsune
 Blanchwood Armor
 Blaze
 Blightning
+Blind Obedience
 Blisterpod
 Blood Aspirant
 Blood Fountain
@@ -90,6 +114,8 @@ Breakthrough
 Breath of Fury
 Brimstone Volley
 Brine Giant
+Bring Down
+Bronze Guardian
 Brood Monitor
 Brutalizer Exarch
 Burning Anger
@@ -101,6 +127,8 @@ Capsize
 Captain Ripley Vance
 Carrion Feeder
 Casualties of War
+Catastrophe
+Cathar Commando
 Cathartic Pyre
 Cathartic Reunion
 Caustic Crawler
@@ -110,8 +138,10 @@ Charging Badger
 Chart a Course
 Chromanticore
 Circular Logic
+Citadel Siege
 Citywatch Sphinx
 Cleaving Reaper
+Clever Lumimancer
 Cling to Dust
 Coiling Stalker
 Collective Blessing
@@ -121,12 +151,15 @@ Commune with Spirits
 Commune with the Gods
 Composer of Spring
 Concentrate
+Conclave Equenaut
 Condescend
 Conduit Goblin
 Confirm Suspicions
 Confound
+Consulate Crackdown
 Copperhorn Scout
 Corpsejack Menace
+Cosmic Intervention
 Count on Luck
 Crackling Cyclops
 Crash Through
@@ -146,9 +179,13 @@ Cyclops Electromancer
 Cyclops Superconductor
 Daggerdrome Imp
 Dark-Dweller Oracle
+Dawn to Dusk
+Dawnbringer Charioteers
+Dazzling Angel
 Dead Drop
 Dead Revels
 Deadbridge Goliath
+Deadeye Harpooner
 Deadly Recluse
 Death-Hood Cobra
 Debt to the Kami
@@ -171,10 +208,12 @@ Direct Current
 Discordant Piper
 Disdainful Stroke
 Disfigure
+Disposal Mummy
 Dispossess
 Distant Melody
 Divest
 Divination
+Divine Gambit
 Djinn Illuminatus
 Domineer
 Doom Foretold
@@ -213,6 +252,7 @@ Electric Revelation
 Electrodominance
 Electrosiphon
 Elemental Resonance
+Elite Arrester
 Elite Guardmage
 Elves of Deep Shadow
 Elvish Branchbender
@@ -220,12 +260,15 @@ Elvish Vanguard
 Elvish Visionary
 Emergent Sequence
 Endless Ranks of the Dead
+Enlightened Ascetic
 Enter the Unknown
 Entomber Exarch
 Epic Confrontation
 Epic Experiment
+Erase
 Ereboss Intervention
 Essence Capture
+Essence Infusion
 Essence Scatter
 Eternal Taskmaster
 Eureka
@@ -238,20 +281,25 @@ Experimental Frenzy
 Explore
 Extirpate
 Eye Collector
+Fabled Hero
 Facevaulter
 Faerie Miscreant
 Faithful Mending
 Falkenrath Gorger
 Falkenrath Marauders
 Falkenrath Perforator
+Fall of the Thran
 Fallow Earth
 False Cure
+Famished Paladin
 Fanatic of Mogis
 Fanatical Firebrand
 Fathom Feeder
 Faultgrinder
 Feed the Clan
 Feed the Pack
+Feeling of Dread
+Felidar Sovereign
 Fell Stinger
 Fertile Ground
 Festering Goblin
@@ -272,11 +320,13 @@ Flaring Pain
 Flayer Drone
 Flayer of the Hatebound
 Fling
+Flourishing Fox
 Flux Channeler
 Followed Footsteps
 Force Spike
 Forerunner of Slaughter
 Forerunner of the Heralds
+Forerunner of the Legion
 Forgotten Creation
 Forked Bolt
 Fortifying Draught
