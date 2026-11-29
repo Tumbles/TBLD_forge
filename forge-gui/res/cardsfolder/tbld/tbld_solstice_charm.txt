@@ -1,0 +1,13 @@
+Name:Solstice Charm
+ManaCost:R R
+Types:Flash Sorcery Charm
+A:SP$ Charm | Choices$ DBDamage,DBExile,DBMana
+SVar:DBDamage:DB$ DealDamage | ValidTgts$ Player | TgtPrompt$ Select target player | NumDmg$ 3 | SpellDescription$ This deals 3 damage to target player.
+SVar:DBExile:DB$ Dig | Defined$ You | DigNum$ 2 | ChangeNum$ All | DestinationZone$ Exile | RememberChanged$ True | SubAbility$ DBMayPlay | SpellDescription$ Exile the top two cards of your library. You may play them this turn.
+SVar:DBMayPlay:DB$ Effect | StaticAbilities$ STPlay | RememberObjects$ Remembered | ForgetOnMoved$ Exile | SubAbility$ DBCleanup
+SVar:STPlay:Mode$ Continuous | Affected$ Card.IsRemembered | AffectedZone$ Exile | MayPlay$ True | Description$ You may play them this turn.
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+SVar:DBMana:DB$ Mana | Produced$ R | Amount$ 4 | SubAbility$ DBNoSorcery | SpellDescription$ Add RRRR. You can't cast sorcery spells this turn.
+SVar:DBNoSorcery:DB$ Effect | StaticAbilities$ STCantCast
+SVar:STCantCast:Mode$ CantBeCast | ValidCard$ Sorcery | Caster$ You | Description$ You can't cast sorcery spells this turn.
+Oracle:Choose one -\n• This deals 3 damage to target player.\n• Exile the top two cards of your library. You may play them this turn.\n• Add RRRR. You can't cast sorcery spells this turn.

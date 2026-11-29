@@ -1,0 +1,6 @@
+Name:Unpiphany
+ManaCost:B
+Types:Sorcery
+A:SP$ RevealHand | ValidTgts$ Opponent | TgtPrompt$ Select target opponent | SubAbility$ DBBottom | SpellDescription$ Target opponent reveals their hand. Put an enchantment or sorcery card revealed this way on the bottom of their library.
+SVar:DBBottom:DB$ ChangeZone | Origin$ Hand | Destination$ Library | LibraryPosition$ -1 | DefinedPlayer$ Targeted | Chooser$ You | ChangeType$ Enchantment,Sorcery | ChangeTypeDesc$ enchantment or sorcery | ChangeNum$ 1 | Hidden$ True | Mandatory$ True | IsCurse$ True
+Oracle:Target opponent reveals their hand. Put an enchantment or sorcery card revealed this way on the bottom of their library.

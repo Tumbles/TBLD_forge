@@ -1182,6 +1182,63 @@ Type=Custom_Set
 1211 C Lazav Wearer of Faces
 1212 U Leaden Myr
 1213 U Lightning Helix
+1214 R Autumnal Veil
+1215 R Backstab
+1216 R Blessed Fountain
+1217 R Burning-Tree Bloodcrow
+1218 R Chain of Lightning
+1219 R Chamber of Secrets
+1220 R Clockwork Portal
+1221 R Corroded Hollow
+1222 R Crackling Burst
+1223 R Deathblow
+1224 R Dense Aquascape
+1225 R Desert Cache
+1226 R Elder Pines
+1227 R Godless Altar
+1228 R Greenweald Advocate
+1229 R Gurgling Mill
+1230 R Ice Float
+1231 R Ingenuity Charm
+1232 R Interrogate
+1233 R Interrupt
+1234 R Invalidate
+1235 R Lurid Vision
+1236 R Mage-Eater Spider
+1237 R Massacre Totem
+1238 R Meaty Hog
+1239 R Miracle Growth
+1240 R Mox Bismuth
+1241 R Mysterious Disappearance
+1242 R Naga Scalesower
+1243 R Nissa Revane Animist
+1244 R Outpost Treefort
+1245 R Pyrodominate
+1246 R Read the Stars
+1247 R Regents Court
+1248 R Rosy Oldwood
+1249 R Rotted Dregs
+1250 R Roving Ballista
+1251 R Rumblethrag
+1252 R Sacred Standing Stones
+1253 R Salt Mire
+1254 R Scorch
+1255 U Sentinel Totem
+1256 R Shades Craving
+1257 R Solar Charm
+1258 R Solstice Charm
+1259 R Sovereign Estate
+1260 R Spooky Villa
+1261 R Stagnant Pools
+1262 R Staunch Naturalist
+1263 R Strange Utopia
+1264 R Subvert
+1265 R Summoned Stairway
+1266 R Surgical Expulsion
+1267 R Tropic Channel
+1268 R Unpiphany
+1269 R Volcanic Depths
+1270 R Withering Woods
 F1 L Forest
 F2 L Forest
 F3 L Forest

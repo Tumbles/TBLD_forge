@@ -1,0 +1,5 @@
+Name:Deathblow
+ManaCost:B
+Types:Sorcery
+A:SP$ Destroy | ValidTgts$ Creature.cmcEQ2 | TgtPrompt$ Select target creature with mana value 2 | SpellDescription$ Destroy target creature with mana value 2.
+Oracle:Destroy target creature with mana value 2.

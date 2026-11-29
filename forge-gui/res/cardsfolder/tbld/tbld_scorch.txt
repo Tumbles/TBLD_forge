@@ -1,0 +1,7 @@
+Name:Scorch
+ManaCost:R
+Types:Sorcery
+A:SP$ DealDamage | ValidTgts$ Any | NumDmg$ X | SpellDescription$ This deals 2 damage to any target. Arcane mastery — If there are three or more sorcery cards in your graveyard, this deals 3 damage to that target instead.
+SVar:X:Count$Compare Y GE3.3.2
+SVar:Y:Count$ValidGraveyard Sorcery.YouOwn
+Oracle:This deals 2 damage to any target.\nArcane mastery - If there are three or more sorcery cards in your graveyard, this deals 3 damage to that target instead.

@@ -1,0 +1,8 @@
+Name:Autumnal Veil
+ManaCost:G
+Types:Flash Sorcery
+A:SP$ Pump | Defined$ You & Valid Permanent.YouCtrl | KW$ Hexproof:Card.Black:black | SubAbility$ DBDraw | SpellDescription$ You and permanents you control gain hexproof from black this turn. If an opponent controls a black spell or a black permanent, draw a card.
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 1 | ConditionCheckSVar$ X | ConditionSVarCompare$ GE1
+SVar:X:Count$Valid Permanent.Black+OppCtrl/Plus.Y
+SVar:Y:Count$ValidStack Card.Black+OppCtrl
+Oracle:You and permanents you control gain hexproof from black this turn.\nIf an opponent controls a black spell or a black permanent, draw a card.

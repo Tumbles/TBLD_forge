@@ -1,0 +1,6 @@
+Name:Interrupt
+ManaCost:U
+Types:Flash Sorcery
+A:SP$ Counter | TargetType$ Spell | ValidTgts$ Sorcery.cmcLE2 | TgtPrompt$ Select target sorcery spell with mana value 2 or less | SpellDescription$ Counter target sorcery spell with mana value 2 or less.
+K:Cycling:2
+Oracle:Counter target sorcery spell with mana value 2 or less.\nCycling 2 (2, Discard this: Draw a card.)

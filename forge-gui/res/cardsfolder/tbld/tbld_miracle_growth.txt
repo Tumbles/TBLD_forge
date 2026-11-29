@@ -1,0 +1,6 @@
+Name:Miracle Growth
+ManaCost:G
+Types:Flash Sorcery
+A:SP$ PutCounter | Bolster$ 1 | SpellDescription$ Bolster 1.
+K:Storm
+Oracle:Bolster 1. (Choose a creature with the least toughness among creatures you control and put a +1/+1 counter on it.)\nStorm (When you cast this, copy it for each spell cast before it this turn.)

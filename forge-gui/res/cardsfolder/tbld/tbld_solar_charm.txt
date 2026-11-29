@@ -1,0 +1,13 @@
+Name:Solar Charm
+ManaCost:W W
+Types:Flash Sorcery Charm
+A:SP$ Charm | Choices$ DBTreasure,DBRegen,DBCantLose
+SVar:DBTreasure:DB$ Token | TokenScript$ c_a_treasure_sac | TokenOwner$ You | SpellDescription$ Create a Treasure token.
+SVar:DBRegen:DB$ Regenerate | Defined$ Valid Creature.YouCtrl | SpellDescription$ Regenerate each creature you control.
+SVar:DBCantLose:DB$ Effect | ReplacementEffects$ RYouCantLose,ROppCantWin | SubAbility$ DBDelay | SpellDescription$ This turn, you can't lose the game and your opponents can't win the game. At the next end step, your life total becomes 4.
+SVar:RYouCantLose:Event$ GameLoss | ValidPlayer$ You | Layer$ CantHappen | Description$ You can't lose the game and your opponents can't win the game this turn.
+SVar:ROppCantWin:Event$ GameWin | ValidPlayer$ Opponent | Layer$ CantHappen | Secondary$ True | Description$ You can't lose the game and your opponents can't win the game this turn.
+SVar:DBDelay:DB$ DelayedTrigger | Mode$ Phase | Phase$ End of Turn | Execute$ TrigSetLife | TriggerDescription$ At the next end step, your life total becomes 4.
+SVar:TrigSetLife:DB$ SetLife | Defined$ You | LifeAmount$ 4
+DeckHas:Ability$Token
+Oracle:Choose one —\n• Create a Treasure token.\n• Regenerate each creature you control.\n• This turn, you can’t lose the game and your opponents can’t win the game. At the next end step, your life total becomes 4.

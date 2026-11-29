@@ -1,0 +1,10 @@
+Name:Spooky Villa
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ This enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigSurveil | TriggerDescription$ When this enters, surveil 1.
+SVar:TrigSurveil:DB$ Surveil | Amount$ 1
+A:AB$ Mana | Cost$ T | Produced$ Combo W U | SpellDescription$ Add W or U.
+A:AB$ Surveil | Cost$ T Sac<1/CARDNAME> | Amount$ 2 | SpellDescription$ Surveil 2.
+Oracle:This enters tapped.\nWhen this enters, surveil 1. (Look at the top card of your library. You may put it into your graveyard.)\nT: Add W or U.\nT, Sacrifice this: Surveil 2.

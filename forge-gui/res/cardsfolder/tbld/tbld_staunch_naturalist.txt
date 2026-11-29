@@ -1,0 +1,6 @@
+Name:Staunch Naturalist
+ManaCost:1 G
+Types:Creature Bird Bear Warrior
+PT:2/3
+S:Mode$ CantSacrifice | ValidCard$ Permanent | Description$ Permanents can't be sacrificed.
+Oracle:Permanents can't be sacrificed.

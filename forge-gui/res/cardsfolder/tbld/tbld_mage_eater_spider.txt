@@ -1,0 +1,11 @@
+Name:Mage-Eater Spider
+ManaCost:1 G
+Types:Creature Spider
+PT:2/2
+R:Event$ Counter | ValidCard$ Card.Self | ValidSA$ Spell | Layer$ CantHappen | Description$ This spell can't be countered.
+K:Reach
+K:Hexproof:Card.Blue:blue
+T:Mode$ SpellCast | ValidCard$ Card.Blue | ValidActivatingPlayer$ Opponent | PlayerTurn$ True | TriggerZones$ Battlefield | Execute$ TrigToken | TriggerDescription$ Whenever an opponent casts a blue spell during your turn, create a 1/2 green Spider token with reach.
+SVar:TrigToken:DB$ Token | TokenScript$ g_1_2_spider_reach | TokenOwner$ You
+DeckHas:Ability$Token
+Oracle:This spell can't be countered.\nReach, Hexproof from blue\nWhenever an opponent casts a blue spell during your turn, create a 1/2 green Spider token with reach.

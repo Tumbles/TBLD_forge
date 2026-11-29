@@ -1,0 +1,8 @@
+Name:Withering Woods
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ This enters tapped if there is a land card in your graveyard.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True | ConditionCheckSVar$ X | ConditionSVarCompare$ GE1
+SVar:X:Count$ValidGraveyard Land.YouOwn
+A:AB$ ChangeZone | Cost$ T Sac<1/CARDNAME> | Origin$ Library | Destination$ Battlefield | ChangeType$ Swamp,Forest | ChangeTypeDesc$ Swamp or Forest | ChangeNum$ 1 | CantBeCountered$ True | SpellDescription$ Search your library for a Swamp or Forest card and put it into play. This ability can't be countered.
+Oracle:This enters tapped if there is a land card in your graveyard.\nT, Sacrifice this: Search your library for a Swamp or Forest card and put it into play. This ability can’t be countered.

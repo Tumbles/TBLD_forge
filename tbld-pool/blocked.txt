@@ -35,3 +35,9 @@ Flying Crane Technique | Crescendo (TBLD keyword, not in the engine yet)
 Glowspore Shaman | Spirited (TBLD mechanic, not in the engine yet)
 Gorger Wurm | Devour X plus X more counters needs custom work
 Shadow Guildmage | Brett's data: cost "U/UB/B" (probably U/B U/B)
+Grinning Wastrel | Spirited (TBLD mechanic, not in the engine yet)
+Devils Bargain | Voting (TBLD voting rules not done yet)
+Lurking Terrors | Voting (TBLD voting rules not done yet)
+Pesky Cave-Bat | Experience (TBLD keyword, not in the engine yet)
+Happy Paddler | Experience (TBLD keyword, not in the engine yet)
+Twisted Myr | Cost "3HH" and "XHH": generic Phyrexian mana (H) has no Forge equivalent

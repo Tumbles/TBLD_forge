@@ -1,0 +1,5 @@
+Name:Surgical Expulsion
+ManaCost:UP
+Types:Sorcery
+A:SP$ ChangeZone | ValidTgts$ Permanent.nonLand+cmcLE2 | TgtPrompt$ Select target nonland permanent with mana value 2 or less | Origin$ Battlefield | Destination$ Hand | SpellDescription$ Return target nonland permanent with mana value 2 or less to its owner's hand.
+Oracle:(H/U can be paid with either U or 2 life.)\nReturn target nonland permanent with mana value 2 or less to its owners hand.

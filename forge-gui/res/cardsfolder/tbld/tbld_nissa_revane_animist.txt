@@ -1,0 +1,11 @@
+Name:Nissa Revane Animist
+ManaCost:2 G G
+Types:Legendary Creature Elf Shaman
+PT:2/2
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Land.YouCtrl | TriggerZones$ Battlefield | Execute$ TrigCharm | TriggerDescription$ Landfall — Whenever a land enters under your control, choose one — Put a +1/+1 counter on each land creature you control. They gain vigilance this turn.; or Put two +1/+1 counters on target noncreature land. It becomes a 0/0 Elemental creature with haste in addition to its other types.
+SVar:TrigCharm:DB$ Charm | Choices$ DBCounters,DBAnimate
+SVar:DBCounters:DB$ PutCounterAll | ValidCards$ Creature.Land+YouCtrl | CounterType$ P1P1 | CounterNum$ 1 | SubAbility$ DBVigilance | SpellDescription$ Put a +1/+1 counter on each land creature you control. They gain vigilance this turn.
+SVar:DBVigilance:DB$ PumpAll | ValidCards$ Creature.Land+YouCtrl | KW$ Vigilance
+SVar:DBAnimate:DB$ PutCounter | ValidTgts$ Land.nonCreature | TgtPrompt$ Select target noncreature land | CounterType$ P1P1 | CounterNum$ 2 | SubAbility$ DBBecome | SpellDescription$ Put two +1/+1 counters on target noncreature land. It becomes a 0/0 Elemental creature with haste in addition to its other types.
+SVar:DBBecome:DB$ Animate | Defined$ Targeted | Power$ 0 | Toughness$ 0 | Types$ Creature,Elemental | Keywords$ Haste | Duration$ Permanent
+Oracle:Landfall — Whenever a land enters under your control, choose one —\n• Put a +1/+1 counter on each land creature you control. They gain vigilance this turn.\n• Put two +1/+1 counters on target noncreature land. It becomes a 0/0 Elemental creature with haste in addition to its other types.

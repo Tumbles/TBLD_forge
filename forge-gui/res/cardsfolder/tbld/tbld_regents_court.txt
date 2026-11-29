@@ -1,0 +1,6 @@
+Name:Regents Court
+ManaCost:no cost
+Types:Land
+K:DeckLimit:1:A deck may contain only one card named CARDNAME.
+A:AB$ Mana | Cost$ T | Produced$ Combo W B | SpellDescription$ Add W or B.
+Oracle:A deck may contain only one card named Regent’s Court.\nT: Add W or B.

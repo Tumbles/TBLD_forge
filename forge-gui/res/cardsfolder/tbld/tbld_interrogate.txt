@@ -1,0 +1,13 @@
+Name:Interrogate
+ManaCost:1 B
+Types:Sorcery
+A:SP$ ChooseCard | ValidTgts$ Opponent | TgtPrompt$ Select target opponent | ChoiceZone$ Hand | Choices$ Card | ControlledByPlayer$ Chooser | Mandatory$ True | ChoiceTitle$ Choose the card you won't reveal | RememberChosen$ True | AILogic$ AtLeast1 | SubAbility$ DBReveal | SpellDescription$ Choose target opponent. They reveal each card in their hand except one. Choose either a nonland card revealed this way or the card that wasn't revealed. They discard that card.
+SVar:DBReveal:DB$ Reveal | Defined$ Targeted | RevealAllValid$ Card.!IsRemembered | SubAbility$ DBChoice
+SVar:DBChoice:DB$ GenericChoice | Defined$ You | Choices$ DBDiscardHidden,DBChooseRevealed | SubAbility$ DBRaid
+SVar:DBDiscardHidden:DB$ Discard | Defined$ Targeted | Mode$ Defined | DefinedCards$ Remembered | SpellDescription$ The card that wasn't revealed
+SVar:DBChooseRevealed:DB$ ChooseCard | Defined$ You | ChoiceZone$ Hand | Choices$ Card.nonLand+!IsRemembered | ControlledByPlayer$ Targeted | Mandatory$ True | ChoiceTitle$ Choose a nonland card revealed this way | SubAbility$ DBDiscardChosen | SpellDescription$ A nonland card revealed this way
+SVar:DBDiscardChosen:DB$ Discard | Defined$ Targeted | Mode$ Defined | DefinedCards$ ChosenCard
+SVar:DBRaid:DB$ LoseLife | Defined$ Targeted | LifeAmount$ 3 | ConditionCheckSVar$ RaidTest | ConditionSVarCompare$ GE1 | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True | ClearChosenCard$ True
+SVar:RaidTest:Count$AttackersDeclared
+Oracle:Choose target opponent. They reveal each card in their hand except one. Choose either a nonland card revealed this way or the card that wasn’t revealed. That player discards that card.\nRaid — The chosen player loses 3 life if you attacked this turn.

@@ -1,0 +1,7 @@
+Name:Crackling Burst
+ManaCost:R
+Types:Flash Sorcery
+A:SP$ DealDamage | ValidTgts$ Any | NumDmg$ X | SpellDescription$ This deals 2 damage to any target. If you cast this from exile, it deals 5 damage instead.
+SVar:X:Count$wasCastFromExile.5.2
+K:Foretell:3 R
+Oracle:This deals 2 damage to any target. If you cast this from exile, it deals 5 damage instead.\nForetell 3R (During your turn, you may pay 2 and exile this from your hand face down. Cast it on a later turn for its foretell cost.)

@@ -1,0 +1,5 @@
+Name:Pyrodominate
+ManaCost:R
+Types:Flash Sorcery
+A:SP$ ChangeTargets | TargetType$ Spell | ValidTgts$ Card.Red | TgtPrompt$ Select target red spell | Optional$ True | SpellDescription$ You may choose new targets for target red spell.
+Oracle:You may choose new targets for target red spell.

@@ -1,0 +1,6 @@
+Name:Backstab
+ManaCost:1 B
+Types:Sorcery
+A:SP$ Pump | ValidTgts$ Creature.Black | TgtPrompt$ Select target black creature | NumAtt$ -4 | NumDef$ -4 | IsCurse$ True | SubAbility$ DBDiscard | SpellDescription$ Target black creature gets -4/-4 this turn. Its controller discards a card.
+SVar:DBDiscard:DB$ Discard | Defined$ TargetedController | NumCards$ 1 | Mode$ TgtChoose
+Oracle:Target black creature gets -4/-4 this turn. Its controller discards a card.

@@ -1,0 +1,5 @@
+Name:Mox Bismuth
+ManaCost:0
+Types:Legendary Artifact
+A:AB$ Mana | Cost$ T ExileFromHand<1/Card> | Produced$ C | Amount$ 2 | SpellDescription$ Add CC.
+Oracle:T, Exile a card from your hand: Add CC.

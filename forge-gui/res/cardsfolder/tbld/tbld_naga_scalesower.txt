@@ -1,0 +1,7 @@
+Name:Naga Scalesower
+ManaCost:1 G
+Types:Creature Snake Shaman
+PT:2/1
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Card.Self | Execute$ TrigSearch | TriggerDescription$ When this dies, search your library for a Swamp, Forest, or Island card and put it into play.
+SVar:TrigSearch:DB$ ChangeZone | Origin$ Library | Destination$ Battlefield | ChangeType$ Swamp,Forest,Island | ChangeTypeDesc$ Swamp, Forest, or Island | ChangeNum$ 1
+Oracle:When this dies, search your library for a Swamp, Forest, or Island card and put it into play.

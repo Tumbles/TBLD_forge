@@ -1,0 +1,7 @@
+Name:Massacre Totem
+ManaCost:1
+Types:Artifact
+A:AB$ ChangeZone | Cost$ T AddCounter<2/STUN> | Origin$ Graveyard | Destination$ Exile | DefinedPlayer$ Player.Opponent | ChangeType$ Card | ChangeNum$ 5 | Hidden$ True | Mandatory$ True | IsCurse$ True | SpellDescription$ Each opponent exiles five cards from their graveyard.
+A:AB$ ChangeZone | Cost$ 1 T Sac<1/CARDNAME> | Origin$ Graveyard | Destination$ Exile | ValidTgts$ Card | TgtPrompt$ Select target card in a graveyard | SubAbility$ DBDraw | SpellDescription$ Exile target card from a graveyard. Draw a card.
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 1
+Oracle:T, Put two stun counters on this: Each opponent exiles five cards from their graveyard. (If a permanent with a stun counter would become untapped, remove one from it instead.)\n1, T, Sacrifice this: Exile target card from a graveyard. Draw a card.

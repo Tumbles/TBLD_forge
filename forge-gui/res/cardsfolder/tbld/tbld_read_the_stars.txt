@@ -1,0 +1,7 @@
+Name:Read the Stars
+ManaCost:W
+Types:Enchantment
+T:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigLook | TriggerDescription$ At your upkeep, look at the top three cards of your library, then put them back in any order.
+SVar:TrigLook:DB$ RearrangeTopOfLibrary | Defined$ You | NumCards$ 3
+K:Cycling:1
+Oracle:At your upkeep, look at the top three cards of your library, then put them back in any order.\nCycling 1 (1, Discard this: Draw a card.)

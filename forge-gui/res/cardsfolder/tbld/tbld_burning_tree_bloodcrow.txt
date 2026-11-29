@@ -1,0 +1,9 @@
+Name:Burning-Tree Bloodcrow
+ManaCost:RG
+Types:Creature Human Shaman
+PT:1/1
+K:Trample
+K:Haste
+A:AB$ Effect | Cost$ Sac<1/CARDNAME> | StaticAbilities$ STHaste | SpellDescription$ This turn, creatures can attack as if they have haste.
+SVar:STHaste:Mode$ CanAttackIfHaste | ValidCard$ Creature | Description$ This turn, creatures can attack as if they have haste.
+Oracle:Trample, haste\nSacrifice this: This turn, creatures can attack as if they have haste.

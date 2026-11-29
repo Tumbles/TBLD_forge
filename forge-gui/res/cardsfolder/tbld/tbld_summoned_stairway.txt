@@ -1,0 +1,8 @@
+Name:Summoned Stairway
+ManaCost:no cost
+Types:Land
+A:AB$ ChangeZone | Cost$ T Sac<1/CARDNAME> | Origin$ Library | Destination$ Battlefield | Tapped$ True | ChangeType$ Land.hasABasicLandType | ChangeTypeDesc$ basic-typed land | ChangeNum$ 1 | CantBeCountered$ True | SpellDescription$ Search your library for a basic-typed land card and put it into play tapped. This ability can't be countered.
+K:Cycling:2
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Graveyard | ValidCard$ Card.Self | Execute$ TrigGain | TriggerDescription$ When this is put into your graveyard from anywhere, gain 1 life.
+SVar:TrigGain:DB$ GainLife | Defined$ You | LifeAmount$ 1
+Oracle:T, Sacrifice this: Search your library for a basic-typed land card and put it into play tapped. This ability can’t be countered.\nCycling 2 (2, Discard this: Draw a card.)\nWhen this is put into your graveyard from anywhere, gain 1 life.

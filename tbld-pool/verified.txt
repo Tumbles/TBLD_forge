@@ -67,6 +67,7 @@ Augur of Bolas
 Augury Raven
 Aunties Hovel
 Auriok Edgewright
+Autumnal Veil
 Avacyns Memorial
 Aven Squire
 Avenger of Zendikar
@@ -75,6 +76,7 @@ Azorius Chancery
 Azorius Justiciar
 Azorius Skyguard
 Azors Elocutors
+Backstab
 Banishing Light
 Bankrupt in Blood
 Banners Raised
@@ -105,6 +107,7 @@ Blade Instructor
 Blade-Blizzard Kitsune
 Blanchwood Armor
 Blaze
+Blessed Fountain
 Blightning
 Blind Obedience
 Blinkmoth Well
@@ -144,6 +147,7 @@ Brutalizer Exarch
 Bump in the Night
 Buried Ruin
 Burning Anger
+Burning-Tree Bloodcrow
 Butcher of the Horde
 Cabal Therapist
 Calciform Pools
@@ -163,6 +167,8 @@ Cathartic Reunion
 Caustic Crawler
 Caustic Tar
 Centaur Battlemaster
+Chain of Lightning
+Chamber of Secrets
 Charcoal Diamond
 Charging Badger
 Chart a Course
@@ -176,6 +182,7 @@ Cleaving Reaper
 Clever Lumimancer
 Cling to Dust
 Clock of Omens
+Clockwork Portal
 Coiling Stalker
 Collective Blessing
 Colossification
@@ -195,9 +202,11 @@ Copper Myr
 Copperhorn Scout
 Coretapper
 Corpsejack Menace
+Corroded Hollow
 Corrupted Crossroads
 Cosmic Intervention
 Count on Luck
+Crackling Burst
 Crackling Cyclops
 Crash Through
 Craters Claws
@@ -235,6 +244,7 @@ Deadeye Harpooner
 Deadly Recluse
 Death Frenzy
 Death-Hood Cobra
+Deathblow
 Deathless Behemoth
 Debt to the Kami
 Deceiver Exarch
@@ -247,8 +257,10 @@ Defend the Hearth
 Defiant Bloodlord
 Deflecting Palm
 Demanding Dragon
+Dense Aquascape
 Deprive
 Depth Defiler
+Desert Cache
 Desolation Twin
 Despark
 Despoiler of Souls
@@ -308,6 +320,7 @@ Eel Umbra
 Eidolon of Blossoms
 Eladamris Call
 Elas il-Kor Sadistic Pilgrim
+Elder Pines
 Eldrazi Skyspawner
 Electric Revelation
 Electrodominance
@@ -473,6 +486,7 @@ Goblin Spymaster
 Goblin Tomb Raider
 Goblin War Party
 Goblin Wardriver
+Godless Altar
 Gold Myr
 Goldvein Pick
 Golgari Rot Farm
@@ -486,12 +500,14 @@ Grave Scrabbler
 Gravitic Punch
 Gray Merchant of Asphodel
 Greenbelt Rampager
+Greenweald Advocate
 Greenweaver Druid
 Grip of Desolation
 Groundswell
 Grove Rumbler
 Gruul Turf
 Guild Globe
+Gurgling Mill
 Hall of Tagsin
 Hard Evidence
 Hardened Tactician
@@ -533,6 +549,7 @@ Hunters Mark
 Hussar Patrol
 Hydras Growth
 Hypersonic Dragon
+Ice Float
 Ideas Unbound
 Idol of Oblivion
 Idyllic Tutor
@@ -548,12 +565,16 @@ Indulgent Aristocrat
 Infernal Tribute
 Infernal Tutor
 Infinite Obliteration
+Ingenuity Charm
 Ingot Chewer
 Ink-Eyes Servant of Oni
 Innocent Blood
 Insolent Neonate
 Inspiration from Beyond
 Inspiring Cleric
+Interrogate
+Interrupt
+Invalidate
 Irencrag Feat
 Iron Myr
 Ironscale Hydra
@@ -613,8 +634,10 @@ Lotus Cobra
 Lucid Dreams
 Lullmage Mentor
 Lunar Force
+Lurid Vision
 Lys Alana Huntmaster
 Macabre Waltz
+Mage-Eater Spider
 Magic Missile
 Magma Spray
 Magus of the Bazaar
@@ -641,11 +664,13 @@ Martyr of Dusk
 Marwyn the Nurturer
 Mass Manipulation
 Massacre Girl
+Massacre Totem
 Master of Predicaments
 Masterminds Acquisition
 Masters Call
 Maximize Altitude
 Maximize Velocity
+Meaty Hog
 Meeting of Minds
 Megrim
 Memoricide
@@ -664,6 +689,7 @@ Mindleech Ghoul
 Minister of Inquiries
 Ministrant of Obligation
 Minotaur Skullcleaver
+Miracle Growth
 Mirror March
 Miscalculation
 Mist Intruder
@@ -683,6 +709,7 @@ Moriok Scavenger
 Mortals Ardor
 Mortify
 Mossborn Hydra
+Mox Bismuth
 Mudbutton Torchrunner
 Muddle the Mixture
 Mulldrifter
@@ -695,8 +722,10 @@ Myr Propagator
 Myr Retriever
 Myr Scrapling
 Myr Superion
+Mysterious Disappearance
 Mystic Reflection
 Mystical Teachings
+Naga Scalesower
 Natural State
 Natures Lore
 Natures Spiral
@@ -710,6 +739,7 @@ Nezumi Ronin
 Nim Lasher
 Ninja of the Deep Hours
 Nishoba Brawler
+Nissa Revane Animist
 Nivmagus Elemental
 No Witnesses
 Noose Constrictor
@@ -740,6 +770,7 @@ Orzhov Enforcer
 Out of Air
 Outcaster Trailblazer
 Outpost Siege
+Outpost Treefort
 Over the Edge
 Overgrowth
 Overwhelm
@@ -790,6 +821,7 @@ Pulse Tracker
 Putrid Goblin
 Putrid Leech
 Pyretic Charge
+Pyrodominate
 Qarsi Sadist
 Quasiduplicate
 Queens Agent
@@ -811,6 +843,7 @@ Ravenous Rats
 Ravens Crime
 Raze
 Razorfin Hunter
+Read the Stars
 Reality Scramble
 Reap and Sow
 Reaper from the Abyss
@@ -825,6 +858,7 @@ Reckless Impulse
 Recoil
 Redress Fate
 Refurbish
+Regents Court
 Release to Memory
 Remorseful Cleric
 Renegade Tactics
@@ -853,20 +887,26 @@ Roil Cartographer
 Rooftop Storm
 Root Out
 Root Snare
+Rosy Oldwood
 Rot Hulk
 Rot Shambler
+Rotted Dregs
+Roving Ballista
 Rubblebelt Rioters
 Ruination Guide
 Ruination Rioter
 Rule of Law
+Rumblethrag
 Rune of Sustenance
 Runed Halo
 Rush of Blood
 Sacred Cat
+Sacred Standing Stones
 Sacred Wolf
 Sage of Hours
 Sailor of Means
 Sakura-Tribe Scout
+Salt Mire
 Salvage Drone
 Salvage Slasher
 Salvage Titan
@@ -882,6 +922,7 @@ Scattershot Archer
 Scheming Symmetry
 Scholar of the Ages
 Scion of the Swarm
+Scorch
 Scrap Mastery
 Scroll Thief
 Scrounge
@@ -901,12 +942,14 @@ Seismic Spike
 Seize the Spoils
 Selesnya Eulogist
 Selesnya Sanctuary
+Sentinel Totem
 Sentinels Eyes
 Serrated Scorpion
 Servant of the Conduit
 Servo Exhibition
 Setessan Oathsworn
 Settle the Wreckage
+Shades Craving
 Shared Summons
 Sheoldred the Apocalypse
 Shipwreck Dowser
@@ -947,8 +990,10 @@ Sludge Crawler
 Smallpox
 Smothering Abomination
 Sol Talisman
+Solar Charm
 Solemn Offering
 Solitary Confinement
+Solstice Charm
 Song of the Dryads
 Song of the Worldsoul
 Songs of the Damned
@@ -957,6 +1002,7 @@ Souldrinker
 Soulfire Grand Master
 Soulstone Sanctuary
 Soultether Golem
+Sovereign Estate
 Sower of Temptation
 Sowing Salt
 Spectral Arcanist
@@ -971,6 +1017,7 @@ Spikeshot Elder
 Spitebellows
 Splendid Reclamation
 Spoils of the Vault
+Spooky Villa
 Spore Frog
 Sporecrown Thallid
 Spring-Leaf Avenger
@@ -978,12 +1025,14 @@ Spyglass Siren
 Squadron Hawk
 Staggering Insight
 Staggershock
+Stagnant Pools
 Stalking Drone
 Stand Together
 Standardize
 Starlit Mantle
 Starnheim Aspirant
 Stasis
+Staunch Naturalist
 Steady Progress
 Stealth Mission
 Stern Dismissal
@@ -998,11 +1047,13 @@ Stone Rain
 Stonybrook Schoolmaster
 Stormbound Geist
 Strafe
+Strange Utopia
 Strategic Planning
 Strength of the Pack
 Stroke of Midnight
 Stromkirk Condemned
 Strongarm Monk
+Subvert
 Sudden Edict
 Sultai Scavenger
 Sultai Skullkeeper
@@ -1011,9 +1062,11 @@ Summary Dismissal
 Summary Judgment
 Summer Bloom
 Summon the School
+Summoned Stairway
 Sunblade Angel
 Sundial of the Infinite
 Suppression Field
+Surgical Expulsion
 Surtland Elementalist
 Surtland Flinger
 Survey the Wreckage
@@ -1091,6 +1144,7 @@ Triplicate Spirits
 Triskaidekaphile
 Triton Fortune Hunter
 Triton Shorestalker
+Tropic Channel
 Trove Warden
 Trumpeting Herd
 Twiddle
@@ -1107,6 +1161,7 @@ Unexpected Fangs
 Unexpected Windfall
 Unmake
 Unnatural Predation
+Unpiphany
 Unsummon
 Urabrask Heretic Praetor
 Urtet Remnant of Memnarch
@@ -1136,6 +1191,7 @@ Vito Thorn of the Dusk Rose
 Vodalian Mindsinger
 Void Attendant
 Void Snare
+Volcanic Depths
 Voldaren Epicure
 Volley Veteran
 Vona Butcher of Magan
@@ -1164,6 +1220,7 @@ Wish
 Wishclaw Talisman
 Wispweaver Angel
 Witchs Oven
+Withering Woods
 Withstand Death
 Wits End
 World at War

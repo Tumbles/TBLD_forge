@@ -1,0 +1,10 @@
+Name:Roving Ballista
+ManaCost:X X
+Types:Artifact Creature Construct
+PT:0/0
+K:etbCounter:P1P1:X
+SVar:X:Count$xPaid
+A:AB$ DealDamage | Cost$ SubCounter<X/P1P1> | Announce$ X | ValidTgts$ Any | NumDmg$ X | SorcerySpeed$ True | SpellDescription$ This deals 1 damage to any target for each counter removed this way. Can't be activated at flash speed.
+A:AB$ PutCounter | Cost$ 4 | Defined$ Self | CounterType$ P1P1 | CounterNum$ 1 | SpellDescription$ Put a +1/+1 counter on this.
+DeckHas:Ability$Counters
+Oracle:This enters with X +1/+1 counters.\nRemove one or more +1/+1 counters from this: This deals 1 damage to any target for each counter removed this way. Can’t be activated at flash speed.\n4: Put a +1/+1 counter on this.

@@ -1,0 +1,7 @@
+Name:Sacred Standing Stones
+ManaCost:no cost
+Types:Land Mountain Plains
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigStun | TriggerDescription$ When this enters, put a stun counter on a land you control.
+SVar:TrigStun:DB$ PutCounter | Choices$ Land.YouCtrl | ChoiceTitle$ Choose a land you control | CounterType$ STUN | CounterNum$ 1
+A:AB$ RevealHand | Cost$ Discard<1/CARDNAME> | ActivationZone$ Hand | ValidTgts$ Player | TgtPrompt$ Select target player | Look$ True | SpellDescription$ Look at target player's hand.
+Oracle:(T: Add R or W.)\nWhen this enters, put a stun counter on a land you control.\nDiscard this: Look at target player’s hand.

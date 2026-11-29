@@ -2697,7 +2697,7 @@ color=R
 
 [Chamber of Secrets]
 type=Land - Island Swamp
-text=(T: Add U or B.)\nWhen this enters, put a stun counter on a land you control. (If a permanent with a stun counter would become untapped, remove one from it instead.)\nDiscard this: Scry 2.
+text=(T: Add U or B.)\nWhen this enters, put a stun counter on a land you control.\nDiscard this: Look at target player’s hand.
 rarity=Rare
 color=MUB
 tags=ADDED NEW
@@ -3394,7 +3394,7 @@ related=Phyrexian Germ
 
 [Corroded Hollow]
 type=Land - Swamp Forest
-text=(T: Add B or G.)\nWhen this enters, put a stun counter on a land you control.\nDiscard this: Look at target player’s hand.
+text=(T: Add B or G.)\nWhen this enters, target opponent may draw a card. If they do, they exile a card from their hand at the next end step.\nDiscard this: Scry 2.
 rarity=Rare
 color=MBG
 tags=CHANGED NEW
@@ -8299,7 +8299,7 @@ tags=CHANGED NEW MINOTAUR
 
 [Gurgling Mill]
 type=Land - Forest Island
-text=(T: Add G or U.)\nWhen this enters, put a stun counter on a land you control.\nDiscard this: Look at target player’s hand.
+text=(T: Add G or U.)\nWhen this enters, target opponent may draw a card. If they do, they exile a card from their hand at the next end step.\nDiscard this: Scry 2.
 rarity=Rare
 color=MUG
 tags=CHANGED NEW
@@ -11160,7 +11160,7 @@ tags=SACOUTLET
 cost=1G
 type=Creature - Spider
 pt=2/2
-text=This spell can't be countered.\nReach, Hexproof from blue\nWhenever an opponent casts a blue spell during your turn, create a 1/2 green Spider creature token with reach.
+text=This spell can't be countered.\nReach, Hexproof from blue\nWhenever an opponent casts a blue spell during your turn, create a 1/2 green Spider token with reach.
 rarity=Rare
 color=G
 
@@ -16613,7 +16613,7 @@ tags=COUNTERSPELL MERFOLK
 
 [Rosy Oldwood]
 type=Land - Forest Plains
-text=(T: Add G or W.)\nWhen this enters, put a stun counter on a land you control.\nDiscard this: Look at target player’s hand.
+text=(T: Add G or W.)\nWhen this enters, target opponent may draw a card. If they do, they exile a card from their hand at the next end step.\nDiscard this: Scry 2.
 rarity=Rare
 color=MWG
 tags=CHANGED NEW
@@ -17632,7 +17632,7 @@ color=W
 [Sentinel Totem]
 cost=1
 type=Artifact
-text=When this enters, look at the top two cards of your library and put one of them onto the bottom.\nT, Exile this: Exile all cards from all graveyards.
+text=When this enters, scan. (Look at the top two cards of your library and exile one of them.)\nT, Exile this: Exile all cards from all graveyards.
 rarity=Uncommon
 color=C
 
@@ -21839,7 +21839,7 @@ tags=CHANGED NEW PLUSCOUNTER
 [Unpiphany]
 cost=B
 type=Sorcery
-text=Target opponent reveals their hand. Put an enchantment or sorcery card from it on the bottom of their library.
+text=Target opponent reveals their hand. Put an enchantment or sorcery card revealed this way on the bottom of their library.
 rarity=Rare
 color=B
 

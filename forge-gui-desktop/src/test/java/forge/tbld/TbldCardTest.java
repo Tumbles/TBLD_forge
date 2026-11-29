@@ -75,6 +75,10 @@ public abstract class TbldCardTest extends AITest {
         public String lastChoiceTitle;
         public SpellAbility lastChoiceAsker;
         public com.google.gson.JsonObject lastChoiceSource;
+        /** New targets chosen for a spell or ability whose targets an effect changes (Pyrodominate). */
+        public List<? extends forge.game.GameObject> newTargets;
+        /** Cards put in an order of the player's choice (orderMoveToZoneList) are returned in the order of these names. */
+        public List<String> order;
     }
 
     /** An AI player whose choices a test can override. */
@@ -342,6 +346,29 @@ public abstract class TbldCardTest extends AITest {
                 return;
             }
             choices.blocks.forEach((b, a) -> combat.addBlocker(getGame().getCardState(a), getGame().getCardState(b)));
+        }
+
+        @Override
+        public forge.game.spellability.TargetChoices chooseNewTargetsFor(final SpellAbility ability,
+                final Predicate<forge.game.GameObject> filter, final boolean optional) {
+            if (choices.newTargets == null) {
+                return super.chooseNewTargetsFor(ability, filter, optional);
+            }
+            final SpellAbility sa = ability.isWrapper() ? ((WrappedAbility) ability).getWrappedAbility() : ability;
+            sa.resetTargets();
+            choices.newTargets.forEach(t -> sa.getTargets().add(t));
+            return sa.getTargets();
+        }
+
+        @Override
+        public CardCollectionView orderMoveToZoneList(final CardCollectionView cards, final ZoneType destinationZone,
+                final SpellAbility source) {
+            if (choices.order == null) {
+                return super.orderMoveToZoneList(cards, destinationZone, source);
+            }
+            final List<Card> out = new ArrayList<>(cards);
+            out.sort(java.util.Comparator.comparingInt(c -> choices.order.indexOf(c.getName())));
+            return new CardCollection(out);
         }
 
         @Override

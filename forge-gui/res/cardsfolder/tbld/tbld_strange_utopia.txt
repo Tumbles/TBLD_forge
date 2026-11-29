@@ -1,0 +1,9 @@
+Name:Strange Utopia
+ManaCost:no cost
+Types:Land
+A:AB$ Mana | Cost$ T | Produced$ C | SpellDescription$ Add C.
+A:AB$ Mana | Cost$ T | Produced$ Any | SubAbility$ DBStayTapped | SpellDescription$ Add one mana of any color. This doesn't untap during your next untap step.
+SVar:DBStayTapped:DB$ Effect | ReplacementEffects$ DontUntap | RememberObjects$ Self | ExileOnMoved$ Battlefield | Duration$ UntilTheEndOfYourNextUntap
+SVar:DontUntap:Event$ Untap | ValidCard$ Card.IsRemembered | ValidStepTurnToController$ Player.Activator | Layer$ CantHappen | Description$ EFFECTSOURCE doesn't untap during your next untap step.
+A:AB$ AddTurn | Cost$ W U B R G T Exile<1/CARDNAME> | ValidTgts$ Player | TgtPrompt$ Select target player | NumTurns$ 1 | SpellDescription$ Target player takes an extra turn after this one.
+Oracle:T: Add C.\nT: Add one mana of any color. This doesn't untap during your next untap step.\nWUBRG, T, Exile this: Target player takes an extra turn after this one.

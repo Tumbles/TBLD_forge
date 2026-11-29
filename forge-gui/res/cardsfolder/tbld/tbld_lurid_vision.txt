@@ -1,0 +1,7 @@
+Name:Lurid Vision
+ManaCost:B
+Types:Flash Sorcery
+A:SP$ Dig | DigNum$ 3 | ChangeNum$ 2 | DestinationZone$ Exile | DestinationZone2$ Library | LibraryPosition2$ 0 | SubAbility$ DBDraw | SpellDescription$ Look at the top three cards of your library and exile two of them. Draw a card and lose 2 life.
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 1 | SubAbility$ DBLose
+SVar:DBLose:DB$ LoseLife | Defined$ You | LifeAmount$ 2
+Oracle:Look at the top three cards of your library and exile two of them.\nDraw a card and lose 2 life.

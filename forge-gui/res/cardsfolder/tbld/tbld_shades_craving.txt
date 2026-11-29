@@ -1,0 +1,6 @@
+Name:Shades Craving
+ManaCost:1 B B
+Types:Flash Sorcery
+A:SP$ Destroy | ValidTgts$ Creature | TgtPrompt$ Select target creature | SubAbility$ DBDiscard | SpellDescription$ Destroy target creature. Each player discards a card.
+SVar:DBDiscard:DB$ Discard | Defined$ Player | NumCards$ 1 | Mode$ TgtChoose
+Oracle:Destroy target creature. Each player discards a card.

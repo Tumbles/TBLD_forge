@@ -1,0 +1,5 @@
+Name:Invalidate
+ManaCost:U U
+Types:Flash Sorcery
+A:SP$ Counter | TargetType$ Spell | ValidTgts$ Artifact,Enchantment,Sorcery | TgtPrompt$ Select target artifact, enchantment, or sorcery spell | SpellDescription$ Counter target artifact, enchantment, or sorcery spell.
+Oracle:Counter target artifact, enchantment, or sorcery spell.

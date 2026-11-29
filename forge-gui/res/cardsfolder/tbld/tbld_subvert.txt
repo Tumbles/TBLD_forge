@@ -1,0 +1,7 @@
+Name:Subvert
+ManaCost:1 BP
+Types:Sorcery
+A:SP$ ChooseType | Defined$ You | Type$ Card | SubAbility$ DBDiscard | SpellDescription$ Choose a card type. Target opponent reveals their hand and discards a nonland, nonflash card of the chosen type of your choice.
+SVar:DBDiscard:DB$ Discard | ValidTgts$ Opponent | TgtPrompt$ Select target opponent | NumCards$ 1 | Mode$ RevealYouChoose | DiscardValid$ Card.ChosenType+nonLand+nonFlash | DiscardValidDesc$ nonland, nonflash card of the chosen type | SubAbility$ DBScan
+SVar:DBScan:DB$ Dig | DigNum$ 2 | ChangeNum$ 1 | DestinationZone$ Exile | DestinationZone2$ Library | LibraryPosition2$ 0 | StackDescription$ Scan.
+Oracle:(H/B can be paid with either B or 2 life.)\nChoose a card type. Target opponent reveals their hand and discards a nonland, nonflash card of the chosen type of your choice.\nScan. (Look at the top two cards of your library and exile one of them.)

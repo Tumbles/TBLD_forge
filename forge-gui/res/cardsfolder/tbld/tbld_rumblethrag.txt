@@ -1,0 +1,11 @@
+Name:Rumblethrag
+ManaCost:5 G G
+Types:Enchantment Creature Elemental
+PT:6/6
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Any | ValidCard$ Card.Self | Execute$ TrigToken | TriggerDescription$ When this leaves play, create two 3/3 green Beast tokens, then gain life equal to the greatest power among creatures you control.
+SVar:TrigToken:DB$ Token | TokenAmount$ 2 | TokenScript$ g_3_3_beast | TokenOwner$ You | SubAbility$ DBGain
+SVar:DBGain:DB$ GainLife | Defined$ You | LifeAmount$ X
+SVar:X:Count$Valid Creature.YouCtrl$GreatestCardPower
+K:Evoke:5 G
+DeckHas:Ability$Token|LifeGain
+Oracle:When this leaves play, create two 3/3 green Beast tokens, then gain life equal to the greatest power among creatures you control.\nEvoke 5G (You may cast this for its evoke cost. If you do, sacrifice it when it enters.)
