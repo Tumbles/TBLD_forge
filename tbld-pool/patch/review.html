@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TBLD card patch review</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #15171b; color: #e7e7ea; font: 14px/1.45 system-ui, "Segoe UI", sans-serif; }
+  header.top { position: sticky; top: 0; z-index: 5; background: #101216; border-bottom: 1px solid #2a2e36; padding: 10px 16px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  header.top h1 { font-size: 16px; margin: 0 8px 0 0; }
+  .count { color: #9aa0ab; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  button, .chip { font: inherit; background: #242832; color: #e7e7ea; border: 1px solid #343a46; border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+  button:hover, .chip:hover { background: #2d323e; }
+  .chip.on { background: #2b4a8a; border-color: #3d63b8; }
+  .spacer { flex: 1; }
+  .hint { color: #9aa0ab; font-size: 12px; width: 100%; }
+  main { max-width: 1120px; margin: 0 auto; padding: 8px 16px 80px; }
+  .item { display: grid; grid-template-columns: auto 1fr; gap: 16px; background: #1d2026; border: 1px solid #2a2e36; border-left: 4px solid #3a3f4a; border-radius: 8px; padding: 14px; margin: 12px 0; }
+  .item.ok { border-left-color: #4ade80; }
+  .item.bad { border-left-color: #fbbf24; }
+  .pics { display: flex; gap: 10px; align-items: flex-start; }
+  figure { margin: 0; }
+  figure img { width: 250px; max-width: 40vw; border-radius: 10px; display: block; background: #0e1013; min-height: 100px; }
+  figcaption { font-size: 12px; color: #9aa0ab; text-align: center; margin-top: 4px; }
+  .head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  .head h2 { margin: 0; font-size: 17px; }
+  .badge { font-size: 11px; font-weight: 700; letter-spacing: .04em; padding: 2px 7px; border-radius: 4px; background: #343a46; }
+  .badge.new { background: #14532d; } .badge.edit { background: #1e3a8a; } .badge.remove { background: #7f1d1d; } .badge.other { background: #78350f; }
+  .src { color: #8a909c; font-size: 12px; }
+  ul.flags { margin: 6px 0; padding-left: 18px; color: #fbbf24; }
+  ul.flags.err { color: #f87171; }
+  .row { display: grid; grid-template-columns: 56px 1fr; gap: 8px; margin: 6px 0; }
+  .row > b { color: #9aa0ab; font-weight: 600; }
+  .row.muted { color: #7d838f; }
+  .val { white-space: pre-wrap; overflow-wrap: anywhere; }
+  del { background: #4a1f24; color: #ffb4b4; text-decoration: line-through; }
+  ins { background: #16402a; color: #a7f3c3; text-decoration: none; }
+  input[type=text], textarea { width: 100%; background: #12141a; color: inherit; border: 1px solid #343a46; border-radius: 5px; padding: 5px 7px; font: inherit; }
+  textarea { min-height: 90px; resize: vertical; }
+  .match { margin: 8px 0; color: #9aa0ab; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .match input { width: 260px; }
+  .foot { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
+  .approve { display: flex; align-items: center; gap: 7px; font-weight: 600; font-size: 15px; cursor: pointer; }
+  .approve input { width: 20px; height: 20px; }
+  .trace { color: #93c5fd; font-size: 12px; margin: 4px 0; }
+  .empty { text-align: center; color: #7d838f; padding: 60px 0; }
+  @media (max-width: 760px) { .item { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 id="title">Card patch</h1>
+  <span class="count" id="count"></span>
+  <div class="chips" id="chips"></div>
+  <span class="spacer"></span>
+  <button id="all">Approve all shown</button>
+  <div class="hint">Ticks save as you click. When you're done, tell Claude to launch the patch; items you leave unticked wait for the next one.</div>
+</header>
+<main id="list"></main>
+<datalist id="names"></datalist>
+<script>
+let state = { id: 0, items: [], names: [] };
+let filter = "all";
+const open = new Set();
+const FILTERS = [["todo", "To review"], ["all", "All"], ["ok", "Approved"], ["new", "New"], ["edit", "Edits"], ["remove", "Removals"], ["look", "Need a look"]];
+const LABEL = { cost: "Cost", type: "Type", pt: "P/T", text: "Text", rarity: "Rarity" };
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const q = (s) => encodeURIComponent(s);
+
+function wdiff(a, b) {
+  // words keep their trailing spaces; two words are the same when they match without the spaces
+  const A = a.match(/\S+\s*|\s+/g) || [], B = b.match(/\S+\s*|\s+/g) || [], n = A.length, m = B.length;
+  const same = (x, y) => x.trim() === y.trim();
+  const L = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = same(A[i], B[j]) ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  let i = 0, j = 0, out = "";
+  const del = (t) => `<del>${esc(t)}</del>`, ins = (t) => `<ins>${esc(t)}</ins>`;
+  while (i < n && j < m) {
+    if (same(A[i], B[j])) { out += esc(B[j]); i++; j++; }
+    else if (L[i + 1][j] >= L[i][j + 1]) out += del(A[i++]);
+    else out += ins(B[j++]);
+  }
+  while (i < n) out += del(A[i++]);
+  while (j < m) out += ins(B[j++]);
+  return out;
+}
+
+const approvable = (it) => it.kind !== "other" && !it.problems.length;
+const needsLook = (it) => it.kind === "other" || it.flags?.length || it.problems.length;
+function visible(it) {
+  switch (filter) {
+    case "todo": return !it.approved;
+    case "ok": return it.approved;
+    case "look": return needsLook(it);
+    case "all": return true;
+    default: return it.kind === filter;
+  }
+}
+const order = (it) => (needsLook(it) ? 0 : 1) + ["other", "remove", "new", "edit"].indexOf(it.kind) / 10;
+
+function pics(it) {
+  const oldPic = it.picName ? `/pic?old=${q(it.picName)}` : null, newPic = it.image ? `/pic?id=${it.id}` : null;
+  const one = (src, label) => (src ? `<figure><img loading="lazy" src="${src}" alt=""><figcaption>${label}</figcaption></figure>` : "");
+  if (it.kind === "remove") return one(oldPic, "Picture now");
+  if (it.kind === "edit" && newPic) return one(oldPic, "Now") + one(newPic, "Proposed");
+  if (newPic) return one(newPic, it.kind === "new" ? "New" : "Picture");
+  return one(oldPic, "Picture (it is right; the text changes)");
+}
+
+function fields(it) {
+  if (it.kind === "other") return "";
+  const row = (label, html, cls = "") => `<div class="row ${cls}"><b>${label}</b><div class="val">${html}</div></div>`;
+  if (it.kind === "remove") return ["cost", "type", "pt", "text"].filter((f) => it.old[f]).map((f) => row(LABEL[f], esc(it.old[f]), "muted")).join("");
+  if (it.kind === "new" || open.has(it.id)) {
+    const inp = (f, v) => `<input type="text" value="${esc(v)}" onchange="setNew('${it.id}','${f}',this.value)">`;
+    return row("Name", `<input type="text" value="${esc(it.name)}" onchange="setName('${it.id}',this.value)">`)
+      + row("Cost", inp("cost", it.new.cost)) + row("Type", inp("type", it.new.type)) + row("P/T", inp("pt", it.new.pt))
+      + row("Text", `<textarea onchange="setNew('${it.id}','text',this.value)">${esc(it.new.text)}</textarea>`)
+      + (it.kind === "new" ? row("Rarity", inp("rarity", it.new.rarity)) : "")
+      + (it.kind === "edit" ? `<button onclick="toggle('${it.id}')">Done editing</button>` : "");
+  }
+  let h = "";
+  if (it.changed.includes("name")) h += row("Name", wdiff(it.oldName, it.name));
+  for (const f of ["cost", "type", "pt", "text"]) {
+    if (it.changed.includes(f)) h += row(LABEL[f], wdiff(it.old[f], it.new[f]));
+    else if (it.old[f]) h += row(LABEL[f], esc(it.old[f]), "muted");
+  }
+  if (!it.changed.length) h = row("", "No text changes: only the picture is replaced.") + h;
+  return h + `<button onclick="toggle('${it.id}')">Edit the proposed text</button>`;
+}
+
+function itemHtml(it) {
+  const src = it.source === "corrections" ? "from corrections.txt" : it.source === "remove-list" ? "removal list" : esc(it.file ?? "");
+  const title = it.kind === "edit" && it.oldName !== it.name ? `${esc(it.oldName)} &rarr; ${esc(it.name)}` : esc(it.name);
+  const badge = it.kind === "edit" && !it.changed.length ? "ART ONLY" : it.kind === "other" ? "NEEDS CLAUDE" : it.kind.toUpperCase();
+  const flags = (it.flags ?? []).map((f) => `<li>${esc(f)}</li>`).join("");
+  const probs = it.problems.map((f) => `<li>${esc(f)}</li>`).join("");
+  const trace = it.source === "corrections"
+    ? `<div class="trace">Already in the game's pool today. Approving writes it into the card XML (nothing in the game changes); discarding puts the old text back${it.trace?.length ? `, and this card's script (${esc(it.trace.join(", "))}) would then be out of date` : ""}.</div>`
+    : it.trace?.length ? `<div class="trace">This card ${esc(it.trace.join(", "))}.${it.kind === "remove" ? " Removing it needs script and test clean-up afterwards." : " After this change its script is out of date until it is rewritten."}</div>` : "";
+  const match = it.source === "image" && (it.kind === "new" || it.kind === "edit") && !it.basic
+    ? `<div class="match">Matched to existing card: <input type="text" list="names" id="m-${it.id}" value="${esc(it.oldName ?? "")}" placeholder="none: a new card"> <button onclick="setMatch('${it.id}')">Set</button></div>` : "";
+  const box = it.kind === "other" ? `<span class="src">Not approvable here</span>`
+    : `<label class="approve"><input type="checkbox" ${it.approved ? "checked" : ""} ${approvable(it) ? "" : "disabled"} onchange="approve('${it.id}',this.checked)"> Approve</label>`;
+  return `<article class="item ${it.approved ? "ok" : needsLook(it) ? "bad" : ""}" id="it-${it.id}">
+    <div class="pics">${pics(it)}</div>
+    <div>
+      <div class="head"><span class="badge ${it.kind}">${badge}</span><h2>${title}</h2><span class="src">${src}</span></div>
+      ${probs ? `<ul class="flags err">${probs}</ul>` : ""}${flags ? `<ul class="flags">${flags}</ul>` : ""}${trace}${match}
+      ${fields(it)}
+      <div class="foot">${box}<button id="d-${it.id}" onclick="discard('${it.id}')">Discard</button></div>
+    </div></article>`;
+}
+
+function header() {
+  const total = state.items.length, ok = state.items.filter((i) => i.approved).length;
+  document.getElementById("title").textContent = `Patch ${state.id}`;
+  document.getElementById("count").textContent = `${ok} of ${total} approved`;
+  document.getElementById("chips").innerHTML = FILTERS.map(([k, l]) => `<button class="chip ${filter === k ? "on" : ""}" onclick="setFilter('${k}')">${l}</button>`).join("");
+}
+function render() {
+  header();
+  const items = state.items.filter(visible).sort((a, b) => order(a) - order(b) || a.name.localeCompare(b.name));
+  document.getElementById("list").innerHTML = items.length ? items.map(itemHtml).join("") : `<div class="empty">${state.items.length ? "Nothing in this view." : "The pending patch is empty."}</div>`;
+}
+function replace(it) {
+  const i = state.items.findIndex((x) => x.id === it.id);
+  state.items[i] = it;
+  const el = document.getElementById("it-" + it.id);
+  if (el && visible(it)) el.outerHTML = itemHtml(it); else render();
+  header();
+}
+async function post(url, body) {
+  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json();
+  if (!r.ok) { alert(j.error || r.statusText); return null; }
+  return j;
+}
+const setFilter = (f) => { filter = f; render(); };
+const toggle = (id) => { open.has(id) ? open.delete(id) : open.add(id); replace(state.items.find((i) => i.id === id)); };
+async function approve(id, on) { const j = await post("/api/item", { id, approved: on }); replace(j ?? state.items.find((i) => i.id === id)); }
+async function setNew(id, f, v) { const j = await post("/api/item", { id, new: { [f]: v } }); if (j) replace(j); }
+async function setName(id, v) { const j = await post("/api/item", { id, name: v }); if (j) replace(j); }
+async function setMatch(id) { const j = await post("/api/item", { id, match: document.getElementById("m-" + id).value.trim() || null }); if (j) replace(j); }
+let armed = null;
+async function discard(id) {
+  const b = document.getElementById("d-" + id);
+  if (armed !== id) { armed = id; b.textContent = "Really discard?"; setTimeout(() => { if (armed === id) { armed = null; b.textContent = "Discard"; } }, 3000); return; }
+  if (await post("/api/discard", { id })) { state.items = state.items.filter((i) => i.id !== id); armed = null; render(); }
+}
+document.getElementById("all").onclick = async () => {
+  for (const it of state.items.filter((i) => visible(i) && !i.approved && approvable(i))) {
+    const j = await post("/api/item", { id: it.id, approved: true });
+    if (j) state.items[state.items.findIndex((x) => x.id === it.id)] = j;
+  }
+  render();
+};
+(async () => {
+  state = await (await fetch("/api/patch")).json();
+  document.getElementById("names").innerHTML = state.names.map((n) => `<option value="${esc(n)}">`).join("");
+  render();
+})();
+</script>
+</body>
+</html>

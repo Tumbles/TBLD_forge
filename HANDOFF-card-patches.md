@@ -1,0 +1,87 @@
+# Handoff: the card-change pipeline (patches)
+
+Written 2026-11-29. Brett's how-to is `tbld-pool/patch/HOWTO.md` (a copy sits in his Dropbox folder as "HOW TO.txt"). This note is for whoever runs the pipeline for him.
+
+## What it is
+
+Card changes arrive as pictures only. Brett no longer edits the card XML (`tumbled-mtg-cards.xml` in his Dropbox "TumbledMTG Spoiler"); the pipeline edits it. Changes are collected in a **pending patch**, reviewed by Brett on a local page, and applied together when he says "launch the patch". Scripting new or changed cards stays a separate job, on request.
+
+```
+Drop (Dropbox)  --stage-->  Pending/inbox  --transcribe (Sonnet)-->  items in Pending/patch.json
+                                                                        |  review page: Brett ticks Approve, fixes text
+                                                                        v
+                                    launch: card XML + pictures + pool import + site import  -->  Archive/patch-N
+```
+
+Brett's decisions (2026-11-29): a new drop folder that Claude controls, emptied as files are picked up; removals are supported; the transcriber must recognise an edit of an existing card; changes are batched into patches, never applied one by one.
+
+## Where things are
+
+Everything stateful is in Brett's Dropbox, `C:\Users\Tumbles\Dropbox\Custom MTG\TumbledMTG\Card Patches\` (`patches=` in the untracked `tbld-pool/sources.properties`):
+
+| Folder | Content |
+|---|---|
+| `Drop` | what Brett puts in: pictures, `.txt` removal lists. `stage` empties it. |
+| `Pending` | `patch.json` (the items), `pics/` (staged pictures, named by item id), `inbox/` (swept pictures waiting for a transcription; `<picture>.json` beside each). |
+| `Pictures` | current pictures of cards changed through patches. It is the **last** folder in `pictures=`, so it beats `Next Patch` and the Cockatrice `CUSTOM` folder (`TbldPool import` takes the later folder for the same card). |
+| `Archive/patch-NNN` | `cards.before.xml`, `corrections.before.txt`, `patch.json` (items with `applied`), `replaced/` (pictures that were overwritten or removed), `import.log`, `site-renames.json`. Rolling back a patch = restore the XML and corrections, put `replaced/` back, import. |
+
+In the repo: `tbld-pool/patch/` (`patch.mjs`, `review.html`, `TRANSCRIBE.md`, `HOWTO.md`) and `tbld-pool/patches/patch-NNN.md` (a short committed record of each launched patch).
+
+`sources.properties` keys: `cards=` (card XML), `patches=` (the folder above), `pictures=` (must end with `.../Card Patches/Pictures`; `launch` refuses otherwise), optional `site=` (default: the `tumbledmtg` clone next to this repo) and `java=` (default `java`). Tests use `TBLD_SOURCES`, `TBLD_CORRECTIONS` and `TBLD_RECORDS` to point the tool at scratch copies.
+
+## Commands (`node tbld-pool/patch/patch.mjs ...`, Node only)
+
+- `init`: makes the folders, writes "HOW TO.txt", says if `pictures=` lacks the Pictures folder.
+- `stage`: sweeps `Drop` into `Pending/inbox` (removal lists are read and deleted; names that match no card are reported once), then turns every inbox picture that has a transcription into an item. Prints **NEEDS TRANSCRIPTION** with the paths still to read. Basic land pictures (`TBLD Swamp81.png`) need none. A picture whose bytes and text equal the pool's is skipped as unchanged.
+- `corrections`: stages the lines of `tbld-pool/corrections.txt` as items (one per card, `source: corrections`). Idempotent.
+- `remove NAME...`: stages removals.
+- `status`: counts.
+- `review [--port N] [--no-open]`: the local review page, http://localhost:8765/, bound to 127.0.0.1 only, stops after 4 idle hours. Start it hidden (`Start-Process node ... -WindowStyle Hidden`) and give Brett the link.
+- `launch [--dry-run] [--skip-import] [--skip-site]`: applies the approved items. `site` re-runs only the site import.
+
+## Brett says... (what to do)
+
+**"Stage the drop"**: run `stage`. For each path under NEEDS TRANSCRIPTION, have a Sonnet agent follow `tbld-pool/patch/TRANSCRIBE.md` (Agent tool with `model: "sonnet"`, giving it the paths; if the session itself is Sonnet, do it directly; split large drops over a few agents). Then `stage` again and report: new, edits (with which fields changed), removals, needs-Claude, flagged items. Mention the Drop is empty.
+
+**"Show me the patch"**: `review` hidden, link. Nothing else.
+
+**"Launch the patch"**: `launch --dry-run` first when unsure, then `launch`. Read its output: items it could not apply stay pending with a note; the import's "Scripts that no longer match the pool" list and `check` output are the script follow-ups; the Follow-ups list names touched cards that have a script, a verifying test or a place in a test deck. Then:
+1. If pictures changed, restart the game servers that cache the picture list (8091 and 8095; see `local-setup` memory) and the site if it serves pictures.
+2. Commit and push what changed in the repo (`forge-gui/res/tbld/pool/*.txt`, `forge-gui/res/tbld/pics/`, `tbld-pool/pictures.txt`, `tbld-pool/corrections.txt`, the edition, `tbld-pool/patches/patch-NNN.md`), as the standing rule says.
+3. Tell Brett what launched, what is left pending, and which cards now need scripting or tests. **A changed card's old script stays and no longer matches its pool text, so `TbldPool check` (and `TbldCardPoolTest` in CI) fails until it is rewritten; a removed card's script and its verifying test, and test decks that hold a removed or changed card, need hand work.** The launch does not touch scripts, tests or `verified.txt`; deciding whether to hold the push, demote stale scripts or script at once is the caller's call (it was left open on purpose: scripting is "separate and on request").
+
+## How items work
+
+`Pending/patch.json`: `{id, nextId, items[], dropCorrections[]}`. An item: `{id, kind, source, name, oldName, old, new, image, file, flags[], approved, key}`.
+
+- `kind`: `new`, `edit` (`oldName` is the pool card it changes; `name` differs when it is renamed), `remove`, `other` (cannot be applied by the tool: multi-face cards, tokens, emblems, unreadable pictures; shown on the page as NEEDS CLAUDE, never approvable; they stay pending until Claude handles or discards them).
+- `old` is the card as the **raw XML** has it (not the pool, which already includes `corrections.txt`); `new` holds `cost`, `type`, `pt`, `text` (and `rarity` for new cards). Brett can edit `new` and `name` on the page. Formatting-only differences (quote style, dashes, spacing, braces in costs) are not changes; the old value is kept.
+- One item per card: a later item for the same card replaces the earlier one (flagged).
+- **Edit or new?** The name comes from the file name (`TBLD <name>.png`, Brett's exporter naming), else the transcription's title with apostrophes and commas dropped; a match in the XML (punctuation-insensitive) makes it an edit. Without one, a card with the same cost, type, P/T and text, or the same picture bytes, as an existing card is proposed as an edit of it (a rename); a similar name or a picture titled as an existing card is only flagged. Brett can set "Matched to" on the page to override either way.
+- `source: corrections` items: the picture is already right and the corrected text is already in the pool; approving writes it into the XML and deletes the line from `corrections.txt`; discarding deletes the line, putting the XML's text back at the next import.
+
+## What launch does, in order
+
+1. For approved items only (unticked ones wait): applies each to the XML text by string surgery on its `<card>` block, preserving everything else and the file's CRLF line endings. Edits change only fields that differ from the XML *now*; a changed cost also updates `<color>` and `<cmc>` if they matched the old cost; a renamed card also changes its `picURL`; new cards get `<tags>NEW</tags>`, a derived colour, mana value and `tablerow`, and go at the end; removals delete every `<card>` with that name. The result is re-parsed and each item verified before anything is written (a mismatch stops the whole launch).
+2. Backs up the XML and `corrections.txt` to the archive, writes the XML.
+3. Pictures: staged pictures are moved to `Pictures` as `TBLD <name>.<ext>` (what they replace goes to `replaced/`); a removed card's picture in `Pictures` is shelved too (copies in the other picture folders are ignored by the import once no card matches).
+4. Deletes the `corrections.txt` lines of every applied card (and discarded corrections), or they would overrule the new XML.
+5. `java tbld-pool/TbldPool.java import`, then `check`; both outputs are summarised.
+6. Site: `corepack pnpm cards:export` and `cards:import` in the site clone's `apps/web` (with `--renames` for renamed cards), if the clone exists and Postgres answers on 5432; otherwise it says so and `patch.mjs site` can be run later.
+7. Archives the patch, starts the next one with what is left, writes `tbld-pool/patches/patch-NNN.md`.
+
+## Not handled (on purpose, for now)
+
+- Multi-face cards (split, adventure, double-faced), tokens (`tokens.xml`), emblems: staged as `other`, applied by hand.
+- Colour, mana value and tablerow are derived, not read; rarity of a new card is read from the set symbol and often missing (set to Rare and flagged).
+- No scripting, no tests, no `verified.txt` changes (see above).
+- The review page runs on Brett's PC only, while its process lives. A hosted version (a private Artifact with approvals saved) would need the pictures and decisions to travel; not built to keep usage low.
+- The Cockatrice repo and `Next Patch` folder are still pictures sources (older pictures); nothing writes to them. Pictures there that disagree with the XML are the same problem the first patch solves card by card (e.g. a test drop of the CUSTOM picture of Searing Touch showed its text differs from the XML's), so a bulk audit of the pictures against the XML is a possible later job: drop them all and let `stage` do the diffing, at one transcription per picture.
+
+## State on 2026-11-29
+
+- Built and tested on a scratch copy of Brett's XML (real pictures, real pool): new card, basic land, edit, rename, removal, a card with a missing `<pt>`, a cost removed, a discarded correction, an unchanged picture skipped, supersede by a later drop, a collision refused. The Java importer read the patched XML: the pool differed from the one made from the original XML only in the intended cards, so moving `corrections.txt` into the XML loses nothing.
+- Not run for real: `launch` against Brett's files (the pipeline's first launch is his to ask for), the site import (its commands were taken from the site's `docs/handoff-data.md` and `import-cards.ts` usage).
+- **Patch 1 is staged:** the 62 cards of `tbld-pool/corrections.txt` (68 lines). Brett skims them on the review page and approves; the corrections then leave `corrections.txt` and the XML carries the pictures' texts.
+- The transcription instructions were exercised by hand on four real pictures (no subagent run yet).

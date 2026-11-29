@@ -1,0 +1,32 @@
+HOW CARD CHANGES WORK (for Brett)
+
+You change the pool with pictures only. You never edit the card XML. Claude keeps the XML, the game's pool and the site in step.
+
+1. DROP
+   Put the card pictures into the "Drop" folder next to this file:
+   - a new card, a changed card or new art for one: the picture, named as your exporter names it ("TBLD Card Name.png").
+   - a new basic land art: "TBLD Swamp81.png" and so on.
+   - a card to remove: a text file (any name ending in .txt) with one card name per line. Or just tell Claude "remove Card Name".
+   Drop can be filled from anywhere Dropbox runs. Claude empties it when it picks the files up.
+
+2. STAGE (tell Claude: "stage the drop")
+   Claude reads each picture, finds out whether the card is new, an edit of a card already in the pool (even if you renamed it) or a removal, and adds it to the PENDING PATCH. Nothing in the game changes yet.
+
+3. REVIEW (tell Claude: "show me the patch")
+   A page opens at http://localhost:8765/ with one block per change: the picture (now and proposed), the old text and the proposed text with the changed words marked, and an Approve box.
+   - Tick Approve for what is right. "Approve all shown" ticks everything in view.
+   - A misread word? Click "Edit the proposed text", fix it, tick Approve again.
+   - Claude matched it to the wrong card, or called an edit a new card? Type the right card's name in "Matched to" and press Set (empty = a new card).
+   - Discard throws a change away (for a picture, the staged copy is gone; drop it again if you change your mind).
+   - Items marked NEEDS CLAUDE (double-faced, split and adventure cards, tokens, emblems) are not handled by the page yet; Claude does those with you.
+   - What you leave unticked stays in the pending patch for the next one.
+
+4. LAUNCH (tell Claude: "launch the patch")
+   Everything approved is applied at once: the card XML, the pictures, the game's pool, the site's card list. Claude then tells you what changed and which cards now need their abilities rewritten (a card whose text changed keeps its old script until it is scripted again; that is a separate job, on request).
+   A launched patch is kept in "Archive\patch-N", with the XML as it was before, so it can be rolled back.
+
+WHERE THINGS ARE
+   Drop       your pictures go here (emptied by Claude)
+   Pending    the patch being built (Claude's; don't touch)
+   Pictures   the current pictures of cards changed through patches (the game reads this folder last, so it wins over "Next Patch" and the Cockatrice folder)
+   Archive    launched patches
