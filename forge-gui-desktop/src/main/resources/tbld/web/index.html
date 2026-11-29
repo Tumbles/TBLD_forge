@@ -1608,6 +1608,8 @@ function closeDialogBox() { const box = document.getElementById("dialog"); box.s
 function closeDialog() { dialogQueue.shift(); closeDialogBox(); if (dialogQueue.length) showDialog(); renderDecision(); }
 
 const isCardRef = o => o && typeof o === "object" && o.card !== undefined;
+// The colours of mana, as the server names them (MagicColor.Color)
+const MANA_COLORS = new Set(["WHITE", "BLUE", "BLACK", "RED", "GREEN", "COLORLESS"]);
 const asCard = o => ({ ...o, id: o.card });
 
 /**
@@ -1780,7 +1782,11 @@ function showDialog() {
         break;
       }
       const preset = (a[4] || []).map(s => options.findIndex(o => JSON.stringify(o) === JSON.stringify(s))).filter(i => i >= 0);
-      picker(a[0], options, Math.max(min, 0), max, preset, [], v => answer(v), min <= 0 ? () => answer([]) : null);
+      // Choosing the colour a mana source makes (three or more colours; two are a question in the decision panel), or which of
+      // its mana abilities to use: a click answers, with no Confirm button (Brett, 2026-11-28)
+      const manaChoice = min === 1 && max === 1 && options.length > 1
+        && (options.every(o => MANA_COLORS.has(o)) || /^Choose a mana ability/.test(a[0] || ""));
+      picker(a[0], options, Math.max(min, 0), max, preset, [], v => answer(v), min <= 0 ? () => answer([]) : null, manaChoice);
       break;
     }
     case "chooseEntitiesForEffect": {
@@ -1823,7 +1829,7 @@ function showDialog() {
    * Choose between {@code min} and {@code max} of {@code options}. Cards are shown as cards; cards
    * that are only revealed (not choosable) are shown dimmed among them.
    */
-  function picker(title, options, min, max, preset, reveal, done, none) {
+  function picker(title, options, min, max, preset, reveal, done, none, instant) {
     box.dataset.min = min; box.dataset.max = max;
     box.dataset.need = String(min);
     const picked = [...preset];
@@ -1836,7 +1842,7 @@ function showDialog() {
         n.querySelector(".pick-num")?.remove();
         if (picked.includes(i) && max > 1 && cards) n.append(el("div", "pick-num", String(picked.indexOf(i) + 1)));
       });
-      confirm.disabled = picked.length < min || picked.length > max;
+      if (confirm) confirm.disabled = picked.length < min || picked.length > max;
       need.textContent = max === 1 ? (min === 1 ? "Choose one" : "Choose up to one")
         : (min === max ? "Choose " + min : "Choose " + (min > 0 ? min + " to " : "up to ") + max) + " (" + picked.length + " chosen)";
     };
@@ -1864,10 +1870,10 @@ function showDialog() {
         n.classList.add("opt");
         n.ondblclick = () => { if (!picked.includes(i)) toggle(i); if (!confirm.disabled) done(picked.slice()); };
       } else {
-        n = el("button", "btn opt", label(o));
+        n = el("button", "btn opt", MANA_COLORS.has(o) ? o.charAt(0) + o.slice(1).toLowerCase() : label(o));
       }
       n.dataset.index = i;
-      n.addEventListener("click", () => toggle(i));
+      n.addEventListener("click", () => instant ? done([i]) : toggle(i));
       nodes.push(n);
       grid.append(n);
     });
@@ -1876,8 +1882,8 @@ function showDialog() {
     const need = el("div", "need");
     actions.append(need);
     if (none) addButton(d.decline || (min === 0 ? "Choose none" : "Cancel"), none);
-    const confirm = addButton("Confirm", () => done(picked.slice()), true);
-    confirm.title = "Space";
+    const confirm = instant ? null : addButton("Confirm", () => done(picked.slice()), true);
+    if (confirm) confirm.title = "Space";
     update();
   }
 

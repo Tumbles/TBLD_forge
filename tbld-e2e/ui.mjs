@@ -1196,6 +1196,20 @@ await page.click('#dialog .opt:text-is("No buyback")');
 await page.click("#dialog .primary");
 check(JSON.stringify((await replyFor(10))?.v) === "[1]", "choosing No buyback answers it");
 
+// the colour a mana source makes, and which of its mana abilities to use: a click answers, with no Confirm button
+call("getChoices", ["Select Mana to Produce", 1, 1, ["WHITE", "BLUE", "RED"], null, null], 20);
+await settle();
+check(await count("#dialog .primary") === 0, "choosing a colour of mana has no Confirm button");
+await page.click('#dialog .opt:text-is("Blue")');
+check(JSON.stringify((await replyFor(20))?.v) === "[1]", "clicking a colour answers it at once");
+await settle();
+call("getChoices", ["Choose a mana ability:", 1, 1, [{ id: 1, text: "{T}: Add {C}." }, { id: 2, text: "{T}: Add {R} or {G}." }], null, null], 21);
+await settle();
+check(await count("#dialog .primary") === 0, "choosing a mana ability has no Confirm button");
+await page.click('#dialog .opt >> nth=1');
+check(JSON.stringify((await replyFor(21))?.v) === "[1]", "clicking a mana ability answers it at once");
+await settle();
+
 // typing in a text field: the space bar types a space and confirms nothing
 call("showInputDialog", ["Name a card", "Choose", null, "", null, false], 9);
 await settle();
