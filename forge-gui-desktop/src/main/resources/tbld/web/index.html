@@ -57,6 +57,24 @@
   #notice { display: none; position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 1000; max-width: 560px;
     padding: 12px 18px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 6px 24px rgba(0,0,0,.5); }
   #notice.shown { display: block; }
+  /* Before game 1 (ready countdown) and between games (sideboarding) */
+  #prematch { display: none; position: fixed; inset: 0; z-index: 90; background: rgba(6, 8, 12, .72); align-items: center; justify-content: center; }
+  #prematch.shown { display: flex; }
+  #prematch .box { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px 24px; width: min(960px, calc(100% - 32px));
+    max-height: calc(100% - 40px); display: flex; flex-direction: column; gap: 12px; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
+  #prematch.ready .box { width: min(420px, calc(100% - 32px)); text-align: center; align-items: center; }
+  #prematch h2 { margin: 0; font-size: 20px; }
+  #prematch .countdown { font-size: 40px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  #prematch .sub { color: var(--muted); }
+  #prematch .err { color: var(--danger); min-height: 1.2em; }
+  #prematch .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .sb-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; overflow: auto; min-height: 0; }
+  .sb-col h3 { margin: 0 0 6px; font-size: 14px; color: var(--muted); font-weight: 600; }
+  .sb-card { display: flex; gap: 8px; padding: 3px 8px; border-radius: 6px; cursor: pointer; align-items: center; }
+  .sb-card:hover { background: var(--panel2); }
+  .sb-card .n { width: 22px; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .sb-card .moved { color: var(--accent); font-size: 12px; margin-left: auto; }
+  #prematch.done .sb-card { cursor: default; opacity: .7; }
   #notice a, #notice button { color: var(--accent); margin-left: 10px; }
   .life { font-size: 22px; font-weight: 800; min-width: 34px; text-align: center; font-variant-numeric: tabular-nums; }
   .life.low { color: var(--danger); }
@@ -527,6 +545,7 @@
 <div id="dialog"></div>
 <div id="preview"></div>
 <div id="notice"></div>
+<div id="prematch"></div>
 <script>
 "use strict";
 /** An online match from the site: /match/<id>, with the seat token in the URL fragment (kept in sessionStorage for reconnects). */
@@ -987,7 +1006,7 @@ function handle(msg) {
       online = msg;
       if (msg.returnUrl) sessionStorage.setItem("tbld.return." + onlineMatch, msg.returnUrl);
       document.getElementById("status").textContent = msg.game ? "Game " + msg.game : "Waiting for your opponent to connect...";
-      if (!state) notice("Waiting for your opponent to connect...");
+      if (!state && !msg.ready) notice("Waiting for your opponent to connect...");
     } else {
       document.getElementById("status").textContent = "Seat " + msg.seat + ". Waiting for the other player...";
       showDecks(msg.decks, msg.deck);
@@ -1003,6 +1022,11 @@ function handle(msg) {
   }
   if (msg.t === "cancelled") { stayClosed = true; notice("This match was cancelled.", ...backLink()); return; }
   if (msg.t === "clock") { clocks = msg; renderClocks(); return; }
+  if (msg.t === "ready") { showReady(msg); return; }
+  if (msg.t === "ready_over") { closePrematch(); return; }
+  if (msg.t === "sideboard") { showSideboard(msg); return; }
+  if (msg.t === "sideboard_refused") { const e = document.querySelector("#prematch .err"); if (e) e.textContent = msg.text; return; }
+  if (msg.t === "sideboard_over") { closePrematch(); return; }
   if (msg.t === "result") { matchResult = msg; showResult(); renderDecision(); return; }
   if (msg.t === "state") { state = msg.state; render(); return; }
   if (msg.t === "reset") {
@@ -2397,7 +2421,98 @@ function paintClock(c) {
   c.textContent = clockText(ms);
   c.classList.toggle("running", clocks.running === c.dataset.side);
   c.classList.toggle("low", ms < 60000);
-  c.title = (c.dataset.side === "mine" ? "Your" : "Your opponent's") + " time left for this game";
+  c.title = (c.dataset.side === "mine" ? "Your" : "Your opponent's") + " time left for this match";
+}
+
+/** The ready countdown (tournament matches) or sideboarding: a panel over the board with its own countdown. */
+let prematchTimer = null;
+function closePrematch() {
+  clearInterval(prematchTimer);
+  prematchTimer = null;
+  const box = document.getElementById("prematch");
+  box.className = "";
+  box.replaceChildren();
+}
+function countdown(node, ms) {
+  const ends = Date.now() + ms;
+  const paint = () => { node.textContent = clockText(ends - Date.now()); };
+  clearInterval(prematchTimer);
+  prematchTimer = setInterval(paint, 250);
+  paint();
+}
+function showReady(msg) {
+  const box = document.getElementById("prematch");
+  const meReady = msg.ready[Number(seat) - 1], oppReady = msg.ready[isMe(1) ? 1 : 0];
+  const inner = el("div", "box");
+  const count = el("div", "countdown");
+  const button = el("button", "btn primary", meReady ? "Ready ✓" : "Ready");
+  button.disabled = meReady;
+  button.onclick = () => { button.disabled = true; send({ t: "ready" }); };
+  inner.append(el("h2", "", "Match starts in"), count,
+    el("div", "sub", "The first game starts when both players are ready, or when the countdown ends."),
+    button, el("div", "sub", oppReady ? "Your opponent is ready." : "Your opponent isn't ready yet."));
+  box.className = "shown ready";
+  box.replaceChildren(inner);
+  countdown(count, msg.left);
+}
+/** Sideboarding before the next game: click a card to move one copy between the deck and the sideboard. */
+let sb = null;
+function showSideboard(msg) {
+  const keep = sb && sb.game === msg.game && !msg.done ? sb.main : null;
+  sb = { game: msg.game, cards: msg.cards, done: msg.done, minMain: msg.minMain, maxSide: msg.maxSide,
+    start: Object.fromEntries(msg.cards.map(c => [c.key, c.main])), main: keep || Object.fromEntries(msg.cards.map(c => [c.key, c.main])) };
+  const box = document.getElementById("prematch");
+  const inner = el("div", "box");
+  const count = el("div", "countdown");
+  count.style.fontSize = "24px";
+  const head = el("div", "row");
+  head.append(el("h2", "", "Sideboarding for game " + msg.game), count);
+  const cols = el("div", "sb-cols");
+  const err = el("div", "err");
+  const confirm = el("button", "btn primary", msg.done ? "Waiting for your opponent…" : "Confirm deck");
+  const reset = el("button", "btn", "Reset");
+  confirm.disabled = reset.disabled = msg.done;
+  const total = c => c.main + c.side;
+  const byCost = (a, b) => (a.type.includes("Land") - b.type.includes("Land")) || a.cmc - b.cmc || a.name.localeCompare(b.name);
+  const paint = () => {
+    const mainN = sb.cards.reduce((n, c) => n + sb.main[c.key], 0);
+    const sideN = sb.cards.reduce((n, c) => n + total(c) - sb.main[c.key], 0);
+    const col = (title, inMain) => {
+      const box = el("div", "sb-col");
+      box.append(el("h3", "", title + " (" + (inMain ? mainN : sideN) + ")"));
+      for (const c of [...sb.cards].sort(byCost)) {
+        const n = inMain ? sb.main[c.key] : total(c) - sb.main[c.key];
+        if (!n) continue;
+        const row = el("div", "sb-card");
+        row.dataset.key = c.key;
+        row.dataset.pile = inMain ? "main" : "side";
+        row.append(el("span", "n", String(n)), el("span", "", c.name));
+        const moved = sb.main[c.key] - sb.start[c.key];
+        if (moved && inMain === moved > 0) row.append(el("span", "moved", (moved > 0 ? "+" : "") + moved));
+        hoverable(row, { name: c.name, img: c.img, type: c.type });
+        row.onclick = () => {
+          if (sb.done) return;
+          sb.main[c.key] += inMain ? -1 : 1;
+          err.textContent = "";
+          paint();
+        };
+        box.append(row);
+      }
+      return box;
+    };
+    cols.replaceChildren(col("Deck", true), col("Sideboard", false));
+    if (!sb.done) confirm.disabled = mainN < sb.minMain || sideN > sb.maxSide;
+    confirm.title = mainN < sb.minMain ? "Your deck needs at least " + sb.minMain + " cards." : sideN > sb.maxSide ? "Your sideboard can have at most " + sb.maxSide + " cards." : "";
+  };
+  confirm.onclick = () => { confirm.disabled = true; send({ t: "sideboard", main: sb.main }); };
+  reset.onclick = () => { sb.main = { ...sb.start }; err.textContent = ""; paint(); };
+  const buttons = el("div", "row");
+  buttons.append(confirm, reset, el("span", "sub", "Click a card to move one copy. If time runs out, you play your deck from the last game."));
+  inner.append(head, cols, err, buttons);
+  box.className = "shown" + (msg.done ? " done" : "");
+  box.replaceChildren(inner);
+  paint();
+  countdown(count, msg.left);
 }
 
 document.getElementById("concede").onclick = () => {

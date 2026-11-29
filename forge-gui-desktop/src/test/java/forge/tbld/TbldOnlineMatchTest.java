@@ -216,6 +216,161 @@ public class TbldOnlineMatchTest extends AITest {
         }
     }
 
+    @Test(timeOut = 240000)
+    public void readyCountdownSideboardingAndMatchClock() throws Exception {
+        final Sink sink = new Sink(0);
+        final TbldWebServer server = new TbldWebServer(2, seat -> TbldWebServer.testDeck(), SECRET, false);
+        final int port = server.start(0);
+        final HttpClient http = HttpClient.newHttpClient();
+        TbldBot f1 = null;
+        TbldBot f2 = null;
+        TbldBot g1 = null;
+        try {
+            // F: best of 3 with a long ready countdown, a 10-minute match clock and 3 seconds to sideboard
+            final String sideboard = "[{\"name\":\"Sacred Wolf\",\"count\":3}]";
+            final String f = spec("F", 3, 600, 180, RED, GREEN, sink.url())
+                    .replace("\"disconnectSeconds\"", "\"readySeconds\":600,\"sideboardSeconds\":3,\"disconnectSeconds\"")
+                    .replaceFirst("\"sideboard\":\\[\\]", "\"sideboard\":" + sideboard);
+            AssertJUnit.assertEquals(201, call(http, port, "POST", "/internal/matches", f, SECRET).statusCode());
+            // G: a 2-second ready countdown; seat 2 never connects and loses 3 seconds after it ends
+            final String g = spec("G", 1, null, 3, RED, GREEN, sink.url()).replace("\"disconnectSeconds\"", "\"readySeconds\":2,\"disconnectSeconds\"");
+            final long gCreated = System.currentTimeMillis();
+            AssertJUnit.assertEquals(201, call(http, port, "POST", "/internal/matches", g, SECRET).statusCode());
+            final long exp = System.currentTimeMillis() / 1000 + 3600;
+            f1 = new TbldBot(http, port, "F", token("u1", "F", 1, exp, SECRET), 1);
+            f2 = new TbldBot(http, port, "F", token("u2", "F", 2, exp, SECRET), 2);
+            g1 = new TbldBot(http, port, "G", token("u1", "G", 1, exp, SECRET), 1);
+
+            // Both connected, nobody ready: no game
+            final TbldBot a = f1;
+            final TbldBot b = f2;
+            AssertJUnit.assertTrue(waitFor(() -> of(a, "ready") != null && of(b, "ready") != null, 10));
+            AssertJUnit.assertTrue(of(a, "ready").get("left").getAsLong() > 590_000);
+            final JsonObject readyMsg = new JsonObject();
+            readyMsg.addProperty("t", "ready");
+            f1.sendMessage(readyMsg);
+            AssertJUnit.assertTrue(waitFor(() -> "[true,false]".equals(of(b, "ready").getAsJsonArray("ready").toString()), 5));
+            Thread.sleep(1500);
+            AssertJUnit.assertTrue("no game before both are ready: " + sink.all("F", null), sink.all("F", null).isEmpty());
+            f2.sendMessage(readyMsg);
+            AssertJUnit.assertTrue(waitFor(() -> sink.of("F", "match_started") != null, 10));
+            AssertJUnit.assertNotNull(of(a, "ready_over"));
+
+            // Seat 2 concedes game 1; both are offered sideboarding; seat 1 takes out 3 Searing Touch for the 3 Sacred Wolf
+            AssertJUnit.assertTrue(waitFor(() -> b.state != null && !b.gameOver, 60));
+            f2.concede();
+            AssertJUnit.assertTrue("sideboarding: " + a.matchMessages, waitFor(() -> of(a, "sideboard") != null && of(b, "sideboard") != null, 30));
+            final JsonObject offer = of(a, "sideboard");
+            AssertJUnit.assertEquals(2, offer.get("game").getAsInt());
+            AssertJUnit.assertFalse(offer.get("done").getAsBoolean());
+            final JsonObject main = new JsonObject();
+            int wolf = -1;
+            for (final var e : offer.getAsJsonArray("cards")) {
+                final JsonObject c = e.getAsJsonObject();
+                final String name = c.get("name").getAsString();
+                int n = c.get("main").getAsInt();
+                if (name.equals("Searing Touch")) {
+                    n -= 3;
+                } else if (name.equals("Sacred Wolf")) {
+                    AssertJUnit.assertEquals(3, c.get("side").getAsInt());
+                    wolf = c.get("key").getAsInt();
+                    n = 3;
+                }
+                main.addProperty(c.get("key").getAsString(), n);
+            }
+            final JsonObject tooSmall = main.deepCopy();
+            tooSmall.addProperty(String.valueOf(wolf), 0);
+            f1.sendMessage(choice(tooSmall));
+            AssertJUnit.assertTrue(waitFor(() -> of(a, "sideboard_refused") != null, 5));
+            f1.sendMessage(choice(main));
+            AssertJUnit.assertTrue(waitFor(() -> of(a, "sideboard").get("done").getAsBoolean(), 5));
+            // Seat 2 never confirms: after 3 seconds game 2 starts with the decks as chosen
+            AssertJUnit.assertTrue(waitFor(() -> of(a, "sideboard_over") != null, 10));
+            AssertJUnit.assertTrue(waitFor(() -> b.state != null && !b.gameOver && b.results.size() == 1, 60));
+            // The clock wasn't reset for game 2: the clocks after sideboarding are no higher than before
+            final int over = indexOf(a, "sideboard_over");
+            AssertJUnit.assertTrue(waitFor(() -> a.matchMessages.subList(over, a.matchMessages.size()).stream()
+                    .anyMatch(m -> "clock".equals(m.get("t").getAsString())), 10));
+            JsonObject before = null;
+            JsonObject after = null;
+            for (int k = 0; k < a.matchMessages.size(); k++) {
+                final JsonObject m = a.matchMessages.get(k);
+                if ("clock".equals(m.get("t").getAsString())) {
+                    if (k < over) {
+                        before = m;
+                    } else if (after == null) {
+                        after = m;
+                    }
+                }
+            }
+            AssertJUnit.assertNotNull(before);
+            AssertJUnit.assertTrue("someone's clock ran in game 1: " + before,
+                    Math.min(before.get("mine").getAsLong(), before.get("opp").getAsLong()) < 600_000);
+            AssertJUnit.assertTrue("not reset: " + before + " then " + after, after.get("mine").getAsLong() <= before.get("mine").getAsLong()
+                    && after.get("opp").getAsLong() <= before.get("opp").getAsLong());
+
+            // Seat 1 concedes game 2; before game 3 seat 1's deck still has the wolves in it
+            final int sent = a.matchMessages.size();
+            f1.concede();
+            AssertJUnit.assertTrue(waitFor(() -> a.matchMessages.subList(sent, a.matchMessages.size()).stream()
+                    .anyMatch(m -> "sideboard".equals(m.get("t").getAsString())), 30));
+            final JsonObject again = of(a, "sideboard");
+            AssertJUnit.assertEquals(3, again.get("game").getAsInt());
+            for (final var e : again.getAsJsonArray("cards")) {
+                final JsonObject c = e.getAsJsonObject();
+                if (c.get("name").getAsString().equals("Sacred Wolf")) {
+                    AssertJUnit.assertEquals(3, c.get("main").getAsInt());
+                    AssertJUnit.assertEquals(0, c.get("side").getAsInt());
+                }
+                if (c.get("name").getAsString().equals("Searing Touch")) {
+                    AssertJUnit.assertEquals(3, c.get("side").getAsInt());
+                }
+            }
+            AssertJUnit.assertEquals(List.of("match_started", "game_ended", "game_ended"), types(sink.all("F", null)));
+
+            // G started without anyone pressing Ready; the absent seat lost by disconnect after the countdown and 3 seconds
+            AssertJUnit.assertTrue(waitFor(() -> sink.of("G", "match_ended") != null, 30));
+            AssertJUnit.assertEquals(List.of("match_started", "game_ended", "match_ended"), types(sink.all("G", null)));
+            AssertJUnit.assertEquals("disconnect", sink.of("G", "match_ended").get("reason").getAsString());
+            AssertJUnit.assertTrue(System.currentTimeMillis() - gCreated >= 5000);
+        } finally {
+            for (final TbldBot x : new TbldBot[] { f1, f2, g1 }) {
+                if (x != null) {
+                    x.close();
+                }
+            }
+            server.stop();
+            sink.stop();
+        }
+    }
+
+    private static JsonObject choice(final JsonObject main) {
+        final JsonObject o = new JsonObject();
+        o.addProperty("t", "sideboard");
+        o.add("main", main);
+        return o;
+    }
+
+    private static int indexOf(final TbldBot bot, final String type) {
+        for (int k = 0; k < bot.matchMessages.size(); k++) {
+            if (type.equals(bot.matchMessages.get(k).get("t").getAsString())) {
+                return k;
+            }
+        }
+        return -1;
+    }
+
+    /** The bot's latest match message of this type. */
+    private static JsonObject of(final TbldBot bot, final String type) {
+        JsonObject found = null;
+        for (final JsonObject m : bot.matchMessages) {
+            if (type.equals(m.get("t").getAsString())) {
+                found = m;
+            }
+        }
+        return found;
+    }
+
     // ------------------------------------------------------------------ helpers
 
     /** The stacks of the server's and the games' threads, for a failure report. */

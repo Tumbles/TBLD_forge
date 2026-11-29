@@ -41,9 +41,10 @@ import java.util.concurrent.atomic.AtomicReferenceArray;
 
 /**
  * One match for the TBLD site, as its {@code docs/game-server-api.md} describes: the players and decks
- * from {@code POST /internal/matches}, one browser connection per seat (seat tokens), games until a player
- * has won more than half of "best of", the chess clock, the disconnect rule, and the events posted to the
- * site, in order and retried.
+ * from {@code POST /internal/matches}, one browser connection per seat (seat tokens), the ready countdown,
+ * games until a player has won more than half of "best of" (or leads once "best of" games are played: no
+ * drawn matches), sideboarding between games with its own timer, the match clock, the disconnect rule, and
+ * the events posted to the site, in order and retried.
  */
 public final class TbldOnlineMatch {
 
@@ -78,9 +79,13 @@ public final class TbldOnlineMatch {
     private final TbldWebServer server;
     private final String id;
     private final int bestOf;
-    /** Each player's time for each game; 0 for no clock. */
+    /** Each player's time for the whole match, shared by its games; 0 for no clock. */
     private final long clockMillis;
     private final long disconnectMillis;
+    /** The ready countdown before game 1 (tournament matches); 0 for none: game 1 starts once every seat has connected. */
+    private final long readyMillis;
+    /** Each player's time to sideboard before each game after the first; 0 for no sideboarding. */
+    private final long sideboardMillis;
     private final List<Seat> players;
     private final String eventsUrl;
     private final String returnUrl;
@@ -114,8 +119,23 @@ public final class TbldOnlineMatch {
     private int forcedLoser = -1;
     private String forcedReason;
     private long forcedAt;
-    /** The seat index that lost the match by staying disconnected, or -1. */
-    private int disconnectLoser = -1;
+    /** The seat index that lost the match by staying disconnected or running out of time, or -1; and why. */
+    private int matchLoser = -1;
+    private String matchLoseReason;
+    /** Seats that have pressed Ready (ready countdown). */
+    private final boolean[] ready;
+    /** Between games: the players are sideboarding for game {@link #sideboardGame} until {@link #sideboardEndsAt}. */
+    private boolean sideboarding;
+    private int sideboardGame;
+    private long sideboardEndsAt;
+    private final boolean[] sideboardDone;
+    /** Each seat's distinct cards (main deck, then sideboard), whose places are the keys of the sideboarding messages. */
+    private final List<List<PaperCard>> sideboardCards = new ArrayList<>();
+    /** Each seat's confirmed main deck for the next game, or null to keep the last one. */
+    private final CardPool[] chosenMain;
+    /** The main deck's least size and the sideboard's greatest, from the decks the match was created with. */
+    private final int[] minMain;
+    private final int[] maxSide;
     private long overAt;
     private long lastTick;
     private long lastClockSent;
@@ -124,23 +144,49 @@ public final class TbldOnlineMatch {
     private JsonObject lastResult;
 
     private TbldOnlineMatch(final TbldWebServer server, final String id, final int bestOf, final long clockMillis,
-            final long disconnectMillis, final List<Seat> players, final String eventsUrl, final String returnUrl) {
+            final long disconnectMillis, final long readyMillis, final long sideboardMillis, final List<Seat> players,
+            final String eventsUrl, final String returnUrl) {
         this.server = server;
         this.id = id;
         this.bestOf = bestOf;
         this.clockMillis = clockMillis;
         this.disconnectMillis = disconnectMillis;
+        this.readyMillis = readyMillis;
+        this.sideboardMillis = sideboardMillis;
         this.players = List.copyOf(players);
         this.eventsUrl = eventsUrl;
         this.returnUrl = returnUrl;
         final int n = players.size();
         this.channels = new AtomicReferenceArray<>(n);
         this.disconnectedSince = new long[n];
-        Arrays.fill(disconnectedSince, createdAt);
+        // Time before the ready countdown ends doesn't count
+        Arrays.fill(disconnectedSince, readyEndsAt());
         this.everConnected = new boolean[n];
         this.clockLeft = new long[n];
+        Arrays.fill(clockLeft, clockMillis);
         this.wins = new int[n];
         this.concessionPending = new boolean[n];
+        this.ready = new boolean[n];
+        this.sideboardDone = new boolean[n];
+        this.chosenMain = new CardPool[n];
+        this.minMain = new int[n];
+        this.maxSide = new int[n];
+        for (int i = 0; i < n; i++) {
+            final Deck d = players.get(i).deck();
+            final List<PaperCard> distinct = new ArrayList<>();
+            for (final DeckSection sec : List.of(DeckSection.Main, DeckSection.Sideboard)) {
+                if (d.has(sec)) {
+                    for (final var e : d.get(sec)) {
+                        if (!distinct.contains(e.getKey())) {
+                            distinct.add(e.getKey());
+                        }
+                    }
+                }
+            }
+            sideboardCards.add(distinct);
+            minMain[i] = Math.min(60, d.getMain().countAll());
+            maxSide[i] = Math.max(15, d.has(DeckSection.Sideboard) ? d.get(DeckSection.Sideboard).countAll() : 0);
+        }
         for (int i = 0; i < n; i++) {
             final int index = i;
             seats.add(new BrowserSeat(i + 1, () -> channels.get(index)));
@@ -175,6 +221,8 @@ public final class TbldOnlineMatch {
                 }
             }
             final long disconnect = (o.has("disconnectSeconds") ? o.get("disconnectSeconds").getAsLong() : 180) * 1000;
+            final long readyMillis = seconds(o, "readySeconds") * 1000;
+            final long sideboardMillis = seconds(o, "sideboardSeconds") * 1000;
             final JsonArray ps = o.getAsJsonArray("players");
             if (ps == null || ps.size() != 2) {
                 throw new BadMatch("A match has two players.", List.of());
@@ -216,7 +264,8 @@ public final class TbldOnlineMatch {
                     throw new BadMatch("Every player needs a userId.", List.of());
                 }
             }
-            return new TbldOnlineMatch(server, id, bestOf, clock, disconnect, players, str(o, "eventsUrl"), str(o, "returnUrl"));
+            return new TbldOnlineMatch(server, id, bestOf, clock, disconnect, readyMillis, sideboardMillis, players,
+                    str(o, "eventsUrl"), str(o, "returnUrl"));
         } catch (final RuntimeException e) {
             throw new BadMatch("The match description is malformed: " + e.getMessage(), List.of());
         }
@@ -251,6 +300,20 @@ public final class TbldOnlineMatch {
             card = db.getCard(name, "TBLD");
         }
         return card != null ? card : db.getCard(name);
+    }
+
+    /** A number of seconds, 0 when missing or null. */
+    private static long seconds(final JsonObject o, final String key) {
+        final JsonElement e = o.get(key);
+        final long v = e == null || e.isJsonNull() ? 0 : e.getAsLong();
+        if (v < 0) {
+            throw new IllegalArgumentException(key + " must not be negative");
+        }
+        return v;
+    }
+
+    private long readyEndsAt() {
+        return createdAt + readyMillis;
     }
 
     private static String str(final JsonObject o, final String key) {
@@ -303,13 +366,19 @@ public final class TbldOnlineMatch {
         if (clockMillis > 0) {
             write(ch, clocks(i, lastRunning));
         }
+        if (readyMillis > 0 && !started) {
+            broadcast(readyMessage());
+        }
+        if (sideboarding) {
+            write(ch, sideboardMessage(i));
+        }
         maybeStart();
     }
 
     /** A seat's connection closed. */
     synchronized void disconnected(final int seat, final Channel ch) {
         if (channels.compareAndSet(seat - 1, ch, null)) {
-            disconnectedSince[seat - 1] = System.currentTimeMillis();
+            disconnectedSince[seat - 1] = Math.max(System.currentTimeMillis(), readyEndsAt());
         }
     }
 
@@ -318,6 +387,10 @@ public final class TbldOnlineMatch {
         final String type = msg.has("t") ? msg.get("t").getAsString() : "";
         if ("act".equals(type) && msg.has("m") && "concede".equals(msg.get("m").getAsString())) {
             concede(seat - 1);
+        } else if ("ready".equals(type)) {
+            setReady(seat - 1);
+        } else if ("sideboard".equals(type)) {
+            sideboard(seat - 1, msg);
         } else if (!"restart".equals(type) && !"deck".equals(type)) {
             seats.get(seat - 1).receive(msg);
         }
@@ -338,8 +411,176 @@ public final class TbldOnlineMatch {
         o.addProperty("bestOf", bestOf);
         o.addProperty("game", game);
         o.addProperty("clock", clockMillis > 0);
+        o.addProperty("ready", readyMillis > 0 && !started);
         o.addProperty("returnUrl", returnUrl);
         return o;
+    }
+
+    // ------------------------------------------------------------------ the ready countdown
+
+    /** A player pressed Ready. Game 1 starts when both have (or when the countdown ends). */
+    private synchronized void setReady(final int i) {
+        if (readyMillis == 0 || started || over || deleted || ready[i]) {
+            return;
+        }
+        ready[i] = true;
+        log("seat " + (i + 1) + " is ready");
+        broadcast(readyMessage());
+        maybeStart();
+    }
+
+    private JsonObject readyMessage() {
+        final JsonObject o = message("ready");
+        o.addProperty("left", Math.max(0, readyEndsAt() - System.currentTimeMillis()));
+        final JsonArray r = new JsonArray();
+        for (final boolean b : ready) {
+            r.add(b);
+        }
+        o.add("ready", r);
+        return o;
+    }
+
+    // ------------------------------------------------------------------ sideboarding
+
+    /** Starts sideboarding for game {@code next}, or the game itself when nobody has a sideboard. Holds the lock. */
+    private void beginSideboarding(final int next) {
+        boolean any = false;
+        for (int i = 0; i < players.size(); i++) {
+            final Deck d = registered.get(i).getDeck();
+            sideboardDone[i] = !d.has(DeckSection.Sideboard) || d.get(DeckSection.Sideboard).isEmpty();
+            chosenMain[i] = null;
+            any |= !sideboardDone[i];
+        }
+        if (sideboardMillis == 0 || !any) {
+            startGame(next);
+            return;
+        }
+        log("sideboarding for game " + next);
+        sideboarding = true;
+        sideboardGame = next;
+        sideboardEndsAt = System.currentTimeMillis() + sideboardMillis;
+        for (int i = 0; i < players.size(); i++) {
+            write(channels.get(i), sideboardMessage(i));
+        }
+    }
+
+    /**
+     * What seat index {@code i} sideboards: each distinct card ({@code key}, name, picture) with its count in
+     * the main deck and in the sideboard, the time left, and whether the player has confirmed.
+     */
+    private JsonObject sideboardMessage(final int i) {
+        final JsonObject o = message("sideboard");
+        o.addProperty("game", sideboardGame);
+        o.addProperty("left", Math.max(0, sideboardEndsAt - System.currentTimeMillis()));
+        o.addProperty("done", sideboardDone[i]);
+        o.addProperty("minMain", minMain[i]);
+        o.addProperty("maxSide", maxSide[i]);
+        final Deck d = registered.get(i).getDeck();
+        final CardPool main = chosenMain[i] != null ? chosenMain[i] : d.getMain();
+        final JsonArray cards = new JsonArray();
+        final List<PaperCard> distinct = sideboardCards.get(i);
+        for (int k = 0; k < distinct.size(); k++) {
+            final PaperCard c = distinct.get(k);
+            final int total = count(d, c);
+            final JsonObject x = new JsonObject();
+            x.addProperty("key", k);
+            x.addProperty("name", c.getName());
+            x.addProperty("img", TbldPictures.urlFor(c.getName(), c.getArtIndex()));
+            x.addProperty("type", c.getRules().getType().toString());
+            x.addProperty("cmc", c.getRules().getManaCost().getCMC());
+            x.addProperty("main", main.count(c));
+            x.addProperty("side", total - main.count(c));
+            cards.add(x);
+        }
+        o.add("cards", cards);
+        return o;
+    }
+
+    private static int count(final Deck d, final PaperCard c) {
+        return d.getMain().count(c) + (d.has(DeckSection.Sideboard) ? d.get(DeckSection.Sideboard).count(c) : 0);
+    }
+
+    /**
+     * A player confirms their deck for the next game: {@code main} gives each key's count in the main deck.
+     * A choice that isn't the player's cards, or makes the main deck too small or the sideboard too large, is refused.
+     */
+    private synchronized void sideboard(final int i, final JsonObject msg) {
+        if (!sideboarding || sideboardDone[i] || !msg.has("main") || !msg.get("main").isJsonObject()) {
+            return;
+        }
+        final Deck d = registered.get(i).getDeck();
+        final List<PaperCard> distinct = sideboardCards.get(i);
+        final CardPool main = new CardPool();
+        int mainSize = 0;
+        int total = 0;
+        try {
+            for (final var e : msg.getAsJsonObject("main").entrySet()) {
+                final int k = Integer.parseInt(e.getKey());
+                final int n = e.getValue().getAsInt();
+                if (k < 0 || k >= distinct.size() || n < 0 || n > count(d, distinct.get(k))) {
+                    throw new IllegalArgumentException("bad count");
+                }
+                if (n > 0) {
+                    main.add(distinct.get(k), n);
+                    mainSize += n;
+                }
+            }
+        } catch (final RuntimeException e) {
+            write(channels.get(i), refusal("That isn't your deck."));
+            return;
+        }
+        for (final PaperCard c : distinct) {
+            total += count(d, c);
+        }
+        if (mainSize < minMain[i]) {
+            write(channels.get(i), refusal("Your deck needs at least " + minMain[i] + " cards."));
+            return;
+        }
+        if (total - mainSize > maxSide[i]) {
+            write(channels.get(i), refusal("Your sideboard can have at most " + maxSide[i] + " cards."));
+            return;
+        }
+        chosenMain[i] = main;
+        sideboardDone[i] = true;
+        log("seat " + (i + 1) + " sideboarded");
+        write(channels.get(i), sideboardMessage(i));
+        boolean all = true;
+        for (final boolean b : sideboardDone) {
+            all &= b;
+        }
+        if (all) {
+            finishSideboarding();
+        }
+    }
+
+    private static JsonObject refusal(final String text) {
+        final JsonObject o = message("sideboard_refused");
+        o.addProperty("text", text);
+        return o;
+    }
+
+    /** Every player has confirmed a deck or run out of time: the confirmed decks are used, and the next game starts. Holds the lock. */
+    private void finishSideboarding() {
+        sideboarding = false;
+        for (int i = 0; i < players.size(); i++) {
+            if (chosenMain[i] == null) {
+                continue;
+            }
+            final Deck d = registered.get(i).getDeck();
+            final CardPool all = new CardPool();
+            all.addAll(d.getMain());
+            all.addAll(d.getOrCreate(DeckSection.Sideboard));
+            for (final var e : chosenMain[i]) {
+                all.remove(e.getKey(), e.getValue());
+            }
+            d.getMain().clear();
+            d.getMain().addAll(chosenMain[i]);
+            d.get(DeckSection.Sideboard).clear();
+            d.get(DeckSection.Sideboard).addAll(all);
+            chosenMain[i] = null;
+        }
+        broadcast(message("sideboard_over"));
+        startGame(sideboardGame);
     }
 
     private static JsonObject message(final String type) {
@@ -372,11 +613,19 @@ public final class TbldOnlineMatch {
             return;
         }
         for (int i = 0; i < players.size(); i++) {
-            if (!connected(i)) {
+            if (!connected(i) || (readyMillis > 0 && !ready[i])) {
                 return;
             }
         }
+        begin();
+    }
+
+    /** Starts game 1. Holds the lock. */
+    private void begin() {
         started = true;
+        if (readyMillis > 0) {
+            broadcast(message("ready_over"));
+        }
         post(event("match_started"));
         startGame(1);
     }
@@ -390,7 +639,6 @@ public final class TbldOnlineMatch {
         forcedReason = null;
         forcedAt = 0;
         lastResult = null;
-        Arrays.fill(clockLeft, clockMillis);
         Arrays.fill(concessionPending, false);
         lastRunning = -2;
         final boolean first = number == 1;
@@ -465,24 +713,26 @@ public final class TbldOnlineMatch {
         e.addProperty("reason", reason);
         e.add("log", log);
         post(e);
-        final boolean done = disconnectLoser >= 0 || (winner != null && wins[winner - 1] * 2 > bestOf) || game >= bestOf;
+        // No drawn matches: once "best of" games are played, games go on until a player leads
+        final boolean done = matchLoser >= 0 || (winner != null && wins[winner - 1] * 2 > bestOf)
+                || (game >= bestOf && wins[0] != wins[1]);
         if (!done) {
             lastResult = result(winner, reason, false, null);
             broadcast(lastResult);
             final int next = game + 1;
             server.scheduler().schedule(() -> {
                 synchronized (this) {
-                    if (!over && !deleted && game == next - 1) {
-                        startGame(next);
+                    if (!over && !deleted && game == next - 1 && !gameRunning && !sideboarding) {
+                        beginSideboarding(next);
                     }
                 }
             }, BETWEEN_GAMES_MILLIS, TimeUnit.MILLISECONDS);
             return;
         }
-        if (disconnectLoser >= 0) {
-            endMatch(winner, reason, other(disconnectLoser) + 1, "disconnect");
+        if (matchLoser >= 0) {
+            endMatch(winner, reason, other(matchLoser) + 1, matchLoseReason);
         } else {
-            endMatch(winner, reason, wins[0] > wins[1] ? Integer.valueOf(1) : wins[1] > wins[0] ? Integer.valueOf(2) : null, reason);
+            endMatch(winner, reason, wins[0] > wins[1] ? Integer.valueOf(1) : Integer.valueOf(2), reason);
         }
     }
 
@@ -492,6 +742,7 @@ public final class TbldOnlineMatch {
         over = true;
         overAt = System.currentTimeMillis();
         gameRunning = false;
+        sideboarding = false;
         final JsonObject e = event("match_ended");
         e.addProperty("winnerSeat", winner);
         e.addProperty("reason", reason);
@@ -542,12 +793,22 @@ public final class TbldOnlineMatch {
             anyConnected |= b;
         }
         if (!anyConnected) {
-            if (now - createdAt >= disconnectMillis) {
+            if (now - readyEndsAt() >= disconnectMillis) {
                 endMatch(null, "abandoned", null, "abandoned");
             }
             return;
         }
-        if (disconnectLoser < 0) {
+        if (!started && readyMillis > 0 && now >= readyEndsAt()) {
+            log("the ready countdown has ended");
+            begin();
+            return;
+        }
+        if (sideboarding && now >= sideboardEndsAt) {
+            log("sideboarding time is up");
+            finishSideboarding();
+            return;
+        }
+        if (matchLoser < 0) {
             for (int i = 0; i < players.size(); i++) {
                 if (disconnectedSince[i] > 0 && now - disconnectedSince[i] >= disconnectMillis) {
                     loseByDisconnect(i);
@@ -576,16 +837,21 @@ public final class TbldOnlineMatch {
         }
         if (clockMillis > 0 && gameRunning && forcedLoser < 0) {
             int running = -1;
+            boolean ranOut = false;
             for (int i = 0; i < seats.size(); i++) {
                 if (seats.get(i).isDeciding()) {
                     running = i;
                     clockLeft[i] = Math.max(0, clockLeft[i] - dt);
                     if (clockLeft[i] == 0) {
+                        // The clock covers the whole match: out of time loses the match
+                        matchLoser = i;
+                        matchLoseReason = "timeout";
+                        ranOut = true;
                         forfeit(i, "timeout");
                     }
                 }
             }
-            if (running != lastRunning || now - lastClockSent >= 1000) {
+            if (ranOut || running != lastRunning || now - lastClockSent >= 1000) {
                 lastRunning = running;
                 lastClockSent = now;
                 for (int i = 0; i < seats.size(); i++) {
@@ -605,7 +871,8 @@ public final class TbldOnlineMatch {
 
     /** Seat index {@code i} has been disconnected too long and loses the match. Holds the lock. */
     private void loseByDisconnect(final int i) {
-        disconnectLoser = i;
+        matchLoser = i;
+        matchLoseReason = "disconnect";
         if (gameRunning) {
             // finishGame ends the match once the game has ended
             forfeit(i, "disconnect");

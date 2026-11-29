@@ -11,7 +11,7 @@ Items 1 to 6 of the contract's "Order of the game server work":
 3. **Internal API** with `Authorization: Bearer <GAME_SERVER_SECRET>` (constant-time compare): `POST /internal/matches` (201, 200 when it exists), `DELETE /internal/matches/<id>` (204/404; closes the connections with `{t:"cancelled"}`, posts nothing), `GET /internal/health` (`{matches}`: those not over).
 4. **Seat tokens** (`TbldSeatToken`, HS256): `/ws?match=<id>&token=<jwt>` is accepted only when the signature, `exp`, match and seat's user id all check out; otherwise `{t:"refused", reason: "token"|"unknown", returnUrl}` and close (code 4001). A second connection for a seat replaces the first (`{t:"replaced"}` to the old one). The client is served at `/match/<id>`.
 5. **Events to the site**: `match_started`, `game_ended` (with the game log), `match_ended`, posted in order per match from one thread each, retried with backoff (1 s doubling to 30 s) for 15 minutes; 404 stops all events for that match; 400/401 drop the event (logged).
-6. **Clock and disconnect rule** (`TbldOnlineMatch.tick`, every 250 ms on the `tbld-clock` thread): a player's time runs while the engine waits for them (`BrowserSeat.isDeciding`: a question sent to the browser, or an input on their input queue such as priority, mulligan or targets). Time resets each game. Out of time loses the game (`timeout`). Disconnected for `disconnectSeconds` in a row loses the match (`disconnect`); a seat that never connects counts from the match's creation; nobody connecting ends it `abandoned`.
+6. **Clock and disconnect rule** (`TbldOnlineMatch.tick`, every 250 ms on the `tbld-clock` thread): a player's time runs while the engine waits for them (`BrowserSeat.isDeciding`: a question sent to the browser, or an input on their input queue such as priority, mulligan or targets). Since 2026-11-29 the clock covers the whole match (not reset between games, not running while sideboarding), and out of time loses the match (`timeout`). Disconnected for `disconnectSeconds` in a row loses the match (`disconnect`); a seat that never connects counts from the match's creation; nobody connecting ends it `abandoned`.
 
 Also:
 - **Best of 3** works without sideboarding (Forge's sideboard question is answered on the server with no change). After a game, the players see the result for 5 s (`-Dtbld.betweenGamesMillis`), then `HostedMatch.continueMatch()` starts the next; the loser of the last game chooses play or draw (Forge's rule).
@@ -43,7 +43,7 @@ Run on Brett's PC with the real pool: the site on :3000, this server on :8095, t
 
 ## Not done
 
-- Item 7 (sideboarding between games; needs a sideboard screen) and item 8 (Duplex).
+- Item 8 (Duplex). Items 6 and 7 were finished on 2026-11-29: the ready countdown (`readySeconds`), no drawn matches, sideboarding between games with its timer (`sideboardSeconds`) and the client's sideboarding panel (click a card to move one copy; Confirm; Reset). Tested with bots in `TbldOnlineMatchTest`; not yet tried by a person.
 - Draw offers and conceding the match (only games can be conceded).
 - A game whose engine thread dies (an exception) leaves its match waiting; the disconnect and forfeit rules don't cover it. Watch the logs.
 - The clock isn't shown ticking between the server's once-a-second updates, and the clock of a player who is asked a question by the server alone (none today) wouldn't run.

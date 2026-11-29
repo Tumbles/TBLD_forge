@@ -77,6 +77,8 @@ final class TbldBot implements WebSocket.Listener {
     /** An online match's latest clocks and its game results. */
     volatile JsonObject lastClock;
     final List<JsonObject> results = new CopyOnWriteArrayList<>();
+    /** An online match's clock, ready countdown and sideboarding messages, in order. */
+    final List<JsonObject> matchMessages = new CopyOnWriteArrayList<>();
     volatile int maxTurn;
     volatile int maxLands;
     volatile boolean castCreature;
@@ -265,6 +267,11 @@ final class TbldBot implements WebSocket.Listener {
         send(o);
     }
 
+    /** Sends a message as the browser would (Ready, a sideboarding choice). */
+    void sendMessage(final JsonObject o) {
+        send(o);
+    }
+
     void restart() {
         final JsonObject o = new JsonObject();
         o.addProperty("t", "restart");
@@ -321,6 +328,9 @@ final class TbldBot implements WebSocket.Listener {
     private synchronized void handle(final JsonObject msg) {
         lastMessage = System.currentTimeMillis();
         final String t = msg.get("t").getAsString();
+        if (List.of("ready", "ready_over", "sideboard", "sideboard_refused", "sideboard_over", "clock").contains(t)) {
+            matchMessages.add(msg);
+        }
         switch (t) {
             case "clock" -> lastClock = msg;
             case "result" -> results.add(msg);
