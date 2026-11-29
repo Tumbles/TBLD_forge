@@ -916,6 +916,7 @@ const landsBox = await page.locator('#half-me .landstack').boundingBox();
 check(autoBox && autoBox.y > landsBox.y + landsBox.height - 1 && autoBox.y + autoBox.height < handBox.y + handBox.height
   && JSON.stringify(await page.locator("#buttons button").allTextContents()) === '["Cancel"]',
   "while paying, Auto sits between the hand and the lands, and Cancel stays in the decision panel");
+check(JSON.stringify(await page.locator("#paybtn button").allTextContents()) === '["Auto","Cancel"]', "a Cancel button sits beside Auto too");
 n = received.length;
 await page.keyboard.press(" ");
 check(!!(await waitFor(() => received.slice(n).find(m => m.t === "act" && m.m === "ok"), "Auto")), "the space bar presses Auto");
@@ -1063,7 +1064,11 @@ await settle();
 check(await count("#paybtn button:text-is('Confirm X = 2')") === 1 && await count("#buttons button:text-is('Confirm X = 2')") === 0, "the button that confirms X sits in the player's bar too");
 call("updateButtons", [{ player: 1 }, "Auto", "Decline", true, true, false]);
 await settle();
-check(await count("#buttons button:text-is('Decline')") === 1, "a payment for an effect shows a Decline button");
+check(await count("#buttons button:text-is('Decline')") === 1 && await count("#paybtn button:text-is('Decline')") === 1,
+  "a payment for an effect shows a Decline button, in the panel and beside Auto");
+n = received.length;
+await page.click("#paybtn button:text-is('Decline')");
+check(!!(await waitFor(() => received.slice(n).find(m => m.t === "act" && m.m === "cancel"), "Decline beside Auto")), "the button beside Auto cancels the payment");
 call("updateButtons", [{ player: 1 }, "", "", false, false, false]);
 
 // ordering simultaneous abilities: a list from the top, the first to resolve; the tiles are dragged into place
