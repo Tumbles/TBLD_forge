@@ -1,10 +1,15 @@
 # Cards whose abilities an automated in-game test plays (the VERIFIED lists of the card tests, collected in
 # forge.tbld.TbldVerified). "java tbld-pool/TbldPool.java verify" counts only these, and cards with no
 # abilities, as implemented. TbldCardPoolTest fails unless this list and the tests' lists are the same.
+Abbot of Keral Keep
 Abzan Ascendancy
 Aether Snap
+Aethertorch Renegade
+Aggressive Mining
 Agony Warp
 Aid from the Cowl
+Akroan Conscriptor
+Akroan Crusader
 Alms of the Vein
 Alpha Authority
 Ambitions Cost
@@ -12,19 +17,27 @@ Anax and Cymede
 Ancestral Mask
 Annul
 Apex Altisaur
+Apex of Power
+Apocalypse
 Aqueous Form
 Arachnoform
 Arbiter of Woe
 Arbor Elf
 Arborback Stomper
+Arc Trail
 Arcane Artisan
 Arcane Flight
+Arcbond
 Archweaver
+Arena Athlete
 Armored Skaab
 Army of the Damned
 As Foretold
 Ascended Lawmage
+Ashling the Pilgrim
 Aspect of Hydra
+Assault Strobe
+Atog
 Auger Spree
 Augur of Bolas
 Augury Raven
@@ -32,14 +45,19 @@ Avenger of Zendikar
 Azorius Skyguard
 Azors Elocutors
 Bankrupt in Blood
+Banners Raised
 Baral Chief of Compliance
+Barbed Lightning
+Barrage Tyrant
 Basilica Bell-Haunt
 Basking Rootwalla
+Battle Hymn
 Battlefield Thaumaturge
 Battlewise Hoplite
 Bazaar Trademage
 Beamsplitter Mage
 Bearer of Silence
+Bearer of the Heavens
 Become Immense
 Beetleback Chief
 Beguiler of Wills
@@ -47,8 +65,10 @@ Benthic Infiltrator
 Biovisionary
 Birthing Hulk
 Blanchwood Armor
+Blaze
 Blightning
 Blisterpod
+Blood Aspirant
 Blood Fountain
 Blood Pet
 Blood Scrivener
@@ -60,22 +80,29 @@ Bloodtithe Harvester
 Blossoming Defense
 Boar Umbra
 Boltwing Marauder
+Bomber Corps
 Bone Miser
 Boneyard Wurm
 Boomerang
 Borborygmos Enraged
 Boros Challenger
 Breakthrough
+Breath of Fury
+Brimstone Volley
 Brine Giant
 Brood Monitor
 Brutalizer Exarch
+Burning Anger
 Butcher of the Horde
 Cabal Therapist
 Callous Bloodmage
 Campus Renovation
 Capsize
+Captain Ripley Vance
 Carrion Feeder
 Casualties of War
+Cathartic Pyre
+Cathartic Reunion
 Caustic Crawler
 Caustic Tar
 Centaur Battlemaster
@@ -89,6 +116,7 @@ Cling to Dust
 Coiling Stalker
 Collective Blessing
 Colossification
+Combust
 Commune with Spirits
 Commune with the Gods
 Composer of Spring
@@ -99,7 +127,9 @@ Confirm Suspicions
 Confound
 Copperhorn Scout
 Corpsejack Menace
+Count on Luck
 Crackling Cyclops
+Crash Through
 Creeping Renaissance
 Cruel Celebrant
 Cruel Reality
@@ -592,16 +622,23 @@ Sylvan Scrying
 Tajic Blade of the Legion
 Tajuru Pathwarden
 Tangled Colony
+Tapping at the Window
+Taunting Elf
 Tempest Harvester
 Terminal Agony
 The Creation of Avacyn
 The Last Ride
 Thirst for Knowledge
 Thirst for Meaning
+Thirsting Roots
+Thornado
 Thought Collapse
 Thought Harvester
 Thousand-Faced Shadow
+Thrashing Brontodon
 Thriving Rats
+Tilling Treefolk
+Timeless Witness
 Timestream Navigator
 Tinybones Bauble Burglar
 Tolarian Kraken
@@ -612,6 +649,7 @@ Torment of Scarabs
 Tormented Hero
 Tragic Slip
 Train of Thought
+Tranquility
 Treacherous Pit-Dweller
 Treasure Mage
 Treasury Thrull
@@ -619,13 +657,16 @@ Trinket Mage
 Triskaidekaphile
 Triton Fortune Hunter
 Triton Shorestalker
+Trumpeting Herd
 Twiddle
 Twist of Fate
 Typhoid Rats
 Tyrants Scorn
+Unbridled Growth
 Undead Butler
 Underworld Connections
 Unmake
+Unnatural Predation
 Unsummon
 Vampire Cutthroat
 Vampire Nighthawk
@@ -633,27 +674,39 @@ Vampire of the Dire Moon
 Vengeful Reaper
 Venomthrope
 Vesuvan Duplimancy
+Veteran Explorer
 Vicious Conquistador
 Vicious Rumors
 Victim of Night
 Vile Manifestation
+Viridian Acolyte
 Vito Thorn of the Dusk Rose
 Vodalian Mindsinger
+Void Attendant
 Void Snare
 Voldaren Epicure
 Volley Veteran
 Vona Butcher of Magan
 Voracious Null
 Voracious Vermin
+Vorinclex Voice of Hunger
 Wail of War
 War-Wing Siren
 Warren Pilferers
 Warren Soultrader
+Warriors Lesson
 Wavecrash Triton
+Weaver of Harmony
 Welcome to the Fold
+Whirlwind
 Whisper Blood Liturgist
+Wildheart Invoker
+Winding Way
+Wirewood Herald
 Wishclaw Talisman
+Withstand Death
 Wits End
+Wreath of Geists
 Young Wolf
 Zhur-Taa Ancient
 Zhur-Taa Goblin
