@@ -186,6 +186,8 @@ public class TbldWhiteCards3Test extends TbldCardTest {
         grave("Rule of Law", opp);
         grave("Arbor Elf", opp);
         cast(hand("Release to Memory", me), opp);
+        AssertJUnit.assertEquals("every card is exiled", 2, count(opp, ZoneType.Exile));
+        AssertJUnit.assertEquals(0, count(opp, ZoneType.Graveyard));
         AssertJUnit.assertEquals("one for each creature card", 1, tokens(me).size());
     }
 
@@ -644,6 +646,8 @@ public class TbldWhiteCards3Test extends TbldCardTest {
         lands("Island", 2, me);
         final Card gm2 = creature("Soulfire Grand Master", me);
         AssertJUnit.assertFalse("the generic 1 is needed", canPay(ability(current(gm2), "The next time you cast a sorcery")));
+        lands("Island", 1, me);
+        AssertJUnit.assertTrue("1 and two U/R is three mana", canPay(ability(current(gm2), "The next time you cast a sorcery")));
     }
 
     @Test
@@ -843,14 +847,14 @@ public class TbldWhiteCards3Test extends TbldCardTest {
     public void summaryJudgment() {
         newGame();
         plains(3);
-        final Card tapped = creature("Woolly Thoctar", opp);
+        final Card tapped = creature("Zetalpa Primal Dawn", opp);
         current(tapped).tap(true, null, null);
         final Card untapped = creature("Woolly Thoctar", opp);
         final Card sj = hand("Summary Judgment", me);
         AssertJUnit.assertTrue(sj.hasFlashSupertype());
         AssertJUnit.assertFalse("tapped creatures only", canTarget(sj.getFirstSpellAbility(), me, untapped));
         cast(sj, tapped);
-        AssertJUnit.assertTrue("addendum: 4 damage in my main phase kills a 6/4", in(tapped, ZoneType.Graveyard));
+        AssertJUnit.assertEquals("addendum: 4 damage in my main phase", 4, current(tapped).getDamage());
         AssertJUnit.assertEquals(1, tappedLands(me));
 
         // Not in my main phase: 2 damage (on the opponent's turn)
@@ -1061,7 +1065,7 @@ public class TbldWhiteCards3Test extends TbldCardTest {
         final Card big = grave("Woolly Thoctar", me);
         final Card theirs = grave("Arbor Elf", opp);
         attack(me, null, attacker);
-        choices(me).targets = List.of(elf, orni, big, theirs);
+        choices(me).targets = List.of(big, elf, orni, theirs);
         final Card h = enter("Timely Hordemate", me);
         AssertJUnit.assertEquals(402, pt(h));
         AssertJUnit.assertTrue("up to two creature cards with mana value 2 or less", in(elf, ZoneType.Battlefield) && in(orni, ZoneType.Battlefield));
