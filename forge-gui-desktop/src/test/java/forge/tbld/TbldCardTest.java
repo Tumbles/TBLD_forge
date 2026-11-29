@@ -262,6 +262,26 @@ public abstract class TbldCardTest extends AITest {
             return new CardCollection(pick(validCards, min, max));
         }
 
+        /** "Chooses X cards from their hand" (Extract Brain): the preferred cards, else the AI's. */
+        @Override
+        public CardCollectionView chooseCardsToRevealFromHand(final int min, final int max, final CardCollectionView valid) {
+            if (choices.prefer == null) {
+                return super.chooseCardsToRevealFromHand(min, max, valid);
+            }
+            return new CardCollection(pick(valid, min, max));
+        }
+
+        /** "Discards N cards unless they discard a card of the type" (Wrench Mind): confirm false declines the type. */
+        @Override
+        public CardCollectionView chooseCardsToDiscardUnlessType(final int num, final CardCollectionView hand, final String[] uTypes,
+                final SpellAbility sa) {
+            if (choices.confirm == null || choices.confirm) {
+                return super.chooseCardsToDiscardUnlessType(num, hand, uTypes, sa);
+            }
+            return new CardCollection(choices.prefer == null ? new ArrayList<>(hand).subList(0, Math.min(num, hand.size()))
+                    : pick(hand, num, num));
+        }
+
         @Override
         public Card chooseSingleCardForZoneChange(final ZoneType destination, final List<ZoneType> origin, final SpellAbility sa,
                 final CardCollection fetchList, final DelayedReveal delayedReveal, final String selectPrompt, final boolean isOptional,

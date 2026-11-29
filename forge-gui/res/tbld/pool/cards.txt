@@ -4788,7 +4788,7 @@ tags=SPLIT
 [Drag to the Bottom]
 cost=2BB
 type=Sorcery
-text=Creatures target player controls get -2/-2 this turn.\nScry 2.
+text=Domain - Each creature gets -X/-X this turn, where X is 1 plus the number of basic land types among lands you control.
 rarity=Rare
 color=B
 tags=WIPE

@@ -3,6 +3,7 @@
 # abilities, as implemented. TbldCardPoolTest fails unless this list and the tests' lists are the same.
 Abbot of Keral Keep
 Abzan Ascendancy
+Academy Loremaster
 Adorned Pouncer
 Aether Hub
 Aether Snap
@@ -25,6 +26,7 @@ Alpha Authority
 Alpha Myr
 Altar of the Brood
 Ambitions Cost
+Anafenza the Foremost
 Anax and Cymede
 Ancestral Mask
 Angelic Exaltation
@@ -122,6 +124,7 @@ Boltwing Marauder
 Bomber Corps
 Bonders Enclave
 Bone Miser
+Bone Shards
 Boneyard Wurm
 Boomerang
 Borborygmos Enraged
@@ -138,6 +141,7 @@ Bring Down
 Bronze Guardian
 Brood Monitor
 Brutalizer Exarch
+Bump in the Night
 Buried Ruin
 Burning Anger
 Butcher of the Horde
@@ -167,6 +171,7 @@ Chromanticore
 Circular Logic
 Citadel Siege
 Citywatch Sphinx
+Cleaver Skaab
 Cleaving Reaper
 Clever Lumimancer
 Cling to Dust
@@ -212,6 +217,7 @@ Cyclonic Rift
 Cyclops Electromancer
 Cyclops Superconductor
 Daggerdrome Imp
+Dark Deal
 Dark-Dweller Oracle
 Darksteel Forge
 Darksteel Ingot
@@ -220,12 +226,14 @@ Darksteel Myr
 Darksteel Reactor
 Dawn to Dusk
 Dawnbringer Charioteers
+Days Undoing
 Dazzling Angel
 Dead Drop
 Dead Revels
 Deadbridge Goliath
 Deadeye Harpooner
 Deadly Recluse
+Death Frenzy
 Death-Hood Cobra
 Deathless Behemoth
 Debt to the Kami
@@ -237,6 +245,7 @@ Deeproot Waters
 Defeat
 Defend the Hearth
 Defiant Bloodlord
+Deflecting Palm
 Demanding Dragon
 Deprive
 Depth Defiler
@@ -244,9 +253,12 @@ Desolation Twin
 Despark
 Despoiler of Souls
 Devious Cover-Up
+Diabolic Intent
+Diabolic Revelation
 Diabolic Tutor
 Dimir Aqueduct
 Direct Current
+Disciple of the Vault
 Discordant Piper
 Disdainful Stroke
 Disfigure
@@ -259,8 +271,10 @@ Divine Gambit
 Djinn Illuminatus
 Domineer
 Doom Foretold
+Doomsday
 Dormant Volcano
 Double Cleave
+Drag to the Bottom
 Dragonlords Servant
 Dragonsguard Elite
 Drakestown Forgotten
@@ -287,6 +301,7 @@ Dutiful Return
 Dynacharge
 Easy Prey
 Echo of Eons
+Echoing Decay
 Echoing Deeps
 Ecstatic Electromancer
 Eel Umbra
@@ -329,6 +344,7 @@ Exotic Orchard
 Experimental Frenzy
 Explore
 Extirpate
+Extract Brain
 Eye Collector
 Fabled Hero
 Facevaulter
@@ -373,6 +389,7 @@ Flayer Drone
 Flayer Husk
 Flayer of the Hatebound
 Fleetfeather Sandals
+Fleshtaker
 Fling
 Flourishing Fox
 Flux Channeler
@@ -394,8 +411,10 @@ From Beyond
 Frontier Bivouac
 Frontier Siege
 Full Throttle
+Fulminator Mage
 Fungal Infection
 Fungal Reaches
+Furious Spinesplitter
 Fusion Elemental
 Future Sight
 Gaeas Gift
@@ -412,6 +431,7 @@ Ghastly Demise
 Ghitu Lavarunner
 Ghor-Clan Rampager
 Ghost Ark
+Ghostly Flicker
 Ghostly Prison
 Ghostly Wings
 Ghoulcallers Bell
@@ -437,6 +457,7 @@ Gnarled Scarhide
 Gnawing Vermin
 Go Blank
 Go for Blood
+Go for the Throat
 Goblin Arsonist
 Goblin Banneret
 Goblin Charbelcher
@@ -498,6 +519,7 @@ Hijack
 Holy Strength
 Homunculus Horde
 Honored Hydra
+Hooded Blightfang
 Hooting Mandrills
 Hope-Ender Coatl
 Hordeling Outburst
@@ -505,6 +527,7 @@ Horned Kavu
 Horribly Awry
 Hound of Griselbrand
 Howl of the Horde
+Hullbreaker Horror
 Hunger of the Howlpack
 Hunters Mark
 Hussar Patrol
@@ -541,6 +564,7 @@ Izzet Boilerworks
 Jaspera Sentinel
 Jeskai Ascendancy
 Jeskai Shrinekeeper
+Jin-Gitaxias Progress Tyrant
 Jolted Awake
 Judge of Currents
 Jump
@@ -551,6 +575,7 @@ Justice
 Kalonian Tusker
 Kami of Celebration
 Karametras Acolyte
+Karlov of the Ghost Council
 Karoo
 Kavu Climber
 Kiki-Jiki Mirror Breaker
@@ -606,6 +631,7 @@ Mana Severance
 Mandibular Kite
 Manifold Key
 Marauding Blight-Priest
+March of Progress
 Mardu Scout
 Mardu Shadowspear
 Markov Blademaster
@@ -615,6 +641,7 @@ Martyr of Dusk
 Marwyn the Nurturer
 Mass Manipulation
 Massacre Girl
+Master of Predicaments
 Masterminds Acquisition
 Masters Call
 Maximize Altitude
@@ -633,6 +660,7 @@ Mesa Enchantress
 Metallic Rebuke
 Micromancer
 Miming Slime
+Mindleech Ghoul
 Minister of Inquiries
 Ministrant of Obligation
 Minotaur Skullcleaver
@@ -678,6 +706,7 @@ Nephalia Academy
 Neutralizing Blast
 Nevermore
 New Perspectives
+Nezumi Ronin
 Nim Lasher
 Ninja of the Deep Hours
 Nishoba Brawler
@@ -714,10 +743,12 @@ Outpost Siege
 Over the Edge
 Overgrowth
 Overwhelm
+Painful Truths
 Palace Siege
 Paladin of Atonement
 Paleoloth
 Pardic Dragon
+Part the Waterveil
 Peema Aether-Seer
 Perilous Predicament
 Perilous Vault
@@ -725,6 +756,7 @@ Perpetual Timepiece
 Persistent Petitioners
 Pestermite
 Pestilence
+Pestilence Demon
 Phalanx Leader
 Phantasmal Dreadmaw
 Phantom Carriage
@@ -765,6 +797,7 @@ Quilled Sliver
 Qumulox
 Radiant Flames
 Radical Idea
+Rafiq of the Many
 Raging Redcap
 Raiders Spoils
 Rain of Riches
@@ -772,6 +805,7 @@ Rakdos Carnarium
 Rakdos Headliner
 Rally the Peasants
 Rancid Rats
+Rankles Prank
 Ransack the Lab
 Ravenous Rats
 Ravens Crime
@@ -779,6 +813,7 @@ Raze
 Razorfin Hunter
 Reality Scramble
 Reap and Sow
+Reaper from the Abyss
 Reapers Talisman
 Reaping the Graves
 Reason
@@ -793,7 +828,9 @@ Refurbish
 Release to Memory
 Remorseful Cleric
 Renegade Tactics
+Rescind
 Resolute Archangel
+Retract
 Retraction Helix
 Return Upon the Tide
 Return to Nature
@@ -805,6 +842,7 @@ Rift Sower
 Rigging Runner
 Righteous Authority
 Rise and Shine
+Rise to Glory
 River Herald Scout
 River Heralds Boon
 Riverwise Augur
@@ -831,10 +869,12 @@ Sailor of Means
 Sakura-Tribe Scout
 Salvage Drone
 Salvage Slasher
+Salvage Titan
 Sanctum Seeker
 Satyr Hoplite
 Satyr Rambler
 Satyr Wayfinder
+Savage Knuckleblade
 Scab-Clan Mauler
 Scapeshift
 Scatter the Seeds
@@ -868,6 +908,7 @@ Servo Exhibition
 Setessan Oathsworn
 Settle the Wreckage
 Shared Summons
+Sheoldred the Apocalypse
 Shipwreck Dowser
 Shoal Serpent
 Shocking Sharpshooter
@@ -877,6 +918,7 @@ Shriekgeist
 Shrieking Affliction
 Shrivel
 Sibsig Muckdraggers
+Sidisis Faithful
 Siege-Gang Commander
 Sifter of Skulls
 Sightless Ghoul
@@ -901,6 +943,7 @@ Slime Molding
 Slimebind
 Slippery Bogle
 Slobad Iron Goblin
+Sludge Crawler
 Smallpox
 Smothering Abomination
 Sol Talisman
@@ -908,6 +951,7 @@ Solemn Offering
 Solitary Confinement
 Song of the Dryads
 Song of the Worldsoul
+Songs of the Damned
 Soul of Eternity
 Souldrinker
 Soulfire Grand Master
@@ -940,6 +984,7 @@ Standardize
 Starlit Mantle
 Starnheim Aspirant
 Stasis
+Steady Progress
 Stealth Mission
 Stern Dismissal
 Stifle
@@ -978,16 +1023,24 @@ Sylvan Anthem
 Sylvan Ranger
 Sylvan Scrying
 Syndic of Tithes
+Syphon Life
+Tainted Indulgence
 Tajic Blade of the Legion
 Tajuru Pathwarden
+Talrand Sky Summoner
 Tangled Colony
 Tapping at the Window
+Targ Nar Demon-Fang Gnoll
 Tarnished Citadel
+Tattered Apparition
 Taunting Elf
 Tempest Harvester
 Temple Bell
+Terisiares Devastation
 Terminal Agony
+Terror Tide
 Tethmos High Priest
+Thassas Rebuff
 Thatcher Revolt
 The Birth of Meletis
 The Creation of Avacyn
@@ -1024,6 +1077,7 @@ Torment of Scarabs
 Tormented Hero
 Total War
 Touch of the Void
+Tower Gargoyle
 Tower of Fortunes
 Tragic Slip
 Train of Thought
@@ -1044,27 +1098,32 @@ Twinflame
 Twist of Fate
 Typhoid Rats
 Tyrants Scorn
+Ulcerate
 Unbridled Growth
 Undead Butler
 Underworld Connections
 Underworld Rage-Hound
+Unexpected Fangs
 Unexpected Windfall
 Unmake
 Unnatural Predation
 Unsummon
 Urabrask Heretic Praetor
 Urtet Remnant of Memnarch
+Utter End
 Valor of the Worthy
 Valorous Stance
 Vampire Cutthroat
 Vampire Nighthawk
 Vampire of the Dire Moon
+Vampires Kiss
 Vengeful Reaper
 Venomthrope
 Vesuvan Duplimancy
 Veteran Armorer
 Veteran Explorer
 Veteran of the Depths
+Vexing Shusher
 Viashino Fangtail
 Vicious Conquistador
 Vicious Rumors
@@ -1108,7 +1167,9 @@ Witchs Oven
 Withstand Death
 Wits End
 World at War
+Worldsouls Rage
 Wreath of Geists
+Wrench Mind
 Young Wolf
 Youthful Valkyrie
 Zetalpa Primal Dawn

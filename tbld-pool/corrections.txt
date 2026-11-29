@@ -62,3 +62,4 @@ Standardize | text=Choose one -\n• Destroy all modified creatures.\n• Destro
 Summary Judgment | text=This deals 2 damage to target tapped creature.\nAddendum - If you cast this during your main phase, it deals 4 damage instead.
 Summon the School | text=Create two 1/1 blue Merfolk tokens with hexproof.\nTap four untapped Merfolk you control: Return this from your graveyard to your hand.
 Veteran Armorer | type=Creature - Human Artificer Soldier
+Drag to the Bottom | text=Domain - Each creature gets -X/-X this turn, where X is 1 plus the number of basic land types among lands you control.
