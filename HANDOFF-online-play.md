@@ -31,9 +31,18 @@ End to end on Brett's PC, with the site's own contract code (`apps/web/src/lib/g
 - The real game server runs on **port 8095**, in place of the site's stand-in (`pnpm game:mock`), so the site's `GAME_SERVER_URL=http://localhost:8095` now reaches it. It runs a snapshot jar, `C:\Users\Tumbles\tools\tbld-online\tbld-server.jar` (the 8091 jar-with-dependencies updated with `jar uf` from each module's `target/classes`), from `TBLD_forge\forge-gui`, with `GAME_SERVER_SECRET` from the site's `.env` in its environment and `-Dtbld.playtest=false`. Logs: `server.out.log` and `server.err.log` beside the jar. A copy, so rebuilding the repo isn't blocked by it.
 - When 8091 is next restarted with a new build, start it with `GAME_SERVER_SECRET` set and `-Dtbld.playtest=true` to have both the playtest table and online play on one port; then the site can point at 8091 and the 8095 snapshot can be stopped.
 
+## Full matches from the site's play menu (2026-11-29)
+
+Run on Brett's PC with the real pool: the site on :3000, this server on :8095, two accounts (`TestOne`, `TestTwo`) each with a 60-card Standard red deck and green deck of implemented cards. `tbld-e2e/online-setup.mjs` makes the accounts and decks; `tbld-e2e/online.mjs custom|ranked [bots|concede] [bestOf]` drives two Chromium windows through the play menu and the game client with the bot of `online-bot.mjs` (the `play.mjs` bot, plus refused targets such as "Cannot enchant this player" acknowledged or cancelled) and prints what the site recorded.
+
+- **Custom game** (host creates, the other joins from the list) and **ranked queue** (both press "Play Ranked Game"): the match is created on this server, both players get "Go to match", land on `/match/<id>`, the token leaves the address bar, they get seats 1 and 2 with their own decks, and both 25:00 clocks start; a clock runs only while the engine waits for that player (sampled every 15 s over a 49-turn game).
+- A bot-played ranked game ended by life total on turn 12: reason `game_loss`, the site's match page showed "TestTwo won 0–1." with the game log, and both profiles listed it as Won/Lost 1–0/0–1. A custom best of 3 ended by concession 2–0 (two `game_ended` events, 5 s between games), shown with both games' logs. Two matches where the browsers were closed mid-game ended by the disconnect rule after 3 minutes ("TestTwo won 0–1 (disconnection)").
+- A game of 49 turns (seat 2 only blocks) ran with no error and clocks still correct.
+- Nothing needed fixing on the server or the site. The stalls seen were the bot's: a targeted trigger (Crackling Cyclops: "target Giant") or an Aura (Blanchwood Armor) after the bot picked the opponent; a person picks a creature or cancels.
+- Not checked: Firefox (Brett's browser; only Chromium is installed for Playwright), sideboarding and a reconnect in the middle of a game on the real pool (reconnect was checked with the earlier fixture decks).
+
 ## Not done
 
-- **A full match started from the site's play menu**: the site's cards are still its 24-card fixture ("Test Bear"), which the game server doesn't have, so every match the site starts is refused with 400 `unknownCards` (the site shows that it couldn't start). Once the site has the real TBLD pool (another thread), play one through `/play` with two accounts.
 - Item 7 (sideboarding between games; needs a sideboard screen) and item 8 (Duplex).
 - Draw offers and conceding the match (only games can be conceded).
 - A game whose engine thread dies (an exception) leaves its match waiting; the disconnect and forfeit rules don't cover it. Watch the logs.
