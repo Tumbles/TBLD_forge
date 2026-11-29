@@ -130,6 +130,7 @@ Corpsejack Menace
 Count on Luck
 Crackling Cyclops
 Crash Through
+Craters Claws
 Creeping Renaissance
 Cruel Celebrant
 Cruel Reality
@@ -139,9 +140,12 @@ Cryptolith Rite
 Culling Drone
 Cultivate
 Curious Inquiry
+Curse of Shaken Faith
 Cyclonic Rift
+Cyclops Electromancer
 Cyclops Superconductor
 Daggerdrome Imp
+Dark-Dweller Oracle
 Dead Drop
 Dead Revels
 Deadbridge Goliath
@@ -156,12 +160,14 @@ Deeproot Waters
 Defeat
 Defend the Hearth
 Defiant Bloodlord
+Demanding Dragon
 Deprive
 Depth Defiler
 Despark
 Despoiler of Souls
 Devious Cover-Up
 Diabolic Tutor
+Direct Current
 Discordant Piper
 Disdainful Stroke
 Disfigure
@@ -173,10 +179,12 @@ Djinn Illuminatus
 Domineer
 Doom Foretold
 Double Cleave
+Dragonlords Servant
 Dragonsguard Elite
 Drakestown Forgotten
 Dramatic Entrance
 Dramatic Rescue
+Drannith Stinger
 Dread Defiler
 Dread Shade
 Dream Devourer
@@ -192,6 +200,7 @@ Drudge Beetle
 Druid of the Anima
 Dubious Challenge
 Dutiful Return
+Dynacharge
 Easy Prey
 Echo of Eons
 Ecstatic Electromancer
@@ -200,6 +209,8 @@ Eidolon of Blossoms
 Eladamris Call
 Elas il-Kor Sadistic Pilgrim
 Eldrazi Skyspawner
+Electric Revelation
+Electrodominance
 Electrosiphon
 Elemental Resonance
 Elite Guardmage
@@ -223,32 +234,51 @@ Evernight Shade
 Exclude
 Execute
 Exhaustion
+Experimental Frenzy
 Explore
 Extirpate
 Eye Collector
 Facevaulter
 Faerie Miscreant
 Faithful Mending
+Falkenrath Gorger
+Falkenrath Marauders
+Falkenrath Perforator
 Fallow Earth
 False Cure
+Fanatic of Mogis
+Fanatical Firebrand
 Fathom Feeder
+Faultgrinder
 Feed the Clan
 Feed the Pack
 Fell Stinger
 Fertile Ground
 Festering Goblin
 Fierce Empath
+Fiery Temper
+Fire Giants Fury
 Firebolt
+Firedrinker Satyr
 Firemane Avenger
 Fireminds Research
 Fists of Ironwood
+Flame Jab
+Flame Rift
+Flame Wave
+Flamekin Brawler
+Flamewake Phoenix
+Flaring Pain
 Flayer Drone
+Flayer of the Hatebound
+Fling
 Flux Channeler
 Followed Footsteps
 Force Spike
 Forerunner of Slaughter
 Forerunner of the Heralds
 Forgotten Creation
+Forked Bolt
 Fortifying Draught
 Foul-Tongue Shriek
 Frazzle
@@ -256,11 +286,13 @@ Freed from the Real
 Frogify
 From Beyond
 Frontier Siege
+Full Throttle
 Fungal Infection
 Fusion Elemental
 Future Sight
 Gaeas Gift
 Galvanic Blast
+Gaze of Adamaro
 Gelatinous Genesis
 Gelectrode
 Geralfs Masterpiece
@@ -268,6 +300,7 @@ Geralfs Mindcrusher
 Geth Thane of Contracts
 Ghalta Primal Hunger
 Ghastly Demise
+Ghitu Lavarunner
 Ghor-Clan Rampager
 Ghostly Wings
 Ghoulraiser
@@ -280,19 +313,35 @@ Glare of Subdual
 Glaze Fiend
 Gleam of Battle
 Glint-Sleeve Siphoner
+Glorious End
 Gluttonous Slime
 Glyph Keeper
 Gnarlback Rhino
 Gnarled Scarhide
 Gnawing Vermin
 Go Blank
+Go for Blood
+Goblin Arsonist
+Goblin Banneret
+Goblin Cratermaker
 Goblin Deathraiders
+Goblin Firebug
+Goblin Fireslinger
+Goblin Heelcutter
+Goblin Matron
+Goblin Rally
+Goblin Sledder
+Goblin Spymaster
+Goblin Tomb Raider
+Goblin War Party
 Goblin Wardriver
 Gonti Night Minister
 Grafted Identity
+Granulate
 Grapple with the Past
 Grasp of Darkness
 Grave Scrabbler
+Gravitic Punch
 Gray Merchant of Asphodel
 Greenbelt Rampager
 Greenweaver Druid
@@ -306,6 +355,7 @@ Harvest Season
 Haunted Dead
 Havoc Demon
 Heir of the Wilds
+Hellspark Elemental
 Herald of Kozilek
 Herald of the Pantheon
 Heroic Reinforcements

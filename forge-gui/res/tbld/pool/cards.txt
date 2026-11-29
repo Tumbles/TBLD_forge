@@ -6309,7 +6309,7 @@ tags=ZOMBIE SACOUTLET
 [Flame Jab]
 cost=R
 type=Sorcery
-text=This deals 1 damage to any target. If a creature dealt damage this way would die this tun, exile it instead.\nRetrace (You may cast this card from your graveyard by discarding a land card in addition to paying its other costs.)
+text=This deals 1 damage to any target. If a creature dealt damage this way would die this turn, exile it instead.\nRetrace (You may cast this card from your graveyard by discarding a land card in addition to paying its other costs.)
 rarity=Uncommon
 color=R
 tags=CHANGED NEW
@@ -7780,7 +7780,7 @@ tags=MINUSCOUNTER
 
 [Goblin Arsonist]
 cost=R
-type=Creature - Goblin Shaman
+type=Creature - Goblin Artificer
 pt=1/1
 text=When this dies, it deals 1 damage to any target.
 rarity=Common
@@ -7833,7 +7833,7 @@ tags=ADDED NEW GOBLIN
 
 [Goblin Firebug]
 cost=R
-type=Creature - Goblin Warrior
+type=Creature - Goblin
 pt=2/2
 text=Haste\nWhen this dies, sacrifice a land.
 rarity=Uncommon

@@ -37,3 +37,6 @@ Grapple with the Past | text=Mill three cards, then you may return a creature or
 Greenbelt Rampager | text=When this creature enters, pay EE (two energy counters). If you can't, return this to its owner's hand and you get E.
 Herald of the Pantheon | text=Enchantment spells you cast cost 1 less.\nWhenever you cast an enchantment spell, gain 1 life.
 Swift Warden | type=Flash Creature - Merfolk Warrior
+Goblin Arsonist | type=Creature - Goblin Artificer
+Goblin Firebug | type=Creature - Goblin
+Flame Jab | text=This deals 1 damage to any target. If a creature dealt damage this way would die this turn, exile it instead.\nRetrace (You may cast this card from your graveyard by discarding a land card in addition to paying its other costs.)

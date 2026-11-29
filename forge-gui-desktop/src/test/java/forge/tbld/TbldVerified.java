@@ -29,7 +29,8 @@ public final class TbldVerified {
             TbldGreenCards2Test.VERIFIED,
             TbldGreenCards3Test.VERIFIED,
             TbldGreenCards4Test.VERIFIED,
-            TbldRedCards1Test.VERIFIED);
+            TbldRedCards1Test.VERIFIED,
+            TbldRedCards2Test.VERIFIED);
 
     public static Set<String> all() {
         final Set<String> out = new TreeSet<>();
