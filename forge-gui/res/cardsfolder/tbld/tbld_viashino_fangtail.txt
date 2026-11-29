@@ -1,5 +1,5 @@
 Name:Viashino Fangtail
-ManaCost:1 R R
+ManaCost:R R R
 Types:Creature Lizard Warrior
 PT:2/2
 K:Riot

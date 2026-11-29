@@ -1,6 +1,6 @@
 Name:Survey the Wreckage
 ManaCost:4 R
-Types:Flash Sorcery
+Types:Sorcery
 A:SP$ Destroy | ValidTgts$ Land | SubAbility$ DBGoblin | SpellDescription$ Destroy target land. Create a 1/1 red Goblin token that can't attack or block alone.
 SVar:DBGoblin:DB$ Token | TokenScript$ tbld_r_1_1_goblin_alone | TokenOwner$ You
 K:Flashback:1 R R

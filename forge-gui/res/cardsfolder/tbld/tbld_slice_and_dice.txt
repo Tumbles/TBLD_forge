@@ -1,5 +1,5 @@
 Name:Slice and Dice
-ManaCost:2 R
+ManaCost:4 R R
 Types:Sorcery
 K:Cycling:2 R
 A:SP$ DamageAll | NumDmg$ 4 | ValidCards$ Creature | ValidDescription$ each creature. | SpellDescription$ CARDNAME deals 4 damage to each creature.

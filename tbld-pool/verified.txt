@@ -600,6 +600,7 @@ Return to Nature
 Revenge of the Rats
 Rewind
 Riddle Gate Gargoyle
+Rift Bolt
 Rift Sower
 Rigging Runner
 Righteous Authority
@@ -607,6 +608,8 @@ Rise and Shine
 River Herald Scout
 River Heralds Boon
 Riverwise Augur
+Roast
+Rodeo Pyromancers
 Roil Cartographer
 Rooftop Storm
 Root Out
@@ -616,6 +619,7 @@ Rot Shambler
 Rubblebelt Rioters
 Ruination Guide
 Ruination Rioter
+Rush of Blood
 Sacred Wolf
 Sage of Hours
 Sailor of Means
@@ -623,6 +627,8 @@ Sakura-Tribe Scout
 Salvage Drone
 Salvage Slasher
 Sanctum Seeker
+Satyr Hoplite
+Satyr Rambler
 Satyr Wayfinder
 Scab-Clan Mauler
 Scapeshift
@@ -631,16 +637,21 @@ Scattershot Archer
 Scheming Symmetry
 Scholar of the Ages
 Scion of the Swarm
+Scrap Mastery
 Scroll Thief
 Scrounge
 Scurry Oak
 Sea-Dasher Octopus
 Seagraf Skaab
 Searing Blood
+Searing Spear
 Searing Touch
 Seed of Hope
 Seeker of Skybreak
 Seeker of Sunlight
+Seething Song
+Seismic Spike
+Seize the Spoils
 Selesnya Eulogist
 Serrated Scorpion
 Servant of the Conduit
@@ -648,34 +659,43 @@ Setessan Oathsworn
 Shared Summons
 Shipwreck Dowser
 Shoal Serpent
+Shocking Sharpshooter
 Shoreline Looter
 Show and Tell
 Shriekgeist
 Shrieking Affliction
 Shrivel
 Sibsig Muckdraggers
+Siege-Gang Commander
 Sifter of Skulls
 Sightless Ghoul
 Sign in Blood
 Silent Skimmer
+Silverclad Ferocidons
 Skaab Ruinator
 Skarrg Goliath
+Skarrgan Firebird
 Skarrgan Pit-Skulk
+Skinbrand Goblin
 Skinrender
+Skirk Prospector
 Skirsdag High Priest
 Skulduggery
 Skullwinder
 Skyshroud Claim
 Slaughterhorn
 Sleep of the Dead
+Slice and Dice
 Slime Molding
 Slimebind
 Slippery Bogle
+Slobad Iron Goblin
 Smallpox
 Smothering Abomination
 Song of the Dryads
 Souldrinker
 Sower of Temptation
+Sowing Salt
 Spectral Arcanist
 Spectral Interference
 Spellstutter Sprite
@@ -683,6 +703,8 @@ Sphinx of Enlightenment
 Sphinx of the Second Sun
 Spider Umbra
 Spike Jester
+Spikeshot Elder
+Spitebellows
 Splendid Reclamation
 Spoils of the Vault
 Spore Frog
@@ -690,6 +712,7 @@ Sporecrown Thallid
 Spring-Leaf Avenger
 Spyglass Siren
 Staggering Insight
+Staggershock
 Stalking Drone
 Stand Together
 Starlit Mantle
@@ -702,7 +725,9 @@ Stitch in Time
 Stitched Assistant
 Stitchers Apprentice
 Stitchwing Skaab
+Stone Rain
 Stormbound Geist
+Strafe
 Strategic Planning
 Strength of the Pack
 Stroke of Midnight
@@ -714,6 +739,8 @@ Sultai Soothsayer
 Summary Dismissal
 Summer Bloom
 Surtland Elementalist
+Surtland Flinger
+Survey the Wreckage
 Swift Warden
 Swiftblade Vindicator
 Sylvan Anthem
@@ -726,6 +753,7 @@ Tapping at the Window
 Taunting Elf
 Tempest Harvester
 Terminal Agony
+Thatcher Revolt
 The Creation of Avacyn
 The Last Ride
 Thirst for Knowledge
@@ -736,17 +764,23 @@ Thought Collapse
 Thought Harvester
 Thousand-Faced Shadow
 Thrashing Brontodon
+Thrill of Possibility
+Thriving Grubs
 Thriving Rats
 Tilling Treefolk
 Timeless Witness
 Timestream Navigator
+Tin Street Market
 Tinybones Bauble Burglar
+Titans Strength
 Tolarian Kraken
 Tomb Tyrant
 Tome Scour
 Torment of Hailfire
 Torment of Scarabs
 Tormented Hero
+Total War
+Touch of the Void
 Tragic Slip
 Train of Thought
 Tranquility
@@ -759,15 +793,19 @@ Triton Fortune Hunter
 Triton Shorestalker
 Trumpeting Herd
 Twiddle
+Twinflame
 Twist of Fate
 Typhoid Rats
 Tyrants Scorn
 Unbridled Growth
 Undead Butler
 Underworld Connections
+Underworld Rage-Hound
+Unexpected Windfall
 Unmake
 Unnatural Predation
 Unsummon
+Urabrask Heretic Praetor
 Vampire Cutthroat
 Vampire Nighthawk
 Vampire of the Dire Moon
@@ -775,9 +813,11 @@ Vengeful Reaper
 Venomthrope
 Vesuvan Duplimancy
 Veteran Explorer
+Viashino Fangtail
 Vicious Conquistador
 Vicious Rumors
 Victim of Night
+Vile Aggregate
 Vile Manifestation
 Viridian Acolyte
 Vito Thorn of the Dusk Rose
@@ -800,13 +840,18 @@ Weaver of Harmony
 Welcome to the Fold
 Whirlwind
 Whisper Blood Liturgist
+Wild Wasteland
+Wildfire
 Wildheart Invoker
 Winding Way
 Wirewood Herald
+Wish
 Wishclaw Talisman
 Withstand Death
 Wits End
+World at War
 Wreath of Geists
 Young Wolf
 Zhur-Taa Ancient
 Zhur-Taa Goblin
+Zo-Zu the Punisher

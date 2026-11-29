@@ -207,6 +207,10 @@ public abstract class TbldCardTest extends AITest {
             choices.lastChoiceTitle = title;
             choices.lastChoiceAsker = sa;
             choices.lastChoiceSource = forge.tbld.server.BrowserSeat.promptSource(getGame().getStack().getResolvingAbility());
+            if (choices.prefer == null && choices.confirm != null && sa != null && sa.getApi() == ApiType.Play) {
+                // The card a "play it" effect (madness, rebound) offers: the AI may decline a spell it thinks is poor
+                return choices.confirm && !optionList.isEmpty() ? optionList.iterator().next() : null;
+            }
             if (choices.prefer == null) {
                 return super.chooseSingleEntityForEffect(optionList, delayedReveal, sa, title, isOptional, targetedPlayer, params);
             }
@@ -284,6 +288,7 @@ public abstract class TbldCardTest extends AITest {
                 tgtSA.setXManaCostPaid(choices.xValue);
             }
             if (choices.targets != null) {
+                tgtSA.setActivatingPlayer(player);
                 setTargets(tgtSA, choices.targets);
             } else if (!getAi().doTrigger(tgtSA, true)) {
                 return false; // the AI found no targets
