@@ -1,0 +1,15 @@
+Name:Barbed Merfolk
+ManaCost:B
+Types:Creature Merfolk
+PT:1/1
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigCounter | TriggerDescription$ When this enters, put a haste, menace, deathtouch, or lifelink counter on this.
+SVar:TrigCounter:DB$ PutCounter | Defined$ Self | CounterTypes$ ChosenFromList | TypeList$ Haste,Menace,Deathtouch,Lifelink | CounterNum$ 1
+A:AB$ PutCounter | Cost$ T Sac<1/CARDNAME> | ValidTgts$ Creature | TgtPrompt$ Select target creature | CounterType$ Haste | CounterNum$ H | SubAbility$ DBMenace | SpellDescription$ Put each counter this had on target creature.
+SVar:DBMenace:DB$ PutCounter | Defined$ Targeted | CounterType$ Menace | CounterNum$ M | SubAbility$ DBDeath
+SVar:DBDeath:DB$ PutCounter | Defined$ Targeted | CounterType$ Deathtouch | CounterNum$ D | SubAbility$ DBLife
+SVar:DBLife:DB$ PutCounter | Defined$ Targeted | CounterType$ Lifelink | CounterNum$ L
+SVar:H:Sacrificed$CardCounters.Haste
+SVar:M:Sacrificed$CardCounters.Menace
+SVar:D:Sacrificed$CardCounters.Deathtouch
+SVar:L:Sacrificed$CardCounters.Lifelink
+Oracle:When this enters, put a haste, menace, deathtouch, or lifelink counter on this.\nT, Sacrifice this: Put each counter this had on target creature.

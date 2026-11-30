@@ -1343,6 +1343,61 @@ Type=Custom_Set
 1373 R Wealthy Prelate
 1374 R Winding Waterway
 1375 R Zen
+1376 U Meteor Golem
+1377 U Mummy Paramount
+1378 U Nomad Outpost
+1379 U Seaside Citadel
+1380 C Stormchaser Mage
+1381 R Armistice Angel
+1382 R Artisans Fountain
+1383 R Auriok Mettle
+1384 R Back to Roots
+1385 R Barbed Merfolk
+1386 R Beneficent Ancestor
+1387 R Brightening
+1388 R Busy Boughs
+1389 R Chromatic Bauble
+1390 R Creepy Decor
+1391 R Devour the Weak
+1392 R Divine Aid
+1393 R Foraging Oozeling
+1394 R Funerary Grounds
+1395 R Gelatinous Hydra
+1396 R Goblin Reunion
+1397 R Grundov Paranoid King
+1398 R Haughty Obstruction
+1399 R Inquisitive Mermaid
+1400 R Kalameets Gaze
+1401 R Leyfire
+1402 R Magus of Paradox
+1403 R Magus of the Blossom
+1404 R Magus of the Helm
+1405 R Marine Bank
+1406 R Mindless Bloodlust
+1407 R Moat of Thorns
+1408 R Muggy Parish
+1409 R Oreskos Vale
+1410 R Premonition
+1411 R Ramshackle Windmill
+1412 R Reckless Lancer
+1413 R Resurgent Dryad
+1414 R River Mimeole
+1415 R Skilled Sangromancer
+1416 R Sparkling Bay
+1417 C Sphere of Order
+1418 R Tangled Trail
+1419 R Terrifying Visage
+1420 R Thistledown Brave
+1421 R Tibalt Sadistic Reprobate
+1422 R Time Dilation
+1423 R Timeworn Valley
+1424 R Treaty
+1425 R Tribunal Hierarch
+1426 R Tyrants Reckoning
+1427 R Vibrant Seabed
+1428 R Vindictive Changeling
+1429 R Waking Nightmares
+1430 R Wary Cliffrover
 F1 L Forest
 F2 L Forest
 F3 L Forest

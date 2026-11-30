@@ -16,3 +16,7 @@ Augury Raven | Foretell costs U, as its picture says; the card XML says 1U.
 Deep-Sea Kraken | No hexproof, as its picture says; the card XML gives it hexproof.
 Eldrazi Skyspawner | Makes its Spawn token when it enters, as its picture says; the card XML says when you cast it.
 Bountiful Promenade | "A player of your choice adds G/W" is a ChoosePlayer + Mana ability that uses the stack (as Forge's Victory Chimes), not a mana ability, so the mana can't be spent while paying a cost.
+River Mimeole | Cast for its evoke cost as a copy of a creature, it isn't sacrificed: Forge's evoke sacrifice is an ability of the card itself, which the copy replaces.
+Gelatinous Hydra | The two tokens that are copies keep the mana cost XGG (X is 0 for them); the picture says they have no mana cost.
+Resurgent Dryad | Any land of yours that enters from the graveyard gets a finality counter, not only a land played from there.
+Muggy Parish | Follows the XML (stun counter, look at a hand); its picture says something else (see CLAUDE.md, TbldDeckCards4Test).

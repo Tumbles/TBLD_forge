@@ -1,0 +1,6 @@
+Name:Sphere of Order
+ManaCost:2 W W
+Types:Enchantment
+R:Event$ DamageDone | ActiveZones$ Battlefield | ValidSource$ Card.Red | ValidTarget$ You | ReplaceWith$ DBReplace | PreventionEffect$ True | Description$ If a red source would deal damage to you, prevent 2 of that damage.
+SVar:DBReplace:DB$ ReplaceDamage | Amount$ 2
+Oracle:If a red source would deal damage to you, prevent 2 of that damage.

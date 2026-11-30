@@ -1,0 +1,7 @@
+Name:Inquisitive Mermaid
+ManaCost:1 U
+Types:Creature Merfolk Scout
+PT:2/1
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigInvestigate | TriggerDescription$ When this enters, investigate. (Create a Clue enchantment token with "2, Sacrifice this: Scan, then draw a card.")
+SVar:TrigInvestigate:DB$ Token | TokenScript$ tbld_c_e_clue_scan | TokenOwner$ You
+Oracle:When this enters, investigate. (Create a Clue enchantment token with “2, Sacrifice this: Scan, then draw a card.”)

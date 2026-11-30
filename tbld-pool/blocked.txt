@@ -54,3 +54,13 @@ Forum Moderator | Spirited and Upload (TBLD mechanics, not in the engine yet)
 Spawn of Emrakul | Eradicator (TBLD keyword, not in the engine yet) and copying the abilities of exiled creature cards need custom work
 Flurry of Fists | Reflex (TBLD mechanic, not in the engine yet)
 Curse of Malware | TBLD luck rules (tag LUCK: roll until a 1, with virus counters) not in the engine yet
+Sanctums Light | Journey (TBLD mechanic, not in the engine yet)
+One on One | Journey and Vanguard (TBLD mechanics, not in the engine yet)
+Sunset Herald | Spirited (TBLD mechanic, not in the engine yet)
+Hail of Daggers | Reflex (TBLD mechanic, not in the engine yet)
+Mindnet Sentinel | Upload (TBLD mechanic, not in the engine yet)
+Lucky Tomcat | Experience and luck rolls (TBLD mechanics, not in the engine yet)
+Mischief Steward | modified voting (TBLD mechanic, not in the engine yet)
+Hired Hit | Upload (TBLD mechanic, not in the engine yet)
+Bar the Way | Journey (TBLD mechanic, not in the engine yet)
+Last of Us | Journey (TBLD mechanic, not in the engine yet)

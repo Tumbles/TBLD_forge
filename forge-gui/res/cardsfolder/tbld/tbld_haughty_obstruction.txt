@@ -1,0 +1,5 @@
+Name:Haughty Obstruction
+ManaCost:1 UP
+Types:Flash Sorcery
+A:SP$ Counter | Cost$ 1 UP | TargetType$ Spell,Activated,Triggered | ValidTgts$ Card,Emblem | TgtPrompt$ Select target spell or ability that targets an artifact, creature, or player | TargetValidTargeting$ Artifact,Creature,Player | SpellDescription$ Counter target spell or ability that targets an artifact, creature, or player.
+Oracle:(H/U can be paid with either U or 2 life.)\nCounter target spell or ability that targets an artifact, creature, or player.

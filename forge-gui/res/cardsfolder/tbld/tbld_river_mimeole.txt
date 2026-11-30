@@ -1,0 +1,8 @@
+Name:River Mimeole
+ManaCost:3 U
+Types:Flash Enchantment Creature Elemental
+PT:0/0
+K:ETBReplacement:Copy:DBCopy:Optional
+SVar:DBCopy:DB$ Clone | Choices$ Creature.Other | AddTypes$ Shapeshifter & Enchantment | SpellDescription$ You may have this enter as a copy of any creature in play, except it's an Shapeshifter enchantment in addition to its other types.
+K:Evoke:1 U
+Oracle:You may have this enter as a copy of any creature in play, except it’s an Shapeshifter enchantment in addition to its other types.\nEvoke 1U (You may cast this for its evoke cost. If you do, sacrifice it when it enters.)

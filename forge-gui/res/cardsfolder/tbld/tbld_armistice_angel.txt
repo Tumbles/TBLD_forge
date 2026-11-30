@@ -1,0 +1,8 @@
+Name:Armistice Angel
+ManaCost:4 W W
+Types:Creature Angel
+PT:4/6
+K:Flying
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigExile | TriggerDescription$ When this enters, exile each other non-Angel creature until this leaves play. (They return under their owner's control.)
+SVar:TrigExile:DB$ ChangeZoneAll | ChangeType$ Creature.Other+nonAngel | Origin$ Battlefield | Destination$ Exile | Duration$ UntilHostLeavesPlay
+Oracle:Flying\nWhen this enters, exile each other non-Angel creature until this leaves play. (They return under their owner’s control.)

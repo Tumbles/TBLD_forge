@@ -1,0 +1,7 @@
+Name:Magus of Paradox
+ManaCost:5
+Types:Artifact Creature Golem Wizard
+PT:3/3
+T:Mode$ SpellCast | ValidCard$ Card | ValidActivatingPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigUntap | TriggerDescription$ Whenever you cast a spell, untap all nonland permanents you control.
+SVar:TrigUntap:DB$ UntapAll | ValidCards$ Permanent.nonLand+YouCtrl
+Oracle:Whenever you cast a spell, untap all nonland permanents you control.

@@ -1,0 +1,5 @@
+Name:Leyfire
+ManaCost:1 R
+Types:Flash Sorcery
+A:SP$ DealDamage | Cost$ 1 R | PlayerTurn$ True | ValidTgts$ Player.castSpellThisTurn_Card.Blue | TgtPrompt$ Select target player that cast a blue spell this turn | NumDmg$ 6 | SpellDescription$ Deal 6 damage to target player that cast a blue spell this turn.
+Oracle:Cast this only during your turn.\nDeal 6 damage to target player that cast a blue spell this turn.

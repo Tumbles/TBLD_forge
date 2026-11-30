@@ -1,0 +1,8 @@
+Name:Foraging Oozeling
+ManaCost:BG
+Types:Creature Ooze
+PT:1/1
+K:Deathtouch
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Creature.Other | TriggerZones$ Battlefield | Execute$ TrigPay | TriggerDescription$ Whenever another creature dies, you may pay B/G. If you do, put a +1/+1 counter on this.
+SVar:TrigPay:DB$ PutCounter | Defined$ Self | CounterType$ P1P1 | CounterNum$ 1 | UnlessCost$ BG | UnlessPayer$ You | UnlessSwitched$ True
+Oracle:Deathtouch (Any amount of damage this deals to a creature is enough to destroy it.)\nWhenever another creature dies, you may pay B/G. If you do, put a +1/+1 counter on this.

@@ -1,0 +1,8 @@
+Name:Thistledown Brave
+ManaCost:W
+Types:Flash Creature Kithkin Soldier
+PT:1/1
+K:First Strike
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigPump | TriggerDescription$ When this enters, another target creature gets +2/+0 this turn.
+SVar:TrigPump:DB$ Pump | ValidTgts$ Creature.Other | TgtPrompt$ Select another target creature | NumAtt$ +2
+Oracle:First strike\nWhen this enters, another target creature gets +2/+0 this turn.

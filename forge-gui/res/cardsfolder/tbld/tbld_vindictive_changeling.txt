@@ -1,0 +1,7 @@
+Name:Vindictive Changeling
+ManaCost:B
+Types:Creature Shapeshifter
+PT:1/1
+K:Changeling
+A:AB$ PutCounter | Cost$ Sac<1/CARDNAME> | ValidTgts$ Creature | TgtPrompt$ Select target creature | CounterType$ M1M1 | CounterNum$ 1 | SpellDescription$ Put a -1/-1 counter on target creature.
+Oracle:Changeling (This is every creature type at all times.)\nSacrifice this: Put a -1/-1 counter on target creature.

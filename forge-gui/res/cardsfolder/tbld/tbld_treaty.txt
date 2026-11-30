@@ -1,0 +1,8 @@
+Name:Treaty
+ManaCost:1 W
+Types:Sorcery
+A:SP$ Charm | Cost$ 1 W | Choices$ DBDraw,DBFog
+SVar:DBDraw:DB$ Draw | ValidTgts$ Player | TargetMin$ 2 | TargetMax$ 2 | TgtPrompt$ Select two target players | NumCards$ 2 | SpellDescription$ Two target players each draw two cards.
+SVar:DBFog:DB$ Effect | ReplacementEffects$ PreventDamage | Duration$ UntilYourNextTurn | SpellDescription$ Prevent all combat damage that would be dealt until your next turn.
+SVar:PreventDamage:Event$ DamageDone | IsCombat$ True | Prevent$ True | ActiveZones$ Command | Description$ Prevent all combat damage that would be dealt.
+Oracle:Choose one —\n• Two target players each draw two cards.\n• Prevent all combat damage that would be dealt until your next turn.

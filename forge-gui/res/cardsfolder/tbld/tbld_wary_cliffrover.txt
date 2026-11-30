@@ -1,0 +1,11 @@
+Name:Wary Cliffrover
+ManaCost:1 W
+Types:Creature Kor Scout
+PT:2/2
+K:Vigilance
+K:Ward:1
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigDiscard | TriggerDescription$ When this enters, you may discard a creature card. When you do, search your library for an Equipment card, reveal it, and put it into your hand.
+SVar:TrigDiscard:DB$ Discard | Defined$ You | Mode$ TgtChoose | DiscardValid$ Creature | NumCards$ 1 | Optional$ True | RememberDiscarded$ True | SubAbility$ DBSearch
+SVar:DBSearch:DB$ ChangeZone | Origin$ Library | Destination$ Hand | ChangeType$ Equipment | ChangeNum$ 1 | ConditionDefined$ Remembered | ConditionPresent$ Card | ConditionCompare$ GE1 | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:Vigilance\nWard 1 (Whenever this becomes the target of a spell or ability an opponent controls, counter it unless that player pays 1.)\nWhen this enters, you may discard a creature card. When you do, search your library for an Equipment card, reveal it, and put it into your hand.

@@ -1,0 +1,7 @@
+Name:Time Dilation
+ManaCost:3 U U
+Types:Sorcery
+A:SP$ AddTurn | Cost$ 3 U U | ValidTgts$ Player | NumTurns$ 1 | SubAbility$ DBExile | SpellDescription$ Target player takes an extra turn after this one. Exile this with ten time counters on it.
+SVar:DBExile:DB$ ChangeZone | Defined$ Self | Origin$ Stack | Destination$ Exile | WithCountersType$ TIME | WithCountersAmount$ 10
+K:Suspend:10:U
+Oracle:Target player takes an extra turn after this one. Exile this with ten time counters on it.\nSuspend 10—U (Rather than cast this from your hand, you may pay U and exile it with ten time counters. At your upkeep, remove a time counter. When the last is removed, cast it without paying its mana cost.)

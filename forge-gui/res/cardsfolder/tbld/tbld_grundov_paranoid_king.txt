@@ -1,0 +1,14 @@
+Name:Grundov Paranoid King
+ManaCost:5 W W
+Types:Legendary Creature Giant Noble
+PT:4/5
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigMonarch | TriggerDescription$ When this enters, you become the monarch.
+SVar:TrigMonarch:DB$ BecomeMonarch | Defined$ You
+T:Mode$ BecomeMonarch | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigExile | TriggerDescription$ Whenever you become the monarch, exile another target creature until an opponent becomes the monarch.
+SVar:TrigExile:DB$ ChangeZone | ValidTgts$ Creature.Other | TgtPrompt$ Select another target creature | Origin$ Battlefield | Destination$ Exile | RememberChanged$ True | SubAbility$ DBEffect
+SVar:DBEffect:DB$ Effect | RememberObjects$ Remembered | Triggers$ TrigBack | Duration$ Permanent | ForgetOnMoved$ Exile | SubAbility$ DBCleanup | StackDescription$ None
+SVar:TrigBack:Mode$ BecomeMonarch | ValidPlayer$ Player.Opponent | TriggerZones$ Command | Execute$ DBReturn | TriggerDescription$ Return the exiled creature when an opponent becomes the monarch.
+SVar:DBReturn:DB$ ChangeZone | Defined$ Remembered | Origin$ Exile | Destination$ Battlefield | GainControl$ RememberedOwner | SubAbility$ DBEnd
+SVar:DBEnd:DB$ ChangeZone | Origin$ Command | Destination$ Exile | Defined$ Self
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:When this enters, you become the monarch.\nWhenever you become the monarch, exile another target creature until an opponent becomes the monarch.

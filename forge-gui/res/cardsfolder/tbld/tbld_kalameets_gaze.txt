@@ -1,0 +1,5 @@
+Name:Kalameets Gaze
+ManaCost:1 R
+Types:Sorcery
+A:SP$ DealDamage | Cost$ 1 R | ValidTgts$ Creature.wasDealtDamageThisTurn,Player.wasDealtDamageThisTurn | TgtPrompt$ Select target creature or player that was dealt damage this turn | NumDmg$ 4 | SpellDescription$ This deals 4 damage to any target that was dealt damage this turn.
+Oracle:This deals 4 damage to any target that was dealt damage this turn.

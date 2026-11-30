@@ -6,6 +6,7 @@ import forge.game.CardTraitBase;
 import forge.game.Game;
 import forge.game.ability.AbilityUtils;
 import forge.game.card.Card;
+import forge.game.card.CardUtil;
 import forge.game.card.CardCollectionView;
 import forge.game.card.CardLists;
 import forge.game.card.CardPredicates;
@@ -430,6 +431,16 @@ public class PlayerProperty {
             }
         } else if (property.startsWith("Triggered") || property.equals("OriginalHostRemembered")) {
             if (!AbilityUtils.getDefinedPlayers(source, property, spellAbility).contains(player)) {
+                return false;
+            }
+        } else if (property.startsWith("castSpellThisTurn_")) {
+            // TBLD: a player who cast a spell matching the rest of the property this turn (Leyfire: castSpellThisTurn_Card.Blue)
+            if (CardUtil.getThisTurnCast(property.substring("castSpellThisTurn_".length()) + "+YouCtrl", source, spellAbility, player).isEmpty()) {
+                return false;
+            }
+        } else if (property.equals("wasDealtDamageThisTurn")) {
+            // TBLD: Kalameets Gaze, "any target that was dealt damage this turn"
+            if (player.getAssignedDamage() == 0) {
                 return false;
             }
         } else if (property.equals("castSpellThisTurn")) {

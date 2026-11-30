@@ -1,0 +1,8 @@
+Name:Goblin Reunion
+ManaCost:1 R
+Types:Sorcery
+K:Kicker:5 R
+A:SP$ Token | Cost$ 1 R | TokenAmount$ 2 | TokenScript$ tbld_r_1_1_goblin_alone | TokenOwner$ You | SubAbility$ DBDig | SpellDescription$ Create two 1/1 red Goblin tokens that can't attack or block alone. If this was kicked, exile the top X cards of your library, where X is twice the number of Goblins you control. Put each Goblin card exiled this way into play.
+SVar:DBDig:DB$ Dig | DigNum$ X | ChangeNum$ All | ChangeValid$ Goblin | DestinationZone$ Battlefield | DestinationZone2$ Exile | ConditionDefined$ Self | ConditionPresent$ Card.Self+kicked | ConditionCompare$ GE1
+SVar:X:Count$Valid Goblin.YouCtrl/Twice
+Oracle:Kicker 5R\nCreate two 1/1 red Goblin tokens that can’t attack or block alone.\nIf this was kicked, exile the top X cards of your library, where X is twice the number of Goblins you control. Put each Goblin card exiled this way into play.

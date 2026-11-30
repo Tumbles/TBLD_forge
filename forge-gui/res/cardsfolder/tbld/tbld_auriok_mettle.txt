@@ -1,0 +1,6 @@
+Name:Auriok Mettle
+ManaCost:2 W W
+Types:Enchantment
+S:Mode$ Continuous | Affected$ Creature.YouCtrl | AddPower$ 2 | AddToughness$ 2 | CheckSVar$ X | SVarCompare$ GE3 | Description$ Metalcraft — Creatures you control get an additional +2/+2 as long as you control three or more artifacts.
+SVar:X:Count$Valid Artifact.YouCtrl
+Oracle:Metalcraft — Creatures you control get an additional +2/+2 as long as you control three or more artifacts.

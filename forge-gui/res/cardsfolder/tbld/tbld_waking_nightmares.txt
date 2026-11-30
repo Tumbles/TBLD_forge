@@ -1,0 +1,12 @@
+Name:Waking Nightmares
+ManaCost:3 U
+Types:Enchantment
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigExile | TriggerDescription$ When this enters, exile the top two cards of your library.
+SVar:TrigExile:DB$ Dig | DigNum$ 2 | ChangeNum$ All | DestinationZone$ Exile | RememberChanged$ True
+T:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigUp | TriggerDescription$ At your upkeep, exile the top card of your library, then an opponent chooses a card exiled with this. You may cast it without paying its mana cost. If you don't, put it into its owner's hand.
+SVar:TrigUp:DB$ Dig | DigNum$ 1 | ChangeNum$ All | DestinationZone$ Exile | RememberChanged$ True | SubAbility$ DBChoose
+SVar:DBChoose:DB$ ChooseCard | Defined$ Player.Opponent | Choices$ Card.IsRemembered | ChoiceZone$ Exile | Mandatory$ True | SubAbility$ DBPlay
+SVar:DBPlay:DB$ Play | Defined$ ChosenCard | ValidSA$ Spell | WithoutManaCost$ True | Optional$ True | SubAbility$ DBHand
+SVar:DBHand:DB$ ChangeZone | Defined$ ChosenCard | Origin$ Exile | Destination$ Hand | SubAbility$ DBForget
+SVar:DBForget:DB$ Pump | Defined$ Self | ForgetObjects$ ChosenCard
+Oracle:When this enters, exile the top two cards of your library.\nAt your upkeep, exile the top card of your library, then an opponent chooses a card exiled with this. You may cast it without paying its mana cost. If you don’t, put it into its owner’s hand.

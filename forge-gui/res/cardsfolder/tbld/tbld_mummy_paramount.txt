@@ -1,0 +1,8 @@
+Name:Mummy Paramount
+ManaCost:W B
+Types:Creature Zombie Noble
+PT:2/2
+K:Vigilance
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Zombie.Other+YouCtrl | TriggerZones$ Battlefield | Execute$ TrigPump | TriggerDescription$ Whenever another Zombie enters under your control, this gets +1/+1 until your next turn.
+SVar:TrigPump:DB$ Pump | Defined$ Self | NumAtt$ +1 | NumDef$ +1 | Duration$ UntilYourNextTurn
+Oracle:Vigilance\nWhenever another Zombie enters under your control, this gets +1/+1 until your next turn.

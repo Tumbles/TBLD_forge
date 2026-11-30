@@ -1,0 +1,7 @@
+Name:Tibalt Sadistic Reprobate
+ManaCost:R R
+Types:Flash Legendary Creature Devil Wizard
+PT:2/1
+S:Mode$ CantGainLife | ValidPlayer$ Player | Description$ Players can't gain life.
+A:AB$ Token | Cost$ R Discard<1/Card> | TokenScript$ r_1_1_devil_burn | TokenOwner$ You | SpellDescription$ Create a 1/1 red Devil token with "When this dies, it deals 1 damage to any target."
+Oracle:Players can't gain life.\nR, Discard a card: Create a 1/1 red Devil token with "When this dies, it deals 1 damage to any target."

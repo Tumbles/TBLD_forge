@@ -1,0 +1,10 @@
+Name:Magus of the Blossom
+ManaCost:1 B
+Types:Creature Faerie Wizard
+PT:1/1
+K:Flying
+K:CARDNAME can't block.
+T:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigLose | TriggerDescription$ At your upkeep, lose 1 life and create a 1/1 black Faerie Rogue creature token with flying.
+SVar:TrigLose:DB$ LoseLife | Defined$ You | LifeAmount$ 1 | SubAbility$ DBToken
+SVar:DBToken:DB$ Token | TokenScript$ b_1_1_faerie_rogue_flying | TokenOwner$ You
+Oracle:Flying\nThis can't block.\nAt your upkeep, lose 1 life and create a\n1/1 black Faerie Rogue creature token\nwith flying.

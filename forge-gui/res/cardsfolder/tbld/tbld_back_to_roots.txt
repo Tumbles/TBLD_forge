@@ -1,0 +1,7 @@
+Name:Back to Roots
+ManaCost:1 G G
+Types:Sorcery
+A:SP$ ChangeZone | Cost$ 1 G G | Origin$ Graveyard | Destination$ Hand | ValidTgts$ Card.YouOwn | TgtZone$ Graveyard | TgtPrompt$ Select target card in your graveyard | SubAbility$ DBDraw | SpellDescription$ Return target card from your graveyard to your hand. Draw a card. Put this on the bottom of your library.
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 1 | SubAbility$ DBBottom
+SVar:DBBottom:DB$ ChangeZone | Defined$ Self | Origin$ Stack | Destination$ Library | LibraryPosition$ -1
+Oracle:Return target card from your graveyard to your hand.\nDraw a card.\nPut this on the bottom of your library.

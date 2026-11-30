@@ -1,0 +1,8 @@
+Name:Ramshackle Windmill
+ManaCost:no cost
+Types:Land
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigGain | TriggerDescription$ When this enters, gain 2 life.
+SVar:TrigGain:DB$ GainLife | Defined$ You | LifeAmount$ 2
+A:AB$ Mana | Cost$ T | Produced$ C | SpellDescription$ Add {C}.
+K:Cycling:PayLife<4>
+Oracle:When this enters, gain 2 life.\nT: Add C.\nCycling—Pay 4 life. (Pay 4 life, Discard this: Draw a card.)

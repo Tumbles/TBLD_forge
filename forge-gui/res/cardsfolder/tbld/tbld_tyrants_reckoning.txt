@@ -1,0 +1,8 @@
+Name:Tyrants Reckoning
+ManaCost:1 W W B B
+Types:Sorcery
+A:SP$ TargetOnly | Cost$ 1 W W B B | ValidTgts$ Creature.YouCtrl | TgtPrompt$ Select target creature you control | SubAbility$ DBDestroy | StackDescription$ None | SpellDescription$ Destroy all creatures with greater power than target creature you control.
+A:SP$ TargetOnly | Cost$ ExileFromHand<1/Card.White+Other/white card> ExileFromHand<1/Card.Black+Other/black card> | PrecostDesc$ Exile a white card and a black card from your hand rather than pay this spell's mana cost. | ValidTgts$ Creature.YouCtrl | TgtPrompt$ Select target creature you control | SubAbility$ DBDestroy | StackDescription$ None | SpellDescription$ Destroy all creatures with greater power than target creature you control.
+SVar:DBDestroy:DB$ DestroyAll | ValidCards$ Creature.powerGTX
+SVar:X:ParentTargeted$CardPower
+Oracle:You may exile a white card and a black card from your hand rather than pay this spell’s mana cost.\nDestroy all creatures with greater power than target creature you control.

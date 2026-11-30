@@ -1,0 +1,10 @@
+Name:Creepy Decor
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ CARDNAME enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigPay | TriggerDescription$ When this enters, you may pay BB. When you do, if this is in play, each player discards two cards at random.
+SVar:TrigPay:DB$ ImmediateTrigger | UnlessCost$ B B | UnlessPayer$ You | UnlessSwitched$ True | Execute$ DBDiscard | ConditionDefined$ Self | ConditionPresent$ Card.Self+inZoneBattlefield | TriggerDescription$ When you do, if this is in play, each player discards two cards at random.
+SVar:DBDiscard:DB$ Discard | Defined$ Player | NumCards$ 2 | Mode$ Random
+A:AB$ Mana | Cost$ T | Produced$ B | SpellDescription$ Add B.
+Oracle:This enters tapped.\nWhen this enters, you may pay BB. When you do, if this is in play, each player discards two cards at random.\nT: Add B.

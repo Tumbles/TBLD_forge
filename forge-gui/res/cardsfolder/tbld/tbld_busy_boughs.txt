@@ -1,0 +1,13 @@
+Name:Busy Boughs
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ CARDNAME enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigPay | TriggerDescription$ When this enters, you may pay 3GG. When you do, if this is in play, create a Food token, a Treasure token, a Clue token, and three 1/1 green Squirrel tokens.
+SVar:TrigPay:DB$ ImmediateTrigger | UnlessCost$ 3 G G | UnlessPayer$ You | UnlessSwitched$ True | Execute$ DBFood | ConditionDefined$ Self | ConditionPresent$ Card.Self+inZoneBattlefield | TriggerDescription$ When you do, if this is in play, create a Food token, a Treasure token, a Clue token, and three 1/1 green Squirrel tokens.
+SVar:DBFood:DB$ Token | TokenScript$ c_a_food_sac | TokenOwner$ You | SubAbility$ DBTreasure
+SVar:DBTreasure:DB$ Token | TokenScript$ c_a_treasure_sac | TokenOwner$ You | SubAbility$ DBClue
+SVar:DBClue:DB$ Token | TokenScript$ tbld_c_e_clue_scan | TokenOwner$ You | SubAbility$ DBSquirrel
+SVar:DBSquirrel:DB$ Token | TokenAmount$ 3 | TokenScript$ g_1_1_squirrel | TokenOwner$ You
+A:AB$ Mana | Cost$ T | Produced$ G | SpellDescription$ Add {G}.
+Oracle:This enters tapped.\nWhen this enters, you may pay 3GG. When you do, if this is in play, create a Food token, a Treasure token, a Clue token, and three 1/1 green Squirrel tokens.\nT: Add G.

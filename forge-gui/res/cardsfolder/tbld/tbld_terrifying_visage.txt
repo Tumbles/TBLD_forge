@@ -1,0 +1,8 @@
+Name:Terrifying Visage
+ManaCost:G G
+Types:Sorcery
+A:SP$ Draw | Cost$ G G | Defined$ You | NumCards$ X | SubAbility$ DBDiscard | SpellDescription$ Draw cards equal to the greatest power among creatures you control, then discard two cards.
+SVar:DBDiscard:DB$ Discard | Defined$ You | NumCards$ 2 | Mode$ TgtChoose
+SVar:X:Count$Valid Creature.YouCtrl$GreatestCardPower
+K:Rebound
+Oracle:Draw cards equal to the greatest power among creatures you control, then discard two cards.\nRebound (If you cast this from your hand, exile it as it resolves. At your next upkeep, you may cast this from exile without paying its mana cost.)

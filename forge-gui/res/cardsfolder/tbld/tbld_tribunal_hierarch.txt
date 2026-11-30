@@ -1,0 +1,13 @@
+Name:Tribunal Hierarch
+ManaCost:2 W W W
+Types:Creature Elephant Cleric
+PT:3/3
+K:Convoke
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigExile | TriggerDescription$ When this enters, exile target nonland permanent until you control no creatures.
+SVar:TrigExile:DB$ ChangeZone | ValidTgts$ Permanent.nonLand | TgtPrompt$ Select target nonland permanent | Origin$ Battlefield | Destination$ Exile | RememberChanged$ True | SubAbility$ DBEffect
+SVar:DBEffect:DB$ Effect | RememberObjects$ Remembered | Triggers$ TrigNoCreatures | Duration$ Permanent | ForgetOnMoved$ Exile | SubAbility$ DBCleanup | StackDescription$ None
+SVar:TrigNoCreatures:Mode$ Always | TriggerZones$ Command | IsPresent$ Creature.YouCtrl | PresentCompare$ EQ0 | Execute$ DBReturn | TriggerDescription$ Return the exiled permanent when you control no creatures.
+SVar:DBReturn:DB$ ChangeZone | Defined$ Remembered | Origin$ Exile | Destination$ Battlefield | GainControl$ RememberedOwner | SubAbility$ DBEnd
+SVar:DBEnd:DB$ ChangeZone | Origin$ Command | Destination$ Exile | Defined$ Self
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:Convoke (Your creatures can help cast this. Each creature you tap while casting this pays for 1 or one mana of that creature’s color.)\nWhen this enters, exile target nonland permanent until you control no creatures.

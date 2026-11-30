@@ -1,0 +1,10 @@
+Name:Oreskos Vale
+ManaCost:no cost
+Types:Enchantment Land
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigAnimate | TriggerDescription$ When this enters, it becomes a nonland Aura with enchant land. Attach it to a Plains or sacrifice it.
+SVar:TrigAnimate:DB$ Animate | Defined$ Self | Types$ Enchantment,Aura | RemoveCardTypes$ True | Keywords$ Enchant:Plains:Plains | Duration$ Permanent | SubAbility$ DBAttach
+SVar:DBAttach:DB$ Attach | Object$ Self | Defined$ Valid Plains | SubAbility$ DBSac
+SVar:DBSac:DB$ Sacrifice | Defined$ Self | ConditionDefined$ Self | ConditionPresent$ Card.Self+AttachedTo Land | ConditionCompare$ EQ0
+S:Mode$ Continuous | Affected$ Land.EnchantedBy | AddAbility$ ABMana | Description$ Enchanted land has "T: Add WW."
+SVar:ABMana:AB$ Mana | Cost$ T | Produced$ W | Amount$ 2 | SpellDescription$ Add {W}{W}.
+Oracle:When this enters, it becomes a nonland Aura with enchant land. Attach it to a Plains or sacrifice it.\nEnchanted land has “T: Add WW.”

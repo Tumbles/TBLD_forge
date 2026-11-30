@@ -52,12 +52,14 @@ Arcbound Worker
 Archemages Academy
 Archweaver
 Arena Athlete
+Armistice Angel
 Armored Skaab
 Army of the Damned
 Arrest
 Arresters Zeal
 Arrogant Slayer
 Artful Maneuver
+Artisans Fountain
 As Foretold
 Ascended Lawmage
 Ashen Stronghold
@@ -73,6 +75,7 @@ Augur of Bolas
 Augury Raven
 Aunties Hovel
 Auriok Edgewright
+Auriok Mettle
 Autumnal Veil
 Avacyns Memorial
 Aven Squire
@@ -82,12 +85,14 @@ Azorius Chancery
 Azorius Justiciar
 Azorius Skyguard
 Azors Elocutors
+Back to Roots
 Backstab
 Banishing Light
 Bankrupt in Blood
 Banners Raised
 Baral Chief of Compliance
 Barbed Lightning
+Barbed Merfolk
 Barrage Tyrant
 Basilica Bell-Haunt
 Basilica Guildmage
@@ -106,6 +111,7 @@ Bearer of the Heavens
 Become Immense
 Beetleback Chief
 Beguiler of Wills
+Beneficent Ancestor
 Benthic Infiltrator
 Bestial Rancor
 Binding Mummy
@@ -152,6 +158,7 @@ Breakthrough
 Breath of Fury
 Briar Scarp
 Bridle the Insolent
+Brightening
 Brimstone Volley
 Brine Giant
 Bring Down
@@ -164,6 +171,7 @@ Bump in the Night
 Buried Ruin
 Burning Anger
 Burning-Tree Bloodcrow
+Busy Boughs
 Butcher of the Horde
 Cabal Therapist
 Calciform Pools
@@ -194,6 +202,7 @@ Charging Badger
 Chart a Course
 Chimeric Mass
 Chromanticore
+Chromatic Bauble
 Chronoboost
 Circular Logic
 Citadel Siege
@@ -234,6 +243,7 @@ Crackling Cyclops
 Crash Through
 Craters Claws
 Creeping Renaissance
+Creepy Decor
 Cruel Celebrant
 Cruel Reality
 Crumbling Necropolis
@@ -292,6 +302,7 @@ Desolation Twin
 Despark
 Despoiler of Souls
 Devious Cover-Up
+Devour the Weak
 Diabolic Intent
 Diabolic Revelation
 Diabolic Tutor
@@ -307,6 +318,7 @@ Dispossess
 Distant Melody
 Divest
 Divination
+Divine Aid
 Divine Gambit
 Djinn Illuminatus
 Domineer
@@ -446,6 +458,7 @@ Fling
 Flourishing Fox
 Flux Channeler
 Followed Footsteps
+Foraging Oozeling
 Force Spike
 Foreboding Entrance
 Forerunner of Slaughter
@@ -466,6 +479,7 @@ Frontier Bivouac
 Frontier Siege
 Full Throttle
 Fulminator Mage
+Funerary Grounds
 Fungal Infection
 Fungal Reaches
 Fungus Gorge
@@ -476,6 +490,7 @@ Gaeas Gift
 Galvanic Blast
 Gaze of Adamaro
 Gelatinous Genesis
+Gelatinous Hydra
 Gelectrode
 Generous Gift
 Geralfs Masterpiece
@@ -527,6 +542,7 @@ Goblin Heelcutter
 Goblin Matron
 Goblin Monarch
 Goblin Rally
+Goblin Reunion
 Goblin Sledder
 Goblin Spymaster
 Goblin Tomb Raider
@@ -552,6 +568,7 @@ Grip of Desolation
 Groundswell
 Grove Rumbler
 Grumpy Squatters
+Grundov Paranoid King
 Gruul Turf
 Guild Globe
 Gurgling Mill
@@ -561,6 +578,7 @@ Hardened Tactician
 Harpoon Sniper
 Harsh Mentor
 Harvest Season
+Haughty Obstruction
 Haunted Dead
 Havoc Demon
 Healers Hawk
@@ -622,6 +640,7 @@ Ingenuity Charm
 Ingot Chewer
 Ink-Eyes Servant of Oni
 Innocent Blood
+Inquisitive Mermaid
 Insolent Neonate
 Inspiration from Beyond
 Inspiring Cleric
@@ -649,6 +668,7 @@ Jungle Shrine
 Jungleborn Pioneer
 Junkshop Assistant
 Justice
+Kalameets Gaze
 Kalonian Tusker
 Kami of Celebration
 Karametras Acolyte
@@ -677,6 +697,7 @@ Leaden Myr
 League Electro-Reactor
 Ledev Guardian
 Leonin Arbiter
+Leyfire
 Lifelink
 Light of Promise
 Lightning Axe
@@ -702,9 +723,12 @@ Magic Missile
 Magma Sink
 Magma Spikes
 Magma Spray
+Magus of Paradox
 Magus of Silent Stone
 Magus of the Bazaar
+Magus of the Blossom
 Magus of the Disk
+Magus of the Helm
 Magus of the Library
 Magus of the Tabernacle
 Magus of the Vineyard
@@ -721,6 +745,7 @@ Marauding Blight-Priest
 March of Progress
 Mardu Scout
 Mardu Shadowspear
+Marine Bank
 Markov Blademaster
 Markov Dreadknight
 Marrow Chomper
@@ -747,9 +772,11 @@ Merfolk Trickster
 Merrow Commerce
 Mesa Enchantress
 Metallic Rebuke
+Meteor Golem
 Micromancer
 Miming Slime
 Mindleech Ghoul
+Mindless Bloodlust
 Minister of Inquiries
 Ministrant of Obligation
 Minotaur Skullcleaver
@@ -759,6 +786,7 @@ Miscalculation
 Mist Intruder
 Mizzium Mortars
 Mnemonic Deluge
+Moat of Thorns
 Mob
 Moderation
 Moments Peace
@@ -778,7 +806,9 @@ Mossy Dell
 Mox Bismuth
 Mudbutton Torchrunner
 Muddle the Mixture
+Muggy Parish
 Mulldrifter
+Mummy Paramount
 Murk Strider
 Mutiny
 Mycoloth
@@ -809,6 +839,7 @@ Nishoba Brawler
 Nissa Revane Animist
 Nivmagus Elemental
 No Witnesses
+Nomad Outpost
 Noose Constrictor
 Norns Disdain
 Novijen Sages
@@ -832,6 +863,7 @@ Ordeal of Heliod
 Ordeal of Nylea
 Ordeal of Purphoros
 Ordeal of Thassa
+Oreskos Vale
 Ornithopter
 Orochi Merge-Keeper
 Orzhov Basilica
@@ -878,6 +910,7 @@ Porcelain Legionnaire
 Pounce
 Precognitive Perception
 Predator Dragon
+Premonition
 Pressure Point
 Prey Upon
 Priest of the Blood Rite
@@ -913,6 +946,7 @@ Rain of Riches
 Rakdos Carnarium
 Rakdos Headliner
 Rally the Peasants
+Ramshackle Windmill
 Rancid Rats
 Rankles Prank
 Ransack the Lab
@@ -932,6 +966,7 @@ Rebellious Strike
 Reckless Abandon
 Reckless Bushwhacker
 Reckless Impulse
+Reckless Lancer
 Recoil
 Redress Fate
 Refurbish
@@ -941,6 +976,7 @@ Remorseful Cleric
 Renegade Tactics
 Rescind
 Resolute Archangel
+Resurgent Dryad
 Retract
 Retraction Helix
 Return to Nature
@@ -957,6 +993,7 @@ Rise and Shine
 Rise to Glory
 River Herald Scout
 River Heralds Boon
+River Mimeole
 Riverwise Augur
 Roadside Reliquary
 Roast
@@ -1013,6 +1050,7 @@ Seance
 Searing Blood
 Searing Spear
 Searing Touch
+Seaside Citadel
 Seed of Hope
 Seeker of Skybreak
 Seeker of Sunlight
@@ -1057,6 +1095,7 @@ Skaab Ruinator
 Skarrg Goliath
 Skarrgan Firebird
 Skarrgan Pit-Skulk
+Skilled Sangromancer
 Skinbrand Goblin
 Skinrender
 Skirk Prospector
@@ -1092,10 +1131,12 @@ Soultether Golem
 Sovereign Estate
 Sower of Temptation
 Sowing Salt
+Sparkling Bay
 Spectral Arcanist
 Spectral Interference
 Spectral Steel
 Spellstutter Sprite
+Sphere of Order
 Sphinx of Enlightenment
 Sphinx of the Second Sun
 Spider Umbra
@@ -1135,6 +1176,7 @@ Stone Haven Outfitter
 Stone Rain
 Stonybrook Schoolmaster
 Stormbound Geist
+Stormchaser Mage
 Strafe
 Strange Utopia
 Strategic Planning
@@ -1174,6 +1216,7 @@ Tajic Blade of the Legion
 Tajuru Pathwarden
 Talrand Sky Summoner
 Tangled Colony
+Tangled Trail
 Tapping at the Window
 Targ Nar Demon-Fang Gnoll
 Tarnished Citadel
@@ -1183,6 +1226,7 @@ Tempest Harvester
 Temple Bell
 Terisiares Devastation
 Terminal Agony
+Terrifying Visage
 Terror Tide
 Tethmos High Priest
 Thassas Rebuff
@@ -1194,6 +1238,7 @@ Thespians Stage
 Thirst for Knowledge
 Thirst for Meaning
 Thirsting Roots
+Thistledown Brave
 Thornado
 Those Who Serve
 Thought Collapse
@@ -1205,11 +1250,14 @@ Thrill of Possibility
 Thriving Grubs
 Thriving Rats
 Thundering Charge
+Tibalt Sadistic Reprobate
 Tilling Treefolk
 Timberprong
+Time Dilation
 Timeless Witness
 Timely Hordemate
 Timestream Navigator
+Timeworn Valley
 Tin Street Market
 Tinybones Bauble Burglar
 Titans Strength
@@ -1234,6 +1282,8 @@ Trapjaw Tyrant
 Treacherous Pit-Dweller
 Treasure Mage
 Treasury Thrull
+Treaty
+Tribunal Hierarch
 Trinket Mage
 Triplicate Spirits
 Triskaidekaphile
@@ -1246,6 +1296,7 @@ Twiddle
 Twinflame
 Twist of Fate
 Typhoid Rats
+Tyrants Reckoning
 Tyrants Scorn
 Ulamog the Insatiable
 Ulcerate
@@ -1277,6 +1328,7 @@ Veteran Explorer
 Veteran of the Depths
 Vexing Shusher
 Viashino Fangtail
+Vibrant Seabed
 Vicious Conquistador
 Vicious Rumors
 Victim of Night
@@ -1285,6 +1337,7 @@ Victory Chimes
 Victory Scene
 Vile Aggregate
 Vile Manifestation
+Vindictive Changeling
 Viridian Acolyte
 Vito Thorn of the Dusk Rose
 Vodalian Mindsinger
@@ -1299,11 +1352,13 @@ Voracious Vermin
 Vorinclex Voice of Hunger
 Wail of War
 Wake the Reflections
+Waking Nightmares
 War-Wing Siren
 Warhorn Blast
 Warren Pilferers
 Warren Soultrader
 Warriors Lesson
+Wary Cliffrover
 Waterlogged Tomb
 Wavecrash Triton
 Wealthy Prelate

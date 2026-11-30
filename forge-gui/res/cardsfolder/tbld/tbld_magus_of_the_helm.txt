@@ -1,0 +1,6 @@
+Name:Magus of the Helm
+ManaCost:2
+Types:Artifact Creature Wizard
+PT:3/1
+S:Mode$ ReduceCost | ValidCard$ Card | Type$ Spell | Activator$ Player | Amount$ 1 | Description$ All spells cost 1 less.
+Oracle:All spells cost 1 less.
