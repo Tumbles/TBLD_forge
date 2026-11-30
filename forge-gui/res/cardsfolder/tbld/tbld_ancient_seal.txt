@@ -1,0 +1,9 @@
+Name:Ancient Seal
+ManaCost:2
+Types:Artifact
+T:Mode$ Phase | Phase$ End of Turn | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigExile | TriggerDescription$ At your end step, exile all cards from all graveyards.
+SVar:TrigExile:DB$ ChangeZoneAll | ChangeType$ Card | Origin$ Graveyard | Destination$ Exile
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Any | ValidCard$ Card.Self | Execute$ TrigReturn | TriggerDescription$ When this leaves play, put all cards exiled by it into their owners' graveyard.
+SVar:TrigReturn:DB$ ChangeZoneAll | ChangeType$ Card.ExiledWithSource | Origin$ Exile | Destination$ Graveyard
+A:AB$ Draw | Cost$ T Sac<1/CARDNAME> | NumCards$ 1 | SorcerySpeed$ True | SpellDescription$ Draw a card. Can't be activated at flash speed.
+Oracle:At your end step, exile all cards from all graveyards.\nWhen this leaves play, put all cards exiled by it into their owners' graveyard.\nT, Sacrifice this: Draw a card. Can't be activated at flash speed.

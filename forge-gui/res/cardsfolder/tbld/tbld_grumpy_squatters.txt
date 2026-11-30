@@ -1,0 +1,22 @@
+Name:Grumpy Squatters
+ManaCost:G
+Types:Creature Egg
+PT:1/1
+A:AB$ PutCounter | Cost$ Sac<1/CARDNAME> | ValidTgts$ Egg | TgtPrompt$ Select target Egg | CounterType$ P1P1 | CounterNum$ 3 | SpellDescription$ Put three +1/+1 counters on target Egg.
+T:Mode$ Always | TriggerZones$ Battlefield | IsPresent$ Card.Self+counters_GE3_P1P1 | Execute$ TrigTransform | TriggerDescription$ When this has three or more +1/+1 counters, remove them all and transform this.
+SVar:TrigTransform:DB$ RemoveCounter | Defined$ Self | CounterType$ P1P1 | CounterNum$ All | SubAbility$ DBTransform
+SVar:DBTransform:DB$ SetState | Defined$ Self | Mode$ Transform
+AlternateMode:DoubleFaced
+Oracle:Sacrifice this: Put three +1/+1 counters on target Egg.\nWhen this has three or more +1/+1 counters, remove them all and transform this.
+
+ALTERNATE
+
+Name:Jovial Gadabout
+ManaCost:no cost
+Colors:green
+Types:Creature Treefolk
+PT:4/4
+A:AB$ Mana | Cost$ T | Produced$ G | Amount$ 2 | SpellDescription$ Add GG.
+T:Mode$ Phase | Phase$ End of Turn | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigCounters | TriggerDescription$ At your end step, put a +1/+1 counter on each other creature you control.
+SVar:TrigCounters:DB$ PutCounterAll | ValidCards$ Creature.Other+YouCtrl | CounterType$ P1P1 | CounterNum$ 1
+Oracle:T: Add GG.\nAt your end step, put a +1/+1 counter on each other creature you control.

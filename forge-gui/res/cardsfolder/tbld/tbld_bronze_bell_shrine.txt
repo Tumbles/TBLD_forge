@@ -1,0 +1,6 @@
+Name:Bronze Bell Shrine
+ManaCost:no cost
+Types:Land
+K:DeckLimit:1:A deck may contain only one card named CARDNAME.
+A:AB$ Mana | Cost$ T | Produced$ Combo R W | SpellDescription$ Add R or W.
+Oracle:A deck may contain only one card named Bronze Bell Shrine.\nT: Add R or W.

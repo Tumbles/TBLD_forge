@@ -1,0 +1,7 @@
+Name:Maim
+ManaCost:B
+Types:Flash Sorcery
+A:SP$ Pump | ValidTgts$ Creature.Green | TgtPrompt$ Select target green creature | NumAtt$ -1 | NumDef$ -1 | SubAbility$ DBPump2 | SpellDescription$ Target green creature gets -1/-1 this turn.
+SVar:DBPump2:DB$ Pump | ValidTgts$ Creature.Green | TgtPrompt$ Select target green creature | NumAtt$ -1 | NumDef$ -1 | SubAbility$ DBPump3 | SpellDescription$ Target green creature gets -1/-1 this turn.
+SVar:DBPump3:DB$ Pump | ValidTgts$ Creature.Green | TgtPrompt$ Select target green creature | NumAtt$ -1 | NumDef$ -1 | SpellDescription$ Target green creature gets -1/-1 this turn.
+Oracle:Target green creature gets -1/-1 this turn.\nTarget green creature gets -1/-1 this turn.\nTarget green creature gets -1/-1 this turn.

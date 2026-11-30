@@ -1,0 +1,8 @@
+Name:Fellowship Charm
+ManaCost:G W
+Types:Flash Sorcery Charm
+A:SP$ Charm | Choices$ DBHexproof,DBDestroyBig,DBDestroyEnchantment
+SVar:DBHexproof:DB$ PutCounter | ValidTgts$ Creature | TgtPrompt$ Select target creature | CounterType$ Hexproof | CounterNum$ 1 | SpellDescription$ Put a hexproof counter on target creature.
+SVar:DBDestroyBig:DB$ Destroy | ValidTgts$ Creature.powerGE5 | TgtPrompt$ Select target creature with power 5 or greater | SpellDescription$ Destroy target creature with power 5 or greater.
+SVar:DBDestroyEnchantment:DB$ Destroy | ValidTgts$ Enchantment | TgtPrompt$ Select target enchantment | SpellDescription$ Destroy target enchantment.
+Oracle:Choose one —\n• Put a hexproof counter on target creature.\n• Destroy target creature with power 5 or greater.\n• Destroy target enchantment.

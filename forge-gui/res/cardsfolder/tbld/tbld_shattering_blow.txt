@@ -1,0 +1,7 @@
+Name:Shattering Blow
+ManaCost:RW
+Types:Sorcery
+A:SP$ Charm | Choices$ DBExile,DBPump
+SVar:DBExile:DB$ ChangeZone | ValidTgts$ Artifact | TgtPrompt$ Select target artifact | Origin$ Battlefield | Destination$ Exile | SpellDescription$ Exile target artifact.
+SVar:DBPump:DB$ Pump | ValidTgts$ Creature | TgtPrompt$ Select target creature | NumAtt$ +2 | KW$ First Strike | SpellDescription$ Target creature gets +2/+0 and gains first strike this turn.
+Oracle:Choose one —\n• Exile target artifact.\n• Target creature gets +2/+0 and gains first strike this turn.

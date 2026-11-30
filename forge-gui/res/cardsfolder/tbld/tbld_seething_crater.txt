@@ -1,0 +1,11 @@
+Name:Seething Crater
+ManaCost:no cost
+Types:Land
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigLose | TriggerDescription$ When this enters, lose 1 life.
+SVar:TrigLose:DB$ LoseLife | Defined$ You | LifeAmount$ 1
+A:AB$ Mana | Cost$ 1 T | Produced$ R | Amount$ 2 | SpellDescription$ Add RR.
+A:AB$ Effect | Cost$ 1 R R Discard<1/CARDNAME> | ActivationZone$ Hand | ReplacementEffects$ DoubleDamage | SpellDescription$ This turn, if a sorcery spell you control would deal damage to a permanent or player, it deals twice that much damage instead.
+SVar:DoubleDamage:Event$ DamageDone | ActiveZones$ Command | ValidSource$ Sorcery.YouCtrl | ReplaceWith$ DmgTwice | Description$ If a sorcery spell you control would deal damage to a permanent or player, it deals twice that much damage instead.
+SVar:DmgTwice:DB$ ReplaceEffect | VarName$ DamageAmount | VarValue$ X
+SVar:X:ReplaceCount$DamageAmount/Twice
+Oracle:When this enters, lose 1 life.\n1, T: Add RR.\n1RR, Discard this: This turn, if a sorcery spell you control would deal damage to a permanent or player, it deals twice that much damage instead.

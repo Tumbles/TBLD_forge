@@ -1,0 +1,8 @@
+Name:Cyber-Enhanced Tyranno
+ManaCost:2 G
+Types:Artifact Creature Dinosaur
+PT:4/3
+S:Mode$ CantPreventDamage | Description$ Damage can't be prevented.
+T:Mode$ DamageDoneOnce | ValidTarget$ Card.Self | TriggerZones$ Battlefield | Execute$ TrigCounter | TriggerDescription$ Enrage — Whenever this is dealt damage, put a type of counter on this of your choice from among haste, reach, trample, vigilance, or +1/+1.
+SVar:TrigCounter:DB$ PutCounter | Defined$ Self | CounterType$ Haste,Reach,Trample,Vigilance,P1P1 | CounterNum$ 1 | CounterTypePerDefined$ True
+Oracle:Damage can’t be prevented.\nEnrage — Whenever this is dealt damage, put a type of counter on this of your choice from among haste, reach, trample, vigilance, or +1/+1.

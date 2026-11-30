@@ -1,0 +1,12 @@
+Name:Skittering Infestor
+ManaCost:1 G
+Types:Creature Eldrazi
+PT:2/2
+K:Devoid
+K:Ingest
+S:Mode$ CantBlockBy | ValidAttacker$ Creature.Self | ValidBlocker$ Creature.powerLE2 | Description$ Indomitable (CARDNAME can't be blocked by creatures with power 2 or less.)
+T:Mode$ SpellCast | ValidCard$ Card.Self | Execute$ TrigReturn | TriggerDescription$ When you cast this and whenever this deals damage to a player, return a land you control to its owner's hand. Create a 1/1 colorless Eldrazi Spawn token with "Sacrifice this: Add C."
+T:Mode$ DamageDoneOnce | ValidSource$ Card.Self | ValidTarget$ Player | TriggerZones$ Battlefield | Execute$ TrigReturn | Secondary$ True | TriggerDescription$ Whenever this deals damage to a player, return a land you control to its owner's hand. Create a 1/1 colorless Eldrazi Spawn token.
+SVar:TrigReturn:DB$ ChangeZone | Origin$ Battlefield | Destination$ Hand | Hidden$ True | ChangeType$ Land.YouCtrl | ChangeNum$ 1 | Mandatory$ True | SubAbility$ DBToken
+SVar:DBToken:DB$ Token | TokenAmount$ 1 | TokenScript$ tbld_c_1_1_eldrazi_spawn_sac | TokenOwner$ You
+Oracle:Devoid, ingest\nIndomitable (This can’t be blocked by creatures with power 2 or less.)\nWhen you cast this and whenever this deals damage to a player, return a land you control to its owner’s hand. Create a 1/1 colorless Eldrazi Spawn token with “Sacrifice this: Add C.”

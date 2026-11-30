@@ -1,0 +1,7 @@
+Name:Jace Prodigious Telepath
+ManaCost:1 U
+Types:Legendary Creature Human Wizard
+PT:2/2
+A:AB$ PeekAndReveal | Cost$ U | ValidTgts$ Player | NoReveal$ True | SpellDescription$ Look at the top card of target player's library.
+S:Mode$ Continuous | Affected$ Sorcery.OppOwn+ThisTurnEnteredFrom_Library | AffectedZone$ Graveyard | MayPlay$ True | EffectZone$ Battlefield | Description$ You may cast sorcery spells from your opponents' graveyards that were put their from their library this turn.
+Oracle:U: Look at the top card of target player’s library.\nYou may cast sorcery spells from your opponents’ graveyards that were put their from their library this turn.

@@ -1,0 +1,5 @@
+Name:Bridle the Insolent
+ManaCost:1 U U
+Types:Flash Sorcery
+A:SP$ GainControl | ValidTgts$ Creature.Red+attacking | TgtPrompt$ Select target red attacking creature | SpellDescription$ Gain control of target red attacking creature.
+Oracle:Gain control of target red attacking creature.

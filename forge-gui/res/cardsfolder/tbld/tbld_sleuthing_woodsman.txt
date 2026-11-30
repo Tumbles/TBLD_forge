@@ -1,0 +1,23 @@
+Name:Sleuthing Woodsman
+ManaCost:2 G
+Types:Creature Human Scout Werewolf
+PT:2/2
+K:Daybound
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigInvestigate | TriggerDescription$ Whenever this enters, deals combat damage to a player, or transforms into Sleuthing Woodsman, investigate.
+T:Mode$ DamageDoneOnce | ValidSource$ Card.Self | ValidTarget$ Player | CombatDamage$ True | TriggerZones$ Battlefield | Execute$ TrigInvestigate | Secondary$ True | TriggerDescription$ Whenever this deals combat damage to a player, investigate.
+T:Mode$ Transformed | ValidCard$ Card.Self | TriggerZones$ Battlefield | Execute$ TrigInvestigate | Secondary$ True | TriggerDescription$ Whenever this transforms into Sleuthing Woodsman, investigate.
+SVar:TrigInvestigate:DB$ Token | TokenAmount$ 1 | TokenScript$ tbld_c_e_clue_scan | TokenOwner$ You
+AlternateMode:DoubleFaced
+Oracle:Whenever this enters, deals combat damage to a player, or transforms into Sleuthing Woodsman, investigate.\nDaybound (If a player casts no spells during their own turn, it becomes night next turn.)
+
+ALTERNATE
+
+Name:Gleeful Predator
+ManaCost:no cost
+Colors:green
+Types:Creature Werewolf
+PT:4/4
+K:Nightbound
+T:Mode$ Sacrificed | ValidPlayer$ You | ValidCard$ Clue | TriggerZones$ Battlefield | Execute$ TrigFight | TriggerDescription$ Whenever you sacrifice a Clue, this fights up to one other target creature.
+SVar:TrigFight:DB$ Fight | Defined$ Self | ValidTgts$ Creature.Other | TgtPrompt$ Select up to one other target creature | TargetMin$ 0 | TargetMax$ 1
+Oracle:Whenever you sacrifice a Clue, this fights up to one other target creature.\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)

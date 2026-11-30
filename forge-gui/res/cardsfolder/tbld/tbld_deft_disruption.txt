@@ -1,0 +1,8 @@
+Name:Deft Disruption
+ManaCost:U
+Types:Flash Sorcery
+A:SP$ Counter | TargetType$ Spell | ValidTgts$ Card | TgtPrompt$ Select target spell | ConditionCheckSVar$ X | ConditionSVarCompare$ LEY | SpellDescription$ Counter target spell if its mana value is 1 or less. If its controller has eight or more cards in their graveyard, instead counter that spell if its mana value is 4 or less.
+SVar:X:Targeted$CardManaCost
+SVar:Y:Count$Compare Z GE8.4.1
+SVar:Z:TargetedController$CardsInGraveyard
+Oracle:Counter target spell if its mana value is 1 or less. If its controller has eight or more cards in their graveyard, instead counter that spell if its mana value is 4 or less.

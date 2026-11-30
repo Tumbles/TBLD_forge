@@ -1,0 +1,8 @@
+Name:Jealous Changeling
+ManaCost:1 U U
+Types:Creature Shapeshifter
+PT:2/2
+K:Changeling
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigBounce | TriggerDescription$ When this enters, return another target creature to its owner's hand.
+SVar:TrigBounce:DB$ ChangeZone | Origin$ Battlefield | Destination$ Hand | ValidTgts$ Creature.Other | TgtPrompt$ Select another target creature
+Oracle:Changeling (This is every creature type at all times.)\nWhen this enters, return another target creature to its owner's hand.

@@ -1,0 +1,10 @@
+Name:Wealthy Prelate
+ManaCost:2 W W
+Types:Creature Human Cleric
+PT:2/2
+K:ETBReplacement:Other:ChooseNumber
+SVar:ChooseNumber:DB$ ChooseNumber | Min$ 0 | Max$ 20 | Defined$ You | SpellDescription$ As this enters, choose a number.
+S:Mode$ CantBeCast | ValidCard$ Card.cmcEQChosen | Caster$ Player | Description$ Players can't cast spells with mana value equal to the chosen number.
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigToken | TriggerDescription$ When this enters, create two Treasure tokens.
+SVar:TrigToken:DB$ Token | TokenAmount$ 2 | TokenScript$ c_a_treasure_sac | TokenOwner$ You
+Oracle:As this enters, choose a number.\nPlayers can't cast spells with mana value equal to the chosen number.\nWhen this enters, create two Treasure tokens.

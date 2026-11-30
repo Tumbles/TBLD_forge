@@ -1,0 +1,5 @@
+Name:Callous Oppression
+ManaCost:4 WP
+Types:Enchantment
+S:Mode$ RaiseCost | ValidCard$ Card | Type$ Spell | Activator$ Player | Amount$ 2 | Description$ Spells cost 2 more.
+Oracle:(H/W can be paid with either W or 2 life.)\nSpells cost 2 more.

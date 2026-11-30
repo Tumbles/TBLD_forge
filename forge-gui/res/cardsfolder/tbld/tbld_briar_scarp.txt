@@ -1,0 +1,9 @@
+Name:Briar Scarp
+ManaCost:no cost
+Types:Land
+K:CARDNAME enters tapped.
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigPump | TriggerDescription$ When this enters, target creature gets +2/+2 this turn.
+SVar:TrigPump:DB$ Pump | ValidTgts$ Creature | TgtPrompt$ Select target creature | NumAtt$ +2 | NumDef$ +2
+A:AB$ Mana | Cost$ T | Produced$ Combo R G | SpellDescription$ Add R or G.
+A:AB$ PutCounter | Cost$ T Sac<1/CARDNAME> | ValidTgts$ Creature | TgtPrompt$ Select target creature | CounterType$ P1P1 | CounterNum$ 1 | SpellDescription$ Put a +1/+1 counter on target creature.
+Oracle:This enters tapped.\nWhen this enters, target creature gets +2/+2 this turn.\nT: Add R or G.\nT, Sacrifice this: Put a +1/+1 counter on target creature.

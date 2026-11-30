@@ -1,0 +1,10 @@
+Name:Prophesied Calamity
+ManaCost:5 B B
+Types:Sorcery
+A:SP$ DestroyAll | ValidCards$ Creature | RememberDestroyed$ True | SubAbility$ DBRepeat | SpellDescription$ Destroy all creatures. Each player loses life equal to the number of creatures they controlled that were destroyed this way.
+SVar:DBRepeat:DB$ RepeatEach | RepeatPlayers$ Player | RepeatSubAbility$ DBLoseLife | SubAbility$ DBCleanup
+SVar:DBLoseLife:DB$ LoseLife | Defined$ Player.IsRemembered | LifeAmount$ X
+SVar:X:Remembered$Valid Creature.ControlledBy Remembered
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+K:Foretell:2 B B
+Oracle:Destroy all creatures. Each player loses life equal to the number of creatures they controlled that were destroyed this way.\nForetell 2BB (During your turn, you may pay 2 and exile this from your hand face down. Cast it on a later turn for its foretell cost.)

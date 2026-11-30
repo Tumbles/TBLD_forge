@@ -4,6 +4,7 @@
 Abbot of Keral Keep
 Abzan Ascendancy
 Academy Loremaster
+Academy Nuisance
 Adorned Pouncer
 Aether Hub
 Aether Snap
@@ -28,6 +29,7 @@ Ambitions Cost
 Anafenza the Foremost
 Anax and Cymede
 Ancestral Mask
+Ancient Seal
 Angelic Exaltation
 Angelic Gift
 Annul
@@ -38,6 +40,7 @@ Aqueous Form
 Arachnoform
 Arbiter of Woe
 Arbor Elf
+Arbor Loft
 Arborback Stomper
 Arc Trail
 Arcane Artisan
@@ -87,6 +90,7 @@ Baral Chief of Compliance
 Barbed Lightning
 Barrage Tyrant
 Basilica Bell-Haunt
+Basilica Guildmage
 Basilisk Collar
 Basking Rootwalla
 Battle Hymn
@@ -103,9 +107,11 @@ Become Immense
 Beetleback Chief
 Beguiler of Wills
 Benthic Infiltrator
+Bestial Rancor
 Binding Mummy
 Biovisionary
 Birthing Hulk
+Birthing Slime
 Bishop of Rebirth
 Blade Instructor
 Blade-Blizzard Kitsune
@@ -124,6 +130,7 @@ Blood Scrivener
 Blood Spatter Analysis
 Bloodcrazed Paladin
 Bloodgift Demon
+Bloodletting Ritual
 Bloodthrone Vampire
 Bloodtithe Harvester
 Blossoming Defense
@@ -143,10 +150,13 @@ Brainstone
 Brass Squire
 Breakthrough
 Breath of Fury
+Briar Scarp
+Bridle the Insolent
 Brimstone Volley
 Brine Giant
 Bring Down
 Broken Angel
+Bronze Bell Shrine
 Bronze Guardian
 Brood Monitor
 Brutalizer Exarch
@@ -159,6 +169,7 @@ Cabal Therapist
 Calciform Pools
 Caller of Forgotten Faces
 Callous Bloodmage
+Callous Oppression
 Campus Renovation
 Candelabra of Tawnos
 Capsize
@@ -197,6 +208,7 @@ Coiling Stalker
 Collective Blessing
 Colossification
 Combust
+Commanders Bauble
 Commune with Spirits
 Commune with the Gods
 Composer of Spring
@@ -211,6 +223,7 @@ Consulate Turret
 Copper Myr
 Copperhorn Scout
 Coretapper
+Corpsebind
 Corpsejack Menace
 Corroded Hollow
 Corrupted Crossroads
@@ -230,8 +243,10 @@ Cryptolith Rite
 Crystal Vein
 Culling Drone
 Cultivate
+Curiosity Charm
 Curious Inquiry
 Curse of Shaken Faith
+Cyber-Enhanced Tyranno
 Cyclonic Rift
 Cyclops Electromancer
 Cyclops Superconductor
@@ -267,6 +282,7 @@ Defeat
 Defend the Hearth
 Defiant Bloodlord
 Deflecting Palm
+Deft Disruption
 Demanding Dragon
 Dense Aquascape
 Deprive
@@ -316,6 +332,7 @@ Dreamy Fen
 Dreg Mangler
 Dregscape Zombie
 Drifting Glacier
+Dross Gorgon
 Drossclaw
 Drown in Filth
 Drowned Secrets
@@ -349,6 +366,7 @@ Elves of Deep Shadow
 Elvish Branchbender
 Elvish Vanguard
 Elvish Visionary
+Emberform Changeling
 Embernut Orchard
 Emergent Sequence
 Endless Ranks of the Dead
@@ -359,6 +377,7 @@ Epic Confrontation
 Epic Experiment
 Erase
 Ereboss Intervention
+Eremite Shelter
 Essence Capture
 Essence Infusion
 Essence Scatter
@@ -397,6 +416,7 @@ Feed the Pack
 Feeling of Dread
 Felidar Sovereign
 Fell Stinger
+Fellowship Charm
 Fertile Ground
 Festering Goblin
 Field of Ruin
@@ -420,12 +440,14 @@ Flayer Drone
 Flayer Husk
 Flayer of the Hatebound
 Fleetfeather Sandals
+Flense
 Fleshtaker
 Fling
 Flourishing Fox
 Flux Channeler
 Followed Footsteps
 Force Spike
+Foreboding Entrance
 Forerunner of Slaughter
 Forerunner of the Heralds
 Forerunner of the Legion
@@ -439,12 +461,14 @@ Freed from the Real
 Frogify
 Frogmite
 From Beyond
+From the Furnace
 Frontier Bivouac
 Frontier Siege
 Full Throttle
 Fulminator Mage
 Fungal Infection
 Fungal Reaches
+Fungus Gorge
 Furious Spinesplitter
 Fusion Elemental
 Future Sight
@@ -501,6 +525,7 @@ Goblin Firebug
 Goblin Fireslinger
 Goblin Heelcutter
 Goblin Matron
+Goblin Monarch
 Goblin Rally
 Goblin Sledder
 Goblin Spymaster
@@ -526,6 +551,7 @@ Greenweaver Druid
 Grip of Desolation
 Groundswell
 Grove Rumbler
+Grumpy Squatters
 Gruul Turf
 Guild Globe
 Gurgling Mill
@@ -539,7 +565,9 @@ Haunted Dead
 Havoc Demon
 Healers Hawk
 Heap Doll
+Heartland Thicket
 Hedron Archive
+Hedron Field
 Heir of the Wilds
 Hellspark Elemental
 Herald of Kozilek
@@ -586,6 +614,7 @@ In Oketras Name
 Increasing Devotion
 Indestructibility
 Indulgent Aristocrat
+Industry Charm
 Infernal Tribute
 Infernal Tutor
 Infinite Obliteration
@@ -606,7 +635,9 @@ Irreverent Revelers
 Isochron Scepter
 Isperias Skywatch
 Izzet Boilerworks
+Jace Prodigious Telepath
 Jaspera Sentinel
+Jealous Changeling
 Jeskai Ascendancy
 Jeskai Shrinekeeper
 Jin-Gitaxias Progress Tyrant
@@ -622,6 +653,7 @@ Kalonian Tusker
 Kami of Celebration
 Karametras Acolyte
 Karlov of the Ghost Council
+Karn Solemn Voyager
 Karoo
 Kavu Climber
 Kiki-Jiki Mirror Breaker
@@ -642,6 +674,7 @@ Lava Dart
 Lay Claim
 Lazav Wearer of Faces
 Leaden Myr
+League Electro-Reactor
 Ledev Guardian
 Leonin Arbiter
 Lifelink
@@ -654,6 +687,7 @@ Llanowar Stalker
 Lock and Load
 Logic Knot
 Longtusk Cub
+Look Upon the Dark
 Lord of the Accursed
 Lotus Cobra
 Lucid Dreams
@@ -668,11 +702,13 @@ Magic Missile
 Magma Sink
 Magma Spikes
 Magma Spray
+Magus of Silent Stone
 Magus of the Bazaar
 Magus of the Disk
 Magus of the Library
 Magus of the Tabernacle
 Magus of the Vineyard
+Maim
 Makeshift Munitions
 Mammoth Growth
 Mammoth Umbra
@@ -738,6 +774,7 @@ Moriok Scavenger
 Mortals Ardor
 Mortify
 Mossborn Hydra
+Mossy Dell
 Mox Bismuth
 Mudbutton Torchrunner
 Muddle the Mixture
@@ -848,12 +885,14 @@ Primal Prayers
 Prismatic Lens
 Profound Journey
 Prolific Necromancer
+Prophesied Calamity
 Prophet of Distortion
 Prophetic Flamespeaker
 Prosperous Thief
 Psychic Surgery
 Psychobstruct
 Pulse Tracker
+Purelight Cleric
 Purloin
 Putrid Goblin
 Putrid Leech
@@ -909,6 +948,7 @@ Return Upon the Tide
 Revenge of the Rats
 Rewind
 Riddle Gate Gargoyle
+Riddlespeaker
 Rift Bolt
 Rift Sower
 Rigging Runner
@@ -977,6 +1017,7 @@ Seed of Hope
 Seeker of Skybreak
 Seeker of Sunlight
 Seeker of the Way
+Seething Crater
 Seething Song
 Seismic Spike
 Seize the Spoils
@@ -991,7 +1032,9 @@ Setessan Oathsworn
 Settle the Wreckage
 Shades Craving
 Shadow Ritual
+Shambling Corpse
 Shared Summons
+Shattering Blow
 Sheoldred the Apocalypse
 Shipwreck Dowser
 Shoal Serpent
@@ -1018,11 +1061,13 @@ Skinbrand Goblin
 Skinrender
 Skirk Prospector
 Skirsdag High Priest
+Skittering Infestor
 Skulduggery
 Skullwinder
 Skyshroud Claim
 Slaughterhorn
 Sleep of the Dead
+Sleuthing Woodsman
 Slice and Dice
 Slime Molding
 Slimebind
@@ -1056,6 +1101,7 @@ Sphinx of the Second Sun
 Spider Umbra
 Spike Jester
 Spikeshot Elder
+Spite Charm
 Spitebellows
 Splendid Reclamation
 Spoils of the Vault
@@ -1083,6 +1129,7 @@ Stingerfling Spider
 Stitch in Time
 Stitched Assistant
 Stitchers Apprentice
+Stitchers Laboratory
 Stitchwing Skaab
 Stone Haven Outfitter
 Stone Rain
@@ -1097,7 +1144,9 @@ Stromkirk Condemned
 Strongarm Monk
 Submerged Tower
 Subvert
+Sudden Disintegration
 Sudden Edict
+Sulfur Charm
 Sultai Scavenger
 Sultai Skullkeeper
 Sultai Soothsayer
@@ -1155,6 +1204,7 @@ Thrashing Brontodon
 Thrill of Possibility
 Thriving Grubs
 Thriving Rats
+Thundering Charge
 Tilling Treefolk
 Timberprong
 Timeless Witness
@@ -1197,6 +1247,7 @@ Twinflame
 Twist of Fate
 Typhoid Rats
 Tyrants Scorn
+Ulamog the Insatiable
 Ulcerate
 Unbridled Growth
 Undead Butler
@@ -1231,6 +1282,7 @@ Vicious Rumors
 Victim of Night
 Victor Obsessive Stitcher
 Victory Chimes
+Victory Scene
 Vile Aggregate
 Vile Manifestation
 Viridian Acolyte
@@ -1254,6 +1306,7 @@ Warren Soultrader
 Warriors Lesson
 Waterlogged Tomb
 Wavecrash Triton
+Wealthy Prelate
 Weaver of Harmony
 Welcome to the Fold
 Werefox Bodyguard
@@ -1262,6 +1315,7 @@ Whisper Blood Liturgist
 Wild Wasteland
 Wildfire
 Wildheart Invoker
+Winding Waterway
 Winding Way
 Wirewood Herald
 Wish
@@ -1278,6 +1332,7 @@ Wrench Mind
 Yixilid Silencer
 Young Wolf
 Youthful Valkyrie
+Zen
 Zetalpa Primal Dawn
 Zhur-Taa Ancient
 Zhur-Taa Goblin

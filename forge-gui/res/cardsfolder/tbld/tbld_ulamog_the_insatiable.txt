@@ -1,0 +1,10 @@
+Name:Ulamog the Insatiable
+ManaCost:10
+Types:Legendary Creature Eldrazi
+PT:10/10
+K:This spell can't be countered.
+T:Mode$ SpellCast | ValidCard$ Card.Self | Execute$ TrigExile | TriggerDescription$ When you cast this, exile the top ten cards of each opponent's library.
+SVar:TrigExile:DB$ Dig | Defined$ Player.Opponent | DigNum$ 10 | ChangeNum$ All | DestinationZone$ Exile
+K:Indestructible
+T:Mode$ Attacks | ValidCard$ Card.Self | Execute$ TrigExile | TriggerDescription$ Whenever this attacks, exile the top ten cards of each opponent's library.
+Oracle:This spell can’t be countered.\nWhen you cast this, exile the top ten cards of each opponent’s library.\nIndestructible\nWhenever this attacks, exile the top ten cards of each opponent's library.

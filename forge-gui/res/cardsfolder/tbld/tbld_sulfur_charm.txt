@@ -1,0 +1,12 @@
+Name:Sulfur Charm
+ManaCost:R
+Types:Flash Sorcery Charm
+A:SP$ Charm | Choices$ DBDestroy,DBNoPrevent,DBDeathBurn
+SVar:DBDestroy:DB$ Destroy | ValidTgts$ Creature.Artifact | TgtPrompt$ Select target artifact creature | SpellDescription$ Destroy target artifact creature.
+SVar:DBNoPrevent:DB$ Effect | StaticAbilities$ STNoPrevent | SpellDescription$ Combat damage dealt to players can't be prevented this turn.
+SVar:STNoPrevent:Mode$ CantPreventDamage | IsCombat$ True | ValidTarget$ Player | Description$ Combat damage dealt to players can't be prevented this turn.
+SVar:DBDeathBurn:DB$ Effect | Triggers$ TrigDies | SpellDescription$ Whenever a nontoken creature you control dies this turn, if it wasn't sacrificed, this deals 2 damage to target opponent.
+SVar:TrigDies:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Creature.!token+YouCtrl | CheckOnTriggeredCard$ X EQ0 | TriggerZones$ Command | Execute$ DBDamage | TriggerDescription$ Whenever a nontoken creature you control dies this turn, if it wasn't sacrificed, this deals 2 damage to target opponent.
+SVar:DBDamage:DB$ DealDamage | ValidTgts$ Opponent | TgtPrompt$ Select target opponent | NumDmg$ 2
+SVar:X:PlayerCountPlayers$SacrificedThisTurn Card.StrictlySelf
+Oracle:Choose one —\n• Destroy target artifact creature.\n• Combat damage dealt to players can’t be prevented this turn.\n• Whenever a nontoken creature you control dies this turn, if it wasn’t sacrificed, this deals 2 damage to target opponent.

@@ -1,0 +1,18 @@
+Name:Victory Scene
+ManaCost:no cost
+Types:Land
+K:CARDNAME enters tapped.
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigScan | TriggerDescription$ When this enters, scan. (Look at the top two cards of your library and exile one of them.)
+SVar:TrigScan:DB$ Dig | DigNum$ 2 | ChangeNum$ 1 | DestinationZone$ Exile | DestinationZone2$ Library | LibraryPosition2$ 0
+A:AB$ Mana | Cost$ T | Produced$ W | SpellDescription$ Add W.
+AlternateMode:Modal
+Oracle:This enters tapped.\nWhen this enters, scan. (Look at the top two cards of your library and exile one of them.)\nT: Add W.
+
+ALTERNATE
+
+Name:Path to Redemption
+ManaCost:1 W
+Types:Sorcery
+A:SP$ ChangeZone | ValidTgts$ Creature | TgtPrompt$ Select target creature | Origin$ Library | Destination$ Battlefield | ChangeType$ Land.hasABasicLandType | ChangeTypeDesc$ basic-typed land | ChangeNum$ 1 | Tapped$ True | DefinedPlayer$ TargetedController | Chooser$ TargetedController | Hidden$ True | SubAbility$ DBBottom | SpellDescription$ Target creature's controller searches their library for a basic-typed land card and puts it into play tapped, then puts the creature on the bottom of their library.
+SVar:DBBottom:DB$ ChangeZone | Defined$ Targeted | Origin$ Battlefield | Destination$ Library | LibraryPosition$ -1
+Oracle:Target creature's controller searches their library for a basic-typed land card and puts it into play tapped, then puts the creature on the bottom of their library.

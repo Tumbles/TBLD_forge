@@ -1,0 +1,10 @@
+Name:Karn Solemn Voyager
+ManaCost:4
+Types:Legendary Artifact Creature Golem
+PT:3/4
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigCharm | TriggerDescription$ When this enters and at your first main phase, choose one —
+T:Mode$ Phase | Phase$ Main1 | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigCharm | Secondary$ True | TriggerDescription$ At the beginning of your first main phase, choose one —
+SVar:TrigCharm:DB$ Charm | Choices$ DBSearch,DBPut
+SVar:DBSearch:DB$ ChangeZone | Origin$ Library | Destination$ Exile | ChangeType$ Card | ChangeNum$ 1 | ExileFaceDown$ True | WithCountersType$ SILVER | WithCountersAmount$ 1 | WithMayLook$ True | SpellDescription$ Search your library for a card and exile it face down with a silver counter on it.
+SVar:DBPut:DB$ ChangeZone | Hidden$ True | Origin$ Exile | Destination$ Hand | ChangeType$ Card.YouOwn+faceDown+counters_GE1_SILVER | ChangeNum$ 1 | SpellDescription$ Put a face down card you own with a silver counter from exile into your hand.
+Oracle:When this enters and at your first main phase, choose one —\n• Search your library for a card and exile it face down with a silver counter on it.\n• Put a face down card you own with a silver counter from exile into your hand.

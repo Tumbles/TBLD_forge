@@ -1,0 +1,7 @@
+Name:Look Upon the Dark
+ManaCost:1 B
+Types:Flash Sorcery
+A:SP$ Scry | ScryNum$ 2 | SubAbility$ DBDraw | SpellDescription$ Scry 2. If a creature died this turn, draw two cards.
+SVar:DBDraw:DB$ Draw | NumCards$ 2 | ConditionCheckSVar$ Morbid | ConditionSVarCompare$ GE1
+SVar:Morbid:Count$Morbid.1.0
+Oracle:Scry 2.\nIf a creature died this turn, draw two cards.

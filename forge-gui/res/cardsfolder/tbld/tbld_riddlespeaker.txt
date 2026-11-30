@@ -1,0 +1,10 @@
+Name:Riddlespeaker
+ManaCost:2 U U
+Types:Creature Sphinx
+PT:4/4
+K:Flying
+K:Ward:3
+T:Mode$ Attacks | ValidCard$ Card.Self | Execute$ TrigDraw | TriggerDescription$ Whenever this attacks, draw four cards and skip your next turn.
+SVar:TrigDraw:DB$ Draw | Defined$ You | NumCards$ 4 | SubAbility$ DBSkip
+SVar:DBSkip:DB$ SkipTurn | NumTurns$ 1 | Defined$ You
+Oracle:Flying, ward 3 (Whenever this becomes the target of a spell or ability an opponent controls, counter it unless that player pays 3.)\nWhenever this attacks, draw four cards and skip your next turn.

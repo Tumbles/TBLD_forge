@@ -1,0 +1,6 @@
+Name:From the Furnace
+ManaCost:1 RP
+Types:Flash Sorcery
+A:SP$ Pump | ValidTgts$ Sorcery.YouOwn | TgtZone$ Graveyard | TgtPrompt$ Select target sorcery card in your graveyard | KW$ Flashback | PumpZone$ Graveyard | SpellDescription$ Target sorcery card in your graveyard gains flashback this turn. The flashback cost is equal to its mana cost.
+K:Overload:5 RP
+Oracle:(H/R can be paid with either R or 2 life.)\nTarget sorcery card in your graveyard gains flashback this turn. The flashback cost is equal to its mana cost.\nOverload 5H/R (You may cast this for its overload cost. If you do, change its text by replacing all instances of "target" with "each".)

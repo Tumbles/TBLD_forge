@@ -1,0 +1,6 @@
+Name:Magus of Silent Stone
+ManaCost:2 W
+Types:Creature Dwarf Wizard
+PT:2/2
+S:Mode$ CantBeActivated | ValidCard$ Artifact | ValidSA$ Activated | Description$ Abilities of artifacts can't be activated.
+Oracle:Abilities of artifacts can't be activated.

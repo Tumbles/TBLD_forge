@@ -1,0 +1,8 @@
+Name:Dross Gorgon
+ManaCost:6 BP BP BP
+Types:Artifact Creature Phyrexian Gorgon
+PT:3/4
+K:Deathtouch
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigDestroy | TriggerDescription$ When this enters, destroy all other nonartifact creatures.
+SVar:TrigDestroy:DB$ DestroyAll | ValidCards$ Creature.nonArtifact+Other
+Oracle:(H/B can be paid with either B or 2 life.)\nDeathtouch\nWhen this enters, destroy all other nonartifact creatures.

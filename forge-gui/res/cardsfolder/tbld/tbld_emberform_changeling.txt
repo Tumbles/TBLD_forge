@@ -1,0 +1,8 @@
+Name:Emberform Changeling
+ManaCost:1 R
+Types:Creature Shapeshifter
+PT:1/3
+K:Changeling
+T:Mode$ BecomesTarget | ValidTarget$ Creature.YouCtrl+inZoneBattlefield | ValidSource$ SpellAbility.OppCtrl | TriggerZones$ Battlefield | Execute$ TrigDamage | TriggerDescription$ Whenever a creature you control becomes the target of a spell or ability an opponent controls, this deals 3 damage to that player.
+SVar:TrigDamage:DB$ DealDamage | Defined$ TriggeredSourceController | NumDmg$ 3
+Oracle:Changeling (This is every creature type at all times.)\nWhenever a creature you control becomes the target of a spell or ability an opponent controls, this deals 3 damage to that player.

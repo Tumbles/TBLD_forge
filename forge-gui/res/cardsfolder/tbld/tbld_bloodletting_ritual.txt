@@ -1,0 +1,8 @@
+Name:Bloodletting Ritual
+ManaCost:B
+Types:Sorcery
+A:SP$ Mana | Cost$ B | Produced$ B | SubAbility$ DBLose | SpellDescription$ Add B and lose 1 life.
+SVar:DBLose:DB$ LoseLife | Defined$ You | LifeAmount$ 1
+K:Storm
+K:Transmute:B B
+Oracle:Add B and lose 1 life.\nStorm (When you cast this, copy it for each spell cast before it this turn.)\nTransmute BB (BB, Exile this from your hand: Search your library for a card with the same mana value as this, reveal it, and put it into your hand. Can’t transmute at flash speed.)

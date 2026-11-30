@@ -1,0 +1,9 @@
+Name:Shambling Corpse
+ManaCost:B
+Types:Creature Zombie
+PT:2/2
+S:Mode$ CantBlock | ValidCard$ Card.Self | Description$ This can't block.
+S:Mode$ AttackRequirement | ValidCard$ Creature.YouCtrl | ValidAttacker$ Card.Self | Description$ If a creature you control attacks, this also attacks if able.
+A:AB$ ChangeZone | Cost$ 2 B | ActivationZone$ Graveyard | Origin$ Graveyard | Destination$ Battlefield | Defined$ Self | CheckSVar$ Morbid | SVarCompare$ GE1 | PrecostDesc$ Morbid - | SpellDescription$ Return this from your graveyard to play. Activate only if a creature died this turn.
+SVar:Morbid:Count$Morbid.1.0
+Oracle:This can't block.\nIf a creature you control attacks, this also attacks if able.\nMorbid - 2B: Return this from your graveyard to play. Activate only if a creature died this turn.

@@ -1,0 +1,10 @@
+Name:League Electro-Reactor
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ This enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+A:AB$ Mana | Cost$ 1 T | Produced$ U R | SpellDescription$ Add UR.
+A:AB$ DealDamage | Cost$ X U R T Sac<1/CARDNAME> | ValidTgts$ Any | TargetMin$ Y | TargetMax$ Y | NumDmg$ 2 | SorcerySpeed$ True | SpellDescription$ This deals 2 damage to each of X plus one targets. Can't be activated at flash speed.
+SVar:X:Count$xPaid
+SVar:Y:SVar$X/Plus.1
+Oracle:This enters tapped.\n1, T: Add UR.\nXUR, T, Sacrifice this: This deals 2 damage to each of X plus one targets. Can’t be activated at flash speed.

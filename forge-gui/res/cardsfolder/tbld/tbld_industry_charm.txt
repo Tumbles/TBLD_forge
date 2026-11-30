@@ -1,0 +1,9 @@
+Name:Industry Charm
+ManaCost:2
+Types:Flash Sorcery Charm
+A:SP$ Charm | Choices$ DBCopy,DBUntap,DBReturn
+SVar:DBCopy:DB$ CopyPermanent | ValidTgts$ Artifact | TgtPrompt$ Select target artifact | UnlessCost$ DefinedCost_Targeted | UnlessPayer$ You | UnlessSwitched$ True | SpellDescription$ You may pay target artifacts mana cost. If you do, create a token thats a copy of it.
+SVar:DBUntap:DB$ UntapAll | ValidCards$ Permanent.nonLand+YouCtrl | SpellDescription$ Untap all nonland permanents you control.
+SVar:DBReturn:DB$ ChangeZone | Origin$ Battlefield | Destination$ Hand | Hidden$ True | ChangeType$ Artifact.YouCtrl | ChangeNum$ MaxX | Chooser$ You | SpellDescription$ Return any number of artifacts you control to their owners hand.
+SVar:MaxX:Count$Valid Artifact.YouCtrl
+Oracle:Choose one -\n• You may pay target artifacts mana cost. If you do, create a token thats a copy of it.\n• Untap all nonland permanents you control.\n• Return any number of artifacts you control to their owners hand.

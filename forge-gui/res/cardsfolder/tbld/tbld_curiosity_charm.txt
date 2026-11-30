@@ -1,0 +1,8 @@
+Name:Curiosity Charm
+ManaCost:G U
+Types:Flash Sorcery Charm
+A:SP$ Charm | Choices$ DBPump,DBBounce,DBCopy
+SVar:DBPump:DB$ Pump | ValidTgts$ Creature | TgtPrompt$ Select target creature | NumAtt$ +3 | NumDef$ +3 | SpellDescription$ Target creature gets +3/+3 this turn.
+SVar:DBBounce:DB$ ChangeZone | ValidTgts$ Creature | TgtPrompt$ Select target creature | Origin$ Battlefield | Destination$ Hand | SpellDescription$ Return target creature to its owner's hand.
+SVar:DBCopy:DB$ CopySpellAbility | ValidTgts$ Creature.YouCtrl | ValidTgtsDesc$ creature spell you control | TargetType$ Spell | SpellDescription$ Copy target creature spell you control.
+Oracle:Choose one —\n• Target creature gets +3/+3 this turn.\n• Return target creature to its owner’s hand.\n• Copy target creature spell you control.

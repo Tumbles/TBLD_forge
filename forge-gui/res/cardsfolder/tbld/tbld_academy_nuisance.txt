@@ -1,0 +1,7 @@
+Name:Academy Nuisance
+ManaCost:1 W
+Types:Creature Harpy
+PT:2/1
+K:Flying
+R:Event$ Draw | ActiveZones$ Battlefield | ValidPlayer$ Player | NotFirstCardInDrawStep$ True | Layer$ CantHappen | Description$ Each player can't draw cards except the first one they draw in their draw step.
+Oracle:Flying\nEach player can't draw cards except the first one they draw in their draw step.

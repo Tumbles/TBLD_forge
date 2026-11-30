@@ -1288,6 +1288,61 @@ Type=Custom_Set
 1318 R Victor Obsessive Stitcher
 1319 R Waterlogged Tomb
 1320 R Yixilid Silencer
+1321 U Shattering Blow
+1322 R Academy Nuisance
+1323 R Ancient Seal
+1324 R Arbor Loft
+1325 R Basilica Guildmage
+1326 R Bestial Rancor
+1327 R Birthing Slime
+1328 R Bloodletting Ritual
+1329 R Briar Scarp
+1330 R Bridle the Insolent
+1331 R Bronze Bell Shrine
+1332 R Callous Oppression
+1333 R Commanders Bauble
+1334 R Corpsebind
+1335 R Curiosity Charm
+1336 R Cyber-Enhanced Tyranno
+1337 R Deft Disruption
+1338 R Dross Gorgon
+1339 R Emberform Changeling
+1340 R Eremite Shelter
+1341 R Fellowship Charm
+1342 R Flense
+1343 R Foreboding Entrance
+1344 R From the Furnace
+1345 R Fungus Gorge
+1346 R Goblin Monarch
+1347 R Grumpy Squatters
+1348 R Heartland Thicket
+1349 R Hedron Field
+1350 R Industry Charm
+1351 R Jace Prodigious Telepath
+1352 R Jealous Changeling
+1353 R Karn Solemn Voyager
+1354 R League Electro-Reactor
+1355 R Look Upon the Dark
+1356 R Magus of Silent Stone
+1357 R Maim
+1358 R Mossy Dell
+1359 R Prophesied Calamity
+1360 R Purelight Cleric
+1361 R Riddlespeaker
+1362 R Seething Crater
+1363 R Shambling Corpse
+1364 R Skittering Infestor
+1365 R Sleuthing Woodsman
+1366 R Spite Charm
+1367 R Stitchers Laboratory
+1368 R Sudden Disintegration
+1369 R Sulfur Charm
+1370 R Thundering Charge
+1371 R Ulamog the Insatiable
+1372 R Victory Scene
+1373 R Wealthy Prelate
+1374 R Winding Waterway
+1375 R Zen
 F1 L Forest
 F2 L Forest
 F3 L Forest

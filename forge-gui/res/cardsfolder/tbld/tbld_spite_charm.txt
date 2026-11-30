@@ -1,0 +1,8 @@
+Name:Spite Charm
+ManaCost:B R
+Types:Flash Sorcery Charm
+A:SP$ Charm | Choices$ DBExile,DBDestroy,DBCounters
+SVar:DBExile:DB$ ChangeZoneAll | ValidTgts$ Player | TgtPrompt$ Select target player | ChangeType$ Card.TargetedPlayerOwn | Origin$ Graveyard | Destination$ Exile | SpellDescription$ Exile target players graveyard.
+SVar:DBDestroy:DB$ Destroy | ValidTgts$ Artifact | TgtPrompt$ Select target artifact | SpellDescription$ Destroy target artifact.
+SVar:DBCounters:DB$ PutCounter | ValidTgts$ Creature | TgtPrompt$ Select up to two target creatures | TargetMin$ 0 | TargetMax$ 2 | CounterType$ M1M1 | CounterNum$ 1 | SpellDescription$ Put a -1/-1 counter on each of up to two target creatures.
+Oracle:Choose one -\n• Exile target players graveyard.\n• Destroy target artifact.\n• Put a -1/-1 counter on each of up to two target creatures.

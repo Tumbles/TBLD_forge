@@ -1,0 +1,9 @@
+Name:Thundering Charge
+ManaCost:2G 2G 2G 2G
+Types:Sorcery
+A:SP$ PumpAll | ValidCards$ Creature.YouCtrl | NumAtt$ +1 | NumDef$ +1 | KW$ Trample & Indestructible | SubAbility$ DBEffect | SpellDescription$ This turn, creatures you control get +1/+1 and gain trample and indestructible. Whenever an opponent is dealt combat damage this turn, draw that many cards.
+SVar:DBEffect:DB$ Effect | Triggers$ TrigDamage
+SVar:TrigDamage:Mode$ DamageDoneOnce | ValidTarget$ Opponent | CombatDamage$ True | TriggerZones$ Command | Execute$ TrigDraw | TriggerDescription$ Whenever an opponent is dealt combat damage this turn, draw that many cards.
+SVar:TrigDraw:DB$ Draw | Defined$ You | NumCards$ X
+SVar:X:TriggerCount$DamageAmount
+Oracle:This turn, creatures you control get +1/+1 and gain trample and indestructible. Whenever an opponent is dealt combat damage this turn, draw that many cards.

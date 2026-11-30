@@ -50,3 +50,7 @@ Positronic Ritual | Upload (TBLD mechanic, not in the engine yet)
 Emrakul Unfathomable Will | Eradicator (TBLD keyword, not in the engine yet) and casting an opponent's exiled cards for free need custom work
 Phyrexian Factory | Activation cost HH: generic Phyrexian mana (H) has no Forge equivalent
 Steelarm Outfitter | Arm (create an attached Equipment token): needs a TBLD token script
+Forum Moderator | Spirited and Upload (TBLD mechanics, not in the engine yet)
+Spawn of Emrakul | Eradicator (TBLD keyword, not in the engine yet) and copying the abilities of exiled creature cards need custom work
+Flurry of Fists | Reflex (TBLD mechanic, not in the engine yet)
+Curse of Malware | TBLD luck rules (tag LUCK: roll until a 1, with virus counters) not in the engine yet

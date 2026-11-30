@@ -1,0 +1,9 @@
+Name:Basilica Guildmage
+ManaCost:WB WB
+Types:Creature Human Cleric
+PT:2/2
+A:AB$ ChangeZone | Cost$ 1 W T Sac<1/Creature.Other/another creature> | Origin$ Graveyard | Destination$ Battlefield | ChangeType$ Creature.YouOwn+cmcEQX | ChangeNum$ 1 | Hidden$ True | Mandatory$ True | SpellDescription$ Return a creature card with the same mana value as the sacrificed creature from your graveyard to play. (You can return the sacrificed creature.)
+SVar:X:Sacrificed$CardManaCost
+A:AB$ Pump | Cost$ 3 B T | ValidTgts$ Creature.Other | TgtPrompt$ Select another target creature | NumAtt$ -1 | NumDef$ -1 | SubAbility$ DBTreasure | SpellDescription$ Another target creature gets -1/-1 this turn. Create a Treasure token.
+SVar:DBTreasure:DB$ Token | TokenAmount$ 1 | TokenScript$ c_a_treasure_sac | TokenOwner$ You
+Oracle:1W, T, Sacrifice another creature: Return a creature card with the same mana value as the sacrificed creature from your graveyard to play. (You can return the sacrificed creature.)\n3B, T: Another target creature gets -1/-1 this turn. Create a Treasure token.

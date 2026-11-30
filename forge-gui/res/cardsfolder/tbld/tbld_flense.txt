@@ -1,0 +1,5 @@
+Name:Flense
+ManaCost:B
+Types:Sorcery
+A:SP$ Destroy | ValidTgts$ Creature.powerGTtoughness,Creature.powerLTtoughness | TgtPrompt$ Select target creature whose power and toughness arent equal | SpellDescription$ Destroy target creature whose power and toughness arent equal.
+Oracle:Destroy target creature whose power and toughness arent equal.

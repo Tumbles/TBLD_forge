@@ -79,6 +79,10 @@ public abstract class TbldCardTest extends AITest {
         public List<? extends forge.game.GameObject> newTargets;
         /** Cards put in an order of the player's choice (orderMoveToZoneList) are returned in the order of these names. */
         public List<String> order;
+        /** The counter type chosen when an effect lets the player choose one (by its name, ignoring case). */
+        public String counterType;
+        /** The names of the counter types offered at the last such choice. */
+        public List<String> offeredCounters = List.of();
     }
 
     /** An AI player whose choices a test can override. */
@@ -326,6 +330,20 @@ public abstract class TbldCardTest extends AITest {
                 return false; // the AI found no targets
             }
             return ComputerUtil.playStack(tgtSA, player, getGame());
+        }
+
+        @Override
+        public forge.game.card.CounterType chooseCounterType(final List<forge.game.card.CounterType> options, final SpellAbility sa,
+                final String prompt, final Map<String, Object> params) {
+            choices.offeredCounters = options.stream().map(forge.game.card.CounterType::toString).collect(java.util.stream.Collectors.toList());
+            if (choices.counterType != null) {
+                for (final forge.game.card.CounterType t : options) {
+                    if (t.toString().equalsIgnoreCase(choices.counterType)) {
+                        return t;
+                    }
+                }
+            }
+            return super.chooseCounterType(options, sa, prompt, params);
         }
 
         @Override

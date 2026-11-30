@@ -1,0 +1,13 @@
+Name:Corpsebind
+ManaCost:1 B
+Types:Enchantment
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | IsPresent$ Card.Self | PresentZone$ Battlefield | Execute$ TrigReanimate | TriggerDescription$ When this enters, if it's in play, put target creature card from a graveyard into play under your control with a +1/+1 counter.
+SVar:TrigReanimate:DB$ ChangeZone | ValidTgts$ Creature | TgtZone$ Graveyard | TgtPrompt$ Select target creature card in a graveyard | Origin$ Graveyard | Destination$ Battlefield | GainControl$ True | WithCountersType$ P1P1 | WithCountersAmount$ 1 | RememberChanged$ True
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Any | ValidCard$ Card.Self | Execute$ TrigSacCreature | TriggerDescription$ When this leaves play, sacrifice that creature.
+SVar:TrigSacCreature:DB$ SacrificeAll | ValidCards$ Card.IsRemembered | SubAbility$ DBCleanup
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Any | ValidCard$ Card.IsRemembered | TriggerZones$ Battlefield | Execute$ TrigSacSelf | TriggerDescription$ When that creature leaves play, sacrifice this.
+SVar:TrigSacSelf:DB$ Sacrifice | Defined$ Self | SacValid$ Self
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+T:Mode$ Phase | Phase$ End of Turn | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigLose | TriggerDescription$ At your end step, lose 2 life.
+SVar:TrigLose:DB$ LoseLife | Defined$ You | LifeAmount$ 2
+Oracle:When this enters, if it’s in play, put target creature card from a graveyard into play under your control with a +1/+1 counter. When this leaves play, sacrifice that creature. When that creature leaves play, sacrifice this.\nAt your end step, lose 2 life.
