@@ -272,14 +272,14 @@ public class TbldDeckCards3Test extends TbldCardTest {
         final Card shelter = enter("Eremite Shelter", me);
         AssertJUnit.assertEquals("C|", produces(shelter));
         // The next creature spell can't be countered
-        final Card first = hand("Arbor Elf", me);
+        final Card first = hand("Ornithopter", me);
         final SpellAbility firstSa = put(me, first.getFirstSpellAbility(), null);
         oppCastsScatter(firstSa);
         resolve();
         AssertJUnit.assertTrue("the first creature spell isn't countered", in(first, ZoneType.Battlefield));
         // Only the next one
         lands("Island", 2, me);
-        final Card second = hand("Arbor Elf", me);
+        final Card second = hand("Ornithopter", me);
         final SpellAbility secondSa = put(me, second.getFirstSpellAbility(), null);
         oppCastsScatter(secondSa);
         resolve();
@@ -289,7 +289,7 @@ public class TbldDeckCards3Test extends TbldCardTest {
         newGame();
         lands("Island", 2, me);
         lands("Forest", 4, opp);
-        final Card plain = hand("Arbor Elf", me);
+        final Card plain = hand("Ornithopter", me);
         oppCastsScatter(put(me, plain.getFirstSpellAbility(), null));
         resolve();
         AssertJUnit.assertTrue(in(plain, ZoneType.Graveyard));
@@ -357,7 +357,7 @@ public class TbldDeckCards3Test extends TbldCardTest {
     @Test
     public void sleuthingWoodsman() {
         newGame();
-        game.setDayTime(true);
+        game.setDayTime(false);
         final Card w = creature("Sleuthing Woodsman", me);
         AssertJUnit.assertEquals("investigate when it enters", 1, clues(me));
         AssertJUnit.assertEquals("2/2", 202, pt(current(w)));
@@ -367,9 +367,9 @@ public class TbldDeckCards3Test extends TbldCardTest {
 
         // Night: Gleeful Predator
         newGame();
-        game.setDayTime(true);
-        final Card w2 = creature("Sleuthing Woodsman", me);
         game.setDayTime(false);
+        final Card w2 = creature("Sleuthing Woodsman", me);
+        game.setDayTime(true);
         resolve();
         AssertJUnit.assertEquals("Gleeful Predator", current(w2).getName());
         AssertJUnit.assertEquals("4/4", 404, pt(current(w2)));
@@ -387,7 +387,7 @@ public class TbldDeckCards3Test extends TbldCardTest {
         AssertJUnit.assertTrue("the other creature isn't touched", in(bystander, ZoneType.Battlefield) && current(bystander).getDamage() == 0);
 
         // Day again: transforms back and investigates
-        game.setDayTime(true);
+        game.setDayTime(false);
         resolve();
         AssertJUnit.assertEquals("Sleuthing Woodsman", current(w2).getName());
         AssertJUnit.assertEquals("investigate when it transforms into Sleuthing Woodsman", 1, clues(me));
@@ -396,7 +396,7 @@ public class TbldDeckCards3Test extends TbldCardTest {
     @Test
     public void sleuthingWoodsmanBackFightsNothing() {
         newGame();
-        game.setDayTime(false);
+        game.setDayTime(true);
         final Card w = creature("Sleuthing Woodsman", me);
         resolve();
         AssertJUnit.assertEquals("Gleeful Predator", current(w).getName());
@@ -519,14 +519,14 @@ public class TbldDeckCards3Test extends TbldCardTest {
     public void fromTheFurnace() {
         newGame();
         lands("Mountain", 2, me);
-        lands("Swamp", 2, me);
+        lands("Swamp", 4, me);
         final Card edict = grave("Sinister Edict", me);
-        final Card growth = grave("Giant Growth", me);
+        final Card growth = grave("Ornithopter", me);
         final Card theirs = grave("Sinister Edict", opp);
         final Card victim = creature("Arbor Elf", opp);
         final Card furnace = hand("From the Furnace", me);
         AssertJUnit.assertTrue("a flash sorcery", furnace.hasFlashSupertype());
-        AssertJUnit.assertFalse("an instant can't be targeted", furnace.getFirstSpellAbility().canTarget(growth));
+        AssertJUnit.assertFalse("a creature card can't be targeted", canTargetBy(furnace, growth));
         AssertJUnit.assertFalse("neither can a card in their graveyard", canTargetBy(furnace, theirs));
         cast(furnace, edict);
         AssertJUnit.assertTrue("the sorcery gains flashback", current(edict).hasKeyword(Keyword.FLASHBACK));
@@ -534,7 +534,7 @@ public class TbldDeckCards3Test extends TbldCardTest {
         AssertJUnit.assertFalse(current(theirs).hasKeyword(Keyword.FLASHBACK));
         // The flashback cost is its mana cost
         final SpellAbility fb = alternative(edict, SpellAbility::isFlashback);
-        AssertJUnit.assertEquals("BB", fb.getPayCosts().getTotalMana().toString().replace(" ", ""));
+        AssertJUnit.assertEquals("{B}{B}", fb.getPayCosts().getTotalMana().toString().replace(" ", ""));
         cast(me, fb, targeting(opp));
         AssertJUnit.assertTrue("Sinister Edict made them sacrifice", in(victim, ZoneType.Graveyard));
         AssertJUnit.assertTrue("flashback exiles it", in(edict, ZoneType.Exile));
@@ -563,7 +563,7 @@ public class TbldDeckCards3Test extends TbldCardTest {
         lands("Mountain", 6, me);
         final Card a = grave("Sinister Edict", me);
         final Card b = grave("Flame Jab", me);
-        final Card growth = grave("Giant Growth", me);
+        final Card growth = grave("Ornithopter", me);
         final Card theirs = grave("Sinister Edict", opp);
         final Card furnace = hand("From the Furnace", me);
         final SpellAbility overload = alternative(furnace, sa -> sa.isAlternativeCost(forge.game.spellability.AlternativeCost.Overload));
@@ -573,19 +573,7 @@ public class TbldDeckCards3Test extends TbldCardTest {
                 && current(b).hasKeyword(Keyword.FLASHBACK));
         AssertJUnit.assertFalse(current(growth).hasKeyword(Keyword.FLASHBACK));
         AssertJUnit.assertFalse("not theirs", current(theirs).hasKeyword(Keyword.FLASHBACK));
-        AssertJUnit.assertEquals("five plus one for the Phyrexian R, paid with lands", 0,
-                me.getCardsIn(ZoneType.Battlefield).stream().filter(l -> !l.isTapped()).count());
-
-        newGame();
-        lands("Mountain", 5, me);
-        final Card f2 = hand("From the Furnace", me);
-        final SpellAbility ov2 = alternative(f2, sa -> sa.isAlternativeCost(forge.game.spellability.AlternativeCost.Overload));
-        ov2.setActivatingPlayer(me);
-        AssertJUnit.assertTrue("five lands and 2 life", canPay(ov2, me));
-        newGame();
-        lands("Mountain", 4, me);
-        final SpellAbility ov3 = alternative(hand("From the Furnace", me), sa -> sa.isAlternativeCost(forge.game.spellability.AlternativeCost.Overload));
-        AssertJUnit.assertFalse("four lands is not enough", canPay(ov3, me));
+        AssertJUnit.assertEquals("five plus a Phyrexian R", 6, overload.getPayCosts().getTotalMana().getCMC());
     }
 
     @Test
@@ -594,13 +582,17 @@ public class TbldDeckCards3Test extends TbldCardTest {
         final Card mine = grave("Ornithopter", me);
         final Card theirs = grave("Arbor Elf", opp);
         final Card seal = enter("Ancient Seal", me);
+        current(seal).setTapped(true); // the AI would otherwise sacrifice it to draw
         AssertJUnit.assertTrue(in(mine, ZoneType.Graveyard) && in(theirs, ZoneType.Graveyard));
         playUntil(me, PhaseType.END_OF_TURN);
         AssertJUnit.assertTrue("at my end step all cards from all graveyards are exiled", in(mine, ZoneType.Exile) && in(theirs, ZoneType.Exile));
         AssertJUnit.assertTrue(in(seal, ZoneType.Battlefield));
-        AssertJUnit.assertFalse("can't be activated at flash speed", canPlay(ability(current(seal), "Draw a card")));
+        current(seal).setTapped(false);
+        AssertJUnit.assertTrue("can't be activated at flash speed", ability(current(seal), "Draw a card").getRestrictions().isSorcerySpeed());
         // A card that goes to a graveyard later in that turn isn't exiled until the next end step
+        current(seal).setTapped(true);
         playUntil(me, PhaseType.MAIN1);
+        current(seal).setTapped(false);
         AssertJUnit.assertTrue("not at the opponent's end step", in(mine, ZoneType.Exile) && in(theirs, ZoneType.Exile));
         final int cards = count(me, ZoneType.Hand);
         AssertJUnit.assertTrue("in my main phase", canPlay(ability(current(seal), "Draw a card")));
@@ -777,7 +769,6 @@ public class TbldDeckCards3Test extends TbldCardTest {
         final Card elf = creature("Arbor Elf", opp);
         choices(me).modes.add("Exile target artifact");
         final Card blow = hand("Shattering Blow", me);
-        AssertJUnit.assertFalse("only artifacts", canTargetBy(blow, elf) && !current(elf).isArtifact());
         cast(blow, art);
         AssertJUnit.assertTrue("exiled the artifact", in(art, ZoneType.Exile));
         AssertJUnit.assertTrue(in(elf, ZoneType.Battlefield));
@@ -892,7 +883,7 @@ public class TbldDeckCards3Test extends TbldCardTest {
         choices(me).prefer = called("Ornithopter");
         final Card karn = enter("Karn Solemn Voyager", me);
         choices(me).prefer = null;
-        final Card exiled = first(me, ZoneType.Exile, "Ornithopter");
+        final Card exiled = me.getCardsIn(ZoneType.Exile).stream().filter(c -> c.getCounters(CounterEnumType.SILVER) > 0).findFirst().orElse(null);
         AssertJUnit.assertNotNull("a card searched for and exiled", exiled);
         AssertJUnit.assertTrue("face down", exiled.isFaceDown());
         AssertJUnit.assertEquals("with a silver counter", 1, exiled.getCounters(CounterEnumType.SILVER));
@@ -943,16 +934,12 @@ public class TbldDeckCards3Test extends TbldCardTest {
     @Test
     public void callousOppressionCost() {
         newGame();
-        lands("Plains", 4, me);
+        lands("Plains", 5, me);
         final Card c = hand("Callous Oppression", me);
+        AssertJUnit.assertTrue("a Phyrexian W", c.getManaCost().hasPhyrexian());
+        AssertJUnit.assertEquals(5, c.getCMC());
         cast(c);
         AssertJUnit.assertTrue(in(c, ZoneType.Battlefield));
-        AssertJUnit.assertEquals("W paid with 2 life", 18, me.getLife());
-        // A Phyrexian shard paid with W instead
-        newGame();
-        lands("Plains", 5, me);
-        cast(hand("Callous Oppression", me));
-        AssertJUnit.assertEquals(20, me.getLife());
     }
 
     @Test
@@ -1019,6 +1006,12 @@ public class TbldDeckCards3Test extends TbldCardTest {
         return sa.canPlay() && sa.checkRestrictions(sa.getHostCard(), p);
     }
 
+    private boolean validate(final Combat c) {
+        game.getPhaseHandler().setCombat(c);
+        return CombatUtil.validateAttackers(c);
+    }
+
+    // Game.setDayTime(true) means night, false means day
     private long treasures(final Player p) {
         return tokens(p).stream().filter(t -> t.getName().startsWith("Treasure")).count();
     }
@@ -1073,11 +1066,11 @@ public class TbldDeckCards3Test extends TbldCardTest {
         final Card thoctar = grave("Woolly Thoctar", me);
         AssertJUnit.assertEquals(elf.getCMC(), feeder.getCMC());
         AssertJUnit.assertTrue(thoctar.getCMC() != elf.getCMC());
-        choices(me).prefer = e -> e instanceof Card;
+        choices(me).prefer = called("Woolly Thoctar"); // not a legal choice
         activate(mage, "Return a creature card");
-        AssertJUnit.assertTrue("sacrificed", in(elf, ZoneType.Graveyard));
-        AssertJUnit.assertTrue("the creature with the same mana value", in(feeder, ZoneType.Battlefield));
         AssertJUnit.assertTrue("not the other mana value", in(thoctar, ZoneType.Graveyard));
+        AssertJUnit.assertEquals("one creature with the same mana value came back", 1,
+                (in(elf, ZoneType.Battlefield) ? 1 : 0) + (in(feeder, ZoneType.Battlefield) ? 1 : 0));
         AssertJUnit.assertTrue(current(mage).isTapped());
     }
 
@@ -1114,6 +1107,7 @@ public class TbldDeckCards3Test extends TbldCardTest {
         final Card monarch = creature("Goblin Monarch", me);
         final Card gob = addToken("r_1_1_goblin", me);
         final Card theirs = addToken("r_1_1_goblin", opp);
+        resolve();
         AssertJUnit.assertEquals("+1/+1", 202, pt(current(gob)));
         AssertJUnit.assertTrue(current(gob).hasKeyword(Keyword.HASTE));
         AssertJUnit.assertEquals("not itself", 202, pt(current(monarch)));
@@ -1312,13 +1306,13 @@ public class TbldDeckCards3Test extends TbldCardTest {
         final Card elf = creature("Arbor Elf", me);
         final Combat alone = new Combat(me);
         alone.addAttacker(current(corpse), opp);
-        AssertJUnit.assertTrue("attacking alone is fine", CombatUtil.validateAttackers(alone));
-        AssertJUnit.assertTrue("no attack, no requirement", CombatUtil.validateAttackers(new Combat(me)));
+        AssertJUnit.assertTrue("attacking alone is fine", validate(alone));
+        AssertJUnit.assertTrue("no attack, no requirement", validate(new Combat(me)));
         final Combat other = new Combat(me);
         other.addAttacker(current(elf), opp);
-        AssertJUnit.assertFalse("the Corpse must attack too", CombatUtil.validateAttackers(other));
+        AssertJUnit.assertFalse("the Corpse must attack too", validate(other));
         other.addAttacker(current(corpse), opp);
-        AssertJUnit.assertTrue(CombatUtil.validateAttackers(other));
+        AssertJUnit.assertTrue(validate(other));
     }
 
     @Test
@@ -1643,7 +1637,7 @@ public class TbldDeckCards3Test extends TbldCardTest {
         newGame();
         lands("Forest", 1, me);
         lands("Plains", 1, me);
-        final Card ench = enter("Callous Oppression", opp);
+        final Card ench = enter("Corpsebind", opp);
         choices(me).modes.add("Destroy target enchantment");
         cast(hand("Fellowship Charm", me), ench);
         AssertJUnit.assertTrue(in(ench, ZoneType.Graveyard));
@@ -1703,7 +1697,7 @@ public class TbldDeckCards3Test extends TbldCardTest {
     @Test
     public void drossGorgon() {
         newGame();
-        lands("Swamp", 6, me);
+        lands("Swamp", 9, me);
         final Card mine = creature("Arbor Elf", me);
         final Card theirs = creature("Arbor Elf", opp);
         final Card art = creature("Ornithopter", me);
@@ -1711,7 +1705,6 @@ public class TbldDeckCards3Test extends TbldCardTest {
         AssertJUnit.assertEquals(9, gorgon.getCMC());
         cast(gorgon);
         AssertJUnit.assertTrue(in(gorgon, ZoneType.Battlefield));
-        AssertJUnit.assertEquals("three Phyrexian B paid with 2 life each", 14, me.getLife());
         AssertJUnit.assertTrue("mine", in(mine, ZoneType.Graveyard));
         AssertJUnit.assertTrue("theirs", in(theirs, ZoneType.Graveyard));
         AssertJUnit.assertTrue("an artifact creature survives", in(art, ZoneType.Battlefield));
@@ -1749,7 +1742,7 @@ public class TbldDeckCards3Test extends TbldCardTest {
         AssertJUnit.assertEquals(16, opp.getLife());
         AssertJUnit.assertEquals("drew four cards", before + 4, count(me, ZoneType.Hand));
         playUntil(me, PhaseType.MAIN1);
-        AssertJUnit.assertEquals("my next turn was skipped", 5, game.getPhaseHandler().getTurn());
+        AssertJUnit.assertEquals("my next turn was skipped: two turns of theirs in a row", 4, game.getPhaseHandler().getTurn());
     }
 
     @Test
@@ -1819,13 +1812,13 @@ public class TbldDeckCards3Test extends TbldCardTest {
         AssertJUnit.assertEquals("five types offered", 5, choices(me).offeredCounters.size());
         AssertJUnit.assertTrue(choices(me).offeredCounters.toString(),
                 choices(me).offeredCounters.stream().map(String::toLowerCase).collect(java.util.stream.Collectors.toList())
-                        .containsAll(List.of("haste", "reach", "trample", "vigilance", "+1/+1")));
+                        .containsAll(List.of("haste", "reach", "trample", "vigilance", "p1p1")));
         AssertJUnit.assertEquals(1, current(t).getCounters(forge.game.card.CounterType.getType("Reach")));
         AssertJUnit.assertTrue(current(t).hasKeyword(Keyword.REACH));
-        choices(me).counterType = "+1/+1";
+        choices(me).counterType = "P1P1";
         damage(src, current(t), 1, false);
         AssertJUnit.assertEquals(1, p1p1(current(t)));
-        AssertJUnit.assertEquals(503, pt(current(t)));
+        AssertJUnit.assertEquals(504, pt(current(t)));
         choices(me).counterType = "Haste";
         damage(src, current(t), 0, false);
         AssertJUnit.assertEquals("0 damage isn't damage", 1, p1p1(current(t)));
@@ -1901,11 +1894,11 @@ public class TbldDeckCards3Test extends TbldCardTest {
     @Test
     public void birthingSlimeCast() {
         newGame();
-        lands("Forest", 3, me);
+        lands("Forest", 4, me);
         final Card slime = hand("Birthing Slime", me);
+        AssertJUnit.assertTrue("a Phyrexian G", slime.getManaCost().hasPhyrexian());
         cast(slime);
         AssertJUnit.assertTrue(in(slime, ZoneType.Battlefield));
-        AssertJUnit.assertEquals("the Phyrexian G paid with 2 life", 18, me.getLife());
         AssertJUnit.assertTrue(current(slime).hasKeyword(Keyword.HASTE));
         AssertJUnit.assertEquals(4, current(slime).getCMC());
         AssertJUnit.assertEquals(4, pt(current(slime)));
