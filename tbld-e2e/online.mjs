@@ -37,6 +37,7 @@ for (const [i, u] of [USERS.one, USERS.two].entries()) {
   const s = makeSeat(i + 1);
   s.page = page; s.user = u;
   if (process.env.BOTH_AGGRESSIVE) s.aggressive = true;
+  if (process.env.WS_LOG) page.on("websocket", (ws) => ws.on("framereceived", (f) => { const t = String(f.payload).match(/"t":"([a-z_]+)"/)?.[1]; if (t && !["state","call","clock"].includes(t)) log("seat", i + 1, "got", t, String(f.payload).slice(0, 120)); }));
   page.on("pageerror", (e) => s.errors.push("page error: " + e.message));
   page.on("console", (m) => { if (m.type() === "error") s.errors.push("console error: " + m.text()); });
   await login(page, u);
@@ -115,6 +116,18 @@ while (true) {
       B.page.once("dialog", (d) => d.accept());
       await B.page.locator("#concede").evaluate((b) => b.click());
     }
+  }
+  // Sideboarding panel between games: screenshot it; SB=confirm confirms the deck on the seats in SB_SEATS (default both)
+  for (const s of seats) {
+    const shown = await s.page.locator("#prematch.shown").count().catch(() => 0);
+    if (shown && !s.sbSeen) {
+      s.sbSeen = true;
+      log("seat", s.seat, "sees the sideboarding panel:", (await s.page.locator("#prematch h2").innerText().catch(() => "?")));
+      await s.page.screenshot({ path: `${OUT}/sideboard-${s.seat}-${Date.now()}.png` }).catch(() => {});
+      if (process.env.SB === "confirm" && (process.env.SB_SEATS || "12").includes(String(s.seat))) {
+        await s.page.getByRole("button", { name: "Confirm deck" }).click().catch((e) => log("confirm failed", e.message));
+      }
+    } else if (!shown) s.sbSeen = false;
   }
   if ((await matchDone(A)) && (await matchDone(B))) break;
   if (Date.now() - start > LIMIT) { failure = "time limit"; break; }

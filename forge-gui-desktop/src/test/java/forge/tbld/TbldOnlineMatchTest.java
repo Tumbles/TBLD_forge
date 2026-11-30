@@ -344,6 +344,26 @@ public class TbldOnlineMatchTest extends AITest {
         }
     }
 
+    /**
+     * The game client bundled with the server must handle every message of a match's life: a server whose jar held
+     * an older client once sat on "The next game starts in a moment" through sideboarding, because the client
+     * ignored the sideboard messages.
+     */
+    @Test
+    public void bundledClientHandlesTheMatchMessages() throws Exception {
+        final String html;
+        try (var in = TbldWebServer.class.getResourceAsStream("/tbld/web/index.html")) {
+            AssertJUnit.assertNotNull("the game client is bundled", in);
+            html = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        }
+        for (final String type : List.of("ready", "ready_over", "sideboard", "sideboard_refused", "sideboard_over", "result", "reset", "clock",
+                "replaced", "cancelled")) {
+            AssertJUnit.assertTrue("the client handles " + type, html.contains("msg.t === \"" + type + "\""));
+        }
+        AssertJUnit.assertTrue(html.contains("t: \"sideboard\""));
+        AssertJUnit.assertTrue(html.contains("t: \"ready\""));
+    }
+
     private static JsonObject choice(final JsonObject main) {
         final JsonObject o = new JsonObject();
         o.addProperty("t", "sideboard");
