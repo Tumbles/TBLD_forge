@@ -1,0 +1,8 @@
+Name:Called Shot
+ManaCost:1 W
+Types:Flash Sorcery
+A:SP$ Destroy | ValidTgts$ Creature.attacking | TgtPrompt$ Select target attacking creature | SubAbility$ DBDraw | SpellDescription$ Destroy target attacking creature.
+SVar:DBDraw:DB$ Draw | NumCards$ 2 | ConditionCheckSVar$ X | ConditionSVarCompare$ EQ1 | SpellDescription$ If this was cast from exile, draw two cards.
+SVar:X:Count$wasCastFromExile.1.0
+K:Foretell:5 W
+Oracle:Destroy target attacking creature.\nIf this was cast from exile, draw two cards.\nForetell 5W (During your turn, you may pay 2 and exile this from your hand face down. Cast it on a later turn for its foretell cost.)

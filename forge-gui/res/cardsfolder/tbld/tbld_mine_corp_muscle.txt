@@ -1,0 +1,8 @@
+Name:Mine Corp Muscle
+ManaCost:2W 2W
+Types:Creature Dwarf Warrior
+PT:1/1
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigArm | TriggerDescription$ When this enters, arm this and create a Treasure token. (To arm a creature, create a colorless Equipment token attached to it with equip 2 and "Equipped creature gets +1/+1.")
+SVar:TrigArm:DB$ Token | TokenScript$ tbld_c_a_weapon_equip2 | TokenOwner$ You | AttachedTo$ Self | SubAbility$ DBTreasure
+SVar:DBTreasure:DB$ Token | TokenScript$ c_a_treasure_sac | TokenOwner$ You
+Oracle:(This has mana value 4.)\nWhen this enters, arm this and create a Treasure token. (To arm a creature, create a colorless Equipment token attached to it with equip 2 and “Equipped creature gets +1/+1.”)

@@ -1,0 +1,7 @@
+Name:Repulsion Wave
+ManaCost:3 U
+Types:Flash Sorcery
+A:SP$ ChangeZoneAll | ChangeType$ Creature.attacking | Origin$ Battlefield | Destination$ Hand | SubAbility$ DBScry | SpellDescription$ Return all attacking creatures to their owner's hand.
+SVar:DBScry:DB$ Scry | ScryNum$ 3 | SpellDescription$ Scry 3.
+K:Foretell:2 U
+Oracle:Return all attacking creatures to their owner’s hand. Scry 3.\nForetell 2U (During your turn, you may pay 2 and exile this from your hand face down. Cast it on a later turn for its foretell cost.)

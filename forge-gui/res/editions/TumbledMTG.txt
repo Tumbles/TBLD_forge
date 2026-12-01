@@ -2281,6 +2281,47 @@ Type=Custom_Set
 2317 R Vainglorious Redeemer
 2318 U Villainous Wealth
 2319 R Worn Cobblestone
+2320 U Protean Raider
+2321 U Triton Wavebreaker
+2322 R Back in Action
+2323 R Bestial Uprising
+2324 R Butchers Due
+2325 U Called Shot
+2326 U Carapace Forger
+2327 R Conrads Command
+2328 R Disinter
+2329 R Double Up
+2330 R Dual Wield
+2331 R Dwarf Fortress
+2332 R Eldritch Knowledge
+2333 R Grim Foundry
+2334 R Gully Encampment
+2335 R Imperial Footsoldier
+2336 R Instinct Charm
+2337 R Koth Unbroken
+2338 R Luoji the Sword Holder
+2339 R Macabre Statuary
+2340 R Mine Corp Muscle
+2341 R Mist-Cloaked Moor
+2342 R Muster the Legion
+2343 R Otherworldly Incursion
+2344 R Pierce the Heavens
+2345 R Pious Invocation
+2346 R Repulsion Wave
+2347 R Run with the Spirit Pack
+2348 R Ruthless Impact
+2349 R Sensational Stunt
+2350 U Showmatch
+2351 R Speaker Vannifar Adaptionist
+2352 R Subtown Enforcer
+2353 R Tibalts Command
+2354 R Tiny House
+2355 R Titanfell Heath
+2356 R Transcendent Dance
+2357 U Wanderwine Hub
+2358 R Warmongers Cathedral
+2359 R Wizard Spire
+2360 R Zurgo Iron-Willed Khan
 F1 L Forest
 F2 L Forest
 F3 L Forest

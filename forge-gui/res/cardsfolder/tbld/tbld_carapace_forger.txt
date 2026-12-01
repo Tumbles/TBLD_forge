@@ -1,0 +1,9 @@
+Name:Carapace Forger
+ManaCost:1 G
+Types:Creature Elf Artificer
+PT:1/1
+S:Mode$ Continuous | Affected$ Card.Self | AddPower$ 2 | AddToughness$ 2 | CheckSVar$ X | SVarCompare$ GE3 | Description$ Metalcraft — This gets +2/+2 as long as you control three or more artifacts.
+SVar:X:Count$Valid Artifact.YouCtrl
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigArm | TriggerDescription$ When this enters, arm this. (Create a colorless Equipment artifact token attached to it with equip 2 and "Equipped creature gets +1/+1.")
+SVar:TrigArm:DB$ Token | TokenScript$ tbld_c_a_weapon_equip2 | TokenOwner$ You | AttachedTo$ Self
+Oracle:Metalcraft — This gets +2/+2 as long as you control three or more artifacts.\nWhen this enters, arm this. (Create a colorless Equipment artifact token attached to it with equip 2 and “Equipped creature gets +1/+1.”)

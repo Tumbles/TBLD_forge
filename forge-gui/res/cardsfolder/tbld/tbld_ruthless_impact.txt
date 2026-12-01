@@ -1,0 +1,7 @@
+Name:Ruthless Impact
+ManaCost:2 R R
+Types:Sorcery
+R:Event$ Counter | ValidCard$ Card.Self | Layer$ CantHappen | ActiveZones$ Stack | Description$ This spell can't be countered.
+A:SP$ DealDamage | ValidTgts$ Any | NumDmg$ 4 | SpellDescription$ CARDNAME deals 4 damage to any target.
+K:Plot:1 R R
+Oracle:This spell can’t be countered.\nThis deals 4 damage to any target.\nPlot 1RR (You may pay 1RR and exile this from your hand. Cast it as a nonflash spell on a later turn without paying its mana cost. Can’t plot at flash speed.)

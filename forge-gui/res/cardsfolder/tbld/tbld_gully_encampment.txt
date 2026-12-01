@@ -1,0 +1,7 @@
+Name:Gully Encampment
+ManaCost:no cost
+Types:Land
+A:AB$ Mana | Cost$ T | Produced$ Combo R W B | SpellDescription$ Add {R}, {W}, or {B}.
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplaceWith$ DBTap | ReplacementResult$ Updated | Description$ As CARDNAME enters, you may behold a Minotaur. If you don't, CARDNAME enters tapped.
+SVar:DBTap:DB$ Tap | ETB$ True | Defined$ Self | UnlessCost$ Behold<1/Minotaur> | UnlessPayer$ You | StackDescription$ enters tapped.
+Oracle:As this enters, you may behold a Minotaur. If you don’t, this enters tapped. (To behold a Minotaur, choose a Minotaur you control or reveal a Minotaur card from your hand.)\nT: Add R, W, or B.

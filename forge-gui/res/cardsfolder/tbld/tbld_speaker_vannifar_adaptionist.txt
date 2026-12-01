@@ -1,0 +1,10 @@
+Name:Speaker Vannifar Adaptionist
+ManaCost:1 GU GU
+Types:Legendary Creature Elf Ooze Wizard
+PT:0/0
+K:etbCounter:P1P1:3
+T:Mode$ SpellCast | ValidCard$ Creature | ValidActivatingPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigCopy | TriggerDescription$ Whenever you cast a creature spell, you may remove two +1/+1 counters from this. When you do, copy that spell.
+SVar:TrigCopy:DB$ CopySpellAbility | Defined$ TriggeredSpellAbility | UnlessCost$ SubCounter<2/P1P1> | UnlessPayer$ You | UnlessSwitched$ True
+A:AB$ PutCounter | Cost$ 3 GU GU GU T | Defined$ Self | CounterType$ P1P1 | CounterNum$ 2 | SubAbility$ DBDraw | SpellDescription$ Put two +1/+1 counters on this and draw a card.
+SVar:DBDraw:DB$ Draw | NumCards$ 1
+Oracle:This enters with three +1/+1 counters.\nWhenever you cast a creature spell, you may remove two +1/+1 counters from this. When you do, copy that spell.\n3G/UG/UG/U, T: Put two +1/+1 counters on this and draw a card.

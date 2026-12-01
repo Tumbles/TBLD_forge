@@ -1,0 +1,12 @@
+Name:Zurgo Iron-Willed Khan
+ManaCost:R W B
+Types:Legendary Creature Orc Warrior
+PT:3/3
+T:Mode$ Phase | Phase$ End of Turn | ValidPlayer$ You | TriggerZones$ Battlefield | OptionalDecider$ You | Execute$ TrigExile | TriggerDescription$ At your end step, you may exile a creature that attacked this turn and put a horde counter on it.
+SVar:TrigExile:DB$ ChangeZone | Origin$ Battlefield | Destination$ Exile | ChangeType$ Creature.attackedThisTurn | ChangeNum$ 1 | Hidden$ True | Mandatory$ True | RememberChanged$ True | SubAbility$ DBCounter
+SVar:DBCounter:DB$ PutCounter | Defined$ Remembered | CounterType$ HORDE | CounterNum$ 1 | SubAbility$ DBClean
+SVar:DBClean:DB$ Cleanup | ClearRemembered$ True
+T:Mode$ Phase | Phase$ BeginCombat | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigCopy | TriggerDescription$ At your beginning of combat step, for each exiled card you own with a horde counter, create a token that's a copy of that card. They gain haste. Exile them at the next end step.
+SVar:TrigCopy:DB$ CopyPermanent | Defined$ ValidExile Card.YouOwn+counters_GE1_HORDE | AddKeywords$ Haste | AtEOT$ Exile
+A:AB$ Pump | Cost$ Sac<1/Creature.nonToken/nontoken creature> | Defined$ Self | KW$ Indestructible | SpellDescription$ This gains indestructible this turn.
+Oracle:At your end step, you may exile a creature that attacked this turn and put a horde counter on it.\nAt your beginning of combat step, for each exiled card you own with a horde counter, create a token that’s a copy of that card. They gain haste. Exile them at the next end step.\nSacrifice a nontoken creature: This gains indestructible this turn.

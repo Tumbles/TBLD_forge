@@ -1,0 +1,9 @@
+Name:Sensational Stunt
+ManaCost:1 R
+Types:Flash Sorcery
+K:Convoke
+A:SP$ Pump | ValidTgts$ Creature.YouCtrl | TgtPrompt$ Select target creature you control | NumAtt$ +3 | KW$ First Strike | SubAbility$ DBCopy | SpellDescription$ Target creature you control gets +3/+0 and gains first strike this turn. Aetherize it.
+SVar:DBCopy:DB$ CopyPermanent | Defined$ Targeted | RememberTokens$ True | SubAbility$ DBExile | StackDescription$ None
+SVar:DBExile:DB$ ChangeZone | Defined$ Remembered | Origin$ Battlefield | Destination$ Exile | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:Convoke (Each creature you tap while casting this pays for 1 or one mana of that creature’s color.)\nTarget creature you control gets +3/+0 and gains first strike this turn. Aetherize it. (Create a token that’s a copy of it, then exile that token.)

@@ -1,0 +1,10 @@
+Name:Otherworldly Incursion
+ManaCost:C
+Types:Sorcery
+K:Spree
+A:SP$ Charm | Choices$ DBShuffle,DBTokens,DBExile | MinCharmNum$ 1 | CharmNum$ 3
+SVar:DBShuffle:DB$ ChangeZone | ModeCost$ 1 | ValidTgts$ Card | TgtZone$ Exile | TgtPrompt$ Select target exiled card | Origin$ Exile | Destination$ Library | Shuffle$ True | SubAbility$ DBDraw | SpellDescription$ Shuffle target exiled card into its owner's library. Draw a card.
+SVar:DBDraw:DB$ Draw | NumCards$ 1
+SVar:DBTokens:DB$ Token | ModeCost$ 2 | TokenAmount$ 2 | TokenScript$ tbld_c_1_1_eldrazi_spawn_sac | TokenOwner$ You | SpellDescription$ Create two 1/1 colorless Eldrazi Spawn tokens with "Sacrifice this: Add C."
+SVar:DBExile:DB$ ChangeZone | ModeCost$ 5 | ValidTgts$ Player | Hidden$ True | Origin$ Battlefield | Destination$ Exile | DefinedPlayer$ Targeted | Chooser$ Targeted | ChangeType$ Permanent.nonLand+TargetedPlayerCtrl | ChangeNum$ 2 | Mandatory$ True | SpellDescription$ Target player exiles two nonland permanents they control.
+Oracle:Spree (Choose one or more additional costs.)\n+ 1 — Shuffle target exiled card into its owner’s library. Draw a card.\n+ 2 — Create two 1/1 colorless Eldrazi Spawn tokens with “Sacrifice this: Add C.”\n+ 5 — Target player exiles two nonland permanents they control.

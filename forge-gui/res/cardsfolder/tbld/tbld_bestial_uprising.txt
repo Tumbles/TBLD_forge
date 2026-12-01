@@ -1,0 +1,10 @@
+Name:Bestial Uprising
+ManaCost:3 G G
+Types:Sorcery
+A:SP$ Charm | MinCharmNum$ 1 | CharmNum$ Count$wasCastFromExile.2.1 | Choices$ DBTokens,DBDraw | AdditionalDescription$ . If this was cast from exile, you may choose both instead.
+SVar:DBTokens:DB$ Token | TokenAmount$ 2 | TokenScript$ tbld_g_2_1_wolf | TokenOwner$ You | SubAbility$ DBUntap | SpellDescription$ Create two 2/1 green Wolf tokens. Untap each land you control.
+SVar:DBUntap:DB$ UntapAll | ValidCards$ Land.YouCtrl
+SVar:DBDraw:DB$ Draw | NumCards$ X | SpellDescription$ Draw a card for each creature you control.
+SVar:X:Count$Valid Creature.YouCtrl
+K:Foretell:6 G G
+Oracle:Choose one. If this was cast from exile, you may choose both instead.\n• Create two 2/1 green Wolf tokens. Untap each land you control.\n• Draw a card for each creature you control.\nForetell 6GG (During your turn, you may pay 2 and exile this from your hand face down. Cast it on a later turn for its foretell cost.)

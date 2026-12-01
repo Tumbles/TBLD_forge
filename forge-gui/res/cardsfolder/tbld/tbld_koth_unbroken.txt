@@ -1,0 +1,12 @@
+Name:Koth Unbroken
+ManaCost:2 R
+Types:Legendary Creature Human Warrior
+PT:2/2
+K:First Strike
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigArm | TriggerDescription$ When this enters, arm target creature. (Create an Equipment token attached to it with equip 2 and "Equipped creature gets +1/+1.")
+SVar:TrigArm:DB$ Token | TokenScript$ tbld_c_a_weapon_equip2 | TokenOwner$ You | AttachedTo$ Targeted | ValidTgts$ Creature | TgtPrompt$ Select target creature
+T:Mode$ BecomesTarget | ValidTarget$ Creature.YouCtrl+equipped | ValidSource$ SpellAbility.OppCtrl | TriggerZones$ Battlefield | Execute$ TrigDmg | TriggerDescription$ Whenever an equipped creature you control becomes the target of a spell or ability an opponent controls, this deals 3 damage to that player.
+SVar:TrigDmg:DB$ DealDamage | Defined$ TriggeredSourceSAController | NumDmg$ 3
+A:AB$ Mana | Cost$ T Sac<1/Mountain.untapped/untapped Mountain> | Produced$ R | Amount$ X | SpellDescription$ Add an amount of {R} equal to this creature's power.
+SVar:X:Count$CardPower
+Oracle:First strike\nWhen this enters, arm target creature. (Create an Equipment token attached to it with equip 2 and “Equipped creature gets +1/+1.”)\nWhenever an equipped creature you control becomes the target of a spell or ability an opponent controls, this deals 3 damage to that player.\nT, Sacrifice an untapped Mountain: Add an amount of R equal to this creature’s power.

@@ -1,0 +1,11 @@
+Name:Protean Raider
+ManaCost:1 U R
+Types:Creature Shapeshifter Rogue
+PT:2/2
+R:Event$ Moved | Destination$ Battlefield | ValidCard$ Card.Self | Layer$ Copy | ReplacementResult$ Updated | Optional$ True | ReplaceWith$ DBCopy | CheckSVar$ RaidTest | Description$ Raid — If you attacked this turn, you may have this enter as a copy of any creature in play, except it's a Shapeshifter Rogue in addition to its other types and gains "Whenever this deals combat damage to a player, you may return it to its owner's hand."
+SVar:DBCopy:DB$ Clone | Choices$ Creature.Other | AddTypes$ Shapeshifter & Rogue | AddTriggers$ TrigBounce | AddSVars$ DBBounce | SpellDescription$ Raid — If you attacked this turn, you may have this enter as a copy of any creature in play, except it's a Shapeshifter Rogue in addition to its other types and gains "Whenever this deals combat damage to a player, you may return it to its owner's hand."
+SVar:RaidTest:Count$AttackersDeclared
+T:Mode$ DamageDone | ValidSource$ Card.Self | ValidTarget$ Player | CombatDamage$ True | Execute$ DBBounce | OptionalDecider$ You | TriggerDescription$ Whenever this deals combat damage to a player, you may return it to its owner's hand.
+SVar:TrigBounce:Mode$ DamageDone | ValidSource$ Card.Self | ValidTarget$ Player | CombatDamage$ True | Execute$ DBBounce | OptionalDecider$ You | TriggerDescription$ Whenever this deals combat damage to a player, you may return it to its owner's hand.
+SVar:DBBounce:DB$ ChangeZone | Defined$ Self | Origin$ Battlefield | Destination$ Hand
+Oracle:Raid — If you attacked this turn, you may have this enter as a copy of any creature in play, except it’s a Shapeshifter Rogue in addition to its other types and gains “Whenever this deals combat damage to a player, you may return it to its owner’s hand.”\nWhenever this deals combat damage to a player, you may return it to its owner’s hand.

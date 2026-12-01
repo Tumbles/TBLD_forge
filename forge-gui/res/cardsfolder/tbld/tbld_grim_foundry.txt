@@ -1,0 +1,7 @@
+Name:Grim Foundry
+ManaCost:no cost
+Types:Land
+R:Event$ Untap | ValidCard$ Card.Self | ValidStepTurnToController$ You | Layer$ CantHappen | Description$ This doesn't untap during your untap step.
+A:AB$ Token | Cost$ 1 T | TokenScript$ c_a_powerstone | TokenOwner$ You | TokenTapped$ True | SpellDescription$ Create a tapped Powerstone token. (It's an artifact with "T: Add C. This mana can't be spent to cast a nonartifact spell.")
+A:AB$ Token | Cost$ 2 T | TokenScript$ c_0_0_a_construct_total_artifacts | TokenOwner$ You | SpellDescription$ Create a 0/0 colorless Construct artifact creature token with "This gets +1/+1 for each artifact you control."
+Oracle:This doesn’t untap during your untap step.\n1, T: Create a tapped Powerstone token. (It’s an artifact with “T: Add C. This mana can’t be spent to cast a nonartifact spell.”)\n2, T: Create a 0/0 colorless Construct artifact creature token with “This gets +1/+1 for each artifact you control.”

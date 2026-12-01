@@ -1,0 +1,6 @@
+Name:Pierce the Heavens
+ManaCost:6 R
+Types:Sorcery
+A:SP$ Destroy | ValidTgts$ Artifact,Land | TargetMin$ 2 | TargetMax$ 2 | TgtPrompt$ Select two target artifacts and/or lands | SpellDescription$ Destroy two target artifacts and/or lands.
+K:Suspend:3:1 R
+Oracle:Destroy two target artifacts and/or lands.\nSuspend 3—1R (Rather than cast this from your hand, you may pay 1R and exile it with three time counters. At your upkeep, remove a time counter. When the last is removed, you may cast it without paying its mana cost.)

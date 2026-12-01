@@ -1,0 +1,8 @@
+Name:Double Up
+ManaCost:4 R R
+Types:Sorcery
+A:SP$ Effect | Triggers$ TrigCopy | Duration$ EndOfTurn | SpellDescription$ This turn, whenever a player casts a sorcery spell, that player copies it.
+SVar:TrigCopy:Mode$ SpellCast | ValidCard$ Sorcery | TriggerZones$ Command | Execute$ DBCopy | TriggerDescription$ Whenever a player casts a sorcery spell, that player copies it.
+SVar:DBCopy:DB$ CopySpellAbility | Defined$ TriggeredSpellAbility | Controller$ TriggeredActivator
+K:Suspend:2:1 R R
+Oracle:Suspend 2—1RR (Rather than cast this from your hand, you may pay 1RR and exile it with two time counters. At your upkeep, remove a time counter. When the last is removed, you may cast it without paying its mana cost.)\nThis turn, whenever a player casts a sorcery spell, that player copies it.

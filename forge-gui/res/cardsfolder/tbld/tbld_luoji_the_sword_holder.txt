@@ -1,0 +1,8 @@
+Name:Luoji the Sword Holder
+ManaCost:3 W
+Types:Legendary Creature Human Advisor
+PT:1/1
+T:Mode$ AttackersDeclared | AttackedTarget$ You | TriggerZones$ Battlefield | Execute$ TrigExile | TriggerDescription$ When a player attacks you, exile all creatures.
+SVar:TrigExile:DB$ ChangeZoneAll | ChangeType$ Creature | Origin$ Battlefield | Destination$ Exile
+K:Plot:W
+Oracle:When a player attacks you, exile all creatures.\nPlot W (You may pay W and exile this from your hand. Cast it as a nonflash spell on a later turn without paying its mana cost. Can’t plot at flash speed.)

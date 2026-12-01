@@ -4771,7 +4771,7 @@ color=R
 tags=CHANGED NEW
 
 [Double Up]
-cost=5R
+cost=4RR
 type=Sorcery
 text=Suspend 2—1RR (Rather than cast this from your hand, you may pay 1RR and exile it with two time counters. At your upkeep, remove a time counter. When the last is removed, you may cast it without paying its mana cost.)\nThis turn, whenever a player casts a sorcery spell, that player copies it.
 rarity=Rare

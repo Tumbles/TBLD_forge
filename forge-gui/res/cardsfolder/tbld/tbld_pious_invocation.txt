@@ -1,0 +1,8 @@
+Name:Pious Invocation
+ManaCost:1 W W
+Types:Flash Sorcery
+A:SP$ Token | TokenAmount$ Y | TokenScript$ tbld_w_3_3_angel_flying_vigilance | TokenOwner$ You | SpellDescription$ Create a 3/3 white Angel token with flying and vigilance. If this was foretold, create X of those tokens instead.
+SVar:Y:Count$Foretold.X.1
+SVar:X:Count$xPaid
+K:Foretell:X X W
+Oracle:Create a 3/3 white Angel token with flying and vigilance. If this was foretold, create X of those tokens instead.\nForetell XXW (During your turn, you may pay 2 and exile this from your hand face down. Cast it on a later turn for its foretell cost.)

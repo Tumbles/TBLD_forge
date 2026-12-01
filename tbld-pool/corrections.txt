@@ -72,3 +72,4 @@ Undercity Guildmage | text=1B/G, T, Exile a creature card from your graveyard: P
 Lords Voyage | text=Exile the top three cards of your library. For each land card exiled this way, create a Treasure token. Until the end of your next turn, you may cast cards exiled this way.
 Spider Hatching | text=You may exile a black card and a green card from your hand rather than pay this spell's mana cost.\nCreate a 1/2 green Spider token with reach for each creature card in your graveyard.
 Ancestral Whispers | text=Target player draws three cards.\nSuspend 5-U (Rather than cast this from your hand, you may pay U and exile it with five time counters. At your upkeep, remove a time counter. When the last is removed, cast it without paying its mana cost.)
+Double Up | cost=4RR

@@ -1,0 +1,13 @@
+Name:Tibalts Command
+ManaCost:1 R R R
+Types:Sorcery
+A:SP$ Charm | Choices$ DBName,DBControl,DBDevils,DBWheel | CharmNum$ 2
+SVar:DBName:DB$ NameCard | Defined$ You | ValidCards$ Artifact | SubAbility$ DBDestroy | SpellDescription$ Name an artifact card, then destroy all artifacts with that name.
+SVar:DBDestroy:DB$ DestroyAll | ValidCards$ Artifact.NamedCard
+SVar:DBControl:DB$ GainControl | ValidTgts$ Creature | TgtPrompt$ Select target creature | LoseControl$ EOT | AddKWs$ Haste | SubAbility$ DBUntap | SpellDescription$ This turn, gain control of target creature and it gains haste. Untap and goad that creature.
+SVar:DBUntap:DB$ Untap | Defined$ Targeted | SubAbility$ DBGoad
+SVar:DBGoad:DB$ Goad | Defined$ Targeted
+SVar:DBDevils:DB$ Token | TokenAmount$ 2 | TokenScript$ r_1_1_devil_burn | TokenOwner$ You | SpellDescription$ Create two 1/1 red Devil tokens with "When this dies, it deals 1 damage to any target."
+SVar:DBWheel:DB$ Discard | Defined$ You | Mode$ Hand | SubAbility$ DBDraw | SpellDescription$ Discard your hand, then draw two cards.
+SVar:DBDraw:DB$ Draw | NumCards$ 2
+Oracle:Choose two —\n• Name an artifact card, then destroy all artifacts with that name.\n• This turn, gain control of target creature and it gains haste. Untap and goad that creature.\n• Create two 1/1 red Devil tokens with “When this dies, it deals 1 damage to any target.”\n• Discard your hand, then draw two cards.

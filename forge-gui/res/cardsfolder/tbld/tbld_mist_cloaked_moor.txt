@@ -1,0 +1,7 @@
+Name:Mist-Cloaked Moor
+ManaCost:no cost
+Types:Land
+A:AB$ Mana | Cost$ T | Produced$ Combo W U | SpellDescription$ Add {W} or {U}.
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplaceWith$ DBTap | ReplacementResult$ Updated | Description$ As CARDNAME enters, you may behold a Spirit. If you don't, CARDNAME enters tapped.
+SVar:DBTap:DB$ Tap | ETB$ True | Defined$ Self | UnlessCost$ Behold<1/Spirit> | UnlessPayer$ You | StackDescription$ enters tapped.
+Oracle:As this enters, you may behold a Spirit. If you don’t, this enters tapped. (To behold a Spirit, choose a Spirit you control or reveal a Spirit card from your hand.)\nT: Add W or U.

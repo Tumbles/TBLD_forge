@@ -1,0 +1,10 @@
+Name:Imperial Footsoldier
+ManaCost:W
+Types:Creature Human Soldier
+PT:1/1
+K:Vigilance
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Card.Self | Execute$ TrigCharm | TriggerDescription$ When this dies, choose one —
+SVar:TrigCharm:DB$ Charm | Choices$ DBSoldier,DBArm
+SVar:DBSoldier:DB$ Token | TokenScript$ w_1_1_soldier | TokenOwner$ You | SpellDescription$ Create a 1/1 white Soldier token.
+SVar:DBArm:DB$ Token | TokenScript$ tbld_c_a_weapon_equip2 | TokenOwner$ You | AttachedTo$ Targeted | ValidTgts$ Creature.YouCtrl | TgtPrompt$ Select target creature you control | SpellDescription$ Arm target creature you control. (Create a colorless Equipment token attached to this with equip 2 and "Equipped creature gets +1/+1.")
+Oracle:Vigilance\nWhen this dies, choose one —\n• Create a 1/1 white Soldier token.\n• Arm target creature you control. (Create a colorless Equipment token attached to this with equip 2 and “Equipped creature gets +1/+1.”)

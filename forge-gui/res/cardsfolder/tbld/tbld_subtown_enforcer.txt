@@ -1,0 +1,8 @@
+Name:Subtown Enforcer
+ManaCost:1 R
+Types:Creature Human Warrior
+PT:1/1
+K:Haste
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigArm | TriggerDescription$ When this enters, arm it. (Create a colorless Equipment artifact token attached to it with equip 2 and "Equipped creature gets +1/+1.")
+SVar:TrigArm:DB$ Token | TokenScript$ tbld_c_a_weapon_equip2 | TokenOwner$ You | AttachedTo$ Self
+Oracle:Haste\nWhen this enters, arm it. (Create a colorless Equipment artifact token attached to it with equip 2 and “Equipped creature gets +1/+1.”)

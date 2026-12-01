@@ -1,0 +1,6 @@
+Name:Dual Wield
+ManaCost:G
+Types:Sorcery
+A:SP$ Token | TokenScript$ tbld_c_a_weapon_equip2 | TokenOwner$ You | AttachedTo$ ThisTargetedCard | ValidTgts$ Creature | TgtPrompt$ Select target creature | SubAbility$ DBArm2 | SpellDescription$ Arm target creature.
+SVar:DBArm2:DB$ Token | TokenScript$ tbld_c_a_weapon_equip2 | TokenOwner$ You | AttachedTo$ ThisTargetedCard | ValidTgts$ Creature | TgtPrompt$ Select target creature | SpellDescription$ Arm target creature.
+Oracle:(To arm a creature, create a colorless Equipment token attached to it with equip 2 and “Equipped creature gets +1/+1.”)\nArm target creature.\nArm target creature.

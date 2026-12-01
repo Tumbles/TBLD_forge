@@ -1,0 +1,13 @@
+Name:Conrads Command
+ManaCost:2 W W W
+Types:Sorcery
+A:SP$ Charm | Choices$ DBExile,DBLife,DBArm,DBAngel | CharmNum$ 2
+SVar:DBExile:DB$ ChangeZone | ValidTgts$ Permanent | TargetMin$ 3 | TargetMax$ 3 | TgtPrompt$ Select three target permanents | Origin$ Battlefield | Destination$ Exile | RememberChanged$ True | SubAbility$ DBDelayed | SpellDescription$ Exile three target permanents. At the next end step, return them to play.
+SVar:DBDelayed:DB$ DelayedTrigger | Mode$ Phase | Phase$ End of Turn | RememberObjects$ Remembered | Execute$ DBReturn | SubAbility$ DBClean | TriggerDescription$ At the next end step, return them to play.
+SVar:DBReturn:DB$ ChangeZone | Defined$ DelayTriggerRemembered | Origin$ Exile | Destination$ Battlefield
+SVar:DBClean:DB$ Cleanup | ClearRemembered$ True
+SVar:DBLife:DB$ GainLife | LifeAmount$ 5 | SpellDescription$ Gain 5 life.
+SVar:DBArm:DB$ Token | TokenScript$ tbld_c_a_weapon_equip2 | TokenOwner$ You | AttachedTo$ Targeted | ValidTgts$ Creature | TgtPrompt$ Select target creature | SubAbility$ DBCounter | SpellDescription$ Arm target creature. Put a double strike counter on it. (Create a colorless Equipment artifact token attached to it with equip 2 and "Equipped creature gets +1/+1.")
+SVar:DBCounter:DB$ PutCounter | Defined$ ParentTarget | CounterType$ Double Strike | CounterNum$ 1
+SVar:DBAngel:DB$ Token | TokenScript$ tbld_w_3_3_angel_flying_vigilance | TokenOwner$ You | SpellDescription$ Create a 3/3 white Angel token with flying and vigilance.
+Oracle:Choose two —\n• Exile three target permanents. At the next end step, return them to play.\n• Gain 5 life.\n• Arm target creature. Put a double strike counter on it. (Create a colorless Equipment artifact token attached to it with equip 2 and “Equipped creature gets +1/+1.”)\n• Create a 3/3 white Angel token with flying and vigilance.

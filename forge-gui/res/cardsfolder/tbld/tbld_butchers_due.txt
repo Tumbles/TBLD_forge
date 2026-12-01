@@ -1,0 +1,7 @@
+Name:Butchers Due
+ManaCost:1 B
+Types:Flash Sorcery
+A:SP$ Draw | Cost$ 1 B Sac<1/Creature> | NumCards$ 2 | SubAbility$ DBFood | SpellDescription$ Draw two cards and create a Food token.
+SVar:DBFood:DB$ Token | TokenScript$ c_a_food_sac | TokenOwner$ You
+K:Plot:B
+Oracle:As an additional cost to cast this, sacrifice a creature.\nDraw two cards and create a Food token.\nPlot B (Pay B and exile this from your hand. Cast it as a nonflash spell on a later turn without paying its mana cost. Can’t plot at flash speed.)

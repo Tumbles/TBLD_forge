@@ -1,0 +1,7 @@
+Name:Showmatch
+ManaCost:1 G
+Types:Sorcery
+A:SP$ Token | TokenScript$ tbld_c_a_weapon_equip2 | TokenOwner$ You | AttachedTo$ Targeted | ValidTgts$ Creature.YouCtrl | TgtPrompt$ Select target creature you control | SubAbility$ DBFight | SpellDescription$ Arm target creature you control. Then that creature fights up to one target creature you don't control. (To arm a creature, create a colorless Equipment artifact token attached to it with equip 2 and "Equipped creature gets +1/+1.")
+SVar:DBFight:DB$ Fight | Defined$ ParentTarget | ValidTgts$ Creature.YouDontCtrl | TargetMin$ 0 | TargetMax$ 1 | TgtPrompt$ Select up to one target creature you don't control
+K:Flashback:4 G G
+Oracle:Arm target creature you control. Then that creature fights up to one target creature you don’t control. (To arm a creature, create a colorless Equipment artifact token attached to it with equip 2 and “Equipped creature gets +1/+1.”)\nFlashback 4GG

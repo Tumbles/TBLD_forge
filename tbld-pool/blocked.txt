@@ -9,7 +9,6 @@ Indebted Spirit | Brett's data: type "Enhantment"
 Eater of Virtue | Brett's data: type "Legnedary"
 Bludgeon | Brett's data: type "sorcery" in lower case
 Atzocan Archer | Spirited (TBLD mechanic, not in the engine yet)
-Carapace Forger | Arm (create an attached Equipment token): needs a TBLD token script
 Elvish Eulogist | Shift (TBLD face-down mechanic, not in the engine yet)
 Maul Splicer | Spirited (TBLD mechanic, not in the engine yet)
 Vital Splicer | Spirited (TBLD mechanic, not in the engine yet)
@@ -48,7 +47,7 @@ The Road Ahead | Journey (TBLD mechanic, not in the engine yet)
 Mechashredder | Voting (TBLD voting rules not done yet)
 Positronic Ritual | Upload (TBLD mechanic, not in the engine yet)
 Phyrexian Factory | Activation cost HH: generic Phyrexian mana (H) has no Forge equivalent
-Steelarm Outfitter | Arm (create an attached Equipment token): needs a TBLD token script
+Steelarm Outfitter | "Attach any number of Equipment you control to another target creature" (choosing any number of Equipment) is not scripted; Arm itself now exists (token tbld_c_a_weapon_equip2)
 Forum Moderator | Spirited and Upload (TBLD mechanics, not in the engine yet)
 Flurry of Fists | Reflex (TBLD mechanic, not in the engine yet)
 Curse of Malware | TBLD luck rules (tag LUCK: roll until a 1, with virus counters) not in the engine yet
@@ -73,7 +72,6 @@ Sifara Sunborn | "face down creature spell" needs Shift/face-down casting, which
 Digital Witness | Upload (TBLD mechanic, not in the engine yet)
 Gamblers Bauble | luck counters (TBLD mechanic, not in the engine yet)
 Emry Lady of the Loch | Spirited (TBLD mechanic, not in the engine yet)
-Back in Action | Arm (TBLD mechanic, not in the engine yet)
 Ral Zarek Explosive Intellect | Reflex (TBLD mechanic, not in the engine yet)
 Nahiri Furious Lithomancer | Activating an Equipment's equip ability from a trigger (like Spirited, not in the engine yet)
 Grand Library of Paliano | Modified voting (TBLD mechanic, not in the engine yet)

@@ -1,0 +1,11 @@
+Name:Transcendent Dance
+ManaCost:X W W
+Types:Sorcery
+A:SP$ Pump | ValidTgts$ Creature | TgtPrompt$ Select target creature | NumAtt$ +0 | NumDef$ +0 | SubAbility$ DBRepeat | SpellDescription$ Aetherize target creature X times.
+SVar:DBRepeat:DB$ Repeat | RepeatSubAbility$ DBCopy | MaxRepeat$ X | StackDescription$ None
+SVar:X:Count$xPaid
+SVar:DBCopy:DB$ CopyPermanent | Defined$ ParentTarget | RememberTokens$ True | SubAbility$ DBExile | StackDescription$ None
+SVar:DBExile:DB$ ChangeZone | Defined$ Remembered | Origin$ Battlefield | Destination$ Exile | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+K:Flashback:X U U U
+Oracle:Aetherize target creature X times. (To aetherize a permanent, create a token that’s a copy of it, then exile that token.)\nFlashback XUUU

@@ -1,0 +1,7 @@
+Name:Back in Action
+ManaCost:1 W
+Types:Flash Sorcery
+A:SP$ ChangeZone | ValidTgts$ Creature.YouOwn+cmcLE2 | TgtZone$ Graveyard | TgtPrompt$ Select target creature card with mana value 2 or less in your graveyard | Origin$ Graveyard | Destination$ Battlefield | RememberChanged$ True | SubAbility$ DBArm | SpellDescription$ Return target creature card with mana value 2 or less from your graveyard to play. Arm it. (Create a colorless Equipment artifact token attached to it with equip 2 and "Equipped creature gets +1/+1.")
+SVar:DBArm:DB$ Token | TokenScript$ tbld_c_a_weapon_equip2 | TokenOwner$ You | AttachedTo$ Remembered | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:Return target creature card with mana value 2 or less from your graveyard to play. Arm it. (Create a colorless Equipment artifact token attached to it with equip 2 and "Equipped creature gets +1/+1.")

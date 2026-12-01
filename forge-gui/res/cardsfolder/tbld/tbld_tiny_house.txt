@@ -1,0 +1,7 @@
+Name:Tiny House
+ManaCost:no cost
+Types:Land
+A:AB$ Mana | Cost$ T | Produced$ Combo W B | SpellDescription$ Add {W} or {B}.
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplaceWith$ DBTap | ReplacementResult$ Updated | Description$ As CARDNAME enters, you may behold a Rat. If you don't, CARDNAME enters tapped.
+SVar:DBTap:DB$ Tap | ETB$ True | Defined$ Self | UnlessCost$ Behold<1/Rat> | UnlessPayer$ You | StackDescription$ enters tapped.
+Oracle:As this enters, you may behold a Rat. If you don’t, this enters tapped. (To behold a Rat, choose a Rat you control or reveal a Rat card from your hand.)\nT: Add W or B.

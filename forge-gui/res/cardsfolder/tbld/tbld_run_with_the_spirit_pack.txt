@@ -1,0 +1,8 @@
+Name:Run with the Spirit Pack
+ManaCost:1 W
+Types:Enchantment
+T:Mode$ AttackersDeclared | AttackingPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigAeth | TriggerDescription$ Whenever you attack, aetherize target attacking creature you control. (Create a token that's a copy of it, then exile that token.)
+SVar:TrigAeth:DB$ CopyPermanent | ValidTgts$ Creature.attacking+YouCtrl | TgtPrompt$ Select target attacking creature you control | RememberTokens$ True | SubAbility$ DBExile
+SVar:DBExile:DB$ ChangeZone | Defined$ Remembered | Origin$ Battlefield | Destination$ Exile | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:Whenever you attack, aetherize target attacking creature you control. (Create a token that’s a copy of it, then exile that token.)

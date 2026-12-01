@@ -1,0 +1,9 @@
+Name:Muster the Legion
+ManaCost:R W
+Types:Sorcery
+A:SP$ Token | TokenAmount$ 2 | TokenScript$ w_1_1_soldier | TokenOwner$ You | RememberTokens$ True | SubAbility$ DBArm | SpellDescription$ Battalion — Create two 1/1 white Soldier tokens. Arm them if you attacked with three or more creatures this turn. (To arm a creature, create an Equipment token attached to it with equip 2 and "Equipped creature gets +1/+1.")
+SVar:DBArm:DB$ RepeatEach | DefinedCards$ Remembered | UseImprinted$ True | RepeatSubAbility$ DBArmOne | ConditionCheckSVar$ X | ConditionSVarCompare$ GE3 | SubAbility$ DBCleanup | StackDescription$ None
+SVar:DBArmOne:DB$ Token | TokenScript$ tbld_c_a_weapon_equip2 | TokenOwner$ You | AttachedTo$ Imprinted
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True | ClearImprinted$ True
+SVar:X:Count$AttackersDeclared
+Oracle:Battalion — Create two 1/1 white Soldier tokens. Arm them if you attacked with three or more creatures this turn. (To arm a creature, create an Equipment token attached to it with equip 2 and “Equipped creature gets +1/+1.”)

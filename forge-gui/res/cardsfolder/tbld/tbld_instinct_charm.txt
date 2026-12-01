@@ -1,0 +1,10 @@
+Name:Instinct Charm
+ManaCost:G U R
+Types:Flash Sorcery Charm
+A:SP$ Charm | Choices$ DBFight,DBCounter,DBDamage | CharmNum$ 1
+SVar:DBFight:DB$ Pump | ValidTgts$ Creature.YouCtrl | TgtPrompt$ Select target creature you control | NumAtt$ +0 | NumDef$ +0 | SubAbility$ DBFight2 | SpellDescription$ Target creature you control fights another target creature. You may copy this spell.
+SVar:DBFight2:DB$ Fight | Defined$ ParentTarget | ValidTgts$ Creature | TargetUnique$ True | TgtPrompt$ Select another target creature | SubAbility$ DBCopy
+SVar:DBCopy:DB$ CopySpellAbility | Defined$ Parent | Optional$ True | MayChooseTarget$ True | StackDescription$ None
+SVar:DBCounter:DB$ Counter | TargetType$ Spell | ValidTgts$ Card | TgtPrompt$ Select target spell | UnlessCost$ 3 | SpellDescription$ Counter target spell unless its controller pays 3.
+SVar:DBDamage:DB$ DealDamage | ValidTgts$ Player | TgtPrompt$ Select target player | NumDmg$ 4 | SpellDescription$ CARDNAME deals 4 damage to target player.
+Oracle:Choose one -\n• Target creature you control fights another target creature. You may copy this spell.\n• Counter target spell unless its controller pays 3.\n• This deals 4 damage to target player.

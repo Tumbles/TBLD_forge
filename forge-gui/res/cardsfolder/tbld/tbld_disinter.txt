@@ -1,0 +1,6 @@
+Name:Disinter
+ManaCost:1 W B
+Types:Flash Sorcery
+A:SP$ ChangeZone | ValidTgts$ Creature.YouOwn | TgtZone$ Graveyard | TgtPrompt$ Select target creature card in your graveyard | Origin$ Graveyard | Destination$ Battlefield | WithCountersType$ M1M1,FINALITY | WithCountersAmount$ 1 | SpellDescription$ Return target creature card from your graveyard to play with a -1/-1 counter and a finality counter.
+K:Overload:2 W W B B
+Oracle:Return target creature card from your graveyard to play with a -1/-1 counter and a finality counter. (If it would die, exile it instead.)\nOverload 2WWBB (You may cast this spell for its overload cost. If you do, change “target” in its text to “each.”)
