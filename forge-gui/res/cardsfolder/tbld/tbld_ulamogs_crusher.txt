@@ -1,0 +1,14 @@
+Name:Ulamogs Crusher
+ManaCost:8
+Types:Creature Eldrazi
+PT:8/8
+K:Eradicator:2
+S:Mode$ MustAttack | ValidCreature$ Card.Self | Description$ This attacks each combat if able.
+T:Mode$ SpellCast | ValidCard$ Card.Self | OptionalDecider$ You | CheckSVar$ X | SVarCompare$ GE2 | Execute$ TrigChoose | TriggerDescription$ When you cast this, you may put two cards your opponents own from exile into their graveyard. If you do, search your library for a card named Ulamog's Crusher, reveal it, and put it on top of your library.
+SVar:TrigChoose:DB$ ChooseCard | Choices$ Card.OppOwn | ChoiceZone$ Exile | Amount$ 2 | Mandatory$ True | ChoiceTitle$ Choose two cards your opponents own in exile | SubAbility$ DBGrave
+SVar:DBGrave:DB$ ChangeZone | Defined$ ChosenCard | Origin$ Exile | Destination$ Graveyard | RememberChanged$ True | SubAbility$ DBSearch
+SVar:DBSearch:DB$ ChangeZone | Origin$ Library | Destination$ Library | LibraryPosition$ 0 | ChangeType$ Card.namedUlamogs Crusher | ChangeNum$ 1 | Reveal$ True | ConditionCheckSVar$ Y | ConditionSVarCompare$ EQ2 | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True | ClearChosenCard$ True
+SVar:X:Count$ValidExile Card.OppOwn
+SVar:Y:Remembered$Amount
+Oracle:Eradicator 2 (Whenever this attacks, defending player exiles two permanents they control.)\nThis attacks each combat if able.\nWhen you cast this, you may put two cards your opponents own from exile into their graveyard. If you do, search your library for a card named Ulamog's Crusher, reveal it, and put it on top of your library.

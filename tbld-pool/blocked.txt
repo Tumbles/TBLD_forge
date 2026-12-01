@@ -47,11 +47,9 @@ Myr Dabblers | Spirited (TBLD mechanic, not in the engine yet)
 The Road Ahead | Journey (TBLD mechanic, not in the engine yet)
 Mechashredder | Voting (TBLD voting rules not done yet)
 Positronic Ritual | Upload (TBLD mechanic, not in the engine yet)
-Emrakul Unfathomable Will | Eradicator (TBLD keyword, not in the engine yet) and casting an opponent's exiled cards for free need custom work
 Phyrexian Factory | Activation cost HH: generic Phyrexian mana (H) has no Forge equivalent
 Steelarm Outfitter | Arm (create an attached Equipment token): needs a TBLD token script
 Forum Moderator | Spirited and Upload (TBLD mechanics, not in the engine yet)
-Spawn of Emrakul | Eradicator (TBLD keyword, not in the engine yet) and copying the abilities of exiled creature cards need custom work
 Flurry of Fists | Reflex (TBLD mechanic, not in the engine yet)
 Curse of Malware | TBLD luck rules (tag LUCK: roll until a 1, with virus counters) not in the engine yet
 Sanctums Light | Journey (TBLD mechanic, not in the engine yet)
@@ -69,7 +67,6 @@ Street Hacker | Upload (TBLD mechanic, not in the engine yet)
 Stank Weed | Experience (TBLD mechanic, not in the engine yet)
 Nibbling Whelp | Experience (TBLD mechanic, not in the engine yet)
 Bramblewood Elves | Shift (TBLD mechanic, not in the engine yet)
-Ulamogs Crusher | Eradicator (TBLD mechanic, not in the engine yet)
 The Iron Throne | modified voting (TBLD mechanic, not in the engine yet)
 Assimilator Slime | gaining another card's colors, creature types and abilities (copy-like effect) is not supported yet
 Sifara Sunborn | "face down creature spell" needs Shift/face-down casting, which the engine lacks; it can't be confirmed working yet
@@ -79,7 +76,6 @@ Emry Lady of the Loch | Spirited (TBLD mechanic, not in the engine yet)
 Back in Action | Arm (TBLD mechanic, not in the engine yet)
 Ral Zarek Explosive Intellect | Reflex (TBLD mechanic, not in the engine yet)
 Nahiri Furious Lithomancer | Activating an Equipment's equip ability from a trigger (like Spirited, not in the engine yet)
-Kozilek Cosmic Distortion | Eradicator (TBLD mechanic, not in the engine yet)
 Grand Library of Paliano | Modified voting (TBLD mechanic, not in the engine yet)
 Practiced Embalmer | Spirited (TBLD mechanic, not in the engine yet)
 Massive Growth Spurt | Reflex (TBLD mechanic, not in the engine yet)

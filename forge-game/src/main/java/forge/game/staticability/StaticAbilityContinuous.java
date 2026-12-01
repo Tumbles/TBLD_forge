@@ -1039,6 +1039,11 @@ public final class StaticAbilityContinuous {
             }
             cards.addAll(CardLists.getValidCards(game.getCardsIn(validZones), valids, hostCard.getController(), hostCard, stAb));
         }
+        if (params.containsKey("GainsAbilitiesUniqueNames")) {
+            // TBLD (Spawn of Emrakul): one card per name, so two copies don't grant an ability twice
+            final Set<String> names = new HashSet<>();
+            return new CardCollection(CardLists.filter(cards, c -> names.add(c.getName())));
+        }
         return cards;
     }
 

@@ -628,6 +628,22 @@ public class CardFactoryUtil {
             trigger.setOverridingAbility(AbilityFactory.getAbility(effect, card));
 
             inst.addTrigger(trigger);
+        } else if (keyword.startsWith("Eradicator")) {
+            // TBLD: like Annihilator, but the defending player exiles the permanents
+            final String n = keyword.split(":")[1];
+
+            final String trig = "Mode$ Attacks | ValidCard$ Card.Self | "
+                            + "TriggerZones$ Battlefield | Secondary$ True | TriggerDescription$ "
+                            + "Eradicator " + n + " (" + inst.getReminderText() + ")";
+
+            final String effect = "DB$ ChangeZone | Origin$ Battlefield | Destination$ Exile"
+                            + " | DefinedPlayer$ TriggeredDefendingPlayer | Chooser$ DefendingPlayer"
+                            + " | ChangeType$ Permanent | ChangeNum$ " + n + " | Mandatory$ True | Hidden$ True";
+
+            final Trigger trigger = TriggerHandler.parseTrigger(trig, card, intrinsic);
+            trigger.setOverridingAbility(AbilityFactory.getAbility(effect, card));
+
+            inst.addTrigger(trigger);
         } else if (keyword.equals("Ascend")) {
             // Ascend trigger only for Permanent
             if (card.isPermanent() || card.isPlane()) {

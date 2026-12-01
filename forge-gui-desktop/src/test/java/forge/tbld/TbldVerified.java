@@ -15,6 +15,7 @@ public final class TbldVerified {
     /** The VERIFIED list of each test that plays cards; add a new card test here. */
     static final List<List<String>> LISTS = List.of(
             TbldTestDecksTest.VERIFIED,
+            TbldEradicatorTest.VERIFIED,
             TbldBlackCards1Test.VERIFIED,
             TbldBlackCards2Test.VERIFIED,
             TbldBlackCards3Test.VERIFIED,

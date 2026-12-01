@@ -1,0 +1,9 @@
+Name:Spawn of Emrakul
+ManaCost:7
+Types:Creature Eldrazi
+PT:4/3
+T:Mode$ SpellCast | ValidCard$ Card.Self | Execute$ TrigExile | TriggerDescription$ When you cast this, exile the top four cards of each player's library.
+SVar:TrigExile:DB$ Mill | Defined$ Player | NumCards$ 4 | Destination$ Exile
+K:Eradicator:1
+S:Mode$ Continuous | Affected$ Card.Self | EffectZone$ Battlefield | GainsAbilitiesOf$ Creature.nonEldrazi | GainsTriggerAbsOf$ Creature.nonEldrazi | GainsAbilitiesOfZones$ Exile | GainsAbilitiesUniqueNames$ True | Description$ As long as this is in play, for each unique name among non-Eldrazi creature cards in exile, this has all activated and triggered abilities of that card.
+Oracle:When you cast this, exile the top four cards of each player’s library.\nEradicator 1 (Whenever this attacks, defending player exiles a permanent they control.)\nAs long as this is in play, for each unique name among non-Eldrazi creature cards in exile, this has all activated and triggered abilities of that card.

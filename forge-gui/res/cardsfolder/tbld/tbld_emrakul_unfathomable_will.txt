@@ -1,0 +1,11 @@
+Name:Emrakul Unfathomable Will
+ManaCost:14
+Types:Legendary Creature Eldrazi
+PT:0/14
+R:Event$ Counter | ValidCard$ Card.Self | ValidSA$ Spell | Layer$ CantHappen | Description$ This spell can't be countered.
+T:Mode$ SpellCast | ValidCard$ Card.Self | Execute$ TrigExile | TriggerDescription$ When you cast this, exile all cards from target opponent's hand and graveyard.
+SVar:TrigExile:DB$ ChangeZoneAll | ValidTgts$ Opponent | TgtPrompt$ Select target opponent | ChangeType$ Card | Origin$ Hand,Graveyard | Destination$ Exile
+K:Flying
+K:Eradicator:2
+S:Mode$ Continuous | Affected$ Card.OppOwn+nonLand | AffectedZone$ Exile | MayPlay$ True | MayPlayWithoutManaCost$ True | Description$ You may cast cards your opponents own from exile without paying their mana costs.
+Oracle:This spell can’t be countered.\nWhen you cast this, exile all cards from target opponent’s hand and graveyard.\nFlying, eradicator 2 (Whenever this attacks, defending player exiles two permanents they control.)\nYou may cast cards your opponents own from exile without paying their mana costs.

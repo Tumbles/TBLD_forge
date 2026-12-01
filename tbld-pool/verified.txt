@@ -430,6 +430,7 @@ Emberform Changeling
 Embernut Orchard
 Emergent Sequence
 Emmara Advocate for Peace
+Emrakul Unfathomable Will
 End Dispute
 Endless Ranks of the Dead
 Enlightened Ascetic
@@ -763,6 +764,7 @@ Knight of Old Benalia
 Knowledge is Power
 Knucklebone Witch
 Kor Skyfisher
+Kozilek Cosmic Distortion
 Krark-Clan Stoker
 Kraul Whipcracker
 Krenko Tin Street Kingpin
@@ -1257,6 +1259,7 @@ Sovereign Estate
 Sower of Temptation
 Sowing Salt
 Sparkling Bay
+Spawn of Emrakul
 Speaker Zegana Utopian
 Spectral Arcanist
 Spectral Interference
@@ -1444,6 +1447,7 @@ Typhoid Rats
 Tyrants Reckoning
 Tyrants Scorn
 Ulamog the Insatiable
+Ulamogs Crusher
 Ulcerate
 Unbridled Growth
 Undead Butler

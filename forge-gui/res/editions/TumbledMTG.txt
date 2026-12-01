@@ -1557,6 +1557,10 @@ Type=Custom_Set
 1588 R Woopip Sage
 1589 R Woopip Scrounger
 1590 R Worldsoul Evangel
+1591 R Emrakul Unfathomable Will
+1592 R Kozilek Cosmic Distortion
+1593 R Spawn of Emrakul
+1594 U Ulamogs Crusher
 F1 L Forest
 F2 L Forest
 F3 L Forest
