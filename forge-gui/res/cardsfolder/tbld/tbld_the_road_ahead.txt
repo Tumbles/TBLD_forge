@@ -1,0 +1,8 @@
+Name:The Road Ahead
+ManaCost:1 G
+Types:Enchantment
+S:Mode$ Continuous | Affected$ You | AdjustLandPlays$ 1 | Description$ You may play an additional land on each of your turns.
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Land.YouCtrl | TriggerZones$ Battlefield | Execute$ TrigPay | TriggerDescription$ Whenever a land enters under your control, you may pay 1. When you do, journey.
+SVar:TrigPay:DB$ ImmediateTrigger | UnlessCost$ 1 | UnlessPayer$ You | UnlessSwitched$ True | Execute$ TrigJourney | TriggerDescription$ When you do, journey.
+SVar:TrigJourney:DB$ Journey
+Oracle:You may play an additional land on each of your turns.\nWhenever a land enters under your control, you may pay 1. When you do, journey. (Exile the top card of your library. Whenever a creature you control deals combat damage to an opponent, put a journeyed card into your hand.)

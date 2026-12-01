@@ -122,6 +122,17 @@ public class CardFactoryUtil {
         return morphDown;
     }
 
+    /** TBLD Shift: cast this face down as a 1/2 creature for 2. */
+    public static SpellAbility abilityCastFaceDownShift(final CardState cardState, final boolean intrinsic) {
+        final SpellAbility sa = abilityCastFaceDown(cardState, intrinsic, "Shift");
+        sa.setPayCosts(new Cost(ManaCost.get(2), false));
+        sa.putParam("FaceDownPower", "1");
+        sa.putParam("FaceDownToughness", "2");
+        sa.setDescription("(You may cast this card face down as a 1/2 creature for 2.)");
+        sa.setStackDescription("Shift - Creature 1/2");
+        return sa;
+    }
+
     public static SpellAbility abilityUnlockRoom(CardState cardState) {
         String unlockStr = "ST$ UnlockDoor | Cost$ " + cardState.getManaCost().getShortString() + " | Unlock$ True | SpellDescription$ Unlock " + cardState.getName();
 
@@ -2808,6 +2819,25 @@ public class CardFactoryUtil {
             newSA.setAlternativeCost(AlternativeCost.Dash);
             newSA.setIntrinsic(intrinsic);
             inst.addSpellAbility(newSA);
+        } else if (keyword.startsWith("Reflex")) {
+            // TBLD: an alternative cost that lets the spell be cast at flash speed
+            final String[] k = keyword.split(":");
+            final Cost reflexCost = new Cost(k[1], false);
+            final SpellAbility newSA = card.getFirstSpellAbility().copyWithDefinedCost(reflexCost);
+            newSA.setDescription("Reflex " + reflexCost.toSimpleString() + " (" + inst.getReminderText() + ")");
+            newSA.setStackDescription(card.getName() + " (Reflex)");
+            newSA.getRestrictions().setInstantSpeed(true);
+            newSA.setAlternativeCost(AlternativeCost.Reflex);
+            newSA.setIntrinsic(intrinsic);
+            inst.addSpellAbility(newSA);
+        } else if (keyword.startsWith("Shift") && inst instanceof KeywordWithCost withCost) {
+            // TBLD: cast face down as a 1/2 for 2; turn face up for the shift cost any time it isn't summoning sick
+            inst.addSpellAbility(abilityCastFaceDownShift(card, intrinsic));
+            SpellAbility shiftUp = abilityTurnFaceUp(card, withCost.getCost(), "MorphUp", "Shift", "shift");
+            shiftUp.putParam("IsPresent", "Card.Self+faceDown+!firstTurnControlled");
+            shiftUp.getRestrictions().setIsPresent("Card.Self+faceDown+!firstTurnControlled");
+            shiftUp.setIntrinsic(intrinsic);
+            inst.addSpellAbility(shiftUp);
         } else if (keyword.startsWith("Disguise") && inst instanceof KeywordWithCost withCost) {
             final String[] k = keyword.split(":");
             final String reduceCost = k.length > 2 ? k[2] : null;

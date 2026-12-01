@@ -1,0 +1,11 @@
+Name:Watering Hole
+ManaCost:G
+Types:Enchantment Aura
+K:Enchant:Land
+SVar:AttachAILogic:Pump
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigJourney | TriggerDescription$ When this enters, journey.
+SVar:TrigJourney:DB$ Journey
+S:Mode$ Continuous | Affected$ Land.EnchantedBy | AddAbility$ ManaAny & JourneyAb | Description$ Enchanted land has "T: Add one mana of any color" and "1, T, Sacrifice this: Journey. Can't be activated at flash speed."
+SVar:ManaAny:AB$ Mana | Cost$ T | Produced$ Any | SpellDescription$ Add one mana of any color.
+SVar:JourneyAb:AB$ Journey | Cost$ 1 T Sac<1/CARDNAME/this> | SorcerySpeed$ True | SpellDescription$ Journey. Can't be activated at flash speed.
+Oracle:Enchant land\nWhen this enters, journey. (Exile the top card of your library. Whenever a creature you control deals combat damage to a player, put a journeyed card into your hand.)\nEnchanted land has “T: Add one mana of any color” and “1, T, Sacrifice this: Journey. Can't be activated at flash speed.”

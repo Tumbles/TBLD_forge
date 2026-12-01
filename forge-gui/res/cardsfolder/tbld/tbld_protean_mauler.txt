@@ -1,0 +1,12 @@
+Name:Protean Mauler
+ManaCost:4 G U
+Types:Creature Hydra
+PT:1/1
+K:Trample
+K:Hexproof
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigEnergy | TriggerDescription$ When this enters or is turned face up, you get EEEEE (five energy counters).
+T:Mode$ TurnFaceUp | ValidCard$ Card.Self | TriggerZones$ Battlefield | Execute$ TrigEnergy | TriggerDescription$ When this enters or is turned face up, you get EEEEE (five energy counters).
+SVar:TrigEnergy:DB$ PutCounter | Defined$ You | CounterType$ ENERGY | CounterNum$ 5
+A:AB$ PutCounter | Cost$ PayEnergy<1> | ValidTgts$ Creature | TgtPrompt$ Select target creature | CounterType$ P1P1 | CounterNum$ 1 | SpellDescription$ Put a +1/+1 counter on target creature.
+K:Shift:3 G U
+Oracle:Trample, hexproof\nWhen this enters or is turned face up, you get EEEEE (five energy counters).\nPay E: Put a +1/+1 counter on target creature.\nShift 3GU (You may cast this face down as a 1/2 creature for 2. Turn it face up any time for its shift cost if it isn’t summoning sick.)

@@ -1,0 +1,8 @@
+Name:Vastwood Archdruid
+ManaCost:G G G
+Types:Creature Elf Shaman
+PT:3/2
+A:AB$ Mana | Cost$ T | Produced$ G | Amount$ X | SpellDescription$ Add an amount of G equal to the number of Elves you control.
+SVar:X:Count$Valid Elf.YouCtrl
+K:Shift:1 G
+Oracle:T: Add an amount of G equal to the number of Elves you control.\nShift 1G (You may cast this face down as a 1/2 creature for 2. Turn it face up any time for its shift cost if it isn’t summoning sick.)

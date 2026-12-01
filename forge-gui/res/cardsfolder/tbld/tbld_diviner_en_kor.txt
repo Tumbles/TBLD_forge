@@ -1,0 +1,11 @@
+Name:Diviner en-Kor
+ManaCost:1 W
+Types:Creature Kor Cleric
+PT:2/2
+K:Reflex:2 W
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigCharm | TriggerDescription$ When this enters, choose one —
+SVar:TrigCharm:DB$ Charm | Choices$ DBScry,DBLifelink,DBReturn
+SVar:DBScry:DB$ Scry | ScryNum$ 3 | SpellDescription$ Scry 3.
+SVar:DBLifelink:DB$ Pump | ValidTgts$ Creature | KW$ Lifelink | SpellDescription$ Target creature gains lifelink this turn.
+SVar:DBReturn:DB$ ChangeZone | Origin$ Graveyard | Destination$ Battlefield | ChangeType$ Creature.YouOwn+ThisTurnEnteredFrom_Battlefield | ChangeNum$ 1 | Hidden$ True | Mandatory$ True | SpellDescription$ Return a creature card in your graveyard that died this turn to play.
+Oracle:Reflex 2W (You may cast this at flash speed for 2W.)\nWhen this enters, choose one —\n• Scry 3.\n• Target creature gains lifelink this turn.\n• Return a creature card in your graveyard that died this turn to play.

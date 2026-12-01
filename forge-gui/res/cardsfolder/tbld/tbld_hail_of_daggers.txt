@@ -1,0 +1,7 @@
+Name:Hail of Daggers
+ManaCost:1 B B B
+Types:Sorcery
+A:SP$ PumpAll | ValidCards$ Creature.OppCtrl | NumAtt$ -3 | NumDef$ -3 | IsCurse$ True | SubAbility$ DBLose | SpellDescription$ Creatures your opponents control get -3/-3 this turn. Lose 3 life.
+SVar:DBLose:DB$ LoseLife | Defined$ You | LifeAmount$ 3
+K:Reflex:3 B B B
+Oracle:Reflex 3BBB (You may cast this at flash speed for 3BBB.)\nCreatures your opponents control get -3/-3 this turn.\nLose 3 life.

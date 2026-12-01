@@ -1,0 +1,9 @@
+Name:Harbinger of the Perfect
+ManaCost:2 G
+Types:Creature Elf Warrior
+PT:2/2
+T:Mode$ DamageDone | ValidSource$ Card.Self | ValidTarget$ Player | TriggerZones$ Battlefield | Execute$ TrigToken | TriggerDescription$ Whenever this deals damage to a player, create a 1/1 green Elf Warrior token for each creature you control.
+SVar:TrigToken:DB$ Token | TokenScript$ g_1_1_elf_warrior | TokenAmount$ X
+SVar:X:Count$Valid Creature.YouCtrl
+K:Shift:G
+Oracle:Whenever this deals damage to a player, create a 1/1 green Elf Warrior token for each creature you control.\nShift G (You may cast this face down as a 1/2 creature for 2. Turn it face up any time for its shift cost if it isn’t summoning sick.)

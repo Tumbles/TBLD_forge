@@ -1,0 +1,10 @@
+Name:Slickshot Lockpicker
+ManaCost:2 U
+Types:Creature Human Rogue
+PT:2/3
+K:Reflex:1 U
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigFlashback | TriggerDescription$ When this enters, target sorcery card in your graveyard gains flashback this turn. The flashback cost is equal to its mana cost. Then if this was cast for its reflex cost, sacrifice it.
+SVar:TrigFlashback:DB$ Pump | ValidTgts$ Sorcery.YouOwn | TgtZone$ Graveyard | TgtPrompt$ Select target sorcery card in your graveyard | KW$ Flashback | PumpZone$ Graveyard | SubAbility$ DBSac
+SVar:DBSac:DB$ Sacrifice | Defined$ Self | ConditionDefined$ Self | ConditionPresent$ Card.reflexed
+K:Plot:2 U
+Oracle:Reflex 1U (You may cast this at flash speed for 1U.)\nWhen this enters, target sorcery card in your graveyard gains flashback this turn. The flashback cost is equal to its mana cost. Then if this was cast for its reflex cost, sacrifice it.\nPlot 2U (You may pay 2U and exile this from your hand. Cast it as a nonflash spell on a later turn without paying its mana cost. Can’t plot at flash speed.)

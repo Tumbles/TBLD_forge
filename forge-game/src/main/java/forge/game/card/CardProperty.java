@@ -1737,6 +1737,17 @@ public class CardProperty {
                 return false;
             }
             return card.getCastSA().isBlitz();
+        } else if (property.equals("reflexed")) {
+            // TBLD: cast for its reflex cost
+            if (card.getCastSA() == null) {
+                return false;
+            }
+            if (AbilityUtils.isUnlinkedFromCastSA(spellAbility, card)) {
+                return false;
+            }
+            return card.getCastSA().isReflex();
+        } else if (property.equals("journeyed")) {
+            return card.isJourneyed();
         } else if (property.equals("dashed")) {
             if (card.getCastSA() == null) {
                 return false;

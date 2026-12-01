@@ -209,6 +209,7 @@ public enum ApiType {
     TwoPiles (TwoPilesEffect.class),
     Upload (UploadEffect.class),
     Download (DownloadEffect.class),
+    Journey (JourneyEffect.class),
     Unattach (UnattachEffect.class),
     UnlockDoor (UnlockDoorEffect.class),
     Untap (UntapEffect.class),

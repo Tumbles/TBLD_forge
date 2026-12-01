@@ -689,6 +689,10 @@ public abstract class SpellAbility extends CardTraitBase implements ISpellAbilit
         return isAlternativeCost(AlternativeCost.Blitz);
     }
 
+    public final boolean isReflex() {
+        return isAlternativeCost(AlternativeCost.Reflex);
+    }
+
     public final boolean isDash() {
         return isAlternativeCost(AlternativeCost.Dash);
     }

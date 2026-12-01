@@ -21,6 +21,7 @@ public enum AlternativeCost {
     Mutate,
     Overload,
     Prowl,
+    Reflex, // TBLD
     Plotted,
     Sneak,
     Spectacle,

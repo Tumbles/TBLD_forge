@@ -1,0 +1,9 @@
+Name:Ponyback Brigade
+ManaCost:3 R W B
+Types:Creature Goblin Warrior
+PT:2/2
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigToken | TriggerDescription$ When this enters or is turned face up, create three 1/1 black Goblin tokens with menace.
+T:Mode$ TurnFaceUp | ValidCard$ Card.Self | TriggerZones$ Battlefield | Execute$ TrigToken | TriggerDescription$ When this enters or is turned face up, create three 1/1 black Goblin tokens with menace.
+SVar:TrigToken:DB$ Token | TokenScript$ tbld_b_1_1_goblin_menace | TokenAmount$ 3
+K:Shift:R W B
+Oracle:When this enters or is turned face up, create three 1/1 black Goblin tokens with menace.\nShift RWB (You may cast this face down as a 1/2 creature for 2. Turn it face up any time for its shift cost if it isn’t summoning sick.)

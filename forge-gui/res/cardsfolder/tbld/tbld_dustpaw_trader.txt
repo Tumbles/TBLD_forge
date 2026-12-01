@@ -1,0 +1,6 @@
+Name:Dustpaw Trader
+ManaCost:W
+Types:Creature Cat Rogue
+PT:2/1
+A:AB$ Journey | Cost$ 1 W | SorcerySpeed$ True | ActivationLimit$ 1 | SpellDescription$ Journey. Can't be activated at flash speed. Activate only once each turn.
+Oracle:1W: Journey. Can’t be activated at flash speed. Activate only once each turn. (To journey, exile the top card of your library. Whenever a creature you control deals combat damage to a player, put a journeyed card into your hand.)

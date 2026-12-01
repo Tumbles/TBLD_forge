@@ -1,0 +1,8 @@
+Name:Minotaur Savant
+ManaCost:1 R
+Types:Creature Minotaur Shaman
+PT:2/3
+K:Shift:R
+T:Mode$ TurnFaceUp | ValidCard$ Card.Self | TriggerZones$ Battlefield | Execute$ TrigPlay | TriggerDescription$ When this is turned face up, you may cast target sorcery card from your graveyard.
+SVar:TrigPlay:DB$ Play | ValidTgts$ Sorcery.YouOwn | TgtZone$ Graveyard | TgtPrompt$ Select target sorcery card in your graveyard | ValidSA$ Spell | Optional$ True
+Oracle:Shift R (You may cast this face down as a 1/2 creature for 2. Turn it face up any time for its shift cost if it isn't summoning sick.)\nWhen this is turned face up, you may cast target sorcery card from your graveyard.

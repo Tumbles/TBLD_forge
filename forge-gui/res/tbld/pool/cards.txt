@@ -3174,7 +3174,7 @@ tags=RAMP ELF
 [Conclaves Call]
 cost=GW
 type=Sorcery
-text=Reflex G/WG/WG/W (You may cast this at flash speed for G/WG/WG/W.)\nUntap all creatures you control.\nCreate a 3/2 green Centaur creature token.
+text=Reflex G/WG/WG/W (You may cast this at flash speed for G/WG/WG/W.)\nUntap all creatures you control.\nCreate a 3/2 green Centaur token.
 rarity=Rare
 color=MGW
 
@@ -4211,7 +4211,7 @@ color=U
 cost=1G
 type=Creature - Elf Scout
 pt=1/2
-text=Shift 1G (You may cast this face down as a 1/2 creature for 2. Turn it face up any time for its shift cost if it isn’t summoning sick.)\nWhen this is turned face up, search your library for a card and put it into play face down as a 1/2 colorless creature.
+text=Shift 1G (You may cast this face down as a 1/2 creature for 2. Turn it face up any time for its shift cost if it isn’t summoning sick.)\nWhen this is turned face up, search your library for a creature card and put it into play face down as a 1/2 colorless creature.
 rarity=Rare
 color=G
 tags=ELF
@@ -15383,7 +15383,7 @@ tags=RAMP
 cost=4GU
 type=Creature - Hydra
 pt=1/1
-text=Trample, hexproof\nWhen this enters or is turned face-up, you get EEEEE (five energy counters).\nPay E: Put a +1/+1 counter on target creature.\nShift 3GU (You may cast this face down as a 1/2 creature for 2. Turn it face up any time for its shift cost if it isn’t summoning sick.)
+text=Trample, hexproof\nWhen this enters or is turned face up, you get EEEEE (five energy counters).\nPay E: Put a +1/+1 counter on target creature.\nShift 3GU (You may cast this face down as a 1/2 creature for 2. Turn it face up any time for its shift cost if it isn’t summoning sick.)
 rarity=Rare
 color=MGU
 tags=ADDED NEW PLUSCOUNTER ENERGY

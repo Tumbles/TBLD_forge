@@ -1,0 +1,13 @@
+Name:Metamorphic Alteration
+ManaCost:U
+Types:Enchantment Aura
+K:Enchant:Creature
+K:Reflex:U U
+K:ETBReplacement:Other:ChooseCreature
+SVar:ChooseCreature:DB$ ChooseCard | Defined$ You | Mandatory$ True | Choices$ Creature | SpellDescription$ As this enters, choose a creature.
+T:Mode$ Attached | ValidSource$ Card.Self | Static$ True | Execute$ DBClone | TriggerDescription$ Enchanted creature is a copy of the chosen creature.
+SVar:DBClone:DB$ Clone | Defined$ ChosenCard | CloneTarget$ Enchanted | Duration$ UntilUnattached
+A:AB$ ChangeZone | Cost$ U U | Defined$ Self | Origin$ Battlefield | Destination$ Exile | RememberChanged$ True | SubAbility$ DBReturn | SpellDescription$ Exile this, then return it to play.
+SVar:DBReturn:DB$ ChangeZone | Defined$ Remembered | Origin$ Exile | Destination$ Battlefield | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:Reflex UU\nEnchant creature\nAs this enters, choose a creature.\nEnchanted creature is a copy of the chosen creature.\nUU: Exile this, then return it to play. (Attach it to any creature.)

@@ -1,0 +1,10 @@
+Name:Massive Growth Spurt
+ManaCost:G
+Types:Enchantment Aura
+K:Enchant:Creature
+K:Reflex:G G
+SVar:AttachAILogic:Pump
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigPump | TriggerDescription$ When this enters, enchanted creature gets +3/+3 this turn.
+SVar:TrigPump:DB$ Pump | Defined$ Enchanted | NumAtt$ +3 | NumDef$ +3
+S:Mode$ Continuous | Affected$ Creature.EnchantedBy | AddPower$ 1 | AddToughness$ 1 | Description$ Enchanted creature gets +1/+1.
+Oracle:Reflex GG (You may cast this at flash speed for GG.)\nEnchant creature\nWhen this enters, enchanted creature gets +3/+3 this turn.\nEnchanted creature gets +1/+1.

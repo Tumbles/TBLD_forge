@@ -1,0 +1,7 @@
+Name:Flurry of Fists
+ManaCost:1 W
+Types:Sorcery
+A:SP$ Token | TokenScript$ w_1_1_monk_prowess | SpellDescription$ Create a 1/1 white Monk token with prowess.
+K:Storm
+K:Reflex:1 W W
+Oracle:Reflex 1WW (You may cast this at flash speed for 1WW.)\nCreate a 1/1 white Monk token with prowess.\nStorm (When you cast this, copy it for each spell cast before it this turn.)

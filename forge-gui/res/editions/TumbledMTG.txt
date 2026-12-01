@@ -2377,6 +2377,36 @@ Type=Custom_Set
 2413 R Torrent Seed
 2414 U Vital Splicer
 2415 U Wing Splicer
+2416 U Angel of Finality
+2417 R Bar the Way
+2418 R Bramblewood Elves
+2419 R Capture Soul
+2420 R Combat Reflexes
+2421 R Conclaves Call
+2422 U Dead Weight
+2423 R Deepwood Scout
+2424 R Diviner en-Kor
+2425 R Dustpaw Trader
+2426 R Flurry of Fists
+2427 R Hail of Daggers
+2428 R Harbinger of the Perfect
+2429 R Jadelight Voyager
+2430 R Keeper of Antiquities
+2431 R Last of Us
+2432 R Massive Growth Spurt
+2433 U Metamorphic Alteration
+2434 R Minotaur Savant
+2435 R One on One
+2436 R Pilgrims Ward
+2437 U Ponyback Brigade
+2438 R Protean Mauler
+2439 R Ral Zarek Explosive Intellect
+2440 R Sanctums Light
+2441 U Slickshot Lockpicker
+2442 R The Road Ahead
+2443 R Timberwatch Captain
+2444 R Vastwood Archdruid
+2445 R Watering Hole
 F1 L Forest
 F2 L Forest
 F3 L Forest

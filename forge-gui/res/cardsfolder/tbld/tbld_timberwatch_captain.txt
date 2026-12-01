@@ -1,0 +1,8 @@
+Name:Timberwatch Captain
+ManaCost:3 G
+Types:Creature Elf Archer
+PT:1/2
+A:AB$ Pump | Cost$ T | ValidTgts$ Creature.Other | TgtPrompt$ Select another target creature | NumAtt$ +X | NumDef$ +X | SpellDescription$ Another target creature gets +X/+X this turn, where X is the number of Elves you control.
+SVar:X:Count$Valid Elf.YouCtrl
+K:Shift:G
+Oracle:T: Another target creature gets +X/+X this turn, where X is the number of Elves you control.\nShift G (You may cast this face down as a 1/2 creature for 2. Turn it face up any time for its shift cost if it isn't summoning sick.)

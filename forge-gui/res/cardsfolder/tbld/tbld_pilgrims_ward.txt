@@ -1,0 +1,7 @@
+Name:Pilgrims Ward
+ManaCost:1 W
+Types:Enchantment
+S:Mode$ RaiseCost | ValidCard$ Card.nonCreature | Type$ Spell | Amount$ 1 | Description$ Noncreature spells cost 1 more.
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigJourney | TriggerDescription$ When this enters, journey.
+SVar:TrigJourney:DB$ Journey
+Oracle:Noncreature spells cost 1 more.\nWhen this enters, journey. (Exile the top card of your library. Whenever a creature you control deals combat damage to an opponent, put a journeyed card into your hand.)

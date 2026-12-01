@@ -1,0 +1,6 @@
+Name:Bar the Way
+ManaCost:3 U
+Types:Flash Sorcery
+A:SP$ Counter | TargetType$ Spell | ValidTgts$ Card | TgtPrompt$ Select target spell | SubAbility$ DBJourney | SpellDescription$ Counter target spell. Journey three times.
+SVar:DBJourney:DB$ Journey | Amount$ 3
+Oracle:Counter target spell.\nJourney three times. (To journey, exile the top card of your library. Whenever a creature you control deals combat damage to an opponent, put a journeyed card into your hand.)

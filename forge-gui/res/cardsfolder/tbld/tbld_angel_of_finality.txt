@@ -1,0 +1,10 @@
+Name:Angel of Finality
+ManaCost:2 W
+Types:Creature Angel
+PT:3/4
+K:Flying
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigExile | TriggerDescription$ When this enters or is turned face up, exile target player's graveyard.
+T:Mode$ TurnFaceUp | ValidCard$ Card.Self | TriggerZones$ Battlefield | Execute$ TrigExile | TriggerDescription$ When this enters or is turned face up, exile target player's graveyard.
+SVar:TrigExile:DB$ ChangeZoneAll | ValidTgts$ Player | TgtPrompt$ Select target player | Origin$ Graveyard | Destination$ Exile | ChangeType$ Card
+K:Shift:W
+Oracle:Flying\nWhen this enters or is turned face up, exile target player’s graveyard.\nShift W (You may cast this face down as a 1/2 creature for 2. Turn it face up any time for its shift cost if it isn’t summoning sick.)

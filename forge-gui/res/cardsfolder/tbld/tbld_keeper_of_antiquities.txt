@@ -1,0 +1,9 @@
+Name:Keeper of Antiquities
+ManaCost:2 U
+Types:Creature Merfolk Wizard
+PT:2/4
+K:Prowess
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigTop | TriggerDescription$ When this enters, put up to one target sorcery card from your graveyard on top of your library, then journey.
+SVar:TrigTop:DB$ ChangeZone | ValidTgts$ Sorcery.YouOwn | TgtZone$ Graveyard | TargetMin$ 0 | TargetMax$ 1 | TgtPrompt$ Select up to one target sorcery card in your graveyard | Origin$ Graveyard | Destination$ Library | LibraryPosition$ 0 | SubAbility$ DBJourney
+SVar:DBJourney:DB$ Journey
+Oracle:Prowess\nWhen this enters, put up to one target sorcery card from your graveyard on top of your library, then journey. (Exile the top card of your library. Whenever a creature you control deals combat damage to an opponent, put a journeyed card into your hand.)

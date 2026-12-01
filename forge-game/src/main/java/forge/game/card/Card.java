@@ -229,6 +229,7 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
 
     private boolean foretold;
     private boolean uploaded;
+    private boolean journeyed;
     private SpellAbility downloadAbility;
     private boolean foretoldCostByEffect;
 
@@ -6769,6 +6770,14 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
     }
     public final void setUploaded(final boolean uploaded) {
         this.uploaded = uploaded;
+    }
+
+    /** TBLD: a journeyed card is in exile; whenever a creature its owner controls deals combat damage to an opponent, one goes to their hand. */
+    public final boolean isJourneyed() {
+        return journeyed && isInZone(ZoneType.Exile);
+    }
+    public final void setJourneyed(final boolean journeyed) {
+        this.journeyed = journeyed;
     }
 
     /** TBLD: "Pay 2 during your turn to download an uploaded card into your hand" (a special action). */

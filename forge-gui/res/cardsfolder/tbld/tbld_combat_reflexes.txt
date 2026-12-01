@@ -1,0 +1,9 @@
+Name:Combat Reflexes
+ManaCost:R
+Types:Enchantment Aura
+K:Enchant:Creature
+K:Reflex:R R
+SVar:AttachAILogic:Pump
+S:Mode$ Continuous | Affected$ Creature.EnchantedBy | AddPower$ 2 | AddKeyword$ First Strike | Description$ Enchanted creature gets +2/+0 and has first strike.
+A:AB$ ChangeZone | Cost$ 1 R | Defined$ Self | Origin$ Battlefield | Destination$ Hand | SpellDescription$ Return this to its owner's hand.
+Oracle:Reflex RR (You may cast this at flash speed for RR.)\nEnchant creature\nEnchanted creature gets +2/+0 and has first strike.\n1R: Return this to its owner's hand.

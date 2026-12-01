@@ -1,0 +1,7 @@
+Name:Ral Zarek Explosive Intellect
+ManaCost:2 UR UR
+Types:Legendary Creature Human Wizard
+PT:3/3
+K:Reflex:4 UR UR
+S:Mode$ Continuous | Affected$ Sorcery.YouOwn | AffectedZone$ Graveyard | AddKeyword$ Flashback | IsPresent$ Card.Self+attackedThisTurn | Description$ As long as this has attacked this turn, sorcery cards in your graveyard have flashback. The flashback cost is equal to their mana cost.
+Oracle:Reflex 4U/RU/R (You may cast this at flash speed for 4U/RU/R.)\nAs long as this has attacked this turn, sorcery cards in your graveyard have flashback. The flashback cost is equal to their mana cost.

@@ -1,0 +1,6 @@
+Name:Sanctums Light
+ManaCost:W
+Types:Sorcery
+A:SP$ GainLife | LifeAmount$ 5 | SubAbility$ DBJourney | SpellDescription$ Gain 5 life. Journey.
+SVar:DBJourney:DB$ Journey
+Oracle:Gain 5 life.\nJourney. (Exile the top card of your library. Whenever a creature you control deals combat damage to an opponent, put a journeyed card into your hand.)

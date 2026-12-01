@@ -1,0 +1,7 @@
+Name:Conclaves Call
+ManaCost:G W
+Types:Sorcery
+A:SP$ UntapAll | ValidCards$ Creature.YouCtrl | SubAbility$ DBToken | SpellDescription$ Untap all creatures you control. Create a 3/2 green Centaur token.
+SVar:DBToken:DB$ Token | TokenScript$ tbld_g_3_2_centaur
+K:Reflex:GW GW GW
+Oracle:Reflex G/WG/WG/W (You may cast this at flash speed for G/WG/WG/W.)\nUntap all creatures you control.\nCreate a 3/2 green Centaur token.

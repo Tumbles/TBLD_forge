@@ -1,0 +1,7 @@
+Name:Last of Us
+ManaCost:1 W W
+Types:Sorcery
+A:SP$ ChooseCard | Defined$ Player | Amount$ 1 | Choices$ Creature | ControlledByPlayer$ Chooser | Mandatory$ True | SubAbility$ DBDestroyAll | SpellDescription$ Each player chooses a creature they control. Destroy the rest. Journey.
+SVar:DBDestroyAll:DB$ DestroyAll | ValidCards$ Creature.!ChosenCard | SubAbility$ DBJourney
+SVar:DBJourney:DB$ Journey
+Oracle:Each player chooses a creature they control. Destroy the rest.\nJourney. (Exile the top card of your library. Whenever a creature you control deals combat damage to an opponent, put a journeyed card into your hand.)

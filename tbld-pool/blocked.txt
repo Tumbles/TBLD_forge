@@ -7,16 +7,12 @@ Eater of Virtue | Brett's data: type "Legnedary"
 Bludgeon | Brett's data: type "sorcery" in lower case
 Elvish Eulogist | Shift (TBLD face-down mechanic, not in the engine yet)
 Warpspeed | Upload (TBLD mechanic, not in the engine yet)
-Angel of Finality | Shift (TBLD face-down mechanic, not in the engine yet)
 Ancestral Communion | Needs a custom draw replacement ("if you would draw one or more cards, draw three instead")
 Cast Through Time | Giving rebound to the first sorcery from hand each turn needs testing in the engine
 Higure the Still Wind | Searching a card into exile face down and using ninjutsu from there needs custom work
-Metamorphic Alteration | Reflex (keyword not known yet)
 Nix | Needs a check of mana spent against mana value
-Slickshot Lockpicker | Reflex (TBLD keyword, not in the engine yet)
 Watertrap Weaver | "Pay 1U any number of times, when you do" needs custom work
 Wipe Away | Crescendo (TBLD keyword, not in the engine yet)
-Dead Weight | Reflex (TBLD keyword, not in the engine yet)
 Tainted Pact | Exiling until two cards share a name or you stop needs custom work
 Thieving Sprite | Revealing X cards, exiling one until it leaves and casting it needs custom work
 Flying Crane Technique | Crescendo (TBLD keyword, not in the engine yet)
@@ -25,28 +21,17 @@ Shadow Guildmage | Brett's data: cost "U/UB/B" (probably U/B U/B)
 Happy Paddler | Experience (TBLD keyword, not in the engine yet)
 Twisted Myr | Cost "3HH" and "XHH": generic Phyrexian mana (H) has no Forge equivalent
 Budding Chick | Experience (TBLD keyword, not in the engine yet)
-The Road Ahead | Journey (TBLD mechanic, not in the engine yet)
 Phyrexian Factory | Activation cost HH: generic Phyrexian mana (H) has no Forge equivalent
 Steelarm Outfitter | "Attach any number of Equipment you control to another target creature" (choosing any number of Equipment) is not scripted; Arm itself now exists (token tbld_c_a_weapon_equip2)
-Flurry of Fists | Reflex (TBLD mechanic, not in the engine yet)
 Curse of Malware | TBLD luck rules (tag LUCK: roll until a 1, with virus counters) not in the engine yet
-Sanctums Light | Journey (TBLD mechanic, not in the engine yet)
-One on One | Journey and Vanguard (TBLD mechanics, not in the engine yet)
-Hail of Daggers | Reflex (TBLD mechanic, not in the engine yet)
 Lucky Tomcat | Experience and luck rolls (TBLD mechanics, not in the engine yet)
-Bar the Way | Journey (TBLD mechanic, not in the engine yet)
-Last of Us | Journey (TBLD mechanic, not in the engine yet)
 Complex Sprawl | Upload (TBLD mechanic, not in the engine yet)
 Nibbling Whelp | Experience (TBLD mechanic, not in the engine yet)
-Bramblewood Elves | Shift (TBLD mechanic, not in the engine yet)
 Assimilator Slime | gaining another card's colors, creature types and abilities (copy-like effect) is not supported yet
 Sifara Sunborn | "face down creature spell" needs Shift/face-down casting, which the engine lacks; it can't be confirmed working yet
 Gamblers Bauble | luck counters (TBLD mechanic, not in the engine yet)
-Ral Zarek Explosive Intellect | Reflex (TBLD mechanic, not in the engine yet)
 Nahiri Furious Lithomancer | Activating an Equipment's equip ability from a trigger (like Spirited, not in the engine yet)
 Grand Library of Paliano | Modified voting (TBLD mechanic, not in the engine yet)
-Massive Growth Spurt | Reflex (TBLD mechanic, not in the engine yet)
-Timberwatch Captain | Shift (TBLD mechanic, not in the engine yet)
 Praetors Crony | generic Phyrexian mana H (no Forge equivalent)
 Curse of Uncertainty | targets chosen at random (not in the engine)
 Morphic Pool | "a player of your choice adds" as a mana ability (a choice with no stack)
