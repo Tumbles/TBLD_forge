@@ -154,4 +154,15 @@ public class TbldExileMarksTest extends TbldCardTest {
         final int under = forge.ai.ComputerUtilMana.sparingPersonsEmblems(() -> forge.ai.ComputerUtilMana.getAIPlayableMana(fort).size());
         AssertJUnit.assertEquals(1, under);
     }
+
+    /** Any sacrifice mana ability is skipped by Auto, not only Treefort's; the card's plain mana ability stays. */
+    @Test
+    public void autoPaymentSkipsAnyOtherSacrificeManaAbility() {
+        newGame();
+        final Card hold = addCardToZone("Bleak Hold", me, ZoneType.Battlefield);
+        AssertJUnit.assertEquals(2, forge.ai.ComputerUtilMana.getAIPlayableMana(hold).size());
+        final java.util.List<forge.game.spellability.SpellAbility> kept = forge.ai.ComputerUtilMana.sparingPersonsEmblems(() -> forge.ai.ComputerUtilMana.getAIPlayableMana(hold));
+        AssertJUnit.assertEquals(1, kept.size());
+        AssertJUnit.assertTrue(kept.get(0).getPayCosts().getCostParts().stream().noneMatch(p -> p instanceof forge.game.cost.CostSacrifice));
+    }
 }
