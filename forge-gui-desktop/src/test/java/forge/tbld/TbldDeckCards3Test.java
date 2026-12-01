@@ -1,5 +1,6 @@
 package forge.tbld;
 
+import forge.ai.AiCardMemory;
 import forge.ai.ComputerUtilMana;
 import forge.game.GameEntity;
 import forge.game.GameObject;
@@ -257,10 +258,13 @@ public class TbldDeckCards3Test extends TbldCardTest {
         AssertJUnit.assertTrue(produces(land), produces(land).contains("G") && produces(land).contains("W"));
 
         newGame();
-        final Scries s = scries();
+        final Card secret = hand("Ornithopter", opp);
         final Card c = hand("Arbor Loft", me);
-        activate(c, "Scry 2");
-        AssertJUnit.assertEquals("scry 2", 2, s.total);
+        AssertJUnit.assertFalse(AiCardMemory.isRememberedCard(me, secret, AiCardMemory.MemorySet.REVEALED_CARDS));
+        final Scries s = scries();
+        activate(c, "Look at target player", opp);
+        AssertJUnit.assertTrue("looked at the opponent's hand", AiCardMemory.isRememberedCard(me, secret, AiCardMemory.MemorySet.REVEALED_CARDS));
+        AssertJUnit.assertEquals("no scry", 0, s.total);
         AssertJUnit.assertTrue("discarded", in(c, ZoneType.Graveyard));
     }
 

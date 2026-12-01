@@ -621,7 +621,7 @@ tags=RAMP ELF
 
 [Arbor Loft]
 type=Land - Forest Plains
-text=(T: Add G or W.)\nWhen this enters, put a stun counter on a land you control. (If a permanent with a stun counter would become untapped, remove one from it instead.)\nDiscard this: Scry 2.
+text=(T: Add G or W.)\nWhen this enters, put a stun counter on a land you control.\nDiscard this: Look at target player’s hand.
 rarity=Rare
 color=MGW
 tags=ADDED NEW
