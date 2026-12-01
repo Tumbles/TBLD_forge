@@ -1,0 +1,8 @@
+Name:Matlaxal the Devastator
+ManaCost:3 R R
+Types:Legendary Creature Dinosaur
+PT:5/3
+K:Dash:1 R R
+A:AB$ DamageAll | Cost$ 1 R | NumDmg$ 1 | ValidCards$ Creature.withoutFlying+Other | ValidDescription$ each other creature without flying. | SpellDescription$ CARDNAME deals 1 damage to each other creature without flying.
+S:Mode$ Continuous | Affected$ Creature.Other+YouCtrl | AddKeyword$ Haste | Description$ Other creatures you control have haste.
+Oracle:Dash 1RR (You may cast this for its dash cost. If you do, it gains haste, and it's returned from play to its owner's hand at the next end step.)\nOther creatures you control have haste.\n1R: This deals 1 damage to each other creature without flying.

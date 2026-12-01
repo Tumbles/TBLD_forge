@@ -1,0 +1,9 @@
+Name:Seafoam Sage
+ManaCost:1 G
+Types:Enchantment Creature Merfolk Shaman
+PT:1/1
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Enchantment.YouCtrl | TriggerZones$ Battlefield | Execute$ TrigPutCounter | TriggerDescription$ Constellation — Whenever this or another enchantment enters under your control, put a +1/+1 counter on target creature.
+SVar:TrigPutCounter:DB$ PutCounter | ValidTgts$ Creature | TgtPrompt$ Select target creature | CounterType$ P1P1 | CounterNum$ 1
+T:Mode$ CounterAdded | ValidCard$ Creature.Blue+YouCtrl | CounterType$ P1P1 | TriggerZones$ Battlefield | ActivationLimit$ 1 | Execute$ TrigUntap | TriggerDescription$ Whenever a +1/+1 counter is put on a blue creature you control, untap target land. This ability triggers only once each turn.
+SVar:TrigUntap:DB$ Untap | ValidTgts$ Land | TgtPrompt$ Select target land
+Oracle:Constellation — Whenever this or another enchantment enters under your control, put a +1/+1 counter on target creature.\nWhenever a +1/+1 counter is put on a blue creature you control, untap target land. This ability triggers only once each turn.

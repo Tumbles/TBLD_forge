@@ -1,0 +1,10 @@
+Name:Settled Precipice
+ManaCost:no cost
+Types:Land Mountain Plains
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigDraw | TriggerDescription$ When this enters, target opponent may draw a card. If they do, they exile a card from their hand at the next end step.
+SVar:TrigDraw:DB$ Draw | ValidTgts$ Opponent | NumCards$ 1 | OptionalDecider$ Targeted | RememberDrawn$ True | SubAbility$ DBDelay
+SVar:DBDelay:DB$ DelayedTrigger | Mode$ Phase | Phase$ End of Turn | ConditionDefined$ Remembered | ConditionPresent$ Card | ConditionCompare$ GE1 | RememberObjects$ Targeted | Execute$ TrigExile | SubAbility$ DBCleanup | TriggerDescription$ At the next end step, that player exiles a card from their hand.
+SVar:TrigExile:DB$ ChangeZone | Origin$ Hand | Destination$ Exile | DefinedPlayer$ DelayTriggerRemembered | ChangeType$ Card | ChangeNum$ 1 | Hidden$ True | Mandatory$ True | IsCurse$ True
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+A:AB$ Scry | Cost$ Discard<1/CARDNAME> | ActivationZone$ Hand | ScryNum$ 2 | SpellDescription$ Scry 2.
+Oracle:(T: Add R or W.)\nWhen this enters, target opponent may draw a card. If they do, they exile a card from their hand at the next end step.\nDiscard this: Scry 2.

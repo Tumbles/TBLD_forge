@@ -16979,7 +16979,7 @@ tags=CHANGED NEW ELDRAZI
 cost=2H/U
 type=Artifact Creature - Phyrexian
 pt=2/1
-text=(H/U can be paid with either U or 2 life.)\nFlying\nThis can't block creatures without flying.\nWhen this dies, you may pay 1H/UH/U. If you do, draw two cards.
+text=(H/U can be paid with either U or 2 life.)\nFlying\nWhen this dies, you may pay 1H/U. If you do, draw two cards.
 rarity=Rare
 color=C
 
@@ -17455,7 +17455,7 @@ tags=CHANGED NEW
 
 [Seaside Beacon]
 type=Land - Island Mountain
-text=(T: Add U or R.)\nWhen this enters, put a stun counter on a land you control. (If a permanent with a stun counter would become untapped, remove one from it instead.)\nDiscard this: Scry 2.
+text=(T: Add U or R.)\nWhen this enters, put a stun counter on a land you control.\nDiscard this: Look at target player’s hand.
 rarity=Rare
 color=MUR
 tags=ADDED NEW
@@ -17537,7 +17537,7 @@ tags=SPIRIT
 
 [Seers Parlor]
 type=Land - Island Swamp
-text=(T: Add U or B.)\nWhen this enters, put a stun counter on a land you control.\nDiscard this: Look at target player’s hand.
+text=(T: Add U or B.)\nWhen this enters, target opponent may draw a card. If they do, they exile a card from their hand at the next end step.\nDiscard this: Scry 2.
 rarity=Rare
 color=MUB
 tags=ADDED NEW
@@ -17711,7 +17711,7 @@ tags=RAMP TRON SPLIT
 
 [Settled Precipice]
 type=Land - Mountain Plains
-text=(T: Add R or W.)\nWhen this enters, put a stun counter on a land you control.\nDiscard this: Look at target player’s hand.
+text=(T: Add R or W.)\nWhen this enters, target opponent may draw a card. If they do, they exile a card from their hand at the next end step.\nDiscard this: Scry 2.
 rarity=Rare
 color=MWR
 tags=CHANGED NEW
@@ -17783,7 +17783,7 @@ tags=CHANGED NEW
 
 [Shell Up]
 cost=G
-type=Enchantment - Aura
+type=Flash Enchantment - Aura
 text=Enchantment creature\nEnchanted creature gets +0/+2 and assigns combat damage equal to its toughness rather than its power.
 rarity=Rare
 color=G
@@ -17938,7 +17938,7 @@ tags=CHANGED NEW WIPE
 
 [Shrouded Square]
 type=Land - Plains Swamp
-text=(T: Add W or B.)\nWhen this enters, put a stun counter on a land you control.\nDiscard this: Look at target player’s hand.
+text=(T: Add W or B.)\nWhen this enters, target opponent may draw a card. If they do, they exile a card from their hand at the next end step.\nDiscard this: Scry 2.
 rarity=Rare
 color=MWB
 tags=CHANGED NEW

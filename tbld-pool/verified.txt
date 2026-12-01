@@ -10,6 +10,7 @@ Abzan Ascendancy
 Academy Loremaster
 Academy Nuisance
 Active Eruptions
+Adaptability Unit
 Adaptive Blessing
 Addled Thoughts
 Adorned Pouncer
@@ -20,6 +21,7 @@ Aether Hub
 Aether Jewel
 Aether Snap
 Aetherflux Conduit
+Aetherflux Engineer
 Aethergeode Miner
 Aetheric Amplifier
 Aetheric Generator
@@ -57,6 +59,7 @@ Apocalypse
 Aqueous Form
 Arachnoform
 Arbiter of Woe
+Arbiter of the Absolute
 Arbor Elf
 Arbor Loft
 Arborback Stomper
@@ -222,6 +225,7 @@ Brain Drain
 Brainblast
 Brainstone
 Brass Hart
+Brass Overseer
 Brass Squire
 Breakthrough
 Breath of Fury
@@ -525,6 +529,7 @@ Dwarven Alchemist
 Dynacharge
 Earthen Bauble
 Easy Prey
+Easy Score
 Echo of Eons
 Echoing Decay
 Echoing Deeps
@@ -588,6 +593,7 @@ Exciting Opportunity
 Exclude
 Execute
 Exhaustion
+Exotic Growth
 Exotic Habitat
 Exotic Orchard
 Expansive Tundra
@@ -595,6 +601,7 @@ Experimental Frenzy
 Explore
 Extirpate
 Extract Brain
+Extravagant Patisserie
 Eye Collector
 Fabled Hero
 Facevaulter
@@ -703,6 +710,7 @@ Gelatinous Genesis
 Gelatinous Hydra
 Gelectrode
 Generous Gift
+Gentle Hierophant
 Geo Survey
 Geralfs Masterpiece
 Geralfs Mindcrusher
@@ -738,6 +746,7 @@ Glimmermoth
 Glimpse of Glory
 Glint Hawk
 Glint-Sleeve Siphoner
+Global Presence
 Glorious End
 Gluttonous Slime
 Glyph Keeper
@@ -772,6 +781,7 @@ Gold Myr
 Goldvein Pick
 Golgari Rot Farm
 Goliath Hammer
+Gonpa Trekker
 Gonti Night Minister
 Graceful Changeling
 Graceful Seraph
@@ -787,6 +797,7 @@ Gravitic Punch
 Graviton Pummeler
 Gray Merchant of Asphodel
 Grazing Musksnuffler
+Greater Pit Fiend
 Greenbelt Rampager
 Greenkeeper Congregation
 Greenskin Charger
@@ -915,6 +926,7 @@ Ink-Eyes Servant of Oni
 Innocent Blood
 Inquisitive Mermaid
 Inquisitive Sprite
+Insatiable Curiosity
 Inscrutable Magistrate
 Insolent Neonate
 Inspiration from Beyond
@@ -1109,6 +1121,7 @@ Master of Predicaments
 Master the Cosmos
 Masterminds Acquisition
 Masters Call
+Matlaxal the Devastator
 Maximize Altitude
 Maximize Velocity
 Meaty Hog
@@ -1143,6 +1156,7 @@ Mindmelt
 Mindscape
 Minister of Inquiries
 Ministrant of Obligation
+Minotaur Goreseeker
 Minotaur Skullcleaver
 Minotaur Younghorn
 Miracle Growth
@@ -1220,6 +1234,7 @@ Natures Spiral
 Navigators Bauble
 Near-Death Experience
 Nearheath Chaplain
+Nebuthan Crook
 Necrogen Catalyst
 Necropouncer
 Nephalia Academy
@@ -1308,6 +1323,7 @@ Pall of Death
 Palladium Myr
 Paradise Mantle
 Paragon of Honor
+Paranoia Charm
 Parasitic Contortion
 Parasitic Sprouts
 Parched Coulee
@@ -1416,6 +1432,7 @@ Quasiduplicate
 Queen of the Hive
 Queens Agent
 Quell the Fierce
+Quiet Reprieve
 Quiet Space
 Quilled Sliver
 Qumulox
@@ -1432,6 +1449,7 @@ Rain of Riches
 Raise the Standard
 Rakdos Carnarium
 Rakdos Headliner
+Rakdos Patron of Carnage
 Rakdoss Return
 Rally the Peasants
 Ramari Hunt Captain
@@ -1455,6 +1473,7 @@ Reapers Talisman
 Reaping the Graves
 Reason
 Reaver Drone
+Rebel Anthem
 Rebellious Strike
 Reckless Abandon
 Reckless Bushwhacker
@@ -1471,6 +1490,7 @@ Remorseful Cleric
 Renegade Tactics
 Rescind
 Resolute Archangel
+Resplendent Griffin
 Resurgent Dryad
 Retract
 Retraction Helix
@@ -1501,18 +1521,22 @@ Roast
 Roba the Hood
 Rodeo Pyromancers
 Roil Cartographer
+Rokna the Primordial
 Rooftop Storm
 Root Cavity
 Root Out
 Root Snare
 Rootwater Drowner
 Rosy Oldwood
+Rot Farm Skeleton
 Rot Hulk
 Rot Shambler
 Rotted Dregs
 Rotting Butcher
+Rotwidow Pack
 Roughscale Poacher
 Roving Ballista
+Roving Sandwurm
 Royal Vault
 Rubblebelt Rioters
 Rubblebelt Runner
@@ -1532,6 +1556,7 @@ Rushwood Ancient
 Sacred Cat
 Sacred Standing Stones
 Sacred Wolf
+Sad King Gilly
 Sage of Hours
 Sages Wand
 Sailfin Merfolk
@@ -1542,9 +1567,11 @@ Salt Mire
 Saltcrusted Steppe
 Salty Skerry
 Salvage Drone
+Salvage Seeker
 Salvage Slasher
 Salvage Titan
 Samrish Crackshot
+Samson Vanguard Veteran
 Sanctuary Guildmage
 Sanctum Seeker
 Sandsteppe Citadel
@@ -1559,7 +1586,9 @@ Satyr Wayfinder
 Savage Knuckleblade
 Savage Lands
 Savage Twister
+Savageborn Hydra
 Savagery Charm
+Savai Thundermane
 Sawtooth Wanderer
 Scab-Clan Mauler
 Scapeshift
@@ -1583,6 +1612,7 @@ Scumshop Goon
 Scurry Oak
 Sea-Dasher Octopus
 Seacoast Caretaker
+Seafoam Sage
 Seagraf Skaab
 Seagraf Skallywag
 Seance
@@ -1590,6 +1620,7 @@ Search and Seizure
 Searing Blood
 Searing Spear
 Searing Touch
+Seaside Beacon
 Seaside Citadel
 Seed Mystic
 Seed of Hope
@@ -1597,6 +1628,7 @@ Seeker of Skybreak
 Seeker of Sunlight
 Seeker of the Way
 Seeking Specter
+Seers Parlor
 Seething Crater
 Seething Song
 Seismic Spike
@@ -1605,6 +1637,7 @@ Selesnya Eulogist
 Selesnya Sanctuary
 Self-Assembler
 Sen Fist of the Five Suns
+Senate Courthouse
 Sentinel Totem
 Sentinels Eyes
 Serrated Scorpion
@@ -1612,12 +1645,14 @@ Servant of the Conduit
 Servo Exhibition
 Setessan Oathsworn
 Settle the Wreckage
+Settled Precipice
 Shades Craving
 Shadow Ritual
 Shambling Corpse
 Shared Summons
 Sharuum the Hegemon
 Shattering Blow
+Shell Up
 Sheoldred the Apocalypse
 Shimmer Myr
 Shipwreck Dowser
@@ -1627,15 +1662,20 @@ Shockmaw Scourge
 Shoreline Looter
 Show and Tell
 Shriekgeist
+Shriekhorn
 Shrieking Affliction
 Shrieking Chain Fiend
+Shrine of the Forsaken Gods
 Shrivel
+Shrouded Square
 Sibsig Muckdraggers
 Sidisis Faithful
 Siege-Gang Commander
+Sierra Lake
 Sifaras Pilgrim
 Sifter of Skulls
 Sightless Ghoul
+Sigil of the Circle
 Sign in Blood
 Silent Skimmer
 Silver Myr
@@ -1649,6 +1689,7 @@ Skaab Ruinator
 Skarrg Goliath
 Skarrgan Firebird
 Skarrgan Pit-Skulk
+Skeleton Ball
 Skew
 Skid Row
 Skilled Sangromancer
@@ -1658,10 +1699,14 @@ Skirk Prospector
 Skirmish Rhino
 Skirsdag High Priest
 Skittering Infestor
+Skittering Invasion
+Skophos Reformed
 Skulduggery
 Skull Skaab
 Skullwinder
+Sky Diamond
 Skyshroud Claim
+Slatedigger Spider
 Slathering Grave-Troll
 Slaughterhorn
 Sleep of the Dead
@@ -1673,8 +1718,10 @@ Slippery Bogle
 Slipwhorl
 Slobad Iron Goblin
 Sludge Crawler
+Slum Block
 Smallpox
 Smash to Pieces
+Smelt Soul
 Smite the Insolent
 Smokescreen
 Smokestack
@@ -2017,6 +2064,7 @@ Wilted Lotus
 Winding Waterway
 Winding Way
 Windreaver
+Wings of Thalmyda
 Winter Charm
 Wirewood Herald
 Wish

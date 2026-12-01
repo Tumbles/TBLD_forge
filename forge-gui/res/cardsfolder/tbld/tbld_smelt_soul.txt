@@ -1,0 +1,5 @@
+Name:Smelt Soul
+ManaCost:RP
+Types:Sorcery
+A:SP$ Token | Cost$ RP | TokenAmount$ 1 | TokenScript$ c_a_treasure_sac | TokenOwner$ You | SpellDescription$ Create a Treasure token.
+Oracle:(H/R can be paid with either R or 2 life.)\nCreate a Treasure token. (It’s an artifact with “T, Sacrifice this: Add one mana of any color.”)

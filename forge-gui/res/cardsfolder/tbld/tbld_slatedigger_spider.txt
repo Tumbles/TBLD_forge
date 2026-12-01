@@ -1,0 +1,6 @@
+Name:Slatedigger Spider
+ManaCost:1 G
+Types:Creature Spider
+PT:2/2
+A:AB$ ChangeZone | Cost$ Sac<1/Creature> T | Origin$ Library | Destination$ Hand | ChangeType$ Land | ChangeNum$ 1 | SpellDescription$ Search your library for a land card, reveal it, and put it into your hand.
+Oracle:Sacrifice a creature, T: Search your library for a land card, reveal it, and put it into your hand.

@@ -1,0 +1,8 @@
+Name:Slum Block
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | CheckSVar$ LandInGrave | SVarCompare$ GE1 | Description$ This enters tapped if there is a land card in your graveyard.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+SVar:LandInGrave:Count$ValidGraveyard Land.YouOwn
+A:AB$ ChangeZone | Cost$ T Sac<1/CARDNAME> | Origin$ Library | Destination$ Battlefield | ChangeType$ Plains,Swamp | ChangeNum$ 1 | CantBeCountered$ True | SpellDescription$ Search your library for a Plains or Swamp card and put it into play. This ability can’t be countered.
+Oracle:This enters tapped if there is a land card in your graveyard.\nT, Sacrifice this: Search your library for a Plains or Swamp card and put it into play. This ability can’t be countered.

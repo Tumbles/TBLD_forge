@@ -1,0 +1,6 @@
+Name:Skittering Invasion
+ManaCost:6
+Types:Sorcery
+A:SP$ Token | Cost$ 6 | TokenAmount$ 3 | TokenScript$ tbld_c_1_1_eldrazi_spawn_sac | TokenOwner$ You | SpellDescription$ Create three 1/1 colorless Eldrazi Spawn tokens with "Sacrifice this: Add C."
+K:Rebound
+Oracle:Create three 1/1 colorless Eldrazi Spawn tokens with "Sacrifice this: Add C."\nRebound (If you cast this from your hand, exile it as it resolves. At your next upkeep, you may cast this from exile without paying its mana cost.)

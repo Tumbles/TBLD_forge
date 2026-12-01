@@ -1,0 +1,12 @@
+Name:Rakdos Patron of Carnage
+ManaCost:B B R R
+Types:Legendary Creature Demon
+PT:6/6
+K:Flying
+K:Trample
+K:Undying
+S:Mode$ PlayerMustAttack | ValidPlayer$ Player | Description$ Players must attack with at least one creature each turn if able.
+S:Mode$ CantAttack | ValidCard$ Card.Self | CheckSVar$ X | SVarCompare$ GT0 | Description$ Hellbent — This can't attack or block unless you have no cards in hand.
+S:Mode$ CantBlock | ValidCard$ Card.Self | CheckSVar$ X | SVarCompare$ GT0 | Description$ Hellbent — This can't attack or block unless you have no cards in hand.
+SVar:X:Count$InYourHand
+Oracle:Flying, trample\nUndying (When this dies, if it had no +1/+1 counters, return it to play under its owner’s control with a +1/+1 counter.)\nPlayers must attack with at least one creature each turn if able.\nHellbent — This can’t attack or block unless you have no cards in hand.

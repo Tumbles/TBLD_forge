@@ -1,0 +1,7 @@
+Name:Adaptability Unit
+ManaCost:1
+Types:Artifact Creature Shapeshifter
+PT:1/1
+K:Changeling
+A:AB$ Clone | Cost$ 4 | ValidTgts$ Creature.YouCtrl | TgtPrompt$ Select target creature you control | AddTypes$ Artifact | SpellDescription$ This becomes a copy of target creature you control, except it's an artifact in addition to its other types.
+Oracle:Changeling (This is every creature type at all times.)\n4: This becomes a copy of target creature you control, except it’s an artifact in addition to its other types.

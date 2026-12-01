@@ -1,0 +1,9 @@
+Name:Paranoia Charm
+ManaCost:U B
+Types:Flash Sorcery Charm
+A:SP$ Charm | Cost$ U B | Choices$ DBBounce,DBDestroy,DBSkip
+SVar:DBBounce:DB$ ChangeZone | ValidTgts$ Card | TargetType$ Spell | TgtPrompt$ Select target spell | Origin$ Stack | Destination$ Hand | SpellDescription$ Return target spell to its owner’s hand.
+SVar:DBDestroy:DB$ Destroy | ValidTgts$ Creature.totalPT_LTX | TgtPrompt$ Select target creature with combined power and toughness less than the number of cards in your graveyard | SpellDescription$ Destroy target creature with combined power and toughness less than the number of cards in your graveyard.
+SVar:DBSkip:DB$ SkipPhase | ValidTgts$ Player | TgtPrompt$ Select target player | Step$ Draw | SpellDescription$ Target player skips their next draw step.
+SVar:X:Count$ValidGraveyard Card.YouOwn
+Oracle:Choose one -\n• Return target spell to its owners hand.\n• Destroy target creature with combined power and toughness less than the number of cards in your graveyard.\n• Target player skips their next draw step.

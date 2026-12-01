@@ -1,0 +1,8 @@
+Name:Extravagant Patisserie
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapFood | Optional$ True | Description$ You may have this enter tapped. When you do, create a Food token.
+SVar:ETBTapFood:DB$ Tap | Defined$ Self | ETB$ True | SubAbility$ DBFood
+SVar:DBFood:DB$ Token | TokenAmount$ 1 | TokenScript$ c_a_food_sac | TokenOwner$ You
+A:AB$ Mana | Cost$ T | Produced$ C | SpellDescription$ Add {C}.
+Oracle:You may have this enter tapped. When you do, create a Food token. (It’s an artifact with “2, T, Sacrifice this: Gain 3 life.”)\nT: Add C.

@@ -1,0 +1,8 @@
+Name:Rokna the Primordial
+ManaCost:B B
+Types:Legendary Creature Ooze
+PT:1/1
+A:AB$ PutCounter | Cost$ Sac<1/Creature/creature> | Defined$ Self | CounterType$ P1P1 | CounterNum$ X | SpellDescription$ Put a number of +1/+1 counters on this equal to half the sacrificed creature's power, rounded up.
+SVar:X:Sacrificed$CardPower/HalfUp
+A:AB$ ChangeZone | Cost$ Sac<2/Creature/creatures> | ActivationZone$ Graveyard | Origin$ Graveyard | Destination$ Battlefield | Defined$ Self | SpellDescription$ Return this from your graveyard to play.
+Oracle:Sacrifice a creature: Put a number of +1/+1 counters on this equal to half the sacrificed creature's power, rounded up.\nSacrifice two creatures: Return this from your graveyard to play.

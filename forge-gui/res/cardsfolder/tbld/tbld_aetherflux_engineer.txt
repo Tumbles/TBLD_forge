@@ -1,0 +1,9 @@
+Name:Aetherflux Engineer
+ManaCost:G
+Types:Creature Elf Artificer
+PT:1/2
+T:Mode$ Untaps | ValidCard$ Card.Self | TriggerZones$ Battlefield | Execute$ TrigEnergy | TriggerDescription$ Inspired — Whenever this becomes untapped, you get EE (two energy counters).
+SVar:TrigEnergy:DB$ PutCounter | Defined$ You | CounterType$ ENERGY | CounterNum$ 2
+A:AB$ PutCounter | Cost$ T PayEnergy<5> | ValidTgts$ Creature | TgtPrompt$ Select target creature | CounterType$ P1P1 | CounterNum$ 2 | SorcerySpeed$ True | SpellDescription$ Put two +1/+1 counters on target creature. Activate only as a sorcery.
+A:AB$ Pump | Cost$ PayEnergy<1> | ValidTgts$ Creature | TgtPrompt$ Select target creature | KW$ Haste | SpellDescription$ Target creature gains haste this turn.
+Oracle:Inspired — Whenever this becomes untapped, you get EE (two energy counters).\nPay EEEEE, T: Put two +1/+1 counters on target creature. Can’t be activated at flash speed.\nPay E: Target creature gains haste this turn.

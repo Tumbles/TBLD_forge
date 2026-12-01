@@ -1,0 +1,8 @@
+Name:Arbiter of the Absolute
+ManaCost:1 W U
+Types:Creature Human Advisor
+PT:2/3
+S:Mode$ RaiseCost | ValidCard$ Card.Enchantment,Card.Sorcery | Type$ Spell | Activator$ Opponent | Amount$ 1 | Description$ Enchantment and sorcery spells your opponents cast cost 1 more.
+S:Mode$ ReduceCost | ValidCard$ Card.Enchantment,Card.Sorcery | Type$ Spell | Activator$ You | Amount$ 1 | Description$ Enchantment and sorcery spells you cast cost 1 less.
+A:AB$ Counter | Cost$ WU Sac<1/CARDNAME> | TargetType$ Spell | ValidTgts$ Card.nonCreature | TgtPrompt$ Select target noncreature spell | UnlessCost$ 2 | SpellDescription$ Counter target noncreature spell unless its controller pays 2.
+Oracle:Enchantment and sorcery spells your opponents cast cost 1 more.\nEnchantment and sorcery spells you cast cost 1 less.\nW/UW/U, Sacrifice this: Counter target noncreature spell unless its controller pays 2.

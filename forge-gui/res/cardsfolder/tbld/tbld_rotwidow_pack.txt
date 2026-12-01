@@ -1,0 +1,10 @@
+Name:Rotwidow Pack
+ManaCost:2 B G
+Types:Creature Spider
+PT:2/4
+K:Reach
+A:AB$ ChangeZone | Cost$ 3 B G | ValidTgts$ Creature | TgtZone$ Graveyard | TgtPrompt$ Select target creature card in a graveyard | Origin$ Graveyard | Destination$ Exile | SubAbility$ DBToken | SpellDescription$ Exile target creature card from a graveyard. Create a 1/2 green Spider creature token with reach, then each opponent loses 1 life for each Spider you control.
+SVar:DBToken:DB$ Token | TokenAmount$ 1 | TokenScript$ g_1_2_spider_reach | TokenOwner$ You | SubAbility$ DBLoseLife
+SVar:DBLoseLife:DB$ LoseLife | Defined$ Player.Opponent | LifeAmount$ X
+SVar:X:Count$Valid Spider.YouCtrl
+Oracle:Reach\n3BG: Exile target creature card from a graveyard. Create a 1/2 green Spider creature token with reach, then each opponent loses 1 life for each Spider you control.

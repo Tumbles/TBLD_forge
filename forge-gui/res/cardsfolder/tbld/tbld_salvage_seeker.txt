@@ -1,0 +1,8 @@
+Name:Salvage Seeker
+ManaCost:2 UP
+Types:Artifact Creature Phyrexian
+PT:2/1
+K:Flying
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Card.Self | Execute$ TrigDraw | TriggerDescription$ When this dies, you may pay 1H/U. If you do, draw two cards.
+SVar:TrigDraw:DB$ Draw | Defined$ You | NumCards$ 2 | UnlessCost$ 1 UP | UnlessPayer$ You | UnlessSwitched$ True
+Oracle:(H/U can be paid with either U or 2 life.)\nFlying\nWhen this dies, you may pay 1H/U. If you do, draw two cards.

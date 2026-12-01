@@ -1,0 +1,12 @@
+Name:Insatiable Curiosity
+ManaCost:U
+Types:Enchantment Aura
+K:Enchant creature
+A:SP$ Attach | Cost$ U | ValidTgts$ Creature | AILogic$ Pump
+T:Mode$ DamageDone | ValidSource$ Card.EnchantedBy | ValidTarget$ Player | CombatDamage$ True | TriggerZones$ Battlefield | Execute$ TrigScan | TriggerDescription$ Whenever enchanted creature deals combat damage to a player, scan, then draw a card.
+SVar:TrigScan:DB$ Dig | DigNum$ 2 | ChangeNum$ 1 | DestinationZone$ Exile | DestinationZone2$ Library | LibraryPosition2$ 0 | SubAbility$ DBDraw
+SVar:DBDraw:DB$ Draw | NumCards$ 1
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Card.Self+!token | OptionalDecider$ You | Execute$ TrigCopy | TriggerDescription$ When this is put into a graveyard from play, if it's not a token, you may create a token that's a copy of this and attach it to target creature.
+SVar:TrigCopy:DB$ Pump | ValidTgts$ Creature | TgtPrompt$ Select target creature | NumAtt$ +0 | NumDef$ +0 | StackDescription$ SpellDescription | SubAbility$ DBCopy | SpellDescription$ Create a token that's a copy of this and attach it to target creature.
+SVar:DBCopy:DB$ CopyPermanent | Defined$ TriggeredNewCard | AttachedTo$ ParentTarget
+Oracle:Enchant creature\nWhenever enchanted creature deals combat damage to a player, scan, then draw a card.\nWhen this is put into a graveyard from play, if it’s not a token, you may create a token that’s a copy of this and attach it to target creature.

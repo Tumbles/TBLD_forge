@@ -1,0 +1,11 @@
+Name:Rebel Anthem
+ManaCost:1 W W
+Types:Enchantment
+S:Mode$ Continuous | Affected$ Creature.YouCtrl | AddPower$ 1 | AddToughness$ 1 | Description$ Creatures you control get +1/+1.
+T:Mode$ Phase | Phase$ End of Turn | ValidPlayer$ You | TriggerZones$ Battlefield | CheckSVar$ Attacked | SVarCompare$ GE1 | Execute$ TrigEnergy | TriggerDescription$ Raid — At your end step, if you attacked this turn, you get E (an energy counter).
+T:Mode$ Phase | Phase$ End of Turn | ValidPlayer$ You | TriggerZones$ Battlefield | CheckSVar$ Revolt | SVarCompare$ GE1 | Execute$ TrigEnergy | TriggerDescription$ Revolt — At your end step, if a permanent you controlled left play this turn, you get E.
+SVar:TrigEnergy:DB$ PutCounter | Defined$ You | CounterType$ ENERGY | CounterNum$ 1
+SVar:Attacked:Count$AttackersDeclared
+SVar:Revolt:Count$Revolt.1.0
+A:AB$ PumpAll | Cost$ PayEnergy<5> | ValidCards$ Creature.YouCtrl | NumAtt$ +1 | NumDef$ +1 | SpellDescription$ Creatures you control get +1/+1 this turn.
+Oracle:Creatures you control get +1/+1.\nRaid — At your end step, if you attacked this turn, you get E (an energy counter).\nRevolt — At your end step, if a permanent you controlled left play this turn, you get E.\nPay EEEEE: Creatures you control get +1/+1 this turn.

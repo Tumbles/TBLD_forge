@@ -2052,6 +2052,54 @@ Type=Custom_Set
 2086 R Sandstone Monolith
 2087 R Sandstorm Squall
 2088 R Scrappy Calf
+2089 U Resplendent Griffin
+2090 U Rot Farm Skeleton
+2091 U Rotwidow Pack
+2092 C Savageborn Hydra
+2093 U Savai Thundermane
+2094 C Shriekhorn
+2095 U Shrine of the Forsaken Gods
+2096 U Skittering Invasion
+2097 U Sky Diamond
+2098 R Adaptability Unit
+2099 R Aetherflux Engineer
+2100 R Arbiter of the Absolute
+2101 R Brass Overseer
+2102 R Easy Score
+2103 R Exotic Growth
+2104 R Extravagant Patisserie
+2105 R Gentle Hierophant
+2106 R Global Presence
+2107 R Gonpa Trekker
+2108 R Greater Pit Fiend
+2109 R Insatiable Curiosity
+2110 R Matlaxal the Devastator
+2111 R Minotaur Goreseeker
+2112 R Nebuthan Crook
+2113 R Paranoia Charm
+2114 R Quiet Reprieve
+2115 R Rakdos Patron of Carnage
+2116 R Rebel Anthem
+2117 R Rokna the Primordial
+2118 R Roving Sandwurm
+2119 R Sad King Gilly
+2120 R Salvage Seeker
+2121 R Samson Vanguard Veteran
+2122 R Seafoam Sage
+2123 R Seaside Beacon
+2124 R Seers Parlor
+2125 R Senate Courthouse
+2126 R Settled Precipice
+2127 R Shell Up
+2128 R Shrouded Square
+2129 R Sierra Lake
+2130 R Sigil of the Circle
+2131 R Skeleton Ball
+2132 R Skophos Reformed
+2133 R Slatedigger Spider
+2134 R Slum Block
+2135 R Smelt Soul
+2136 R Wings of Thalmyda
 F1 L Forest
 F2 L Forest
 F3 L Forest

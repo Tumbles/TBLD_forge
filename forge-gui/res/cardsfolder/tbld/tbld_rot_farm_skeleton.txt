@@ -1,0 +1,7 @@
+Name:Rot Farm Skeleton
+ManaCost:2 B G
+Types:Creature Plant Zombie
+PT:4/1
+S:Mode$ CantBlock | ValidCard$ Card.Self | Description$ This can't block.
+A:AB$ ChangeZone | Cost$ 2 B G Mill<4> | Origin$ Graveyard | Destination$ Battlefield | ActivationZone$ Graveyard | PlayerTurn$ True | Defined$ Self | SpellDescription$ Return this from your graveyard to play. Activate only during your turn.
+Oracle:This can't block.\n2BG, Mill four cards: Return this from your graveyard to play. Activate only during your turn.

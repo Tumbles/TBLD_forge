@@ -1,0 +1,6 @@
+Name:Global Presence
+ManaCost:G
+Types:Flash Sorcery
+A:SP$ Pump | Cost$ G | ValidTgts$ Creature | TgtPrompt$ Select target creature | NumAtt$ +X | NumDef$ +X | SpellDescription$ Target creature gets +X/+X this turn, where X is the number of differently named lands you control.
+SVar:X:Count$Valid Land.YouCtrl$DifferentCardNames
+Oracle:Target creature gets +X/+X this turn, where X is the number of differently named lands you control.

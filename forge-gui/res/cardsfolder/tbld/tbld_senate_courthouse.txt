@@ -1,0 +1,9 @@
+Name:Senate Courthouse
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ This enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+A:AB$ Mana | Cost$ 1 T | Produced$ W U | SpellDescription$ Add {W}{U}.
+A:AB$ SkipPhase | Cost$ 4 W U T Sac<1/CARDNAME> | Defined$ Player.Opponent | Phase$ BeginCombat | PlayerTurn$ True | SubAbility$ DBDraw | SpellDescription$ Each opponent skips their next combat phase. Draw two cards. Activate only during your turn.
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 2
+Oracle:This enters tapped.\n1, T: Add WU.\n4WU, T, Sacrifice this: Each opponent skips their next combat phase. Draw two cards. Activate only during your turn.

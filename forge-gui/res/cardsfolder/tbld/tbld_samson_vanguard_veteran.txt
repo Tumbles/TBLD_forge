@@ -1,0 +1,10 @@
+Name:Samson Vanguard Veteran
+ManaCost:1 R W
+Types:Legendary Creature Minotaur Soldier
+PT:2/3
+K:Haste
+T:Mode$ Untaps | ValidCard$ Card.Self | TriggerZones$ Battlefield | Execute$ TrigCharm | TriggerDescription$ Inspired — Whenever this becomes untapped, choose one —
+SVar:TrigCharm:DB$ Charm | Choices$ DBTap,DBCounter
+SVar:DBTap:DB$ Tap | ValidTgts$ Creature | TgtPrompt$ Select target creature | SpellDescription$ Tap target creature.
+SVar:DBCounter:DB$ PutCounter | ValidTgts$ Creature | TgtPrompt$ Select target creature | CounterType$ P1P1 | CounterNum$ 1 | SpellDescription$ Put a +1/+1 counter on target creature.
+Oracle:Haste\nInspired — Whenever this becomes untapped, choose one —\n• Tap target creature.\n• Put a +1/+1 counter on target creature.

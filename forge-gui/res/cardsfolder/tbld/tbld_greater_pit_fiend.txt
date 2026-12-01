@@ -1,0 +1,12 @@
+Name:Greater Pit Fiend
+ManaCost:3 B B B
+Types:Creature Demon
+PT:4/3
+K:Menace
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigDig | TriggerDescription$ When this enters, look at the top six cards of your library. For each card, put it into your graveyard unless you pay 2 life. Then put the rest into your hand.
+SVar:TrigDig:DB$ Dig | DigNum$ 6 | ChangeNum$ MaxKeep | Optional$ True | DestinationZone$ Hand | DestinationZone2$ Graveyard | RememberChanged$ True | SubAbility$ DBLose
+SVar:DBLose:DB$ LoseLife | Defined$ You | LifeAmount$ Paid | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+SVar:MaxKeep:Count$YourLifeTotal/DivideEvenlyDown.2
+SVar:Paid:Remembered$Amount/Twice
+Oracle:Menace\nWhen this enters, look at the top six cards of your library. For each card, put it into your graveyard unless you pay 2 life. Then put the rest into your hand.

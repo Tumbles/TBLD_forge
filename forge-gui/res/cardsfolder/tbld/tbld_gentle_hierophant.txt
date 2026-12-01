@@ -1,0 +1,8 @@
+Name:Gentle Hierophant
+ManaCost:W
+Types:Creature Elf Shaman
+PT:0/1
+T:Mode$ Untaps | ValidCard$ Card.Self | TriggerZones$ Battlefield | Execute$ TrigImmediate | TriggerDescription$ Inspired — Whenever this becomes untapped, you may pay G/W. When you do, create a 2/2 white Elf Knight token with vigilance.
+SVar:TrigImmediate:AB$ ImmediateTrigger | Cost$ GW | Execute$ TrigToken | TriggerDescription$ When you do, create a 2/2 white Elf Knight token with vigilance.
+SVar:TrigToken:DB$ Token | TokenAmount$ 1 | TokenScript$ tbld_w_2_2_elf_knight_vigilance | TokenOwner$ You
+Oracle:Inspired — Whenever this becomes untapped, you may pay G/W. When you do, create a 2/2 white Elf Knight token with vigilance.

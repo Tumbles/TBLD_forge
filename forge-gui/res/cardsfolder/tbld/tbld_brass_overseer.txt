@@ -1,0 +1,8 @@
+Name:Brass Overseer
+ManaCost:2
+Types:Artifact Creature Construct
+PT:1/2
+A:AB$ PutCounterAll | Cost$ 1 T | ValidCards$ Creature.Artifact+YouCtrl+Other | CounterType$ P1P1 | CounterNum$ 1 | SpellDescription$ Put a +1/+1 counter on each other artifact creature you control.
+A:AB$ Animate | Cost$ 2U | ValidTgts$ Artifact.nonCreature+YouCtrl | TgtPrompt$ Select target noncreature artifact you control | Power$ X | Toughness$ X | Types$ Creature | Duration$ EOT | SpellDescription$ Target noncreature artifact you control becomes an artifact creature with power and toughness equal to its mana value this turn.
+SVar:X:Targeted$CardManaCost
+Oracle:1, T: Put a +1/+1 counter on each other artifact creature you control.\n2/U: Target noncreature artifact you control becomes an artifact creature with power and toughness equal to its mana value this turn.

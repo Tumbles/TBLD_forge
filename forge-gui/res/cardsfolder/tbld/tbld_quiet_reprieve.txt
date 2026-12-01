@@ -1,0 +1,8 @@
+Name:Quiet Reprieve
+ManaCost:W
+Types:Enchantment
+K:Vanishing:3
+T:Mode$ Phase | Phase$ End of Turn | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigGain | TriggerDescription$ At your end step, gain 2 life.
+SVar:TrigGain:DB$ GainLife | Defined$ You | LifeAmount$ 2
+S:Mode$ Continuous | Affected$ You | AddKeyword$ Hexproof | Description$ You have hexproof.
+Oracle:Vanishing 3 (This enters with three time counters. At your upkeep, remove a time counter. When the last is removed, sacrifice it.)\nAt your end step, gain 2 life.\nYou have hexproof.

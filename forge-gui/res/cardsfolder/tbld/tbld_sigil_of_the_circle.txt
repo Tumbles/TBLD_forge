@@ -1,0 +1,8 @@
+Name:Sigil of the Circle
+ManaCost:4
+Types:Artifact
+K:Hexproof
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ This enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+A:AB$ Mana | Cost$ T | Produced$ Any | Amount$ 2 | SpellDescription$ Add two mana of any one color.
+Oracle:Hexproof\nThis enters tapped.\nT: Add two mana of any one color.

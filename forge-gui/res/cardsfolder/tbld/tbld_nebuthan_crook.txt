@@ -1,0 +1,13 @@
+Name:Nebuthan Crook
+ManaCost:B
+Types:Creature Merfolk Rogue
+PT:1/1
+S:Mode$ CantBlockBy | ValidAttacker$ Creature.Self | ValidBlocker$ Creature.toughnessLE1 | Description$ This can't be blocked by creatures with toughness 1.
+T:Mode$ AttackerUnblocked | ValidCard$ Card.Self | TriggerZones$ Battlefield | Execute$ TrigDig | TriggerDescription$ Whenever this attacks and isn't blocked, exile the top two cards of your library. Defending player chooses one of them. Put that card into your hand and lose life equal to its mana value.
+SVar:TrigDig:DB$ Dig | Defined$ You | DigNum$ 2 | ChangeNum$ All | DestinationZone$ Exile | RememberChanged$ True | SubAbility$ DBChoose
+SVar:DBChoose:DB$ ChooseCard | Defined$ TriggeredDefendingPlayer | Choices$ Card.IsRemembered | ChoiceZone$ Exile | Mandatory$ True | SubAbility$ DBHand
+SVar:DBHand:DB$ ChangeZone | Defined$ ChosenCard | Origin$ Exile | Destination$ Hand | SubAbility$ DBLose
+SVar:DBLose:DB$ LoseLife | Defined$ You | LifeAmount$ Y | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True | ClearChosenCard$ True
+SVar:Y:ChosenCard$CardManaCost
+Oracle:This can't be blocked by creatures with toughness 1.\nWhenever this attacks and isn't blocked, exile the top two cards of your library. Defending player chooses one of them. Put that card into your hand and lose life equal to its mana value.

@@ -1,0 +1,10 @@
+Name:Skeleton Ball
+ManaCost:1 B B
+Types:Creature Zombie
+PT:6/6
+K:Trample
+K:Decayed
+T:Mode$ Phase | Phase$ End of Turn | TriggerZones$ Graveyard | CheckSVar$ Died | SVarCompare$ GE3 | OptionalDecider$ You | Execute$ TrigPlay | TriggerDescription$ At each end step, if three or more creatures died this turn, you may cast this from your graveyard.
+SVar:TrigPlay:DB$ Play | Defined$ Self | ValidZone$ Graveyard
+SVar:Died:Count$ThisTurnEntered_Graveyard_from_Battlefield_Creature
+Oracle:Trample\nDecayed (This can’t block. When it attacks, sacrifice it at end of combat.)\nAt each end step, if three or more creatures died this turn, you may cast this from your graveyard.

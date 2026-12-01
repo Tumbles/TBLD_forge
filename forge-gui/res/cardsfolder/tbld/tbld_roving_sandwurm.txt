@@ -1,0 +1,7 @@
+Name:Roving Sandwurm
+ManaCost:G G
+Types:Creature Wurm
+PT:3/2
+S:Mode$ CantBlockBy | ValidAttacker$ Creature.Self | ValidBlocker$ Creature.powerLE2 | Description$ Indomitable (This can't be blocked by creatures with power 2 or less.)
+K:Dash:2 G
+Oracle:Indomitable (This can’t be blocked by creatures with power 2 or less.)\nDash 2G (You may cast this for its dash cost. If you do, it gains haste, and it’s returned from play to its owner’s hand at the next end step.)
