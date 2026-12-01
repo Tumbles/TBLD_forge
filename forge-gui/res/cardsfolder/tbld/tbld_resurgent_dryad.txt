@@ -3,6 +3,6 @@ ManaCost:GW GW
 Types:Creature Nymph
 PT:2/2
 S:Mode$ Continuous | Affected$ Land.YouOwn | AffectedZone$ Graveyard | MayPlay$ True | Description$ You may play land cards from your graveyard. Lands played this way enter with a finality counter. (If they would be put into a graveyard, exile them instead.)
-R:Event$ Moved | ValidCard$ Land.YouCtrl | Origin$ Graveyard | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBFinality | ActiveZones$ Battlefield | Secondary$ True | Description$ Lands played this way enter with a finality counter.
+R:Event$ Moved | ValidCard$ Land.YouCtrl | ValidCause$ SpellAbility.MayPlaySource | Origin$ Graveyard | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBFinality | ActiveZones$ Battlefield | Secondary$ True | Description$ Lands played this way enter with a finality counter.
 SVar:ETBFinality:DB$ PutCounter | ETB$ True | Defined$ ReplacedCard | CounterType$ FINALITY | CounterNum$ 1
 Oracle:You may play land cards from your graveyard. Lands played this way enter with a finality counter. (If they would be put into a graveyard, exile them instead.)

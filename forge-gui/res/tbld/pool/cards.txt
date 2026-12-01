@@ -7300,7 +7300,7 @@ tags=CHANGED NEW PLUSCOUNTER OOZE XCOST
 cost=XGG
 type=Creature - Hydra Ooze
 pt=0/0
-text=This enters with X +1/+1 counters.\nWhen this dies, if it had two or more +1/+1 counters, create two tokens that are copies of this. Put a number of +1/+1 counters on each of them equal to half the number of +1/+1 counters that were on this, rounded down.
+text=This enters with X +1/+1 counters.\nWhen this dies, if it had two or more +1/+1 counters, create two tokens with no mana cost that are copies of this. Put a number of +1/+1 counters on each of them equal to half the number of +1/+1 counters that were on this, rounded down.
 rarity=Rare
 color=G
 tags=PLUSCOUNTER OOZE XCOST
@@ -12998,7 +12998,7 @@ tags=COUNTERSPELL
 
 [Muggy Parish]
 type=Land - Plains Island
-text=(T: Add W or U.)\nWhen this enters, put a stun counter on a land you control.\nDiscard this: Look at target player’s hand.
+text=(T: Add W or U.)\nWhen this enters, target opponent may draw a card. If they do, they exile a card from their hand at the next end step.\nDiscard this: Scry 2.
 rarity=Rare
 color=MWU
 tags=CHANGED NEW

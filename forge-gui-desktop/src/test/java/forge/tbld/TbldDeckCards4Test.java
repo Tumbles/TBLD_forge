@@ -556,15 +556,23 @@ public class TbldDeckCards4Test extends TbldCardTest {
         AssertJUnit.assertEquals(202, pt(current(d)));
         final Card forest = grave("Forest", me);
         final Card theirs = grave("Forest", opp);
-        AssertJUnit.assertTrue("may play my land from the graveyard", current(forest).mayPlay(me) != null || !current(forest).mayPlay(me).isEmpty());
-        AssertJUnit.assertTrue("not theirs", current(theirs).mayPlay(me) == null || current(theirs).mayPlay(me).isEmpty());
-        me.playLand(current(forest), null);
+        resolve();
+        AssertJUnit.assertFalse("may play my land from the graveyard", current(forest).mayPlay(me).isEmpty());
+        AssertJUnit.assertTrue("not theirs", current(theirs).mayPlay(me).isEmpty());
+        final SpellAbility landPlay = current(forest).getFirstSpellAbility().copy(me);
+        landPlay.setMayPlay(current(forest).mayPlay(me).get(0));
+        AssertJUnit.assertNotNull("a land play from the graveyard", landPlay);
+        me.playLand(current(forest), landPlay);
         resolve();
         final Card played = first(me, ZoneType.Battlefield, "Forest");
         AssertJUnit.assertNotNull("played", played);
         AssertJUnit.assertEquals("a finality counter", 1, played.getCounters(CounterEnumType.FINALITY));
         destroy(played);
         AssertJUnit.assertTrue("exiled instead of the graveyard", countNamed(me, ZoneType.Exile, "Forest") == 1);
+        // A land returned to the battlefield by an effect isn't "played this way"
+        final Card returned = grave("Forest", me);
+        game.getAction().moveToPlay(returned, null, forge.game.ability.AbilityKey.newMap());
+        AssertJUnit.assertEquals("returned, not played: no counter", 0, current(returned).getCounters(CounterEnumType.FINALITY));
         // A land that wasn't played from the graveyard has none
         final Card plain = lands("Forest", 1, me).get(0);
         AssertJUnit.assertEquals(0, plain.getCounters(CounterEnumType.FINALITY));
@@ -775,6 +783,33 @@ public class TbldDeckCards4Test extends TbldCardTest {
     }
 
     @Test
+    public void riverMimeoleEvokeCopy() {
+        newGame();
+        lands("Island", 2, me);
+        creature("Woolly Thoctar", opp);
+        choices(me).prefer = called("Woolly Thoctar");
+        choices(me).replace = true;
+        final Card m = hand("River Mimeole", me);
+        final SpellAbility evoke = alternative(m, SpellAbility::isEvoke);
+        cast(me, evoke, null);
+        choices(me).prefer = null;
+        choices(me).replace = null;
+        AssertJUnit.assertEquals("evoked as a copy: still sacrificed", 0, countNamed(me, ZoneType.Battlefield, "Woolly Thoctar"));
+        AssertJUnit.assertTrue("in the graveyard", in(m, ZoneType.Graveyard));
+        // Cast normally as a copy: stays
+        newGame();
+        lands("Island", 4, me);
+        creature("Woolly Thoctar", opp);
+        choices(me).prefer = called("Woolly Thoctar");
+        choices(me).replace = true;
+        final Card n = hand("River Mimeole", me);
+        cast(n);
+        choices(me).prefer = null;
+        choices(me).replace = null;
+        AssertJUnit.assertEquals("cast normally: stays", 1, countNamed(me, ZoneType.Battlefield, "Woolly Thoctar"));
+    }
+
+    @Test
     public void skilledSangromancer() {
         newGame();
         lands("Mountain", 2, me);
@@ -818,6 +853,7 @@ public class TbldDeckCards4Test extends TbldCardTest {
             AssertJUnit.assertEquals("Gelatinous Hydra", c.getName());
             AssertJUnit.assertEquals("half the counters", 2, p1p1(c));
             AssertJUnit.assertEquals(202, pt(c));
+            AssertJUnit.assertTrue("the copies have no mana cost", c.getManaCost().isNoCost());
         }
         // Then a copy with 2 counters dies: two 1/1 copies
         kill(copies.get(0));
@@ -931,20 +967,33 @@ public class TbldDeckCards4Test extends TbldCardTest {
     @Test
     public void muggyParish() {
         newGame();
-        final Card swamp = lands("Swamp", 1, me).get(0);
-        choices(me).prefer = called("Swamp");
+        choices(me).targets = List.of(opp);
+        choices(opp).confirm = true;
         final Card land = enter("Muggy Parish", me);
-        choices(me).prefer = null;
-        AssertJUnit.assertEquals(1, stun(current(swamp)));
+        choices(me).targets = null;
+        AssertJUnit.assertEquals("the opponent drew", 1, opp.getCardsIn(ZoneType.Hand).size());
+        AssertJUnit.assertEquals(0, opp.getCardsIn(ZoneType.Exile).size());
+        playUntil(opp, PhaseType.UPKEEP);
+        AssertJUnit.assertEquals("exiled a card from their hand at the end step", 1, opp.getCardsIn(ZoneType.Exile).size());
+        AssertJUnit.assertEquals(0, opp.getCardsIn(ZoneType.Hand).size());
         AssertJUnit.assertTrue(current(land).getType().hasSubtype("Plains") && current(land).getType().hasSubtype("Island"));
+        AssertJUnit.assertEquals("no stun counter", 0, stun(current(land)));
+
         newGame();
+        choices(me).targets = List.of(opp);
+        choices(opp).confirm = false;
+        enter("Muggy Parish", me);
+        AssertJUnit.assertEquals("declined: no draw", 0, opp.getCardsIn(ZoneType.Hand).size());
+        playUntil(opp, PhaseType.UPKEEP);
+        AssertJUnit.assertEquals("declined: nothing exiled", 0, opp.getCardsIn(ZoneType.Exile).size());
+
+        newGame();
+        final Scries s = new Scries();
+        game.subscribeToEvents(s);
         final Card c = hand("Muggy Parish", me);
-        hand("Arbor Elf", opp);
-        final SpellAbility sa = ability(current(c), "Look at");
-        AssertJUnit.assertTrue("from the hand", sa.hasParam("ActivationZone"));
-        activate(c, "Look at", opp);
+        activate(c, "Scry 2");
+        AssertJUnit.assertEquals("discard this: scry 2", 2, s.total);
         AssertJUnit.assertTrue("discarded", in(c, ZoneType.Graveyard));
-        AssertJUnit.assertTrue("looked at their hand", ((forge.ai.PlayerControllerAi) me.getController()).getAi() != null);
     }
 
     @Test
