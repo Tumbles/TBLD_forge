@@ -1452,6 +1452,56 @@ Type=Custom_Set
 1483 R Volcanic Aftershock
 1484 R Wide Open Range
 1485 R Zeal Charm
+1486 U Self-Assembler
+1487 R Adaptive Blessing
+1488 R Aesqus Benthic Oracle
+1489 R Antimagic Flux
+1490 R Arson
+1491 R Balga Sen Maneater
+1492 R Banish to the Shadows
+1493 R Barkmarrow Ghoul
+1494 R Battlemages Wand
+1495 R Bile Charm
+1496 R Cannibals Supper
+1497 R Chorus Summoner
+1498 R Conclave Guardian Grove
+1499 R Conspiracy Charm
+1500 R Crumble Away
+1501 R Crush to Bits
+1502 R Death of a Champion
+1503 R Disconcert
+1504 R Emmara Advocate for Peace
+1505 R End Dispute
+1506 R Falling Stars
+1507 R Fiery Fusillade
+1508 R Grim Progress
+1509 R Hang
+1510 R Hexmuddle Changeling
+1511 R Hound of Ulamog
+1512 R Ignoble End
+1513 R Justicars Sentence
+1514 R Lavinia Azorius Paragon
+1515 R Leap Through Time
+1516 R Legacy
+1517 R Lonely Atoll
+1518 R Love Lost
+1519 R Loxodon Militant
+1520 R Nyxborn Slayer
+1521 R Pelios Managorger
+1522 R Perish Song
+1523 R Pickpocket
+1524 R Sandstone Sentinel
+1525 R Scrape By
+1526 R Shrieking Chain Fiend
+1527 R Slipwhorl
+1528 R Smokescreen
+1529 R Sootwing Phoenix
+1530 R Speaker Zegana Utopian
+1531 R Spring Charm
+1532 R Starving Vorapede
+1533 R Stubborn Specter
+1534 R Unwelcome Visitation
+1535 R Withering Wail
 F1 L Forest
 F2 L Forest
 F3 L Forest

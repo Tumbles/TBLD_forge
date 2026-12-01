@@ -1,0 +1,6 @@
+Name:Arson
+ManaCost:R R
+Types:Sorcery
+A:SP$ Destroy | ValidTgts$ Plains | TgtPrompt$ Select target Plains | SubAbility$ DBDmg | SpellDescription$ Destroy target plains. This deals 3 damage to its controller.
+SVar:DBDmg:DB$ DealDamage | Defined$ TargetedController | NumDmg$ 3
+Oracle:Destroy target plains. This deals 3 damage to its controller.

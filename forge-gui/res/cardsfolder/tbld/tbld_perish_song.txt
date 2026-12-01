@@ -1,0 +1,7 @@
+Name:Perish Song
+ManaCost:W
+Types:Enchantment
+K:Vanishing:3
+T:Mode$ Sacrificed | ValidCard$ Card.Self+counters_EQ0_TIME | TriggerZones$ Battlefield,Graveyard | Execute$ TrigDestroy | TriggerDescription$ When you sacrifice this, if it had no time counters, destroy all creatures.
+SVar:TrigDestroy:DB$ DestroyAll | ValidCards$ Creature
+Oracle:Vanishing 3 (This enters with three time counters. At your upkeep, remove a time counter. When the last is removed, sacrifice it.)\nWhen you sacrifice this, if it had no time counters, destroy all creatures.

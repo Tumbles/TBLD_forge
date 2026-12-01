@@ -1,0 +1,12 @@
+Name:Spring Charm
+ManaCost:G G
+Types:Flash Sorcery Charm
+A:SP$ Charm | Choices$ DBSearch,DBLife,DBDig
+SVar:DBSearch:DB$ ChangeZone | Origin$ Library | Destination$ Battlefield | ChangeType$ Forest | ChangeNum$ 1 | Tapped$ True | SubAbility$ DBOppDraw | SpellDescription$ Search your library for a Forest card and put it into play tapped. Target opponent draws a card.
+SVar:DBOppDraw:DB$ Draw | ValidTgts$ Opponent | TgtPrompt$ Select target opponent | NumCards$ 1
+SVar:DBLife:DB$ GainLife | LifeAmount$ X | SpellDescription$ Gain life equal to 2 plus the number of lands you control.
+SVar:DBDig:DB$ Dig | Defined$ You | DigNum$ Y | ChangeNum$ 1 | ChangeValid$ Creature | Reveal$ True | DestinationZone$ Hand | DestinationZone2$ Library | RestRandomOrder$ True | SubAbility$ DBShuffle | SpellDescription$ Look at the top X cards of your library, where X is twice the number of lands you control. Reveal a creature card from among them, put it into your hand, then shuffle.
+SVar:DBShuffle:DB$ Shuffle | Defined$ You
+SVar:X:Count$Valid Land.YouCtrl/Plus.2
+SVar:Y:Count$Valid Land.YouCtrl/Times.2
+Oracle:Choose one —\n• Search your library for a Forest card and put it into play tapped. Target opponent draws a card.\n• Gain life equal to 2 plus the number of lands you control.\n• Look at the top X cards of your library, where X is twice the number of lands you control. Reveal a creature card from among them, put it into your hand, then shuffle.

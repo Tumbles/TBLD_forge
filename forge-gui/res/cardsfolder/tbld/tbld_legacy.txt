@@ -1,0 +1,12 @@
+Name:Legacy
+ManaCost:1 G G
+Types:Flash Enchantment Creature Elemental
+PT:2/3
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigCharm | TriggerDescription$ When this enters, choose one —
+SVar:TrigCharm:DB$ Charm | Choices$ DBShuffle,DBCounters
+SVar:DBShuffle:DB$ ChangeZoneAll | ValidTgts$ Player | TgtPrompt$ Select target player | ChangeType$ Card | Origin$ Graveyard | Destination$ Library | Shuffle$ True | SpellDescription$ Target player shuffles their graveyard into their library.
+SVar:DBCounters:DB$ PutCounter | ValidTgts$ Creature | TgtPrompt$ Select target creature | CounterType$ P1P1 | CounterNum$ 1 | SubAbility$ DBVig | SpellDescription$ Put a +1/+1 counter, a vigilance counter, and a reach counter on target creature.
+SVar:DBVig:DB$ PutCounter | Defined$ Targeted | CounterType$ Vigilance | CounterNum$ 1 | SubAbility$ DBReach
+SVar:DBReach:DB$ PutCounter | Defined$ Targeted | CounterType$ Reach | CounterNum$ 1
+K:Evoke:G ExileFromHand<1/Card.nonLand+Other/nonland card>
+Oracle:When this enters, choose one —\n• Target player shuffles their graveyard into their library.\n• Put a +1/+1 counter, a vigilance counter, and a reach counter on target creature.\nEvoke—G, Exile a nonland card from your hand.

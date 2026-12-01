@@ -1,0 +1,8 @@
+Name:Pickpocket
+ManaCost:1 B
+Types:Sorcery
+A:SP$ RevealHand | ValidTgts$ Player | TgtPrompt$ Select target player | SubAbility$ DBDiscard | SpellDescription$ Target player reveals their hand. You may have them discard a nonland card with mana value 3 or less of your choice. Otherwise, draw a card.
+SVar:DBDiscard:DB$ Discard | Defined$ Targeted | Mode$ RevealYouChoose | DiscardValid$ Card.nonLand+cmcLE3 | NumCards$ 1 | Optional$ True | RememberDiscarded$ True | SubAbility$ DBDraw
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 1 | ConditionDefined$ Remembered | ConditionPresent$ Card | ConditionCompare$ EQ0 | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:Target player reveals their hand. You may have them discard a nonland card with mana value 3 or less of your choice. Otherwise, draw a card.

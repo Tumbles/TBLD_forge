@@ -1,0 +1,9 @@
+Name:Conspiracy Charm
+ManaCost:B U R
+Types:Flash Sorcery Charm
+A:SP$ Charm | Choices$ DBBounce,DBDiscard,DBMana
+SVar:DBBounce:DB$ ChangeZone | Origin$ Battlefield | Destination$ Hand | ValidTgts$ Permanent | TgtPrompt$ Select target permanent | SubAbility$ DBScry | SpellDescription$ Return target permanent to its owner's hand. Scry 3.
+SVar:DBScry:DB$ Scry | ScryNum$ 3
+SVar:DBDiscard:DB$ Discard | ValidTgts$ Opponent | TgtPrompt$ Select target opponent | Mode$ RevealYouChoose | NumCards$ 1 | SpellDescription$ Target opponent reveals their hand and discards a card of your choice.
+SVar:DBMana:DB$ Mana | Produced$ U U B B R R | SpellDescription$ Add UUBBRR.
+Oracle:Choose one —\n• Return target permanent to its owner’s hand. Scry 3.\n• Target opponent reveals their hand and discards a card of your choice.\n• Add UUBBRR.

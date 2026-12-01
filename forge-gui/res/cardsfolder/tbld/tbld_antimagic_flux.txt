@@ -1,0 +1,6 @@
+Name:Antimagic Flux
+ManaCost:U R
+Types:Flash Sorcery
+R:Event$ Counter | ValidCard$ Card.Self | Layer$ CantHappen | Description$ This spell can't be countered.
+A:SP$ Counter | TargetType$ Spell | ValidTgts$ Enchantment,Sorcery | TgtPrompt$ Select target enchantment or sorcery spell | SpellDescription$ Counter target enchantment or sorcery spell.
+Oracle:This spell can’t be countered.\nCounter target enchantment or sorcery spell.

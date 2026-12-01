@@ -1,0 +1,6 @@
+Name:Fiery Fusillade
+ManaCost:1 R
+Types:Sorcery
+A:SP$ DamageAll | ValidCards$ Creature.OppCtrl | ValidPlayers$ Player.Opponent | NumDmg$ 1 | SpellDescription$ This deals 1 damage to each opponent and each creature your opponents control.
+K:Flashback:2 R
+Oracle:This deals 1 damage to each opponent and each creature your opponents control.\nFlashback 2R (You may cast this from your graveyard for its flashback cost. Then exile it.)

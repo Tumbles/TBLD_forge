@@ -1,0 +1,8 @@
+Name:Cannibals Supper
+ManaCost:1 B
+Types:Sorcery
+A:SP$ Sacrifice | ValidTgts$ Player | SacValid$ Creature | SacMessage$ creature | RememberSacrificed$ True | SubAbility$ DBFood | SpellDescription$ Target player sacrifices a creature. If they do, each player creates a Food token.
+SVar:DBFood:DB$ Token | TokenAmount$ 1 | TokenScript$ c_a_food_sac | TokenOwner$ Player | ConditionDefined$ Remembered | ConditionPresent$ Card | ConditionCompare$ GE1 | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+K:Flashback:5 B B
+Oracle:Target player sacrifices a creature. If they do, each player creates a Food token.\nFlashback 5BB (You may cast this from your graveyard for its flashback cost. Then exile it.)

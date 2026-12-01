@@ -1,0 +1,6 @@
+Name:Battlemages Wand
+ManaCost:1 R
+Types:Artifact
+A:AB$ DealDamage | Cost$ T Sac<1/CARDNAME> | ValidTgts$ Any | NumDmg$ 2 | SpellDescription$ This deals 2 damage to any target.
+A:AB$ PumpAll | Cost$ 1 R T | ValidCards$ Creature.YouCtrl | NumAtt$ +1 | SorcerySpeed$ True | SpellDescription$ Creatures you control get +1/+0 this turn. Can't be activated at flash speed.
+Oracle:T, Sacrifice this: This deals 2 damage to any target.\n1R, T: Creatures you control get +1/+0 this turn. Can’t be activated at flash speed.

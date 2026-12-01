@@ -1,0 +1,5 @@
+Name:Ignoble End
+ManaCost:B B
+Types:Flash Sorcery
+A:SP$ Destroy | ValidTgts$ Creature.nonAngel+nonDemon+nonCleric+nonKnight | TgtPrompt$ Select target non-Angel, non-Demon, non-Cleric, non-Knight creature | SpellDescription$ Destroy target non-Angel, non-Demon, non-Cleric, non-Knight creature.
+Oracle:Destroy target non-Angel, non-Demon, non-Cleric, non-Knight creature.

@@ -1,0 +1,7 @@
+Name:Banish to the Shadows
+ManaCost:1 B
+Types:Flash Sorcery
+A:SP$ ChangeZone | Origin$ Battlefield | Destination$ Exile | ValidTgts$ Creature.powerLE3 | TgtPrompt$ Select target creature with power 3 or less | SubAbility$ DBGain | SpellDescription$ Exile target creature with power 3 or less. Gain 3 life if you've cast another black spell this turn.
+SVar:DBGain:DB$ GainLife | Defined$ You | LifeAmount$ 3 | ConditionCheckSVar$ X | ConditionSVarCompare$ GE2
+SVar:X:Count$ThisTurnCast_Card.Black+YouCtrl
+Oracle:Exile target creature with power 3 or less. Gain 3 life if you've cast another black spell this turn.

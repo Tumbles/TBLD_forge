@@ -1,0 +1,7 @@
+Name:Unwelcome Visitation
+ManaCost:W
+Types:Sorcery
+A:SP$ ChangeZone | Origin$ Battlefield | Destination$ Exile | ValidTgts$ Creature | TgtPrompt$ Select target creature | SubAbility$ DBSpirit | SpellDescription$ Exile target creature. Its controller creates a 1/1 white Spirit token with flying.
+SVar:DBSpirit:DB$ Token | TokenAmount$ 1 | TokenScript$ w_1_1_spirit_flying | TokenOwner$ TargetedController
+K:Flashback:5 W
+Oracle:Exile target creature. Its controller creates a 1/1 white Spirit token with flying.\nFlashback 5W (You may cast this from your graveyard for its flashback cost. Then exile it.)

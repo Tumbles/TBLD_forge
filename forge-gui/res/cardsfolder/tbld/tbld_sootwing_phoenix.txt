@@ -1,0 +1,10 @@
+Name:Sootwing Phoenix
+ManaCost:1 R R
+Types:Creature Elemental Bird
+PT:2/2
+K:Flying
+K:Haste
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigBlight | TriggerDescription$ When this enters, each opponent creates a Blight token. (They are enchantments with "At your end step, lose 1 life" and "2: Exile this.")
+SVar:TrigBlight:DB$ Token | TokenAmount$ 1 | TokenScript$ tbld_e_blight | TokenOwner$ Opponent
+S:Mode$ Continuous | Affected$ Card.Self | AffectedZone$ Graveyard | EffectZone$ Graveyard | MayPlay$ True | IsPresent$ Permanent.Blight+token+OppCtrl | Description$ As long as an opponent controls a Blight token, you may cast this from your graveyard.
+Oracle:Flying, haste\nWhen this enters, each opponent creates a Blight token. (They are enchantments with "At your end step, lose 1 life" and "2: Exile this.")\nAs long as an opponent controls a Blight token, you may cast this from your graveyard.

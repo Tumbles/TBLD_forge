@@ -1,0 +1,7 @@
+Name:Stubborn Specter
+ManaCost:U
+Types:Creature Spirit
+PT:1/1
+K:Flying
+A:AB$ Counter | Cost$ U Sac<1/CARDNAME> | TargetType$ Spell,Activated,Triggered | ValidTgts$ Card | TargetValidTargeting$ You,Creature.YouCtrl | TgtPrompt$ Select target spell or ability that targets you or a creature you control | SpellDescription$ Counter target spell or ability that targets you or a creature you control.
+Oracle:Flying\nU, Sacrifice this: Counter target spell or ability that targets you or a creature you control.

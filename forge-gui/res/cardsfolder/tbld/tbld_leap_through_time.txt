@@ -1,0 +1,10 @@
+Name:Leap Through Time
+ManaCost:X U
+Types:Flash Sorcery
+K:Delve
+A:SP$ ChooseCard | Defined$ You | Choices$ Permanent.YouCtrl | ChoiceZone$ Battlefield | Amount$ X | Mandatory$ True | ChoiceTitle$ Choose the permanents you keep | RememberChosen$ True | SubAbility$ DBSac | SpellDescription$ Sacrifice all but X permanents you control. Take an extra turn after this one.
+SVar:DBSac:DB$ SacrificeAll | ValidCards$ Permanent.YouCtrl+!IsRemembered | SubAbility$ DBTurn
+SVar:DBTurn:DB$ AddTurn | NumTurns$ 1 | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+SVar:X:Count$xPaid
+Oracle:Delve (Each card you exile from your graveyard while casting this pays for 1.)\nSacrifice all but X permanents you control. Take an extra turn after this one.

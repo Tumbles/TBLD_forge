@@ -1,0 +1,12 @@
+Name:Love Lost
+ManaCost:1 B B
+Types:Sorcery
+A:SP$ NameCard | Defined$ You | AILogic$ NamedExile | ValidCards$ Enchantment | ValidDescription$ enchantment | SubAbility$ ExileHand | SpellDescription$ Choose an enchantment card name. Search target opponent's graveyard, hand, and library for any number of cards with that name and exile them. | StackDescription$ SpellDescription
+SVar:ExileHand:DB$ ChangeZone | ValidTgts$ Opponent | Origin$ Hand | Destination$ Exile | DefinedPlayer$ TargetedPlayer | ChangeType$ Card.NamedCard | ChangeNum$ NumInHand | Chooser$ You | SubAbility$ ExileLib | StackDescription$ None
+SVar:ExileLib:DB$ ChangeZone | Origin$ Library | Destination$ Exile | DefinedPlayer$ TargetedPlayer | ChangeType$ Card.NamedCard | ChangeNum$ NumInLib | Chooser$ You | Shuffle$ True | SubAbility$ ExileYard | StackDescription$ None
+SVar:ExileYard:DB$ ChangeZone | Origin$ Graveyard | Destination$ Exile | DefinedPlayer$ TargetedPlayer | ChangeType$ Card.NamedCard | ChangeNum$ NumInYard | Chooser$ You | Hidden$ True | StackDescription$ None
+SVar:NumInHand:TargetedPlayer$CardsInHand
+SVar:NumInLib:TargetedPlayer$CardsInLibrary
+SVar:NumInYard:TargetedPlayer$CardsInGraveyard
+AI:RemoveDeck:All
+Oracle:Choose an enchantment card name. Search target opponent's graveyard, hand, and library for any number of cards with that name and exile them.

@@ -1,0 +1,10 @@
+Name:Falling Stars
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ This enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigPay | TriggerDescription$ When this enters, you may pay 4WW. When you do, if this is in play, exile all creatures.
+SVar:TrigPay:DB$ ImmediateTrigger | UnlessCost$ 4 W W | UnlessPayer$ You | UnlessSwitched$ True | Execute$ DBExile | ConditionDefined$ Self | ConditionPresent$ Card.Self+inZoneBattlefield | TriggerDescription$ When you do, if this is in play, exile all creatures.
+SVar:DBExile:DB$ ChangeZoneAll | ChangeType$ Creature | Origin$ Battlefield | Destination$ Exile
+A:AB$ Mana | Cost$ T | Produced$ W | SpellDescription$ Add W.
+Oracle:This enters tapped.\nWhen this enters, you may pay 4WW. When you do, if this is in play, exile all creatures.\nT: Add W.

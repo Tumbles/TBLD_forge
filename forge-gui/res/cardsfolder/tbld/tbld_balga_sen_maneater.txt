@@ -1,0 +1,9 @@
+Name:Balga Sen Maneater
+ManaCost:1 G
+Types:Creature Hydra
+PT:1/3
+S:Mode$ MinMaxBlocker | ValidCard$ Card.Self | Max$ 1 | Description$ This can't be blocked by more than one creature.
+T:Mode$ DamageDone | ValidTarget$ Card.Self | TriggerZones$ Battlefield | Execute$ TrigPut | TriggerDescription$ Whenever this is dealt damage, put that many +1/+1 counters on it. (It must survive the damage to get the counters.)
+SVar:TrigPut:DB$ PutCounter | Defined$ Self | CounterType$ P1P1 | CounterNum$ X
+SVar:X:TriggerCount$DamageAmount
+Oracle:This cant be blocked by more than one creature.\nWhenever this is dealt damage, put that many +1/+1 counters on it. (It must survive the damage to get the counters.)

@@ -1301,9 +1301,9 @@ tags=CHANGED NEW MERFOLK
 
 [Barkmarrow Ghoul]
 cost=2G
-type=Creature - Zombie Plant
+type=Creature - Plant Zombie
 pt=1/3
-text=When this enters, mill two cards, then draw a card. (Put the top two cards of your library into your graveyard.)\nScavenge G (G, Exile this from your graveyard: Put a number of +1/+1 counters equal to this card's power on target creature. Can't be activated at flash speed.)
+text=When this enters, mill two cards, then draw a card. (Put the top two cards of your library into your graveyard.)\nScavenge G (G, Exile this from your graveyard: Put a number of +1/+1 counters equal to this card’s power on target creature. Scavenge only as a sorcery.)
 rarity=Rare
 color=G
 tags=ZOMBIE PLUSCOUNTER PLANT
@@ -2790,7 +2790,7 @@ tags=RAT
 cost=GGWW
 type=Creature - Nymph
 pt=2/2
-text=When this enters, choose one -\n• Create a 4/4 green Rhino creature token with trample.\n• Create two 2/2 white Elf Knight creature tokens with vigilance.
+text=When this enters, choose one -\n• Create a 4/4 green Rhino token with trample.\n• Create two 2/2 white Elf Knight tokens with vigilance.
 rarity=Rare
 color=MGW
 tags=ELF
@@ -8362,7 +8362,7 @@ tags=SPLIT
 
 [Hang]
 cost=1B
-type=Flash Sorcery
+type=Sorcery
 text=Destroy target creature that has two or more creature types.\nPlot B (You may pay B and exile this from your hand. Cast it as a nonflash spell on a later turn without paying its mana cost. Can’t plot at flash speed.)
 rarity=Rare
 color=B
@@ -18430,9 +18430,9 @@ tags=ADDED NEW
 
 [Slipwhorl]
 cost=1UUU
-type=Enchantment Creature - Elemental
+type=Flash Enchantment Creature - Elemental
 pt=3/2
-text=When this enters, return target permanent to its owners hand.\nThis cant be blocked.\nEvoke UU (You may cast this for its evoke cost. If you do, its sacrificed when it enters.)
+text=When this enters, return target permanent to its owner’s hand.\nThis can’t be blocked.\nEvoke UU (You may cast this for its evoke cost. If you do, sacrifice it when it enters.)
 rarity=Rare
 color=U
 

@@ -1,0 +1,8 @@
+Name:Disconcert
+ManaCost:U
+Types:Flash Sorcery
+K:Multikicker:Discard<1/Card>
+A:SP$ Counter | TargetType$ Spell | ValidTgts$ Card | TgtPrompt$ Select target spell | UnlessCost$ Y | UnlessPayer$ TargetedController | SpellDescription$ Counter target spell unless its controller pays 4 for each time this was kicked.
+SVar:X:Count$TimesKicked
+SVar:Y:SVar$X/Times.4
+Oracle:Multikicker—Discard a card. (You may discard a card in addition to any other costs any number of times as you cast this.)\nCounter target spell unless its controller pays 4 for each time this was kicked.

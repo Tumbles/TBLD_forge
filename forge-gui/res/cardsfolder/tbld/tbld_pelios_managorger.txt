@@ -1,0 +1,9 @@
+Name:Pelios Managorger
+ManaCost:2 G G
+Types:Legendary Creature Hydra
+PT:3/5
+K:Trample
+A:AB$ Regenerate | Cost$ 2 G | Defined$ Self | SpellDescription$ Regenerate this.
+T:Mode$ TapsForMana | ValidCard$ Land.YouCtrl | TriggerZones$ Battlefield | Static$ True | IsPresent$ Card.Self+dealtDamageToOppThisTurn,Card.Self+dealtDamageToYouThisTurn | Execute$ TrigMana | TriggerDescription$ As long as this dealt damage to a player this turn, if a land you control is tapped for mana, add an additional G.
+SVar:TrigMana:DB$ Mana | Produced$ G | Amount$ 1
+Oracle:Trample\n2G: Regenerate this.\nAs long as this dealt damage to a player this turn, if a land you control is tapped for mana, add an additional G.

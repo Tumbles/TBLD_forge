@@ -1,0 +1,8 @@
+Name:Lavinia Azorius Paragon
+ManaCost:WU WU
+Types:Legendary Creature Human Knight
+PT:2/2
+T:Mode$ Attacks | ValidCard$ Card.Self | Execute$ TrigDetain | TriggerDescription$ Whenever this attacks, detain up to one target nonland permanent. (Until your next turn, it can't attack or block and its activated abilities can't be activated.)
+SVar:TrigDetain:DB$ Detain | ValidTgts$ Permanent.nonLand | TargetMin$ 0 | TargetMax$ 1 | TgtPrompt$ Select up to one target nonland permanent
+A:AB$ Counter | Cost$ Sac<1/CARDNAME> | TargetType$ Spell | ValidTgts$ Card.nonCreature | TgtPrompt$ Select target noncreature spell | UnlessCost$ 1 | UnlessPayer$ TargetedController | SpellDescription$ Counter target noncreature spell unless its controller pays 1.
+Oracle:Whenever this attacks, detain up to one target nonland permanent. (Until your next turn, it can't attack or block and its activated abilities can't be activated.)\nSacrifice this: Counter target noncreature spell unless its controller pays 1.

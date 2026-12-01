@@ -1,0 +1,9 @@
+Name:Barkmarrow Ghoul
+ManaCost:2 G
+Types:Creature Plant Zombie
+PT:1/3
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigMill | TriggerDescription$ When this enters, mill two cards, then draw a card. (Put the top two cards of your library into your graveyard.)
+SVar:TrigMill:DB$ Mill | NumCards$ 2 | Defined$ You | SubAbility$ DBDraw
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 1
+K:Scavenge:G
+Oracle:When this enters, mill two cards, then draw a card. (Put the top two cards of your library into your graveyard.)\nScavenge G (G, Exile this from your graveyard: Put a number of +1/+1 counters equal to this card’s power on target creature. Scavenge only as a sorcery.)

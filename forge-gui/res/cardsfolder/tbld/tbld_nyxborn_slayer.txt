@@ -1,0 +1,9 @@
+Name:Nyxborn Slayer
+ManaCost:1 B
+Types:Enchantment Creature Minotaur
+PT:2/3
+K:Menace
+S:Mode$ CantBlockBy | ValidAttacker$ Creature | ValidBlocker$ Creature.Self | Description$ This can't block.
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Enchantment.YouCtrl | TriggerZones$ Battlefield | Execute$ TrigSac | TriggerDescription$ Constellation — Whenever this or another enchantment enters under your control, each player sacrifices a creature.
+SVar:TrigSac:DB$ Sacrifice | Defined$ Player | SacValid$ Creature | SacMessage$ creature
+Oracle:Menace (This can’t be blocked except by two or more creatures.)\nThis can’t block.\nConstellation — Whenever this or another enchantment enters under your control, each player sacrifices a creature.

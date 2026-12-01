@@ -1,0 +1,9 @@
+Name:Adaptive Blessing
+ManaCost:1 G W
+Types:Enchantment Aura
+K:Enchant creature
+A:SP$ Attach | ValidTgts$ Creature | AILogic$ Pump
+T:Mode$ Phase | Phase$ BeginCombat | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigPut | TriggerDescription$ At your beginning of combat step, choose a counter from among hexproof, lifelink, reach, trample, vigilance, and +1/+1. Put a counter of that kind on enchanted creature. Repeat this process once.
+SVar:TrigPut:DB$ PutCounter | Defined$ Enchanted | CounterTypes$ ChosenFromList | TypeList$ Hexproof,Lifelink,Reach,Trample,Vigilance,P1P1 | CounterNum$ 1 | SubAbility$ TrigPut2
+SVar:TrigPut2:DB$ PutCounter | Defined$ Enchanted | CounterTypes$ ChosenFromList | TypeList$ Hexproof,Lifelink,Reach,Trample,Vigilance,P1P1 | CounterNum$ 1
+Oracle:Enchant creature\nAt your beginning of combat step, choose a counter from among hexproof, lifelink, reach, trample, vigilance, and +1/+1. Put a counter of that kind on enchanted creature. Repeat this process once.

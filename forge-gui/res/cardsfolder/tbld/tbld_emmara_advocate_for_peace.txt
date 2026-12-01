@@ -1,0 +1,8 @@
+Name:Emmara Advocate for Peace
+ManaCost:G W
+Types:Legendary Creature Elf Cleric
+PT:2/2
+K:Convoke
+K:Ward:2
+R:Event$ DamageDone | ActiveZones$ Battlefield | ValidTarget$ Creature.YouCtrl+Other | IsCombat$ False | Prevent$ True | Description$ Prevent all noncombat damage that would be dealt to other creatures you control.
+Oracle:Convoke (Your creatures can help cast this. Each creature you tap while casting this pays for 1 or one mana of that creature’s color.)\nWard 2\nPrevent all noncombat damage that would be dealt to other creatures you control.

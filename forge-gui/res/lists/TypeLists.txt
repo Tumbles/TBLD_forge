@@ -397,6 +397,7 @@ Vengeance
 [EnchantmentTypes]
 Aura:Auras
 Background
+Blight:Blights
 Cartouche
 Case
 Class

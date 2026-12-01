@@ -1,0 +1,8 @@
+Name:Hound of Ulamog
+ManaCost:9
+Types:Creature Eldrazi
+PT:6/3
+T:Mode$ SpellCast | ValidCard$ Card.Self | Execute$ TrigExile | TriggerDescription$ When you cast this, target opponent exiles three permanents they control and/or cards from their hand.
+SVar:TrigExile:DB$ ChangeZone | ValidTgts$ Opponent | TgtPrompt$ Select target opponent | Origin$ Battlefield,Hand | Destination$ Exile | DefinedPlayer$ Targeted | Chooser$ Targeted | ChangeType$ Permanent.TargetedPlayerCtrl,Card.TargetedPlayerCtrl+inZoneHand | ChangeNum$ 3 | Mandatory$ True | Hidden$ True
+S:Mode$ MinMaxBlocker | ValidCard$ Creature.Self | Min$ 3 | Description$ This can't be blocked except by three or more creatures.
+Oracle:When you cast this, target opponent exiles three permanents they control and/or cards from their hand.\nThis can't be blocked except by three or more creatures.

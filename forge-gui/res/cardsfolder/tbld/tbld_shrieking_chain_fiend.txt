@@ -1,0 +1,9 @@
+Name:Shrieking Chain Fiend
+ManaCost:2 B
+Types:Creature Demon
+PT:3/2
+T:Mode$ Drawn | ValidCard$ Card | FirstCardInDrawStep$ False | TriggerZones$ Battlefield | Execute$ TrigDiscard | TriggerDescription$ Whenever a player draws a card other than the first one they draw in their draw step, that player discards a card.
+SVar:TrigDiscard:DB$ Discard | Defined$ TriggeredPlayer | NumCards$ 1 | Mode$ TgtChoose
+T:Mode$ Discarded | ValidCard$ Card | TriggerZones$ Battlefield | Execute$ TrigLose | TriggerDescription$ Whenever a player discards a card, they lose 2 life.
+SVar:TrigLose:DB$ LoseLife | Defined$ TriggeredCardController | LifeAmount$ 2
+Oracle:Whenever a player draws a card other than the first one they draw in their draw step, that player discards a card.\nWhenever a player discards a card, they lose 2 life.

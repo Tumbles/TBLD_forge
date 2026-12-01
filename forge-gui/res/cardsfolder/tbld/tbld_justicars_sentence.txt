@@ -1,0 +1,7 @@
+Name:Justicars Sentence
+ManaCost:1 W
+Types:Enchantment
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigExile | OptionalDecider$ You | TriggerDescription$ When this enters, you may exile target nonland permanent with mana value 3 or less until this leaves play.
+SVar:TrigExile:DB$ ChangeZone | Origin$ Battlefield | Destination$ Exile | ValidTgts$ Permanent.nonLand+cmcLE3 | TgtPrompt$ Select target nonland permanent with mana value 3 or less | Duration$ UntilHostLeavesPlay
+A:AB$ Token | Cost$ 3 W Sac<1/CARDNAME> | TokenAmount$ 1 | TokenScript$ tbld_w_3_3_angel_flying_vigilance | TokenOwner$ You | SpellDescription$ Create a 3/3 white Angel token with flying and vigilance.
+Oracle:When this enters, you may exile target nonland permanent with mana value 3 or less until this leaves play.\n3W, Sacrifice this: Create a 3/3 white Angel token with flying and vigilance.

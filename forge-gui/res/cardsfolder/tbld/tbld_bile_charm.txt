@@ -1,0 +1,11 @@
+Name:Bile Charm
+ManaCost:B
+Types:Flash Sorcery Charm
+A:SP$ Charm | Choices$ DBTokens,DBLose,DBDestroy
+SVar:DBTokens:DB$ DestroyAll | ValidCards$ Card.token+YouDontCtrl | SpellDescription$ Destroy all tokens you don't control.
+SVar:DBLose:DB$ LoseLife | ValidTgts$ Player | TgtPrompt$ Select target player | LifeAmount$ X | SubAbility$ DBGain | SpellDescription$ Target player loses 1 life for each spell they have cast this turn and you gain that much life.
+SVar:DBGain:DB$ GainLife | Defined$ You | LifeAmount$ X
+SVar:X:Count$ThisTurnCast_Card.TargetedPlayerCtrl
+SVar:DBDestroy:DB$ Destroy | ValidTgts$ Enchantment | TgtPrompt$ Select target enchantment | SubAbility$ DBTreasure | SpellDescription$ Destroy target enchantment. Its controller creates a Treasure token.
+SVar:DBTreasure:DB$ Token | TokenAmount$ 1 | TokenScript$ c_a_treasure_sac | TokenOwner$ TargetedController
+Oracle:Choose one —\n• Destroy all tokens you don’t control.\n• Target player loses 1 life for each spell they have cast this turn and you gain that much life.\n• Destroy target enchantment. Its controller creates a Treasure token.

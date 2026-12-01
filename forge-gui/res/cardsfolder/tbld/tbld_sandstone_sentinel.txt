@@ -1,0 +1,12 @@
+Name:Sandstone Sentinel
+ManaCost:4
+Types:Artifact Creature Golem
+PT:4/4
+R:Event$ Draw | ActiveZones$ Graveyard | ValidPlayer$ You | CheckSVar$ X | SVarCompare$ EQ0 | ReplaceWith$ Return | Description$ As long as this is in your graveyard, if you would draw a card while your library has no cards in it, return this to play instead. If you do, shuffle your graveyard into your library, then draw four cards.
+SVar:Return:DB$ ChangeZone | Defined$ Self | Origin$ Graveyard | Destination$ Battlefield | RememberChanged$ True | SubAbility$ DBShuf
+SVar:DBShuf:DB$ ChangeZoneAll | ChangeType$ Card.YouOwn | Origin$ Graveyard | Destination$ Library | ConditionDefined$ Remembered | ConditionPresent$ Card | ConditionCompare$ GE1 | SubAbility$ DBShuffle
+SVar:DBShuffle:DB$ Shuffle | Defined$ You | ConditionDefined$ Remembered | ConditionPresent$ Card | ConditionCompare$ GE1 | SubAbility$ DBDraw
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 4 | ConditionDefined$ Remembered | ConditionPresent$ Card | ConditionCompare$ GE1 | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+SVar:X:Count$InYourLibrary
+Oracle:As long as this is in your graveyard, if you would draw a card while your library has no cards in it, return this to play instead. If you do, shuffle your graveyard into your library, then draw four cards.

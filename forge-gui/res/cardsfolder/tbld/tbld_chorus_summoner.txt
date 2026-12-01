@@ -1,0 +1,9 @@
+Name:Chorus Summoner
+ManaCost:G G W W
+Types:Creature Nymph
+PT:2/2
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigCharm | TriggerDescription$ When this enters, choose one -
+SVar:TrigCharm:DB$ Charm | Choices$ DBRhino,DBElves
+SVar:DBRhino:DB$ Token | TokenAmount$ 1 | TokenScript$ g_4_4_rhino_trample | TokenOwner$ You | SpellDescription$ Create a 4/4 green Rhino token with trample.
+SVar:DBElves:DB$ Token | TokenAmount$ 2 | TokenScript$ tbld_w_2_2_elf_knight_vigilance | TokenOwner$ You | SpellDescription$ Create two 2/2 white Elf Knight tokens with vigilance.
+Oracle:When this enters, choose one -\n• Create a 4/4 green Rhino token with trample.\n• Create two 2/2 white Elf Knight tokens with vigilance.

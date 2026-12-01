@@ -1,0 +1,6 @@
+Name:Crush to Bits
+ManaCost:R R
+Types:Sorcery
+A:SP$ Destroy | ValidTgts$ Artifact.nonLand+nonCreature | TgtPrompt$ Select target nonland, noncreature artifact | SubAbility$ DBDraw | SpellDescription$ Destroy target nonland, noncreature artifact.
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 1 | SpellDescription$ Draw a card.
+Oracle:Destroy target nonland, noncreature artifact.\nDraw a card.

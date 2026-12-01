@@ -6,7 +6,9 @@ Abzan Ascendancy
 Academy Loremaster
 Academy Nuisance
 Active Eruptions
+Adaptive Blessing
 Adorned Pouncer
+Aesqus Benthic Oracle
 Aether Hub
 Aether Snap
 Aetherflux Conduit
@@ -35,6 +37,7 @@ Ancient Seal
 Angelic Exaltation
 Angelic Gift
 Annul
+Antimagic Flux
 Apex Altisaur
 Apex of Power
 Apocalypse
@@ -62,6 +65,7 @@ Army of the Damned
 Arrest
 Arresters Zeal
 Arrogant Slayer
+Arson
 Artful Maneuver
 Artisans Fountain
 As Foretold
@@ -94,6 +98,8 @@ Azorius Skyguard
 Azors Elocutors
 Back to Roots
 Backstab
+Balga Sen Maneater
+Banish to the Shadows
 Banishing Light
 Bankrupt in Blood
 Banners Raised
@@ -101,6 +107,7 @@ Bant Ascendancy
 Baral Chief of Compliance
 Barbed Lightning
 Barbed Merfolk
+Barkmarrow Ghoul
 Barrage Tyrant
 Basilica Bell-Haunt
 Basilica Guildmage
@@ -110,6 +117,7 @@ Battle Hymn
 Battle Screech
 Battlefield Thaumaturge
 Battlegrace Angel
+Battlemages Wand
 Battlewise Hoplite
 Bazaar Trademage
 Bazaar of Urshad
@@ -123,6 +131,7 @@ Beneficent Ancestor
 Benthic Infiltrator
 Besieged Battlements
 Bestial Rancor
+Bile Charm
 Binding Mummy
 Biovisionary
 Birthing Hulk
@@ -190,6 +199,7 @@ Callous Bloodmage
 Callous Oppression
 Campus Renovation
 Candelabra of Tawnos
+Cannibals Supper
 Capricious Idol
 Capsize
 Captain Ripley Vance
@@ -213,6 +223,7 @@ Charcoal Diamond
 Charging Badger
 Chart a Course
 Chimeric Mass
+Chorus Summoner
 Chromanticore
 Chromatic Bauble
 Chronoboost
@@ -236,10 +247,12 @@ Commune with the Gods
 Composer of Spring
 Concentrate
 Conclave Equenaut
+Conclave Guardian Grove
 Condescend
 Conduit Goblin
 Confirm Suspicions
 Confound
+Conspiracy Charm
 Consulate Crackdown
 Consulate Turret
 Copper Myr
@@ -259,8 +272,10 @@ Creeping Renaissance
 Creepy Decor
 Cruel Celebrant
 Cruel Reality
+Crumble Away
 Crumbling Necropolis
 Crush of Wurms
+Crush to Bits
 Cryptborn Horror
 Cryptolith Rite
 Crystal Vein
@@ -293,6 +308,7 @@ Deadbridge Goliath
 Deadeye Harpooner
 Deadly Recluse
 Death Frenzy
+Death of a Champion
 Death-Hood Cobra
 Deathblow
 Deathless Behemoth
@@ -325,6 +341,7 @@ Diffuse
 Dimir Aqueduct
 Direct Current
 Disciple of the Vault
+Disconcert
 Discordant Piper
 Disdainful Stroke
 Disfigure
@@ -396,6 +413,8 @@ Elvish Visionary
 Emberform Changeling
 Embernut Orchard
 Emergent Sequence
+Emmara Advocate for Peace
+End Dispute
 Endless Ranks of the Dead
 Enlightened Ascetic
 Enter the Unknown
@@ -432,6 +451,7 @@ Falkenrath Gorger
 Falkenrath Marauders
 Falkenrath Perforator
 Fall of the Thran
+Falling Stars
 Fallow Earth
 False Cure
 Famished Paladin
@@ -449,6 +469,7 @@ Fertile Ground
 Festering Goblin
 Field of Ruin
 Fierce Empath
+Fiery Fusillade
 Fiery Temper
 Fire Diamond
 Fire Giants Fury
@@ -587,6 +608,7 @@ Gray Merchant of Asphodel
 Greenbelt Rampager
 Greenweald Advocate
 Greenweaver Druid
+Grim Progress
 Grim Revenant
 Grip of Desolation
 Groundswell
@@ -598,6 +620,7 @@ Guild Globe
 Gurgling Mill
 Hall of Tagsin
 Hammer of MatSelesnya
+Hang
 Hard Evidence
 Hardened Tactician
 Harpoon Sniper
@@ -618,6 +641,7 @@ Herald of Kozilek
 Herald of the Pantheon
 Hermit Shack
 Heroic Reinforcements
+Hexmuddle Changeling
 Hexplate Golem
 Hidden Herbalists
 Hidetsugus Second Rite
@@ -638,6 +662,7 @@ Hordeling Outburst
 Horned Kavu
 Horribly Awry
 Hound of Griselbrand
+Hound of Ulamog
 Howl of the Horde
 Hullbreaker Horror
 Hunger of the Howlpack
@@ -652,6 +677,7 @@ Ideas Unbound
 Idol of Oblivion
 Idyllic Tutor
 Igniclasm
+Ignoble End
 Illness in the Ranks
 Illusion of Choice
 Illusionary Armor
@@ -698,6 +724,7 @@ Jungle Basin
 Jungle Shrine
 Jungleborn Pioneer
 Junkshop Assistant
+Justicars Sentence
 Justice
 Kalameets Gaze
 Kalonian Tusker
@@ -723,11 +750,14 @@ Lantern of Insight
 Lathnu Hellion
 Lava Coil
 Lava Dart
+Lavinia Azorius Paragon
 Lay Claim
 Lazav Wearer of Faces
 Leaden Myr
 League Electro-Reactor
+Leap Through Time
 Ledev Guardian
+Legacy
 Leonin Arbiter
 Leyfire
 Lifelink
@@ -739,10 +769,13 @@ Lilianas Steward
 Llanowar Stalker
 Lock and Load
 Logic Knot
+Lonely Atoll
 Longtusk Cub
 Look Upon the Dark
 Lord of the Accursed
 Lotus Cobra
+Love Lost
+Loxodon Militant
 Lucid Dreams
 Lullmage Mentor
 Lunar Charm
@@ -888,6 +921,7 @@ Nyleas Colossus
 Nyxborn Hydra
 Nyxborn Rollicker
 Nyxborn Shieldmate
+Nyxborn Slayer
 Nyxborn Triton
 Oathsworn Vampire
 Obeka Brute Chronologist
@@ -924,9 +958,11 @@ Parasitic Sprouts
 Pardic Dragon
 Part the Waterveil
 Peema Aether-Seer
+Pelios Managorger
 Perilous Myr
 Perilous Predicament
 Perilous Vault
+Perish Song
 Perpetual Timepiece
 Persistent Petitioners
 Pestermite
@@ -936,6 +972,7 @@ Phalanx Leader
 Phantasmal Dreadmaw
 Phantom Carriage
 Phyrexian Negator
+Pickpocket
 Pieces of the Puzzle
 Piper of the Swarm
 Pitiless Carnage
@@ -1068,6 +1105,7 @@ Salvage Drone
 Salvage Slasher
 Salvage Titan
 Sanctum Seeker
+Sandstone Sentinel
 Satyr Hoplite
 Satyr Rambler
 Satyr Wayfinder
@@ -1081,6 +1119,7 @@ Scholar of the Ages
 Scion of the Swarm
 Scorch
 Scrap Mastery
+Scrape By
 Scrappy Myr
 Scroll Thief
 Scrounge
@@ -1103,6 +1142,7 @@ Seismic Spike
 Seize the Spoils
 Selesnya Eulogist
 Selesnya Sanctuary
+Self-Assembler
 Sentinel Totem
 Sentinels Eyes
 Serrated Scorpion
@@ -1123,6 +1163,7 @@ Shoreline Looter
 Show and Tell
 Shriekgeist
 Shrieking Affliction
+Shrieking Chain Fiend
 Shrivel
 Sibsig Muckdraggers
 Sidisis Faithful
@@ -1155,9 +1196,11 @@ Slice and Dice
 Slime Molding
 Slimebind
 Slippery Bogle
+Slipwhorl
 Slobad Iron Goblin
 Sludge Crawler
 Smallpox
+Smokescreen
 Smothering Abomination
 Sol Talisman
 Solar Charm
@@ -1168,6 +1211,7 @@ Somber Pause
 Song of the Dryads
 Song of the Worldsoul
 Songs of the Damned
+Sootwing Phoenix
 Soul Dowsing
 Soul of Eternity
 Souldrinker
@@ -1178,6 +1222,7 @@ Sovereign Estate
 Sower of Temptation
 Sowing Salt
 Sparkling Bay
+Speaker Zegana Utopian
 Spectral Arcanist
 Spectral Interference
 Spectral Steel
@@ -1195,6 +1240,7 @@ Spoils of the Vault
 Spooky Villa
 Spore Frog
 Sporecrown Thallid
+Spring Charm
 Spring-Leaf Avenger
 Spyglass Siren
 Squadron Hawk
@@ -1206,6 +1252,7 @@ Stand Together
 Standardize
 Starlit Mantle
 Starnheim Aspirant
+Starving Vorapede
 Stasis
 Staunch Naturalist
 Steady Progress
@@ -1232,6 +1279,7 @@ Strength of the Pack
 Stroke of Midnight
 Stromkirk Condemned
 Strongarm Monk
+Stubborn Specter
 Submerged Tower
 Subvert
 Sudden Disintegration
@@ -1362,6 +1410,7 @@ Unnatural Predation
 Unpiphany
 Unstable Geyser
 Unsummon
+Unwelcome Visitation
 Urabrask Heretic Praetor
 Urtet Remnant of Memnarch
 Utter End
@@ -1430,6 +1479,7 @@ Wish
 Wishclaw Talisman
 Wispweaver Angel
 Witchs Oven
+Withering Wail
 Withering Woods
 Withstand Death
 Wits End

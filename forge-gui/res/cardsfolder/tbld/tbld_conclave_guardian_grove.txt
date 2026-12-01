@@ -1,0 +1,8 @@
+Name:Conclave Guardian Grove
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ This enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+A:AB$ Mana | Cost$ 1 T | Produced$ G W | SpellDescription$ Add GW.
+A:AB$ Token | Cost$ G W T Sac<1/CARDNAME> | TokenAmount$ 1 | TokenScript$ gw_x_x_elemental_total_creatures | TokenOwner$ You | SorcerySpeed$ True | SpellDescription$ Create a green and white Elemental token with "This creature's power and toughness are each equal to the number of creatures you control." Can't be activated at flash speed.
+Oracle:This enters tapped.\n1, T: Add GW.\nGW, T, Sacrifice this: Create a green and white Elemental token with "This creature's power and toughness are each equal to the number of creatures you control." Can't be activated at flash speed.

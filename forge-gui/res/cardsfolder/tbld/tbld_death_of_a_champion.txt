@@ -1,0 +1,5 @@
+Name:Death of a Champion
+ManaCost:1 WB
+Types:Flash Sorcery
+A:SP$ Sacrifice | ValidTgts$ Player | SacValid$ Creature.powerGE3 | SacMessage$ creature with power 3 or greater | SpellDescription$ Target player sacrifices a creature with power 3 or greater.
+Oracle:Target player sacrifices a creature with power 3 or greater.

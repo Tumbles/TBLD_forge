@@ -1,0 +1,9 @@
+Name:Slipwhorl
+ManaCost:1 U U U
+Types:Flash Enchantment Creature Elemental
+PT:3/2
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigBounce | TriggerDescription$ When this enters, return target permanent to its owner’s hand.
+SVar:TrigBounce:DB$ ChangeZone | Origin$ Battlefield | Destination$ Hand | ValidTgts$ Permanent | TgtPrompt$ Select target permanent
+S:Mode$ CantBlockBy | ValidAttacker$ Creature.Self | Description$ This can’t be blocked.
+K:Evoke:U U
+Oracle:When this enters, return target permanent to its owner’s hand.\nThis can’t be blocked.\nEvoke UU (You may cast this for its evoke cost. If you do, sacrifice it when it enters.)

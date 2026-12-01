@@ -1,0 +1,7 @@
+Name:Withering Wail
+ManaCost:1 B B
+Types:Sorcery
+A:SP$ PumpAll | ValidCards$ Creature | NumAtt$ -2 | NumDef$ -2 | IsCurse$ True | SubAbility$ DBLose | SpellDescription$ All creatures get -2/-2 this turn. Lose 2 life.
+SVar:DBLose:DB$ LoseLife | Defined$ You | LifeAmount$ 2
+K:Transmute:B B
+Oracle:All creatures get -2/-2 this turn. Lose 2 life.\nTransmute BB (BB, Exile this from your hand: Search your library for a card with the same mana value as this, reveal it, and put it into your hand. Can’t transmute at flash speed.)

@@ -1,0 +1,6 @@
+Name:Hang
+ManaCost:1 B
+Types:Sorcery
+A:SP$ Destroy | ValidTgts$ Creature.numCreatureTypesGE2 | TgtPrompt$ Select target creature that has two or more creature types | SpellDescription$ Destroy target creature that has two or more creature types.
+K:Plot:B
+Oracle:Destroy target creature that has two or more creature types.\nPlot B (You may pay B and exile this from your hand. Cast it as a nonflash spell on a later turn without paying its mana cost. Can’t plot at flash speed.)
