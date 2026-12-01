@@ -1,0 +1,6 @@
+Name:Lone Silverwolf
+ManaCost:G
+Types:Creature Wolf
+PT:2/2
+S:Mode$ ReduceCost | ValidCard$ Card.OppCtrl | Type$ Spell | Amount$ 2 | ValidTarget$ Card.Self | EffectZone$ Battlefield | Description$ Spells your opponents control that target this cost {2} less.
+Oracle:Spells your opponents control that target this cost 2 less.

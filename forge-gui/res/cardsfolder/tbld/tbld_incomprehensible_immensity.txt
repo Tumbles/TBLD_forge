@@ -1,0 +1,5 @@
+Name:Incomprehensible Immensity
+ManaCost:9 G
+Types:Enchantment
+S:Mode$ Continuous | Affected$ Creature.YouCtrl | SetPower$ 10 | SetToughness$ 10 | Description$ Creatures you control have base power and toughness 10/10.
+Oracle:Creatures you control have base power and toughness 10/10.

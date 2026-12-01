@@ -1,0 +1,7 @@
+Name:Makindi Chieftain
+ManaCost:2 W W
+Types:Creature Minotaur Warrior
+PT:4/3
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Land.YouCtrl | TriggerZones$ Battlefield | Execute$ TrigPump | TriggerDescription$ Landfall - Whenever a land enters under your control, creatures you control get +1/+0 and gain first strike this turn.
+SVar:TrigPump:DB$ PumpAll | ValidCards$ Creature.YouCtrl | NumAtt$ +1 | KW$ First Strike
+Oracle:Landfall - Whenever a land enters under your control, creatures you control get +1/+0 and gain first strike this turn.

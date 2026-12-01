@@ -1,0 +1,10 @@
+Name:Honeypot Spider
+ManaCost:1 G
+Types:Flash Creature Spider
+PT:2/2
+K:Reach
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigFood | TriggerDescription$ Morbid — When this enters, create two Food tokens if a creature died this turn. (They’re artifacts with “2, T, Sacrifice this: Gain 3 life.”)
+SVar:TrigFood:DB$ Token | TokenAmount$ 2 | TokenScript$ c_a_food_sac | TokenOwner$ You | ConditionCheckSVar$ X | ConditionSVarCompare$ GE1
+SVar:X:Count$Morbid.1.0
+A:AB$ PutCounter | Cost$ G Sac<1/Food> | ValidTgts$ Creature | TgtPrompt$ Select target creature | CounterType$ P1P1 | CounterNum$ 1 | SpellDescription$ Put a +1/+1 counter on target creature.
+Oracle:Reach\nMorbid — When this enters, create two Food tokens if a creature died this turn. (They’re artifacts with “2, T, Sacrifice this: Gain 3 life.”)\nG, Sacrifice a Food: Put a +1/+1 counter on target creature.

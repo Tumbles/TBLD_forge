@@ -1,0 +1,6 @@
+Name:Enchantment Token
+ManaCost:no cost
+Colors:white
+Types:Enchantment
+S:Mode$ CantBeCast | ValidCard$ Card | Caster$ Player.Opponent | Condition$ PlayerTurn | Description$ During your turn, your opponents can't cast spells.
+Oracle:During your turn, your opponents can’t cast spells.

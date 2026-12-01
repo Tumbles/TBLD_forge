@@ -1,0 +1,10 @@
+Name:Jund Ascendancy
+ManaCost:B R G
+Types:Enchantment
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Land.YouCtrl | TriggerZones$ Battlefield | Execute$ TrigGoblin | TriggerDescription$ Landfall — Whenever a land enters under your control, create a 1/1 red Goblin token that can’t attack or block alone.
+SVar:TrigGoblin:DB$ Token | TokenScript$ tbld_r_1_1_goblin_alone | TokenOwner$ You
+T:Mode$ Phase | Phase$ Main1 | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigSac | TriggerDescription$ At your first main phase, you may sacrifice two lands. When you do, draw three cards.
+SVar:TrigSac:DB$ ImmediateTrigger | UnlessCost$ Sac<2/Land> | UnlessPayer$ You | UnlessSwitched$ True | Execute$ DBDraw | TriggerDescription$ When you do, draw three cards.
+SVar:DBDraw:DB$ Draw | NumCards$ 3 | Defined$ You
+A:AB$ Mana | Cost$ Sac<2/Creature> | Produced$ Combo B R G | Amount$ 3 | SpellDescription$ Add three mana in any combination of B, R, and G.
+Oracle:Landfall — Whenever a land enters under your control, create a 1/1 red Goblin token that can’t attack or block alone.\nAt your first main phase, you may sacrifice two lands. When you do, draw three cards.\nSacrifice two creatures: Add three mana in any combination of B, R, and G.

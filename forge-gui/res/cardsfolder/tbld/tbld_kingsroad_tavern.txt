@@ -1,0 +1,7 @@
+Name:Kingsroad Tavern
+ManaCost:no cost
+Types:Land
+A:AB$ Mana | Cost$ T | Produced$ C | SpellDescription$ Add C.
+A:AB$ ChangeZone | Cost$ T Sac<1/CARDNAME> | Origin$ Library | Destination$ Battlefield | ChangeType$ Land.hasABasicLandType | ChangeTypeDesc$ basic-typed land | ChangeNum$ 1 | CantBeCountered$ True | CheckSVar$ X | SVarCompare$ GE1 | SpellDescription$ Raid — Search your library for a basic-typed land card and put it into play. This ability can’t be countered. Activate only if you attacked this turn.
+SVar:X:Count$AttackersDeclared
+Oracle:T: Add C.\nRaid — T, Sacrifice this: Search your library for a basic-typed land card and put it into play. This ability can’t be countered. Activate only if you attacked this turn.

@@ -1,0 +1,6 @@
+Name:Lichs Wand
+ManaCost:B
+Types:Artifact
+A:AB$ Mana | Cost$ T Sac<1/Creature> Sac<1/CARDNAME> | Produced$ B | Amount$ 3 | SpellDescription$ Add BBB.
+A:AB$ Discard | Cost$ 2 B T | ValidTgts$ Player | TgtPrompt$ Select target player | NumCards$ 1 | Mode$ TgtChoose | SorcerySpeed$ True | SpellDescription$ Target player discards a card. Can’t be activated at flash speed.
+Oracle:T, Sacrifice a creature, Sacrifice this: Add BBB.\n2B, T: Target player discards a card. Can’t be activated at flash speed.

@@ -1,0 +1,7 @@
+Name:Knight of the Bell
+ManaCost:2 W
+Types:Creature Human Knight
+PT:3/3
+K:Vigilance
+A:AB$ Draw | Cost$ T | Defined$ Player | NumCards$ 1 | SpellDescription$ Each player draws a card.
+Oracle:Vigilance\nT: Each player draws a card.

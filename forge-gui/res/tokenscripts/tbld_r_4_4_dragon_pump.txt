@@ -1,0 +1,7 @@
+Name:Dragon Token
+ManaCost:no cost
+Colors:red
+Types:Creature Dragon
+PT:4/4
+A:AB$ Pump | Cost$ 1 R | Defined$ Self | NumAtt$ +1 | SpellDescription$ This gets +1/+0 this turn.
+Oracle:1 R: This gets +1/+0 this turn.

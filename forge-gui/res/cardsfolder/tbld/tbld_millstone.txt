@@ -1,0 +1,6 @@
+Name:Millstone
+ManaCost:2
+Types:Artifact
+A:AB$ Mill | Cost$ T | NumCards$ 2 | ValidTgts$ Player | TgtPrompt$ Select target player | AILogic$ AtOppEOT | SpellDescription$ Target player mills two cards.
+DeckHas:Ability$Mill
+Oracle:T: Target player mills two cards.

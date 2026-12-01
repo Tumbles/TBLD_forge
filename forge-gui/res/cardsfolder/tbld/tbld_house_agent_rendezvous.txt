@@ -1,0 +1,10 @@
+Name:House Agent Rendezvous
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ This enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+A:AB$ Mana | Cost$ 1 T | Produced$ U B | SpellDescription$ Add U and B.
+A:AB$ PeekAndReveal | Cost$ 1 U B T | ValidTgts$ Opponent | TgtPrompt$ Select target opponent | Defined$ Targeted | PeekAmount$ 1 | NoPeek$ True | SubAbility$ DBMill | SpellDescription$ Target opponent reveals the top card of their library. You may have them mill three cards.
+SVar:DBMill:DB$ ImmediateTrigger | OptionalDecider$ You | RememberObjects$ Targeted | Execute$ DBDoMill | TriggerDescription$ You may have them mill three cards.
+SVar:DBDoMill:DB$ Mill | Defined$ DelayTriggerRemembered | NumCards$ 3
+Oracle:This enters tapped.\n1, T: Add UB.\n1UB, T: Target opponent reveals the top card of their library. You may have them mill three cards.

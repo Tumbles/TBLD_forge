@@ -1,0 +1,8 @@
+Name:Hungry Hungry Hangrosaur
+ManaCost:3 G
+Types:Creature Dinosaur
+PT:4/4
+K:Hexproof:Card.Red,Card.White:red and from white
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigFight | TriggerDescription$ When this enters, it fights target red or white creature you don't control.
+SVar:TrigFight:DB$ Fight | Defined$ Self | ValidTgts$ Creature.Red+YouDontCtrl,Creature.White+YouDontCtrl | TgtPrompt$ Select target red or white creature you don't control
+Oracle:Hexproof from red and/or white\nWhen this enters, it fights target red or white creature you don’t control.

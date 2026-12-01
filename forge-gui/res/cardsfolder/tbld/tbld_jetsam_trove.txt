@@ -1,0 +1,5 @@
+Name:Jetsam Trove
+ManaCost:no cost
+Types:Land
+A:AB$ Token | Cost$ T PayLife<2> | TokenScript$ c_a_treasure_sac | TokenOwner$ You | SpellDescription$ Create a Treasure token. (It’s an artifact with “T, Sacrifice this: Add one mana of any color.”)
+Oracle:T, Pay 2 life: Create a Treasure token. (It’s an artifact with “T, Sacrifice this: Add one mana of any color.”)

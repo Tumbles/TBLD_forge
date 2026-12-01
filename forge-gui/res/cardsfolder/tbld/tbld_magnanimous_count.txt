@@ -1,0 +1,11 @@
+Name:Magnanimous Count
+ManaCost:1 B
+Types:Creature Vampire Noble
+PT:2/2
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Card.Self | IsPresent$ Cleric.YouCtrl,Noble.YouCtrl | PresentCompare$ GE1 | Execute$ TrigPeasants | TriggerDescription$ When this dies, if you control a Cleric or a Noble, create two 1/1 white Peasant tokens.
+SVar:TrigPeasants:DB$ Token | TokenAmount$ 2 | TokenScript$ tbld_w_1_1_peasant | TokenOwner$ You
+T:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigSac | TriggerDescription$ At your upkeep, you may sacrifice a creature. When you do, create a Blood token. (It’s an artifact with “1, T, Discard a card, Sacrifice this: Draw a card.”)
+SVar:TrigSac:DB$ Sacrifice | Defined$ You | SacValid$ Creature | Optional$ True | RememberSacrificed$ True | SubAbility$ DBBlood
+SVar:DBBlood:DB$ Token | TokenScript$ c_a_blood_draw | TokenOwner$ You | ConditionDefined$ Remembered | ConditionPresent$ Card | ConditionCompare$ GE1 | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:When this dies, if you control a Cleric or a Noble, create two 1/1 white Peasant tokens.\nAt your upkeep, you may sacrifice a creature. When you do, create a Blood token. (It’s an artifact with “1, T, Discard a card, Sacrifice this: Draw a card.”)

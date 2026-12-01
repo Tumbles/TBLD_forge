@@ -1,0 +1,8 @@
+Name:Magus of the Dawn
+ManaCost:1 W
+Types:Creature Human Cleric Wizard
+PT:2/2
+T:Mode$ LifeGained | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigDraw | TriggerDescription$ Whenever you gain life, you may pay 2. When you do, draw a card.
+SVar:TrigDraw:DB$ Draw | Defined$ You | NumCards$ 1 | UnlessCost$ 2 | UnlessPayer$ You | UnlessSwitched$ True
+A:AB$ Token | Cost$ 3 W | TokenScript$ w_1_1_cleric_lifelink | TokenOwner$ You | SpellDescription$ Create a 1/1 white Cleric creature token with lifelink.
+Oracle:Whenever you gain life, you may pay 2. When you do, draw a card.\n3W: Create a 1/1 white Cleric creature token with lifelink.

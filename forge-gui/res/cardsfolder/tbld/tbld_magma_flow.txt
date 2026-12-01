@@ -1,0 +1,6 @@
+Name:Magma Flow
+ManaCost:R
+Types:Enchantment
+A:AB$ DealDamage | Cost$ R Sac<1/CARDNAME> | ValidTgts$ Any | TgtPrompt$ Select any target | NumDmg$ 3 | SorcerySpeed$ True | SpellDescription$ It deals 3 damage to any target. Can’t be activated at flash speed.
+A:AB$ Draw | Cost$ 1 R Discard<1/Card> Sac<1/CARDNAME> | NumCards$ 2 | SpellDescription$ Draw two cards.
+Oracle:R, Sacrifice this: It deals 3 damage to any target. Can’t be activated at flash speed.\n1R, Discard a card, Sacrifice this: Draw two cards.

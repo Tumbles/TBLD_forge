@@ -1,0 +1,9 @@
+Name:Majesty Charm
+ManaCost:G R W
+Types:Flash Sorcery Charm
+A:SP$ Charm | Choices$ DBLand,DBIndestructible,DBBirds
+SVar:DBLand:DB$ Destroy | ValidTgts$ Land | TgtPrompt$ Select target land | SubAbility$ DBUntap | SpellDescription$ Destroy target land. Untap two lands.
+SVar:DBUntap:DB$ Untap | UntapExactly$ True | UntapType$ Land | Amount$ 2
+SVar:DBIndestructible:DB$ PumpAll | ValidCards$ Permanent.YouCtrl | KW$ Indestructible | SpellDescription$ Permanents you control gain indestructible this turn.
+SVar:DBBirds:DB$ Token | TokenAmount$ 2 | TokenScript$ tbld_w_1_2_bird_flying | TokenOwner$ You | SpellDescription$ Create two 1/2 white Bird creature tokens with flying.
+Oracle:Choose one —\n• Destroy target land. Untap two lands.\n• Permanents you control gain indestructible this turn.\n• Create two 1/2 white Bird tokens with flying.

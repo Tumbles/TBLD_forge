@@ -1,0 +1,8 @@
+Name:Kanokai the Deep Blood
+ManaCost:1 B
+Types:Legendary Flash Creature Merfolk Warrior
+PT:2/2
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigPlay | TriggerDescription$ When this enters, you may cast any number of creature cards from your graveyard.
+SVar:TrigPlay:DB$ Play | Valid$ Creature.YouOwn | ValidZone$ Graveyard | Amount$ All | Optional$ True
+S:Mode$ CantBlockBy | ValidAttacker$ Creature | ValidBlocker$ Creature.Self | Description$ This can't block.
+Oracle:When this enters, you may cast any number of creature cards from your graveyard.\nThis can’t block.

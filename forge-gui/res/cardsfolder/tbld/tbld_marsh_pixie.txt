@@ -1,0 +1,7 @@
+Name:Marsh Pixie
+ManaCost:1 U
+Types:Flash Creature Faerie Rogue
+PT:2/1
+K:Flying
+S:Mode$ CantBlockBy | ValidAttacker$ Creature.withoutFlying | ValidBlocker$ Creature.Self | Description$ This can block only creatures with flying.
+Oracle:Flying\nThis can block only creatures with flying.

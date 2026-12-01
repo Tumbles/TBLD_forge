@@ -1,0 +1,9 @@
+Name:Laboratory Aperture
+ManaCost:no cost
+Types:Land
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigScan | TriggerDescription$ When this enters, scan. (Look at the top two cards of your library and exile one of them.)
+SVar:TrigScan:DB$ Dig | DigNum$ 2 | ChangeNum$ 1 | DestinationZone$ Exile | DestinationZone2$ Library | LibraryPosition2$ 0
+A:AB$ Mana | Cost$ T | Produced$ C | SpellDescription$ Add C.
+A:AB$ Dig | Cost$ 2 T Sac<1/CARDNAME> | DigNum$ 2 | ChangeNum$ 1 | DestinationZone$ Exile | DestinationZone2$ Library | LibraryPosition2$ 0 | SubAbility$ DBDraw | SpellDescription$ Scan, then draw a card.
+SVar:DBDraw:DB$ Draw | NumCards$ 1
+Oracle:When this enters, scan. (Look at the top two cards of your library and exile one of them.)\nT: Add C.\n2, T, Sacrifice this: Scan, then draw a card.

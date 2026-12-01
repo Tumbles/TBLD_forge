@@ -10216,7 +10216,7 @@ color=R
 tags=ADDED NEW SPIRIT PLUSCOUNTER
 
 [Kanokai the Deep Blood]
-cost=BB
+cost=1B
 type=Legendary Flash Creature - Merfolk Warrior
 pt=2/2
 text=When this enters, you may cast any number of creature cards from your graveyard.\nThis can’t block.
@@ -10588,7 +10588,7 @@ color=C
 
 [Lantern-Lit Marsh]
 type=Land - Swamp Mountain
-text=(T: Add B or R.)\nWhen this enters, put a stun counter on a land you control. (If a permanent with a stun counter would become untapped, remove one from it instead.)\nDiscard this: Scry 2.
+text=(T: Add B or R.)\nWhen this enters, put a stun counter on a land you control.\nDiscard this: Look at target player’s hand.
 rarity=Rare
 color=MBR
 tags=ADDED NEW
@@ -11392,7 +11392,7 @@ tags=SACOUTLET
 cost=2WW
 type=Creature - Minotaur Warrior
 pt=4/3
-text=Landfall - Whenever a land enters under your control, creatures you control get +1/+0 this turn.
+text=Landfall - Whenever a land enters under your control, creatures you control get +1/+0 and gain first strike this turn.
 rarity=Rare
 color=W
 tags=MINOTAUR
@@ -11996,7 +11996,7 @@ tags=PLUSCOUNTER SPLIT
 
 [Mighty Beetle]
 cost=2GG
-type=Creature - Insect
+type=Flash Creature - Insect
 pt=2/3
 text=When this enters, put two +1/+1 counters on target creature.\nThis can’t be blocked by more than one creature.
 rarity=Rare

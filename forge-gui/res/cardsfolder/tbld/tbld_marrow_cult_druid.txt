@@ -1,0 +1,7 @@
+Name:Marrow Cult Druid
+ManaCost:B
+Types:Creature Human Shaman
+PT:1/1
+A:AB$ Mill | Cost$ Sac<1/Creature> | Defined$ You | NumCards$ 1 | SpellDescription$ Mill a card.
+A:AB$ ChangeZone | Cost$ 1 B Sac<1/CARDNAME> | Origin$ Graveyard | Destination$ Hand | ValidTgts$ Creature.YouOwn | TgtPrompt$ Select target creature card in your graveyard | SpellDescription$ Return target creature card from your graveyard to your hand.
+Oracle:Sacrifice a creature: Mill a card.\n1B, Sacrifice this: Return target creature card from your graveyard to your hand.

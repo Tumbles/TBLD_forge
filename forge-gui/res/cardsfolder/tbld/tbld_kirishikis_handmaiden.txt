@@ -1,0 +1,9 @@
+Name:Kirishikis Handmaiden
+ManaCost:1 B
+Types:Creature Vampire Samurai
+PT:1/1
+K:Lifelink
+K:Bushido:2
+T:Mode$ DamageDone | ValidSource$ Card.Self | ValidTarget$ Player | TriggerZones$ Battlefield | Execute$ TrigPut | TriggerDescription$ Whenever this deals damage to a player, put a +1/+1 counter on it.
+SVar:TrigPut:DB$ PutCounter | Defined$ Self | CounterType$ P1P1 | CounterNum$ 1
+Oracle:Lifelink\nBushido 2 (When this blocks or becomes blocked, it gets +2/+2 this turn.)\nWhenever this deals damage to a player, put a +1/+1 counter on it.

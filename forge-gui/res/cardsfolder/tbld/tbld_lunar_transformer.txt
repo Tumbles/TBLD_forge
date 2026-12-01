@@ -1,0 +1,10 @@
+Name:Lunar Transformer
+ManaCost:2
+Types:Artifact
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ This enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigScry | TriggerDescription$ When this enters, you scry 2 and get EEEE (four energy counters).
+SVar:TrigScry:DB$ Scry | ScryNum$ 2 | SubAbility$ DBEnergy
+SVar:DBEnergy:DB$ PutCounter | Defined$ You | CounterType$ ENERGY | CounterNum$ 4
+A:AB$ Mana | Cost$ T PayEnergy<2> | Produced$ Any | SpellDescription$ Add one mana of any color.
+Oracle:This enters tapped.\nWhen this enters, you scry 2 and get EEEE (four energy counters).\nT, Pay EE: Add one mana of any color.

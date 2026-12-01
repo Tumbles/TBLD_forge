@@ -1,0 +1,11 @@
+Name:Hydra Chick
+ManaCost:1 G
+Types:Creature Hydra
+PT:1/1
+T:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigPut | TriggerDescription$ At your upkeep and whenever a creature dealt damage by this creature this turn dies, put a +1/+1 counter on this.
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Creature.DamagedBy | TriggerZones$ Battlefield | Execute$ TrigPut | Secondary$ True | TriggerDescription$ Whenever a creature dealt damage by this creature this turn dies, put a +1/+1 counter on this.
+SVar:TrigPut:DB$ PutCounter | Defined$ Self | CounterType$ P1P1 | CounterNum$ 1
+S:Mode$ Continuous | Affected$ Card.Self | AddKeyword$ Reach | CheckSVar$ X | SVarCompare$ GE4 | Description$ As long as this has four or more +1/+1 counters, this has reach.
+SVar:X:Count$CardCounters.P1P1
+K:TypeCycling:Hydra:2
+Oracle:At your upkeep and whenever a creature dealt damage by this creature this turn dies, put a +1/+1 counter on this.\nAs long as this has four or more +1/+1 counters, this has reach.\nHydracycling 2 (2, Discard this: Search your library for a Hydra card, reveal it, and put it into your hand.)

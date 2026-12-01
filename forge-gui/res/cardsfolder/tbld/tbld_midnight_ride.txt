@@ -1,0 +1,7 @@
+Name:Midnight Ride
+ManaCost:U
+Types:Sorcery
+A:SP$ Effect | ValidTgts$ Creature | TgtPrompt$ Select target creature | RememberObjects$ Targeted | StaticAbilities$ Unblockable | SubAbility$ DBDraw | SpellDescription$ Target creature can't be blocked this turn. Draw a card.
+SVar:Unblockable:Mode$ CantBlockBy | ValidAttacker$ Card.IsRemembered | Description$ This creature can't be blocked this turn.
+SVar:DBDraw:DB$ Draw | NumCards$ 1
+Oracle:Target creature can’t be blocked this turn.\nDraw a card.

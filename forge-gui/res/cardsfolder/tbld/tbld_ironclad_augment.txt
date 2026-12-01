@@ -1,0 +1,10 @@
+Name:Ironclad Augment
+ManaCost:1
+Types:Artifact Equipment
+S:Mode$ Continuous | Affected$ Creature.EquippedBy | AddKeyword$ Trample | Description$ Equipped creature has trample.
+T:Mode$ Untaps | ValidCard$ Creature.EquippedBy | TriggerZones$ Battlefield | Execute$ TrigPump | TriggerDescription$ Whenever equipped creature becomes untapped, it gets +2/+2 this turn.
+SVar:TrigPump:DB$ Pump | Defined$ TriggeredCard | NumAtt$ +2 | NumDef$ +2
+T:Mode$ Taps | ValidCard$ Creature.EquippedBy | TriggerZones$ Battlefield | Execute$ TrigUntap | TriggerDescription$ Whenever equipped creature becomes tapped, you may pay 3. If you do, untap it.
+SVar:TrigUntap:DB$ Untap | Defined$ TriggeredCard | UnlessCost$ 3 | UnlessPayer$ You | UnlessSwitched$ True
+K:Equip:2
+Oracle:Equipped creature has trample.\nWhenever equipped creature becomes untapped, it gets +2/+2 this turn.\nWhenever equipped creature becomes tapped, you may pay 3. If you do, untap it.\nEquip 2

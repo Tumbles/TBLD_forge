@@ -1,0 +1,8 @@
+Name:Mighty Beetle
+ManaCost:2 G G
+Types:Flash Creature Insect
+PT:2/3
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigPut | TriggerDescription$ When this enters, put two +1/+1 counters on target creature.
+SVar:TrigPut:DB$ PutCounter | ValidTgts$ Creature | TgtPrompt$ Select target creature | CounterType$ P1P1 | CounterNum$ 2
+S:Mode$ MinMaxBlocker | ValidCard$ Card.Self | Max$ 1 | Description$ This can't be blocked by more than one creature.
+Oracle:When this enters, put two +1/+1 counters on target creature.\nThis can’t be blocked by more than one creature.

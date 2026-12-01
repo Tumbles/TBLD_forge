@@ -1,0 +1,11 @@
+Name:Kyra Vengeful Apparition
+ManaCost:2 B
+Types:Legendary Creature Spirit
+PT:2/1
+K:Flying
+T:Mode$ Attacks | ValidCard$ Card.Self | TriggerZones$ Battlefield | OptionalDecider$ You | Execute$ TrigReturn | TriggerDescription$ Whenever this attacks, you may return target Spirit card from your graveyard to play tapped and attacking. When you do, lose life equal to its mana value.
+SVar:TrigReturn:DB$ ChangeZone | Origin$ Graveyard | Destination$ Battlefield | ValidTgts$ Spirit.YouOwn | TgtPrompt$ Select target Spirit card in your graveyard | Tapped$ True | Attacking$ True | RememberChanged$ True | SubAbility$ DBLose
+SVar:DBLose:DB$ LoseLife | Defined$ You | LifeAmount$ Y | SubAbility$ DBCleanup
+SVar:Y:Remembered$CardManaCost
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:Flying\nWhenever this attacks, you may return target Spirit card from your graveyard to play tapped and attacking. When you do, lose life equal to its mana value.

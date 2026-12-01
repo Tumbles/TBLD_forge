@@ -1,0 +1,6 @@
+Name:Martial Glory
+ManaCost:R W
+Types:Flash Sorcery
+A:SP$ Pump | ValidTgts$ Creature | TgtPrompt$ Select target creature to get +5/+0 | NumAtt$ +5 | SubAbility$ DBPump | SpellDescription$ Target creature gets +5/+0 this turn. Target creature gets +0/+5 this turn.
+SVar:DBPump:DB$ Pump | ValidTgts$ Creature | TgtPrompt$ Select target creature to get +0/+5 | NumDef$ +5
+Oracle:Target creature gets +5/+0 this turn.\nTarget creature gets +0/+5 this turn.

@@ -1,0 +1,12 @@
+Name:Inscrutable Magistrate
+ManaCost:4 W U
+Types:Flash Creature Sphinx
+PT:3/5
+K:Flying
+K:Lifelink
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigToken | TriggerDescription$ Addendum — When this enters, if you cast it during your main phase, create a white enchantment token with “During your turn, your opponents can’t cast spells.”
+SVar:TrigToken:DB$ Token | TokenScript$ tbld_w_e_no_spells | TokenOwner$ You | ConditionCheckSVar$ X | ConditionSVarCompare$ GE1
+SVar:X:Count$IfCastInOwnMainPhase.1.0
+T:Mode$ Drawn | ValidCard$ Card.YouCtrl | TriggerZones$ Battlefield | Execute$ TrigPump | TriggerDescription$ Whenever you draw a card, target creature gets +2/+0 this turn.
+SVar:TrigPump:DB$ Pump | ValidTgts$ Creature | TgtPrompt$ Select target creature | NumAtt$ +2
+Oracle:Flying, lifelink\nAddendum — When this enters, if you cast it during your main phase, create a white enchantment token with “During your turn, your opponents can’t cast spells.”\nWhenever you draw a card, target creature gets +2/+0 this turn.

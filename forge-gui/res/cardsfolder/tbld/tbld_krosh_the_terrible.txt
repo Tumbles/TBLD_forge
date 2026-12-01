@@ -1,0 +1,10 @@
+Name:Krosh the Terrible
+ManaCost:B R R G
+Types:Legendary Creature Dragon
+PT:5/5
+K:Flying
+K:Trample
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigToken | TriggerDescription$ When this enters, create two 4/4 red Dragon tokens with “1 R: This gets +1/+0 this turn.” Then, sacrifice three creatures.
+SVar:TrigToken:DB$ Token | TokenAmount$ 2 | TokenScript$ tbld_r_4_4_dragon_pump | TokenOwner$ You | SubAbility$ DBSac
+SVar:DBSac:DB$ Sacrifice | Defined$ You | SacValid$ Creature | Amount$ 3
+Oracle:Flying, trample\nWhen this enters, create two 4/4 red Dragon tokens with “1R: This gets +1/+0 this turn.” Then, sacrifice three creatures.

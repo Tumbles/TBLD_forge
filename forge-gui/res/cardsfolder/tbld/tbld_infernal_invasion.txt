@@ -1,0 +1,7 @@
+Name:Infernal Invasion
+ManaCost:R R
+Types:Enchantment
+S:Mode$ CantGainLife | ValidPlayer$ Player | Description$ Players can't gain life.
+A:AB$ CopyPermanent | Cost$ X R Discard<1/Creature.cmcEQX/creature card with mana value X> | Defined$ Discarded | NumCopies$ 2 | AddKeywords$ Haste | AtEOT$ Sacrifice | SorcerySpeed$ True | SpellDescription$ Create two tokens that are copies of the discarded card. They gain haste. At your next end step, sacrifice them. Can't be activated at flash speed.
+SVar:X:Count$xPaid
+Oracle:Players can’t gain life.\nXR, Discard a creature card with mana value X: Create two tokens that are copies of the discarded card. They gain haste. At your next end step, sacrifice them. Can’t be activated at flash speed.

@@ -1,0 +1,8 @@
+Name:Hidden Egress
+ManaCost:no cost
+Types:Land
+A:AB$ Mana | Cost$ T | Produced$ C | SpellDescription$ Add C.
+K:Cycling:2
+T:Mode$ Discarded | ValidCard$ Card.Self | TriggerZones$ Graveyard | Execute$ TrigMana | TriggerDescription$ When you discard this, add one mana of any color.
+SVar:TrigMana:DB$ Mana | Produced$ Any
+Oracle:T: Add C.\nCycling 2 (2, Discard this: Draw a card.)\nWhen you discard this, add one mana of any color.

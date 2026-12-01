@@ -1,0 +1,7 @@
+Name:Increasing Innovation
+ManaCost:2 U
+Types:Sorcery
+A:SP$ ChangeZone | Origin$ Library | Destination$ Hand | ChangeType$ Artifact | ChangeNum$ 1 | Reveal$ True | Shuffle$ False | SubAbility$ DBSecond | SpellDescription$ Search your library for an artifact card, reveal it, and put it into your hand. If this was cast from a graveyard, instead search your library for two artifact cards, reveal them, and put them into your hand.
+SVar:DBSecond:DB$ ChangeZone | Origin$ Library | Destination$ Hand | ChangeType$ Artifact | ChangeNum$ 1 | Reveal$ True | ConditionDefined$ Self | ConditionPresent$ Card.wasCastFromGraveyard | ConditionCompare$ GE1
+K:Flashback:6 U
+Oracle:Search your library for an artifact card, reveal it, and put it into your hand. If this was cast from a graveyard, instead search your library for two artifact cards, reveal them, and put them into your hand.\nFlashback 6U (You may cast this from your graveyard for its flashback cost. Then exile it.)

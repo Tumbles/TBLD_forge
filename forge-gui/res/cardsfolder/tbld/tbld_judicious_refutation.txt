@@ -1,0 +1,6 @@
+Name:Judicious Refutation
+ManaCost:U U
+Types:Flash Sorcery
+A:SP$ Counter | TargetType$ Spell | ValidTgts$ Card | TgtPrompt$ Select target spell | SubAbility$ DBScry | SpellDescription$ Counter target spell. Its controller may scry 2.
+SVar:DBScry:DB$ Scry | Defined$ TargetedController | ScryNum$ 2 | Optional$ True
+Oracle:Counter target spell. Its controller may scry 2.

@@ -1,0 +1,9 @@
+Name:Kings Guard
+ManaCost:1 W
+Types:Creature Human Knight
+PT:2/3
+K:Kicker:2
+K:Exalted
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self+kicked | Execute$ TrigSearch | TriggerDescription$ When this enters, if it was kicked, search your library for a Noble, Advisor, or Peasant card, reveal it, and put it into your hand.
+SVar:TrigSearch:DB$ ChangeZone | Origin$ Library | Destination$ Hand | ChangeType$ Card.Noble,Card.Advisor,Card.Peasant | ChangeNum$ 1 | Reveal$ True
+Oracle:Kicker 2\nExalted (Whenever a creature you control attacks alone, it gets +1/+1 this turn.)\nWhen this enters, if it was kicked, search your library for a Noble, Advisor, or Peasant card, reveal it, and put it into your hand.

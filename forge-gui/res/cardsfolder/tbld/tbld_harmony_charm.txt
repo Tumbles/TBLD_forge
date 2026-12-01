@@ -1,0 +1,9 @@
+Name:Harmony Charm
+ManaCost:W G U
+Types:Flash Sorcery Charm
+A:SP$ Charm | Choices$ DBLand,DBTap,DBDraw
+SVar:DBLand:DB$ ChangeZone | Origin$ Library | Destination$ Battlefield | ChangeType$ Land.hasABasicLandType | ChangeTypeDesc$ basic-typed land | ChangeNum$ 2 | Tapped$ True | SpellDescription$ Search your library for two basic-typed land cards and put them into play tapped.
+SVar:DBTap:DB$ TapAll | ValidCards$ Creature.OppCtrl | SpellDescription$ Tap all creatures your opponents control.
+SVar:DBDraw:DB$ Draw | NumCards$ 5 | SubAbility$ DBSkip | SpellDescription$ Draw five cards. Skip your next turn.
+SVar:DBSkip:DB$ SkipTurn | NumTurns$ 1 | Defined$ You
+Oracle:Choose one -\n• Search your library for two basic-typed land cards and put them into play tapped.\n• Tap all creatures your opponents control.\n• Draw five cards. Skip your next turn.

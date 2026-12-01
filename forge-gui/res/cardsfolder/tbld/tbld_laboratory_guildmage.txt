@@ -1,0 +1,8 @@
+Name:Laboratory Guildmage
+ManaCost:UR UR
+Types:Creature Goblin Wizard
+PT:2/2
+A:AB$ Draw | Cost$ 1 U T | NumCards$ 1 | SubAbility$ DBDiscard | SpellDescription$ Draw a card, then discard a card.
+SVar:DBDiscard:DB$ Discard | Defined$ You | NumCards$ 1 | Mode$ TgtChoose
+A:AB$ CopySpellAbility | Cost$ 2 R T | ValidTgts$ Sorcery.YouCtrl | TargetType$ Spell | TgtPrompt$ Select target sorcery spell you control | SpellDescription$ Copy target sorcery spell you control.
+Oracle:1U, T: Draw a card, then discard a card.\n2R, T: Copy target sorcery spell you control.

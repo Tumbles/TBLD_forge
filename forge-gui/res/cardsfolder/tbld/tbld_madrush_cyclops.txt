@@ -1,0 +1,7 @@
+Name:Madrush Cyclops
+ManaCost:1 B R G
+Types:Creature Giant Warrior
+PT:3/4
+S:Mode$ Continuous | Affected$ Creature.YouCtrl | AddKeyword$ Haste | Description$ Creatures you control have haste.
+A:AB$ Regenerate | Cost$ Sac<1/Creature> | Defined$ Self | SpellDescription$ Regenerate this. (The next time this would be destroyed this turn, instead remove all damage from it, tap it, and remove it from combat.)
+Oracle:Creatures you control have haste.\nSacrifice a creature: Regenerate this. (The next time this would be destroyed this turn, instead remove all damage from it, tap it, and remove it from combat.)

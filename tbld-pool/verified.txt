@@ -768,6 +768,7 @@ Hammer of MatSelesnya
 Hang
 Hard Evidence
 Hardened Tactician
+Harmony Charm
 Harpoon Sniper
 Harsh Mentor
 Harvest Season
@@ -776,7 +777,9 @@ Hateful Monolith
 Haughty Obstruction
 Haunted Cave
 Haunted Dead
+Haunted Lake
 Haunted Tomb
+Haunted Veldt
 Haunted Woodland
 Havoc Demon
 Healers Hawk
@@ -795,11 +798,13 @@ Hermit Shack
 Heroic Reinforcements
 Hexmuddle Changeling
 Hexplate Golem
+Hidden Egress
 Hidden Herbalists
 Hidetsugus Second Rite
 High Fae Trickster
 High Priest of Penance
 Highborn Stalker
+Highland Ridge
 Highland Tracker
 Highspire Infusion
 Highway Robbery
@@ -808,6 +813,7 @@ Hollowed Confessor
 Holy Strength
 Homesteader Tarantula
 Homunculus Horde
+Honeypot Spider
 Honored Hydra
 Hooded Blightfang
 Hooting Mandrills
@@ -817,12 +823,16 @@ Horned Kavu
 Horribly Awry
 Hound of Griselbrand
 Hound of Ulamog
+House Agent Rendezvous
 Howl of the Horde
 Hullbreaker Horror
 Hunger of the Howlpack
+Hungry Hungry Hangrosaur
 Hunters Bidding
 Hunters Mark
+Hurloon Elder
 Hussar Patrol
+Hydra Chick
 Hydras Growth
 Hypersonic Dragon
 Ice Barren Harvester
@@ -842,14 +852,18 @@ Imperial Coliseum
 Impervious Greatwurm
 In Oketras Name
 Inception
+Incomprehensible Immensity
 Increasing Devotion
+Increasing Innovation
 Increasing Mania
 Indelible Hydra
 Indestructibility
 Indoctrinate
 Indulgent Aristocrat
 Industry Charm
+Infectious Outbreak
 Infernal Feast
+Infernal Invasion
 Infernal Tribute
 Infernal Tutor
 Infinite Obliteration
@@ -859,6 +873,7 @@ Ink-Eyes Servant of Oni
 Innocent Blood
 Inquisitive Mermaid
 Inquisitive Sprite
+Inscrutable Magistrate
 Insolent Neonate
 Inspiration from Beyond
 Inspiring Cleric
@@ -868,6 +883,7 @@ Invalidate
 Invasive Therapy
 Irencrag Feat
 Iron Myr
+Ironclad Augment
 Ironscale Hydra
 Irreverent Revelers
 Isochron Scepter
@@ -875,16 +891,20 @@ Isperia Judge Supreme
 Isperias Skywatch
 Izzet Boilerworks
 Jace Prodigious Telepath
+Jannia Irontide
 Jarad Undercity Lich
 Jaspera Sentinel
 Jealous Changeling
 Jeskai Ascendancy
 Jeskai Shrinekeeper
+Jetsam Trove
 Jin-Gitaxias Progress Tyrant
 Jolted Awake
 Judge of Currents
 Judgement Charm
+Judicious Refutation
 Jump
+Jund Ascendancy
 Jungle Basin
 Jungle Shrine
 Jungleborn Pioneer
@@ -894,17 +914,23 @@ Justice
 Kalameets Gaze
 Kalonian Tusker
 Kami of Celebration
+Kanokai the Deep Blood
 Karametras Acolyte
 Karlov of the Ghost Council
 Karn Solemn Voyager
 Karoo
 Kavu Climber
+Key of Quests
 Kiki-Jiki Mirror Breaker
 Kiln Fiend
+Kings Guard
+Kingsroad Tavern
 Kirishiki of the Gloom
+Kirishikis Handmaiden
 Knight of Nettlerun
 Knight of New Benalia
 Knight of Old Benalia
+Knight of the Bell
 Knowledge is Power
 Knucklebone Witch
 Kor Skyfisher
@@ -912,12 +938,17 @@ Kozilek Cosmic Distortion
 Krark-Clan Stoker
 Kraul Whipcracker
 Krenko Tin Street Kingpin
+Krosh the Terrible
 Kuldotha Rebirth
 Kuro the Unsought
 Kwitz the Red Rector
+Kyra Vengeful Apparition
 Labast Empire Baron
+Laboratory Aperture
+Laboratory Guildmage
 Lampads Touch
 Lantern of Insight
+Lantern-Lit Marsh
 Lathnu Hellion
 Lava Coil
 Lava Dart
@@ -931,9 +962,12 @@ Ledev Guardian
 Leech Seed
 Legacy
 Leonin Arbiter
+Lexmondus Fleshlord of Unx
 Leyfire
+Lichs Wand
 Lifelink
 Light of Promise
+Light of Revelation
 Lightning Axe
 Lightning Helix
 Ligura Godstream Ancient
@@ -943,7 +977,9 @@ Lilianas Steward
 Llanowar Pathmaker
 Llanowar Stalker
 Lock and Load
+Lodestone Myr
 Logic Knot
+Lone Silverwolf
 Lonely Atoll
 Longtusk Cub
 Look Upon the Dark
@@ -957,30 +993,41 @@ Lullmage Mentor
 Luminescent Stand
 Lunar Charm
 Lunar Force
+Lunar Transformer
 Lurid Vision
+Lush Boskage
+Lux Cannon
 Lys Alana Huntmaster
 Lyxchoas Quetzalcoatl
 Macabre Waltz
+Madrush Cyclops
 Mage-Eater Spider
 Magic Missile
+Magma Flow
 Magma Sink
 Magma Spikes
 Magma Spray
+Magnanimous Count
 Magus of Paradox
+Magus of Parallax
 Magus of Silent Stone
 Magus of the Amulet
 Magus of the Bazaar
 Magus of the Blossom
 Magus of the Chalice
+Magus of the Dawn
 Magus of the Disk
 Magus of the Helm
 Magus of the Library
+Magus of the Sphere
 Magus of the Stacks
 Magus of the Tabernacle
 Magus of the Vineyard
 Maim
 Majestic Vale
+Majesty Charm
 Makeshift Munitions
+Makindi Chieftain
 Malignant Pact
 Mammoth Growth
 Mammoth Umbra
@@ -1002,6 +1049,9 @@ Marisis Lookout
 Markov Blademaster
 Markov Dreadknight
 Marrow Chomper
+Marrow Cult Druid
+Marsh Pixie
+Martial Glory
 Martyr of Dusk
 Marwyn the Nurturer
 Mass Manipulation
@@ -1032,6 +1082,9 @@ Metallic Rebuke
 Meteor Golem
 Micromancer
 Midnight Errand
+Midnight Ride
+Mighty Beetle
+Millstone
 Miming Slime
 Mind Funeral
 Mindleech Ghoul
