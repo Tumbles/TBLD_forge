@@ -1,0 +1,9 @@
+Name:Duskmantle Wraith
+ManaCost:U B
+Types:Creature Spirit
+PT:2/2
+S:Mode$ CantBlockBy | ValidAttacker$ Creature.Self | ValidBlocker$ Creature.powerLE2 | Description$ Indomitable (This can't be blocked by creatures with power 2 or less.)
+T:Mode$ DamageDone | ValidSource$ Card.Self | ValidTarget$ Player | Execute$ TrigDraw | TriggerDescription$ Whenever CARDNAME deals damage to a player, draw a card unless that player discards a card.
+SVar:TrigDraw:DB$ Draw | Defined$ You | NumCards$ 1 | UnlessCost$ Discard<1/Card> | UnlessPayer$ TriggeredTarget
+K:Transmute:U B
+Oracle:Indomitable (This can’t be blocked by creatures with power 2 or less.)\nWhenever this deals damage to a player, draw a card unless that player discards a card.\nTransmute UB (UB, Exile this from your hand: Search your library for a card with the same mana value as this, reveal it, and put it into your hand. Can’t transmute at flash speed.)

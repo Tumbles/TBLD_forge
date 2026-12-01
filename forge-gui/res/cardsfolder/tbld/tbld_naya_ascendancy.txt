@@ -1,0 +1,10 @@
+Name:Naya Ascendancy
+ManaCost:R G W
+Types:Enchantment
+S:Mode$ Continuous | Affected$ Creature.YouCtrl | AddKeyword$ Trample | Description$ Creatures you control have trample.
+T:Mode$ Phase | Phase$ BeginCombat | TriggerZones$ Battlefield | Execute$ TrigDouble | TriggerDescription$ At each beginning of combat step, for each creature you control, double its power and toughness this turn if your opponents control no creatures with greater power.
+SVar:TrigDouble:DB$ RepeatEach | RepeatCards$ Creature.YouCtrl | RepeatSubAbility$ DBDouble
+SVar:DBDouble:DB$ Pump | Defined$ Remembered | NumAtt$ +X | NumDef$ +Y | ConditionPresent$ Creature.OppCtrl+powerGTX | ConditionCompare$ EQ0
+SVar:X:Remembered$CardPower
+SVar:Y:Remembered$CardToughness
+Oracle:Creatures you control have trample.\nAt each beginning of combat step, for each creature you control, double its power and toughness this turn if your opponents control no creatures with greater power.

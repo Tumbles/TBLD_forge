@@ -1,0 +1,7 @@
+Name:Madcap Roulette
+ManaCost:4 R R
+Types:Flash Sorcery
+K:Spectacle:2 R
+A:SP$ Discard | Defined$ Player | Mode$ Hand | SubAbility$ DBDraw | SpellDescription$ Each player discards their hand, then draws seven cards.
+SVar:DBDraw:DB$ Draw | Defined$ Player | NumCards$ 7
+Oracle:Each player discards their hand, then draws seven cards.\nSpectacle 2R (You may cast this for its spectacle cost rather than its mana cost if an opponent lost life this turn.)

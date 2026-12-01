@@ -1,0 +1,12 @@
+Name:Circu the Lobotomist
+ManaCost:1 UB UB
+Types:Flash Legendary Creature Human Rogue
+PT:2/2
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigLook | TriggerDescription$ When this enters, look at the top three cards of target player's library, then put them back in any order.
+SVar:TrigLook:DB$ RearrangeTopOfLibrary | ValidTgts$ Player | NumCards$ 3
+T:Mode$ DamageDone | ValidSource$ Card.Self | ValidTarget$ Player | Execute$ TrigMill | TriggerZones$ Battlefield | TriggerDescription$ Whenever this deals damage to a player, they mill that many cards.
+SVar:TrigMill:DB$ Mill | Defined$ TriggeredTarget | NumCards$ D
+SVar:D:TriggerCount$DamageAmount
+T:Mode$ SpellCast | ValidActivatingPlayer$ You | TriggerZones$ Battlefield | OptionalDecider$ You | Execute$ TrigBounce | TriggerDescription$ Whenever you cast a spell, you may return this to its owner's hand.
+SVar:TrigBounce:DB$ ChangeZone | Defined$ Self | Origin$ Battlefield | Destination$ Hand
+Oracle:When this enters, look at the top three cards of target player’s library, then put them back in any order.\nWhenever this deals damage to a player, they mill that many cards.\nWhenever you cast a spell, you may return this to its owner’s hand.

@@ -1,0 +1,9 @@
+Name:Sporiagoyf
+ManaCost:2 B G
+Types:Creature Lhurgoyf
+PT:0/1
+S:Mode$ Continuous | CharacteristicDefining$ True | SetPower$ X | SetToughness$ Y | Description$ Fathomless descent — This creature's power is equal to the number of other nonsorcery cards in your graveyard, and its toughness is equal to that number plus one.
+SVar:X:Count$ValidGraveyard Card.YouOwn+!Sorcery+Other
+SVar:Y:SVar$X/Plus.1
+K:Scavenge:1 B G
+Oracle:Fathomless descent — This creature’s power is equal to the number of other nonsorcery cards in your graveyard, and its toughness is equal to that number plus one.\nScavenge 1BG (1BG, Exile this from your graveyard: Put a number of +1/+1 counters equal to this card’s power on target creature. Can’t be activated at flash speed.)

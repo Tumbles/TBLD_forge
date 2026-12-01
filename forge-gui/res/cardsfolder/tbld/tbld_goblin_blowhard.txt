@@ -1,0 +1,6 @@
+Name:Goblin Blowhard
+ManaCost:R
+Types:Creature Goblin
+PT:1/1
+A:AB$ Mana | Cost$ 1 | Produced$ R | Amount$ 3 | Boast$ True | RestrictValid$ Spell.Goblin,Activated.Goblin | SpellDescription$ Add RRR. Spend this mana only to cast Goblin spells or activate the abilities of Goblins. (Activate only if this attacked this turn and only once each turn.)
+Oracle:Boast — 1: Add RRR. Spend this mana only to cast Goblin spells or activate the abilities of Goblins. (Activate only if this attacked this turn and only once each turn.)

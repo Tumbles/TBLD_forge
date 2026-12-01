@@ -1,0 +1,12 @@
+Name:Jolt Chaser
+ManaCost:X 2 R R
+Types:Enchantment Creature Elemental
+PT:0/0
+K:Double Strike
+K:etbCounter:P1P1:X
+K:Evoke:X R R
+SVar:X:Count$xPaid
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigDamage | TriggerDescription$ When this enters, it deals damage equal to its power divided as you choose among any number of targets.
+SVar:TrigDamage:DB$ DealDamage | ValidTgts$ Any | TargetMin$ 0 | TargetMax$ Y | NumDmg$ Y | DividedAsYouChoose$ Y | TgtPrompt$ Select any number of targets to divide the damage among
+SVar:Y:Count$CardPower
+Oracle:Double strike\nThis enters with X +1/+1 counters.\nWhen this enters, it deals damage equal to its power divided as you choose among any number of targets.\nEvoke XRR

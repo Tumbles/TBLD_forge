@@ -1,0 +1,9 @@
+Name:Thrilling Finale
+ManaCost:4 R
+Types:Sorcery
+K:Spectacle:1 R R
+A:SP$ Effect | Triggers$ TrigDies | ConditionDefined$ Self | ConditionPresent$ Card.spectacle | SubAbility$ DBDamage | StackDescription$ None | SpellDescription$ This deals 3 damage to each creature. If this spell's spectacle cost was paid, whenever a creature dies this turn, this deals 1 damage to target player.
+SVar:TrigDies:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Creature | TriggerZones$ Command | Execute$ TrigPing | TriggerDescription$ Whenever a creature dies this turn, this deals 1 damage to target player.
+SVar:TrigPing:DB$ DealDamage | ValidTgts$ Player | NumDmg$ 1
+SVar:DBDamage:DB$ DamageAll | ValidCards$ Creature | NumDmg$ 3
+Oracle:Spectacle 1RR (You may cast this for its spectacle cost rather than its mana cost if an opponent lost life this turn.)\nThis deals 3 damage to each creature.\nIf this spell's spectacle cost was paid, whenever a creature dies this turn, this deals 1 damage to target player.

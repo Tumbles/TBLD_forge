@@ -2244,6 +2244,43 @@ Type=Custom_Set
 2280 R Sorin Markov Bloodsire
 2281 C Tatyova Steward of Tides
 2282 R Teleus Lover of Wisdom
+2283 R Dead World
+2284 R Duskmantle Wraith
+2285 R Dustpit
+2286 R Flatlines Run
+2287 R Madcap Roulette
+2288 R The Tipsy Kobold Inn
+2289 R Thrilling Finale
+2290 U Trove of Gemstones
+2291 R Ancestral Whispers
+2292 R Annihilator Pulse
+2293 R Circu the Lobotomist
+2294 U Contessa
+2295 R Esper Ascendancy
+2296 R Fiendish Blessing
+2297 R Goblin Blowhard
+2298 R Grixis Ascendancy
+2299 R Jade Fang Gorgon
+2300 R Jolt Chaser
+2301 R Kirishikis Command
+2302 R Koheino Chronicler
+2303 R Naya Ascendancy
+2304 R Replicate Form
+2305 R Rider King of Conquerors
+2306 R Rot-Tail Shaman
+2307 U Rubblehulk
+2308 R Search for New Territory
+2309 R Siege Troll
+2310 C Silent-Blade Oni
+2311 R Simmering Ritual
+2312 R Sporiagoyf
+2313 U Sultai Ascendancy
+2314 R Synaptic Overload
+2315 U Temur Ascendancy
+2316 R Turf Warfare
+2317 R Vainglorious Redeemer
+2318 U Villainous Wealth
+2319 R Worn Cobblestone
 F1 L Forest
 F2 L Forest
 F3 L Forest

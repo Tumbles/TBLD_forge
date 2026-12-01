@@ -1,0 +1,10 @@
+Name:Sultai Ascendancy
+ManaCost:B G U
+Types:Enchantment
+T:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigCharm | TriggerDescription$ At your upkeep, choose one —
+SVar:TrigCharm:DB$ Charm | Choices$ DBDraw,DBLife
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 1 | SubAbility$ DBLose | SpellDescription$ Draw a card and lose 3 life.
+SVar:DBLose:DB$ LoseLife | Defined$ You | LifeAmount$ 3
+SVar:DBLife:DB$ GainLife | Defined$ You | LifeAmount$ 3 | SubAbility$ DBSurveil | SpellDescription$ Gain 3 life and surveil 3.
+SVar:DBSurveil:DB$ Surveil | Defined$ You | Amount$ 3
+Oracle:At your upkeep, choose one —\n• Draw a card and lose 3 life.\n• Gain 3 life and surveil 3. (Look at the top three cards of your library. Put any number of them into your graveyard and the rest back on top in any order.)

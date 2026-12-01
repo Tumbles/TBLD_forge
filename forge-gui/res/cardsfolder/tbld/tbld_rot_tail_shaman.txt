@@ -1,0 +1,10 @@
+Name:Rot-Tail Shaman
+ManaCost:B B
+Types:Creature Rat Shaman
+PT:2/2
+T:Mode$ Attacks | ValidCard$ Rat.YouCtrl+Other | TriggerZones$ Battlefield | Execute$ TrigEnergy | TriggerDescription$ Whenever another Rat you control attacks, you get E (an energy counter).
+SVar:TrigEnergy:DB$ PutCounter | Defined$ You | CounterType$ ENERGY | CounterNum$ 1
+A:AB$ Charm | Cost$ PayEnergy<3> Sac<1/Rat.!attacking+!blocking/Rat that isn't attacking or blocking> | Choices$ DBCounters,DBLose
+SVar:DBCounters:DB$ PutCounterAll | ValidCards$ Creature.OppCtrl | CounterType$ M1M1 | CounterNum$ 1 | SpellDescription$ Put a -1/-1 counter on each creature your opponents control.
+SVar:DBLose:DB$ LoseLife | ValidTgts$ Player | LifeAmount$ 4 | SpellDescription$ Target player loses 4 life.
+Oracle:Whenever another Rat you control attacks, you get E (an energy counter).\nPay EEE, Sacrifice a Rat that isn’t attacking or blocking: Choose one —\n• Put a -1/-1 counter on each creature your opponents control.\n• Target player loses 4 life.

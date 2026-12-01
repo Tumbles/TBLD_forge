@@ -1,0 +1,12 @@
+Name:Esper Ascendancy
+ManaCost:W U B
+Types:Enchantment
+T:Mode$ Phase | Phase$ End of Turn | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigName | TriggerDescription$ At your end step, choose a nonland card name. Until the end of your next turn, spells with the chosen name can't be cast.
+SVar:TrigName:DB$ NameCard | Defined$ You | ValidCards$ Card.nonLand | ValidDescription$ nonland | SubAbility$ DBEffect
+SVar:DBEffect:DB$ Effect | StaticAbilities$ STCantCast | Duration$ UntilTheEndOfYourNextTurn | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearNamedCard$ True
+SVar:STCantCast:Mode$ CantBeCast | ValidCard$ Card.nonLand+NamedCard | Description$ Spells with the chosen name can't be cast.
+S:Mode$ Continuous | Affected$ Creature.YouCtrl | AddType$ Artifact | Description$ Creatures you control are artifacts in addition to their other types.
+T:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ You | TriggerZones$ Battlefield | IsPresent$ Artifact.YouCtrl | PresentCompare$ GE20 | Execute$ TrigWin | TriggerDescription$ At your upkeep, if you control twenty or more artifacts, you win the game.
+SVar:TrigWin:DB$ WinsGame | Defined$ You
+Oracle:At your end step, choose a nonland card name. Until the end of your next turn, spells with the chosen name can't be cast.\nCreatures you control are artifacts in addition to their other types.\nAt your upkeep, if you control twenty or more artifacts, you win the game.

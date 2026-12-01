@@ -1,0 +1,6 @@
+Name:Ancestral Whispers
+ManaCost:4 U
+Types:Sorcery
+A:SP$ Draw | ValidTgts$ Player | NumCards$ 3 | SpellDescription$ Target player draws three cards.
+K:Suspend:5:U
+Oracle:Target player draws three cards.\nSuspend 5-U (Rather than cast this from your hand, you may pay U and exile it with five time counters. At your upkeep, remove a time counter. When the last is removed, cast it without paying its mana cost.)

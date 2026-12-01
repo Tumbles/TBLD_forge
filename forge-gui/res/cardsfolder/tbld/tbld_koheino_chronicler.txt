@@ -1,0 +1,9 @@
+Name:Koheino Chronicler
+ManaCost:WU WU
+Types:Creature Human Shaman
+PT:1/3
+A:AB$ ChangeZone | Cost$ 1 | ValidTgts$ Card.YouOwn | TgtZone$ Graveyard | TgtPrompt$ Select target card in your graveyard | Origin$ Graveyard | Destination$ Library | LibraryPosition$ -1 | SpellDescription$ Put target card in your graveyard on the bottom of your library.
+S:Mode$ Continuous | Affected$ Card.nonLand+YouOwn | AffectedZone$ Hand,Graveyard,Exile,Command | MayPlay$ True | MayPlayWithoutManaCost$ True | MayPlayDontGrantZonePermissions$ True | ValidSA$ Spell | CheckSVar$ Life | SVarCompare$ GTLib | Description$ As long as your life total is greater than the number of cards in your library, you may cast spells without paying their mana costs.
+SVar:Life:Count$YourLifeTotal
+SVar:Lib:Count$InYourLibrary
+Oracle:1: Put target card in your graveyard on the bottom of your library.\nAs long as your life total is greater than the number of cards in your library, you may cast spells without paying their mana costs.

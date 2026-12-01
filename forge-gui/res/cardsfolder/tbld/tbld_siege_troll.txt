@@ -1,0 +1,12 @@
+Name:Siege Troll
+ManaCost:G G G G
+Types:Creature Troll
+PT:6/3
+K:CARDNAME attacks each combat if able.
+R:Event$ Destroy | ActiveZones$ Battlefield | ValidCard$ Card.Self | Regeneration$ True | CheckSVar$ Regened | SVarCompare$ EQ0 | ReplaceWith$ DBRegeneration | Description$ The first time this would be destroyed each turn, regenerate it. (Instead tap it, remove all damage from it, and remove it from combat.)
+SVar:DBRegeneration:DB$ Regeneration | Defined$ ReplacedCard | SubAbility$ DBFlag
+SVar:DBFlag:DB$ StoreSVar | SVar$ Regened | Type$ Number | Expression$ 1
+SVar:Regened:0
+T:Mode$ Phase | Phase$ Cleanup | TriggerZones$ Battlefield | Execute$ DBReset | Static$ True
+SVar:DBReset:DB$ StoreSVar | SVar$ Regened | Type$ Number | Expression$ 0
+Oracle:This attacks each turn if able.\nThe first time this would be destroyed each turn, regenerate it. (Instead tap it, remove all damage from it, and remove it from combat.)

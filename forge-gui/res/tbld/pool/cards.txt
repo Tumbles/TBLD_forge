@@ -460,7 +460,7 @@ color=G
 [Ancestral Whispers]
 cost=4U
 type=Sorcery
-text=Draw three cards.\nSuspend 5-U (Rather than cast this from your hand, you may pay U and exile it with five time counters. At your upkeep, remove a time counter. When the last is removed, cast it without paying its mana cost.)
+text=Target player draws three cards.\nSuspend 5-U (Rather than cast this from your hand, you may pay U and exile it with five time counters. At your upkeep, remove a time counter. When the last is removed, cast it without paying its mana cost.)
 rarity=Rare
 color=U
 tags=CHANGED NEW

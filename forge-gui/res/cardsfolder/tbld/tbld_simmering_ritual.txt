@@ -1,0 +1,8 @@
+Name:Simmering Ritual
+ManaCost:1 R
+Types:Sorcery
+A:SP$ Mana | Produced$ R | Amount$ 3 | SubAbility$ DBEffect | SpellDescription$ Add RRR. This turn, mana doesn't empty from your mana pool as steps and phases end.
+SVar:DBEffect:DB$ Effect | StaticAbilities$ STUnspent
+SVar:STUnspent:Mode$ UnspentMana | ValidPlayer$ You | EffectZone$ Command | Description$ Mana doesn't empty from your mana pool as steps and phases end.
+K:Suspend:2:2 R
+Oracle:Add RRR.\nThis turn, mana doesn't empty from your mana pool as steps and phases end.\nSuspend 2-2R

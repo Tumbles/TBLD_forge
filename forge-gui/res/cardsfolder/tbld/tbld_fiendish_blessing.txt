@@ -1,0 +1,12 @@
+Name:Fiendish Blessing
+ManaCost:1 B
+Types:Enchantment Aura
+K:Enchant creature
+A:SP$ Attach | Cost$ 1 B | ValidTgts$ Creature | AILogic$ Curse
+S:Mode$ Continuous | Affected$ Creature.EnchantedBy | RemoveKeyword$ Defender | AddPower$ 3 | AddToughness$ 3 | AddTrigger$ TrigSac | Description$ Enchanted creature loses defender, gets +3/+3, and has "At your end step, sacrifice a creature."
+SVar:TrigSac:Mode$ Phase | Phase$ End of Turn | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ DBSac | TriggerDescription$ At your end step, sacrifice a creature.
+SVar:DBSac:DB$ Sacrifice | Defined$ You | SacValid$ Creature | Amount$ 1
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Card.Self+!token | OptionalDecider$ You | Execute$ TrigCopy | TriggerDescription$ When this is put into a graveyard from play, if it's not a token, you may create a token that's a copy of this and attach it to target creature.
+SVar:TrigCopy:DB$ Pump | ValidTgts$ Creature | TgtPrompt$ Select target creature | NumAtt$ +0 | NumDef$ +0 | StackDescription$ SpellDescription | SubAbility$ DBCopy | SpellDescription$ Create a token that's a copy of this and attach it to target creature.
+SVar:DBCopy:DB$ CopyPermanent | Defined$ TriggeredNewCard | AttachedTo$ ParentTarget
+Oracle:Enchant creature\nEnchanted creature loses defender, gets +3/+3, and has “At your end step, sacrifice a creature.”\nWhen this is put into a graveyard from play, if it’s not a token, you may create a token that’s a copy of this and attach it to target creature.

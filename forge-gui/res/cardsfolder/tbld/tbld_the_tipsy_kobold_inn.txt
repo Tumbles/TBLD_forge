@@ -1,0 +1,7 @@
+Name:The Tipsy Kobold Inn
+ManaCost:no cost
+Types:Legendary Land
+A:AB$ Mana | Cost$ T | Produced$ C | SpellDescription$ Add {C}.
+A:AB$ Mana | Cost$ 1 T | Produced$ Any | SpellDescription$ Add one mana of any color.
+K:TypeCycling:Legendary:2
+Oracle:T: Add C.\n1, T: Add one mana of any color.\nLegendarycycling 2 (2, Discard this: Search your library for a legendary card, reveal it, and put it into your hand.)

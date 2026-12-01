@@ -1,0 +1,6 @@
+Name:Dead World
+ManaCost:no cost
+Types:Land
+S:Mode$ Continuous | Affected$ Land | AffectedZone$ Battlefield,Hand,Graveyard,Library,Exile,Stack,Command | AddType$ Wastes | AddAbility$ DWMana | Description$ Each land in play and each land card in every zone is a Wastes in addition to its other land types. (They have "T: Add C.")
+SVar:DWMana:AB$ Mana | Cost$ T | Produced$ C | SpellDescription$ Add {C}.
+Oracle:Each land in play and each land card in every zone is a Wastes in addition to its other land types. (They have “T: Add C.”)

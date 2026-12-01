@@ -1,0 +1,17 @@
+Name:Rider King of Conquerors
+ManaCost:5 R R
+Types:Legendary Creature Human Warrior
+PT:3/5
+K:Trample
+K:Haste
+T:Mode$ Attacks | ValidCard$ Card.Self | Execute$ TrigPump | TriggerDescription$ Whenever this attacks, it gets +3/+0 this turn for each other attacking creature you control.
+SVar:TrigPump:DB$ Pump | Defined$ Self | NumAtt$ X
+SVar:X:Count$Valid Creature.attacking+YouCtrl+Other/Times.3
+T:Mode$ DamageDone | ValidSource$ Card.Self | ValidTarget$ Player | Execute$ TrigExile | TriggerZones$ Battlefield | TriggerDescription$ Whenever this deals damage to a player, exile that many cards from the top of their library. Put any number of land cards from among them into play under your control, then you may cast any number of spells from among the remaining cards without paying their mana costs.
+SVar:TrigExile:DB$ Dig | Defined$ TriggeredTarget | DigNum$ D | ChangeNum$ All | DestinationZone$ Exile | NoReveal$ True | RememberChanged$ True | SubAbility$ DBLands
+SVar:D:TriggerCount$DamageAmount
+SVar:DBLands:DB$ ChangeZone | Hidden$ True | Origin$ Exile | Destination$ Battlefield | ChangeType$ Land.IsRemembered | ChangeNum$ L | Chooser$ You | GainControl$ True | SubAbility$ DBCast
+SVar:L:Remembered$Valid Land
+SVar:DBCast:DB$ Play | Valid$ Card.IsRemembered+nonLand | ValidZone$ Exile | ValidSA$ Spell | WithoutManaCost$ True | Amount$ All | Optional$ True | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:Trample, haste\nWhenever this attacks, it gets +3/+0 this turn for each other attacking creature you control.\nWhenever this deals damage to a player, exile that many cards from the top of their library. Put any number of land cards from among them into play under your control, then you may cast any number of spells from among the remaining cards without paying their mana costs.

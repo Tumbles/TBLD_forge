@@ -1,0 +1,6 @@
+Name:Replicate Form
+ManaCost:G U
+Types:Enchantment
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Creature.YouCtrl | TriggerZones$ Battlefield | Execute$ TrigClone | TriggerDescription$ When a creature enters under your control, this becomes a copy of that creature.
+SVar:TrigClone:DB$ Clone | Defined$ TriggeredCard | CloneTarget$ Self
+Oracle:When a creature enters under your control, this becomes a copy of that creature.

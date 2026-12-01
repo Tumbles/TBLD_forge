@@ -1,0 +1,18 @@
+Name:Worn Cobblestone
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ This enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigPay | TriggerDescription$ When this enters, you may pay WW. When you do, if this is in play, exile a creature you control, then return it to play under your control, then repeat that process two more times.
+SVar:TrigPay:DB$ ImmediateTrigger | UnlessCost$ W W | UnlessPayer$ You | UnlessSwitched$ True | Execute$ DBExile1 | ConditionDefined$ Self | ConditionPresent$ Card.Self+inZoneBattlefield | TriggerDescription$ When you do, if this is in play, exile a creature you control, then return it to play under your control, then repeat that process two more times.
+SVar:DBExile1:DB$ ChangeZone | Hidden$ True | Origin$ Battlefield | Destination$ Exile | ChangeType$ Creature.YouCtrl | ChangeNum$ 1 | Mandatory$ True | RememberChanged$ True | SubAbility$ DBReturn1
+SVar:DBReturn1:DB$ ChangeZone | Defined$ Remembered | Origin$ Exile | Destination$ Battlefield | GainControl$ True | SubAbility$ DBClean1
+SVar:DBClean1:DB$ Cleanup | ClearRemembered$ True | SubAbility$ DBExile2
+SVar:DBExile2:DB$ ChangeZone | Hidden$ True | Origin$ Battlefield | Destination$ Exile | ChangeType$ Creature.YouCtrl | ChangeNum$ 1 | Mandatory$ True | RememberChanged$ True | SubAbility$ DBReturn2
+SVar:DBReturn2:DB$ ChangeZone | Defined$ Remembered | Origin$ Exile | Destination$ Battlefield | GainControl$ True | SubAbility$ DBClean2
+SVar:DBClean2:DB$ Cleanup | ClearRemembered$ True | SubAbility$ DBExile3
+SVar:DBExile3:DB$ ChangeZone | Hidden$ True | Origin$ Battlefield | Destination$ Exile | ChangeType$ Creature.YouCtrl | ChangeNum$ 1 | Mandatory$ True | RememberChanged$ True | SubAbility$ DBReturn3
+SVar:DBReturn3:DB$ ChangeZone | Defined$ Remembered | Origin$ Exile | Destination$ Battlefield | GainControl$ True | SubAbility$ DBClean3
+SVar:DBClean3:DB$ Cleanup | ClearRemembered$ True
+A:AB$ Mana | Cost$ T | Produced$ W | SpellDescription$ Add W.
+Oracle:This enters tapped.\nWhen this enters, you may pay WW. When you do, if this is in, exile a creature you control, then return it to play under your control, then repeat that process two more times.\nT: Add W.

@@ -454,6 +454,15 @@ public abstract class TbldCardTest extends AITest {
                         s.getTargets().add(e);
                     }
                 }
+                if (s.isDividedAsYouChoose() && !s.getTargets().isEmpty()) {
+                    // divided as the player chooses: the whole amount split evenly, the rest to the first target
+                    final int total = forge.game.ability.AbilityUtils.calculateAmount(s.getHostCard(), s.getParam("DividedAsYouChoose"), s);
+                    final int n = s.getTargets().size();
+                    int i = 0;
+                    for (final forge.game.GameObject t : s.getTargets().getTargetEntities()) {
+                        s.addDividedAllocation(t, total / n + (i++ == 0 ? total % n : 0));
+                    }
+                }
             }
         }
     }

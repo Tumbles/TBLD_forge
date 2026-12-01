@@ -1,0 +1,10 @@
+Name:Turf Warfare
+ManaCost:2 B G U
+Types:Sorcery
+A:SP$ RepeatEach | RepeatPlayers$ Player | RepeatSubAbility$ DBChoose | SubAbility$ DBDiscard | SpellDescription$ Each player chooses up to seven cards from their graveyard, then discards their hand and returns the chosen cards to their hand. Exile this.
+SVar:DBChoose:DB$ ChooseCard | Choices$ Card.RememberedPlayerCtrl | ChoiceZone$ Graveyard | Defined$ Player.IsRemembered | MinAmount$ 0 | Amount$ 7 | RememberChosen$ True
+SVar:DBDiscard:DB$ Discard | Defined$ Player | Mode$ Hand | SubAbility$ DBReturn | StackDescription$ None
+SVar:DBReturn:DB$ ChangeZoneAll | ChangeType$ Card.IsRemembered | Origin$ Graveyard | Destination$ Hand | SubAbility$ DBCleanup | StackDescription$ None
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True | SubAbility$ DBExile
+SVar:DBExile:DB$ ChangeZone | Defined$ Self | Origin$ Stack | Destination$ Exile | StackDescription$ None
+Oracle:Each player chooses up to seven cards from their graveyard, then discards their hand and returns the chosen cards to their hand.\nExile this.

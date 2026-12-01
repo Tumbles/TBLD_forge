@@ -1,0 +1,11 @@
+Name:Villainous Wealth
+ManaCost:X B G U
+Types:Sorcery
+A:SP$ Dig | ValidTgts$ Opponent | DigNum$ X | ChangeNum$ All | DestinationZone$ Exile | RememberChanged$ True | SubAbility$ DBEffect | SpellDescription$ Target opponent exiles the top X cards of their library. For as long as they remain exiled, you may cast spells with mana value X or less from among them without paying their mana costs.
+SVar:DBEffect:DB$ Effect | RememberObjects$ Remembered | SetChosenNumber$ X | StaticAbilities$ STPlay | Duration$ Permanent | ForgetOnMoved$ Exile | SubAbility$ DBCleanup
+SVar:STPlay:Mode$ Continuous | MayPlay$ True | MayPlayWithoutManaCost$ True | Affected$ Card.IsRemembered+nonLand+cmcLEY | AffectedZone$ Exile | Description$ For as long as they remain exiled, you may cast spells with mana value X or less from among them without paying their mana costs.
+SVar:Y:Count$ChosenNumber
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+SVar:X:Count$xPaid
+A:AB$ Token | Cost$ 2 Discard<1/CARDNAME> | ActivationZone$ Hand | TokenScript$ c_a_treasure_sac | TokenOwner$ You | SpellDescription$ Create a Treasure token.
+Oracle:Target opponent exiles the top X cards of their library. For as long as they remain exiled, you may cast spells with mana value X or less from among them without paying their mana costs.\n2, Discard this: Create a Treasure token.

@@ -1,0 +1,10 @@
+Name:Jade Fang Gorgon
+ManaCost:1 G
+Types:Creature Gorgon Warrior
+PT:3/1
+K:Reach
+A:AB$ PutCounter | Cost$ 4 G ExileFromGrave<1/CARDNAME> | ActivationZone$ Graveyard | ValidTgts$ Creature | TgtPrompt$ Select target creature | CounterType$ P1P1 | CounterNum$ ScavengeX | SorcerySpeed$ True | PrecostDesc$ Scavenge | CostDesc$ {4}{G} | SpellDescription$ (4G, Exile this from your graveyard: Put a number of +1/+1 counters equal to this card's power on target creature. Can't be activated at flash speed.)
+SVar:ScavengeX:Exiled$CardPower
+T:Mode$ AbilityCast | ValidCard$ Card.Self | ValidActivatingPlayer$ You | TriggerZones$ Graveyard,Exile | Execute$ TrigTop | TriggerDescription$ When you scavenge this, put target card from your graveyard on top of your library.
+SVar:TrigTop:DB$ ChangeZone | ValidTgts$ Card.YouOwn | TgtPrompt$ Select target card from your graveyard | TargetMin$ 1 | Origin$ Graveyard | Destination$ Library | LibraryPosition$ 0
+Oracle:Reach\nScavenge 4G (4G, Exile this from your graveyard: Put a number of +1/+1 counters equal to this card's power on target creature. Can't be activated at flash speed.)\nWhen you scavenge this, put target card from your graveyard on top of your library.
