@@ -1441,7 +1441,6 @@ Type=Custom_Set
 1471 R Mox Pyrite
 1472 R Parasitic Sprouts
 1473 R Positronic Tower
-1474 R Sifara Sunborn
 1475 R Slathering Grave-Troll
 1476 R Somber Pause
 1477 R Soul Dowsing

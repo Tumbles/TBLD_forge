@@ -72,3 +72,4 @@ Bramblewood Elves | Shift (TBLD mechanic, not in the engine yet)
 Ulamogs Crusher | Eradicator (TBLD mechanic, not in the engine yet)
 The Iron Throne | modified voting (TBLD mechanic, not in the engine yet)
 Assimilator Slime | gaining another card's colors, creature types and abilities (copy-like effect) is not supported yet
+Sifara Sunborn | "face down creature spell" needs Shift/face-down casting, which the engine lacks; it can't be confirmed working yet

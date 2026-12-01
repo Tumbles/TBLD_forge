@@ -31,7 +31,7 @@ public class TbldDeckCards5Test extends TbldCardTest {
             "Highborn Stalker", "Minotaur Younghorn", "Myr Sire", "Mystic Monastery", "Positronic Tower",
             "Slathering Grave-Troll", "Somber Pause", "Soul Dowsing", "Thrumming Core", "Volcanic Aftershock",
             "Aetheric Generator", "Arcane Perception", "Besieged Battlements", "Capricious Idol", "Churned Waves",
-            "Fresh Water", "Glen Elendra Commando", "Hammer of MatSelesnya", "Sifara Sunborn", "Astral Eye",
+            "Fresh Water", "Glen Elendra Commando", "Hammer of MatSelesnya", "Astral Eye",
             "Bant Ascendancy", "Devil-Dagger Belligerent", "Inception", "Knight of Nettlerun", "Mogg Tax Collector",
             "Parasitic Sprouts", "Teesh Fair Mousemaiden", "Assassin Squad Ambush", "Atlantean Reejery",
             "Blade Projection", "Magus of the Chalice", "Thalia Elite Cathar", "Wide Open Range", "Zeal Charm",
@@ -901,28 +901,6 @@ public class TbldDeckCards5Test extends TbldCardTest {
         cast(hand("Hammer of MatSelesnya", me));
         AssertJUnit.assertEquals("convoked with creatures", 5, elves.stream().filter(e -> current(e).isTapped()).count());
         AssertJUnit.assertEquals(1, tokens(me).size());
-    }
-
-    @Test
-    public void sifaraSunborn() {
-        newGame();
-        enter("Sifara Sunborn", me);
-        lands("Forest", 2, me);
-        lands("Plains", 1, me);
-        final int hand = count(me, ZoneType.Hand);
-        cast(hand("Arbor Elf", me));
-        AssertJUnit.assertEquals("an Elf shares a type with Sifara: draw", hand + 1, count(me, ZoneType.Hand));
-        final int h2 = count(me, ZoneType.Hand);
-        lands("Forest", 3, me);
-        cast(hand("Ornithopter", me));
-        AssertJUnit.assertEquals("no shared type: no draw", h2, count(me, ZoneType.Hand));
-
-        newGame();
-        enter("Sifara Sunborn", me);
-        lands("Forest", 2, opp);
-        final int oh = count(me, ZoneType.Hand);
-        cast(opp, hand("Arbor Elf", opp).getFirstSpellAbility(), null);
-        AssertJUnit.assertEquals("an opponent's spell doesn't", oh, count(me, ZoneType.Hand));
     }
 
     @Test

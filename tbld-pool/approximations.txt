@@ -16,6 +16,3 @@ Augury Raven | Foretell costs U, as its picture says; the card XML says 1U.
 Deep-Sea Kraken | No hexproof, as its picture says; the card XML gives it hexproof.
 Eldrazi Skyspawner | Makes its Spawn token when it enters, as its picture says; the card XML says when you cast it.
 Bountiful Promenade | "A player of your choice adds G/W" is a ChoosePlayer + Mana ability that uses the stack (as Forge's Victory Chimes), not a mana ability, so the mana can't be spent while paying a cost.
-Soul Dowsing | The opponent isn't asked which of the two cards to reveal: you see both and choose which goes to your hand (the other goes to your graveyard). Brett's text is ambiguous about which card goes where.
-Sifara Sunborn | Its "face down creature spell" half is scripted but not played by a test (no TBLD card can be cast face down yet; Shift isn't in the engine).
-Mox Pyrite | The mana can't be spent on spells or abilities: scripted as mana restricted to land spells, so it pays only costs that aren't spells or abilities (ward, "unless" costs).
