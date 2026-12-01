@@ -783,9 +783,8 @@ function cardEl(c, ctx, extra = {}) {
     d.classList.add("has-exiled");
     const stack = el("div", "exiled-with");
     for (const x of c.exiledCards) {
-      const m = cardEl(x, "", { noClick: !selectableCardIds().has(x.id) });
+      const m = cardEl(x, ""); // a click on it is a click on the exiled card itself
       m.classList.add("exiled-mini");
-      if (m.onclick === null) m.onclick = e => e.stopPropagation();
       // Back from a small card onto the permanent itself: still inside it, so no mouseenter comes for it
       m.addEventListener("mouseleave", e => { if (e.relatedTarget && d.contains(e.relatedTarget) && !m.contains(e.relatedTarget)) { previewNode = d; showPreview(c, e); } });
       stack.append(m);
@@ -1873,19 +1872,37 @@ function syncViewer() {
   renderViewer();
 }
 
-/** Overlaps the items of a row when they don't fit side by side. */
+/**
+ * Overlaps the items of a row when they don't fit side by side. Cards only crowd so far (minVisible of each stays showing);
+ * past that the row's cards shrink until they all fit, so none is covered and unclickable (Brett, 2026-12-01).
+ */
 function fit(row) {
+  row.style.removeProperty("--ch");
+  for (let pass = 0; pass < 4; pass++) {
+    if (!fitOnce(row)) return;
+  }
+}
+/** One pass of {@link fit}; true when the row still overflows and its cards were made smaller. */
+function fitOnce(row) {
   const all = [...row.children];
   for (const x of all) x.style.marginLeft = "";
   const items = all.filter(x => !x.classList.contains("spacer"));
-  if (items.length < 2) return;
+  if (items.length < 2) return false;
   const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
   const total = all.reduce((s, x) => s + x.offsetWidth, 0) + gap * (all.length - 1);
   const avail = row.clientWidth;
-  if (total <= avail) return;
+  if (total <= avail) return false;
   const minVisible = 26;
-  const overlap = Math.min((total - avail) / (items.length - 1), Math.min(...items.map(x => x.offsetWidth)) - minVisible);
+  const maxOverlap = Math.min(...items.map(x => x.offsetWidth)) - minVisible;
+  const wanted = (total - avail) / (items.length - 1);
+  const overlap = Math.min(wanted, maxOverlap);
   items.forEach((x, i) => { if (i > 0) x.style.marginLeft = (-overlap) + "px"; });
+  if (wanted <= maxOverlap + 0.5) return false;
+  if (!row.classList.contains("row")) return false;
+  const ch = parseFloat(getComputedStyle(row.querySelector(".card") || row).getPropertyValue("--ch")) || row.clientHeight;
+  const left = total - overlap * (items.length - 1);
+  row.style.setProperty("--ch", Math.max(ch * 0.4, ch * (avail / left) * 0.97) + "px");
+  return true;
 }
 function fitAll() { document.querySelectorAll(".row, .hand").forEach(fit); }
 window.addEventListener("resize", () => requestAnimationFrame(fitAll));
@@ -2272,6 +2289,8 @@ function showDialog() {
   function picker(title, options, min, max, preset, reveal, done, none, instant) {
     box.dataset.min = min; box.dataset.max = max;
     box.dataset.need = String(min);
+    // Choosing one is a click, with no Confirm after it (a mode, a card from a library search; Brett, 2026-12-01)
+    if (max === 1 && !preset.length) instant = true;
     const picked = [...preset];
     const cards = options.length && options.every(o => isCardRef(o) || (o && o.player !== undefined));
     const grid = el("div", cards ? "choices" : "list");

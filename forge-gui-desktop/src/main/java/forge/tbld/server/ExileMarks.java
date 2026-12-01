@@ -74,11 +74,23 @@ final class ExileMarks {
      * the client shows the card small behind it (Brett, 2026-11-28: Lazav's exiled cards). Null for any other exiled card.
      */
     static Card host(final Card card) {
-        if (card == null || card.getGame() == null || card.getExiledWith() == null || card.getExiledWith().equals(card)) {
+        if (card == null || card.getGame() == null) {
             return null;
         }
-        final Card with = card.getGame().findById(card.getExiledWith().getId());
-        return with != null && with.isInPlay() && !with.isEmblem() && refersToExiledCards(with) ? with : null;
+        if (card.getExiledWith() != null && !card.getExiledWith().equals(card)) {
+            final Card with = card.getGame().findById(card.getExiledWith().getId());
+            if (with != null && with.isInPlay() && !with.isEmblem() && refersToExiledCards(with)) {
+                return with;
+            }
+        }
+        // A permanent that lets its controller cast the card from exile (Emrakul's) stands for it there, whoever exiled it
+        for (final forge.game.staticability.StaticAbility sta : card.getMayPlay().keySet()) {
+            final Card source = sta.getHostCard() == null ? null : card.getGame().findById(sta.getHostCard().getId());
+            if (source != null && source.isInPlay() && !source.isEmblem() && !source.equals(card)) {
+                return source;
+            }
+        }
+        return null;
     }
 
     /**

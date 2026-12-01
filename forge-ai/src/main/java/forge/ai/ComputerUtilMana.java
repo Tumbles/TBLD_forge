@@ -2611,6 +2611,11 @@ public class ComputerUtilMana {
                 continue;
             }
 
+            // TBLD: a person's Auto button never sacrifices the source for its mana (Outpost Treefort), like the Player Two emblem
+            if (SPARE_PERSONS_EMBLEMS.get()
+                    && cost.getCostParts().stream().anyMatch(p -> p instanceof forge.game.cost.CostSacrifice cs && cs.payCostFromSource())) {
+                continue;
+            }
             if (a.getRestrictions() != null && a.getRestrictions().isInstantSpeed()) {
                 continue;
             }

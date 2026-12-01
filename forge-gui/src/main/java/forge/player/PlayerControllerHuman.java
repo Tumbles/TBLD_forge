@@ -1286,8 +1286,16 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         return result;
     }
 
+    /** TBLD: the library is the only zone whose order matters, so cards going anywhere else are never put in order (Brett, 2026-12-01). */
+    static boolean tbldNoOrderOutsideLibrary(final ZoneType destinationZone, final SpellAbility source) {
+        return destinationZone != ZoneType.Library && (source == null || source.getApi() != ApiType.ReorderZone);
+    }
+
     @Override
     public CardCollectionView orderMoveToZoneList(final CardCollectionView cards, final ZoneType destinationZone, final SpellAbility source) {
+        if (tbldNoOrderOutsideLibrary(destinationZone, source)) {
+            return cards;
+        }
         if (source == null || source.getApi() != ApiType.ReorderZone) {
             if (destinationZone == ZoneType.Graveyard) {
                 switch (FModel.getPreferences().getPref(FPref.UI_ALLOW_ORDER_GRAVEYARD_WHEN_NEEDED)) {

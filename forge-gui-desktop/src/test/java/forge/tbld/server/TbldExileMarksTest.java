@@ -131,4 +131,27 @@ public class TbldExileMarksTest extends TbldCardTest {
         AssertJUnit.assertNull("linked to a permanent whose text never mentions the card", ExileMarks.host(victim));
         AssertJUnit.assertEquals(0, ExileMarks.of(victim).size());
     }
+
+    /** A permanent that lets you cast a card from exile stands for it, although it didn't exile it (Emrakul's; Brett, 2026-12-01). */
+    @Test
+    public void aCardYouMayCastFromExileIsLinkedToThePermanentThatLetsYou() {
+        newGame();
+        final Card emrakul = addCardToZone("Emrakul Unfathomable Will", me, ZoneType.Battlefield);
+        final Card spell = addCardToZone("Woolly Thoctar", opp, ZoneType.Exile);
+        final Card land = addCardToZone("Plains", opp, ZoneType.Exile);
+        game.getAction().checkStateEffects(true);
+        AssertJUnit.assertNotNull("not linked to Emrakul", ExileMarks.host(spell));
+        AssertJUnit.assertEquals(emrakul.getId(), ExileMarks.host(spell).getId());
+        AssertJUnit.assertNull("a land that can't be cast floats", ExileMarks.host(land));
+    }
+
+    /** The Auto button never sacrifices Outpost Treefort for its mana (Brett, 2026-12-01). */
+    @Test
+    public void autoPaymentDoesNotUseTheTreeforttSacrificeAbility() {
+        newGame();
+        final Card fort = addCardToZone("Outpost Treefort", me, ZoneType.Battlefield);
+        AssertJUnit.assertEquals(2, forge.ai.ComputerUtilMana.getAIPlayableMana(fort).size());
+        final int under = forge.ai.ComputerUtilMana.sparingPersonsEmblems(() -> forge.ai.ComputerUtilMana.getAIPlayableMana(fort).size());
+        AssertJUnit.assertEquals(1, under);
+    }
 }
