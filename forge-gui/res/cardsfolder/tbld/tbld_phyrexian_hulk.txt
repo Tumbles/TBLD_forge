@@ -1,0 +1,6 @@
+Name:Phyrexian Hulk
+ManaCost:4
+Types:Artifact Creature Golem
+PT:5/7
+K:Hexproof:Activated,Triggered:abilities
+Oracle:Hexproof from abilities

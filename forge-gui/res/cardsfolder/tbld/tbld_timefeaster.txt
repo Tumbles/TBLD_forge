@@ -1,0 +1,11 @@
+Name:Timefeaster
+ManaCost:3
+Types:Artifact Creature Horror
+PT:12/12
+K:Trample
+K:Escape:2 ExileFromGrave<10/Card.Other/other card>
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self+escaped | Execute$ TrigSkip | TriggerDescription$ When this enters, if it escaped, skip your next turn.
+SVar:TrigSkip:DB$ SkipTurn | NumTurns$ 1 | Defined$ You
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self+!escaped | Execute$ TrigCounters | TriggerDescription$ When this enters, otherwise put ten -1/-1 counters on this.
+SVar:TrigCounters:DB$ PutCounter | Defined$ Self | CounterType$ M1M1 | CounterNum$ 10
+Oracle:Trample\nWhen this enters, if it escaped, skip your next turn. Otherwise, put ten -1/-1 counters on this.\nEscape—2, Exile ten other cards from your graveyard. (You may cast this from your graveyard for its escape cost.)

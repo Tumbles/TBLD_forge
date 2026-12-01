@@ -1,0 +1,6 @@
+Name:Deadwood Stomper
+ManaCost:2 G
+Types:Creature Zombie Treefolk
+PT:2/4
+A:AB$ ChangeZone | Cost$ 2 G ExileFromGrave<1/CARDNAME> | ActivationZone$ Graveyard | PlayerTurn$ True | Origin$ Library,Graveyard | Destination$ Battlefield | Tapped$ True | ChangeType$ Forest | ChangeNum$ 2 | SpellDescription$ Search your library and graveyard for two Forest cards and put them into play tapped. Activate only during your turn.
+Oracle:2G, Exile this from your graveyard: Search your library and graveyard for two Forest cards and put them into play tapped. Activate only during your turn.

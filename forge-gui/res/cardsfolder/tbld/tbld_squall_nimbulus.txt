@@ -1,0 +1,11 @@
+Name:Squall Nimbulus
+ManaCost:2 U
+Types:Flash Enchantment Creature Elemental
+PT:0/6
+K:Flying
+K:Evoke:U
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$TrigTap | TriggerDescription$ When this enters, tap target artifact or creature. Put a stun counter on that permanent.
+SVar:TrigTap:DB$ Tap | ValidTgts$ Artifact,Creature | TgtPrompt$ Select target artifact or creature | SubAbility$ DBStun
+SVar:DBStun:DB$ PutCounter | Defined$ Targeted | CounterType$ Stun | CounterNum$ 1
+A:AB$ Pump | Cost$ 1 | Defined$ Self | NumAtt$ +1 | NumDef$ -1 | SpellDescription$ This gets +1/-1 this turn.
+Oracle:Flying\nWhen this enters, tap target artifact or creature. Put a stun counter on that permanent. (If a permanent with a stun counter would become untapped, remove one from it instead.)\n1: This gets +1/-1 this turn.\nEvoke U (You may cast this for its evoke cost. If you do, sacrifice it when it enters.)

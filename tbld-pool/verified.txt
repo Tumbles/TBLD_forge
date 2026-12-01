@@ -68,6 +68,7 @@ Army of the Damned
 Arrest
 Arresters Zeal
 Arrogant Slayer
+Arrowleaf Ranger
 Arson
 Artful Maneuver
 Artisans Fountain
@@ -88,6 +89,7 @@ Auger Spree
 Augur of Bolas
 Augury Raven
 Aunties Hovel
+Auratouched Vagabond
 Auriok Edgewright
 Auriok Mettle
 Autumnal Veil
@@ -133,12 +135,14 @@ Become Immense
 Beelzus Plaguetouched Maestro
 Beetleback Chief
 Beguiler of Wills
+Beholder of Arcane Lore
 Beneficent Ancestor
 Benthic Infiltrator
 Besieged Battlements
 Bestial Rancor
 Bile Charm
 Binding Mummy
+Binding Sanction
 Biovisionary
 Birthing Hulk
 Birthing Slime
@@ -171,6 +175,7 @@ Blossoming Defense
 Boar Umbra
 Bog Rebirth
 Boisterous Cohort
+Bolrac-Clan Wrecker
 Boltwing Marauder
 Bombardment Zone
 Bomber Corps
@@ -183,11 +188,13 @@ Borborygmos Enraged
 Boros Challenger
 Boros Garrison
 Bountiful Promenade
+Braids Dementia Caster
 Brainblast
 Brainstone
 Brass Squire
 Breakthrough
 Breath of Fury
+Breathetaker Wraith
 Briar Scarp
 Bridle the Insolent
 Brightening
@@ -241,6 +248,7 @@ Charging Badger
 Chart a Course
 Chimeric Mass
 Chorus Summoner
+Chosen Hoplite
 Chromanticore
 Chromatic Bauble
 Chronoboost
@@ -249,6 +257,7 @@ Circular Logic
 Citadel Siege
 Citywatch Sphinx
 Clan Hunting Grounds
+Classy Theater
 Cleansing Dawn
 Cleaver Skaab
 Cleaving Reaper
@@ -279,6 +288,7 @@ Consulate Crackdown
 Consulate Turret
 Copper Myr
 Copperhorn Scout
+Core Zealot
 Coretapper
 Corpsebind
 Corpsejack Menace
@@ -292,6 +302,7 @@ Cracked Wasteland
 Crackling Burst
 Crackling Cyclops
 Crash Through
+Crashing Mammoths
 Craters Claws
 Creeping Renaissance
 Creepy Decor
@@ -313,12 +324,14 @@ Curiosity Charm
 Curious Inquiry
 Curse of Shaken Faith
 Curse-Blood Morrigan
+Curse-Mad Hulk
 Cyber-Enhanced Tyranno
 Cyclonic Rift
 Cyclops Electromancer
 Cyclops Superconductor
 Dack Greatest Thief in the Multiverse
 Daggerdrome Imp
+Dakra Sea Seer
 Dark Deal
 Dark-Dweller Oracle
 Darksteel Forge
@@ -341,6 +354,7 @@ Dead Revels
 Deadbridge Goliath
 Deadeye Harpooner
 Deadly Recluse
+Deadwood Stomper
 Death Frenzy
 Death of a Champion
 Death-Hood Cobra
@@ -365,6 +379,7 @@ Deprive
 Depth Defiler
 Desecrate
 Desert Cache
+Deserted Fairground
 Desolation Twin
 Despark
 Despoiler of Souls
@@ -424,6 +439,7 @@ Drowner of Hope
 Drownyard Temple
 Drudge Beetle
 Druid of the Anima
+Druidic Blessing
 Dubious Challenge
 Dutiful Return
 Dynacharge
@@ -457,6 +473,7 @@ Emberform Changeling
 Embernut Orchard
 Emergent Sequence
 Emmara Advocate for Peace
+Empty Hamlet
 Emrakul Unfathomable Will
 End Dispute
 Endless Ranks of the Dead
@@ -472,6 +489,7 @@ Essence Capture
 Essence Infusion
 Essence Scatter
 Eternal Taskmaster
+Ethriel Heritage Keeper
 Eureka
 Ever After
 Everglades
@@ -523,6 +541,7 @@ Firebolt
 Firedrinker Satyr
 Firemane Avenger
 Fireminds Research
+Fishers Haul
 Fist of Suns
 Fists of Ironwood
 Flame Jab
@@ -555,6 +574,7 @@ Foul-Tongue Shriek
 Frantic Salvage
 Frazzle
 Freed from the Real
+Fresh Molder
 Fresh Water
 Frogify
 Frogmite
@@ -712,6 +732,7 @@ Hidetsugus Second Rite
 High Fae Trickster
 High Priest of Penance
 Highborn Stalker
+Highland Tracker
 Highspire Infusion
 Highway Robbery
 Hijack
@@ -825,6 +846,7 @@ Krenko Tin Street Kingpin
 Kuldotha Rebirth
 Kuro the Unsought
 Labast Empire Baron
+Lampads Touch
 Lantern of Insight
 Lathnu Hellion
 Lava Coil
@@ -855,6 +877,7 @@ Lonely Atoll
 Longtusk Cub
 Look Upon the Dark
 Lord of the Accursed
+Lost in Admiration
 Lotus Cobra
 Love Lost
 Loxodon Militant
@@ -887,6 +910,7 @@ Magus of the Vineyard
 Maim
 Majestic Vale
 Makeshift Munitions
+Malignant Pact
 Mammoth Growth
 Mammoth Umbra
 Mana Cylix
@@ -896,12 +920,14 @@ Mana Severance
 Mandibular Kite
 Manifold Key
 Marauding Blight-Priest
+Marble Diamond
 March of Progress
 Marching Returned
 Mardu Ascendancy
 Mardu Scout
 Mardu Shadowspear
 Marine Bank
+Marisis Lookout
 Markov Blademaster
 Markov Dreadknight
 Marrow Chomper
@@ -936,6 +962,7 @@ Meteor Golem
 Micromancer
 Midnight Errand
 Miming Slime
+Mind Funeral
 Mindleech Ghoul
 Mindless Bloodlust
 Mindmelt
@@ -1037,6 +1064,7 @@ Nyxborn Shieldmate
 Nyxborn Slayer
 Nyxborn Triton
 Oathsworn Vampire
+Ob Nixilis the Hateful
 Obeka Brute Chronologist
 Occlude
 Oceanic Trench
@@ -1045,6 +1073,7 @@ Ojutai Exemplars
 Okiba-Gang Shinobi
 Omega Myr
 On the Trail
+Oobo Traveler
 Oona Mother of all Fae
 Open Grave
 Opulent Palace
@@ -1079,6 +1108,7 @@ Parasitic Sprouts
 Pardic Dragon
 Part the Waterveil
 Patience Charm
+Peat Sump
 Peema Aether-Seer
 Pelagic Peddler
 Pelios Managorger
@@ -1095,9 +1125,11 @@ Pestilence Demon
 Phalanx Leader
 Phantasmal Dreadmaw
 Phantom Carriage
+Phyrexian Hulk
 Phyrexian Negator
 Pickpocket
 Pieces of the Puzzle
+Pillory of the Sleepless
 Piper of the Swarm
 Pit Spinner
 Pitiless Carnage
@@ -1121,6 +1153,7 @@ Prairie Lodge
 Precarious Mineshaft
 Precognitive Perception
 Predator Dragon
+Predators Instinct
 Premonition
 Pressure Point
 Prey Upon
@@ -1147,6 +1180,7 @@ Purloin
 Putrefy
 Putrid Goblin
 Putrid Leech
+Pyre of Heroes
 Pyretic Charge
 Pyrodominate
 Qarsi Sadist
@@ -1176,6 +1210,7 @@ Rankles Prank
 Ransack the Lab
 Ravenous Rats
 Ravens Crime
+Ravine Passage
 Raze
 Razorfin Hunter
 Read the Stars
@@ -1218,6 +1253,7 @@ Rigging Runner
 Righteous Authority
 Rise and Shine
 Rise to Glory
+Rising Empress
 River Herald Scout
 River Heralds Boon
 River Mimeole
@@ -1228,8 +1264,10 @@ Roba the Hood
 Rodeo Pyromancers
 Roil Cartographer
 Rooftop Storm
+Root Cavity
 Root Out
 Root Snare
+Rootwater Drowner
 Rosy Oldwood
 Rot Hulk
 Rot Shambler
@@ -1250,6 +1288,7 @@ Sacred Wolf
 Sage of Hours
 Sailor of Means
 Sakura-Tribe Scout
+Salt Charm
 Salt Mire
 Salty Skerry
 Salvage Drone
@@ -1268,10 +1307,12 @@ Scab-Clan Mauler
 Scapeshift
 Scatter the Seeds
 Scattershot Archer
+Scenic Landscape
 Scheming Symmetry
 Scholar of the Ages
 Scion of the Swarm
 Scorch
+Scorpion Turret
 Scrap Mastery
 Scrape By
 Scrappy Myr
@@ -1282,6 +1323,7 @@ Scurry Oak
 Sea-Dasher Octopus
 Seacoast Caretaker
 Seagraf Skaab
+Seagraf Skallywag
 Seance
 Searing Blood
 Searing Spear
@@ -1367,6 +1409,8 @@ Smokescreen
 Smokestack
 Smokey Badland
 Smothering Abomination
+Snapjaw Polyp
+Soil Charm
 Sol Talisman
 Solar Charm
 Solemn Offering
@@ -1414,6 +1458,7 @@ Spring Charm
 Spring-Leaf Avenger
 Spyglass Siren
 Squadron Hawk
+Squall Nimbulus
 Staggering Insight
 Staggershock
 Stagnant Pools
@@ -1535,6 +1580,7 @@ Tibalt Sadistic Reprobate
 Tilling Treefolk
 Timberprong
 Time Dilation
+Timefeaster
 Timeless Witness
 Timely Hordemate
 Timestream Navigator
@@ -1613,6 +1659,7 @@ Vampire Cutthroat
 Vampire Nighthawk
 Vampire of the Dire Moon
 Vampires Kiss
+Vassal Soul
 Vastwood Awakening
 Vengeful Reaper
 Venomthrope
@@ -1679,6 +1726,7 @@ Wildheart Invoker
 Wilted Lotus
 Winding Waterway
 Winding Way
+Windreaver
 Winter Charm
 Wirewood Herald
 Wish
@@ -1704,5 +1752,7 @@ Zen
 Zetalpa Primal Dawn
 Zhur-Taa Ancient
 Zhur-Taa Goblin
+Zhur-Taa Gore Swine
 Zo-Zu the Punisher
+Zonot Guildmage
 Zuran Orb

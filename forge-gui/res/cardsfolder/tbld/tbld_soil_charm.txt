@@ -1,0 +1,9 @@
+Name:Soil Charm
+ManaCost:B G
+Types:Flash Sorcery Charm
+A:SP$ Charm | Choices$ DBZombies,DBFight,DBMill
+SVar:DBZombies:DB$ Token | TokenAmount$ 2 | TokenScript$ b_2_2_zombie_decayed | TokenOwner$ You | SpellDescription$ Create two 2/2 black Zombie tokens with decayed. (They can't block. When they attack, sacrifice them at end of combat.)
+SVar:DBFight:DB$ Pump | ValidTgts$ Creature.YouCtrl | TgtPrompt$ Select target creature you control | NumAtt$ +0 | NumDef$ +0 | SubAbility$ DBFight2 | SpellDescription$ Target creature you control fights target creature you don't control.
+SVar:DBFight2:DB$ Fight | Defined$ ParentTarget | ValidTgts$ Creature.YouDontCtrl | TgtPrompt$ Select target creature you don't control
+SVar:DBMill:DB$ Mill | Defined$ You | NumCards$ 10 | SpellDescription$ Mill ten cards.
+Oracle:Choose one —\n• Create two 2/2 black Zombie tokens with decayed. (They can’t block. When they attack, sacrifice them at end of combat.)\n• Target creature you control fights target creature you don’t control.\n• Mill ten cards.

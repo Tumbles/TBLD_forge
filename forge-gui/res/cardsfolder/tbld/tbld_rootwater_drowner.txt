@@ -1,0 +1,8 @@
+Name:Rootwater Drowner
+ManaCost:3 U U
+Types:Flash Creature Merfolk
+PT:3/3
+S:Mode$ AlternativeCost | ValidSA$ Spell.Self | EffectZone$ All | Cost$ tapXType<3/Merfolk> | Description$ You may tap three untapped Merfolk you control rather than pay this spell's mana cost.
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$TrigCounter | TriggerDescription$ When this enters, counter target creature spell.
+SVar:TrigCounter:DB$ Counter | TargetType$ Spell | ValidTgts$ Card.Creature | TgtPrompt$ Select target creature spell
+Oracle:You may tap three untapped Merfolk you control rather than pay this spell’s mana cost.\nWhen this enters, counter target creature spell.

@@ -1,0 +1,8 @@
+Name:Salt Charm
+ManaCost:U
+Types:Flash Sorcery Charm
+A:SP$ Charm | Choices$ DBShuffle,DBCounter,DBCopy
+SVar:DBShuffle:DB$ ChangeZoneAll | ChangeType$ Card | Origin$ Graveyard | Destination$ Library | Defined$ You | Shuffle$ True | SpellDescription$ Shuffle your graveyard into your library.
+SVar:DBCounter:DB$ Counter | TargetType$ Spell | ValidTgts$ Card.!wasCastFromHand | TgtPrompt$ Select target spell that wasn't cast from a player's hand | SpellDescription$ Counter target spell that wasn't cast from a player's hand.
+SVar:DBCopy:DB$ CopyPermanent | ValidTgts$ Enchantment.YouDontCtrl | TgtPrompt$ Select target enchantment you don't control | SpellDescription$ Create a token that's a copy of target enchantment you don't control.
+Oracle:Choose one —\n• Shuffle your graveyard into your library.\n• Counter target spell that wasn’t cast from a player’s hand.\n• Create a token that’s a copy of target enchantment you don’t control.

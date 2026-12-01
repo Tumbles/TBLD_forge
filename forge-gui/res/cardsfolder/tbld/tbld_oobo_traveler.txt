@@ -1,0 +1,10 @@
+Name:Oobo Traveler
+ManaCost:R
+Types:Creature Human Monk Scout
+PT:1/2
+K:Prowess
+A:AB$ Dig | Cost$ R T Discard<1/Card> | DigNum$ 1 | ChangeNum$ All | DestinationZone$ Exile | RememberChanged$ True | SubAbility$ DBEffect | SpellDescription$ Exile the top card of your library. You may play it this turn.
+SVar:DBEffect:DB$ Effect | StaticAbilities$ STPlay | ExileOnMoved$ Exile | RememberObjects$ Remembered | SubAbility$ DBCleanup
+SVar:STPlay:Mode$ Continuous | MayPlay$ True | Affected$ Card.IsRemembered | AffectedZone$ Exile | Description$ You may play that card this turn.
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:Prowess (Whenever you cast a noncreature spell, this gets +1/+1 this turn.)\nR, T, Discard a card: Exile the top card card of your library. You may play it this turn.

@@ -1,0 +1,10 @@
+Name:Windreaver
+ManaCost:2 W U
+Types:Creature Elemental
+PT:1/3
+K:Flying
+A:AB$ Pump | Cost$ W | Defined$ Self | KW$ Vigilance | SpellDescription$ This gains vigilance this turn.
+A:AB$ Pump | Cost$ W | Defined$ Self | NumDef$ +1 | SpellDescription$ This gets +0/+1 this turn.
+A:AB$ ChangeZone | Cost$ U | Origin$ Battlefield | Destination$ Hand | Defined$ Self | SpellDescription$ Return this to its owner's hand.
+A:AB$ Pump | Cost$ U | Defined$ Self | AILogic$ SwitchPT | KW$ HIDDEN CARDNAME's power and toughness are switched | SpellDescription$ Switch this creature's power and toughness this turn.
+Oracle:Flying\nW: This gains vigilance this turn.\nW: This gets +0/+1 this turn.\nU: Return this to its owner's hand.\nU: Switch this creature's power and toughness this turn.

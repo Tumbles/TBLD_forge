@@ -1,0 +1,7 @@
+Name:Fresh Molder
+ManaCost:G
+Types:Sorcery
+A:SP$ ChangeZone | ValidTgts$ Card | TgtZone$ Graveyard | TgtPrompt$ Select target card in a graveyard | Origin$ Graveyard | Destination$ Exile | SubAbility$ DBToken | SpellDescription$ Exile target card from a graveyard. Create a 1/1 green Saproling token.
+SVar:DBToken:DB$ Token | TokenAmount$ 1 | TokenScript$ g_1_1_saproling | TokenOwner$ You
+K:Flashback:G
+Oracle:Exile target card from a graveyard. Create a 1/1 green Saproling token.\nFlashback G (You may cast this from your graveyard for its flashback cost. Then exile it.)

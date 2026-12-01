@@ -1,0 +1,11 @@
+Name:Snapjaw Polyp
+ManaCost:1 G
+Types:Creature Fungus
+PT:1/1
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigPay | TriggerDescription$ When this enters, you may pay 2GG. When you do, put two +1/+1 counters on target creature.
+SVar:TrigPay:DB$ ImmediateTrigger | UnlessCost$ 2 G G | UnlessPayer$ You | UnlessSwitched$ True | Execute$ DBCounters | TriggerDescription$ When you do, put two +1/+1 counters on target creature.
+SVar:DBCounters:DB$ PutCounter | ValidTgts$ Creature | TgtPrompt$ Select target creature | CounterType$ P1P1 | CounterNum$ 2
+T:Mode$ Phase | Phase$ End of Turn | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigSaps | TriggerDescription$ At your end step, create X 1/1 green Saproling tokens, where X is the number of +1/+1 counters this has.
+SVar:TrigSaps:DB$ Token | TokenAmount$ X | TokenScript$ g_1_1_saproling | TokenOwner$ You
+SVar:X:Count$CardCounters.P1P1
+Oracle:When this enters, you may pay 2GG. When you do, put two +1/+1 counters on target creature.\nAt your end step, create X 1/1 green Saproling tokens, where X is the number of +1/+1 counters this has.

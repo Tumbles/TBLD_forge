@@ -1,0 +1,9 @@
+Name:Braids Dementia Caster
+ManaCost:1 B B
+Types:Legendary Creature Human Minion
+PT:2/2
+T:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigSac | TriggerDescription$ At your upkeep, each player sacrifices an artifact, creature, or land.
+SVar:TrigSac:DB$ Sacrifice | Defined$ Player | SacValid$ Artifact,Creature,Land | SacMessage$ artifact, creature, or land
+A:AB$ ChangeZone | Cost$ Discard<2/Card> | ActivationZone$ Graveyard | Origin$ Graveyard | Destination$ Library | LibraryPosition$ 0 | Defined$ Self | SpellDescription$ Put this card from your graveyard on top of your library.
+K:Madness:B B
+Oracle:At your upkeep, each player sacrifices an artifact, creature, or land.\nDiscard two cards: Put this card from your graveyard on top of your library.\nMadness BB (If you discard this card, discard it into exile. When you do, cast it for its madness cost or put it into your graveyard.)

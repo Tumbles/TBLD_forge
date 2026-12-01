@@ -1,0 +1,8 @@
+Name:Arrowleaf Ranger
+ManaCost:G
+Types:Creature Elf Scout Archer
+PT:1/1
+K:Reach
+A:AB$ Untap | Cost$ Return<2/Land> | ValidTgts$ Creature | TgtPrompt$ Select target creature | ActivationLimit$ 1 | SubAbility$ DBHexproof | SpellDescription$ Untap target creature. It gains hexproof this turn. Activate only once each turn.
+SVar:DBHexproof:DB$ Pump | Defined$ ParentTarget | KW$ Hexproof
+Oracle:Reach (This can block creatures with flying.)\nReturn two lands you control to their owner’s hand: Untap target creature. It gains hexproof this turn. Activate only once each turn.

@@ -1,0 +1,9 @@
+Name:Malignant Pact
+ManaCost:B
+Types:Enchantment Aura
+K:Enchant:Creature
+A:SP$ Attach | ValidTgts$ Creature | AILogic$ Pump
+S:Mode$ Continuous | Affected$ Creature.EnchantedBy | AddPower$ 1 | AddKeyword$ Indestructible | AddTrigger$ TrigPact | AddSVar$ PactCounter | Description$ Enchanted creature gets +1/+0 and has indestructible. Enchanted creature has "At your end step, put a -1/-1 counter on this."
+SVar:TrigPact:Mode$ Phase | Phase$ End of Turn | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ PactCounter | TriggerDescription$ At your end step, put a -1/-1 counter on this.
+SVar:PactCounter:DB$ PutCounter | Defined$ Self | CounterType$ M1M1 | CounterNum$ 1
+Oracle:Enchant creature\nEnchanted creature gets +1/+0 and has indestructible.\nEnchanted creature has “At your end step, put a -1/-1 counter on this.”

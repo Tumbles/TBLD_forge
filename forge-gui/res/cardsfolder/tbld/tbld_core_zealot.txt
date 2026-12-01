@@ -1,0 +1,9 @@
+Name:Core Zealot
+ManaCost:3 RP RP
+Types:Artifact Creature Phyrexian Cleric
+PT:3/2
+K:Haste
+K:Menace
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$TrigSteal | TriggerDescription$ When this enters, untap target creature with power 3 or less and gain control of it this turn. It gains haste this turn.
+SVar:TrigSteal:DB$ GainControl | ValidTgts$ Creature.powerLE3 | TgtPrompt$ Select target creature with power 3 or less | LoseControl$ EOT | Untap$ True | AddKWs$ Haste
+Oracle:(H/R can be paid with either R or 2 life.)\nHaste, menace\nWhen this enters, untap target creature with power 3 or less and gain control of it this turn. It gains haste this turn.

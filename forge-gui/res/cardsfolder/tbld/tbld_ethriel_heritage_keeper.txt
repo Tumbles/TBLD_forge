@@ -1,0 +1,8 @@
+Name:Ethriel Heritage Keeper
+ManaCost:1 G
+Types:Legendary Creature Elf Advisor
+PT:1/1
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigSearch | OptionalDecider$ You | TriggerDescription$ When this enters, you may search your library for a creature card, reveal it, and put it on top.
+SVar:TrigSearch:DB$ ChangeZone | Origin$ Library | Destination$ Library | LibraryPosition$ 0 | ChangeType$ Creature | ChangeNum$ 1 | Reveal$ True
+A:AB$ Mana | Cost$ T tapXType<2/Elf> | Produced$ G | Amount$ 4 | SpellDescription$ Add GGGG.
+Oracle:When this enters, you may search your library for a creature card, reveal it, and put it on top.\nT, Tap two untapped Elves you control: Add GGGG.

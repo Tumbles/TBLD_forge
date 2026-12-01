@@ -1711,6 +1711,56 @@ Type=Custom_Set
 1744 R Wheeling Whispers
 1745 R Whirlportal Mage
 1746 R Wilted Lotus
+1747 U Marble Diamond
+1748 U Mind Funeral
+1749 U Phyrexian Hulk
+1750 U Pillory of the Sleepless
+1751 C Pyre of Heroes
+1752 U Vassal Soul
+1753 U Windreaver
+1754 R Arrowleaf Ranger
+1755 R Auratouched Vagabond
+1756 R Beholder of Arcane Lore
+1757 R Binding Sanction
+1758 U Bolrac-Clan Wrecker
+1759 R Braids Dementia Caster
+1760 R Breathetaker Wraith
+1761 R Chosen Hoplite
+1762 R Classy Theater
+1763 R Core Zealot
+1764 R Crashing Mammoths
+1765 R Curse-Mad Hulk
+1766 R Dakra Sea Seer
+1767 R Deadwood Stomper
+1768 R Deserted Fairground
+1769 R Druidic Blessing
+1770 R Empty Hamlet
+1771 R Ethriel Heritage Keeper
+1772 R Fishers Haul
+1773 R Fresh Molder
+1774 R Highland Tracker
+1775 R Lampads Touch
+1776 U Lost in Admiration
+1777 R Malignant Pact
+1778 R Marisis Lookout
+1779 R Ob Nixilis the Hateful
+1780 R Oobo Traveler
+1781 R Peat Sump
+1782 R Predators Instinct
+1783 R Ravine Passage
+1784 R Rising Empress
+1785 R Root Cavity
+1786 R Rootwater Drowner
+1787 R Salt Charm
+1788 R Scenic Landscape
+1789 R Scorpion Turret
+1790 R Seagraf Skallywag
+1791 R Snapjaw Polyp
+1792 R Soil Charm
+1793 R Squall Nimbulus
+1794 R Timefeaster
+1795 R Zhur-Taa Gore Swine
+1796 R Zonot Guildmage
 F1 L Forest
 F2 L Forest
 F3 L Forest

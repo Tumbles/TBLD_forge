@@ -1,0 +1,10 @@
+Name:Vassal Soul
+ManaCost:1 WU WU
+Types:Creature Spirit
+PT:2/2
+K:Flying
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$TrigCharm | TriggerDescription$ When this enters, choose one —
+SVar:TrigCharm:DB$ Charm | Choices$ DBGain,DBScry
+SVar:DBGain:DB$ GainLife | Defined$ You | LifeAmount$ 4 | ConditionPresent$ Plains.YouCtrl | ConditionCompare$ GE1 | SpellDescription$ If you control a Plains, gain 4 life.
+SVar:DBScry:DB$ Scry | ScryNum$ 4 | ConditionPresent$ Island.YouCtrl | ConditionCompare$ GE1 | SpellDescription$ If you control an Island, scry 4.
+Oracle:Flying\nWhen this enters, choose one —\n• If you control a Plains, gain 4 life.\n• If you control an Island, scry 4.

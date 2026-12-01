@@ -1,0 +1,12 @@
+Name:Highland Tracker
+ManaCost:1 G
+Types:Creature Human Scout
+PT:3/1
+T:Mode$ Attacks | ValidCard$ Card.Self | OptionalDecider$ You | Execute$ TrigChoose | TriggerDescription$ Ferocious — Whenever this attacks, you may have another attacking creature you control with power 4 or greater fight target creature defending player controls.
+SVar:TrigChoose:DB$ ChooseCard | Defined$ You | Choices$ Creature.attacking+Other+YouCtrl+powerGE4 | Mandatory$ True | SubAbility$ DBFight
+SVar:DBFight:DB$ Fight | Defined$ ChosenCard | ValidTgts$ Creature.DefenderCtrl | TgtPrompt$ Select target creature defending player controls | SubAbility$ DBClean
+SVar:DBClean:DB$ Cleanup | ClearChosenCard$ True
+A:AB$ Token | Cost$ 2 G G Discard<1/Land> | TokenAmount$ 1 | TokenScript$ g_4_4_bear | TokenOwner$ You | RememberTokens$ True | SubAbility$ DBHaste | SpellDescription$ Create a 4/4 green Bear token. It gains haste this turn.
+SVar:DBHaste:DB$ Pump | Defined$ Remembered | KW$ Haste | SubAbility$ DBClean2
+SVar:DBClean2:DB$ Cleanup | ClearRemembered$ True
+Oracle:Ferocious — Whenever this attacks, you may have another attacking creature you control with power 4 or greater fight target creature defending player controls.\n2GG, Discard a land card: Create a 4/4 green Bear token. It gains haste this turn.

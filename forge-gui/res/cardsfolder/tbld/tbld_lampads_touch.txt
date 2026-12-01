@@ -1,0 +1,6 @@
+Name:Lampads Touch
+ManaCost:2 B
+Types:Sorcery
+K:Delve
+A:SP$ Discard | ValidTgts$ Opponent | Mode$ RevealYouChoose | DiscardValid$ Card.nonLand | NumCards$ 1 | SpellDescription$ Target opponent reveals their hand and discards a nonland card of your choice.
+Oracle:Delve (Each card you exile from your graveyard while casting this pays for 1.)\nTarget opponent reveals their hand and discards a nonland card of your choice.

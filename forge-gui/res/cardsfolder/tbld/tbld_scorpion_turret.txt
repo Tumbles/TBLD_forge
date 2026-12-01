@@ -1,0 +1,7 @@
+Name:Scorpion Turret
+ManaCost:2
+Types:Artifact
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigDraw | TriggerDescription$ When this enters, draw a card.
+SVar:TrigDraw:DB$ Draw | Defined$ You | NumCards$ 1
+A:AB$ DealDamage | Cost$ 4 T tapXType<1/Creature> | ValidTgts$ Any | TgtPrompt$ Select any target | NumDmg$ 2 | SpellDescription$ This deals 2 damage to any target.
+Oracle:When this enters, draw a card.\n4, T, Tap an untapped creature you control: This deals 2 damage to any target.

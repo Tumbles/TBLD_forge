@@ -1,0 +1,7 @@
+Name:Peat Sump
+ManaCost:no cost
+Types:Land
+A:AB$ Mana | Cost$ T | Produced$ C | SpellDescription$ Add C.
+A:AB$ Mana | Cost$ PayLife<1> T | Produced$ B | SpellDescription$ Add B.
+A:AB$ ChangeZone | Cost$ T Sac<1/CARDNAME> | Origin$ Library | Destination$ Battlefield | ChangeType$ Swamp | ChangeNum$ 1 | Tapped$ True | CantBeCountered$ True | SorcerySpeed$ True | SpellDescription$ Search your library for a Swamp card and put it into play tapped. This ability can't be countered. Can't be activated at flash speed.
+Oracle:T: Add C.\nPay 1 life, T: Add B.\nT, Sacrifice this: Search your library for a Swamp card and put it into play tapped. This ability can’t be countered. Can’t be activated at flash speed.

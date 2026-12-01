@@ -1,0 +1,9 @@
+Name:Breathetaker Wraith
+ManaCost:U B
+Types:Flash Creature Spirit
+PT:3/3
+K:Exploit
+S:Mode$ CantBlockBy | ValidAttacker$ Creature | ValidBlocker$ Creature.Self | Description$ This can't block.
+T:Mode$ Exploited | ValidCard$ Creature | ValidSource$ Card.Self | TriggerZones$ Battlefield | Execute$ TrigCounter | TriggerDescription$ When this exploits a creature, counter target activated or triggered ability.
+SVar:TrigCounter:DB$ Counter | TargetType$ Activated,Triggered | ValidTgts$ Card,Emblem | TgtPrompt$ Choose target ability
+Oracle:Exploit (When this enters play, you may sacrifice a creature.)\nThis can’t block.\nWhen this exploits a creature, counter target activated or triggered ability.

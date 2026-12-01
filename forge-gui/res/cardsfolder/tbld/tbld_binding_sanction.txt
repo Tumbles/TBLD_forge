@@ -1,0 +1,6 @@
+Name:Binding Sanction
+ManaCost:W W
+Types:Enchantment
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigExile | TriggerDescription$ When this enters, exile target creature until this leaves play.
+SVar:TrigExile:DB$ ChangeZone | Origin$ Battlefield | Destination$ Exile | ValidTgts$ Creature | TgtPrompt$ Select target creature | Duration$ UntilHostLeavesPlay
+Oracle:When this enters, exile target creature until this leaves play.

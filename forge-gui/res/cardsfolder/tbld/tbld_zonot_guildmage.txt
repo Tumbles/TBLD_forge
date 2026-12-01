@@ -1,0 +1,7 @@
+Name:Zonot Guildmage
+ManaCost:GU GU
+Types:Creature Merfolk Wizard
+PT:2/2
+A:AB$ ChangeZone | Cost$ G T Discard<1/Creature> | Origin$ Library | Destination$ Hand | ChangeType$ Creature | ChangeNum$ 1 | Reveal$ True | SpellDescription$ Search your library for a creature card, reveal it, and put it into your hand.
+A:AB$ PutCounter | Cost$ 1 U T | ValidTgts$ Creature | TgtPrompt$ Select target creature | CounterTypes$ ChosenFromList | TypeList$ Flying,Hexproof,Reach,Trample,Vigilance | CounterNum$ 1 | SorcerySpeed$ True | SpellDescription$ Choose a counter from among flying, hexproof, reach, trample, or vigilance. Put a counter of that kind on target creature. Can't be activated at flash speed.
+Oracle:G, T, Discard a creature card: Search your library for a creature card, reveal it, and put it into your hand.\n1U, T: Choose a counter from among flying, hexproof, reach, trample, or vigilance. Put a counter of that kind on target creature. Can’t be activated at flash speed.

@@ -1,0 +1,7 @@
+Name:Rising Empress
+ManaCost:2 U U
+Types:Creature Merfolk Noble
+PT:3/3
+S:Mode$ Continuous | Affected$ Merfolk.Other+YouCtrl | AddPower$ 1 | AddToughness$ 1 | Description$ Other Merfolk you control get +1/+1.
+A:AB$ Pump | Cost$ 1 U | ValidTgts$ Merfolk | TgtPrompt$ Select target Merfolk | KW$ Flying | SpellDescription$ Target Merfolk gains flying this turn.
+Oracle:Other Merfolk you control get +1/+1.\n1U: Target Merfolk gains flying this turn.

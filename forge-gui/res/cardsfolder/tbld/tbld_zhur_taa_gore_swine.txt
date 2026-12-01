@@ -1,0 +1,12 @@
+Name:Zhur-Taa Gore Swine
+ManaCost:R R G G
+Types:Creature Boar
+PT:4/3
+K:Riot
+S:Mode$ Continuous | Affected$ Card.Self+counters_GE1_P1P1 | AddKeyword$ Trample | Description$ This has trample as long as it has a +1/+1 counter.
+T:Mode$ DamageDone | ValidSource$ Card.Self | ValidTarget$ Player | TriggerZones$ Battlefield | Execute$ TrigSac | TriggerDescription$ When this deals damage to a player, you may sacrifice it. If you do, draw that many cards.
+SVar:TrigSac:DB$ Sacrifice | Defined$ Self | Optional$ True | RememberSacrificed$ True | SubAbility$ DBDraw
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ X | ConditionDefined$ Remembered | ConditionPresent$ Card | ConditionCompare$ GE1 | SubAbility$ DBClean
+SVar:DBClean:DB$ Cleanup | ClearRemembered$ True
+SVar:X:TriggerCount$DamageAmount
+Oracle:Riot (This enters with your choice of a +1/+1 counter or haste.)\nThis has trample as long as it has a +1/+1 counter.\nWhen this deals damage to a player, you may sacrifice it. If you do, draw that many cards.

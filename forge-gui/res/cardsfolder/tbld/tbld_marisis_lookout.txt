@@ -1,0 +1,8 @@
+Name:Marisis Lookout
+ManaCost:W
+Types:Creature Cat Scout
+PT:2/1
+K:Vigilance
+A:AB$ Effect | Cost$ W Sac<1/CARDNAME> | StaticAbilities$ NoETBTriggers | SpellDescription$ Creatures entering play don't cause abilities to trigger this turn.
+SVar:NoETBTriggers:Mode$ DisableTriggers | ValidCause$ Creature | ValidMode$ ChangesZone | Destination$ Battlefield | Description$ Creatures entering play don't cause abilities to trigger.
+Oracle:Vigilance\nW, Sacrifice this: Creatures entering play don't cause abilities to trigger this turn.

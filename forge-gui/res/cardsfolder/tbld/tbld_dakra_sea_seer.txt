@@ -1,0 +1,8 @@
+Name:Dakra Sea Seer
+ManaCost:1 U U
+Types:Flash Enchantment Creature Merfolk
+PT:3/2
+T:Mode$ Attacks | ValidCard$ Card.Self | IsPresent$ Enchantment.Other+YouCtrl | Execute$ TrigLoot | TriggerDescription$ Whenever this attacks, if you control another enchantment, draw two cards, then discard two cards.
+SVar:TrigLoot:DB$ Draw | Defined$ You | NumCards$ 2 | SubAbility$ DBDiscard
+SVar:DBDiscard:DB$ Discard | Defined$ You | NumCards$ 2 | Mode$ TgtChoose
+Oracle:Whenever this attacks, if you control another enchantment, draw two cards, then discard two cards.

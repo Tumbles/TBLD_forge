@@ -1,0 +1,9 @@
+Name:Crashing Mammoths
+ManaCost:1 R R G G
+Types:Sorcery
+S:Mode$ AlternativeCost | ValidSA$ Spell.Self | EffectZone$ All | Cost$ ExileFromHand<1/Card.Red/red card> ExileFromHand<1/Card.Green/green card> | Description$ You may exile a red card and a green card from your hand rather than pay this spell's mana cost.
+A:SP$ Destroy | ValidTgts$ Permanent.nonCreature | TgtPrompt$ Select up to three target noncreature permanents | TargetMin$ 0 | TargetMax$ 3 | RememberLKI$ True | SubAbility$ DBRepeat | SpellDescription$ Destroy up to three target noncreature permanents. For each permanent destroyed this way, its controller creates a 3/3 green Elephant creature token with trample.
+SVar:DBRepeat:DB$ RepeatEach | DefinedCards$ DirectRemembered | UseImprinted$ True | RepeatSubAbility$ DBToken | SubAbility$ DBClean
+SVar:DBToken:DB$ Token | TokenScript$ tbld_g_3_3_elephant_trample | TokenOwner$ ImprintedController
+SVar:DBClean:DB$ Cleanup | ClearRemembered$ True
+Oracle:You may exile a red card and a green card from your hand rather than pay this spell's mana cost.\nDestroy up to three target noncreature permanents. For each permanent destroyed this way, its controller creates a 3/3 green Elephant creature token with trample.

@@ -1,0 +1,7 @@
+Name:Fishers Haul
+ManaCost:8 U U
+Types:Flash Sorcery
+K:Delve
+A:SP$ Draw | NumCards$ 5 | SubAbility$ DBDiscard | SpellDescription$ Draw five cards, then discard two cards.
+SVar:DBDiscard:DB$ Discard | Defined$ You | NumCards$ 2 | Mode$ TgtChoose
+Oracle:Delve (Each card you exile from your graveyard while casting this pays for 1.)\nDraw five cards, then discard two cards.

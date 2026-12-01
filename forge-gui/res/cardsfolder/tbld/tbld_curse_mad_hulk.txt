@@ -1,0 +1,8 @@
+Name:Curse-Mad Hulk
+ManaCost:4 G G G
+Types:Creature Zombie Troll
+PT:8/4
+R:Event$ Counter | ValidCard$ Card.Self | Layer$ CantHappen | ActiveZones$ Stack | Description$ This spell can't be countered.
+K:Haste
+A:AB$ Regenerate | Cost$ ExileFromGrave<2/Card> | Defined$ Self | SpellDescription$ Regenerate this.
+Oracle:This spell can’t be countered.\nHaste\nExile two cards from your graveyard: Regenerate this. (The next time this creature would be destroyed this turn, it isn’t. Instead tap it, remove all damage from it, and remove it from combat.)
