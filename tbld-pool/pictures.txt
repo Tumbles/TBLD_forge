@@ -165,7 +165,7 @@ TBLD Bar the Way.jpg	Next Patch/TBLD Bar the Way.png	68a3b87ab60d9dcc/jpeg90-375
 TBLD Baral Chief of Compliance.jpg	CUSTOM/TBLD Baral Chief of Compliance.png	26714187915ab0bf/jpeg90-375
 TBLD Barbed Lightning.jpg	Next Patch/TBLD Barbed Lightning.png	20b60953571fbf23/jpeg90-375
 TBLD Barbed Merfolk.jpg	Next Patch/TBLD Barbed Merfolk.png	0c6bace76e6d7819/jpeg90-375
-TBLD Barkmarrow Ghoul.jpg	Next Patch/TBLD Barkmarrow Ghoul.png	ded495ef9c8277f2/jpeg90-375
+TBLD Barkmarrow Ghoul.jpg	Pictures/TBLD Barkmarrow Ghoul.png	6758eea94df2d56c/jpeg90-375
 TBLD Barrage Tyrant.jpg	Next Patch/TBLD Barrage Tyrant.png	eedcc2d8509f8817/jpeg90-375
 TBLD Basilica Bell-Haunt.jpg	Next Patch/TBLD Basilica Bell-Haunt.png	7c439fd4e494e9d8/jpeg90-375
 TBLD Basilica Guildmage.jpg	Next Patch/TBLD Basilica Guildmage.png	f5265cde34f1af0b/jpeg90-375

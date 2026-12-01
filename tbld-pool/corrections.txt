@@ -11,4 +11,4 @@ Chorus Summoner | text=When this enters, choose one -\n• Create a 4/4 green Rh
 Slipwhorl | type=Flash Enchantment Creature - Elemental
 Slipwhorl | text=When this enters, return target permanent to its owner’s hand.\nThis can’t be blocked.\nEvoke UU (You may cast this for its evoke cost. If you do, sacrifice it when it enters.)
 Barkmarrow Ghoul | type=Creature - Plant Zombie
-Barkmarrow Ghoul | text=When this enters, mill two cards, then draw a card. (Put the top two cards of your library into your graveyard.)\nScavenge G (G, Exile this from your graveyard: Put a number of +1/+1 counters equal to this card’s power on target creature. Scavenge only as a sorcery.)
+Barkmarrow Ghoul | text=When this enters, mill two cards, then draw a card.\nScavenge G (G, Exile this from your graveyard: Put a number of +1/+1 counters equal to this card’s power on target creature. Can’t be activated at flash speed.)
