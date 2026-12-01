@@ -1,0 +1,9 @@
+Name:Moonrise Envoy
+ManaCost:U U
+Types:Creature Faerie Wizard
+PT:1/1
+K:Flying
+S:Mode$ CastWithFlash | ValidCard$ Card.Faerie | ValidSA$ Spell | Caster$ You | Description$ You may cast Faerie spells at flash speed.
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Faerie.Other+YouCtrl | TriggerZones$ Battlefield | Execute$ TrigTap | TriggerDescription$ Whenever another Faerie enters under your control, tap target permanent.
+SVar:TrigTap:DB$ Tap | ValidTgts$ Permanent | TgtPrompt$ Select target permanent
+Oracle:Flying\nYou may cast Faerie spells at flash speed.\nWhenever another Faerie enters under your control, tap target permanent.

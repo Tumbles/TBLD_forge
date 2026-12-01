@@ -1,0 +1,5 @@
+Name:Vastwood Awakening
+ManaCost:G
+Types:Sorcery
+A:SP$ Token | TokenAmount$ 3 | TokenScript$ g_0_1_plant | TokenOwner$ You | SpellDescription$ Create three 0/1 green Plant tokens.
+Oracle:Create three 0/1 green Plant tokens.

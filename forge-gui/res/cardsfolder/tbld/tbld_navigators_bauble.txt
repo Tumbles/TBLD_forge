@@ -1,0 +1,6 @@
+Name:Navigators Bauble
+ManaCost:1
+Types:Artifact
+A:AB$ Dig | Cost$ T Sac<1/CARDNAME> | DigNum$ 2 | ChangeNum$ 1 | DestinationZone$ Exile | DestinationZone2$ Library | LibraryPosition2$ 0 | SubAbility$ DBDraw | SpellDescription$ Scan, then draw a card.
+SVar:DBDraw:DB$ Draw | NumCards$ 1
+Oracle:T, Sacrifice this: Scan, then draw a card. (To scan, look at the top two cards of your library and exile one of them.)

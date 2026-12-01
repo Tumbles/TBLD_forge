@@ -1,0 +1,13 @@
+Name:Unsettling Embrace
+ManaCost:1 G G
+Types:Enchantment Aura
+K:Enchant creature
+A:SP$ Attach | ValidTgts$ Creature | AILogic$ Pump
+S:Mode$ Continuous | Affected$ Creature.EnchantedBy | AddPower$ 3 | AddToughness$ 1 | Description$ Enchanted creature gets +3/+1.
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Card.EnchantedBy | TriggerZones$ Battlefield | Execute$ TrigGerm | TriggerDescription$ When enchanted creature dies, germinate three times.
+SVar:TrigGerm:DB$ GenericChoice | Defined$ You | Choices$ DBCounter,DBSaproling | SubAbility$ DBGerm2
+SVar:DBGerm2:DB$ GenericChoice | Defined$ You | Choices$ DBCounter,DBSaproling | SubAbility$ DBGerm3
+SVar:DBGerm3:DB$ GenericChoice | Defined$ You | Choices$ DBCounter,DBSaproling
+SVar:DBCounter:DB$ PutCounter | Choices$ Creature.YouCtrl | ChoiceTitle$ Choose a creature you control | CounterType$ P1P1 | CounterNum$ 1 | SpellDescription$ Put a +1/+1 counter on a creature you control.
+SVar:DBSaproling:DB$ Token | TokenScript$ g_1_1_saproling | TokenOwner$ You | SpellDescription$ Create a 1/1 green Saproling token.
+Oracle:Enchant creature\nEnchanted creature gets +3/+1. When it dies, germinate three times. (To germinate, put a +1/+1 counter on a creature you control or create a 1/1 green Saproling token.)

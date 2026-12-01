@@ -1,0 +1,8 @@
+Name:Field Researcher
+ManaCost:1 U
+Types:Creature Elf Wizard
+PT:0/4
+K:Hexproof:Card.Green:green
+T:Mode$ Blocks | ValidCard$ Card.Self | ValidBlocked$ Creature.Green | Execute$ TrigDraw | TriggerDescription$ Whenever CARDNAME blocks a green creature, draw a card.
+SVar:TrigDraw:DB$ Draw | Defined$ You | NumCards$ 1
+Oracle:Hexproof from green\nWhenever this blocks a green creature, draw a card.

@@ -1,0 +1,13 @@
+Name:Doomsday Automaton
+ManaCost:2
+Types:Artifact Creature Construct
+PT:2/2
+T:Mode$ Phase | Phase$ BeginCombat | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigCounter | TriggerDescription$ At your beginning of combat step, put a +1/+1 counter on CARDNAME. Then, sacrifice an artifact, creature, or land.
+SVar:TrigCounter:DB$ PutCounter | Defined$ Self | CounterType$ P1P1 | CounterNum$ 1 | SubAbility$ DBSac
+SVar:DBSac:DB$ Sacrifice | Defined$ You | SacValid$ Artifact,Creature,Land | SacMessage$ artifact, creature, or land
+A:AB$ GenericChoice | Cost$ Sac<1/Artifact;Creature;Land/artifact, creature or land> | Defined$ You | Choices$ DBVig,DBTrample,DBHex,DBInd | SpellDescription$ CARDNAME gains your choice of vigilance, trample, hexproof, or indestructible this turn.
+SVar:DBVig:DB$ Pump | Defined$ Self | KW$ Vigilance | SpellDescription$ Vigilance
+SVar:DBTrample:DB$ Pump | Defined$ Self | KW$ Trample | SpellDescription$ Trample
+SVar:DBHex:DB$ Pump | Defined$ Self | KW$ Hexproof | SpellDescription$ Hexproof
+SVar:DBInd:DB$ Pump | Defined$ Self | KW$ Indestructible | SpellDescription$ Indestructible
+Oracle:At your beginning of combat step, put a +1/+1 counter on this. Then, sacrifice an artifact, creature, or land.\nSacrifice an artifact, creature or land: This gains your choice of vigilance, trample, hexproof, or indestructible this turn.

@@ -1,0 +1,7 @@
+Name:Tranquil Ascetic
+ManaCost:U
+Types:Creature Human Monk
+PT:0/1
+K:Hexproof
+K:Prowess
+Oracle:Hexproof (This can't be targeted by your opponents.)\nProwess (Whenever you cast a noncreature spell, this gets +1/+1 this turn.)

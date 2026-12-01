@@ -1,0 +1,8 @@
+Name:Silver Myr
+ManaCost:2
+Types:Artifact Creature Myr
+PT:1/1
+S:Mode$ ReduceCost | ValidCard$ Card.Self | Type$ Spell | Amount$ 1 | EffectZone$ All | Condition$ Metalcraft | Description$ Metalcraft — This costs {1} less if you control three or more artifacts.
+S:Mode$ Continuous | Affected$ Myr.YouCtrl | AddAbility$ ABMana | Description$ Myr you control have "T: Add U."
+SVar:ABMana:AB$ Mana | Cost$ T | Produced$ U | SpellDescription$ Add {U}.
+Oracle:Metalcraft — This costs 1 less if you control three or more artifacts.\nMyr you control have “T: Add U.”

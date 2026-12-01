@@ -1,0 +1,6 @@
+Name:Master the Cosmos
+ManaCost:X X X X U U U
+Types:Sorcery
+A:SP$ AddTurn | ValidTgts$ Player | TgtPrompt$ Select target player | NumTurns$ X | SpellDescription$ Target player takes X extra turns after this one.
+SVar:X:Count$xPaid
+Oracle:Target player takes X extra turns after this one.

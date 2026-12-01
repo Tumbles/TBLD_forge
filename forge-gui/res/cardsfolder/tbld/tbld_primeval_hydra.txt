@@ -1,0 +1,7 @@
+Name:Primeval Hydra
+ManaCost:2G 2G 2G
+Types:Creature Hydra
+PT:0/0
+K:etbCounter:P1P1:3
+A:AB$ MultiplyCounter | Cost$ 2G 2G 2G 2G | SorcerySpeed$ True | Defined$ Valid Creature.YouCtrl | CounterType$ P1P1 | SpellDescription$ Double the number of +1/+1 counters on each creature you control. Can't be activated at flash speed.
+Oracle:This enters with three +1/+1 counters.\n2/G2/G2/G2/G: Double the number of +1/+1 counters on each creature you control. Can't be activated at flash speed.

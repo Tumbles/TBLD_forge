@@ -1,0 +1,9 @@
+Name:Bloodshiv
+ManaCost:0
+Types:Artifact Equipment
+K:Equip:PayLife<2>
+T:Mode$ DamageDone | ValidSource$ Creature.EquippedBy | ValidTarget$ Player | CombatDamage$ True | TriggerZones$ Battlefield | Execute$ TrigCounter | TriggerDescription$ Whenever equipped creature deals combat damage to a player, put a charge counter on CARDNAME.
+SVar:TrigCounter:DB$ PutCounter | Defined$ Self | CounterType$ CHARGE | CounterNum$ 1
+S:Mode$ Continuous | Affected$ Creature.EquippedBy | AddPower$ X | Description$ Equipped creature gets +1/+0 for each charge counter CARDNAME has.
+SVar:X:Count$CardCounters.CHARGE
+Oracle:Whenever equipped creature deals combat damage to a player, put a charge counter on this.\nEquipped creature gets +1/+0 for each charge counter this has.\nEquip—Pay 2 life.

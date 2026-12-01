@@ -1,0 +1,6 @@
+Name:Unyielding Formation
+ManaCost:1 W
+Types:Sorcery
+A:SP$ PumpAll | ValidCards$ Creature.YouCtrl | NumAtt$ +1 | KW$ Indestructible | Duration$ UntilYourNextTurn | SpellDescription$ Creatures you control get +1/+0 and gain indestructible until your next turn.
+K:Rebound
+Oracle:Creatures you control get +1/+0 and gain indestructible until your next turn.\nRebound (If you cast this from your hand, exile it as it resolves. At your next upkeep, you may cast this from exile without paying its mana cost.)

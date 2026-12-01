@@ -1,0 +1,8 @@
+Name:Summoning Stone
+ManaCost:2
+Types:Artifact
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ This enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+A:AB$ Play | Cost$ T | Valid$ Creature.cmcLE3+YouOwn | ValidZone$ Hand | WithoutManaCost$ True | Amount$ 1 | Optional$ True | SpellDescription$ You may cast a creature spell from your hand with mana value 3 or less without paying its mana cost.
+K:Cycling:2
+Oracle:This enters tapped.\nT: You may cast a creature spell from your hand with mana value 3 or less without paying its mana cost.\nCycling 2 (2, Discard this: Draw a card.)

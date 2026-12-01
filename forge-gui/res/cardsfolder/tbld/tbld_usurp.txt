@@ -1,0 +1,7 @@
+Name:Usurp
+ManaCost:1 U U B B
+Types:Flash Sorcery
+S:Mode$ AlternativeCost | ValidSA$ Spell.Self | EffectZone$ All | Cost$ ExileFromHand<1/Card.Blue+Other/blue card> ExileFromHand<1/Card.Black+Other/black card> | Description$ You may exile a blue card and a black card from your hand rather than pay this spell's mana cost.
+A:SP$ ControlSpell | ValidTgts$ Card.nonCreature | TargetType$ Spell | Mode$ Gain | SubAbility$ DBChooseTargets | SpellDescription$ Gain control of target noncreature spell. You may choose new targets for it.
+SVar:DBChooseTargets:DB$ ChangeTargets | Defined$ Targeted | Optional$ True
+Oracle:You may exile a blue card and a black card from your hand rather than pay this spell's mana cost.\nGain control of target noncreature spell. You may choose new targets for it.

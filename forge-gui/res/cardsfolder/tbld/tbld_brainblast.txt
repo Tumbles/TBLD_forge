@@ -1,0 +1,6 @@
+Name:Brainblast
+ManaCost:3 B
+Types:Sorcery
+S:Mode$ ReduceCost | ValidCard$ Card.Self | Type$ Spell | Amount$ 3 | ValidTarget$ Creature.Blue,Creature.Red | EffectZone$ All | Description$ This costs {3} less if it has a blue or red target.
+A:SP$ Destroy | ValidTgts$ Creature | TgtPrompt$ Select target creature | SpellDescription$ Destroy target creature.
+Oracle:This costs 3 less if it has a blue or red target.\nDestroy target creature.

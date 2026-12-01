@@ -1,0 +1,8 @@
+Name:Savagery Charm
+ManaCost:R B G
+Types:Flash Sorcery Charm
+A:SP$ Charm | Choices$ DBSac,DBDamage,DBToken
+SVar:DBSac:DB$ Sacrifice | ValidTgts$ Player | TgtPrompt$ Select target player | SacValid$ Creature | SacMessage$ creature | SpellDescription$ Target player sacrifices a creature.
+SVar:DBDamage:DB$ DamageAll | NumDmg$ 2 | ValidCards$ Creature | ValidDescription$ each creature. | SpellDescription$ CARDNAME deals 2 damage to each creature.
+SVar:DBToken:DB$ Token | TokenScript$ tbld_g_1_1_worm_grow | TokenOwner$ You | SpellDescription$ Create a 1/1 green Worm creature token with "At your upkeep, put a +1/+1 counter on this."
+Oracle:Choose one -\n• Target player sacrifices a creature.\n• This deals 2 damage to each creature.\n• Create a 1/1 green Worm creature token with "At your upkeep, put a +1/+1 counter on this."

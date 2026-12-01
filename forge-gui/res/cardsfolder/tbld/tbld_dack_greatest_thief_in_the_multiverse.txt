@@ -1,0 +1,10 @@
+Name:Dack Greatest Thief in the Multiverse
+ManaCost:U R
+Types:Legendary Creature Human Rogue
+PT:2/2
+K:Haste
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigToken | TriggerDescription$ When CARDNAME enters, target opponent creates a tapped Treasure token.
+SVar:TrigToken:DB$ Token | ValidTgts$ Opponent | TgtPrompt$ Select target opponent | TokenAmount$ 1 | TokenScript$ c_a_treasure_sac | TokenOwner$ Targeted | TokenTapped$ True
+T:Mode$ DamageDone | ValidSource$ Card.Self | ValidTarget$ Opponent | TriggerZones$ Battlefield | Execute$ TrigSteal | TriggerDescription$ Whenever CARDNAME deals damage to an opponent, gain control of a nonland artifact they control.
+SVar:TrigSteal:DB$ GainControl | Choices$ Artifact.nonLand+ControlledBy TriggeredTarget | ChoiceTitle$ Choose a nonland artifact | NewController$ You
+Oracle:Haste\nWhen this enters, target opponent creates a tapped Treasure token.\nWhenever this deals damage to an opponent, gain control of a nonland artifact they control.

@@ -1,0 +1,8 @@
+Name:Counterflagerate
+ManaCost:U R
+Types:Flash Sorcery
+A:SP$ Counter | TargetType$ Spell | TgtPrompt$ Select target spell | ValidTgts$ Card | UnlessCost$ 2 | RememberCountered$ True | SubAbility$ DBDamage | SpellDescription$ Counter target spell unless its controller pays {2}. If that spell is countered this way, CARDNAME deals damage to that spell's controller equal to its mana cost.
+SVar:DBDamage:DB$ DealDamage | Defined$ TargetedController | NumDmg$ X | ConditionDefined$ Remembered | ConditionPresent$ Card | ConditionCompare$ GE1 | SubAbility$ DBCleanup
+SVar:X:Remembered$CardManaCost
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:Counter target spell unless its controller pays 2. If that spell is countered this way, this deals damage to that spell’s controller equal to its mana cost.

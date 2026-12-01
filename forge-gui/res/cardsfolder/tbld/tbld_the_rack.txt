@@ -1,0 +1,8 @@
+Name:The Rack
+ManaCost:1
+Types:Artifact
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ This enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+A:AB$ DealDamage | Cost$ T | ValidTgts$ Player | TgtPrompt$ Select target player | NumDmg$ X | SpellDescription$ CARDNAME deals X damage to target player, where X is 3 minus the number of cards in their hand.
+SVar:X:Count$ValidHand Card.TargetedPlayerCtrl/NMinus.3
+Oracle:This enters tapped.\nT: This deals X damage to target player, where X is 3 minus the number of cards in their hand.

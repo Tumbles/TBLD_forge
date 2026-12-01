@@ -1,0 +1,11 @@
+Name:Woopip Scrounger
+ManaCost:G
+Types:Creature Fungus
+PT:1/1
+A:AB$ GainLife | Cost$ Sac<1/Permanent.token/token> | LifeAmount$ 1 | SpellDescription$ Gain 1 life.
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Card.Self | Execute$ TrigGerm | TriggerDescription$ When CARDNAME dies, germinate.
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Card.Self+counters_GE1_P1P1 | TriggerZones$ Battlefield | Execute$ TrigGerm | TriggerDescription$ Then if CARDNAME had a +1/+1 counter, germinate again.
+SVar:TrigGerm:DB$ GenericChoice | Defined$ You | Choices$ DBCounter,DBSaproling
+SVar:DBCounter:DB$ PutCounter | Choices$ Creature.YouCtrl | ChoiceTitle$ Choose a creature you control | CounterType$ P1P1 | CounterNum$ 1 | SpellDescription$ Put a +1/+1 counter on a creature you control.
+SVar:DBSaproling:DB$ Token | TokenScript$ g_1_1_saproling | TokenOwner$ You | SpellDescription$ Create a 1/1 green Saproling token.
+Oracle:Sacrifice a token: Gain 1 life.\nWhen this dies, germinate. Then if this had a +1/+1 counter, germinate again. (To germinate, put a +1/+1 counter on a creature you control or create a 1/1 green Saproling token.)

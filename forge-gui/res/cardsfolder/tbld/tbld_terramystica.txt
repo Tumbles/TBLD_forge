@@ -1,0 +1,6 @@
+Name:Terramystica
+ManaCost:2 G G
+Types:Sorcery
+A:SP$ ChangeZone | Origin$ Library | Destination$ Hand | ChangeType$ Land | ChangeNum$ X | Reveal$ True | SpellDescription$ Search your library for X land cards, where X is the number of lands you control. Reveal them and put them into your hand.
+SVar:X:Count$Valid Land.YouCtrl
+Oracle:Search your library for X land cards, where X is the number of lands you control. Reveal them and put them into your hand.

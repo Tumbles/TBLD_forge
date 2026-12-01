@@ -1,0 +1,8 @@
+Name:Synethvalia
+ManaCost:U
+Types:Legendary Creature Merfolk Wizard
+PT:1/1
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigDraw | TriggerDescription$ When CARDNAME enters, draw three cards, then put three cards from your hand on top of your library.
+SVar:TrigDraw:DB$ Draw | Defined$ You | NumCards$ 3 | SubAbility$ DBPut
+SVar:DBPut:DB$ ChangeZone | Origin$ Hand | Destination$ Library | ChangeNum$ 3 | Mandatory$ True | LibraryPosition$ 0 | Chooser$ You
+Oracle:When this enters, draw three cards, then put three cards from your hand on top of your library.

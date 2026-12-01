@@ -59,6 +59,7 @@ Arcbound Worker
 Archemages Academy
 Archweaver
 Arena Athlete
+Armageddons Arrival
 Armistice Angel
 Armored Skaab
 Army of the Damned
@@ -98,6 +99,7 @@ Azorius Skyguard
 Azors Elocutors
 Back to Roots
 Backstab
+Backwood Cottage
 Balga Sen Maneater
 Banish to the Shadows
 Banishing Light
@@ -149,6 +151,7 @@ Blind Obedience
 Blinkmoth Well
 Blisterpod
 Blood Aspirant
+Blood Cult Ritualist
 Blood Fountain
 Blood Pet
 Blood Scrivener
@@ -156,10 +159,12 @@ Blood Spatter Analysis
 Bloodcrazed Paladin
 Bloodgift Demon
 Bloodletting Ritual
+Bloodshiv
 Bloodthrone Vampire
 Bloodtithe Harvester
 Blossoming Defense
 Boar Umbra
+Bog Rebirth
 Boltwing Marauder
 Bomber Corps
 Bonders Enclave
@@ -171,6 +176,7 @@ Borborygmos Enraged
 Boros Challenger
 Boros Garrison
 Bountiful Promenade
+Brainblast
 Brainstone
 Brass Squire
 Breakthrough
@@ -187,6 +193,7 @@ Bronze Guardian
 Brood Monitor
 Brutalizer Exarch
 Bump in the Night
+Burial Chamber
 Buried Ruin
 Burning Anger
 Burning-Tree Bloodcrow
@@ -262,14 +269,17 @@ Corpsebind
 Corpsejack Menace
 Corroded Hollow
 Corrupted Crossroads
+Corsairs Cove
 Cosmic Intervention
 Count on Luck
+Counterflagerate
 Crackling Burst
 Crackling Cyclops
 Crash Through
 Craters Claws
 Creeping Renaissance
 Creepy Decor
+Crop Watcher
 Cruel Celebrant
 Cruel Reality
 Crumble Away
@@ -289,6 +299,7 @@ Cyber-Enhanced Tyranno
 Cyclonic Rift
 Cyclops Electromancer
 Cyclops Superconductor
+Dack Greatest Thief in the Multiverse
 Daggerdrome Imp
 Dark Deal
 Dark-Dweller Oracle
@@ -302,6 +313,7 @@ Dawn to Dusk
 Dawnbringer Charioteers
 Days Undoing
 Dazzling Angel
+Dazzling Zebracorn
 Dead Drop
 Dead Revels
 Deadbridge Goliath
@@ -324,6 +336,7 @@ Defiant Bloodlord
 Deflecting Palm
 Deft Disruption
 Demanding Dragon
+Den of Thraxes
 Dense Aquascape
 Deprive
 Depth Defiler
@@ -340,6 +353,7 @@ Diabolic Tutor
 Diffuse
 Dimir Aqueduct
 Direct Current
+Diregraf Wrigglers
 Disciple of the Vault
 Disconcert
 Discordant Piper
@@ -356,6 +370,7 @@ Djinn Illuminatus
 Domineer
 Doom Foretold
 Doomsday
+Doomsday Automaton
 Dormant Volcano
 Double Cleave
 Double Tap
@@ -408,6 +423,7 @@ Elite Arrester
 Elite Guardmage
 Elves of Deep Shadow
 Elvish Branchbender
+Elvish Exemplar
 Elvish Vanguard
 Elvish Visionary
 Emberform Changeling
@@ -467,6 +483,7 @@ Fell Stinger
 Fellowship Charm
 Fertile Ground
 Festering Goblin
+Field Researcher
 Field of Ruin
 Fierce Empath
 Fiery Fusillade
@@ -492,6 +509,7 @@ Fleetfeather Sandals
 Flense
 Fleshtaker
 Fling
+Flitting Sentry
 Flourishing Fox
 Flux Channeler
 Followed Footsteps
@@ -584,6 +602,7 @@ Goblin Fireslinger
 Goblin Heelcutter
 Goblin Matron
 Goblin Monarch
+Goblin Packleader
 Goblin Rally
 Goblin Reunion
 Goblin Sledder
@@ -618,6 +637,7 @@ Grundov Paranoid King
 Gruul Turf
 Guild Globe
 Gurgling Mill
+Gym Leader
 Hall of Tagsin
 Hammer of MatSelesnya
 Hang
@@ -635,6 +655,7 @@ Heap Doll
 Heartland Thicket
 Hedron Archive
 Hedron Field
+Heinous Offering
 Heir of the Wilds
 Hellspark Elemental
 Herald of Kozilek
@@ -822,6 +843,7 @@ Mass Manipulation
 Massacre Girl
 Massacre Totem
 Master of Predicaments
+Master the Cosmos
 Masterminds Acquisition
 Masters Call
 Maximize Altitude
@@ -841,6 +863,7 @@ Mesa Enchantress
 Metallic Rebuke
 Meteor Golem
 Micromancer
+Midnight Errand
 Miming Slime
 Mindleech Ghoul
 Mindless Bloodlust
@@ -866,6 +889,7 @@ Monstrous Vortex
 Monumental Tragedy
 Moon-Blessed Cleric
 Moonglove Winnower
+Moonrise Envoy
 Moonsnare Specialist
 Moriok Scavenger
 Mortals Ardor
@@ -898,9 +922,11 @@ Naga Scalesower
 Natural State
 Natures Lore
 Natures Spiral
+Navigators Bauble
 Near-Death Experience
 Nearheath Chaplain
 Nephalia Academy
+Nessian Wilds
 Neutralizing Blast
 Nevermore
 New Perspectives
@@ -909,6 +935,7 @@ Nim Lasher
 Ninja of the Deep Hours
 Nishoba Brawler
 Nissa Revane Animist
+Nivix Cyclops
 Nivmagus Elemental
 No Witnesses
 Nomad Outpost
@@ -925,6 +952,7 @@ Nyxborn Slayer
 Nyxborn Triton
 Oathsworn Vampire
 Obeka Brute Chronologist
+Occlude
 Ochran Assassin
 Ojutai Exemplars
 Okiba-Gang Shinobi
@@ -994,6 +1022,7 @@ Pressure Point
 Prey Upon
 Priest of the Blood Rite
 Primal Prayers
+Primeval Hydra
 Prismatic Lens
 Profound Journey
 Prolific Necromancer
@@ -1049,6 +1078,7 @@ Reckless Lancer
 Recoil
 Redress Fate
 Refurbish
+Regal Comfort
 Regents Court
 Release to Memory
 Remorseful Cleric
@@ -1110,6 +1140,7 @@ Satyr Hoplite
 Satyr Rambler
 Satyr Wayfinder
 Savage Knuckleblade
+Savagery Charm
 Scab-Clan Mauler
 Scapeshift
 Scatter the Seeds
@@ -1132,6 +1163,7 @@ Searing Blood
 Searing Spear
 Searing Touch
 Seaside Citadel
+Seed Mystic
 Seed of Hope
 Seeker of Skybreak
 Seeker of Sunlight
@@ -1172,6 +1204,7 @@ Sifter of Skulls
 Sightless Ghoul
 Sign in Blood
 Silent Skimmer
+Silver Myr
 Silverclad Ferocidons
 Sinister Edict
 Sisters of Stone Death
@@ -1186,6 +1219,7 @@ Skirk Prospector
 Skirsdag High Priest
 Skittering Infestor
 Skulduggery
+Skull Skaab
 Skullwinder
 Skyshroud Claim
 Slathering Grave-Troll
@@ -1201,6 +1235,7 @@ Slobad Iron Goblin
 Sludge Crawler
 Smallpox
 Smokescreen
+Smokestack
 Smothering Abomination
 Sol Talisman
 Solar Charm
@@ -1226,6 +1261,7 @@ Speaker Zegana Utopian
 Spectral Arcanist
 Spectral Interference
 Spectral Steel
+Spellheart Chimera
 Spellstutter Sprite
 Sphere of Order
 Sphinx of Enlightenment
@@ -1233,6 +1269,7 @@ Sphinx of the Second Sun
 Spider Umbra
 Spike Jester
 Spikeshot Elder
+Spiral into Madness
 Spite Charm
 Spitebellows
 Splendid Reclamation
@@ -1240,6 +1277,7 @@ Spoils of the Vault
 Spooky Villa
 Spore Frog
 Sporecrown Thallid
+Sporescatter Mycoid
 Spring Charm
 Spring-Leaf Avenger
 Spyglass Siren
@@ -1260,6 +1298,7 @@ Stealth Mission
 Stern Dismissal
 Stifle
 Stingerfling Spider
+Stinky Bog
 Stitch Cadaver
 Stitch in Time
 Stitched Assistant
@@ -1293,6 +1332,7 @@ Summary Judgment
 Summer Bloom
 Summon the School
 Summoned Stairway
+Summoning Stone
 Sunblade Angel
 Sundial of the Infinite
 Suppression Field
@@ -1306,6 +1346,7 @@ Sylvan Anthem
 Sylvan Ranger
 Sylvan Scrying
 Syndic of Tithes
+Synethvalia
 Syphon Life
 Tainted Indulgence
 Tajic Blade of the Legion
@@ -1321,8 +1362,10 @@ Taunting Elf
 Teesh Fair Mousemaiden
 Tempest Harvester
 Temple Bell
+Temporal Contortion
 Terisiares Devastation
 Terminal Agony
+Terramystica
 Terrifying Visage
 Terror Tide
 Tethmos High Priest
@@ -1332,6 +1375,7 @@ Thatcher Revolt
 The Birth of Meletis
 The Creation of Avacyn
 The Last Ride
+The Rack
 Thespians Stage
 Thirst for Knowledge
 Thirst for Meaning
@@ -1375,6 +1419,7 @@ Tower Gargoyle
 Tower of Fortunes
 Tragic Slip
 Train of Thought
+Tranquil Ascetic
 Tranquility
 Transguild Promenade
 Trapjaw Tyrant
@@ -1391,6 +1436,7 @@ Triton Shorestalker
 Tropic Channel
 Trove Warden
 Trumpeting Herd
+Tumble Down
 Twiddle
 Twinflame
 Twist of Fate
@@ -1408,11 +1454,14 @@ Unexpected Windfall
 Unmake
 Unnatural Predation
 Unpiphany
+Unsettling Embrace
 Unstable Geyser
 Unsummon
 Unwelcome Visitation
+Unyielding Formation
 Urabrask Heretic Praetor
 Urtet Remnant of Memnarch
+Usurp
 Utter End
 Valor of the Worthy
 Valorous Stance
@@ -1420,11 +1469,13 @@ Vampire Cutthroat
 Vampire Nighthawk
 Vampire of the Dire Moon
 Vampires Kiss
+Vastwood Awakening
 Vengeful Reaper
 Venomthrope
 Vesuvan Duplimancy
 Veteran Armorer
 Veteran Explorer
+Veteran Roilsage
 Veteran of the Depths
 Vexing Shusher
 Viashino Fangtail
@@ -1474,6 +1525,7 @@ Wildfire
 Wildheart Invoker
 Winding Waterway
 Winding Way
+Winter Charm
 Wirewood Herald
 Wish
 Wishclaw Talisman
@@ -1483,7 +1535,10 @@ Withering Wail
 Withering Woods
 Withstand Death
 Wits End
+Woopip Sage
+Woopip Scrounger
 World at War
+Worldsoul Evangel
 Worldsouls Rage
 Wreath of Geists
 Wrench Mind

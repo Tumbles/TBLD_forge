@@ -1,0 +1,9 @@
+Name:Crop Watcher
+ManaCost:G
+Types:Artifact Creature Scarecrow
+PT:0/4
+K:Defender
+K:Reach
+K:Ward:2
+S:Mode$ Continuous | Affected$ Land.YouCtrl | AddKeyword$ Hexproof | Description$ Lands you control have hexproof.
+Oracle:Defender, reach\nWard 2 (Whenever this becomes the target of a spell or ability an opponent controls, counter it unless that player pays 2.)\nLands you control have hexproof.

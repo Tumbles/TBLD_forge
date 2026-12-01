@@ -1,0 +1,7 @@
+Name:Dazzling Zebracorn
+ManaCost:G G
+Types:Creature Unicorn
+PT:2/1
+K:All creatures able to block CARDNAME do so.
+S:Mode$ Continuous | Affected$ Creature.Other+YouCtrl | AddKeyword$ Hexproof | Description$ Other creatures you control have hexproof.
+Oracle:All creatures able to block this do so.\nOther creatures you control have hexproof.

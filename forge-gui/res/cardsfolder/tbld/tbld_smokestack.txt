@@ -1,0 +1,10 @@
+Name:Smokestack
+ManaCost:4
+Types:Artifact
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ This enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+A:AB$ PutCounter | Cost$ T | Defined$ Self | CounterType$ SOOT | CounterNum$ 1 | SpellDescription$ Put a soot counter on CARDNAME.
+T:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ Player | TriggerZones$ Battlefield | Execute$ TrigSacrifice | TriggerDescription$ At the beginning of each player's upkeep, that player sacrifices a permanent for each soot counter on CARDNAME.
+SVar:TrigSacrifice:DB$ Sacrifice | Defined$ TriggeredPlayer | Amount$ X | SacValid$ Permanent
+SVar:X:Count$CardCounters.SOOT
+Oracle:This enters tapped.\nT: Put a soot counter on this.\nAt each players upkeep, that player sacrifices a permanent for each soot counter this has.

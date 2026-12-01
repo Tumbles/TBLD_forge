@@ -1,0 +1,6 @@
+Name:Midnight Errand
+ManaCost:2 B
+Types:Sorcery
+A:SP$ ChangeZone | Origin$ Library | Destination$ Graveyard | ChangeType$ Creature | ChangeNum$ 3 | DifferentNames$ True | NoShuffle$ True | SubAbility$ DBInvestigate | SpellDescription$ Search your library for up to three creature cards with different names and put them into your graveyard.
+SVar:DBInvestigate:DB$ Token | TokenScript$ tbld_c_e_clue_scan | TokenOwner$ You | SpellDescription$ Investigate.
+Oracle:Search your library for up to three creature cards with different names and put them into your graveyard.\nInvestigate. (Create a colorless Clue enchantment token with “2, Sacrifice this: Scan, then draw a card.”)

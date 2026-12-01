@@ -1,0 +1,9 @@
+Name:Spiral into Madness
+ManaCost:2 R
+Types:Flash Sorcery
+A:SP$ Discard | Defined$ You | Mode$ Hand | RememberDiscarded$ True | SubAbility$ DBDraw | SpellDescription$ Discard your hand, then draw that many cards.
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ X | SubAbility$ DBCleanup
+SVar:X:Count$RememberedSize
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+K:Flashback:R
+Oracle:Discard your hand, then draw that many cards.\nFlashback R

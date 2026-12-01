@@ -1,0 +1,6 @@
+Name:Temporal Contortion
+ManaCost:5 U
+Types:Sorcery
+A:SP$ AddTurn | NumTurns$ 1 | SpellDescription$ Take an extra turn after this one.
+K:Madness:U Return<3/Land/lands you control>
+Oracle:Take an extra turn after this one.\nMadness—U, Return three lands you control to their owner’s hand. (If you discard this, discard it into exile, then cast it for its madness cost or put it into your graveyard.)

@@ -1,0 +1,6 @@
+Name:Tumble Down
+ManaCost:1 UB
+Types:Flash Sorcery
+A:SP$ Mill | Defined$ Player | NumCards$ 3 | SubAbility$ DBDraw | SpellDescription$ Each player mills three cards. Draw a card.
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 1
+Oracle:Each player mills three cards. (They put the top three cards of their library into their graveyard.)\nDraw a card.

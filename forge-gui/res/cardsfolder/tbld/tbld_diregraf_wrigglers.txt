@@ -1,0 +1,12 @@
+Name:Diregraf Wrigglers
+ManaCost:B
+Types:Creature Zombie
+PT:0/1
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ This enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | IsPresent$ Zombie.Other+YouCtrl | Execute$ TrigDraw | TriggerDescription$ When CARDNAME enters, if you control another Zombie, draw a card and lose 1 life.
+SVar:TrigDraw:DB$ Draw | Defined$ You | NumCards$ 1 | SubAbility$ DBLose
+SVar:DBLose:DB$ LoseLife | Defined$ You | LifeAmount$ 1
+A:AB$ ChangeZone | Cost$ 3 B | ActivationZone$ Graveyard | Origin$ Graveyard | Destination$ Battlefield | CheckSVar$ Morbid | SVarCompare$ GE1 | SpellDescription$ Morbid — Return CARDNAME from your graveyard to play. Activate only if a creature died this turn.
+SVar:Morbid:Count$Morbid.1.0
+Oracle:This enters tapped.\nWhen this enters, if you control another Zombie, draw a card and lose 1 life.\nMorbid - 3B: Return this from your graveyard to play. Activate only if a creature died this turn.

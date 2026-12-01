@@ -1,0 +1,9 @@
+Name:Occlude
+ManaCost:1 U
+Types:Flash Sorcery
+K:Foretell:2 U U
+A:SP$ Counter | TargetType$ Spell | TgtPrompt$ Select target spell | ValidTgts$ Card | UnlessCost$ X | RememberCountered$ True | SubAbility$ DBDraw | SpellDescription$ Counter target spell unless its controller pays {2}. If this was cast from exile, instead counter that spell unless its controller pays {4}, then draw a card if that spell was countered this way.
+SVar:X:Count$wasCastFromExile.4.2
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 1 | ConditionDefined$ Remembered | ConditionPresent$ Card | ConditionCompare$ GE1 | ConditionCheckSVar$ X | ConditionSVarCompare$ EQ4 | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:Counter target spell unless its controller pays 2. If this was cast from exile, instead counter that spell unless its controller pays 4, then draw a card if that spell was countered this way.\nForetell 2UU (During your turn, you may pay 2 and exile this from your hand face down. Cast it on a later turn for its foretell cost.)

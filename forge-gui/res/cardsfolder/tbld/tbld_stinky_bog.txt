@@ -1,0 +1,12 @@
+Name:Stinky Bog
+ManaCost:no cost
+Types:Land
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigLose | TriggerDescription$ When CARDNAME enters, lose 1 life.
+SVar:TrigLose:DB$ LoseLife | Defined$ You | LifeAmount$ 1
+A:AB$ Mana | Cost$ 1 T | Produced$ B | Amount$ 2 | SpellDescription$ Add {B}{B}.
+A:AB$ NameCard | Cost$ B Discard<1/CARDNAME> | ActivationZone$ Hand | Defined$ You | ValidCards$ Card.nonLand | SubAbility$ DBName2 | SpellDescription$ Name up to two nonland cards. Target player discards a card with a chosen name if able. If they can't, they reveal their hand.
+SVar:DBName2:DB$ NameCard | Defined$ You | ValidCards$ Card.nonLand | ExcludeChosen$ True | SubAbility$ DBDiscard
+SVar:DBDiscard:DB$ Discard | ValidTgts$ Player | TgtPrompt$ Select target player | NumCards$ 1 | Mode$ TgtChoose | DiscardValid$ Card.NamedCard | RememberDiscarded$ True | SubAbility$ DBReveal
+SVar:DBReveal:DB$ RevealHand | Defined$ Targeted | ConditionDefined$ Remembered | ConditionPresent$ Card | ConditionCompare$ EQ0 | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:When this enters, lose 1 life.\n1, T: Add BB.\nB, Discard this: Name up to two nonland cards. Target player discards a card with a chosen name if able. If they can’t, they reveal their hand.

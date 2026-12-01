@@ -1,0 +1,6 @@
+Name:Heinous Offering
+ManaCost:2 B
+Types:Sorcery
+A:SP$ ChangeZone | Cost$ 2 B Sac<1/Creature> | ValidTgts$ Creature | TgtZone$ Graveyard | Origin$ Graveyard | Destination$ Battlefield | GainControl$ True | TgtPrompt$ Select target creature card in a graveyard | SpellDescription$ Put target creature card from a graveyard into play under your control.
+K:Flashback:B B Sac<1/Creature>
+Oracle:As an additional cost to cast this, sacrifice a creature.\nPut target creature card from a graveyard into play under your control.\nFlashback BB (You may cast this card from your graveyard for its flashback cost. Then exile it.)

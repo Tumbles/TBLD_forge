@@ -1,0 +1,10 @@
+Name:Woopip Sage
+ManaCost:G
+Types:Creature Fungus Shaman
+PT:1/2
+A:AB$ Mana | Cost$ T Sac<1/Creature> | Produced$ Any | SpellDescription$ Add one mana of any color.
+A:AB$ GenericChoice | Cost$ 1 G T Sac<1/Creature.nonSaproling/non-Saproling creature> | Defined$ You | Choices$ DBCounter,DBSaproling | SubAbility$ DBGerm2 | SpellDescription$ Germinate twice.
+SVar:DBGerm2:DB$ GenericChoice | Defined$ You | Choices$ DBCounter,DBSaproling
+SVar:DBCounter:DB$ PutCounter | Choices$ Creature.YouCtrl | ChoiceTitle$ Choose a creature you control | CounterType$ P1P1 | CounterNum$ 1 | SpellDescription$ Put a +1/+1 counter on a creature you control.
+SVar:DBSaproling:DB$ Token | TokenScript$ g_1_1_saproling | TokenOwner$ You | SpellDescription$ Create a 1/1 green Saproling token.
+Oracle:T, Sacrifice a creature: Add one mana of any color.\n1G, T, Sacrifice a non-Saproling creature: Germinate twice. (To germinate, put a +1/+1 counter on a creature you control or create a 1/1 green Saproling creature token.)

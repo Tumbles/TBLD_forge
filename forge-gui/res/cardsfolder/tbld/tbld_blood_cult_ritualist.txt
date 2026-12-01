@@ -1,0 +1,11 @@
+Name:Blood Cult Ritualist
+ManaCost:B
+Types:Creature Vampire Cleric
+PT:2/1
+T:Mode$ Phase | Phase$ End of Turn | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigSac | TriggerDescription$ At your end step, sacrifice a creature. When you do, each opponent loses 2 life and you gain life equal to the amount of life lost this way.
+SVar:TrigSac:DB$ Sacrifice | Defined$ You | SacValid$ Creature | SacMessage$ creature | RememberSacrificed$ True | SubAbility$ DBLose
+SVar:DBLose:DB$ LoseLife | Defined$ Player.Opponent | LifeAmount$ 2 | ConditionDefined$ Remembered | ConditionPresent$ Card | ConditionCompare$ GE1 | SubAbility$ DBGain
+SVar:DBGain:DB$ GainLife | Defined$ You | LifeAmount$ Y | ConditionDefined$ Remembered | ConditionPresent$ Card | ConditionCompare$ GE1 | SubAbility$ DBCleanup
+SVar:Y:PlayerCountOpponents$Amount/Times.2
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:At your end step, sacrifice a creature. When you do, each opponent loses 2 life and you gain life equal to the amount of life lost this way.

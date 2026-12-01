@@ -1,0 +1,9 @@
+Name:Seed Mystic
+ManaCost:1 G W
+Types:Creature Elf Shaman
+PT:2/2
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Land.YouCtrl | TriggerZones$ Battlefield | Execute$ TrigGain | TriggerDescription$ Landfall - Whenever a land enters under your control, gain 2 life.
+SVar:TrigGain:DB$ GainLife | Defined$ You | LifeAmount$ 2
+A:AB$ Draw | Cost$ T | Defined$ Player | NumCards$ 1 | SubAbility$ DBLand | SpellDescription$ Each player draws a card, then puts up to one land card from their hand into play.
+SVar:DBLand:DB$ ChangeZone | Origin$ Hand | Destination$ Battlefield | ChangeType$ Land | DefinedPlayer$ Player | ChangeNum$ 1 | Chooser$ Player
+Oracle:Landfall - Whenever a land enters under your control, gain 2 life.\nT: Each player draws a card, then puts up to one land card from their hand into play.

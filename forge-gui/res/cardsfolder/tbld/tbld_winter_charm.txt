@@ -1,0 +1,10 @@
+Name:Winter Charm
+ManaCost:U U
+Types:Flash Sorcery Charm
+A:SP$ Charm | Choices$ DBToken,DBCounter,DBTap
+SVar:DBToken:DB$ Token | TokenScript$ tbld_u_2_1_elemental_prowess_ward | TokenOwner$ You | SpellDescription$ Create a 2/1 blue Elemental token with prowess and ward {1}.
+SVar:DBCounter:DB$ Counter | TargetType$ Activated,Triggered | ValidTgts$ Card,Emblem | TgtPrompt$ Select target ability | SubAbility$ DBDraw | SpellDescription$ Counter target ability. Draw a card.
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 1
+SVar:DBTap:DB$ Tap | ValidTgts$ Artifact,Creature | TgtPrompt$ Select target artifact or creature | SubAbility$ DBStun | SpellDescription$ Tap target artifact or creature. Put a stun counter on it.
+SVar:DBStun:DB$ PutCounter | Defined$ Targeted | CounterType$ Stun | CounterNum$ 1
+Oracle:Choose one —\n• Create a 2/1 blue Elemental token with prowess and ward 1.\n• Counter target ability. Draw a card.\n• Tap target artifact or creature. Put a stun counter on it.

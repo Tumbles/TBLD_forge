@@ -55,6 +55,8 @@ public abstract class TbldCardTest extends AITest {
         public Predicate<GameEntity> prefer;
         /** The card name chosen for "choose a card name". */
         public String cardName;
+        /** Names for effects that name several cards, used in order (before {@link #cardName}). */
+        public final List<String> cardNames = new ArrayList<>();
         /** The type chosen for "choose a type" (a permanent type, a creature type); the AI chooses when null. */
         public String type;
         /** The types the last "choose a type" question offered. */
@@ -171,6 +173,9 @@ public abstract class TbldCardTest extends AITest {
 
         @Override
         public String chooseCardName(final SpellAbility sa, final Predicate<forge.card.ICardFace> cpp, final String valid, final String message) {
+            if (!choices.cardNames.isEmpty()) {
+                return choices.cardNames.remove(0);
+            }
             return choices.cardName != null ? choices.cardName : super.chooseCardName(sa, cpp, valid, message);
         }
 

@@ -1,0 +1,7 @@
+Name:Regal Comfort
+ManaCost:W
+Types:Sorcery
+A:SP$ Draw | NumCards$ 1 | SubAbility$ DBFood1 | SpellDescription$ Draw a card. Create a food token. If you control a Cat, create two food tokens instead.
+SVar:DBFood1:DB$ Token | TokenScript$ c_a_food_sac | TokenOwner$ You | TokenAmount$ 1 | ConditionPresent$ Cat.YouCtrl | ConditionCompare$ EQ0 | SubAbility$ DBFood2
+SVar:DBFood2:DB$ Token | TokenScript$ c_a_food_sac | TokenOwner$ You | TokenAmount$ 2 | ConditionPresent$ Cat.YouCtrl | ConditionCompare$ GE1
+Oracle:Draw a card.\nCreate a food token. If you control a Cat, create two food tokens instead.

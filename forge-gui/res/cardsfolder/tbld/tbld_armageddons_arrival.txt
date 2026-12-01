@@ -1,0 +1,5 @@
+Name:Armageddons Arrival
+ManaCost:1 R W W
+Types:Sorcery
+A:SP$ DestroyAll | ValidCards$ Land | SpellDescription$ Destroy all lands.
+Oracle:Destroy all lands.

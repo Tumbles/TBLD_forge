@@ -8583,7 +8583,7 @@ layout=double-faced
 back=Scour from Existence
 
 [Heinous Offering]
-cost=1B
+cost=2B
 type=Sorcery
 text=As an additional cost to cast this, sacrifice a creature.\nPut target creature card from a graveyard into play under your control.\nFlashback BB (You may cast this card from your graveyard for its flashback cost. Then exile it.)
 rarity=Rare
@@ -21844,7 +21844,7 @@ rarity=Rare
 color=B
 
 [Unsettling Embrace]
-cost=2G
+cost=1GG
 type=Enchantment - Aura
 text=Enchant creature\nEnchanted creature gets +3/+1. When it dies, germinate three times. (To germinate, put a +1/+1 counter on a creature you control or create a 1/1 green Saproling token.)
 rarity=Rare

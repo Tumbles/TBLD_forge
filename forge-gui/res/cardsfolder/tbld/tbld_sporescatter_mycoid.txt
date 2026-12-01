@@ -1,0 +1,10 @@
+Name:Sporescatter Mycoid
+ManaCost:1 G G
+Types:Creature Fungus
+PT:1/2
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigToken | TriggerDescription$ When CARDNAME enters, create a 1/1 green Saproling token.
+SVar:TrigToken:DB$ Token | TokenScript$ g_1_1_saproling | TokenOwner$ You
+T:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigTokens | TriggerDescription$ At your upkeep, create a 1/1 green Saproling token for each Saproling you control.
+SVar:TrigTokens:DB$ Token | TokenScript$ g_1_1_saproling | TokenOwner$ You | TokenAmount$ X
+SVar:X:Count$Valid Saproling.YouCtrl
+Oracle:When this enters, create a 1/1 green Saproling token.\nAt your upkeep, create a 1/1 green Saproling token for each Saproling you control.

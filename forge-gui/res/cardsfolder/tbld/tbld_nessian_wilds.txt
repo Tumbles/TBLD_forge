@@ -1,0 +1,11 @@
+Name:Nessian Wilds
+ManaCost:no cost
+Types:Enchantment Land
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigAnimate | TriggerDescription$ When CARDNAME enters, it becomes a nonland Aura with enchant land. Attach it to a Forest or sacrifice it.
+SVar:TrigAnimate:DB$ Animate | Defined$ Self | RemoveCardTypes$ True | Types$ Enchantment,Aura | Keywords$ Enchant land | Duration$ Permanent | SubAbility$ DBAttach
+SVar:DBAttach:DB$ Attach | Object$ Self | Choices$ Forest | RememberAttached$ True | SubAbility$ DBSac
+SVar:DBSac:DB$ Sacrifice | Defined$ Self | ConditionDefined$ Remembered | ConditionPresent$ Card | ConditionCompare$ EQ0 | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+S:Mode$ Continuous | Affected$ Land.EnchantedBy | AddAbility$ ABMana | Description$ Enchanted land has "T: Add GG."
+SVar:ABMana:AB$ Mana | Cost$ T | Produced$ G | Amount$ 2 | SpellDescription$ Add {G}{G}.
+Oracle:When this enters, it becomes a nonland Aura with enchant land. Attach it to a Forest or sacrifice it.\nEnchanted land has “T: Add GG.”

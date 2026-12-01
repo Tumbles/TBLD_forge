@@ -1,0 +1,10 @@
+Name:Veteran Roilsage
+ManaCost:1 U
+Types:Creature Merfolk Wizard
+PT:0/4
+K:Exalted
+S:Mode$ Continuous | Affected$ Merfolk.YouCtrl | AddAbility$ ABLoot | Description$ Merfolk you control have "U, T: Draw a card, then discard a card."
+SVar:ABLoot:AB$ Draw | Cost$ U T | NumCards$ 1 | SubAbility$ DBDiscard | SpellDescription$ Draw a card, then discard a card.
+SVar:DBDiscard:DB$ Discard | Defined$ You | NumCards$ 1 | Mode$ TgtChoose
+A:AB$ ChangeZone | Cost$ 1 U | ValidTgts$ Land.YouCtrl | TgtPrompt$ Select target land you control | Origin$ Battlefield | Destination$ Hand | SpellDescription$ Return target land you control to its owner's hand.
+Oracle:Exalted (Whenever a creature you control attacks alone, it gets +1/+1 this turn.)\nMerfolk you control have “U, T: Draw a card, then discard a card.”\n1U: Return target land you control to its owner’s hand.

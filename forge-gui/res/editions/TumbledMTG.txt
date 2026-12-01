@@ -1502,6 +1502,61 @@ Type=Custom_Set
 1533 R Stubborn Specter
 1534 R Unwelcome Visitation
 1535 R Withering Wail
+1536 U Smokestack
+1537 U Nivix Cyclops
+1538 U Silver Myr
+1539 U Skull Skaab
+1540 U Spellheart Chimera
+1541 U The Rack
+1542 R Armageddons Arrival
+1543 R Backwood Cottage
+1544 R Blood Cult Ritualist
+1545 R Bloodshiv
+1546 R Bog Rebirth
+1547 R Brainblast
+1548 R Burial Chamber
+1549 R Corsairs Cove
+1550 R Counterflagerate
+1551 R Crop Watcher
+1552 R Dack Greatest Thief in the Multiverse
+1553 R Dazzling Zebracorn
+1554 R Den of Thraxes
+1555 R Diregraf Wrigglers
+1556 R Doomsday Automaton
+1557 R Elvish Exemplar
+1558 R Field Researcher
+1559 R Flitting Sentry
+1560 R Goblin Packleader
+1561 R Gym Leader
+1562 R Heinous Offering
+1563 R Master the Cosmos
+1564 R Midnight Errand
+1565 R Moonrise Envoy
+1566 R Navigators Bauble
+1567 R Nessian Wilds
+1568 R Occlude
+1569 R Primeval Hydra
+1570 R Regal Comfort
+1571 R Savagery Charm
+1572 R Seed Mystic
+1573 R Spiral into Madness
+1574 R Sporescatter Mycoid
+1575 R Stinky Bog
+1576 R Summoning Stone
+1577 R Synethvalia
+1578 R Temporal Contortion
+1579 R Terramystica
+1580 R Tranquil Ascetic
+1581 R Tumble Down
+1582 R Unsettling Embrace
+1583 R Unyielding Formation
+1584 R Usurp
+1585 R Vastwood Awakening
+1586 R Veteran Roilsage
+1587 R Winter Charm
+1588 R Woopip Sage
+1589 R Woopip Scrounger
+1590 R Worldsoul Evangel
 F1 L Forest
 F2 L Forest
 F3 L Forest
