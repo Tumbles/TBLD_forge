@@ -1,0 +1,7 @@
+Name:Celestial Purification
+ManaCost:3 W W W
+Types:Sorcery
+A:SP$ DestroyAll | ValidCards$ Permanent.nonLand | SubAbility$ DBGain | SpellDescription$ Destroy all nonland permanents. Each player gains 3 life and draws a card.
+SVar:DBGain:DB$ GainLife | Defined$ Player | LifeAmount$ 3 | SubAbility$ DBDraw
+SVar:DBDraw:DB$ Draw | Defined$ Player | NumCards$ 1
+Oracle:Destroy all nonland permanents.\nEach player gains 3 life and draws a card.

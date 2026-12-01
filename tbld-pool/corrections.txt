@@ -36,3 +36,6 @@ Rootwater Drowner | text=You may tap three untapped Merfolk you control rather t
 Rootwater Drowner | type=Flash Creature - Merfolk
 Shimmer Myr | type=Flash Artifact Creature - Myr
 Tidecrest Maiden | type=Flash Creature - Merfolk Wizard
+Brass Hart | type=Artifact Creature - Elk
+Bustling Port | text=T: Add C.\n2, T, Put a stun counter on this: Tap target land and put a stun counter on it.
+Eddy Shaman | text=T: Target Merfolk gets +2/+2 this turn. Can’t be activated at flash speed.

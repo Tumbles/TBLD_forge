@@ -1,0 +1,8 @@
+Name:Brine Drinker
+ManaCost:U U
+Types:Creature Merfolk
+PT:1/1
+K:Ward:2
+T:Mode$ Drawn | ValidCard$ Card.YouCtrl | TriggerZones$ Battlefield | Execute$ TrigPump | TriggerDescription$ Whenever you draw a card, target Merfolk gets +1/+1 this turn.
+SVar:TrigPump:DB$ Pump | ValidTgts$ Merfolk | TgtPrompt$ Select target Merfolk | NumAtt$ +1 | NumDef$ +1
+Oracle:Ward 2\nWhenever you draw a card, target Merfolk gets +1/+1 this turn.

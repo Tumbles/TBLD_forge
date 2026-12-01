@@ -1,0 +1,6 @@
+Name:Clutching Gloom
+ManaCost:B B
+Types:Flash Sorcery
+A:SP$ PumpAll | ValidTgts$ Player | ValidCards$ Creature.TargetedPlayerCtrl | NumAtt$ -1 | NumDef$ -1 | IsCurse$ True | SpellDescription$ Creatures target player controls get -1/-1 this turn.
+K:Cycling:2
+Oracle:Creatures target player controls get -1/-1 this turn.\nCycling 2 (2, Discard this: Draw a card.)

@@ -1,0 +1,6 @@
+Name:Call of the Clocktower
+ManaCost:1 U
+Types:Sorcery
+A:SP$ Mill | ValidTgts$ Player | NumCards$ X | SpellDescription$ Target player mills four cards for each artifact you control.
+SVar:X:Count$Valid Artifact.YouCtrl/Times.4
+Oracle:Target player mills four cards for each artifact you control.

@@ -1,0 +1,7 @@
+Name:Deeproot Guerrilla
+ManaCost:1 G
+Types:Creature Merfolk Warrior
+PT:3/2
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigCounter | TriggerDescription$ When this enters, put a trample counter on target creature.
+SVar:TrigCounter:DB$ PutCounter | ValidTgts$ Creature | CounterType$ Trample | CounterNum$ 1
+Oracle:When this enters, put a trample counter on target creature.

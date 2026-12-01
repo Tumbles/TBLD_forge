@@ -1,0 +1,6 @@
+Name:Gallant Charge
+ManaCost:2 W
+Types:Sorcery
+K:Rebound
+A:SP$ Token | TokenAmount$ 1 | TokenScript$ tbld_w_2_2_human_knight_exalted | TokenOwner$ You | SpellDescription$ Create a 2/2 white Human Knight token with exalted.
+Oracle:Create a 2/2 white Human Knight token with exalted. (It has “Whenever a creature you control attacks alone, it gets +1/+1 this turn.”)\nRebound (If you cast this from your hand, exile it as it resolves. At your next upkeep, you may cast this from exile without paying its mana cost.)

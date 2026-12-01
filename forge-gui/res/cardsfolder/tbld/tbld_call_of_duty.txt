@@ -1,0 +1,6 @@
+Name:Call of Duty
+ManaCost:1 W
+Types:Sorcery
+K:Buyback:2 W
+A:SP$ Token | TokenAmount$ 1 | TokenScript$ tbld_w_2_2_human_knight_exalted | TokenOwner$ You | SpellDescription$ Create a 2/2 white Human Knight token with exalted.
+Oracle:Buyback 2W (You may pay an additional 2W as you cast this. If you do, put this into your hand as it resolves.)\nCreate a 2/2 white Human Knight token with exalted. (Whenever a creature you control attacks alone, it gets +1/+1 this turn.)

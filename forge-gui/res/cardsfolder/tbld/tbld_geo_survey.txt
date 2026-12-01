@@ -1,0 +1,6 @@
+Name:Geo Survey
+ManaCost:G
+Types:Flash Sorcery
+A:SP$ DigUntil | Defined$ You | Valid$ Land | ValidDescription$ land | FoundDestination$ Hand | RevealedDestination$ Library | RevealedLibraryPosition$ -1 | RestRandomOrder$ True | SubAbility$ DBScan | SpellDescription$ Reveal cards from the top of your library until you reveal a land card. Put that card into your hand, and the rest on the bottom of your library in a random order. Scan.
+SVar:DBScan:DB$ Dig | Defined$ You | DigNum$ 2 | ChangeNum$ 1 | DestinationZone$ Exile | DestinationZone2$ Library | LibraryPosition2$ 0
+Oracle:Reveal cards from the top of your library until you reveal a land card. Put that card into your hand, and the rest on the bottom of your library in a random order.\nScan. (Look at the top two cards of your library and exile one of them.)

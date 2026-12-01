@@ -1,0 +1,7 @@
+Name:Enchanters Bauble
+ManaCost:1
+Types:Artifact
+A:AB$ Draw | Cost$ T Sac<1/CARDNAME> | Defined$ You | NumCards$ 1 | SubAbility$ DBAttach | SpellDescription$ Draw a card, then attach up to one target aura you control (to something else).
+SVar:DBAttach:DB$ Pump | ValidTgts$ Aura.YouCtrl | TargetMin$ 0 | TargetMax$ 1 | TgtPrompt$ Select up to one target Aura you control | NumAtt$ +0 | NumDef$ +0 | SubAbility$ DBMove
+SVar:DBMove:DB$ Attach | Object$ ParentTarget | Move$ True | Choices$ Permanent
+Oracle:T, Sacrifice this: Draw a card, then attach up to one target aura you control (to something else).

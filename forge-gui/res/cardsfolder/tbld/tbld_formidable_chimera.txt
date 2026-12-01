@@ -1,0 +1,8 @@
+Name:Formidable Chimera
+ManaCost:1 G G
+Types:Creature Chimera
+PT:4/2
+S:Mode$ CantBlockBy | ValidAttacker$ Creature.Self | ValidBlocker$ Creature.powerLE2 | Description$ Indomitable (This can't be blocked by creatures with power 2 or less.)
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Card.Self | Execute$ TrigToken | TriggerDescription$ When this dies, create two Glory tokens.
+SVar:TrigToken:DB$ Token | TokenAmount$ 2 | TokenScript$ tbld_e_glory | TokenOwner$ You
+Oracle:Indomitable (This can’t be blocked by creatures with power 2 or less.)\nWhen this dies, create two Glory tokens. (They are enchantments with “Whenever a creature you control attacks alone, it gets +1/+1 this turn.”)

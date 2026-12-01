@@ -1,0 +1,7 @@
+Name:Court Guildmage
+ManaCost:WU WU
+Types:Creature Human Wizard
+PT:2/2
+A:AB$ ChangeZone | Cost$ W T | ValidTgts$ Creature.dealtDamageToYouThisTurn | TgtPrompt$ Select target creature that dealt damage to you this turn | Origin$ Battlefield | Destination$ Exile | SpellDescription$ Exile target creature that dealt damage to you this turn.
+A:AB$ Counter | Cost$ 1 U T | TargetType$ Activated,Triggered | ValidTgts$ Card | TgtPrompt$ Select target activated or triggered ability | SpellDescription$ Counter target ability.
+Oracle:W, T: Exile target creature that dealt damage to you this turn.\n1U, T: Counter target ability.

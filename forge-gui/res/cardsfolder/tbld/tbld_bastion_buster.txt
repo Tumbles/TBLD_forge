@@ -1,0 +1,8 @@
+Name:Bastion Buster
+ManaCost:2 G
+Types:Creature Rhino Warrior
+PT:2/4
+S:Mode$ CantBlockBy | ValidAttacker$ Creature.Self | ValidBlocker$ Creature.powerLE2 | Description$ Indomitable (This can't be blocked by creatures with power 2 or less.)
+K:etbCounter:P1P1:3:CheckSVar$ Revolt:Revolt — This enters with three +1/+1 counters if a permanent left play under your control this turn.
+SVar:Revolt:Count$Revolt.1.0
+Oracle:Indomitable (This can’t be blocked by creatures with power 2 or less.)\nRevolt — This enters with three +1/+1 counters if a permanent left play under your control this turn.

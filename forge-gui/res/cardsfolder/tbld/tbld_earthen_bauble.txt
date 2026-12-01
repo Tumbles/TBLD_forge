@@ -1,0 +1,7 @@
+Name:Earthen Bauble
+ManaCost:1
+Types:Artifact
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplaceWith$ ETBTapped | ReplacementResult$ Updated | Description$ This enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+A:AB$ ChangeZone | Cost$ 1 T Sac<1/CARDNAME> | Origin$ Library | Destination$ Battlefield | ChangeType$ Land.hasABasicLandType | ChangeTypeDesc$ basic-typed land | ChangeNum$ 1 | Tapped$ True | SpellDescription$ Search your library for a basic-typed land card and put it into play tapped.
+Oracle:This enters tapped.\n1, T, Sacrifice this: Search your library for a basic-typed land card and put it into play tapped.

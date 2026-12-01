@@ -1,0 +1,5 @@
+Name:Duplicate
+ManaCost:U R
+Types:Flash Sorcery
+A:SP$ CopySpellAbility | ValidTgts$ Card | TargetType$ Spell | TgtPrompt$ Select target spell | SpellDescription$ Copy target spell.
+Oracle:Copy target spell. (Copies of nonsorcery spells become tokens as they resolve.)

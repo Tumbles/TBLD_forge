@@ -2125,7 +2125,7 @@ tags=RAMP ELF
 
 [Brass Hart]
 cost=2
-type=Artifact Creature - Golem
+type=Artifact Creature - Elk
 pt=0/3
 text=T: Add one mana of any color.
 rarity=Rare
@@ -2367,7 +2367,7 @@ tags=CHANGED NEW
 
 [Bustling Port]
 type=Land
-text=T: Add C.\n2, T, Put two stun counters on this: Tap target land and put two stun counters on it. Can’t be activated at flash speed.
+text=T: Add C.\n2, T, Put a stun counter on this: Tap target land and put a stun counter on it.
 rarity=Rare
 color=C
 tags=ADDED NEW
@@ -5221,7 +5221,7 @@ tags=ADDED NEW GOBLIN
 cost=UU
 type=Creature - Merfolk Shaman
 pt=1/1
-text=T: Target Merfolk gets +X/+X this turn, where X is this creature’s power. Can’t be activated at flash speed.
+text=T: Target Merfolk gets +2/+2 this turn. Can’t be activated at flash speed.
 rarity=Rare
 color=U
 tags=MERFOLK

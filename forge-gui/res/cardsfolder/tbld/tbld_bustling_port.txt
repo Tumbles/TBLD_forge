@@ -1,0 +1,7 @@
+Name:Bustling Port
+ManaCost:no cost
+Types:Land
+A:AB$ Mana | Cost$ T | Produced$ C | SpellDescription$ Add C.
+A:AB$ Tap | Cost$ 2 T AddCounter<1/STUN> | ValidTgts$ Land | TgtPrompt$ Select target land | SubAbility$ DBStun | SpellDescription$ Tap target land and put a stun counter on it.
+SVar:DBStun:DB$ PutCounter | Defined$ Targeted | CounterType$ STUN | CounterNum$ 1
+Oracle:T: Add C.\n2, T, Put a stun counter on this: Tap target land and put a stun counter on it.

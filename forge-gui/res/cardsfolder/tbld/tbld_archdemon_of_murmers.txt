@@ -1,0 +1,13 @@
+Name:Archdemon of Murmers
+ManaCost:3 B B B
+Types:Creature Demon
+PT:6/6
+K:Flying
+K:Lifelink
+S:Mode$ CantBlockBy | ValidAttacker$ Creature | ValidBlocker$ Creature.Self | Description$ This can't block.
+T:Mode$ SpellCast | ValidCard$ Card | ValidActivatingPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigCounter | TriggerDescription$ Whenever you cast a spell, put a +1/+1 counter on this, then draw two cards and lose 2 life.
+SVar:TrigCounter:DB$ PutCounter | Defined$ Self | CounterType$ P1P1 | CounterNum$ 1 | SubAbility$ DBDraw
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 2 | SubAbility$ DBLose
+SVar:DBLose:DB$ LoseLife | Defined$ You | LifeAmount$ 2
+K:Transmute:B B
+Oracle:Flying, lifelink\nThis can't block.\nWhenever you cast a spell, put a +1/+1 counter on this, then draw two cards and lose 2 life.\nTransmute BB

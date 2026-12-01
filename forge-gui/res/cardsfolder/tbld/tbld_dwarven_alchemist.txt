@@ -1,0 +1,7 @@
+Name:Dwarven Alchemist
+ManaCost:1 R
+Types:Creature Dwarf Artificer
+PT:1/3
+A:AB$ DealDamage | Cost$ T Sac<1/Artifact> | ValidTgts$ Any | NumDmg$ 2 | SpellDescription$ This deals 2 damage to any target.
+A:AB$ Token | Cost$ 1 R T | TokenAmount$ 1 | TokenScript$ tbld_c_a_vial | TokenOwner$ You | SpellDescription$ Create a Vial token.
+Oracle:T, Sacrifice an artifact: This deals 2 damage to any target.\n1R, T: Create a Vial token. (It’s an artifact with “1, T, Sacrifice this and an artifact, creature, or land: Draw a card. Can’t be activated at flash speed.”)

@@ -1,0 +1,6 @@
+Name:Greenkeeper Congregation
+ManaCost:1 G
+Types:Sorcery
+A:SP$ Token | Cost$ 1 G Sac<1/Land> | TokenAmount$ 2 | TokenScript$ tbld_g_1_1_elf_shaman_g | TokenOwner$ You | SpellDescription$ Create two 1/1 green Elf Shaman tokens with "T: Add G."
+K:Flashback:1 G Sac<1/Land>
+Oracle:As an additional cost to cast this, sacrifice a land.\nCreate two 1/1 green Elf Shaman tokens with “T: Add G.”\nFlashback 1G (You may cast this from your graveyard for its flashback cost. Then exile it.)

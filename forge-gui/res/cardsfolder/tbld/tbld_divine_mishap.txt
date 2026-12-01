@@ -1,0 +1,6 @@
+Name:Divine Mishap
+ManaCost:1 U U
+Types:Flash Sorcery
+A:SP$ Counter | TargetType$ Spell | ValidTgts$ Card | TgtPrompt$ Select target spell | SubAbility$ DBDraw | SpellDescription$ Counter target spell. Draw a card if you control a legendary permanent.
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 1 | ConditionPresent$ Permanent.Legendary+YouCtrl | ConditionCompare$ GE1
+Oracle:Counter target spell.\nDraw a card if you control a legendary permanent.

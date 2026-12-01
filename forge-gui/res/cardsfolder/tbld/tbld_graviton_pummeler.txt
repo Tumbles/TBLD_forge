@@ -1,0 +1,8 @@
+Name:Graviton Pummeler
+ManaCost:U
+Types:Creature Human Soldier
+PT:4/4
+T:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigStun | TriggerDescription$ At your upkeep, you may pay U. If you don't, tap this and put a stun counter on it.
+SVar:TrigStun:DB$ PutCounter | Defined$ Self | CounterType$ STUN | CounterNum$ 1 | UnlessCost$ U | UnlessPayer$ You | SubAbility$ DBTap
+SVar:DBTap:DB$ Tap | Defined$ Self | ConditionDefined$ Self | ConditionPresent$ Card.counters_GE1_STUN | ConditionCompare$ GE1
+Oracle:At your upkeep, you may pay U. If you don’t, tap this and put a stun counter on it.

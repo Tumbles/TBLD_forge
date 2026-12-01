@@ -1,0 +1,6 @@
+Name:Dregwater Tempest
+ManaCost:3 U U
+Types:Flash Sorcery
+A:SP$ ChangeZoneAll | ChangeType$ Creature | Origin$ Battlefield | Destination$ Hand | SpellDescription$ Return each creature to its owner's hand.
+K:Transmute:U U
+Oracle:Return each creature to its owner’s hand.\nTransmute UU (UU, Exile this from your hand: Search your library for a card with the same mana value as this, reveal it, and put it into your hand. Can’t transmute at flash speed.)

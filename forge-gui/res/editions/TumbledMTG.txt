@@ -1806,6 +1806,53 @@ Type=Custom_Set
 1839 R Tidecrest Maiden
 1840 R Vraska Assassin Unseen
 1841 R Wild Territory
+1842 R Ageless Prince
+1843 R Archdemon of Murmers
+1844 R Bastion Buster
+1845 R Brain Drain
+1846 R Brass Hart
+1847 R Bridge Brute
+1848 R Brine Drinker
+1849 R Bustling Port
+1850 R Cackling Toady
+1851 R Call of Duty
+1852 R Call of the Clocktower
+1853 R Carnarium Guildmage
+1854 R Celestial Purification
+1855 R Celestial Tutor
+1856 R Civic Spires
+1857 R Clutching Gloom
+1858 R Condenser Depot
+1859 R Conversion Module
+1860 R Court Guildmage
+1861 R Crushing Assault
+1862 R Crystal Prism
+1863 R Cursory Glance
+1864 R Deeproot Guerrilla
+1865 R Deliver from Death
+1866 R Denmother Beast
+1867 R Disconnect
+1868 R Divine Mishap
+1869 R Dream Rupture
+1870 R Dregwater Tempest
+1871 R Duplicate
+1872 R Dwarven Alchemist
+1873 R Earthen Bauble
+1874 R Eddy Shaman
+1875 R Electrostatic Converter
+1876 R Enchanters Bauble
+1877 R Forger of Glory
+1878 R Formidable Chimera
+1879 R Fortress Institute
+1880 R Gallant Charge
+1881 R Garrison Guildmage
+1882 R Geo Survey
+1883 R Ghastly Spirit
+1884 R Graceful Seraph
+1885 R Grassland Stretch
+1886 R Graviton Pummeler
+1887 R Greenkeeper Congregation
+1888 R Gutsy Muskrat
 F1 L Forest
 F2 L Forest
 F3 L Forest

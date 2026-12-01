@@ -1,0 +1,10 @@
+Name:Cackling Toady
+ManaCost:R
+Types:Creature Devil
+PT:1/1
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigDiscard | TriggerDescription$ When this enters, discard a card at random, then draw a card.
+SVar:TrigDiscard:DB$ Discard | Defined$ You | Mode$ Random | NumCards$ 1 | SubAbility$ DBDraw
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 1
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Card.Self | Execute$ TrigDamage | TriggerDescription$ When this dies, it deals 1 damage to any target.
+SVar:TrigDamage:DB$ DealDamage | ValidTgts$ Any | NumDmg$ 1
+Oracle:When this enters, discard a card at random, then draw a card.\nWhen this dies, it deals 1 damage to any target.

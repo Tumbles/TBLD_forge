@@ -1,0 +1,5 @@
+Name:Vial Token
+ManaCost:no cost
+Types:Artifact Vial
+A:AB$ Draw | Cost$ 1 T Sac<1/CARDNAME> Sac<1/Artifact.Other;Creature;Land/artifact, creature, or land> | NumCards$ 1 | SorcerySpeed$ True | SpellDescription$ Draw a card. Can't be activated at flash speed.
+Oracle:1, T, Sacrifice this and an artifact, creature, or land: Draw a card. Can't be activated at flash speed.

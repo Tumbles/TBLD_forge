@@ -1,0 +1,8 @@
+Name:Carnarium Guildmage
+ManaCost:BR BR
+Types:Creature Human Wizard
+PT:2/2
+A:AB$ LoseLife | Cost$ B T Sac<1/Creature> | ValidTgts$ Player | LifeAmount$ 3 | SorcerySpeed$ True | SpellDescription$ Target player loses 3 life. Can't be activated at flash speed.
+A:AB$ DealDamage | Cost$ 1 R T ExileFromGrave<2/Card> | ValidTgts$ Creature | NumDmg$ 2 | CheckSVar$ OppLost | SVarCompare$ GE1 | SpellDescription$ This deals 2 damage to target creature. Activate only if an opponent lost life this turn.
+SVar:OppLost:PlayerCountOpponents$HasPropertyLostLifeThisTurn
+Oracle:B, T, Sacrifice a creature: Target player loses 3 life. Can’t be activated at flash speed.\n1R, T, Exile two cards from your graveyard: This deals 2 damage to target creature. Activate only if an opponent lost life this turn.

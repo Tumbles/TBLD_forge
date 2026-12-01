@@ -1,0 +1,9 @@
+Name:Electrostatic Converter
+ManaCost:1 R
+Types:Creature Wall
+PT:0/3
+K:Defender
+T:Mode$ DamageDone | ValidSource$ Card.YouCtrl | ValidTarget$ Card.Self | Execute$ TrigDamage | TriggerZones$ Battlefield | TriggerDescription$ Whenever a source you control deals damage to this, this deals twice that much damage to target player.
+SVar:TrigDamage:DB$ DealDamage | ValidTgts$ Player | NumDmg$ X
+SVar:X:TriggerCount$DamageAmount/Twice
+Oracle:Defender\nWhenever a source you control deals damage to this, this deals twice that much damage to target player.

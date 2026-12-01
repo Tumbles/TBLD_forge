@@ -1,0 +1,7 @@
+Name:Garrison Guildmage
+ManaCost:RW RW
+Types:Creature Human Wizard
+PT:2/2
+A:AB$ PumpAll | Cost$ 1 R T | ValidCards$ Creature.YouCtrl | NumAtt$ +2 | KW$ First Strike | SorcerySpeed$ True | SpellDescription$ Creatures you control get +2/+0 and gain first strike this turn. Can't be activated at flash speed.
+A:AB$ Token | Cost$ W T | TokenAmount$ 1 | TokenScript$ w_1_1_soldier | TokenOwner$ You | SpellDescription$ Create a 1/1 white Soldier token.
+Oracle:1R, T: Creatures you control get +2/+0 and gain first strike this turn. Can't be activated at flash speed.\nW, T: Create a 1/1 white Soldier token.

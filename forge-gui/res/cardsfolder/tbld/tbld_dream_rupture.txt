@@ -1,0 +1,9 @@
+Name:Dream Rupture
+ManaCost:X B B B
+Types:Sorcery
+A:SP$ Charm | Choices$ DBDiscard,DBDraw | MinCharmNum$ 1 | CharmNum$ 2
+SVar:DBDiscard:DB$ Discard | ValidTgts$ Player | TgtPrompt$ Select target player | NumCards$ X | Mode$ TgtChoose | SpellDescription$ Target player discards X cards.
+SVar:DBDraw:DB$ Draw | ValidTgts$ Player | TgtPrompt$ Select target player | NumCards$ X | SubAbility$ DBLose | SpellDescription$ Target player draws X cards and loses X life.
+SVar:DBLose:DB$ LoseLife | Defined$ Targeted | LifeAmount$ X
+SVar:X:Count$xPaid
+Oracle:Choose one or both —\n• Target player discards X cards.\n• Target player draws X cards and loses X life.

@@ -1,0 +1,8 @@
+Name:Condenser Depot
+ManaCost:no cost
+Types:Land Station
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplaceWith$ ETBTapped | ReplacementResult$ Updated | Description$ This enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+A:AB$ Mana | Cost$ T | Produced$ C | SpellDescription$ Add C.
+A:AB$ GainLife | Cost$ 3 T | LifeAmount$ 2 | SpellDescription$ Gain 2 life.
+Oracle:This enters tapped.\nT: Add C.\n3, T: Gain 2 life.

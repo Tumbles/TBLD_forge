@@ -1,0 +1,5 @@
+Name:Glory Token
+ManaCost:no cost
+Types:Enchantment
+K:Exalted
+Oracle:Whenever a creature you control attacks alone, it gets +1/+1 this turn.

@@ -1,0 +1,7 @@
+Name:Crystal Prism
+ManaCost:2
+Types:Artifact
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigDraw | TriggerDescription$ When this enters, draw a card.
+SVar:TrigDraw:DB$ Draw | Defined$ You | NumCards$ 1
+A:AB$ Mana | Cost$ 3 T | Produced$ Any | Amount$ 2 | SpellDescription$ Add two mana of any one color.
+Oracle:When this enters, draw a card.\n3, T: Add two mana of any one color.

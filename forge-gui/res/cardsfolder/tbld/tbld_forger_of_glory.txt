@@ -1,0 +1,12 @@
+Name:Forger of Glory
+ManaCost:2 R
+Types:Creature Human Artificer
+PT:2/3
+K:Trample
+K:Haste
+T:Mode$ DamageDone | ValidSource$ Card.Self | ValidTarget$ Player | Execute$ TrigExile | TriggerDescription$ Whenever this deals damage to a player, exile the top card of your your library. You may cast it. If you don't, create a Glory token.
+SVar:TrigExile:DB$ Dig | Defined$ You | DigNum$ 1 | DestinationZone$ Exile | RememberChanged$ True | NoLooking$ True | NoReveal$ True | SubAbility$ DBPlay
+SVar:DBPlay:DB$ Play | Defined$ Remembered | ValidSA$ Spell | Optional$ True | ForgetPlayed$ True | SubAbility$ DBToken
+SVar:DBToken:DB$ Token | TokenAmount$ 1 | TokenScript$ tbld_e_glory | TokenOwner$ You | ConditionDefined$ Remembered | ConditionPresent$ Card | ConditionCompare$ GE1 | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:Trample, haste\nWhenever this deals damage to a player, exile the top card of your your library. You may cast it. If you don’t, create a Glory token. (It’s an enchantment with “Whenever a creature you control attacks alone, it gets +1/+1 this turn.”)

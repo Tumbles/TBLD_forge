@@ -1,0 +1,7 @@
+Name:Elf Shaman Token
+ManaCost:no cost
+Colors:green
+Types:Creature Elf Shaman
+PT:1/1
+A:AB$ Mana | Cost$ T | Produced$ G | SpellDescription$ Add {G}.
+Oracle:{T}: Add {G}.

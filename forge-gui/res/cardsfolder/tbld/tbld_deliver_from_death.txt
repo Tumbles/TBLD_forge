@@ -1,0 +1,5 @@
+Name:Deliver from Death
+ManaCost:W
+Types:Sorcery
+A:SP$ ChangeZone | ValidTgts$ Creature.YouOwn | TgtZone$ Graveyard | Origin$ Graveyard | Destination$ Battlefield | ConditionDefined$ Targeted | ConditionPresent$ Card.sharesCreatureTypeWith Valid Creature.YouCtrl | ConditionCompare$ GE1 | SpellDescription$ Return target creature card from your graveyard to play if it shares a creature type with a creature you control.
+Oracle:Return target creature card from your graveyard to play if it shares a creature type with a creature you control.

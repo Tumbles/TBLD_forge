@@ -1,0 +1,6 @@
+Name:Celestial Tutor
+ManaCost:B
+Types:Sorcery
+A:SP$ ChangeZone | Origin$ Library | Destination$ Library | LibraryPosition$ 0 | ChangeType$ Card | ChangeNum$ 1 | Mandatory$ True | SubAbility$ DBLose | SpellDescription$ Search your library for a card and put it on top. Lose 4 life unless you control an enchantment.
+SVar:DBLose:DB$ LoseLife | Defined$ You | LifeAmount$ 4 | ConditionPresent$ Enchantment.YouCtrl | ConditionCompare$ EQ0
+Oracle:Search your library for a card and put it on top.\nLose 4 life unless you control an enchantment.

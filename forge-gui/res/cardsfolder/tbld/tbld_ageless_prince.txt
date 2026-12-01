@@ -1,0 +1,9 @@
+Name:Ageless Prince
+ManaCost:R
+Types:Creature Vampire Rogue Noble
+PT:1/1
+K:Renown:1
+S:Mode$ Continuous | Affected$ Card.Self+IsRenowned | AddKeyword$ Menace | Description$ As long as this is renowned, it has menace.
+A:AB$ PutCounter | Cost$ 1 R Discard<1/Card> | Defined$ Self | CounterType$ P1P1 | CounterNum$ 1 | IsPresent$ Card.Self+IsRenowned | SubAbility$ DBPump | SpellDescription$ Put a +1/+1 counter on this. This gains first strike this turn. Activate only if this is renowned.
+SVar:DBPump:DB$ Pump | Defined$ Self | KW$ First Strike
+Oracle:Renown 1 (When this deals combat damage to a player, if it isn't renowned, put a +1/+1 counter on it and it becomes renowned.)\nAs long as this is renowned, it has menace.\n1R, Discard a card: Put a +1/+1 counter on this. This gains first strike this turn. Activate only if this is renowned.

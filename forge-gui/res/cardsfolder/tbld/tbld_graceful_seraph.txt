@@ -1,0 +1,10 @@
+Name:Graceful Seraph
+ManaCost:1 W W
+Types:Creature Angel
+PT:3/2
+K:Flying
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigDig | TriggerDescription$ When this enters, look at the top three cards of your library. You may reveal an Angel card from among them and put it into your hand. Put the rest on the bottom of your library in a random order. If a card was not revealed this way, gain 3 life.
+SVar:TrigDig:DB$ Dig | Defined$ You | DigNum$ 3 | ChangeNum$ 1 | ChangeValid$ Angel | Optional$ True | Reveal$ True | RestRandomOrder$ True | DestinationZone2$ Library | LibraryPosition2$ -1 | RememberChanged$ True | SubAbility$ DBGain
+SVar:DBGain:DB$ GainLife | Defined$ You | LifeAmount$ 3 | ConditionDefined$ Remembered | ConditionPresent$ Card | ConditionCompare$ EQ0 | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:Flying\nWhen this enters, look at the top three cards of your library. You may reveal an Angel card from among them and put it into your hand. Put the rest on the bottom of your library in a random order. If a card was not revealed this way, gain 3 life.

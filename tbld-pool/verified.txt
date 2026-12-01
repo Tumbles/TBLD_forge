@@ -24,6 +24,7 @@ Aetheric Amplifier
 Aetheric Generator
 Aethertorch Renegade
 Aetherwrought Bauble
+Ageless Prince
 Aggressive Mining
 Aid from the Cowl
 Ajani Bane of Tyrants
@@ -67,6 +68,7 @@ Arcbond
 Arcbound Bruiser
 Arcbound Hydra
 Arcbound Worker
+Archdemon of Murmers
 Archemages Academy
 Archweaver
 Arena Athlete
@@ -132,6 +134,7 @@ Basilica Bell-Haunt
 Basilica Guildmage
 Basilisk Collar
 Basking Rootwalla
+Bastion Buster
 Battle Hymn
 Battle Screech
 Battlefield Thaumaturge
@@ -209,16 +212,20 @@ Boros Challenger
 Boros Garrison
 Bountiful Promenade
 Braids Dementia Caster
+Brain Drain
 Brainblast
 Brainstone
+Brass Hart
 Brass Squire
 Breakthrough
 Breath of Fury
 Breathetaker Wraith
 Briar Scarp
+Bridge Brute
 Bridle the Insolent
 Brightening
 Brimstone Volley
+Brine Drinker
 Brine Giant
 Brine Kelpie
 Bring Down
@@ -232,10 +239,14 @@ Burial Chamber
 Buried Ruin
 Burning Anger
 Burning-Tree Bloodcrow
+Bustling Port
 Busy Boughs
 Butcher of the Horde
 Cabal Therapist
+Cackling Toady
 Calciform Pools
+Call of Duty
+Call of the Clocktower
 Caller of Forgotten Faces
 Callous Bloodmage
 Callous Oppression
@@ -248,6 +259,7 @@ Captain Ripley Vance
 Captains Claws
 Captains Cutlass
 Careening Mine Cart
+Carnarium Guildmage
 Carnivorous Coppice
 Carrion Feeder
 Casualties of War
@@ -257,6 +269,8 @@ Cathartic Pyre
 Cathartic Reunion
 Caustic Crawler
 Caustic Tar
+Celestial Purification
+Celestial Tutor
 Cemetery Hillock
 Centaur Battlemaster
 Ceremonial Boneyard
@@ -276,6 +290,7 @@ Churned Waves
 Circular Logic
 Citadel Siege
 Citywatch Sphinx
+Civic Spires
 Clan Hunting Grounds
 Classy Theater
 Cleansing Dawn
@@ -285,6 +300,7 @@ Clever Lumimancer
 Cling to Dust
 Clock of Omens
 Clockwork Portal
+Clutching Gloom
 Cogwork Explorer
 Cogwork Owl
 Coiling Stalker
@@ -299,6 +315,7 @@ Composer of Spring
 Concentrate
 Conclave Equenaut
 Conclave Guardian Grove
+Condenser Depot
 Condescend
 Conduit Goblin
 Confirm Suspicions
@@ -306,6 +323,7 @@ Confound
 Conspiracy Charm
 Consulate Crackdown
 Consulate Turret
+Conversion Module
 Copper Myr
 Copperhorn Scout
 Core Zealot
@@ -318,6 +336,7 @@ Corsairs Cove
 Cosmic Intervention
 Count on Luck
 Counterflagerate
+Court Guildmage
 Cracked Wasteland
 Crackling Burst
 Crackling Cyclops
@@ -333,9 +352,11 @@ Crumble Away
 Crumbling Necropolis
 Crush of Wurms
 Crush to Bits
+Crushing Assault
 Cryptborn Horror
 Cryptic Lich
 Cryptolith Rite
+Crystal Prism
 Crystal Vein
 Culling Drone
 Cult Revelroom
@@ -345,6 +366,7 @@ Curious Inquiry
 Curse of Shaken Faith
 Curse-Blood Morrigan
 Curse-Mad Hulk
+Cursory Glance
 Cyber-Enhanced Tyranno
 Cyclonic Rift
 Cyclops Electromancer
@@ -385,15 +407,18 @@ Deceiver Exarch
 Deep-Sea Kraken
 Deepfathom Skulker
 Deeproot Champion
+Deeproot Guerrilla
 Deeproot Waters
 Defeat
 Defend the Hearth
 Defiant Bloodlord
 Deflecting Palm
 Deft Disruption
+Deliver from Death
 Demanding Dragon
 Demonfire Breach
 Den of Thraxes
+Denmother Beast
 Dense Aquascape
 Deprive
 Depth Defiler
@@ -416,6 +441,7 @@ Direct Current
 Diregraf Wrigglers
 Disciple of the Vault
 Disconcert
+Disconnect
 Discordant Piper
 Disdainful Stroke
 Disfigure
@@ -426,6 +452,7 @@ Divest
 Divination
 Divine Aid
 Divine Gambit
+Divine Mishap
 Djinn Illuminatus
 Domineer
 Doom Foretold
@@ -446,10 +473,12 @@ Dread Shade
 Dreadship Reef
 Dream Devourer
 Dream Halls
+Dream Rupture
 Dream Twist
 Dreamy Fen
 Dreg Mangler
 Dregscape Zombie
+Dregwater Tempest
 Drifting Glacier
 Dross Gorgon
 Drossclaw
@@ -461,13 +490,17 @@ Drudge Beetle
 Druid of the Anima
 Druidic Blessing
 Dubious Challenge
+Duplicate
 Dutiful Return
+Dwarven Alchemist
 Dynacharge
+Earthen Bauble
 Easy Prey
 Echo of Eons
 Echoing Decay
 Echoing Deeps
 Ecstatic Electromancer
+Eddy Shaman
 Edge of Vesuva
 Eel Umbra
 Eidolon of Blossoms
@@ -479,6 +512,7 @@ Eldritch Gate
 Electric Revelation
 Electrodominance
 Electrosiphon
+Electrostatic Converter
 Electrostatic Pummeler
 Elemental Resonance
 Elite Arrester
@@ -495,6 +529,7 @@ Emergent Sequence
 Emmara Advocate for Peace
 Empty Hamlet
 Emrakul Unfathomable Will
+Enchanters Bauble
 End Dispute
 Endless Ranks of the Dead
 Enlightened Ascetic
@@ -588,9 +623,12 @@ Foreboding Entrance
 Forerunner of Slaughter
 Forerunner of the Heralds
 Forerunner of the Legion
+Forger of Glory
 Forgotten Creation
 Forked Bolt
+Formidable Chimera
 Fortifying Draught
+Fortress Institute
 Foul-Tongue Shriek
 Frantic Salvage
 Frazzle
@@ -616,19 +654,23 @@ Furnace Fodder
 Fusion Elemental
 Future Sight
 Gaeas Gift
+Gallant Charge
 Galvanic Blast
+Garrison Guildmage
 Garruk Savage Hunter
 Gaze of Adamaro
 Gelatinous Genesis
 Gelatinous Hydra
 Gelectrode
 Generous Gift
+Geo Survey
 Geralfs Masterpiece
 Geralfs Mindcrusher
 Geth Thane of Contracts
 Ghalta Primal Hunger
 Ghastly Bargain
 Ghastly Demise
+Ghastly Spirit
 Ghitu Lavarunner
 Ghor-Clan Gatecrasher
 Ghor-Clan Rampager
@@ -691,17 +733,21 @@ Golgari Rot Farm
 Goliath Hammer
 Gonti Night Minister
 Graceful Changeling
+Graceful Seraph
 Grafted Identity
 Granulate
 Grapple with the Past
 Grasp of Darkness
 Grasp of Fate
 Grasp of the Undercity
+Grassland Stretch
 Grave Scrabbler
 Gravitic Punch
+Graviton Pummeler
 Gray Merchant of Asphodel
 Grazing Musksnuffler
 Greenbelt Rampager
+Greenkeeper Congregation
 Greenskin Charger
 Greenweald Advocate
 Greenweaver Druid
@@ -715,6 +761,7 @@ Grundov Paranoid King
 Gruul Turf
 Guild Globe
 Gurgling Mill
+Gutsy Muskrat
 Gym Leader
 Hall of Tagsin
 Hammer of MatSelesnya

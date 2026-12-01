@@ -1,0 +1,6 @@
+Name:Eddy Shaman
+ManaCost:U U
+Types:Creature Merfolk Shaman
+PT:1/1
+A:AB$ Pump | Cost$ T | ValidTgts$ Merfolk | TgtPrompt$ Select target Merfolk | NumAtt$ +2 | NumDef$ +2 | SorcerySpeed$ True | SpellDescription$ Target Merfolk gets +2/+2 this turn. Can't be activated at flash speed.
+Oracle:T: Target Merfolk gets +2/+2 this turn. Can’t be activated at flash speed.
