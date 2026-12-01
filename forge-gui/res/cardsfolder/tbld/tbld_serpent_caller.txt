@@ -1,0 +1,8 @@
+Name:Serpent Caller
+ManaCost:1 G W U
+Types:Creature Merfolk Wizard
+PT:3/3
+T:Mode$ SpellCast | ValidCard$ Creature | ValidActivatingPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigDraw | TriggerDescription$ Whenever you cast a creature spell, draw a card.
+SVar:TrigDraw:DB$ Draw | Defined$ You | NumCards$ 1
+K:TypeCycling:Leviathan:1
+Oracle:Whenever you cast a creature spell, draw a card.\nLeviathancycling 1 (1, Discard this: Search your library for a Leviathan card, reveal it, and put it into your hand.)

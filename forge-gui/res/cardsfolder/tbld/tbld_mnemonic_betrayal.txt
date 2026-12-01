@@ -1,0 +1,9 @@
+Name:Mnemonic Betrayal
+ManaCost:1 U B
+Types:Sorcery
+A:SP$ ChangeZoneAll | Defined$ Player.Opponent | Origin$ Graveyard | Destination$ Exile | ChangeType$ Card | RememberChanged$ True | SubAbility$ DBEffect | SpellDescription$ Exile each opponents' graveyard. This turn, you may cast spells from among those cards, and spend mana of any type to do so.
+SVar:DBEffect:DB$ Effect | RememberObjects$ Remembered | StaticAbilities$ STPlay | ForgetOnMoved$ Exile | SubAbility$ DBCleanup
+SVar:STPlay:Mode$ Continuous | MayPlay$ True | MayPlayIgnoreType$ True | Affected$ Card.nonLand+IsRemembered | AffectedZone$ Exile | Description$ You may cast spells from among those cards, and spend mana of any type to do so.
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+K:Transmute:U B
+Oracle:Exile each opponents’ graveyard. This turn, you may cast spells from among those cards, and spend mana of any type to do so.\nTransmute UB (UB, Exile this from your hand: Search your library for a card with the same mana value as this, reveal it, and put it into your hand. Can’t transmute at flash speed.)

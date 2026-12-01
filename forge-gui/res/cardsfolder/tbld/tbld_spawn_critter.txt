@@ -1,0 +1,7 @@
+Name:Spawn Critter
+ManaCost:X G
+Types:Flash Sorcery
+A:SP$ ChangeZone | Origin$ Library | Destination$ Battlefield | ChangeType$ Creature.nonLand+cmcLTY | ChangeNum$ 1 | Hidden$ True | SpellDescription$ Converge — Search your library for a nonland creature card with mana value less than the number of colors of mana spent to cast this and put that card into play.
+SVar:Y:Count$Converge
+SVar:X:Count$xPaid
+Oracle:Converge — Search your library for a nonland creature card with mana value less than the number of colors of mana spent to cast this and put that card into play.

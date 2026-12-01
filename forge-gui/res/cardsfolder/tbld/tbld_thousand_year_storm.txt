@@ -1,0 +1,7 @@
+Name:Thousand-Year Storm
+ManaCost:4 U R
+Types:Enchantment
+T:Mode$ SpellCast | ValidCard$ Sorcery | ValidActivatingPlayer$ You | Execute$ TrigCopy | TriggerZones$ Battlefield | TriggerDescription$ Whenever you cast a sorcery spell, copy it for each other sorcery spell you've cast before it this turn.
+SVar:TrigCopy:DB$ CopySpellAbility | Defined$ TriggeredSpellAbility | Amount$ X
+SVar:X:TriggerObjectsCurrentCastSpells$Valid Sorcery.YouCtrl/Minus.1
+Oracle:Whenever you cast a sorcery spell, copy it for each other sorcery spell you've cast before it this turn.

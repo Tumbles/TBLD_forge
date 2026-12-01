@@ -1,0 +1,7 @@
+Name:Lost Time
+ManaCost:3 U U U
+Types:Sorcery
+A:SP$ Dig | Defined$ Player | DigNum$ 12 | ChangeNum$ All | DestinationZone$ Exile | SubAbility$ DBTurn | SpellDescription$ Each player exiles the top twelve cards of their library. Take an extra turn after this one.
+SVar:DBTurn:DB$ AddTurn | NumTurns$ 1
+K:Transmute:U U
+Oracle:Each player exiles the top twelve cards of their library. Take an extra turn after this one.\nTransmute UU (UU, Exile this from your hand: Search your library for a card with the same mana value as this, reveal it, and put it into your hand. Can’t transmute at flash speed.)

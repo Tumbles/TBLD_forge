@@ -1,0 +1,9 @@
+Name:Shunt to the Rift
+ManaCost:W B
+Types:Enchantment
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigExile | TriggerDescription$ When this enters, exile target nonland permanent until this leaves play. You get EEE.
+SVar:TrigExile:DB$ ChangeZone | ValidTgts$ Permanent.nonLand | TgtPrompt$ Select target nonland permanent | Origin$ Battlefield | Destination$ Exile | Duration$ UntilHostLeavesPlay | SubAbility$ DBEnergy
+SVar:DBEnergy:DB$ PutCounter | Defined$ You | CounterType$ ENERGY | CounterNum$ 3
+T:Mode$ Phase | Phase$ End of Turn | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigSac | TriggerDescription$ At your end step, sacrifice this unless you pay E.
+SVar:TrigSac:DB$ Sacrifice | Defined$ Self | UnlessCost$ PayEnergy<1> | UnlessPayer$ You
+Oracle:When this enters, exile target nonland permanent until this leaves play. You get EEE (three energy counters).\nAt your end step, sacrifice this unless you pay E.

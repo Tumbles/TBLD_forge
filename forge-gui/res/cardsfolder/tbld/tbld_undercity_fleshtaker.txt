@@ -1,0 +1,13 @@
+Name:Undercity Fleshtaker
+ManaCost:3 B
+Types:Creature Horror
+PT:2/1
+K:Menace
+T:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ Player | TriggerZones$ Battlefield | Execute$ TrigSac | TriggerDescription$ At each player's upkeep, they sacrifice a creature. If they can't, sacrifice this.
+SVar:TrigSac:DB$ Sacrifice | Defined$ TriggeredPlayer | SacValid$ Creature | RememberSacrificed$ True | SubAbility$ DBSacSelf
+SVar:DBSacSelf:DB$ Sacrifice | Defined$ Self | ConditionCheckSVar$ S | ConditionSVarCompare$ EQ0 | SubAbility$ DBCleanup
+SVar:S:Remembered$Amount
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+T:Mode$ Sacrificed | ValidCard$ Creature.Other | ValidPlayer$ Player | TriggerZones$ Battlefield | Execute$ TrigCounter | TriggerDescription$ Whenever a player sacrifices another creature, put a +1/+1 counter on this.
+SVar:TrigCounter:DB$ PutCounter | Defined$ Self | CounterType$ P1P1 | CounterNum$ 1
+Oracle:Menace\nAt each player’s upkeep, they sacrifice a creature. If they can’t, sacrifice this.\nWhenever a player sacrifices another creature, put a +1/+1 counter on this.

@@ -1,0 +1,9 @@
+Name:Phyrexian Arcanist
+ManaCost:3 UP UP
+Types:Artifact Creature Phyrexian Wizard
+PT:2/3
+K:Ward:2
+T:Mode$ Attacks | ValidCard$ Card.Self | Execute$ TrigCast | OptionalDecider$ You | TriggerDescription$ Whenever this attacks, you may cast target sorcery card with mana value less than or equal to this creature's power from your graveyard without paying its mana cost. If that spell would be put into your graveyard this turn, exile it instead.
+SVar:TrigCast:DB$ Play | ValidTgts$ Sorcery.YouOwn+cmcLEX | TgtPrompt$ Select target sorcery card in your graveyard | TgtZone$ Graveyard | WithoutManaCost$ True | Optional$ True | ReplaceGraveyard$ Exile
+SVar:X:Count$CardPower
+Oracle:(H/U can be paid with either U or 2 life.)\nWard 2\nWhenever this attacks, you may cast target sorcery card with mana value less than or equal to this creature’s power from your graveyard without paying its mana cost. If that spell would be put into your graveyard this turn, exile it instead.

@@ -1,0 +1,11 @@
+Name:Thief of Sanity
+ManaCost:1 U B
+Types:Creature Spirit
+PT:2/2
+K:Flying
+T:Mode$ DamageDone | ValidSource$ Card.Self | ValidTarget$ Player | Execute$ TrigDig | TriggerZones$ Battlefield | TriggerDescription$ Whenever this deals damage to a player, look at the top three cards of their library, exile one of them face down, then put the rest into their graveyard. You may cast that card for as long as it remains exiled, and mana of any type can be spent to cast it.
+SVar:TrigDig:DB$ Dig | DigNum$ 3 | Defined$ TriggeredTarget | ChangeNum$ 1 | DestinationZone$ Exile | ExileFaceDown$ True | WithMayLook$ True | SkipReorder$ True | DestinationZone2$ Graveyard | RememberChanged$ True | ChangeValid$ Card | SubAbility$ DBEffect
+SVar:DBEffect:DB$ Effect | RememberObjects$ Remembered | StaticAbilities$ STPlay | Duration$ Permanent | ForgetOnMoved$ Exile | SubAbility$ DBCleanup
+SVar:STPlay:Mode$ Continuous | MayPlay$ True | MayPlayIgnoreType$ True | Affected$ Card.IsRemembered+nonLand | AffectedZone$ Exile | Description$ You may cast that card for as long as it remains exiled, and mana of any type can be spent to cast it.
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:Flying\nWhenever this deals damage to a player, look at the top three cards of their library, exile one of them face down, then put the rest into their graveyard. You may cast that card for as long as it remains exiled, and mana of any type can be spent to cast it.

@@ -1,0 +1,7 @@
+Name:Spider Hatching
+ManaCost:1 B B G G
+Types:Flash Sorcery
+S:Mode$ AlternativeCost | ValidSA$ Spell.Self | EffectZone$ All | Cost$ ExileFromHand<1/Card.Black/black card> ExileFromHand<1/Card.Green/green card> | Description$ You may exile a black card and a green card from your hand rather than pay this spell's mana cost.
+A:SP$ Token | TokenAmount$ X | TokenScript$ g_1_2_spider_reach | TokenOwner$ You | SpellDescription$ Create a 1/2 green Spider token with reach for each creature card in your graveyard.
+SVar:X:Count$ValidGraveyard Creature.YouOwn
+Oracle:You may exile a black card and a green card from your hand rather than pay this spell's mana cost.\nCreate a 1/2 green Spider token with reach for each creature card in your graveyard.

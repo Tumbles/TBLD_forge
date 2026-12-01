@@ -1,0 +1,10 @@
+Name:Rampant Destruction
+ManaCost:R R
+Types:Enchantment Aura
+K:Enchant:Land:land
+A:SP$ Attach | Cost$ R R | ValidTgts$ Land | AILogic$ Curse
+T:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigDestroy | TriggerDescription$ At your upkeep, destroy enchanted land. Its controller may attach this to another land of their choice.
+SVar:TrigDestroy:DB$ ChooseCard | Defined$ EnchantedController | Choices$ Land.!EnchantedBy | Optional$ True | ChoiceTitle$ Choose another land | SubAbility$ DBDestroy
+SVar:DBDestroy:DB$ Destroy | Defined$ Enchanted | SubAbility$ DBAttach
+SVar:DBAttach:DB$ Attach | Object$ Self | Defined$ ChosenCard | ConditionDefined$ ChosenCard | ConditionPresent$ Card | AILogic$ Curse
+Oracle:Enchant land\nAt your upkeep, destroy enchanted land. Its controller may attach this to another land of their choice.

@@ -1,0 +1,5 @@
+Name:Tranquil Province
+ManaCost:no cost
+Types:Land
+A:AB$ Mana | Cost$ T | Produced$ Combo G W | SpellDescription$ Add G or W.
+Oracle:A deck may contain only one card named Tranquil Province.\nT: Add G or W.

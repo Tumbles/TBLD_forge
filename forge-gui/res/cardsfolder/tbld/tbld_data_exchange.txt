@@ -1,0 +1,12 @@
+Name:Data Exchange
+ManaCost:U R
+Types:Sorcery
+A:SP$ Draw | Defined$ You | NumCards$ 1 | SubAbility$ DBPay1 | SpellDescription$ Draw a card, then pay 2 or discard a card. Repeat this process three more times.
+SVar:DBPay1:DB$ Discard | Defined$ You | NumCards$ 1 | Mode$ TgtChoose | UnlessCost$ 2 | UnlessPayer$ You | SubAbility$ DBDraw2
+SVar:DBDraw2:DB$ Draw | Defined$ You | NumCards$ 1 | SubAbility$ DBPay2
+SVar:DBPay2:DB$ Discard | Defined$ You | NumCards$ 1 | Mode$ TgtChoose | UnlessCost$ 2 | UnlessPayer$ You | SubAbility$ DBDraw3
+SVar:DBDraw3:DB$ Draw | Defined$ You | NumCards$ 1 | SubAbility$ DBPay3
+SVar:DBPay3:DB$ Discard | Defined$ You | NumCards$ 1 | Mode$ TgtChoose | UnlessCost$ 2 | UnlessPayer$ You | SubAbility$ DBDraw4
+SVar:DBDraw4:DB$ Draw | Defined$ You | NumCards$ 1 | SubAbility$ DBPay4
+SVar:DBPay4:DB$ Discard | Defined$ You | NumCards$ 1 | Mode$ TgtChoose | UnlessCost$ 2 | UnlessPayer$ You
+Oracle:Draw a card, then pay 2 or discard a card. Repeat this process three more times.

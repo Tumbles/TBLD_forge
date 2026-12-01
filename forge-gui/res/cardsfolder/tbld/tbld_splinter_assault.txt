@@ -1,0 +1,10 @@
+Name:Splinter Assault
+ManaCost:1 R R
+Types:Enchantment Aura
+K:Enchant:Creature.YouCtrl:creature you control
+A:SP$ Attach | Cost$ 1 R R | ValidTgts$ Creature.YouCtrl | AILogic$ Pump
+T:Mode$ Phase | Phase$ BeginCombat | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigCopy | TriggerDescription$ At your beginning of combat step, create a token that's a copy of enchanted creature. That token gains haste and "At your end step, exile this."
+SVar:TrigCopy:DB$ CopyPermanent | Defined$ Enchanted | AddKeywords$ Haste | AddTriggers$ TrigExile | SetTypes$ | AddSVars$ ExileSelf
+SVar:TrigExile:Mode$ Phase | Phase$ End of Turn | ValidPlayer$ You | Execute$ ExileSelf | TriggerZones$ Battlefield | TriggerDescription$ At your end step, exile this.
+SVar:ExileSelf:DB$ ChangeZone | Defined$ Self | Origin$ Battlefield | Destination$ Exile
+Oracle:Enchant creature you control\nAt your beginning of combat step, create a token that’s a copy of enchanted creature. That token gains haste and “At your end step, exile this.”

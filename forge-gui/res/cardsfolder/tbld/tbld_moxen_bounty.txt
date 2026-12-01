@@ -1,0 +1,9 @@
+Name:Moxen Bounty
+ManaCost:4 U
+Types:Sorcery
+A:SP$ ChangeZone | Origin$ Library | Destination$ Hand | ChangeType$ Artifact.cmcEQ0 | ChangeNum$ X | Hidden$ True | SpellDescription$ Search your library for any number of artifact cards with mana cost 0, reveal them, and put them into your hand.
+SVar:X:Count$ValidLibrary Artifact.YouOwn+cmcEQ0
+K:Cycling:2 U
+T:Mode$ Discarded | ValidCard$ Card.Self | TriggerZones$ Graveyard | Execute$ TrigSearch | OptionalDecider$ You | TriggerDescription$ When you discard this, you may search your library for an artifact card with mana cost 0, reveal it, and put it into your hand.
+SVar:TrigSearch:DB$ ChangeZone | Origin$ Library | Destination$ Hand | ChangeType$ Artifact.cmcEQ0 | ChangeNum$ 1 | Hidden$ True
+Oracle:Search your library for any number of artifact cards with mana cost 0, reveal them, and put them into your hand.\nCycling 2U\nWhen you discard this, you may search your library for an artifact card with mana cost 0, reveal it, and put it into your hand.

@@ -2196,3 +2196,47 @@ Zonot Guildmage
 Zuran Orb
 Aetherworks Reactor
 Coldwater Paladin
+
+Data Exchange
+Dynamic Action
+Flayers Sway
+Lords Voyage
+Lost Time
+Magus of the Oath
+Mnemonic Betrayal
+Moxen Bounty
+Over the Brink
+Phyrexian Arcanist
+Priestess of the Deep
+Qarsi Nobleguard
+Quizzical Poltergeist
+Rampant Destruction
+Recursive Tinkering
+Reef Terror
+Serpent Caller
+Shunt to the Rift
+Sidisi Brood Tyrant
+Sorin Markov Bloodsire
+Spawn Critter
+Spider Hatching
+Splinter Assault
+Stalking Predators
+Sticky Situation
+Stream of Awareness
+Strike from the Record
+Syndicate Treasury
+Tatyova Steward of Tides
+Teeter Dance
+Teleus Lover of Wisdom
+Thief of Sanity
+Thousand-Year Storm
+Trainers Eyes
+Tranquil Province
+Trench Queen Viss
+Turf Guildmage
+Uncanny Observer
+Undercity Fleshtaker
+Vadrik Astral Archmage
+Vulshok Contender
+Wicked Lair
+Wickerling

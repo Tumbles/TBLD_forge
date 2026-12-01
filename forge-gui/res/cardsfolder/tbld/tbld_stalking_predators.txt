@@ -1,0 +1,6 @@
+Name:Stalking Predators
+ManaCost:3 G G
+Types:Enchantment
+T:Mode$ AttackersDeclared | AttackingPlayer$ You | TriggerZones$ Battlefield | IsPresent$ Creature.Blue+ControlledBy Player.Defending,Creature.Black+ControlledBy Player.Defending | NoResolvingCheck$ True | Execute$ TrigToken | TriggerDescription$ Whenever you attack, if defending player controls a blue or black creature, create a 3/3 green Beast token that's tapped and attacking.
+SVar:TrigToken:DB$ Token | TokenScript$ g_3_3_beast | TokenOwner$ You | TokenTapped$ True | TokenAttacking$ True
+Oracle:Whenever you attack, if defending player controls a blue or black creature, create a 3/3 green Beast token that’s tapped and attacking.

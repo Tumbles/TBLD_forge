@@ -1,0 +1,8 @@
+Name:Strike from the Record
+ManaCost:1 U U
+Types:Flash Sorcery
+A:SP$ Counter | TargetType$ Spell,Activated,Triggered | ValidTgts$ Card | TgtPrompt$ Select target spell or ability | SubAbility$ DBDraw | SpellDescription$ Counter target spell or ability. If an ability is countered this way, draw a card.
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 1 | ConditionDefined$ Targeted | ConditionPresent$ Ability
+S:Mode$ AlternativeCost | ValidSA$ Spell.Self | EffectZone$ All | Cost$ U | CheckSVar$ R | SVarCompare$ GE1 | Description$ Raid — If you attacked with a creature this turn, you may pay U rather than pay this spell's mana cost.
+SVar:R:Count$AttackersDeclared
+Oracle:Raid — If you attacked with a creature this turn, you may pay U rather than pay this spell’s mana cost.\nCounter target spell or ability. If an ability is countered this way, draw a card.

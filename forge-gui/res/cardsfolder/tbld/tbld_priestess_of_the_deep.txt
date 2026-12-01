@@ -1,0 +1,8 @@
+Name:Priestess of the Deep
+ManaCost:U R
+Types:Creature Merfolk Cleric
+PT:2/2
+S:Mode$ Continuous | Affected$ Creature.YouCtrl | AddKeyword$ Haste | IsPresent$ Merfolk.YouCtrl | PresentCompare$ GE3 | Description$ As long as you control three or more Merfolk, creatures you control have haste.
+T:Mode$ Untaps | ValidCard$ Card.Self | TriggerZones$ Battlefield | Execute$ TrigPlay | TriggerDescription$ Inspired — Whenever this becomes untapped, you may put a Leviathan card from your hand into play.
+SVar:TrigPlay:DB$ ChangeZone | Origin$ Hand | Destination$ Battlefield | ChangeType$ Leviathan | ChangeNum$ 1 | Hidden$ True | Optional$ True
+Oracle:As long as you control three or more Merfolk, creatures you control have haste.\nInspired — Whenever this becomes untapped, you may put a Leviathan card from your hand into play.

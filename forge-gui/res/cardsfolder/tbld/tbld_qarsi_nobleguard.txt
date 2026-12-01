@@ -1,0 +1,7 @@
+Name:Qarsi Nobleguard
+ManaCost:1 G
+Types:Creature Snake Soldier
+PT:3/2
+S:Mode$ CastWithFlash | ValidCard$ Card | ValidSA$ Spell.IsTargeting Self | Caster$ You | EffectZone$ Battlefield | Description$ You may cast spells that target this at flash speed.
+S:Mode$ ReduceCost | ValidTarget$ Card.Self | Activator$ You | Type$ Spell | Amount$ 2 | EffectZone$ Battlefield | Description$ Spells you cast that target this cost 2 less.
+Oracle:You may cast spells that target this at flash speed.\nSpells you cast that target this cost 2 less.

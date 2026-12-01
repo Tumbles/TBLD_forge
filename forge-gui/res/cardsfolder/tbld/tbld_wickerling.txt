@@ -1,0 +1,7 @@
+Name:Wickerling
+ManaCost:G
+Types:Creature Elemental
+PT:0/0
+K:Graft:1
+A:AB$ ChangeZone | Cost$ SubCounter<1/P1P1/Creature.YouCtrl/a creature you control> | ActivationZone$ Graveyard | Origin$ Graveyard | Destination$ Hand | Defined$ Self | SpellDescription$ Return this card from your graveyard to your hand.
+Oracle:Graft 1 (This enters with a +1/+1 counter. Whenever another creature enters, you may move a +1/+1 counter from this onto it.)\nRemove a +1/+1 counter from a creature you control: Return this card from your graveyard to your hand.

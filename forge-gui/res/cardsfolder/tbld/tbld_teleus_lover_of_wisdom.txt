@@ -1,0 +1,8 @@
+Name:Teleus Lover of Wisdom
+ManaCost:U U
+Types:Legendary Creature Human Advisor
+PT:2/2
+T:Mode$ SpellCast | ValidCard$ Sorcery | ValidActivatingPlayer$ You | Condition$ PlayerTurn | IsPresent$ Enchantment.YouCtrl | PresentCompare$ GE3 | CheckSVar$ NumCast | SVarCompare$ EQ1 | NoResolvingCheck$ True | TriggerZones$ Battlefield | Execute$ TrigCopy | TriggerDescription$ Virtuous — Whenever you cast a sorcery spell for the first time during each of your turns, if you control three or more enchantments, copy that spell.
+SVar:TrigCopy:DB$ CopySpellAbility | Defined$ TriggeredSpellAbility
+SVar:NumCast:Count$ThisTurnCast_Sorcery.YouCtrl
+Oracle:Virtuous — Whenever you cast a sorcery spell for the first time during each of your turns, if you control three or more enchantments, copy that spell.

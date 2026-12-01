@@ -1,0 +1,10 @@
+Name:Over the Brink
+ManaCost:1 U B
+Types:Sorcery
+K:Madness:1 U B
+A:SP$ PutCounter | Defined$ You | CounterType$ ENERGY | CounterNum$ E | ConditionCheckSVar$ E | ConditionSVarCompare$ GE1 | SubAbility$ DBDiscard | StackDescription$ SpellDescription | SpellDescription$ If this spell's madness cost was paid, you get EE. Choose target player. Pay all of your E. That player discards that many cards.
+SVar:E:Count$Madness.2.0
+SVar:DBDiscard:DB$ Discard | ValidTgts$ Player | TgtPrompt$ Select target player | NumCards$ Z | Mode$ TgtChoose | SubAbility$ DBPay
+SVar:Z:Count$YourCountersEnergy
+SVar:DBPay:DB$ RemoveCounter | Defined$ You | CounterType$ ENERGY | CounterNum$ Z
+Oracle:Madness 1UB\nIf this spell’s madness cost was paid, you get EE (two energy counters).\nChoose target player. Pay all of your E. That player discards that many cards.

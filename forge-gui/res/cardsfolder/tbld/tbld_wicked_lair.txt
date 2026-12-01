@@ -1,0 +1,12 @@
+Name:Wicked Lair
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ This enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigPay | TriggerDescription$ When this enters, you may pay 1BB and sacrifice three creatures. When you do, if this is in play, create a 5/5 black Demon token with flying, then draw three cards and lose 3 life.
+SVar:TrigPay:DB$ ImmediateTrigger | UnlessCost$ 1 B B Sac<3/Creature> | UnlessPayer$ You | UnlessSwitched$ True | Execute$ DBToken | TriggerDescription$ When you do, if this is in play, create a 5/5 black Demon token with flying, then draw three cards and lose 3 life.
+SVar:DBToken:DB$ Token | TokenScript$ b_5_5_demon_flying | TokenOwner$ You | ConditionDefined$ Self | ConditionPresent$ Card.Self | ConditionZone$ Battlefield | SubAbility$ DBDraw
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 3 | SubAbility$ DBLose
+SVar:DBLose:DB$ LoseLife | Defined$ You | LifeAmount$ 3
+A:AB$ Mana | Cost$ T | Produced$ B | SpellDescription$ Add B.
+Oracle:This enters tapped.\nWhen this enters, you may pay 1BB and sacrifice three creatures. When you do, if this is in play, create a 5/5 black Demon token with flying, then draw three cards and lose 3 life.\nT: Add B.

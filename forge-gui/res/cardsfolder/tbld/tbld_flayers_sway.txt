@@ -1,0 +1,10 @@
+Name:Flayers Sway
+ManaCost:2 U
+Types:Sorcery
+A:SP$ Charm | Choices$ DBControl,DBHand
+SVar:DBControl:DB$ GainControl | ValidTgts$ Creature.powerLE1,Creature.toughnessLE1 | TgtPrompt$ Select target creature with power or toughness 1 or less | SpellDescription$ Gain control of target creature with power or toughness 1 or less.
+SVar:DBHand:DB$ ChangeZone | ValidTgts$ Player | TgtPrompt$ Select target player | Origin$ Hand | Destination$ Exile | DefinedPlayer$ Targeted | Chooser$ You | Hidden$ True | ChangeType$ Card | ChangeNum$ 2 | MinChange$ 0 | RememberChanged$ True | SubAbility$ DBDraw | SpellDescription$ Look at target player's hand. Exile up to two cards from their hand. They draw a card for each card exiled this way.
+SVar:DBDraw:DB$ Draw | Defined$ Targeted | NumCards$ X | SubAbility$ DBCleanup
+SVar:X:Remembered$Amount
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:Choose one —\n• Gain control of target creature with power or toughness 1 or less.\n• Look at target player’s hand. Exile up to two cards from their hand. They draw a card for each card exiled this way.

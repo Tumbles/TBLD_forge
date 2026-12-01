@@ -1,0 +1,8 @@
+Name:Stream of Awareness
+ManaCost:X U U U
+Types:Flash Sorcery
+A:SP$ ChangeZone | Origin$ Graveyard | Destination$ Library | ChangeType$ Card.YouOwn | ChangeNum$ X | DefinedPlayer$ You | Chooser$ You | Hidden$ False | Shuffle$ True | SubAbility$ DBDraw | SpellDescription$ Shuffle up to X cards from your graveyard into your library, then draw X cards.
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ X | SubAbility$ DBExile
+SVar:DBExile:DB$ ChangeZone | Defined$ Self | Origin$ Stack | Destination$ Exile
+SVar:X:Count$xPaid
+Oracle:Shuffle up to X cards from your graveyard into your library, then draw X cards.\nExile this.

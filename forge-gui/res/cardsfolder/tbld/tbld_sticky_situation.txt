@@ -1,0 +1,12 @@
+Name:Sticky Situation
+ManaCost:3 G G
+Types:Sorcery
+K:Storm
+A:SP$ Token | TokenAmount$ 2 | TokenScript$ tbld_g_0_0_ooze | TokenOwner$ You | ImprintTokens$ True | SubAbility$ DBCounters | SpellDescription$ Create two 0/0 green Ooze tokens. Put a +1/+1 counter on each one. You may sacrifice any number of creatures. Put that many +1/+1 counters on each Ooze you control.
+SVar:DBCounters:DB$ PutCounter | Defined$ Imprinted | CounterType$ P1P1 | CounterNum$ 1 | SubAbility$ DBSac
+SVar:DBSac:DB$ Sacrifice | Defined$ You | SacValid$ Creature | Amount$ SacX | Optional$ True | SacMessage$ any number of creatures | RememberSacrificed$ True | SubAbility$ DBCounters2
+SVar:DBCounters2:DB$ PutCounter | Defined$ Valid Ooze.YouCtrl | CounterType$ P1P1 | CounterNum$ Y | SubAbility$ DBCleanup
+SVar:Y:Remembered$Amount
+SVar:SacX:Count$Valid Creature.YouCtrl
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True | ClearImprinted$ True
+Oracle:Create two 0/0 green Ooze tokens. Put a +1/+1 counter on each one.\nYou may sacrifice any number of creatures. Put that many +1/+1 counters on each Ooze you control.\nStorm (When you cast this, copy it for each spell cast before it this turn.)

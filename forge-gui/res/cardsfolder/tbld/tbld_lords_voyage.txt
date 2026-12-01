@@ -1,0 +1,10 @@
+Name:Lords Voyage
+ManaCost:3 R
+Types:Sorcery
+A:SP$ Dig | Defined$ You | DigNum$ 3 | ChangeNum$ All | DestinationZone$ Exile | RememberChanged$ True | SubAbility$ DBTreasure | SpellDescription$ Exile the top three cards of your library. For each land card exiled this way, create a Treasure token. Until the end of your next turn, you may cast cards exiled this way.
+SVar:DBTreasure:DB$ Token | TokenAmount$ X | TokenScript$ c_a_treasure_sac | TokenOwner$ You | SubAbility$ DBEffect
+SVar:X:Remembered$Valid Land
+SVar:DBEffect:DB$ Effect | RememberObjects$ Remembered | Duration$ UntilTheEndOfYourNextTurn | StaticAbilities$ Play | ForgetOnMoved$ Exile | SubAbility$ DBCleanup
+SVar:Play:Mode$ Continuous | MayPlay$ True | Affected$ Card.IsRemembered+nonLand | AffectedZone$ Exile | Description$ You may cast cards exiled this way.
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:Exile the top three cards of your library. For each land card exiled this way, create a Treasure token. Until the end of your next turn, you may cast cards exiled this way.

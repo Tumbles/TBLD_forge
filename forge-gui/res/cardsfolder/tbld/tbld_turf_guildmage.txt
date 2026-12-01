@@ -1,0 +1,8 @@
+Name:Turf Guildmage
+ManaCost:RG RG
+Types:Creature Human Shaman
+PT:2/2
+A:AB$ Tap | Cost$ R T | SorcerySpeed$ True | ValidTgts$ Land | TgtPrompt$ Select target land | SubAbility$ DBStun | SpellDescription$ Tap target land. Put a stun counter on it. Can't be activated at flash speed.
+SVar:DBStun:DB$ PutCounter | Defined$ Targeted | CounterType$ Stun | CounterNum$ 1
+A:AB$ ChangeZone | Cost$ 1 G T | Origin$ Library | Destination$ Battlefield | ChangeType$ Forest | ChangeNum$ 1 | Tapped$ True | SpellDescription$ Search your library for a Forest card and put it into play tapped.
+Oracle:R, T: Tap target land. Put a stun counter on it. Can’t be activated at flash speed. (If a permanent with a stun counter would become untapped, remove one from it instead.)\n1G, T: Search your library for a Forest card and put it into play tapped.

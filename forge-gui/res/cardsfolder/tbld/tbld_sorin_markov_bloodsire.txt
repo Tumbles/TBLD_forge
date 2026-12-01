@@ -1,0 +1,12 @@
+Name:Sorin Markov Bloodsire
+ManaCost:4 B B
+Types:Legendary Creature Vampire Noble
+PT:4/5
+K:Lifelink
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Creature.YouDontCtrl | TriggerZones$ Battlefield | Execute$ TrigExile | TriggerDescription$ Whenever a creature you don't control dies, exile it. If you do, create a token that's a copy of it, except it's a Vampire in addition to its other types and has "At each end step, if you don't control a legendary Vampire, sacrifice this."
+SVar:TrigExile:DB$ ChangeZone | Defined$ TriggeredNewCardLKICopy | Origin$ Graveyard | Destination$ Exile | RememberChanged$ True | SubAbility$ DBCopy
+SVar:DBCopy:DB$ CopyPermanent | Defined$ Remembered | AddTypes$ Vampire | AddTriggers$ TrigSac | AddSVars$ SacSelf | ConditionDefined$ Remembered | ConditionPresent$ Card | SubAbility$ DBCleanup
+SVar:TrigSac:Mode$ Phase | Phase$ End of Turn | TriggerZones$ Battlefield | IsPresent$ Vampire.Legendary+YouCtrl | PresentCompare$ EQ0 | Execute$ SacSelf | TriggerDescription$ At each end step, if you don't control a legendary Vampire, sacrifice this.
+SVar:SacSelf:DB$ Sacrifice | Defined$ Self
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:Lifelink\nWhenever a creature you don’t control dies, exile it. If you do, create a token that’s a copy of it, except it’s a Vampire in addition to its other types and has “At each end step, if you don’t control a legendary Vampire, sacrifice this.”

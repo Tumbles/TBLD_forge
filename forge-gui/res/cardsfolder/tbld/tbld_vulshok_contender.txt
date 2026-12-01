@@ -1,0 +1,10 @@
+Name:Vulshok Contender
+ManaCost:3 R
+Types:Creature Human Warrior
+PT:3/3
+K:Haste
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigAttach | TriggerDescription$ When this enters, for each creature you control, you may attach an equipment you control to that creature.
+SVar:TrigAttach:DB$ RepeatEach | RepeatCards$ Creature.YouCtrl | RepeatSubAbility$ DBChoose
+SVar:DBChoose:DB$ ChooseCard | Defined$ You | Choices$ Equipment.YouCtrl | Optional$ True | ChoiceTitle$ Choose an Equipment to attach | SubAbility$ DBAttach
+SVar:DBAttach:DB$ Attach | Object$ ChosenCard | Defined$ Remembered | ConditionDefined$ ChosenCard | ConditionPresent$ Card
+Oracle:Haste\nWhen this enters, for each creature you control, you may attach an equipment you control to that creature.

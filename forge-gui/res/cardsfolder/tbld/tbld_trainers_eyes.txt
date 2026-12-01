@@ -1,0 +1,7 @@
+Name:Trainers Eyes
+ManaCost:1 U
+Types:Enchantment
+T:Mode$ AttackersDeclared | AttackingPlayer$ You | AttackedTarget$ Player,Planeswalker | TriggerZones$ Battlefield | CheckSVar$ N | SVarCompare$ EQ1 | Execute$ TrigDraw | TriggerDescription$ Vanguard - Whenever a creature you control attacks alone, draw a card.
+SVar:N:Count$Valid Creature.attacking
+SVar:TrigDraw:DB$ Draw | Defined$ You | NumCards$ 1
+Oracle:Vanguard - Whenever a creature you control attacks alone, draw a card.

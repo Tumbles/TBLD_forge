@@ -1,0 +1,10 @@
+Name:Teeter Dance
+ManaCost:U
+Types:Enchantment Aura
+K:Enchant:Creature:creature
+A:SP$ Attach | Cost$ U | ValidTgts$ Creature | AILogic$ Curse
+T:Mode$ Taps | ValidCard$ Creature.EnchantedBy | ActivationLimit$ 1 | Execute$ TrigChoose | TriggerZones$ Battlefield | TriggerDescription$ Once each turn, when enchanted creature becomes tapped, untap it or put a stun counter on it.
+SVar:TrigChoose:DB$ GenericChoice | Defined$ You | Choices$ DBUntap,DBStun | AILogic$ Random
+SVar:DBUntap:DB$ Untap | Defined$ TriggeredCard | SpellDescription$ Untap it
+SVar:DBStun:DB$ PutCounter | Defined$ TriggeredCard | CounterType$ Stun | CounterNum$ 1 | SpellDescription$ Put a stun counter on it
+Oracle:Enchant creature\nOnce each turn, when enchanted creature becomes tapped, untap it or put a stun counter on it.

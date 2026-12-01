@@ -1,0 +1,8 @@
+Name:Quizzical Poltergeist
+ManaCost:W U
+Types:Creature Shapeshifter Spirit
+PT:0/0
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | Optional$ True | ReplacementResult$ Updated | ReplaceWith$ DBClone | Description$ You may have this enter as a copy of any creature in play with mana value 2 or less, except it's a Shapeshifter Spirit in addition to its other types and has flying and "This can block only creatures with flying".
+SVar:DBClone:DB$ Clone | Choices$ Creature.cmcLE2 | AddTypes$ Shapeshifter & Spirit | AddKeywords$ Flying | AddStaticAbilities$ BlockFly
+SVar:BlockFly:Mode$ CantBlockBy | ValidAttacker$ Creature.withoutFlying | ValidBlocker$ Creature.Self | Description$ This can block only creatures with flying.
+Oracle:You may have this enter as a copy of any creature in play with mana value 2 or less, except it’s a Shapeshifter Spirit in addition to its other types and has flying and “This can block only creatures with flying”.

@@ -1,0 +1,10 @@
+Name:Trench Queen Viss
+ManaCost:U B
+Types:Legendary Creature Zombie Merfolk
+PT:1/1
+T:Mode$ Discarded | ValidCard$ Artifact.YouOwn,Creature.YouOwn | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigTap | TriggerDescription$ Whenever you discard an artifact or creature card, you may tap another untapped Merfolk you control. When you do, put a +1/+1 counter on that Merfolk and draw a card.
+SVar:TrigTap:DB$ ChooseCard | Defined$ You | Choices$ Merfolk.Other+untapped+YouCtrl | Optional$ True | ChoiceTitle$ Choose another untapped Merfolk | SubAbility$ DBTap
+SVar:DBTap:DB$ Tap | Defined$ ChosenCard | ConditionDefined$ ChosenCard | ConditionPresent$ Card | SubAbility$ DBCounter
+SVar:DBCounter:DB$ PutCounter | Defined$ ChosenCard | CounterType$ P1P1 | CounterNum$ 1 | ConditionDefined$ ChosenCard | ConditionPresent$ Card | SubAbility$ DBDraw
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 1 | ConditionDefined$ ChosenCard | ConditionPresent$ Card
+Oracle:Whenever you discard an artifact or creature card, you may tap another untapped Merfolk you control. When you do, put a +1/+1 counter on that Merfolk and draw a card.

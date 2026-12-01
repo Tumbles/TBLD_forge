@@ -1,0 +1,12 @@
+Name:Syndicate Treasury
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ This enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+A:AB$ Mana | Cost$ 1 T | Produced$ W B | SpellDescription$ Add WB.
+A:AB$ Charm | Cost$ 1 W B T ExileFromGrave<1/Creature> | Choices$ DBTreasure,DBSpirit,DBDrain | CharmNum$ 2 | SpellDescription$ Choose two -
+SVar:DBTreasure:DB$ Token | TokenScript$ c_a_treasure_sac | TokenOwner$ You | SpellDescription$ Create a Treasure token.
+SVar:DBSpirit:DB$ Token | TokenScript$ w_1_1_spirit_flying | TokenOwner$ You | SpellDescription$ Create a 1/1 white Spirit token with flying.
+SVar:DBDrain:DB$ LoseLife | Defined$ Player.Opponent | LifeAmount$ 1 | SubAbility$ DBGain | SpellDescription$ Each opponent loses 1 life. Gain 1 life.
+SVar:DBGain:DB$ GainLife | Defined$ You | LifeAmount$ 1
+Oracle:This enters tapped.\n1, T: Add WB.\n1WB, T, Exile a creature card from your graveyard: Choose two -\n• Create a Treasure token.\n• Create a 1/1 white Spirit token with flying.\n• Each opponent loses 1 life. Gain 1 life.

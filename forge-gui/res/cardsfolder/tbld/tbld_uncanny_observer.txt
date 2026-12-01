@@ -1,0 +1,10 @@
+Name:Uncanny Observer
+ManaCost:2 W
+Types:Creature Shapeshifter
+PT:1/3
+K:Changeling
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigInvestigate | TriggerDescription$ When this enters, investigate.
+SVar:TrigInvestigate:DB$ Token | TokenScript$ tbld_c_e_clue_scan | TokenOwner$ You
+T:Mode$ Sacrificed | ValidCard$ Clue.YouOwn | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigToken | TriggerDescription$ Whenever you sacrifice a Clue, create a 2/2 colorless Shapeshifter token with changeling.
+SVar:TrigToken:DB$ Token | TokenScript$ c_2_2_shapeshifter_changeling | TokenOwner$ You
+Oracle:Changeling (This is every creature type at all times.)\nWhen this enters, investigate.\nWhenever you sacrifice a Clue, create a 2/2 colorless Shapeshifter token with changeling.

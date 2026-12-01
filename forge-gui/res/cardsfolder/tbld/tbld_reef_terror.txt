@@ -1,0 +1,11 @@
+Name:Reef Terror
+ManaCost:2 G U
+Types:Creature Shark
+PT:3/3
+K:Offspring:2
+T:Mode$ Drawn | ValidCard$ Card.YouOwn | TriggerZones$ Battlefield | Execute$ TrigCounter | TriggerDescription$ Whenever you draw a card, put a +1/+1 counter on this.
+SVar:TrigCounter:DB$ PutCounter | Defined$ Self | CounterType$ P1P1 | CounterNum$ 1
+T:Mode$ DamageDone | ValidSource$ Card.Self | ValidTarget$ Player | Execute$ TrigLoot | TriggerZones$ Battlefield | TriggerDescription$ Whenever this deals damage to a player, draw a card, then discard a card.
+SVar:TrigLoot:DB$ Draw | Defined$ You | NumCards$ 1 | SubAbility$ DBDiscard
+SVar:DBDiscard:DB$ Discard | Defined$ You | NumCards$ 1 | Mode$ TgtChoose
+Oracle:Offspring 2 (You may pay an additional 2 as you cast this. If you do, when this enters, create a 1/1 token copy of it.)\nWhenever you draw a card, put a +1/+1 counter on this.\nWhenever this deals damage to a player, draw a card, then discard a card.
