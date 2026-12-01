@@ -1,0 +1,7 @@
+Name:Wirewood Cache
+ManaCost:1 G
+Types:Flash Sorcery
+A:SP$ ChangeZone | Origin$ Library | Destination$ Hand | ChangeType$ Land.hasABasicLandType | ChangeTypeDesc$ basic-typed land | ChangeNum$ 1 | Reveal$ True | SubAbility$ DBMill | SpellDescription$ Search your library for a basic-typed land card, reveal it, and put it into your hand. Mill two cards.
+SVar:DBMill:DB$ Mill | Defined$ You | NumCards$ 2
+A:AB$ ChangeZone | Cost$ G ExileFromGrave<1/CARDNAME> | ActivationZone$ Graveyard | Origin$ Graveyard | Destination$ Library | LibraryPosition$ 0 | ValidTgts$ Card.YouOwn | TgtPrompt$ Select target card in your graveyard | SpellDescription$ Put target card in your graveyard on top of your library.
+Oracle:Search your library for a basic-typed land card, reveal it, and put it into your hand.\nMill two cards.\nG, Exile this from your graveyard: Put target card in your graveyard on top of your library.

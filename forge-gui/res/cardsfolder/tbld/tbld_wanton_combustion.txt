@@ -1,0 +1,6 @@
+Name:Wanton Combustion
+ManaCost:2 R
+Types:Sorcery
+A:SP$ DealDamage | Defined$ Player.Opponent | NumDmg$ 3 | SubAbility$ DBExile | SpellDescription$ This deals 3 damage to each opponent. Search your library for any number of Mountain cards and exile them.
+SVar:DBExile:DB$ ChangeZone | Origin$ Library | Destination$ Exile | ChangeType$ Land.Mountain | ChangeTypeDesc$ Mountain | ChangeNum$ 99
+Oracle:This deals 3 damage to each opponent.\nSearch your library for any number of Mountain cards and exile them.

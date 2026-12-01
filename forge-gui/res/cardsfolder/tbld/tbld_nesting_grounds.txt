@@ -1,0 +1,10 @@
+Name:Nesting Grounds
+ManaCost:no cost
+Types:Land
+A:AB$ Mana | Cost$ T | Produced$ C | SpellDescription$ Add C.
+A:AB$ TargetOnly | Cost$ 1 T | ValidTgts$ Permanent | TgtPrompt$ Select target permanent | SubAbility$ DBChoose | SorcerySpeed$ True | StackDescription$ SpellDescription | SpellDescription$ Move a counter from a permanent you control onto target permanent. Activate only as a sorcery.
+SVar:DBChoose:DB$ ChooseCard | Defined$ You | Choices$ Permanent.YouCtrl+HasCounters | ChoiceTitle$ Choose a permanent you control to take a counter from | Mandatory$ True | SubAbility$ DBMove | StackDescription$ None
+SVar:DBMove:DB$ MoveCounter | Source$ ChosenCard | Defined$ ParentTarget | CounterType$ Any | CounterNum$ 1 | SubAbility$ DBCleanup | StackDescription$ None
+SVar:DBCleanup:DB$ Cleanup | ClearChosenCard$ True
+AI:RemoveDeck:All
+Oracle:T: Add C.\n1, T: Move a counter from a permanent you control onto target permanent. Can’t be activated at flash speed.

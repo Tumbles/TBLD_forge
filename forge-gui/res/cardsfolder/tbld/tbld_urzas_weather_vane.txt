@@ -1,0 +1,7 @@
+Name:Urzas Weather Vane
+ManaCost:0
+Types:Artifact
+A:AB$ ChangeZone | Cost$ 1 T Sac<1/CARDNAME> | Origin$ Graveyard | Destination$ Hand | ValidTgts$ Land.YouOwn | TgtPrompt$ Select target land card in your graveyard | SpellDescription$ Return target land card from your graveyard to your hand.
+A:AB$ ChangeZone | Cost$ 2 ExileFromGrave<1/CARDNAME> | ActivationZone$ Graveyard | Origin$ Battlefield | Destination$ Hand | ValidTgts$ Land.YouCtrl | TgtPrompt$ Select target land you control | SpellDescription$ Return target land you control to its owner’s hand.
+K:TypeCycling:Land.hasABasicLandType:1:basic-typed land
+Oracle:1, T, Sacrifice this: Return target land card from your graveyard to your hand.\n2, Exile this from your graveyard: Return target land you control to its owner’s hand.\nBasic-typed landcycling 1 (1, Discard this: Search your library for a basic-typed land card, reveal it, and put it into your hand.)

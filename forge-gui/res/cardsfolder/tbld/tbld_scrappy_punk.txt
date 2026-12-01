@@ -1,0 +1,9 @@
+Name:Scrappy Punk
+ManaCost:G
+Types:Creature Human
+PT:1/2
+S:Mode$ Continuous | Affected$ Card.Self | IsPresent$ Card.Self+modified | AddPower$ 2 | AddKeyword$ Vigilance | Description$ As long as this creature is modified, it gets +2/+0 and has vigilance. (Counters, Auras you control, and equipment are modifications.)
+K:Cycling:1 G
+T:Mode$ Discarded | ValidCard$ Card.Self | Execute$ TrigPut | TriggerDescription$ When you discard this card, put a +1/+1 counter on up to one target creature.
+SVar:TrigPut:DB$ PutCounter | ValidTgts$ Creature | TargetMin$ 0 | TargetMax$ 1 | TgtPrompt$ Select up to one target creature | CounterType$ P1P1 | CounterNum$ 1
+Oracle:As long as this creature is modified, it gets +2/+0 and has vigilance. (Counters, equipment, and Auras you control are modifications.)\nCycling 1G (1G, Discard this: Draw a card.)\nWhen you discard this card, put a +1/+1 counter on up to one target creature.

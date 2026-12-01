@@ -1,0 +1,6 @@
+Name:Tremors
+ManaCost:R
+Types:Sorcery
+A:SP$ DamageAll | NumDmg$ 1 | ValidCards$ Creature.withoutFlying | ValidPlayers$ Player | SpellDescription$ This deals 1 damage to each creature without flying and each player.
+K:Rebound
+Oracle:This deals 1 damage to each creature without flying and each player.\nRebound (If you cast this from your hand, exile it as it resolves. At your next upkeep, you may cast this without paying its mana cost.)

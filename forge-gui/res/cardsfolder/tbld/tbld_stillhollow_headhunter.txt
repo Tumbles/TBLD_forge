@@ -1,0 +1,8 @@
+Name:Stillhollow Headhunter
+ManaCost:2 B
+Types:Flash Creature Spirit
+PT:2/2
+S:Mode$ CantBlockBy | ValidAttacker$ Creature | ValidBlocker$ Creature.Self | Description$ This can’t block.
+S:Mode$ CantBlockBy | ValidAttacker$ Creature.Self | ValidBlocker$ Creature.ControlledBy Player.HasCardsInHand_Card_LE1 | Description$ This can’t be blocked unless defending player has two or more cards in hand.
+A:AB$ Destroy | Cost$ Sac<1/CARDNAME> | ValidTgts$ Creature | TgtPrompt$ Select target creature | UnlessCost$ Discard<1/Hand> | UnlessPayer$ TargetedController | SpellDescription$ Destroy target creature unless its controller discards their hand.
+Oracle:This can't block.\nThis can't be blocked unless defending player has two or more cards in hand.\nSacrifice this: Destroy target creature unless its controller discards their hand. (An empty hand can still be discarded.)

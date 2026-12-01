@@ -1,0 +1,7 @@
+Name:Reflective Bauble
+ManaCost:1
+Types:Artifact
+A:AB$ TargetOnly | Cost$ T Sac<1/CARDNAME> | TargetType$ Spell | ValidTgts$ Card | TgtZone$ Stack | TgtPrompt$ Select target spell | SubAbility$ DBSearch | StackDescription$ SpellDescription | SpellDescription$ Search your library for a card with the same name as target spell, reveal it, and put it into your hand.
+SVar:DBSearch:DB$ ChangeZone | Origin$ Library | Destination$ Hand | ChangeType$ Card.sharesNameWith TargetedSource | ChangeNum$ 1 | Reveal$ True | StackDescription$ None
+A:AB$ CopyPermanent | Cost$ 5 T Sac<1/CARDNAME> | ValidTgts$ Permanent | TgtPrompt$ Select target permanent | SpellDescription$ Create a token that’s a copy of target permanent.
+Oracle:T, Sacrifice this: Search your library for a card with the same name as target spell, reveal it, and put it into your hand.\n5, T, Sacrifice this: Create a token that’s a copy of target permanent.

@@ -1,0 +1,8 @@
+Name:Spring Tilling
+ManaCost:1 GW
+Types:Flash Sorcery
+A:SP$ Sacrifice | Defined$ You | SacValid$ Land | SubAbility$ DBReturn | SpellDescription$ Sacrifice a land, then return a land card from your graveyard to your hand, then put a land card from your hand into play tapped. Draw a card.
+SVar:DBReturn:DB$ ChangeZone | Origin$ Graveyard | Destination$ Hand | ChangeType$ Land.YouOwn | ChangeNum$ 1 | Hidden$ True | Mandatory$ True | SubAbility$ DBPut
+SVar:DBPut:DB$ ChangeZone | Origin$ Hand | Destination$ Battlefield | Tapped$ True | ChangeType$ Land | ChangeNum$ 1 | Hidden$ True | Mandatory$ True | SubAbility$ DBDraw
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 1
+Oracle:Sacrifice a land, then return a land card from your graveyard to your hand, then put a land card from your hand into play tapped. (It can all be the same land.)\nDraw a card.

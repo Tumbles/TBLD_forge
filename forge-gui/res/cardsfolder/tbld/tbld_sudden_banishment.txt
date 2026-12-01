@@ -1,0 +1,7 @@
+Name:Sudden Banishment
+ManaCost:1 W W
+Types:Flash Sorcery
+K:Split second
+A:SP$ ChangeZone | ValidTgts$ Creature.attacking | TgtPrompt$ Select target attacking creature | Origin$ Battlefield | Destination$ Exile | SpellDescription$ Exile target attacking creature.
+K:Cycling:1
+Oracle:Split second (Players can't cast spells or activate abilities that aren't mana abilities while this spell is on the stack.)\nExile target attacking creature.\nCycling 1 (1, Discard this: Draw a card.)

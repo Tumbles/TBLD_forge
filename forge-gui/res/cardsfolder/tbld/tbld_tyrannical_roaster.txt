@@ -1,0 +1,9 @@
+Name:Tyrannical Roaster
+ManaCost:3 R R R
+Types:Creature Dragon
+PT:4/3
+K:Flying
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigDamage | TriggerDescription$ When this enters, it deals 3 damage to each creature without flying.
+SVar:TrigDamage:DB$ DamageAll | ValidCards$ Creature.withoutFlying | NumDmg$ 3
+A:AB$ Pump | Cost$ R | Defined$ Self | NumAtt$ +1 | SpellDescription$ This gets +1/+0 this turn.
+Oracle:Flying\nWhen this enters, it deals 3 damage to each creature without flying.\nR: This gets +1/+0 this turn.

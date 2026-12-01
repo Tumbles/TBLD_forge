@@ -1,0 +1,7 @@
+Name:Turf Killing
+ManaCost:3 B
+Types:Flash Sorcery
+S:Mode$ ReduceCost | ValidCard$ Card.Self | Type$ Spell | Amount$ 3 | EffectZone$ All | ValidTarget$ Creature.ControlledBy Player.lifeLTX | Description$ Superiority — This costs 3 less if it targets a creature whose controller has less life than you.
+SVar:X:Count$YourLifeTotal
+A:SP$ Destroy | ValidTgts$ Creature | TgtPrompt$ Select target creature | SpellDescription$ Destroy target creature.
+Oracle:Superiority — This costs 3 less if it targets a creature whose controller has less life than you.\nDestroy target creature.

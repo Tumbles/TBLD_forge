@@ -1,0 +1,10 @@
+Name:Torment of Nightmares
+ManaCost:U U B
+Types:Flash Sorcery
+K:Buyback:Discard<2/Card>
+A:SP$ Counter | TargetType$ Spell | ValidTgts$ Card | TgtPrompt$ Select target spell | SubAbility$ DBChoice | SpellDescription$ Counter target spell. Its controller loses 3 life unless they sacrifice a nonland permanent or discard a card.
+SVar:DBChoice:DB$ GenericChoice | Choices$ PaySac,PayDiscard | Defined$ TargetedController | FallbackAbility$ LoseLifeFallback | AILogic$ PayUnlessCost
+SVar:PaySac:DB$ LoseLife | LifeAmount$ 3 | Defined$ TargetedController | UnlessCost$ Sac<1/Permanent.nonLand/nonland permanent> | UnlessPayer$ TargetedController | SpellDescription$ You lose 3 life unless you sacrifice a nonland permanent.
+SVar:PayDiscard:DB$ LoseLife | LifeAmount$ 3 | Defined$ TargetedController | UnlessCost$ Discard<1/Card> | UnlessPayer$ TargetedController | SpellDescription$ You lose 3 life unless you discard a card.
+SVar:LoseLifeFallback:DB$ LoseLife | Defined$ TargetedController | LifeAmount$ 3
+Oracle:Buyback—Discard two cards. (You may discard two cards as you cast this. If you do, put this into your hand as it resolves.)\nCounter target spell. Its controller loses 3 life unless they sacrifice a nonland permanent or discard a card.

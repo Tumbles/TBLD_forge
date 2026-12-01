@@ -1,0 +1,7 @@
+Name:Sylvok Tangleshaper
+ManaCost:1 G
+Types:Creature Human Shaman
+PT:1/2
+A:AB$ Untap | Cost$ T | ValidTgts$ Permanent | TgtPrompt$ Select target permanent | SpellDescription$ Untap target permanent.
+A:AB$ Untap | Cost$ T | ValidTgts$ Artifact | TargetMin$ 2 | TargetMax$ 2 | TgtPrompt$ Select two target artifacts | SpellDescription$ Untap two target artifacts.
+Oracle:T: Untap target permanent.\nT: Untap two target artifacts.

@@ -1,0 +1,9 @@
+Name:Stampede Surfer
+ManaCost:3 RG RG
+Types:Creature Human Warrior
+PT:3/7
+K:Haste
+T:Mode$ Attacks | ValidCard$ Card.Self | Execute$ DBRepeat | TriggerDescription$ Whenever this attacks, for each opponent, create a 2/2 green Boar token with trample that’s tapped and attacking that opponent.
+SVar:DBRepeat:DB$ RepeatEach | RepeatPlayers$ Player.Opponent | ChangeZoneTable$ True | RepeatSubAbility$ DBToken
+SVar:DBToken:DB$ Token | TokenScript$ tbld_g_2_2_boar_trample | TokenTapped$ True | TokenAttacking$ Remembered | TokenOwner$ You
+Oracle:Haste\nWhenever this attacks, for each opponent, create a 2/2 green Boar token with trample that’s tapped and attacking that opponent.

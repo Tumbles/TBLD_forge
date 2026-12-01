@@ -19148,7 +19148,7 @@ tags=RAMP ANGEL
 
 [Starry Reach]
 type=Land - Island Mountain
-text=(T: Add U or R.)\nWhen this enters, put a stun counter on a land you control.\nDiscard this: Look at target player’s hand.
+text=(T: Add U or R.)\nWhen this enters, target opponent may draw a card. If they do, they exile a card from their hand at the next end step.\nDiscard this: Scry 2.
 rarity=Rare
 color=MUR
 tags=CHANGED NEW
@@ -19264,7 +19264,7 @@ tags=CHANGED NEW COUNTERSPELL
 
 [Stillhollow Headhunter]
 cost=2B
-type=Creature - Spirit
+type=Flash Creature - Spirit
 pt=2/2
 text=This can't block.\nThis can't be blocked unless defending player has two or more cards in hand.\nSacrifice this: Destroy target creature unless its controller discards their hand. (An empty hand can still be discarded.)
 rarity=Rare

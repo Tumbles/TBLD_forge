@@ -1,0 +1,7 @@
+Name:Sink into Oblivion
+ManaCost:3 B
+Types:Sorcery
+K:Rebound
+A:SP$ Sacrifice | ValidTgts$ Player | TgtPrompt$ Select target player | SacValid$ Creature | SubAbility$ DBExile | SpellDescription$ Target player sacrifices a creature. Exile all cards from their graveyard.
+SVar:DBExile:DB$ ChangeZoneAll | ChangeType$ Card | Origin$ Graveyard | Destination$ Exile | DefinedPlayer$ Targeted
+Oracle:Target player sacrifices a creature. Exile all cards from their graveyard.\nRebound (If you cast this from your hand, exile it as it resolves. At your next upkeep, you may cast this from exile without paying its mana cost.)

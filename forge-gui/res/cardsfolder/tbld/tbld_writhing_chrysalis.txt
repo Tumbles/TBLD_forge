@@ -1,0 +1,11 @@
+Name:Writhing Chrysalis
+ManaCost:2 R G
+Types:Creature Eldrazi
+PT:1/2
+K:Devoid
+T:Mode$ SpellCast | ValidCard$ Card.Self | Execute$ TrigToken | TriggerDescription$ When you cast this, create two 1/1 colorless Eldrazi Spawn tokens with “Sacrifice this: Add C.”
+SVar:TrigToken:DB$ Token | TokenAmount$ 2 | TokenScript$ tbld_c_1_1_eldrazi_spawn_sac | TokenOwner$ You
+K:Reach
+T:Mode$ Sacrificed | ValidCard$ Eldrazi.Other | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigPutCounter | TriggerDescription$ Whenever you sacrifice another Eldrazi, put a +1/+1 counter on this.
+SVar:TrigPutCounter:DB$ PutCounter | Defined$ Self | CounterType$ P1P1 | CounterNum$ 1
+Oracle:Devoid (This card has no color.)\nWhen you cast this, create two 1/1 colorless Eldrazi Spawn tokens with “Sacrifice this: Add C.”\nReach\nWhenever you sacrifice another Eldrazi, put a +1/+1 counter on this.

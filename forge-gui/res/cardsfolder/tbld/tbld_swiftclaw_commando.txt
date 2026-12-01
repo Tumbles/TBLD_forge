@@ -1,0 +1,8 @@
+Name:Swiftclaw Commando
+ManaCost:2 W
+Types:Creature Cat Warrior
+PT:3/2
+K:Vigilance
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Enchantment.YouCtrl | TriggerZones$ Battlefield | Execute$ TrigToken | TriggerDescription$ Constellation — Whenever an enchantment enters under your control, create a 2/1 white Cat Warrior token.
+SVar:TrigToken:DB$ Token | TokenAmount$ 1 | TokenScript$ w_2_1_cat_warrior | TokenOwner$ You
+Oracle:Vigilance\nConstellation - Whenever an enchantment enters under your control, create a 2/1 white Cat Warrior token.

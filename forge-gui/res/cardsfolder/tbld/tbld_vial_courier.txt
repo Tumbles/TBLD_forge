@@ -1,0 +1,8 @@
+Name:Vial Courier
+ManaCost:R
+Types:Creature Human Scout
+PT:1/1
+K:Haste
+T:Mode$ Attacks | ValidCard$ Card.Self | Execute$ TrigToken | TriggerDescription$ Whenever this attacks, create a Vial token.
+SVar:TrigToken:DB$ Token | TokenAmount$ 1 | TokenScript$ tbld_c_a_vial | TokenOwner$ You
+Oracle:Haste\nWhenever this attacks, create a Vial token. (It’s an artifact with “1, T, Sacrifice this and an artifact, creature, or land: Draw a card. Can’t be activated at flash speed.”)

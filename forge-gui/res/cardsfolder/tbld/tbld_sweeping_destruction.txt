@@ -1,0 +1,6 @@
+Name:Sweeping Destruction
+ManaCost:2 R
+Types:Sorcery
+A:SP$ Sacrifice | Defined$ Player | SacValid$ Land | SubAbility$ DBBlight | SpellDescription$ Each player sacrifices a land. Each player creates three Blight tokens.
+SVar:DBBlight:DB$ Token | TokenAmount$ 3 | TokenScript$ tbld_e_blight | TokenOwner$ Player
+Oracle:Each player sacrifices a land.\nEach player creates three Blight tokens. (They are enchantments with "At your end step, lose 1 life" and "2: Exile this.")

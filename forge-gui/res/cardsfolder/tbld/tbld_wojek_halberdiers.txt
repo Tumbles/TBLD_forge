@@ -1,0 +1,8 @@
+Name:Wojek Halberdiers
+ManaCost:R W
+Types:Creature Human Soldier
+PT:4/1
+T:Mode$ Attacks | ValidCard$ Card.Self | TriggerZones$ Battlefield | IsPresent$ Creature.attacking+Other | PresentCompare$ GE2 | Execute$ TrigBattalion | TriggerDescription$ Battalion — Whenever this and at least two other creatures attack, untap this. It gains first strike until your next turn.
+SVar:TrigBattalion:DB$ Untap | Defined$ Self | SubAbility$ DBPump
+SVar:DBPump:DB$ Pump | Defined$ Self | KW$ First Strike | Duration$ UntilYourNextTurn
+Oracle:Battalion — Whenever this and at least two other creatures attack, untap this. It gains first strike until your next turn.

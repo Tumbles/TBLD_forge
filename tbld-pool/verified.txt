@@ -484,6 +484,7 @@ Divine Aid
 Divine Gambit
 Divine Mishap
 Diviner of Calamity
+Divining Cards
 Djinn Illuminatus
 Domineer
 Dominion Charm
@@ -1239,6 +1240,7 @@ Necrogen Catalyst
 Necropouncer
 Nephalia Academy
 Nessian Wilds
+Nesting Grounds
 Neutralizing Blast
 Nevermore
 New Perspectives
@@ -1481,6 +1483,8 @@ Reckless Impulse
 Reckless Lancer
 Recoil
 Redress Fate
+Reflective Bauble
+Refreshing Breeze
 Refurbish
 Regal Comfort
 Regents Court
@@ -1509,6 +1513,7 @@ Rift Sower
 Rigging Runner
 Righteous Authority
 Righteous Purge
+Ring of Wanderings
 Rise and Shine
 Rise to Glory
 Rising Empress
@@ -1606,6 +1611,7 @@ Scrap Mastery
 Scrape By
 Scrappy Calf
 Scrappy Myr
+Scrappy Punk
 Scroll Thief
 Scrounge
 Scumshop Goon
@@ -1684,6 +1690,7 @@ Silverclad Ferocidons
 Simic Growth Chamber
 Simic Sky Swallower
 Sinister Edict
+Sink into Oblivion
 Sisters of Stone Death
 Skaab Ruinator
 Skarrg Goliath
@@ -1775,6 +1782,7 @@ Spore Frog
 Sporecrown Thallid
 Sporescatter Mycoid
 Spring Charm
+Spring Tilling
 Spring-Leaf Avenger
 Spyglass Siren
 Squadron Hawk
@@ -1783,19 +1791,24 @@ Staggering Insight
 Staggershock
 Stagnant Pools
 Stalking Drone
+Stampede Surfer
 Stand Together
 Standardize
 Starlit Mantle
 Starnheim Aspirant
+Starry Reach
 Starving Vorapede
 Stasis
 Staunch Naturalist
 Steady Progress
 Stealth Mission
+Steelslag Catalyst
 Stern Dismissal
 Stifle
+Stillhollow Headhunter
 Stingerfling Spider
 Stinky Bog
+Stirring Mortuary
 Stitch Cadaver
 Stitch in Time
 Stitched Assistant
@@ -1811,14 +1824,18 @@ Stormchaser Mage
 Strafe
 Strange Utopia
 Strategic Planning
+Streetbreaker Wurm
 Strength of the Pack
 Strike Down
+Strip the Earth
 Stroke of Midnight
 Stromkirk Condemned
 Strongarm Monk
+Stronghold Abbey
 Stubborn Specter
 Submerged Tower
 Subvert
+Sudden Banishment
 Sudden Disintegration
 Sudden Edict
 Sulfur Charm
@@ -1833,6 +1850,7 @@ Summoned Stairway
 Summoning Stone
 Sunblade Angel
 Sundial of the Infinite
+Sunny Meadow
 Suppression Field
 Surgical Expulsion
 Surrak Dragonclaw
@@ -1841,21 +1859,27 @@ Surtland Flinger
 Survey the Wreckage
 Swarm Sluiceway
 Swathcutter Giant
+Sweeping Destruction
 Swift Warden
 Swiftblade Vindicator
+Swiftclaw Commando
 Sylvan Anthem
 Sylvan Ranger
 Sylvan Scrying
 Sylvan Spite
+Sylvok Tangleshaper
 Syndic of Tithes
+Syndicate Heavy
 Synethvalia
 Syphon Life
 Tainted Indulgence
 Tajic Blade of the Legion
 Tajuru Pathwarden
 Talrand Sky Summoner
+Tangle Wire
 Tangled Colony
 Tangled Trail
+Tanglegrowth Catalyst
 Tapping at the Window
 Targ Nar Demon-Fang Gnoll
 Tarnished Citadel
@@ -1895,6 +1919,7 @@ Those Who Serve
 Thought Collapse
 Thought Harvester
 Thought Vessel
+Thoughtflare
 Thousand-Faced Shadow
 Thraben Standard Bearer
 Thrashing Brontodon
@@ -1908,6 +1933,7 @@ Tidecrest Maiden
 Tigers Claw Apprentice
 Tilling Treefolk
 Timberprong
+Timberverge Bastion
 Time Dilation
 Timefeaster
 Timeless Witness
@@ -1921,11 +1947,13 @@ Titanfall
 Titans Strength
 Tithe Taker
 To Arms
+Toasty Campsite
 Tocatli Honor Guard
 Tolarian Kraken
 Tomb Tyrant
 Tome Scour
 Torment of Hailfire
+Torment of Nightmares
 Torment of Scarabs
 Tormented Hero
 Total War
@@ -1942,9 +1970,12 @@ Transguild Promenade
 Trapjaw Tyrant
 Treacherous Pit-Dweller
 Treasure Mage
+Treasured Find
 Treasury Thrull
 Treaty
+Tremors
 Tribunal Hierarch
+Triggerjockey
 Trinket Mage
 Triplicate Spirits
 Triskaidekaphile
@@ -1953,23 +1984,29 @@ Triton Meddler
 Triton Shorestalker
 Tropic Channel
 Trove Warden
+Truefire Captain
 Trumpeting Herd
 Tumble Down
+Turf Killing
 Twiddle
 Twinflame
 Twist of Fate
 Typhoid Rats
+Tyrannical Roaster
 Tyrants Reckoning
 Tyrants Scorn
 Ulamog the Insatiable
 Ulamogs Crusher
 Ulcerate
+Unbidden Recollection
 Unbridled Growth
 Undead Butler
+Undergrowth Mystic
 Underworld Connections
 Underworld Rage-Hound
 Unexpected Fangs
 Unexpected Windfall
+Unholy Corruption
 Unmake
 Unnatural Predation
 Unpiphany
@@ -1983,8 +2020,10 @@ Urabrask Heretic Praetor
 Urban Planning
 Urtet Remnant of Memnarch
 Urzas Factory
+Urzas Weather Vane
 Usurp
 Utter End
+Vacant Lounge
 Valor of the Worthy
 Valorous Stance
 Vampire Cutthroat
@@ -1995,6 +2034,7 @@ Vassal Soul
 Vastwood Awakening
 Vengeful Reaper
 Venomthrope
+Verdant Falls
 Vernadi Caryatid
 Vesuvan Duplimancy
 Veteran Armorer
@@ -2002,6 +2042,7 @@ Veteran Explorer
 Veteran Roilsage
 Veteran of the Depths
 Vexing Shusher
+Vial Courier
 Viashino Fangtail
 Vibrant Seabed
 Vicious Conquistador
@@ -2034,6 +2075,8 @@ Wail of War
 Wake the Reflections
 Waking Nightmares
 Walking Beanstalk
+Wand of Vertebrae
+Wanton Combustion
 War-Wing Siren
 Warhorn Blast
 Warleaders Helix
@@ -2054,6 +2097,7 @@ Whiplash
 Whirlportal Mage
 Whirlwind
 Whisper Blood Liturgist
+Whispering Grove
 Wide Open Range
 Wide-Eyed Remnant
 Wild Territory
@@ -2064,8 +2108,10 @@ Wilted Lotus
 Winding Waterway
 Winding Way
 Windreaver
+Windswept Canyon
 Wings of Thalmyda
 Winter Charm
+Wirewood Cache
 Wirewood Herald
 Wish
 Wishclaw Talisman
@@ -2075,6 +2121,8 @@ Withering Wail
 Withering Woods
 Withstand Death
 Wits End
+Wojek Halberdiers
+Woodwraith Strangler
 Woopip Sage
 Woopip Scrounger
 World at War
@@ -2083,10 +2131,12 @@ Worldsouls Rage
 Wreath of Geists
 Wrecking Ball
 Wrench Mind
+Writhing Chrysalis
 Yixilid Silencer
 Young Wolf
 Youthful Valkyrie
 Zeal Charm
+Zealous Guardian
 Zen
 Zetalpa Primal Dawn
 Zhur-Taa Ancient

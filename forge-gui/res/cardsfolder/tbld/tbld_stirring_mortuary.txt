@@ -1,0 +1,6 @@
+Name:Stirring Mortuary
+ManaCost:no cost
+Types:Land
+A:AB$ Mana | Cost$ T | Produced$ C | SpellDescription$ Add C.
+A:AB$ Mana | Cost$ 2 T | Produced$ B G W | SpellDescription$ Add BGW.
+Oracle:T: Add C.\n2, T: Add BGW.

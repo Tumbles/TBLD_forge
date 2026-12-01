@@ -1,0 +1,9 @@
+Name:Syndicate Heavy
+ManaCost:2 WB WB
+Types:Creature Human Rogue
+PT:4/4
+K:Extort
+T:Mode$ Phase | Phase$ End of Turn | TriggerZones$ Battlefield | CheckSVar$ YouLifeGained | SVarCompare$ GE3 | Execute$ TrigInvestigate | TriggerDescription$ At each end step, if you gained 3 or more life this turn, investigate.
+SVar:TrigInvestigate:DB$ Token | TokenAmount$ 1 | TokenScript$ tbld_c_e_clue_scan | TokenOwner$ You
+SVar:YouLifeGained:Count$LifeYouGainedThisTurn
+Oracle:Extort (Whenever you cast a spell, you may pay W/B. If you do, each opponent loses 1 life and you gain 1 life.)\nAt each end step, if you gained 3 or more life this turn, investigate. (Create a Clue enchantment token with “2, Sacrifice this: Scan, then draw a card.”)

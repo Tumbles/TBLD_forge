@@ -1,0 +1,7 @@
+Name:Zealous Guardian
+ManaCost:WU
+Types:Flash Creature Kithkin Soldier
+PT:2/2
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigSac | TriggerDescription$ When this enters, sacrifice this unless you return another creature you control to its owner’s hand.
+SVar:TrigSac:DB$ Sacrifice | Defined$ Self | UnlessCost$ Return<1/Creature.Other/another creature> | UnlessPayer$ You
+Oracle:When this enters, sacrifice this unless you return another creature you control to its owner’s hand.

@@ -1,0 +1,8 @@
+Name:Woodwraith Strangler
+ManaCost:B G
+Types:Creature Plant Zombie
+PT:2/2
+A:AB$ Regenerate | Cost$ ExileFromGrave<1/Creature> | SpellDescription$ Regenerate this.
+T:Mode$ DamageDone | ValidSource$ Card.Self | ValidTarget$ Opponent | TriggerZones$ Battlefield | Execute$ TrigMill | TriggerDescription$ Whenever this deals damage to an opponent, mill two cards.
+SVar:TrigMill:DB$ Mill | Defined$ You | NumCards$ 2
+Oracle:Exile a creature card from your graveyard: Regenerate this. (The next time this would be destroyed this turn, instead remove all damage from it, tap it, and remove it from combat.)\nWhenever this deals damage to an opponent, mill two cards.

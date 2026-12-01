@@ -1,0 +1,9 @@
+Name:Divining Cards
+ManaCost:1
+Types:Artifact
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ This enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+A:AB$ ChangeZone | Cost$ T Sac<1/CARDNAME> | Origin$ Library | Destination$ Hand | ChangeType$ Land.hasABasicLandType | ChangeTypeDesc$ basic-typed land | ChangeNum$ 1 | Reveal$ True | SpellDescription$ Search your library for a basic-typed land card, reveal it, and put it into your hand.
+A:AB$ Draw | Cost$ 2 T Sac<1/CARDNAME> | NumCards$ 2 | SubAbility$ DBBottom | SpellDescription$ Draw two cards, then put a card from your hand on the bottom of your library.
+SVar:DBBottom:DB$ ChangeZone | Origin$ Hand | Destination$ Library | LibraryPosition$ -1 | ChangeType$ Card | ChangeNum$ 1 | Hidden$ True | Mandatory$ True
+Oracle:This enters tapped.\nT, Sacrifice this: Search your library for a basic-typed land card, reveal it, and put it into your hand.\n2, T, Sacrifice this: Draw two cards, then put a card from your hand on the bottom of your library.

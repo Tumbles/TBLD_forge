@@ -1,0 +1,6 @@
+Name:Undergrowth Mystic
+ManaCost:1 G
+Types:Creature Elf Shaman
+PT:1/1
+A:AB$ Mana | Cost$ ExileFromGrave<1/Creature> T | Produced$ Any | Amount$ 2 | SpellDescription$ Add two mana of any one color.
+Oracle:Exile a creature card from your graveyard, T: Add two mana of any one color.

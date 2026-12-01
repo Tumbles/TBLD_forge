@@ -1,0 +1,8 @@
+Name:Strip the Earth
+ManaCost:1 R
+Types:Flash Sorcery
+K:Kicker:2
+A:SP$ Destroy | ValidTgts$ Land | TgtPrompt$ Select target land | SubAbility$ DBTreasure | SpellDescription$ Destroy target land. If this wasn’t kicked, its controller creates two Treasure tokens.
+SVar:DBTreasure:DB$ Token | TokenAmount$ 2 | TokenScript$ c_a_treasure_sac | TokenOwner$ TargetedController | ConditionCheckSVar$ X | ConditionSVarCompare$ EQ1
+SVar:X:Count$Kicked.0.1
+Oracle:Kicker 2 (You may pay an additional 2 as you cast this spell.)\nDestroy target land. If this wasn’t kicked, its controller creates two Treasure tokens.

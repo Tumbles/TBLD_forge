@@ -1,0 +1,7 @@
+Name:Treasured Find
+ManaCost:B G
+Types:Sorcery
+A:SP$ ChangeZone | Origin$ Graveyard | Destination$ Hand | TgtPrompt$ Select target card in your graveyard | ValidTgts$ Card.YouOwn | SubAbility$ DBTreasure | SpellDescription$ Return target card from your graveyard to your hand. Create a Treasure token. Exile this.
+SVar:DBTreasure:DB$ Token | TokenAmount$ 1 | TokenScript$ c_a_treasure_sac | TokenOwner$ You | SubAbility$ DBExile
+SVar:DBExile:DB$ ChangeZone | Origin$ Stack | Destination$ Exile
+Oracle:Return target card from your graveyard to your hand. Create a Treasure token.\nExile this.
