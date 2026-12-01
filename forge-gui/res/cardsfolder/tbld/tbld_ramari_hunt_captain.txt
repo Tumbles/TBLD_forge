@@ -1,0 +1,6 @@
+Name:Ramari Hunt Captain
+ManaCost:U B
+Types:Flash Creature Merfolk Scout
+PT:2/2
+S:Mode$ Continuous | Affected$ Merfolk.YouCtrl+Other | AddPower$ 1 | Description$ Other Merfolk you control get +1/+0.
+Oracle:Other Merfolk you control get +1/+0.

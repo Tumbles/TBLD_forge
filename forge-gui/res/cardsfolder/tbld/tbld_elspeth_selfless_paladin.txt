@@ -1,0 +1,9 @@
+Name:Elspeth Selfless Paladin
+ManaCost:4 W
+Types:Legendary Creature Human Knight
+PT:4/3
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigCharm | TriggerDescription$ When CARDNAME enters, choose one —
+SVar:TrigCharm:DB$ Charm | Choices$ DBTokens,DBDestroy
+SVar:DBTokens:DB$ Token | TokenAmount$ 2 | TokenScript$ w_1_1_soldier | TokenOwner$ You | SpellDescription$ Create two 1/1 white Soldier tokens.
+SVar:DBDestroy:DB$ DestroyAll | ValidCards$ Creature.Other+powerGE5 | SpellDescription$ Destroy all other creatures with power 5 or greater.
+Oracle:When this enters, choose one —\n• Create two 1/1 white Soldier tokens.\n• Destroy all other creatures with power 5 or greater.

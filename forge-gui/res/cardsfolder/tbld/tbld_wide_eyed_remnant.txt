@@ -1,0 +1,6 @@
+Name:Wide-Eyed Remnant
+ManaCost:1 U
+Types:Creature Homunculus Spirit
+PT:1/1
+A:AB$ Draw | Cost$ Sac<1/CARDNAME> | NumCards$ 1 | SpellDescription$ Draw a card.
+Oracle:Sacrifice this: Draw a card.

@@ -1,0 +1,8 @@
+Name:Exciting Opportunity
+ManaCost:4 U U U
+Types:Flash Sorcery
+A:SP$ Charm | Choices$ DBDraw,DBTreasure
+SVar:DBDraw:DB$ Draw | ValidTgts$ Player | TgtPrompt$ Select target player | NumCards$ 4 | SpellDescription$ Target player draws four cards.
+SVar:DBTreasure:DB$ Token | ValidTgts$ Player | TgtPrompt$ Select target player | TokenAmount$ 2 | TokenScript$ c_a_treasure_sac | TokenOwner$ Targeted | SubAbility$ DBTurn | SpellDescription$ Target player creates two Treasure tokens and takes an extra turn after this one.
+SVar:DBTurn:DB$ AddTurn | Defined$ Targeted | NumTurns$ 1
+Oracle:Choose one —\n• Target player draws four cards.\n• Target player creates two Treasure tokens and takes an extra turn after this one.

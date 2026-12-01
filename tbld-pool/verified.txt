@@ -71,6 +71,7 @@ Arcbound Worker
 Archdemon of Murmers
 Archemages Academy
 Archweaver
+Ardent Ritual
 Arena Athlete
 Arid Barrens
 Armageddons Arrival
@@ -211,6 +212,7 @@ Borborygmos Enraged
 Boros Challenger
 Boros Garrison
 Bountiful Promenade
+Box of Mysteries
 Braids Dementia Caster
 Brain Drain
 Brainblast
@@ -243,6 +245,7 @@ Bustling Port
 Busy Boughs
 Butcher of the Horde
 Cabal Therapist
+Cackling Corsair
 Cackling Toady
 Calciform Pools
 Call of Duty
@@ -311,6 +314,7 @@ Combust
 Commanders Bauble
 Commune with Spirits
 Commune with the Gods
+Compiled Knowledge
 Composer of Spring
 Concentrate
 Conclave Equenaut
@@ -320,12 +324,15 @@ Condescend
 Conduit Goblin
 Confirm Suspicions
 Confound
+Conrad the First Light
 Conspiracy Charm
 Consulate Crackdown
 Consulate Turret
 Conversion Module
 Copper Myr
+Copper-Gobbler
 Copperhorn Scout
+Coral Barrens
 Core Zealot
 Coretapper
 Corpsebind
@@ -333,6 +340,7 @@ Corpsejack Menace
 Corroded Hollow
 Corrupted Crossroads
 Corsairs Cove
+Cosmic Break
 Cosmic Intervention
 Count on Luck
 Counterflagerate
@@ -430,6 +438,7 @@ Despark
 Despoiler of Souls
 Devil-Dagger Belligerent
 Devious Cover-Up
+Devotional Fervor
 Devour the Weak
 Dewy Bramble
 Diabolic Intent
@@ -448,6 +457,7 @@ Disfigure
 Disposal Mummy
 Dispossess
 Distant Melody
+Distortion Barrier
 Divest
 Divination
 Divine Aid
@@ -455,6 +465,7 @@ Divine Gambit
 Divine Mishap
 Djinn Illuminatus
 Domineer
+Dominion Charm
 Doom Foretold
 Doomsday
 Doomsday Automaton
@@ -515,8 +526,10 @@ Electrosiphon
 Electrostatic Converter
 Electrostatic Pummeler
 Elemental Resonance
+Elesh Norn Supreme Despot
 Elite Arrester
 Elite Guardmage
+Elspeth Selfless Paladin
 Elves of Deep Shadow
 Elvish Branchbender
 Elvish Exemplar
@@ -549,6 +562,7 @@ Eureka
 Ever After
 Everglades
 Evernight Shade
+Exciting Opportunity
 Exclude
 Execute
 Exhaustion
@@ -597,6 +611,7 @@ Firebolt
 Firedrinker Satyr
 Firemane Avenger
 Fireminds Research
+Firenado
 Fishers Haul
 Fist of Suns
 Fists of Ironwood
@@ -809,6 +824,7 @@ Highland Tracker
 Highspire Infusion
 Highway Robbery
 Hijack
+Hogtie
 Hollowed Confessor
 Holy Strength
 Homesteader Tarantula
@@ -889,6 +905,7 @@ Irreverent Revelers
 Isochron Scepter
 Isperia Judge Supreme
 Isperias Skywatch
+Istaus Favor
 Izzet Boilerworks
 Jace Prodigious Telepath
 Jannia Irontide
@@ -974,6 +991,7 @@ Ligura Godstream Ancient
 Liliana Master of the Veil
 Lilianas Mastery
 Lilianas Steward
+Listening Post
 Llanowar Pathmaker
 Llanowar Stalker
 Lock and Load
@@ -1037,6 +1055,7 @@ Mana Leak
 Mana Severance
 Mandibular Kite
 Manifold Key
+Mantle Stoker
 Marauding Blight-Priest
 Marble Diamond
 March of Progress
@@ -1046,8 +1065,10 @@ Mardu Scout
 Mardu Shadowspear
 Marine Bank
 Marisis Lookout
+Mark of Clarity
 Markov Blademaster
 Markov Dreadknight
+Markov Socialite
 Marrow Chomper
 Marrow Cult Druid
 Marsh Pixie
@@ -1376,11 +1397,14 @@ Rageboiler of Mogis
 Raging Redcap
 Raiders Spoils
 Rain of Riches
+Raise the Standard
 Rakdos Carnarium
 Rakdos Headliner
 Rakdoss Return
 Rally the Peasants
+Ramari Hunt Captain
 Ramari Thug
+Rampage of the Valkyries
 Ramshackle Windmill
 Rancid Rats
 Rankles Prank
@@ -1409,6 +1433,7 @@ Refurbish
 Regal Comfort
 Regents Court
 Release to Memory
+Reliquary Beholder
 Remorseful Cleric
 Renegade Tactics
 Rescind
@@ -1424,10 +1449,12 @@ Rewind
 Rickety Tracks
 Riddle Gate Gargoyle
 Riddlespeaker
+Ride Down
 Rift Bolt
 Rift Sower
 Rigging Runner
 Righteous Authority
+Righteous Purge
 Rise and Shine
 Rise to Glory
 Rising Empress
@@ -1449,6 +1476,8 @@ Rosy Oldwood
 Rot Hulk
 Rot Shambler
 Rotted Dregs
+Rotting Butcher
+Roughscale Poacher
 Roving Ballista
 Rubblebelt Rioters
 Rubblebelt Runner
@@ -1463,6 +1492,7 @@ Sacred Cat
 Sacred Standing Stones
 Sacred Wolf
 Sage of Hours
+Sailfin Merfolk
 Sailor of Means
 Sakura-Tribe Scout
 Salt Charm
@@ -1471,6 +1501,7 @@ Salty Skerry
 Salvage Drone
 Salvage Slasher
 Salvage Titan
+Samrish Crackshot
 Sanctuary Guildmage
 Sanctum Seeker
 Sandsteppe Citadel
@@ -1481,6 +1512,7 @@ Satyr Rambler
 Satyr Wayfinder
 Savage Knuckleblade
 Savagery Charm
+Sawtooth Wanderer
 Scab-Clan Mauler
 Scapeshift
 Scatter the Seeds
@@ -1505,6 +1537,7 @@ Seacoast Caretaker
 Seagraf Skaab
 Seagraf Skallywag
 Seance
+Search and Seizure
 Searing Blood
 Searing Spear
 Searing Touch
@@ -1557,6 +1590,7 @@ Sightless Ghoul
 Sign in Blood
 Silent Skimmer
 Silver Myr
+Silver Plume Griffon
 Silverclad Ferocidons
 Simic Growth Chamber
 Simic Sky Swallower
@@ -1572,6 +1606,7 @@ Skilled Sangromancer
 Skinbrand Goblin
 Skinrender
 Skirk Prospector
+Skirmish Rhino
 Skirsdag High Priest
 Skittering Infestor
 Skulduggery
@@ -1590,11 +1625,14 @@ Slipwhorl
 Slobad Iron Goblin
 Sludge Crawler
 Smallpox
+Smash to Pieces
+Smite the Insolent
 Smokescreen
 Smokestack
 Smokey Badland
 Smothering Abomination
 Snapjaw Polyp
+Snoop Around
 Soil Charm
 Sol Talisman
 Solar Charm
@@ -1678,6 +1716,7 @@ Strafe
 Strange Utopia
 Strategic Planning
 Strength of the Pack
+Strike Down
 Stroke of Midnight
 Stromkirk Condemned
 Strongarm Monk
@@ -1733,6 +1772,7 @@ Temple Bell
 Temporal Contortion
 Terisiares Devastation
 Terminal Agony
+Terminal Event
 Terramystica
 Terrifying Visage
 Territory Dispute
@@ -1769,6 +1809,7 @@ Thrumming Core
 Thundering Charge
 Tibalt Sadistic Reprobate
 Tidecrest Maiden
+Tigers Claw Apprentice
 Tilling Treefolk
 Timberprong
 Time Dilation
@@ -1778,6 +1819,7 @@ Timely Hordemate
 Timestream Navigator
 Timeworn Valley
 Tin Street Market
+Tinfeather Familiar
 Tinybones Bauble Burglar
 Titanfall
 Titans Strength
@@ -1837,6 +1879,7 @@ Unnatural Predation
 Unpiphany
 Unsettling Embrace
 Unstable Geyser
+Unstable Obelisk
 Unsummon
 Unwelcome Visitation
 Unyielding Formation
@@ -1894,8 +1937,10 @@ Vraska Assassin Unseen
 Wail of War
 Wake the Reflections
 Waking Nightmares
+Walking Beanstalk
 War-Wing Siren
 Warhorn Blast
+Warleaders Helix
 Warren Pilferers
 Warren Soultrader
 Warriors Lesson
@@ -1914,6 +1959,7 @@ Whirlportal Mage
 Whirlwind
 Whisper Blood Liturgist
 Wide Open Range
+Wide-Eyed Remnant
 Wild Territory
 Wild Wasteland
 Wildfire
@@ -1938,6 +1984,7 @@ World at War
 Worldsoul Evangel
 Worldsouls Rage
 Wreath of Geists
+Wrecking Ball
 Wrench Mind
 Yixilid Silencer
 Young Wolf

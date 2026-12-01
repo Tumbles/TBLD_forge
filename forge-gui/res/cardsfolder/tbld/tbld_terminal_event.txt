@@ -1,0 +1,6 @@
+Name:Terminal Event
+ManaCost:3 B B
+Types:Sorcery
+A:SP$ DestroyAll | ValidCards$ Creature.cmcLE3 | SpellDescription$ Destroy all creatures with mana value 3 or less.
+K:Cycling:1
+Oracle:Destroy all creatures with mana value 3 or less.\nCycling 1 (1, Discard this: Draw a card.)

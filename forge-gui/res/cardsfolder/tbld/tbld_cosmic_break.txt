@@ -1,0 +1,9 @@
+Name:Cosmic Break
+ManaCost:2 R R R
+Types:Flash Sorcery
+A:SP$ AnimateAll | ValidCards$ Creature | RemoveKeywords$ Indestructible | Duration$ UntilEndOfTurn | SubAbility$ DBDamage | SpellDescription$ Creatures lose indestructible this turn.
+SVar:DBDamage:DB$ DamageAll | ValidCards$ Creature | NumDmg$ 5 | RememberDamaged$ True | SubAbility$ DBEffect | SpellDescription$ This deals 5 damage to each creature. This turn, they can't be regenerated.
+SVar:DBEffect:DB$ Effect | RememberObjects$ Remembered.Creature | ForgetOnMoved$ Battlefield | StaticAbilities$ NoRegen | IsCurse$ True | StackDescription$ None | AILogic$ CantRegenerate | SubAbility$ DBCleanup
+SVar:NoRegen:Mode$ CantRegenerate | ValidCard$ Card.IsRemembered | Description$ Creatures can't be regenerated this turn.
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:Creatures lose indestructible this turn.\nThis deals 5 damage to each creature. This turn, they can’t be regenerated.

@@ -1,0 +1,7 @@
+Name:Box of Mysteries
+ManaCost:3
+Types:Artifact
+A:AB$ Dig | Cost$ T | ValidTgts$ Player | TgtPrompt$ Select target player | DigNum$ 1 | ChangeNum$ All | DestinationZone$ Exile | ExileFaceDown$ True | SpellDescription$ Exile the top card of target player's library face down.
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Card.Self | Execute$ TrigReturn | TriggerDescription$ When CARDNAME is put into a graveyard from play, put each card exiled by this into their owner's hand.
+SVar:TrigReturn:DB$ ChangeZoneAll | ChangeType$ Card.ExiledWithSource | Origin$ Exile | Destination$ Hand
+Oracle:T: Exile the top card of target player's library face down.\nWhen this is put into a graveyard from play, put each card exiled by this into their owner's hand.

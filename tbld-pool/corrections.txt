@@ -47,3 +47,7 @@ Mina and Denn Wildborn | text=You may play an additional land on each of your tu
 Moldering Corpus | text=(T: Add B or G.)\nWhen this enters, put a stun counter on a land you control. (If a permanent with a stun counter would become untapped, remove one from it instead.)\nDiscard this: Look at target player’s hand.
 Pernicious One | text=At your upkeep, discard a card at random. If you can’t, tap this and lose 1 life.
 Purge the Profane | text=Target player discards a card.\nGain 1 life.\nRebound (If you cast this from your hand, exile it as it resolves. At your next upkeep, you may cast this from exile without paying its mana cost.)
+Box of Mysteries | text=T: Exile the top card of target player's library face down.\nWhen this is put into a graveyard from play, put each card exiled by this into their owner's hand.
+Ramari Hunt Captain | type=Flash Creature - Merfolk Scout
+Samrish Crackshot | type=Flash Creature - Human Soldier
+Snoop Around | text=Choose one —\n• Scry 1.\n• Look at target opponent’s hand.\nDraw a card.

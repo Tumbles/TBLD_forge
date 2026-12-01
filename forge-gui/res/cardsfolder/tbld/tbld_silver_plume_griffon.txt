@@ -1,0 +1,9 @@
+Name:Silver Plume Griffon
+ManaCost:1 W U
+Types:Creature Griffin
+PT:3/3
+K:Flying
+K:Ward:2
+T:Mode$ Attacks | ValidCard$ Card.Self | Execute$ TrigUntap | TriggerDescription$ Whenever this attacks, untap up to one target creature.
+SVar:TrigUntap:DB$ Untap | ValidTgts$ Creature | TgtPrompt$ Select up to one target creature | TargetMin$ 0 | TargetMax$ 1
+Oracle:Flying, ward 2\nWhenever this attacks, untap up to one target creature.

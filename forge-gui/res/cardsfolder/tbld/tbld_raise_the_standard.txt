@@ -1,0 +1,9 @@
+Name:Raise the Standard
+ManaCost:1 W
+Types:Sorcery
+K:Entwine:W
+A:SP$ Charm | Choices$ DBTokens,DBGain
+SVar:DBTokens:DB$ Token | TokenAmount$ 2 | TokenScript$ w_1_1_soldier | TokenOwner$ You | SpellDescription$ Create two 1/1 white Soldier tokens.
+SVar:DBGain:DB$ GainLife | Defined$ You | LifeAmount$ X | SpellDescription$ Gain 1 life for each creature you control.
+SVar:X:Count$Valid Creature.YouCtrl
+Oracle:Choose one —\n• Create two 1/1 white Soldier tokens.\n• Gain 1 life for each creature you control.\nEntwine W (Choose both if you pay the entwine cost.)

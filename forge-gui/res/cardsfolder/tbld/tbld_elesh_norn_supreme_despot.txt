@@ -1,0 +1,8 @@
+Name:Elesh Norn Supreme Despot
+ManaCost:4 W W
+Types:Legendary Creature Phyrexian Praetor
+PT:2/7
+K:Vigilance
+S:Mode$ Continuous | Affected$ Creature.YouCtrl+Other | AddPower$ 2 | Description$ Other creatures you control get +2/+0.
+S:Mode$ Continuous | Affected$ Creature.OppCtrl | AddPower$ -2 | Description$ Creatures your opponents control get -2/-0.
+Oracle:Vigilance\nOther creatures you control get +2/+0.\nCreatures your opponents control get -2/-0.

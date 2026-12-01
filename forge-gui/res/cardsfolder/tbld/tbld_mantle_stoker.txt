@@ -1,0 +1,9 @@
+Name:Mantle Stoker
+ManaCost:R R
+Types:Creature Elemental Shaman
+PT:1/1
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigEffect | TriggerDescription$ When this enters, the next time you cast a sorcery spell this turn, copy that spell.
+SVar:TrigEffect:DB$ Effect | Triggers$ NextSorcery | SpellDescription$ The next time you cast a sorcery spell this turn, copy that spell.
+SVar:NextSorcery:Mode$ SpellCast | ValidCard$ Sorcery | ValidActivatingPlayer$ You | Execute$ TrigCopy | OneOff$ True | TriggerDescription$ The next time you cast a sorcery spell this turn, copy that spell.
+SVar:TrigCopy:DB$ CopySpellAbility | Defined$ TriggeredSpellAbility | Controller$ You
+Oracle:When this enters, the next time you cast a sorcery spell this turn, copy that spell.

@@ -1,0 +1,7 @@
+Name:Smite the Insolent
+ManaCost:W
+Types:Flash Sorcery
+A:SP$ Charm | Choices$ DBPower,DBBlack
+SVar:DBPower:DB$ Destroy | ValidTgts$ Creature.powerGE3 | TgtPrompt$ Select target creature with power 3 or greater | SpellDescription$ Destroy target creature with power 3 or greater.
+SVar:DBBlack:DB$ Destroy | ValidTgts$ Creature.Black | TgtPrompt$ Select target black creature | SpellDescription$ Destroy target black creature.
+Oracle:Choose one —\n• Destroy target creature with power 3 or greater.\n• Destroy target black creature.

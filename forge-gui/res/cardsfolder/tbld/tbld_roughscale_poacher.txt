@@ -1,0 +1,8 @@
+Name:Roughscale Poacher
+ManaCost:U B
+Types:Creature Merfolk Warrior
+PT:2/2
+K:Menace
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigDestroy | TriggerDescription$ When this enters, destroy up to one target Merfolk.
+SVar:TrigDestroy:DB$ Destroy | ValidTgts$ Merfolk | TgtPrompt$ Select up to one target Merfolk | TargetMin$ 0 | TargetMax$ 1
+Oracle:Menace\nWhen this enters, destroy up to one target Merfolk.

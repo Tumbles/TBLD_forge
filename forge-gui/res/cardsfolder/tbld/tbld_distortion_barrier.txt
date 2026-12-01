@@ -1,0 +1,6 @@
+Name:Distortion Barrier
+ManaCost:4 W
+Types:Enchantment
+K:Devoid
+S:Mode$ CantAttackUnless | ValidCard$ Creature.nonColorless | Cost$ 3 | Description$ Creatures that are one or more colors can't attack unless their controller pays 3.
+Oracle:Devoid (This card has no color.)\nCreatures that are one or more colors can't attack unless their controller pays 3.

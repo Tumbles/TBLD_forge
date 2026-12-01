@@ -1956,6 +1956,53 @@ Type=Custom_Set
 1990 U Purge the Profane
 1991 R Putrid Crony
 1992 R Quell the Fierce
+1993 U Rampage of the Valkyries
+1994 U Ride Down
+1995 C Skirmish Rhino
+1996 U Unstable Obelisk
+1997 U Warleaders Helix
+1998 U Wrecking Ball
+1999 R Ardent Ritual
+2000 R Box of Mysteries
+2001 R Cackling Corsair
+2002 R Compiled Knowledge
+2003 R Conrad the First Light
+2004 R Copper-Gobbler
+2005 R Coral Barrens
+2006 R Cosmic Break
+2007 R Devotional Fervor
+2008 R Distortion Barrier
+2009 R Dominion Charm
+2010 R Elesh Norn Supreme Despot
+2011 R Elspeth Selfless Paladin
+2012 R Exciting Opportunity
+2013 R Firenado
+2014 R Hogtie
+2015 R Istaus Favor
+2016 R Listening Post
+2017 R Mantle Stoker
+2018 R Mark of Clarity
+2019 R Markov Socialite
+2020 R Raise the Standard
+2021 R Ramari Hunt Captain
+2022 R Reliquary Beholder
+2023 R Righteous Purge
+2024 R Rotting Butcher
+2025 R Roughscale Poacher
+2026 R Sailfin Merfolk
+2027 R Samrish Crackshot
+2028 R Sawtooth Wanderer
+2029 R Search and Seizure
+2030 R Silver Plume Griffon
+2031 R Smash to Pieces
+2032 R Smite the Insolent
+2033 R Snoop Around
+2034 R Strike Down
+2035 R Terminal Event
+2036 R Tigers Claw Apprentice
+2037 R Tinfeather Familiar
+2038 R Walking Beanstalk
+2039 R Wide-Eyed Remnant
 F1 L Forest
 F2 L Forest
 F3 L Forest

@@ -1,0 +1,6 @@
+Name:Listening Post
+ManaCost:no cost
+Types:Land Station
+A:AB$ Mana | Cost$ T | Produced$ C | SpellDescription$ Add C.
+A:AB$ Dig | Cost$ 2 T | DigNum$ 2 | ChangeNum$ 1 | DestinationZone$ Exile | DestinationZone2$ Library | LibraryPosition2$ 0 | SpellDescription$ Scan. (Look at the top two cards of your library and exile one of them.)
+Oracle:T: Add C.\n2, T: Scan. (Look at the top two cards of your library and exile one of them.)

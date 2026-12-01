@@ -1,0 +1,9 @@
+Name:Walking Beanstalk
+ManaCost:1 G
+Types:Creature Plant
+PT:1/1
+K:Reach
+T:Mode$ SpellCast | ValidCard$ Card.cmcGE5 | ValidActivatingPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigPut | TriggerDescription$ Whenever you cast a spell with mana value 5 or greater, put two +1/+1 counters on this and draw a card.
+SVar:TrigPut:DB$ PutCounter | Defined$ Self | CounterType$ P1P1 | CounterNum$ 2 | SubAbility$ DBDraw
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 1
+Oracle:Reach\nWhenever you cast a spell with mana value 5 or greater, put two +1/+1 counters on this and draw a card.

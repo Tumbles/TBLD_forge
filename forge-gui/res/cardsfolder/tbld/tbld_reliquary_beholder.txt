@@ -1,0 +1,8 @@
+Name:Reliquary Beholder
+ManaCost:5 U
+Types:Creature Homunculus
+PT:2/4
+K:Affinity:Island
+K:Flying
+K:Prowess
+Oracle:Affinity for Islands (This costs 1 less for each Island you control.)\nFlying, prowess

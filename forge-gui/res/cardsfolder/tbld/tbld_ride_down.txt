@@ -1,0 +1,6 @@
+Name:Ride Down
+ManaCost:R W
+Types:Flash Sorcery
+A:SP$ Pump | ValidTgts$ Creature.attacking | TgtPrompt$ Select target attacking creature | NumAtt$ +2 | KW$ Trample | SubAbility$ DBDestroy | SpellDescription$ Target attacking creature gets +2/+0 and gains trample this turn. Destroy each creature blocking it.
+SVar:DBDestroy:DB$ DestroyAll | ValidCards$ Creature.blockingTargeted
+Oracle:Target attacking creature gets +2/+0 and gains trample this turn. Destroy each creature blocking it.

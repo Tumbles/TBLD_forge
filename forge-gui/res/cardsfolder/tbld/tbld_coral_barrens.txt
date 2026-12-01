@@ -1,0 +1,6 @@
+Name:Coral Barrens
+ManaCost:no cost
+Types:Land
+A:AB$ Mana | Cost$ T | Produced$ C | SpellDescription$ Add C.
+A:AB$ Destroy | Cost$ 1 T Sac<1/CARDNAME> | ValidTgts$ Land.!hasABasicLandType | TgtPrompt$ Select target non-basic-typed land | IsPresent$ Land.YouCtrl+hasABasicLandType | PresentCompare$ GE3 | SpellDescription$ Destroy target non-basic-typed land. Activate only if you control three or more basic-typed lands.
+Oracle:T: Add C.\n1, T, Sacrifice this: Destroy target non-basic-typed land. Activate only if you control three or more basic-typed lands.

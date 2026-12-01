@@ -1,0 +1,7 @@
+Name:Markov Socialite
+ManaCost:1 WB
+Types:Creature Vampire Noble
+PT:3/1
+K:Lifelink
+A:AB$ GainLife | Cost$ 2 Sac<1/Creature> | LifeAmount$ 3 | SpellDescription$ Gain 3 life.
+Oracle:Lifelink (Damage dealt by this also causes you to gain that much life.)\n2, Sacrifice a creature: Gain 3 life.

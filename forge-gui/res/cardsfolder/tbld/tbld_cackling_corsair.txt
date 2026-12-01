@@ -1,0 +1,12 @@
+Name:Cackling Corsair
+ManaCost:B R
+Types:Creature Hyena Rogue
+PT:2/2
+T:Mode$ AttackersDeclared | AttackingPlayer$ You | TriggerZones$ Battlefield | CheckSVar$ X | SVarCompare$ GE2 | Execute$ TrigMenace | TriggerDescription$ Whenever you attack with two or more creatures, CARDNAME gains menace this turn. Exile the top card of your library. You may play it this turn.
+SVar:X:Count$AttackersDeclared
+SVar:TrigMenace:DB$ Pump | Defined$ Self | KW$ Menace | SubAbility$ DBExile
+SVar:DBExile:DB$ Dig | Defined$ You | DigNum$ 1 | ChangeNum$ All | DestinationZone$ Exile | RememberChanged$ True | SubAbility$ DBPlay
+SVar:DBPlay:DB$ Effect | RememberObjects$ Remembered | StaticAbilities$ MayPlay | ForgetOnMoved$ Exile | SubAbility$ DBCleanup
+SVar:MayPlay:Mode$ Continuous | MayPlay$ True | Affected$ Card.IsRemembered | AffectedZone$ Exile | Description$ You may play it this turn.
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:Whenever you attack with two or more creatures, this gains menace this turn. Exile the top card of your library. You may play it this turn.

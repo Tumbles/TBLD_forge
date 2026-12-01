@@ -1,0 +1,7 @@
+Name:Ardent Ritual
+ManaCost:1 B
+Types:Sorcery
+A:SP$ Mana | Produced$ B B B | SubAbility$ DBLose | SpellDescription$ Add BBB. Lose 3 life.
+SVar:DBLose:DB$ LoseLife | LifeAmount$ 3 | SubAbility$ DBEnergy
+SVar:DBEnergy:DB$ PutCounter | Defined$ You | CounterType$ ENERGY | CounterNum$ 5 | SpellDescription$ You get EEEEE (five energy counters).
+Oracle:Add BBB. Lose 3 life.\nYou get EEEEE (five energy counters).

@@ -2080,7 +2080,7 @@ tags=RAMP SPLIT
 [Box of Mysteries]
 cost=3
 type=Artifact
-text=T: Exile the top card of your library face down.\nWhen this is put into a graveyard from play, put each card exiled by this into their owner's hand.
+text=T: Exile the top card of target player's library face down.\nWhen this is put into a graveyard from play, put each card exiled by this into their owner's hand.
 rarity=Rare
 color=C
 
@@ -15835,7 +15835,7 @@ color=MRW
 
 [Ramari Hunt Captain]
 cost=UB
-type=Creature - Merfolk Scout
+type=Flash Creature - Merfolk Scout
 pt=2/2
 text=Other Merfolk you control get +1/+0.
 rarity=Rare
@@ -17003,7 +17003,7 @@ tags=SACOUTLET
 
 [Samrish Crackshot]
 cost=1W
-type=Creature - Human Soldier
+type=Flash Creature - Human Soldier
 pt=1/2
 text=First strike\nWhen this enters, another target creature you control gets +4/+0 this turn.
 rarity=Rare
@@ -18542,7 +18542,7 @@ tags=PLUSCOUNTER FUNGUS
 [Snoop Around]
 cost=U
 type=Flash Sorcery
-text=Choose one —\n• Scry 1.\n• Look at target player’s hand.\nDraw a card.
+text=Choose one —\n• Scry 1.\n• Look at target opponent’s hand.\nDraw a card.
 rarity=Rare
 color=U
 tags=ADDED NEW

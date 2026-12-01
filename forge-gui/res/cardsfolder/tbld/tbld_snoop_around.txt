@@ -1,0 +1,8 @@
+Name:Snoop Around
+ManaCost:U
+Types:Flash Sorcery
+A:SP$ Charm | Choices$ DBScry,DBLook
+SVar:DBScry:DB$ Scry | ScryNum$ 1 | SubAbility$ DBDraw | SpellDescription$ Scry 1.
+SVar:DBLook:DB$ RevealHand | ValidTgts$ Opponent | TgtPrompt$ Select target opponent | Look$ True | SubAbility$ DBDraw | SpellDescription$ Look at target opponent's hand.
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 1 | SpellDescription$ Draw a card.
+Oracle:Choose one —\n• Scry 1.\n• Look at target opponent’s hand.\nDraw a card.

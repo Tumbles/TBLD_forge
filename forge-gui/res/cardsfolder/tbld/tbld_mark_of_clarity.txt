@@ -1,0 +1,6 @@
+Name:Mark of Clarity
+ManaCost:2 W
+Types:Sorcery
+A:SP$ ChangeZone | ValidTgts$ Artifact,Enchantment | TgtPrompt$ Select target artifact or enchantment | Origin$ Battlefield | Destination$ Exile | SpellDescription$ Exile target artifact or enchantment.
+K:Flashback:3 W
+Oracle:Exile target artifact or enchantment.\nFlashback 3W (You may cast this from your graveyard for its flashback cost. Then exile it.)

@@ -1,0 +1,8 @@
+Name:Dominion Charm
+ManaCost:B G U
+Types:Flash Sorcery Charm
+A:SP$ Charm | Choices$ DBPump,DBDestroy,DBCounter
+SVar:DBPump:DB$ Pump | ValidTgts$ Creature | TgtPrompt$ Select target creature | NumAtt$ -5 | NumDef$ -5 | IsCurse$ True | SpellDescription$ Target creature gets -5/-5 this turn.
+SVar:DBDestroy:DB$ Destroy | ValidTgts$ Artifact,Enchantment | TgtPrompt$ Select target artifact or enchantment | SpellDescription$ Destroy target artifact or enchantment.
+SVar:DBCounter:DB$ Counter | TargetType$ Spell | ValidTgts$ Card.Sorcery | TgtPrompt$ Select target sorcery spell | SpellDescription$ Counter target sorcery spell.
+Oracle:Choose one —\n• Target creature gets -5/-5 this turn.\n• Destroy target artifact or enchantment.\n• Counter target sorcery spell.

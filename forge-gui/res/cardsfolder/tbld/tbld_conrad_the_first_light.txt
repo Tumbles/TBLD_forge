@@ -1,0 +1,7 @@
+Name:Conrad the First Light
+ManaCost:1 W
+Types:Legendary Creature Human Cleric
+PT:1/1
+A:AB$ Token | Cost$ 3 W W | TokenScript$ tbld_w_3_3_angel_flying_vigilance | SpellDescription$ Create a 3/3 white Angel token with flying and vigilance.
+A:AB$ PumpAll | Cost$ W Sac<1/CARDNAME> | ValidCards$ Creature.YouCtrl | NumAtt$ +1 | NumDef$ +1 | SpellDescription$ Creatures you control get +1/+1 this turn.
+Oracle:3WW: Create a 3/3 white Angel token with flying and vigilance.\nW, Sacrifice this: Creatures you control get +1/+1 this turn.

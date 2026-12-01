@@ -1,0 +1,7 @@
+Name:Smash to Pieces
+ManaCost:1 R
+Types:Flash Sorcery
+A:SP$ Destroy | ValidTgts$ Artifact | TgtPrompt$ Select target artifact | RememberDestroyed$ True | SubAbility$ DBDamage | SpellDescription$ Destroy target artifact. If you do, this deals 2 damage to its controller.
+SVar:DBDamage:DB$ DealDamage | Defined$ TargetedController | NumDmg$ 2 | ConditionDefined$ Remembered | ConditionPresent$ Card | ConditionCompare$ GE1 | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:Destroy target artifact. If you do, this deals 2 damage to its controller.

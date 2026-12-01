@@ -1,0 +1,9 @@
+Name:Copper-Gobbler
+ManaCost:1 G
+Types:Enchantment Creature Frog Elemental
+PT:1/2
+K:Reach
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Any | ValidCard$ Card.Self | Execute$ TrigTreasure | TriggerDescription$ When CARDNAME leaves play, create two Treasure tokens.
+SVar:TrigTreasure:DB$ Token | TokenAmount$ 2 | TokenScript$ c_a_treasure_sac | TokenOwner$ You
+K:Evoke:2 G
+Oracle:Reach\nWhen this leaves play, create two Treasure tokens.\nEvoke 2G (You may cast this for its evoke cost. If you do, sacrifice it when it enters.)

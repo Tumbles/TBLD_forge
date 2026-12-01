@@ -1,0 +1,5 @@
+Name:Righteous Purge
+ManaCost:W W
+Types:Sorcery
+A:SP$ ChangeZone | Cost$ W W Sac<1/Permanent> | ValidTgts$ Permanent.nonLand | TgtPrompt$ Select target nonland permanent | Origin$ Battlefield | Destination$ Exile | SpellDescription$ Exile target nonland permanent.
+Oracle:As an additional cost to cast this, sacrifice a permanent.\nExile target nonland permanent.

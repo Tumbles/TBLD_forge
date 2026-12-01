@@ -1,0 +1,6 @@
+Name:Compiled Knowledge
+ManaCost:U U
+Types:Flash Sorcery
+A:SP$ Draw | NumCards$ X | SpellDescription$ Draw cards equal to the number of cards named Compiled Knowledge in all graveyards plus one.
+SVar:X:Count$ValidGraveyard Card.namedCompiled Knowledge/Plus.1
+Oracle:Draw cards equal to the number of cards named Compiled Knowledge in all graveyards plus one.
