@@ -41,6 +41,10 @@ Run on Brett's PC with the real pool: the site on :3000, this server on :8095, t
 - Nothing needed fixing on the server or the site. The stalls seen were the bot's: a targeted trigger (Crackling Cyclops: "target Giant") or an Aura (Blanchwood Armor) after the bot picked the opponent; a person picks a creature or cancels.
 - Not checked: Firefox (Brett's browser; only Chromium is installed for Playwright), sideboarding and a reconnect in the middle of a game on the real pool (reconnect was checked with the earlier fixture decks).
 
+## Deploying (2026-12-01)
+
+Use `tbld-e2e/supervisor.ps1` (see CLAUDE.md, "Deploying the game servers"): copy the new jar to `C:UsersTumbles	ools	bld-onlinedrop	bld-server.new.jar` and nothing else. It supersedes the manual restart steps above.
+
 ## Not done
 
 - Item 8 (Duplex). Items 6 and 7 were finished on 2026-11-29: the ready countdown (`readySeconds`), no drawn matches, sideboarding between games with its timer (`sideboardSeconds`) and the client's sideboarding panel (click a card to move one copy; Confirm; Reset). Tested with bots in `TbldOnlineMatchTest`; not yet tried by a person.
