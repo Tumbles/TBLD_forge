@@ -393,6 +393,35 @@ public class TbldOnlineMatchTest extends AITest {
         AssertJUnit.assertTrue(html.contains("t: \"ready\""));
     }
 
+    /** A syntax error in the client script kills the whole client, so the bundled scripts must parse. Skipped without node. */
+    @Test
+    public void bundledClientScriptsParse() throws Exception {
+        final String html;
+        try (var in = TbldWebServer.class.getResourceAsStream("/tbld/web/index.html")) {
+            AssertJUnit.assertNotNull("the game client is bundled", in);
+            html = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        }
+        try {
+            new ProcessBuilder("node", "-v").redirectErrorStream(true).start().waitFor();
+        } catch (final java.io.IOException e) {
+            throw new org.testng.SkipException("node is not on the PATH");
+        }
+        final java.util.regex.Matcher m = java.util.regex.Pattern.compile("<script(?![^>]*src=)[^>]*>(.*?)</script>", java.util.regex.Pattern.DOTALL).matcher(html);
+        int n = 0;
+        while (m.find()) {
+            final java.nio.file.Path f = java.nio.file.Files.createTempFile("tbld-client-" + n++, ".js");
+            try {
+                java.nio.file.Files.writeString(f, m.group(1), java.nio.charset.StandardCharsets.UTF_8);
+                final Process p = new ProcessBuilder("node", "--check", f.toString()).redirectErrorStream(true).start();
+                final String out = new String(p.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+                AssertJUnit.assertEquals("client script " + n + " does not parse:\n" + out, 0, p.waitFor());
+            } finally {
+                java.nio.file.Files.deleteIfExists(f);
+            }
+        }
+        AssertJUnit.assertTrue("the client has a script", n > 0);
+    }
+
     private static JsonObject choice(final JsonObject main) {
         final JsonObject o = new JsonObject();
         o.addProperty("t", "sideboard");
