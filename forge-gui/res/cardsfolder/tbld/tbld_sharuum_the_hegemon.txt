@@ -1,0 +1,10 @@
+Name:Sharuum the Hegemon
+ManaCost:3 W U B
+Types:Legendary Artifact Creature Sphinx
+PT:5/5
+K:Flying
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigChoose | TriggerDescription$ When this enters, create a token that's a copy of a nonlegendary artifact card in your graveyard or a nonlegendary artifact you control.
+SVar:TrigChoose:DB$ ChooseCard | Defined$ You | Choices$ Artifact.nonLegendary+YouOwn,Artifact.nonLegendary+YouCtrl | ChoiceZone$ Graveyard,Battlefield | Mandatory$ True | ChoiceTitle$ Choose a nonlegendary artifact card in your graveyard or a nonlegendary artifact you control | SubAbility$ DBCopy
+SVar:DBCopy:DB$ CopyPermanent | Defined$ ChosenCard | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearChosenCard$ True
+Oracle:Flying\nWhen this enters, create a token that’s a copy of a nonlegendary artifact card in your graveyard or a nonlegendary artifact you control.

@@ -1,0 +1,11 @@
+Name:Liliana Master of the Veil
+ManaCost:1 B B
+Types:Legendary Creature Human Wizard
+PT:3/1
+K:Ward:Discard<1/Card>
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigZombie | TriggerDescription$ When this enters and at your upkeep, create a 2/2 black Zombie token with decayed.
+T:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigZombie | Secondary$ True | TriggerDescription$ When this enters and at your upkeep, create a 2/2 black Zombie token with decayed.
+SVar:TrigZombie:DB$ Token | TokenScript$ b_2_2_zombie_decayed | TokenOwner$ You
+A:AB$ Pump | Cost$ 2 B Sac<X/Creature.Other/other creature> | ValidTgts$ Creature | NumAtt$ -X | NumDef$ -X | IsCurse$ True | SpellDescription$ Target creature gets -X/-X this turn.
+SVar:X:Count$xPaid
+Oracle:Ward—Discard a card.\nWhen this enters and at your upkeep, create a 2/2 black Zombie token with decayed. (It can’t block. When it attacks, sacrifice it at end of combat.)\n2B, Sacrifice X other creatures: Target creature gets -X/-X this turn.

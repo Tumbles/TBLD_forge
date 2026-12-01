@@ -1,0 +1,6 @@
+Name:Urban Planning
+ManaCost:2G 2G
+Types:Flash Sorcery
+A:SP$ ChangeZone | Origin$ Library | Destination$ Hand | ChangeType$ Land.hasABasicLandType | ChangeNum$ 1 | Reveal$ True | SubAbility$ DBPut | SpellDescription$ Search your library for a basic-typed land card, reveal it, and put it into your hand. You may put a land card from your hand into play tapped.
+SVar:DBPut:DB$ ChangeZone | Origin$ Hand | Destination$ Battlefield | ChangeType$ Land.YouCtrl | Hidden$ True | Optional$ True | Tapped$ True
+Oracle:(This has mana value 4.)\nSearch your library for a basic-typed land card, reveal it, and put it into your hand.\nYou may put a land card from your hand into play tapped.

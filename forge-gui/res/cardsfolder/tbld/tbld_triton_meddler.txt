@@ -1,0 +1,8 @@
+Name:Triton Meddler
+ManaCost:W U
+Types:Creature Merfolk Wizard
+PT:2/2
+K:ETBReplacement:Other:DBNameCard
+SVar:DBNameCard:DB$ NameCard | Defined$ You | ValidCards$ Card.nonLand | ValidDescription$ nonland | SpellDescription$ As CARDNAME enters, choose a nonland card name.
+S:Mode$ CantBeCast | ValidCard$ Card.NamedCard | Caster$ Player | Description$ The named card can't be played.
+Oracle:As this enters, choose a nonland card name.\nThe named card cant be played.

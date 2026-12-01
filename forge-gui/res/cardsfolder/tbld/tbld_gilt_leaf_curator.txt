@@ -1,0 +1,7 @@
+Name:Gilt-Leaf Curator
+ManaCost:G
+Types:Creature Elf Shaman
+PT:1/1
+A:AB$ Mana | Cost$ T | Produced$ C | SpellDescription$ Add C.
+A:AB$ Token | Cost$ 2 G T Sac<1/Land> | TokenAmount$ 2 | TokenScript$ g_1_1_elf_warrior | TokenOwner$ You | SpellDescription$ Create two 1/1 green Elf Warrior tokens.
+Oracle:T: Add C.\n2G, T, Sacrifice a land: Create two 1/1 green Elf Warrior tokens.

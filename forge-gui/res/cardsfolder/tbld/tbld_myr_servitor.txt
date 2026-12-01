@@ -1,0 +1,7 @@
+Name:Myr Servitor
+ManaCost:1
+Types:Artifact Creature Myr
+PT:1/1
+T:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigReturn | TriggerDescription$ At your upkeep, return target Myr card with mana value 1 from your graveyard to play.
+SVar:TrigReturn:DB$ ChangeZone | Origin$ Graveyard | Destination$ Battlefield | ValidTgts$ Card.Myr+cmcEQ1+YouOwn | TgtPrompt$ Select target Myr card with mana value 1 in your graveyard
+Oracle:At your upkeep, return target Myr card with mana value 1 from your graveyard to play.

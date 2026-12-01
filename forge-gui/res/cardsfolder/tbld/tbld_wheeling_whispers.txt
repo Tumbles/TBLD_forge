@@ -1,0 +1,8 @@
+Name:Wheeling Whispers
+ManaCost:2 U U
+Types:Sorcery
+A:SP$ ChangeZoneAll | ChangeType$ Card | Origin$ Hand,Graveyard | Destination$ Library | Shuffle$ True | SubAbility$ DBDraw | SpellDescription$ Each player shuffles their hand and graveyard into their library, then draws seven cards.
+SVar:DBDraw:DB$ Draw | Defined$ Player | NumCards$ 7 | SubAbility$ DBExile
+SVar:DBExile:DB$ ChangeZone | Defined$ Self | Origin$ Stack | Destination$ Exile
+K:Transmute:U U
+Oracle:Each player shuffles their hand and graveyard into their library, then draws seven cards.\nExile this.\nTransmute UU (UU, Exile this from your hand: Search your library for a card with the same mana value as this, reveal it, and put it into your hand. Can’t transmute at flash speed.)

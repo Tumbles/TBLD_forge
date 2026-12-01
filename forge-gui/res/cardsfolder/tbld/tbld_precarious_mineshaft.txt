@@ -1,0 +1,8 @@
+Name:Precarious Mineshaft
+ManaCost:no cost
+Types:Land
+A:AB$ Mana | Cost$ T | Produced$ C | SpellDescription$ Add C.
+A:AB$ Destroy | Cost$ 1 T Sac<1/CARDNAME> | ValidTgts$ Land.OppCtrl | TgtPrompt$ Select target land an opponent controls | SubAbility$ DBSearch | SpellDescription$ Destroy target land an opponent controls. That player searches their library for a basic-typed land card and puts it into play tapped. Create a tapped Treasure token.
+SVar:DBSearch:DB$ ChangeZone | Origin$ Library | Destination$ Battlefield | ChangeType$ Land.hasABasicLandType | ChangeNum$ 1 | Tapped$ True | DefinedPlayer$ TargetedController | Chooser$ TargetedController | SubAbility$ DBTreasure
+SVar:DBTreasure:DB$ Token | TokenScript$ c_a_treasure_sac | TokenOwner$ You | TokenTapped$ True
+Oracle:T: Add C.\n1, T, Sacrifice this: Destroy target land an opponent controls. That player searches their library for a basic-typed land card and puts it into play tapped. Create a tapped Treasure token.

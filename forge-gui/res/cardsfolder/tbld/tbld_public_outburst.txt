@@ -1,0 +1,7 @@
+Name:Public Outburst
+ManaCost:2 R R R
+Types:Sorcery
+K:Convoke
+A:SP$ DealDamage | ValidTgts$ Any | TgtPrompt$ Select any target | NumDmg$ 5 | SpellDescription$ This deals 5 damage to any target.
+K:Jump-start
+Oracle:Convoke (Each creature you tap while casting this pays for 1 or one mana of that creature’s color.)\nThis deals 5 damage to any target.\nJump-start (You may cast this from your graveyard by discarding a card in addition to paying its other costs. Then exile this.)

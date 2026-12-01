@@ -1,0 +1,10 @@
+Name:Swarm Sluiceway
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ CARDNAME enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+A:AB$ Mana | Cost$ 1 T | Produced$ B G | SpellDescription$ Add BG.
+A:AB$ Draw | Cost$ B G T Sac<1/CARDNAME> Sac<1/Creature/creature> | NumCards$ X | SubAbility$ DBGain | SorcerySpeed$ True | SpellDescription$ Draw X cards and gain X life, where X is the sacrificed creature's power. Can't be activated at flash speed.
+SVar:DBGain:DB$ GainLife | LifeAmount$ X
+SVar:X:Sacrificed$CardPower
+Oracle:This enters tapped.\n1, T: Add BG.\nBG, T, Sacrifice this and a creature: Draw X cards and gain X life, where X is the sacrificed creature's power. Can't be activated at flash speed.

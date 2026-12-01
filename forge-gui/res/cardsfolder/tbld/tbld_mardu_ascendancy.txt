@@ -1,0 +1,8 @@
+Name:Mardu Ascendancy
+ManaCost:R W B
+Types:Enchantment
+K:etbCounter:HORDE:1
+A:AB$ PumpAll | Cost$ SubCounter<1/HORDE> | ValidCards$ Creature.YouCtrl | KW$ Indestructible | SpellDescription$ Creatures you control gain indestructible this turn.
+T:Mode$ Attacks | ValidCard$ Creature.!token+YouCtrl | TriggerZones$ Battlefield | Execute$ TrigToken | TriggerDescription$ Whenever a nontoken creature you control attacks, create a 1/1 black Goblin Warrior token with menace that's tapped and attacking.
+SVar:TrigToken:DB$ Token | TokenScript$ tbld_b_1_1_goblin_warrior_menace | TokenOwner$ You | TokenTapped$ True | TokenAttacking$ True
+Oracle:This enters with a horde counter.\nRemove a horde counter from this: Creatures you control gain indestructible this turn.\nWhenever a nontoken creature you control attacks, create a 1/1 black Goblin Warrior token with menace that’s tapped and attacking.

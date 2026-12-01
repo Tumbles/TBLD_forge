@@ -1136,7 +1136,7 @@ tags=PLUSCOUNTER PLANT
 [Axe of the Rime]
 cost=2
 type=Artifact - Equipment
-text=Equipped creature gets +2/+2.\nWhenever equipped creature deals combat damage to an opponent, draw a card and two target permanents don’t untap during their controller’s next untap step.\nEquip 3 (3: Attach to target creature you control. Can’t be activated at flash speed.)
+text=Equipped creature gets +2/+2.\nWhenever equipped creature deals combat damage to an opponent, draw a card and two target permanents don’t untap during their controller’s next untap step.\nEquip 3 (3: Attach to target creature you control. Can’t equip at flash speed.)
 rarity=Rare
 color=C
 
@@ -1469,7 +1469,7 @@ color=G
 cost=1B
 type=Legendary Creature - Bird Wizard
 pt=2/2
-text=Zombies you control have deathtouch.\nWhenever a Zombie enters under your control for the first time each turn, create a 2/2 black Zombie token with decayed. (It can't block. When it attacks, sacrifice it at end of combat.)
+text=Zombies you control have deathtouch.\nWhenever a non-Zombie creature dies, you may pay B. If you do, create a 2/2 black Zombie token with decayed. (It can’t block. When it attacks, sacrifice it at end of combat.)
 rarity=Rare
 color=B
 tags=ZOMBIE
@@ -3738,7 +3738,7 @@ color=R
 
 [Curse-Blood Morrigan]
 cost=1BB
-type=Creature - Human Rogue
+type=Legendary Creature - Human Rogue
 pt=2/2
 text=Menace, deathtouch\nWhenever a creature an opponent controls dies, that player loses 2 life and you gain 2 life.
 rarity=Rare
@@ -8824,7 +8824,7 @@ tags=CHANGED NEW
 cost=2GG
 type=Creature - Spider
 pt=4/4
-text=When this enters, sacrifice a land.\nExile two land cards from your graveyard: Return this card from your graveyard to your hand.
+text=Reach\nWhen this enters, sacrifice a land.\nExile two land cards from your graveyard: Return this card from your graveyard to your hand.
 rarity=Rare
 color=G
 
@@ -17046,7 +17046,7 @@ color=W
 
 [Sandsteppe Citadel]
 type=Land
-text=This enters tapped.\n2, T: Add BGW.\nWhen this enters, scan. (Look at the top two cards of your library and exile one of them.)
+text=This enters tapped.\nT: Add B, G, or W.\nWhen this enters, scan. (Look at the top two cards of your library and exile one of them.)
 rarity=Uncommon
 color=HWBG
 
@@ -22297,7 +22297,7 @@ tags=PLUSCOUNTER XCOST
 cost=W
 type=Creature - Human Warrior
 pt=1/1
-text=First strike\nAt each beginning of combat, target Zombie you control gets +1/+0 this turn.\nEmbalm 2W (2W, Exile this from your graveyard: Create a token that's a copy of it, except it's a white Zombie. Embalm only during your turn.)
+text=First strike\nAt each beginning of combat, target Zombie you control gets +1/+0 this turn.\nEmbalm 2W (2W, Exile this from your graveyard: Create a token that's a copy of it, except it's a white Zombie with no mana cost. Embalm only during your turn.)
 rarity=Rare
 color=W
 tags=ZOMBIE
@@ -22684,7 +22684,7 @@ color=R
 [Wheeling Whispers]
 cost=2UU
 type=Sorcery
-text=Each player shuffles their hand and graveyard into their library, then draws seven cards.\nTransmute UU (UU, Exile this from your hand: Search your library for a card with the same mana value as this, reveal it, and put it into your hand. Can’t transmute at flash speed.)
+text=Each player shuffles their hand and graveyard into their library, then draws seven cards.\nExile this.\nTransmute UU (UU, Exile this from your hand: Search your library for a card with the same mana value as this, reveal it, and put it into your hand. Can’t transmute at flash speed.)
 rarity=Rare
 color=U
 

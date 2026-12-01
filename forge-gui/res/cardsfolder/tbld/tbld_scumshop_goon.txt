@@ -1,0 +1,7 @@
+Name:Scumshop Goon
+ManaCost:B
+Types:Creature Rat Warrior
+PT:1/2
+A:AB$ LoseLife | Cost$ Sac<1/CARDNAME> | Defined$ Player.Opponent | LifeAmount$ X | SpellDescription$ Each opponent loses life equal to this creature's power.
+SVar:X:Count$CardPower
+Oracle:Sacrifice this: Each opponent loses life equal to this creature's power.

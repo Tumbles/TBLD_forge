@@ -1,0 +1,8 @@
+Name:Patience Charm
+ManaCost:W U
+Types:Flash Sorcery Charm
+A:SP$ Charm | Choices$ DBScry,DBCounter,DBWall
+SVar:DBScry:DB$ Scry | ScryNum$ 5 | SpellDescription$ Scry 5.
+SVar:DBCounter:DB$ Counter | TargetType$ Spell | TgtPrompt$ Select target spell | ValidTgts$ Card | UnlessCost$ 1 | SpellDescription$ Counter target spell unless its controller pays 1.
+SVar:DBWall:DB$ Token | TokenScript$ tbld_w_0_5_wall_flying_defender | TokenOwner$ You | SpellDescription$ Create a 0/5 white Wall token with flying and defender.
+Oracle:Choose one —\n• Scry 5.\n• Counter target spell unless its controller pays 1.\n• Create a 0/5 white Wall token with flying and defender.

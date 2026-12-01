@@ -1,0 +1,9 @@
+Name:Homesteader Tarantula
+ManaCost:2 G G
+Types:Creature Spider
+PT:4/4
+K:Reach
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigSac | TriggerDescription$ When this enters, sacrifice a land.
+SVar:TrigSac:DB$ Sacrifice | SacValid$ Land | Defined$ You
+A:AB$ ChangeZone | Cost$ ExileFromGrave<2/Land> | ActivationZone$ Graveyard | Origin$ Graveyard | Destination$ Hand | Defined$ Self | SpellDescription$ Return this card from your graveyard to your hand.
+Oracle:Reach\nWhen this enters, sacrifice a land.\nExile two land cards from your graveyard: Return this card from your graveyard to your hand.

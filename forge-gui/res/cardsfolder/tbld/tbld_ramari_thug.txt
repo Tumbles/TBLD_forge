@@ -1,0 +1,9 @@
+Name:Ramari Thug
+ManaCost:B
+Types:Creature Merfolk Warrior
+PT:1/2
+T:Mode$ Phase | Phase$ End of Turn | TriggerZones$ Battlefield | Execute$ TrigDrain | TriggerDescription$ At each end step, each opponent that lost life this turn loses 1 life and you gain that much life.
+SVar:TrigDrain:DB$ RepeatEach | RepeatPlayers$ Player.Opponent+LostLifeThisTurn | RepeatSubAbility$ DBLose
+SVar:DBLose:DB$ LoseLife | Defined$ Remembered | LifeAmount$ 1 | SubAbility$ DBGain
+SVar:DBGain:DB$ GainLife | Defined$ You | LifeAmount$ 1
+Oracle:At each end step, each opponent that lost life this turn loses 1 life and you gain that much life.

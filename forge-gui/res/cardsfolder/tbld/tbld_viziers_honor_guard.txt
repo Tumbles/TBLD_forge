@@ -1,0 +1,9 @@
+Name:Viziers Honor Guard
+ManaCost:W
+Types:Creature Human Warrior
+PT:1/1
+K:First Strike
+T:Mode$ Phase | Phase$ BeginCombat | TriggerZones$ Battlefield | Execute$ TrigPump | TriggerDescription$ At each beginning of combat, target Zombie you control gets +1/+0 this turn.
+SVar:TrigPump:DB$ Pump | ValidTgts$ Zombie.YouCtrl | TgtPrompt$ Select target Zombie you control | NumAtt$ +1
+K:Embalm:2 W
+Oracle:First strike\nAt each beginning of combat, target Zombie you control gets +1/+0 this turn.\nEmbalm 2W (2W, Exile this from your graveyard: Create a token that's a copy of it, except it's a white Zombie with no mana cost. Embalm only during your turn.)

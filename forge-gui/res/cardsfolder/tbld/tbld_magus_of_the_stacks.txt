@@ -1,0 +1,9 @@
+Name:Magus of the Stacks
+ManaCost:1 R R
+Types:Creature Human Wizard
+PT:3/4
+A:AB$ PutCounter | Cost$ T | CounterType$ P1P1 | CounterNum$ 1 | SpellDescription$ Put a +1/+1 counter on this.
+T:Mode$ Phase | Phase$ Upkeep | TriggerZones$ Battlefield | Execute$ TrigSac | TriggerDescription$ At each player's upkeep, that player sacrifices a permanent for each +1/+1 counter this has.
+SVar:TrigSac:DB$ Sacrifice | Defined$ TriggeredPlayer | SacValid$ Permanent | Amount$ X
+SVar:X:Count$CardCounters.P1P1
+Oracle:T: Put a +1/+1 counter on this.\nAt each player's upkeep, that player sacrifices a permanent for each +1/+1 counter this has.

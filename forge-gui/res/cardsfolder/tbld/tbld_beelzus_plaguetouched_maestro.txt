@@ -1,0 +1,8 @@
+Name:Beelzus Plaguetouched Maestro
+ManaCost:1 B
+Types:Legendary Creature Bird Wizard
+PT:2/2
+S:Mode$ Continuous | Affected$ Zombie.YouCtrl | AddKeyword$ Deathtouch | Description$ Zombies you control have deathtouch.
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Creature.nonZombie | TriggerZones$ Battlefield | Execute$ TrigZombie | TriggerDescription$ Whenever a non-Zombie creature dies, you may pay B. If you do, create a 2/2 black Zombie token with decayed.
+SVar:TrigZombie:DB$ Token | TokenScript$ b_2_2_zombie_decayed | TokenOwner$ You | UnlessCost$ B | UnlessPayer$ You | UnlessSwitched$ True
+Oracle:Zombies you control have deathtouch.\nWhenever a non-Zombie creature dies, you may pay B. If you do, create a 2/2 black Zombie token with decayed. (It can’t block. When it attacks, sacrifice it at end of combat.)

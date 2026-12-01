@@ -1,0 +1,10 @@
+Name:Queen of the Hive
+ManaCost:2 B G
+Types:Creature Insect
+PT:2/3
+K:Flying
+K:Deathtouch
+T:Mode$ DamageDone | ValidSource$ Card.Self | ValidTarget$ Player | Execute$ TrigToken | TriggerZones$ Battlefield | TriggerDescription$ Whenever Queen of the Hive deals damage to a player, create a 1/1 green Insect creature token for each Insect you control.
+SVar:TrigToken:DB$ Token | TokenAmount$ X | TokenScript$ g_1_1_insect | TokenOwner$ You
+SVar:X:Count$Valid Insect.YouCtrl
+Oracle:Flying, deathtouch\nWhenever Queen of the Hive deals damage to a player, create a 1/1 green Insect creature token for each Insect you control.

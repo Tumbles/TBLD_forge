@@ -1,0 +1,12 @@
+Name:Ilsun Keep Bonedragon
+ManaCost:1 U B R
+Types:Creature Zombie Dragon
+PT:0/0
+K:Hexproof
+R:Event$ Counter | ValidCard$ Card.Self | ValidSA$ Spell | Layer$ CantHappen | Description$ This spell can't be countered.
+K:etbCounter:P1P1:6
+T:Mode$ SpellCast | ValidCard$ Sorcery | ValidActivatingPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigPut | TriggerDescription$ Whenever you cast a sorcery spell, put a +1/+1 counters on this.
+SVar:TrigPut:DB$ PutCounter | Defined$ Self | CounterType$ P1P1 | CounterNum$ 1
+T:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigRemove | TriggerDescription$ At your upkeep, remove two +1/+1 counters from this.
+SVar:TrigRemove:DB$ RemoveCounter | Defined$ Self | CounterType$ P1P1 | CounterNum$ 2
+Oracle:Hexproof\nThis spell can’t be countered.\nThis enters with six +1/+1 counters.\nWhenever you cast a sorcery spell, put a +1/+1 counters on this.\nAt your upkeep, remove two +1/+1 counters from this.

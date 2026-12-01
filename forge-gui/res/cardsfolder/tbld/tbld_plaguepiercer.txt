@@ -1,0 +1,12 @@
+Name:Plaguepiercer
+ManaCost:1 B
+Types:Creature Horror
+PT:1/1
+T:Mode$ Attacks | ValidCard$ Card.Self | OptionalDecider$ You | Execute$ TrigStun | TriggerDescription$ When this attacks, you may put a stun counter on it. If you do, it gains menace this turn.
+SVar:TrigStun:DB$ PutCounter | Defined$ Self | CounterType$ STUN | CounterNum$ 1 | RememberPut$ True | SubAbility$ DBMenace
+SVar:DBMenace:DB$ Pump | Defined$ Self | KW$ Menace | ConditionDefined$ Remembered | ConditionPresent$ Card | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+R:Event$ DamageDone | ActiveZones$ Battlefield | ValidSource$ Card.Self | ValidTarget$ Player | ReplaceWith$ DBBlight | Description$ If this would deal damage to a player, that player creates that many Blight tokens instead.
+SVar:DBBlight:DB$ Token | TokenAmount$ Y | TokenScript$ tbld_e_blight | TokenOwner$ ReplacedTarget
+SVar:Y:ReplaceCount$DamageAmount
+Oracle:When this attacks, you may put a stun counter on it. If you do, it gains menace this turn. (If a permanent with a stun counter would become untapped, remove one from it instead.)\nIf this would deal damage to a player, that player creates that many Blight tokens instead. (They are enchantments with “At your end step, lose 1 life” and “2: Exile this.”)

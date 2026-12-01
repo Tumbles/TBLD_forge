@@ -1,0 +1,7 @@
+Name:Rageboiler of Mogis
+ManaCost:2 R
+Types:Enchantment Creature Minotaur
+PT:2/3
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Enchantment.YouCtrl | TriggerZones$ Battlefield | Execute$ TrigPump | TriggerDescription$ Constellation — Whenever this or another enchantment enters under your control, target creature gains double strike this turn.
+SVar:TrigPump:DB$ Pump | ValidTgts$ Creature | TgtPrompt$ Select target creature | KW$ Double Strike
+Oracle:Constellation — Whenever this or another enchantment enters under your control, target creature gains double strike this turn.

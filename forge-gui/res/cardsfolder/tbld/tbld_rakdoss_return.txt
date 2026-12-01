@@ -1,0 +1,7 @@
+Name:Rakdoss Return
+ManaCost:X B R
+Types:Sorcery
+A:SP$ DealDamage | Cost$ X B R | ValidTgts$ Opponent | TgtPrompt$ Select target opponent | NumDmg$ X | SubAbility$ DBDiscard | SpellDescription$ This deals X damage to target opponent. That player discards X cards.
+SVar:DBDiscard:DB$ Discard | Defined$ Targeted | NumCards$ X | Mode$ TgtChoose
+SVar:X:Count$xPaid
+Oracle:This deals X damage to target opponent. That player discards X cards.

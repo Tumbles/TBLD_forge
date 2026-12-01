@@ -1,0 +1,9 @@
+Name:Brine Kelpie
+ManaCost:1 U
+Types:Flash Creature Elemental
+PT:1/1
+K:Ward:4
+T:Mode$ Attacks | ValidCard$ Card.Self | Execute$ TrigUnblock | TriggerDescription$ Whenever this attacks, target creature can't be blocked this turn.
+SVar:TrigUnblock:DB$ Effect | ValidTgts$ Creature | TgtPrompt$ Select target creature | RememberObjects$ Targeted | ExileOnMoved$ Battlefield | StaticAbilities$ Unblockable | StackDescription$ {c:Targeted} can't be blocked this turn.
+SVar:Unblockable:Mode$ CantBlockBy | ValidAttacker$ Card.IsRemembered | Description$ This creature can't be blocked this turn.
+Oracle:Ward 4 (Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays 4.)\nWhenever this attacks, target creature can’t be blocked this turn.

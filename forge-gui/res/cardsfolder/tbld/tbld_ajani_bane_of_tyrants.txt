@@ -1,0 +1,11 @@
+Name:Ajani Bane of Tyrants
+ManaCost:W W
+Types:Legendary Creature Cat Warrior
+PT:1/2
+K:Double Strike
+T:Mode$ Attacks | ValidCard$ Card.Self | CheckSVar$ X | SVarCompare$ LTY | Execute$ TrigGain | TriggerDescription$ Whenever this attacks, if your life total is lower than defending player's life total, gain 2 life and put a +1/+1 counter on this.
+SVar:TrigGain:DB$ GainLife | LifeAmount$ 2 | SubAbility$ DBCounter
+SVar:DBCounter:DB$ PutCounter | Defined$ Self | CounterType$ P1P1 | CounterNum$ 1
+SVar:X:Count$YourLifeTotal
+SVar:Y:TriggeredDefendingPlayer$LifeTotal
+Oracle:Double strike\nWhenever this attacks, if your life total is lower than defending player's life total, gain 2 life and put a +1/+1 counter on this.

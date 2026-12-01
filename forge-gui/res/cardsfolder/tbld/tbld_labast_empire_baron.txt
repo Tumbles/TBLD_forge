@@ -1,0 +1,9 @@
+Name:Labast Empire Baron
+ManaCost:1 W W
+Types:Creature Human Noble
+PT:2/2
+T:Mode$ SpellCast | ValidCard$ Card.nonWhite | TriggerZones$ Battlefield | Execute$ TrigDraw | TriggerDescription$ Whenever a player casts a nonwhite spell, they may pay 1. If they don't, each other player draws a card.
+SVar:TrigDraw:DB$ Draw | Defined$ Player.!TriggeredActivator | NumCards$ 1 | UnlessCost$ 1 | UnlessPayer$ TriggeredActivator
+T:Mode$ Drawn | ValidCard$ Card.YouCtrl | Number$ 2 | TriggerZones$ Battlefield | Execute$ TrigTreasure | TriggerDescription$ Whenever you draw your second card each turn, create a Treasure token.
+SVar:TrigTreasure:DB$ Token | TokenScript$ c_a_treasure_sac | TokenOwner$ You
+Oracle:Whenever a player casts a nonwhite spell, they may pay 1. If they don't, each other player draws a card.\nWhenever you draw your second card each turn, create a Treasure token.

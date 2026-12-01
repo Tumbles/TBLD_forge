@@ -1,0 +1,8 @@
+Name:Mox Tantalite
+ManaCost:no cost
+Types:Legendary Artifact
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ CARDNAME enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+K:etbCounter:STUN:3
+A:AB$ Mana | Cost$ T | Produced$ Any | SpellDescription$ Add one mana of any color.
+Oracle:This enters tapped with three stun counters. (If a permanent with a stun counter would become untapped, remove one from it instead.)\nT: Add one mana of any color.

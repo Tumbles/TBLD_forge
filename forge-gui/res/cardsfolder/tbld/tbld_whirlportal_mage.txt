@@ -1,0 +1,9 @@
+Name:Whirlportal Mage
+ManaCost:W U
+Types:Flash Creature Merfolk Wizard
+PT:2/2
+A:AB$ Effect | Cost$ 2 U | ValidTgts$ Creature.Merfolk | TgtPrompt$ Select target Merfolk | RememberObjects$ Targeted | ExileOnMoved$ Battlefield | StaticAbilities$ Unblockable | AILogic$ MakeUnblockable | StackDescription$ {c:Targeted} can't be blocked this turn. | SpellDescription$ Target Merfolk can't be blocked this turn.
+SVar:Unblockable:Mode$ CantBlockBy | ValidAttacker$ Card.IsRemembered | Description$ This creature can't be blocked this turn.
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigReturn | TriggerDescription$ When this enters, return any number of other creatures you control to their owner's hand.
+SVar:TrigReturn:DB$ ChangeZone | Origin$ Battlefield | Destination$ Hand | ChangeType$ Creature.YouCtrl+Other | ChangeNum$ 99 | Hidden$ True | Chooser$ You | SelectPrompt$ Choose any number of other creatures you control
+Oracle:2U: Target Merfolk can’t be blocked this turn.\nWhen this enters, return any number of other creatures you control to their owner’s hand.

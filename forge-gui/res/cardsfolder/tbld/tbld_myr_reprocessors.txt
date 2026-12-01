@@ -1,0 +1,9 @@
+Name:Myr Reprocessors
+ManaCost:1
+Types:Artifact Creature Myr
+PT:1/1
+T:Mode$ Phase | Phase$ End of Turn | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigSac | TriggerDescription$ At your end step, sacrifice a non-Treasure artifact. Then you get E (an energy counter) and create a Treasure token.
+SVar:TrigSac:DB$ Sacrifice | SacValid$ Artifact.nonTreasure | Defined$ You | SubAbility$ DBEnergy
+SVar:DBEnergy:DB$ PutCounter | Defined$ You | CounterType$ ENERGY | CounterNum$ 1 | SubAbility$ DBTreasure
+SVar:DBTreasure:DB$ Token | TokenScript$ c_a_treasure_sac | TokenOwner$ You
+Oracle:At your end step, sacrifice a non-Treasure artifact. Then you get E (an energy counter) and create a Treasure token. (It’s an artifact with “T, Sacrifice this: Add one mana of any color.”)

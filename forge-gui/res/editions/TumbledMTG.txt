@@ -1664,6 +1664,53 @@ Type=Custom_Set
 1697 R The Archive of Kariro
 1698 R Tranquil Soul
 1699 R Volcanic Discharge
+1700 R Ajani Bane of Tyrants
+1701 R Axe of the Rime
+1702 R Beelzus Plaguetouched Maestro
+1703 R Bitterwhelk
+1704 R Brine Kelpie
+1705 R Curse-Blood Morrigan
+1706 R Garruk Savage Hunter
+1707 R Gilt-Leaf Curator
+1708 R Hateful Monolith
+1709 R Haunted Woodland
+1710 R Homesteader Tarantula
+1711 R Ilsun Keep Bonedragon
+1712 R Labast Empire Baron
+1713 R Liliana Master of the Veil
+1714 R Magus of the Stacks
+1715 U Mardu Ascendancy
+1716 U Mox Tantalite
+1717 R Myr Reprocessors
+1718 U Myr Servitor
+1719 R Nyx Channeler
+1720 R Oona Mother of all Fae
+1721 R Patience Charm
+1722 R Plaguepiercer
+1723 R Porous Aquifer
+1724 R Prairie Lodge
+1725 R Precarious Mineshaft
+1726 R Public Outburst
+1727 R Queen of the Hive
+1728 R Rageboiler of Mogis
+1729 C Rakdoss Return
+1730 R Ramari Thug
+1731 U Rubblebelt Runner
+1732 U Sandsteppe Citadel
+1733 R Scumshop Goon
+1734 U Sharuum the Hegemon
+1735 R Shockmaw Scourge
+1736 C Simic Growth Chamber
+1737 R Swarm Sluiceway
+1738 R Titanfall
+1739 R Triton Meddler
+1740 R Urban Planning
+1741 R Vernadi Caryatid
+1742 R Viziers Honor Guard
+1743 R Wartorn Field
+1744 R Wheeling Whispers
+1745 R Whirlportal Mage
+1746 R Wilted Lotus
 F1 L Forest
 F2 L Forest
 F3 L Forest

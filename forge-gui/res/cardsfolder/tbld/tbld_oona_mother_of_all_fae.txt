@@ -1,0 +1,10 @@
+Name:Oona Mother of all Fae
+ManaCost:1 UB UB UB
+Types:Legendary Flash Creature Faerie Wizard
+PT:3/3
+K:Flying
+K:Ward:X
+SVar:X:Count$Valid Faerie.YouCtrl
+T:Mode$ SpellCast | ValidCard$ Card | ValidActivatingPlayer$ You | OpponentTurn$ True | TriggerZones$ Battlefield | Execute$ TrigFaerie | TriggerDescription$ Whenever you cast a spell during an opponent's turn, create a 1/1 black Faerie Rogue token with flying.
+SVar:TrigFaerie:DB$ Token | TokenScript$ b_1_1_faerie_rogue_flying | TokenOwner$ You
+Oracle:Flying\nThis has ward X, where X is the number of Faeries you control. (X is calculated when this becomes a target.)\nWhenever you cast a spell during an opponent’s turn, create a 1/1 black Faerie Rogue token with flying.

@@ -1,0 +1,7 @@
+Name:Rubblebelt Runner
+ManaCost:1 R G
+Types:Creature Lizard Warrior
+PT:3/3
+K:Riot
+S:Mode$ CantBlockBy | ValidAttacker$ Creature.Self | ValidBlocker$ Creature.token | Description$ This can't be blocked by tokens.
+Oracle:Riot (This enters with your choice of a +1/+1 counter or haste.)\nThis can't be blocked by tokens.

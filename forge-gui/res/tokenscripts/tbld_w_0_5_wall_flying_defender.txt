@@ -1,0 +1,8 @@
+Name:Wall Token
+ManaCost:no cost
+Colors:white
+Types:Creature Wall
+PT:0/5
+K:Flying
+K:Defender
+Oracle:Defender, flying

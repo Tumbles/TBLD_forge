@@ -1,0 +1,5 @@
+Name:Titanfall
+ManaCost:4
+Types:Sorcery
+A:SP$ ChangeZone | Origin$ Library | Destination$ Hand | ChangeType$ Creature.cmcGE7 | ChangeNum$ 3 | DifferentNames$ True | Reveal$ True | SpellDescription$ Search your library for up to three creature cards with mana value 7 or greater that have different names, reveal them, and put them into your hand.
+Oracle:Search your library for up to three creature cards with mana value 7 or greater that have different names, reveal them, and put them into your hand.

@@ -19,6 +19,7 @@ Aetheric Generator
 Aethertorch Renegade
 Aggressive Mining
 Aid from the Cowl
+Ajani Bane of Tyrants
 Akrasan Squire
 Akroan Conscriptor
 Akroan Crusader
@@ -93,6 +94,7 @@ Autumnal Veil
 Avacyns Memorial
 Aven Squire
 Avenger of Zendikar
+Axe of the Rime
 Axis of Mortality
 Azorius Chancery
 Azorius Justiciar
@@ -128,6 +130,7 @@ Beamsplitter Mage
 Bearer of Silence
 Bearer of the Heavens
 Become Immense
+Beelzus Plaguetouched Maestro
 Beetleback Chief
 Beguiler of Wills
 Beneficent Ancestor
@@ -140,6 +143,7 @@ Biovisionary
 Birthing Hulk
 Birthing Slime
 Bishop of Rebirth
+Bitterwhelk
 Blade Instructor
 Blade Projection
 Blade-Blizzard Kitsune
@@ -189,6 +193,7 @@ Bridle the Insolent
 Brightening
 Brimstone Volley
 Brine Giant
+Brine Kelpie
 Bring Down
 Broken Angel
 Bronze Bell Shrine
@@ -307,6 +312,7 @@ Cultivate
 Curiosity Charm
 Curious Inquiry
 Curse of Shaken Faith
+Curse-Blood Morrigan
 Cyber-Enhanced Tyranno
 Cyclonic Rift
 Cyclops Electromancer
@@ -570,6 +576,7 @@ Fusion Elemental
 Future Sight
 Gaeas Gift
 Galvanic Blast
+Garruk Savage Hunter
 Gaze of Adamaro
 Gelatinous Genesis
 Gelatinous Hydra
@@ -596,6 +603,7 @@ Gift of Immortality
 Gift of Orzhova
 Gilded Goose
 Gilded Lotus
+Gilt-Leaf Curator
 Gilt-Leaf Palace
 Gladecover Scout
 Glare of Subdual
@@ -676,10 +684,12 @@ Harpoon Sniper
 Harsh Mentor
 Harvest Season
 Hat Trick
+Hateful Monolith
 Haughty Obstruction
 Haunted Cave
 Haunted Dead
 Haunted Tomb
+Haunted Woodland
 Havoc Demon
 Healers Hawk
 Heap Doll
@@ -707,6 +717,7 @@ Highway Robbery
 Hijack
 Hollowed Confessor
 Holy Strength
+Homesteader Tarantula
 Homunculus Horde
 Honored Hydra
 Hooded Blightfang
@@ -736,6 +747,7 @@ Ignoble End
 Illness in the Ranks
 Illusion of Choice
 Illusionary Armor
+Ilsun Keep Bonedragon
 Impact Tremors
 Imperial Coliseum
 Impervious Greatwurm
@@ -812,6 +824,7 @@ Kraul Whipcracker
 Krenko Tin Street Kingpin
 Kuldotha Rebirth
 Kuro the Unsought
+Labast Empire Baron
 Lantern of Insight
 Lathnu Hellion
 Lava Coil
@@ -831,6 +844,7 @@ Lifelink
 Light of Promise
 Lightning Axe
 Lightning Helix
+Liliana Master of the Veil
 Lilianas Mastery
 Lilianas Steward
 Llanowar Pathmaker
@@ -867,6 +881,7 @@ Magus of the Chalice
 Magus of the Disk
 Magus of the Helm
 Magus of the Library
+Magus of the Stacks
 Magus of the Tabernacle
 Magus of the Vineyard
 Maim
@@ -883,6 +898,7 @@ Manifold Key
 Marauding Blight-Priest
 March of Progress
 Marching Returned
+Mardu Ascendancy
 Mardu Scout
 Mardu Shadowspear
 Marine Bank
@@ -958,6 +974,7 @@ Mossborn Hydra
 Mossy Dell
 Mox Bismuth
 Mox Pyrite
+Mox Tantalite
 Mucksoaker
 Mudbutton Torchrunner
 Muddle the Mixture
@@ -971,8 +988,10 @@ Mycosynth Golem
 Myr Enforcer
 Myr Galvanizer
 Myr Propagator
+Myr Reprocessors
 Myr Retriever
 Myr Scrapling
+Myr Servitor
 Myr Sire
 Myr Superion
 Mysterious Disappearance
@@ -1011,6 +1030,7 @@ Novijen Sages
 Nullmage Shepherd
 Nullpriest of Oblivion
 Nyleas Colossus
+Nyx Channeler
 Nyxborn Hydra
 Nyxborn Rollicker
 Nyxborn Shieldmate
@@ -1025,6 +1045,7 @@ Ojutai Exemplars
 Okiba-Gang Shinobi
 Omega Myr
 On the Trail
+Oona Mother of all Fae
 Open Grave
 Opulent Palace
 Oran-Rief Ooze
@@ -1057,6 +1078,7 @@ Paragon of Honor
 Parasitic Sprouts
 Pardic Dragon
 Part the Waterveil
+Patience Charm
 Peema Aether-Seer
 Pelagic Peddler
 Pelios Managorger
@@ -1081,6 +1103,7 @@ Pit Spinner
 Pitiless Carnage
 Pitiless Gorgon
 Pitiless Horde
+Plaguepiercer
 Planar Outburst
 Plasma Bolt
 Platinum Angel
@@ -1090,9 +1113,12 @@ Plunge into Darkness
 Poison Dart Frog
 Poison the Cup
 Porcelain Legionnaire
+Porous Aquifer
 Positronic Tower
 Pounce
 Power Overwhelming
+Prairie Lodge
+Precarious Mineshaft
 Precognitive Perception
 Predator Dragon
 Premonition
@@ -1113,6 +1139,7 @@ Prosperous Thief
 Psychic Heist
 Psychic Surgery
 Psychobstruct
+Public Outburst
 Pulse Tracker
 Pulverizer Exarch
 Purelight Cleric
@@ -1125,6 +1152,7 @@ Pyrodominate
 Qarsi Sadist
 Quakestep Behemoth
 Quasiduplicate
+Queen of the Hive
 Queens Agent
 Quiet Space
 Quilled Sliver
@@ -1133,12 +1161,15 @@ Radiant Flames
 Radical Idea
 Radioactive Decay
 Rafiq of the Many
+Rageboiler of Mogis
 Raging Redcap
 Raiders Spoils
 Rain of Riches
 Rakdos Carnarium
 Rakdos Headliner
+Rakdoss Return
 Rally the Peasants
+Ramari Thug
 Ramshackle Windmill
 Rancid Rats
 Rankles Prank
@@ -1205,6 +1236,7 @@ Rot Shambler
 Rotted Dregs
 Roving Ballista
 Rubblebelt Rioters
+Rubblebelt Runner
 Ruination Guide
 Ruination Rioter
 Rule of Law
@@ -1224,6 +1256,7 @@ Salvage Drone
 Salvage Slasher
 Salvage Titan
 Sanctum Seeker
+Sandsteppe Citadel
 Sandstone Crag
 Sandstone Sentinel
 Satyr Hoplite
@@ -1244,6 +1277,7 @@ Scrape By
 Scrappy Myr
 Scroll Thief
 Scrounge
+Scumshop Goon
 Scurry Oak
 Sea-Dasher Octopus
 Seacoast Caretaker
@@ -1276,11 +1310,13 @@ Shades Craving
 Shadow Ritual
 Shambling Corpse
 Shared Summons
+Sharuum the Hegemon
 Shattering Blow
 Sheoldred the Apocalypse
 Shipwreck Dowser
 Shoal Serpent
 Shocking Sharpshooter
+Shockmaw Scourge
 Shoreline Looter
 Show and Tell
 Shriekgeist
@@ -1297,6 +1333,7 @@ Sign in Blood
 Silent Skimmer
 Silver Myr
 Silverclad Ferocidons
+Simic Growth Chamber
 Simic Sky Swallower
 Sinister Edict
 Sisters of Stone Death
@@ -1435,6 +1472,7 @@ Surgical Expulsion
 Surtland Elementalist
 Surtland Flinger
 Survey the Wreckage
+Swarm Sluiceway
 Swathcutter Giant
 Swift Warden
 Swiftblade Vindicator
@@ -1503,6 +1541,7 @@ Timestream Navigator
 Timeworn Valley
 Tin Street Market
 Tinybones Bauble Burglar
+Titanfall
 Titans Strength
 Tithe Taker
 To Arms
@@ -1534,6 +1573,7 @@ Trinket Mage
 Triplicate Spirits
 Triskaidekaphile
 Triton Fortune Hunter
+Triton Meddler
 Triton Shorestalker
 Tropic Channel
 Trove Warden
@@ -1563,6 +1603,7 @@ Unsummon
 Unwelcome Visitation
 Unyielding Formation
 Urabrask Heretic Praetor
+Urban Planning
 Urtet Remnant of Memnarch
 Usurp
 Utter End
@@ -1575,6 +1616,7 @@ Vampires Kiss
 Vastwood Awakening
 Vengeful Reaper
 Venomthrope
+Vernadi Caryatid
 Vesuvan Duplimancy
 Veteran Armorer
 Veteran Explorer
@@ -1595,6 +1637,7 @@ Vindictive Changeling
 Viridian Acolyte
 Vito Thorn of the Dusk Rose
 Vivien Arkbow Summoner
+Viziers Honor Guard
 Vodalian Mindsinger
 Void Attendant
 Void Snare
@@ -1615,6 +1658,7 @@ Warhorn Blast
 Warren Pilferers
 Warren Soultrader
 Warriors Lesson
+Wartorn Field
 Wary Cliffrover
 Wash Ashore
 Waterlogged Tomb
@@ -1623,13 +1667,16 @@ Wealthy Prelate
 Weaver of Harmony
 Welcome to the Fold
 Werefox Bodyguard
+Wheeling Whispers
 Whiplash
+Whirlportal Mage
 Whirlwind
 Whisper Blood Liturgist
 Wide Open Range
 Wild Wasteland
 Wildfire
 Wildheart Invoker
+Wilted Lotus
 Winding Waterway
 Winding Way
 Winter Charm

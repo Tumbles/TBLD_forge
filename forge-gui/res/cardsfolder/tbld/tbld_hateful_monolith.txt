@@ -1,0 +1,8 @@
+Name:Hateful Monolith
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ CARDNAME enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+A:AB$ Mana | Cost$ T | Produced$ R | SpellDescription$ Add R.
+S:Mode$ Continuous | Affected$ Creature.YouCtrl+ThisTurnEntered | AddPower$ 1 | Description$ Creatures you control get +1/+0 as long as they entered this turn.
+Oracle:This enters tapped.\nT: Add R.\nCreatures you control get +1/+0 as long as they entered this turn.

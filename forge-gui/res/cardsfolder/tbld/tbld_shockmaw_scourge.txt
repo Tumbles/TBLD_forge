@@ -1,0 +1,10 @@
+Name:Shockmaw Scourge
+ManaCost:R R R R
+Types:Creature Dragon
+PT:4/2
+K:Flying
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigDmg | TriggerDescription$ Whenever this enters, attacks, or becomes the target of a spell or ability an opponent controls, it deals 2 damage to any target.
+T:Mode$ Attacks | ValidCard$ Card.Self | Execute$ TrigDmg | Secondary$ True | TriggerDescription$ Whenever this enters, attacks, or becomes the target of a spell or ability an opponent controls, it deals 2 damage to any target.
+T:Mode$ BecomesTarget | ValidTarget$ Card.Self | ValidSource$ SpellAbility.OppCtrl | TriggerZones$ Battlefield | Execute$ TrigDmg | Secondary$ True | TriggerDescription$ Whenever this enters, attacks, or becomes the target of a spell or ability an opponent controls, it deals 2 damage to any target.
+SVar:TrigDmg:DB$ DealDamage | ValidTgts$ Any | TgtPrompt$ Select any target | NumDmg$ 2
+Oracle:Flying\nWhenever this enters, attacks, or becomes the target of a spell or ability an opponent controls, it deals 2 damage to any target.

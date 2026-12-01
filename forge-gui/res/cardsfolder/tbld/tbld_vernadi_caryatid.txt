@@ -1,0 +1,7 @@
+Name:Vernadi Caryatid
+ManaCost:GW
+Types:Creature Nymph
+PT:0/3
+K:Defender
+A:AB$ CopyPermanent | Cost$ T tapXType<2/Creature.Other/untapped creatures you control> | Populate$ True | SpellDescription$ Populate.
+Oracle:Defender\nT, Tap two untapped creatures you control: Populate. (Create a token that’s a copy of a creature token you control.)

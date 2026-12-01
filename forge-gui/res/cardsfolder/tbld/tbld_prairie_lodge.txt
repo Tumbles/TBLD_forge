@@ -1,0 +1,8 @@
+Name:Prairie Lodge
+ManaCost:no cost
+Types:Land
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigLose | TriggerDescription$ When this enters, lose 1 life.
+SVar:TrigLose:DB$ LoseLife | Defined$ You | LifeAmount$ 1
+A:AB$ Mana | Cost$ 1 T | Produced$ W | Amount$ 2 | SpellDescription$ Add WW.
+A:AB$ Token | Cost$ W Discard<1/CARDNAME> | ActivationZone$ Hand | TokenScript$ tbld_w_1_1_kithkin_soldier_vigilance | TokenOwner$ You | SpellDescription$ Create a 1/1 white Kithkin Soldier token with vigilance.
+Oracle:When this enters, lose 1 life.\n1, T: Add WW.\nW, Discard this: Create a 1/1 white Kithkin Soldier token with vigilance.

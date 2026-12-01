@@ -1,0 +1,9 @@
+Name:Nyx Channeler
+ManaCost:1 G G
+Types:Creature Satyr Warrior Shaman
+PT:*/*
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigDraw | TriggerDescription$ When this enters, draw a card.
+SVar:TrigDraw:DB$ Draw | Defined$ You | NumCards$ 1
+S:Mode$ Continuous | Affected$ Card.Self | SetPower$ X | SetToughness$ X | CharacteristicDefining$ True | Description$ This creature's power and toughness are each equal to the number of enchantments you control.
+SVar:X:Count$Valid Enchantment.YouCtrl
+Oracle:When this enters, draw a card.\nThis creature's power and toughness are each equal to the number of enchantments you control.

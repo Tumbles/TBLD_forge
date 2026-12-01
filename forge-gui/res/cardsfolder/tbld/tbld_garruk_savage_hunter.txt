@@ -1,0 +1,10 @@
+Name:Garruk Savage Hunter
+ManaCost:2 G G
+Types:Legendary Creature Human Warrior
+PT:4/4
+T:Mode$ Attacks | ValidCard$ Card.Self | Execute$ TrigPay | TriggerDescription$ Whenever this attacks, you may pay 3G. When you do, choose one -
+SVar:TrigPay:DB$ ImmediateTrigger | UnlessCost$ 3 G | UnlessPayer$ You | UnlessSwitched$ True | Execute$ DBCharm | TriggerDescription$ When you do, choose one -
+SVar:DBCharm:DB$ Charm | Choices$ DBPut,DBBeast
+SVar:DBPut:DB$ ChangeZone | Origin$ Hand | Destination$ Battlefield | ChangeType$ Creature.YouOwn | Tapped$ True | Attacking$ True | SpellDescription$ Put a creature card from your hand into play tapped and attacking.
+SVar:DBBeast:DB$ Token | TokenScript$ g_3_3_beast | TokenOwner$ You | TokenTapped$ True | TokenAttacking$ True | SpellDescription$ Create a 3/3 green Beast token that's tapped and attacking.
+Oracle:Whenever this attacks, you may pay 3G. When you do, choose one -\n• Put a creature card from your hand into play tapped and attacking.\n• Create a 3/3 green Beast token that's tapped and attacking.
