@@ -332,6 +332,7 @@
   #log div { padding: 2px 0; border-bottom: 1px solid rgba(255, 255, 255, .04); }
 
   /* Lines from each stack item to its targets, numbered at both ends */
+  .fx-moving, .fx-moving * { pointer-events: none !important; }
   #fx { position: fixed; inset: 0; pointer-events: none; z-index: 39; }
   #arrows { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 40; overflow: visible; }
   #arrows path { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; opacity: .9;
@@ -1045,6 +1046,7 @@ function handle(msg) {
     clearButtons();
     document.getElementById("status").textContent = "Starting a new game...";
     cardCache.clear();
+    bfSeen.clear();
     fxCounts = null;
     sfxPrev = null;
     renderDecision();
@@ -1192,10 +1194,15 @@ function fxSnapshot() {
     const r = (fly || n).getBoundingClientRect();
     const f = n.classList.contains("card") ? n.querySelector(":scope > .face") : null;
     const cs = f ? getComputedStyle(f) : null;
-    snap.set(k, { n, r, half: n.closest(".half")?.id, tapped: n.classList.contains("tapped"),
+    snap.set(k, { n, r, half: n.closest(".half")?.id, zone: fxZone(n), tapped: n.classList.contains("tapped"),
       ch: getComputedStyle(n).getPropertyValue("--ch"), face: cs && { transform: cs.transform, left: cs.left } });
   }
   return snap;
+}
+/** Where a card is: its half and the row, hand, pile or panel it is in. */
+function fxZone(n) {
+  const z = n.closest(".hand, .row, .pile, .handbacks, #stack, .command, .emblem-slot");
+  return (n.closest(".half")?.id || "") + "|" + (z ? z.id || z.dataset.row || z.dataset.zone || z.className : "");
 }
 function fxCountsNow() {
   const m = new Map();
@@ -1262,7 +1269,7 @@ function fxAnimate(before) {
     }
     const moved = Math.abs(old.r.left - to.left) > 1 || Math.abs(old.r.top - to.top) > 1 || Math.abs(old.r.height - to.height) > 1;
     if (moved && !isItem) {
-      fxMove(k, n, old.r, to, !!n.closest("#stack"), getComputedStyle(n).getPropertyValue("--ch"));
+      fxMove(k, n, old.r, to, !!n.closest("#stack"), getComputedStyle(n).getPropertyValue("--ch"), old.zone !== fxZone(n));
     } else if (moved) {
       n.animate([{ transform: "translate(" + (old.r.left - to.left) + "px, " + (old.r.top - to.top) + "px)" }, { transform: "none" }], { duration: FX_MOVE_MS, easing: FX_EASE });
     }
@@ -1300,7 +1307,7 @@ function fxAnimate(before) {
  * Slides card {@code n} from rectangle {@code r} to where it is now. A card going onto the stack flies as a copy on the animation
  * layer, since the stack's scrolling panel would cut it off; any other card flies itself, raised above its neighbours.
  */
-function fxMove(k, n, r, to, inStack, ch) {
+function fxMove(k, n, r, to, inStack, ch, raise = true) {
   const frames = [{ transform: fxFrom(r, to), transformOrigin: "0 0" }, { transform: "none", transformOrigin: "0 0" }];
   if (inStack) {
     const c = fxCopy(n, to, ch);
@@ -1312,9 +1319,12 @@ function fxMove(k, n, r, to, inStack, ch) {
     return;
   }
   n.getAnimations().forEach(x => x.cancel());
-  n.style.zIndex = "30";
+  // A card sliding within its row or stack (a land tapped to the back of its stack) stays at its new depth and can't be
+  // clicked on the way, so quick clicks land on the card that is now under the pointer
+  if (raise) n.style.zIndex = "30";
+  n.classList.add("fx-moving");
   const a = n.animate(frames, { duration: FX_MOVE_MS, easing: FX_EASE });
-  a.onfinish = a.oncancel = () => { n.style.zIndex = ""; };
+  a.onfinish = a.oncancel = () => { n.style.zIndex = ""; n.classList.remove("fx-moving"); };
 }
 
 // ------------------------------------------------------------------ sound
@@ -1566,7 +1576,11 @@ function spacerFor(sec) { if (!spacers.has(sec)) spacers.set(sec, el("div", "spa
  * Tapped and untapped copies share a stack, tapped ones at the back, so tapping the top one leaves the
  * next untapped one where it was (two clicks on the same spot tap two lands).
  */
+// The order in which the client first saw each permanent, by id: copies in a stack keep this order whatever order the game
+// lists them in, so tapping and undoing puts a land back where it was (Brett, 2026-12-01)
+const bfSeen = new Map();
 function permanentStacks(cards, attachments) {
+  for (const c of cards) if (!bfSeen.has(c.id)) bfSeen.set(c.id, bfSeen.size);
   const chosen = chosenCardIds();
   const groups = new Map();
   for (const c of cards) {
@@ -1577,7 +1591,8 @@ function permanentStacks(cards, attachments) {
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(c);
   }
-  return [...groups.values()].map(g => [...g.filter(c => c.tapped), ...g.filter(c => !c.tapped)]);
+  const seen = (a, b) => bfSeen.get(a.id) - bfSeen.get(b.id);
+  return [...groups.values()].map(g => { g.sort(seen); return [...g.filter(c => c.tapped), ...g.filter(c => !c.tapped)]; });
 }
 
 const landStackCache = new Map();
