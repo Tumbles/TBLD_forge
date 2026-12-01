@@ -1101,8 +1101,8 @@ public class TbldDeckCards18Test extends TbldCardTest {
         AssertJUnit.assertTrue("flash", current(su).hasFlashSupertype());
         final SpellAbility spell = current(su).getFirstSpellAbility();
         spell.setActivatingPlayer(me);
-        AssertJUnit.assertTrue("it can enchant an enchantment creature", spell.canTarget(current(elf)));
-        AssertJUnit.assertFalse("but not another creature", spell.canTarget(current(plain)));
+        AssertJUnit.assertTrue("it can enchant any creature", spell.canTarget(current(elf)));
+        AssertJUnit.assertTrue("an enchantment creature or not", spell.canTarget(current(plain)));
         choices(me).targets = null;
         cast(su, elf);
         final int counters = p1p1(current(elf));

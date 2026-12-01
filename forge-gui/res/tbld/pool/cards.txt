@@ -17784,7 +17784,7 @@ tags=CHANGED NEW
 [Shell Up]
 cost=G
 type=Flash Enchantment - Aura
-text=Enchantment creature\nEnchanted creature gets +0/+2 and assigns combat damage equal to its toughness rather than its power.
+text=Enchant creature\nEnchanted creature gets +0/+2 and assigns combat damage equal to its toughness rather than its power.
 rarity=Rare
 color=G
 tags=ADDED NEW

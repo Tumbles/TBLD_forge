@@ -1,0 +1,7 @@
+Name:Aetherworks Reactor
+ManaCost:4
+Types:Artifact
+K:Improvise
+A:AB$ Mana | Cost$ T | Produced$ C | Amount$ 2 | SpellDescription$ Add CC.
+A:AB$ PutCounter | Cost$ 2 T | Defined$ You | CounterType$ ENERGY | CounterNum$ 2 | SpellDescription$ You get EE (two energy counters).
+Oracle:Improvise (Each artifact you tap while casting this pays for 1.)\nT: Add CC.\n2, T: You get EE (three energy counters).

@@ -4,6 +4,7 @@ import forge.card.mana.ManaAtom;
 import forge.game.card.Card;
 import forge.game.card.CounterEnumType;
 import forge.game.card.CounterType;
+import forge.game.combat.Combat;
 import forge.game.combat.CombatUtil;
 import forge.game.keyword.Keyword;
 import forge.game.phase.PhaseType;
@@ -25,6 +26,7 @@ public class TbldDeckCards13Test extends TbldCardTest {
 
     /** The cards whose abilities this test plays. */
     public static final List<String> VERIFIED = List.of(
+            "Aetherworks Reactor",
             "Ageless Prince",
             "Archdemon of Murmers",
             "Bastion Buster",
@@ -40,6 +42,7 @@ public class TbldDeckCards13Test extends TbldCardTest {
             "Celestial Purification",
             "Celestial Tutor",
             "Civic Spires",
+            "Coldwater Paladin",
             "Clutching Gloom",
             "Condenser Depot",
             "Conversion Module",
@@ -159,6 +162,44 @@ public class TbldDeckCards13Test extends TbldCardTest {
     }
 
     // ---- tests ----------------------------------------------------------------------------------------------
+
+    @Test
+    public void aetherworksReactor() {
+        newGame();
+        final Card r = enter("Aetherworks Reactor", me);
+        AssertJUnit.assertTrue(current(r).hasKeyword(Keyword.IMPROVISE));
+        mana(r, "Add");
+        AssertJUnit.assertEquals("CC", 2, me.getManaPool().getAmountOfColor((byte) ManaAtom.COLORLESS));
+        me.getManaPool().clearPool(false);
+        untapAll(me);
+        lands("Swamp", 2, me);
+        activate(r, "You get");
+        AssertJUnit.assertEquals("two energy", 2, me.getCounters(CounterEnumType.ENERGY));
+        AssertJUnit.assertTrue("taps", current(r).isTapped());
+        AssertJUnit.assertEquals("pays 2", 2, tapped(me));
+    }
+
+    @Test
+    public void coldwaterPaladin() {
+        newGame();
+        final Card p = creature("Coldwater Paladin", me);
+        final Card o = creature("Arbor Elf", me);
+        current(p).setSickness(false);
+        current(o).setSickness(false);
+        final Combat alone = new Combat(me);
+        alone.addAttacker(current(p), opp);
+        AssertJUnit.assertFalse("cannot attack alone", CombatUtil.validateAttackers(alone));
+        final Combat together = new Combat(me);
+        together.addAttacker(current(p), opp);
+        together.addAttacker(current(o), opp);
+        AssertJUnit.assertTrue("may attack with another", CombatUtil.validateAttackers(together));
+        // landfall
+        AssertJUnit.assertEquals(1, current(p).getNetPower());
+        enter("Forest", me);
+        AssertJUnit.assertEquals(1, p1p1(current(p)));
+        enter("Forest", opp);
+        AssertJUnit.assertEquals("only my lands", 1, p1p1(current(p)));
+    }
 
     @Test
     public void agelessPrince() {

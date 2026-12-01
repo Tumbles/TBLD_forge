@@ -65,3 +65,4 @@ Salvage Seeker | text=(H/U can be paid with either U or 2 life.)\nFlying\nWhen t
 Shell Up | type=Flash Enchantment - Aura
 Starry Reach | text=(T: Add U or R.)\nWhen this enters, target opponent may draw a card. If they do, they exile a card from their hand at the next end step.\nDiscard this: Scry 2.
 Stillhollow Headhunter | type=Flash Creature - Spirit
+Shell Up | text=Enchant creature\nEnchanted creature gets +0/+2 and assigns combat damage equal to its toughness rather than its power.

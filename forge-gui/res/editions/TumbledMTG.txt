@@ -2150,6 +2150,8 @@ Type=Custom_Set
 2185 R Whispering Grove
 2186 R Windswept Canyon
 2187 R Wirewood Cache
+2188 R Aetherworks Reactor
+2189 R Coldwater Paladin
 F1 L Forest
 F2 L Forest
 F3 L Forest
