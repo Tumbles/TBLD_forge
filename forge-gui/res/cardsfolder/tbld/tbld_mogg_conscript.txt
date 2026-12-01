@@ -1,0 +1,8 @@
+Name:Mogg Conscript
+ManaCost:R
+Types:Creature Goblin
+PT:2/2
+S:Mode$ CantAttack | ValidCard$ Card.Self | CheckSVar$ X | SVarCompare$ EQ0 | Description$ This can't attack unless you've cast a creature spell this turn.
+SVar:X:Count$ThisTurnCast_Creature.YouCtrl
+K:Dash:1 R
+Oracle:This can’t attack unless you’ve cast a creature spell this turn.\nDash 1R (You may cast this for its dash cost. If you do, it gains haste, and it’s returned from play to its owner’s hand at the next end step.)

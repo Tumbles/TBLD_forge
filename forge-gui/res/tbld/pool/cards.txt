@@ -1970,7 +1970,7 @@ tags=DRAGON
 [Bombardment Zone]
 cost=3RR
 type=Enchantment
-text=Discard a land card: This deals 3 damage to any target.\nMountaincycling 2 (2, Discard this: Search your library for a Mountain card, reveal it, and put it into your hand.)
+text=Discard a land card: This deals 3 damage to any target.\nMountaincycling 2 (2, Discard this: Search your library for a Mountain card, reveal it, and put it into your hand, then shuffle.)
 rarity=Rare
 color=R
 
@@ -2533,7 +2533,7 @@ color=C
 [Captains Cutlass]
 cost=1
 type=Artifact - Equipment
-text=Equipped creature gets +2/+0.\nEquip 1 (1: Attach to target creature you control. Can’t be activated at flash speed.)\nLegendarycycling 2 (2, Discard this: Search your library for a legendary card, reveal it, and put it into your hand.)
+text=Equipped creature gets +2/+0.\nEquip 1 (1: Attach to target creature you control. Can’t equip at flash speed.)\nLegendarycycling 2 (2, Discard this: Search your library for a legendary card, reveal it, and put it into your hand.)
 rarity=Rare
 color=C
 
@@ -6031,7 +6031,7 @@ tags=GOBLIN
 
 [Farhaven Ranger]
 cost=1GG
-type=Creature - Elf Scout
+type=Flash Creature - Elf Scout
 pt=2/1
 text=Reach (This can block creatures with flying.)\nWhen this enters, you may search your library for a basic-typed land card and put it into play tapped.
 rarity=Rare
@@ -11836,7 +11836,7 @@ back=Gather for the Feast
 cost=0
 type=Artifact Creature - Construct
 pt=1/1
-text=Haste (This can attack and T as soon as it comes under your control.
+text=Haste (This can attack and T as soon as it comes under your control.)
 rarity=Uncommon
 color=C
 tags=CHANGED NEW

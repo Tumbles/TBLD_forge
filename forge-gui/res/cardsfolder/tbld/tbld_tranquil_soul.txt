@@ -1,0 +1,9 @@
+Name:Tranquil Soul
+ManaCost:3 W
+Types:Enchantment Creature Spirit Elemental
+PT:0/4
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigNoAttack | TriggerDescription$ When this enters, creatures can't attack until your next turn.
+SVar:TrigNoAttack:DB$ Effect | StaticAbilities$ STCantAttack | Duration$ UntilYourNextTurn | SpellDescription$ Creatures can't attack until your next turn.
+SVar:STCantAttack:Mode$ CantAttack | ValidCard$ Creature | Description$ Creatures can't attack until your next turn.
+K:Evoke:W
+Oracle:When this enters, creatures can't attack until your next turn.\nEvoke W (You may cast this for its evoke cost. If you do, sacrifice it when it enters.)

@@ -1,0 +1,6 @@
+Name:Hearts Yearning
+ManaCost:R
+Types:Sorcery
+A:SP$ Mana | Produced$ R | Amount$ X | SpellDescription$ Add an amount of R equal to the greatest power among creatures you control.
+SVar:X:Count$Valid Creature.YouCtrl$GreatestCardPower
+Oracle:Add an amount of R equal to the greatest power among creatures you control.

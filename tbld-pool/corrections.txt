@@ -17,3 +17,7 @@ Theater of Horrors | text=At your upkeep, exile the top card of your library.\nD
 Pelagic Peddler | type=Creature - Merfolk Rogue
 Elvish Heartmender | text=When this dies, shuffle any number of other creature cards from your graveyard into your library, then draw a card.\nElfcycling 2 (2, Discard this: Search your library for an Elf card, reveal it, and put it into your hand.)
 Arbor Loft | text=(T: Add G or W.)\nWhen this enters, put a stun counter on a land you control.\nDiscard this: Look at target player’s hand.
+Farhaven Ranger | type=Flash Creature - Elf Scout
+Bombardment Zone | text=Discard a land card: This deals 3 damage to any target.\nMountaincycling 2 (2, Discard this: Search your library for a Mountain card, reveal it, and put it into your hand, then shuffle.)
+Captains Cutlass | text=Equipped creature gets +2/+0.\nEquip 1 (1: Attach to target creature you control. Can’t equip at flash speed.)\nLegendarycycling 2 (2, Discard this: Search your library for a legendary card, reveal it, and put it into your hand.)
+Memnite | text=Haste (This can attack and T as soon as it comes under your control.)

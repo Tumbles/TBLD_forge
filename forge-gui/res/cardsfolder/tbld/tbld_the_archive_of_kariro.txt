@@ -1,0 +1,6 @@
+Name:The Archive of Kariro
+ManaCost:no cost
+Types:Legendary Land
+A:AB$ Mana | Cost$ T | Produced$ C | SpellDescription$ Add {C}.
+A:AB$ Draw | Cost$ T | NumCards$ 1 | IsPresent$ Card.YouOwn | PresentZone$ Hand | PresentCompare$ EQ8 | SpellDescription$ Draw a card. Activate only if you have exactly eight cards in hand.
+Oracle:T: Add C.\nT: Draw a card. Activate only if you have exactly eight cards in hand.

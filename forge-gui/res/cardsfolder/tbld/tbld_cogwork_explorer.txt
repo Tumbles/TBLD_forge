@@ -1,0 +1,9 @@
+Name:Cogwork Explorer
+ManaCost:1
+Types:Artifact Creature Construct Scout
+PT:2/2
+T:Mode$ Attacks | ValidCard$ Card.Self | Execute$ TrigSurveil | TriggerDescription$ Whenever this attacks, surveil 1. (Look at the top card of your library. You may put that card into your graveyard.)
+SVar:TrigSurveil:DB$ Surveil | Amount$ 1
+R:Event$ Untap | ValidCard$ Card.Self | ValidStepTurnToController$ You | Layer$ CantHappen | Description$ This doesn't untap during your untap step.
+A:AB$ Untap | Cost$ 1 | Defined$ Self | SpellDescription$ Untap this.
+Oracle:Whenever this attacks, surveil 1. (Look at the top card of your library. You may put that card into your graveyard.)\nThis doesn’t untap during your untap step.\n1: Untap this.

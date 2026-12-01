@@ -1,0 +1,8 @@
+Name:Palesun Catalyst
+ManaCost:2
+Types:Artifact
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigDraw | TriggerDescription$ When this enters, draw a card.
+SVar:TrigDraw:DB$ Draw | Defined$ You | NumCards$ 1
+A:AB$ Mana | Cost$ 1 T | Produced$ W | SpellDescription$ Add {W}.
+A:AB$ Mana | Cost$ 4 T Sac<1/CARDNAME> | Produced$ W | Amount$ 2 | SpellDescription$ Add {W}{W}.
+Oracle:When this enters, draw a card.\n1, T: Add W.\n4, T, Sacrifice this: Add WW.

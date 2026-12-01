@@ -1,0 +1,10 @@
+Name:Roba the Hood
+ManaCost:1 G
+Types:Legendary Flash Creature Snake Rogue
+PT:2/2
+K:Skulk
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigUntap | TriggerDescription$ Whenever this enters or attacks, untap target creature.
+T:Mode$ Attacks | ValidCard$ Card.Self | Execute$ TrigUntap | Secondary$ True | TriggerDescription$ Whenever this enters or attacks, untap target creature.
+SVar:TrigUntap:DB$ Untap | ValidTgts$ Creature
+S:Mode$ CastWithFlash | ValidCard$ Creature | ValidSA$ Spell | Caster$ You | Description$ You may cast creature spells at flash speed.
+Oracle:Skulk (This can't be blocked by creatures with greater power.)\nWhenever this enters or attacks, untap target creature.\nYou may cast creature spells at flash speed.

@@ -1,0 +1,6 @@
+Name:Rabbit Token
+ManaCost:no cost
+Colors:blue
+Types:Creature Rabbit
+PT:4/3
+Oracle:

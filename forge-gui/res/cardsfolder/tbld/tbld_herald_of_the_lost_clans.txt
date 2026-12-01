@@ -1,0 +1,10 @@
+Name:Herald of the Lost Clans
+ManaCost:G U
+Types:Creature Shapeshifter Shaman
+PT:1/4
+K:Haste
+A:AB$ ChangeZone | Cost$ G U T | ValidTgts$ Creature.YouCtrl | TgtPrompt$ Select target creature you control | Origin$ Battlefield | Destination$ Exile | RememberChanged$ True | SubAbility$ DBPlay | SpellDescription$ Exile target creature you control. Then you may cast it from exile.
+SVar:DBPlay:DB$ Play | Defined$ Remembered | Optional$ True | ValidZone$ Exile | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+A:AB$ ChangeZone | Cost$ T Sac<1/CARDNAME> | ValidTgts$ Card | TgtZone$ Stack | TgtPrompt$ Select target spell | Origin$ Stack | Destination$ Hand | SpellDescription$ Return target spell to its owner's hand.
+Oracle:Haste\nGU, T: Exile target creature you control. Then you may cast it from exile.\nT, Sacrifice this: Return target spell to its owner's hand.

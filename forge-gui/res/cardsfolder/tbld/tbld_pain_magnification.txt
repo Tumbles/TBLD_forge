@@ -1,0 +1,9 @@
+Name:Pain Magnification
+ManaCost:1 B R
+Types:Enchantment
+T:Mode$ DamageDone | ValidTarget$ Opponent | DamageAmount$ GE3 | Execute$ TrigDiscard | TriggerZones$ Battlefield | TriggerDescription$ Whenever an opponent is dealt 3 or more damage by a single source, that player discards a card. If they can't, they lose 3 life.
+SVar:TrigDiscard:DB$ Discard | Defined$ TriggeredTarget | NumCards$ 1 | Mode$ TgtChoose | RememberDiscarded$ True | SubAbility$ DBLose
+SVar:DBLose:DB$ LoseLife | Defined$ TriggeredTarget | LifeAmount$ 3 | ConditionCheckSVar$ X | ConditionSVarCompare$ EQ0 | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+SVar:X:Remembered$Amount
+Oracle:Whenever an opponent is dealt 3 or more damage by a single source, that player discards a card. If they can't, they lose 3 life.

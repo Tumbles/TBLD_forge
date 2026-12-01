@@ -1,0 +1,10 @@
+Name:Increasing Mania
+ManaCost:R
+Types:Sorcery
+A:SP$ Discard | Defined$ You | Mode$ TgtChoose | NumCards$ X | UpTo$ True | RememberDiscarded$ True | SubAbility$ DBDraw | SpellDescription$ Discard up to two cards, then draw that many cards. If you cast this from a graveyard, instead discard up to four cards, then draw that many cards.
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ Y | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+SVar:X:Count$wasCastFromGraveyard.4.2
+SVar:Y:Remembered$Amount
+K:Flashback:2 R
+Oracle:Discard up to two cards, then draw that many cards. If you cast this from a graveyard, instead discard up to four cards, then draw that many cards.\nFlashback 2R (You may cast this from your graveyard for its flashback cost. Then exile it.)

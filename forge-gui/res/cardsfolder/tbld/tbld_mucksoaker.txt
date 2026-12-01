@@ -1,0 +1,9 @@
+Name:Mucksoaker
+ManaCost:2 G G
+Types:Creature Ooze
+PT:3/2
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigCounters | TriggerDescription$ When this enters, put a +1/+1 counter on each other creature you control.
+SVar:TrigCounters:DB$ PutCounterAll | ValidCards$ Creature.Other+YouCtrl | CounterType$ P1P1 | CounterNum$ 1
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Creature.Other+YouCtrl | TriggerZones$ Battlefield | Execute$ TrigGrow | TriggerDescription$ Whenever another creature you control dies, put +1/+1 counter on this.
+SVar:TrigGrow:DB$ PutCounter | Defined$ Self | CounterType$ P1P1 | CounterNum$ 1
+Oracle:When this enters, put a +1/+1 counter on each other creature you control.\nWhenever another creature you control dies, put +1/+1 counter on this.

@@ -1,0 +1,8 @@
+Name:Volcanic Discharge
+ManaCost:2 R R
+Types:Sorcery
+K:Buyback:Discard<2/Card>
+A:SP$ Charm | Choices$ DBCreatures,DBPlayers | CharmNum$ 2 | MinCharmNum$ 1
+SVar:DBCreatures:DB$ DamageAll | NumDmg$ 3 | ValidCards$ Creature.withoutFlying | ValidDescription$ each creature without flying. | SpellDescription$ This deals 3 damage to each creature without flying.
+SVar:DBPlayers:DB$ DamageAll | NumDmg$ 3 | ValidPlayers$ Player | ValidDescription$ each player. | SpellDescription$ This deals 3 damage to each player.
+Oracle:Buyback—Discard two cards. (You may discard two cards as you cast this. If you do, put this into your hand as it resolves.)\nChoose one or both —\n• This deals 3 damage to each creature without flying.\n• This deals 3 damage to each player.

@@ -1,0 +1,12 @@
+Name:Abyssal Leviathan
+ManaCost:1 U U
+Types:Creature Leviathan
+PT:6/6
+S:Mode$ CantAttack | ValidCard$ Card.Self | CheckSVar$ X | SVarCompare$ LT6 | Description$ This can't attack unless you control six or more lands.
+SVar:X:Count$Valid Land.YouCtrl
+S:Mode$ CantBlockBy | ValidAttacker$ Creature.Self | Description$ This can't be blocked.
+A:AB$ ChangeZone | Cost$ Return<2/Land> | Defined$ Self | Origin$ Battlefield | Destination$ Exile | RememberChanged$ True | SubAbility$ DBDelayedReturn | SpellDescription$ Exile this. At the next end step, return it to play under your control.
+SVar:DBDelayedReturn:DB$ DelayedTrigger | Mode$ Phase | Phase$ End of Turn | Execute$ TrigReturn | RememberObjects$ Remembered | SubAbility$ DBCleanup | TriggerDescription$ At the next end step, return it to play under your control.
+SVar:TrigReturn:DB$ ChangeZone | Defined$ DelayTriggerRemembered | Origin$ Exile | Destination$ Battlefield | GainControl$ True
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:This can’t attack unless you control six or more lands.\nThis can’t be blocked.\nReturn two lands you control to their owner’s hand: Exile this. At the next end step, return it to play under your control.

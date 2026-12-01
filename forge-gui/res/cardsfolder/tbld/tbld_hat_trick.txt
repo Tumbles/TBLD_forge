@@ -1,0 +1,8 @@
+Name:Hat Trick
+ManaCost:U
+Types:Sorcery
+A:SP$ Token | TokenAmount$ 1 | TokenScript$ u_1_1_bird_flying | TokenOwner$ You | ConditionCheckSVar$ X | ConditionSVarCompare$ NE3 | SubAbility$ DBRabbit | SpellDescription$ Create a 1/1 blue Bird token with flying. If this is the third spell you've cast this turn, create a 4/3 blue Rabbit token instead.
+SVar:DBRabbit:DB$ Token | TokenAmount$ 1 | TokenScript$ u_4_3_rabbit | TokenOwner$ You | ConditionCheckSVar$ X | ConditionSVarCompare$ EQ3
+SVar:X:Count$ThisTurnCast_Card.YouCtrl
+K:Flashback:2 U
+Oracle:Create a 1/1 blue Bird token with flying. If this is the third spell you've cast this turn, create a 4/3 blue Rabbit token instead.\nFlashback 2U (You may cast this from your graveyard for its flashback cost. Then exile it.)

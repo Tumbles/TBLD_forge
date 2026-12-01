@@ -1,0 +1,7 @@
+Name:Dawnglow Kirin
+ManaCost:W W
+Types:Creature Spirit
+PT:1/1
+T:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ You | TriggerZones$ Battlefield | OptionalDecider$ You | Execute$ TrigReturn | TriggerDescription$ At your upkeep, you may return an aura card from your graveyard to play attached to this.
+SVar:TrigReturn:DB$ ChangeZone | Origin$ Graveyard | Destination$ Battlefield | ChangeType$ Aura.YouOwn | Hidden$ True | AttachedTo$ Card.Self
+Oracle:At your upkeep, you may return an aura card from your graveyard to play attached to this.

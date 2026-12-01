@@ -1,0 +1,6 @@
+Name:Moonlit Dunes
+ManaCost:no cost
+Types:Land
+A:AB$ Mana | Cost$ T | Produced$ C | SpellDescription$ Add {C}.
+A:AB$ Mana | Cost$ 2 T | Produced$ W U B | SpellDescription$ Add {W}{U}{B}.
+Oracle:T: Add C.\n2, T: Add WUB.

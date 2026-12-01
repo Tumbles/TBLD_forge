@@ -1,0 +1,7 @@
+Name:Data Breach
+ManaCost:U
+Types:Flash Sorcery
+R:Event$ Counter | ValidCard$ Card.Self | ValidSA$ Spell | Layer$ CantHappen | Description$ This spell can't be countered.
+A:SP$ Draw | ValidTgts$ Opponent | TgtPrompt$ Select target opponent | Defined$ You | NumCards$ 3 | ConditionCheckSVar$ X | ConditionSVarCompare$ GE2 | SpellDescription$ Draw three cards if target opponent has cast two or more blue spells this turn.
+SVar:X:Count$ThisTurnCast_Card.Blue+TargetedPlayerCtrl
+Oracle:This spell can’t be countered.\nDraw three cards if target opponent has cast two or more blue spells this turn.

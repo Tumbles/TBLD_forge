@@ -1,0 +1,9 @@
+Name:Combine Concourse
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ This enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+A:AB$ Mana | Cost$ 1 T | Produced$ G U | SpellDescription$ Add {G}{U}.
+A:AB$ Draw | Cost$ 2 G U T Sac<1/CARDNAME> | NumCards$ X | SpellDescription$ Draw a card for each creature you control.
+SVar:X:Count$Valid Creature.YouCtrl
+Oracle:This enters tapped.\n1, T: Add GU.\n2GU, T, Sacrifice this: Draw a card for each creature you control.

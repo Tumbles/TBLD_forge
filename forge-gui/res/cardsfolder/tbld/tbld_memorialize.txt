@@ -1,0 +1,6 @@
+Name:Memorialize
+ManaCost:1 W
+Types:Flash Sorcery
+A:SP$ ChangeZone | ValidTgts$ Creature | Origin$ Battlefield | Destination$ Exile | SubAbility$ DBToken | SpellDescription$ Exile target creature. Its controller creates a white enchantment token with "Creatures you control get +1/+1."
+SVar:DBToken:DB$ Token | TokenScript$ tbld_w_e_anthem | TokenOwner$ TargetedController
+Oracle:Exile target creature. Its controller creates a white enchantment token with “Creatures you control get +1/+1.”

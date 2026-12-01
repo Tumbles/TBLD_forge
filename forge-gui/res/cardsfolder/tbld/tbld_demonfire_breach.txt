@@ -1,0 +1,8 @@
+Name:Demonfire Breach
+ManaCost:R R
+Types:Enchantment
+S:Mode$ CantBeCast | ValidCard$ Card.Self | Caster$ You | EffectZone$ All | CheckSVar$ X | SVarCompare$ GT0 | Description$ Hellbent - You can't cast this unless you have no cards in hand.
+SVar:X:Count$ValidHand Card.Other+YouOwn
+T:Mode$ SpellCast | ValidActivatingPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigDmg | TriggerDescription$ Whenever you cast a spell, this deals 3 damage to any target.
+SVar:TrigDmg:DB$ DealDamage | ValidTgts$ Any | NumDmg$ 3
+Oracle:Hellbent - You can't cast this unless you have no cards in hand.\nWhenever you cast a spell, this deals 3 damage to any target.

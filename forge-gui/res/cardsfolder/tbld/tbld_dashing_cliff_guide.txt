@@ -1,0 +1,8 @@
+Name:Dashing Cliff-Guide
+ManaCost:R
+Types:Creature Satyr Scout
+PT:1/1
+K:First Strike
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Land.YouCtrl | TriggerZones$ Battlefield | Execute$ TrigPump | TriggerDescription$ Landfall - Whenever a land enters under your control, up to two target creatures get +1/+0 and gain haste this turn.
+SVar:TrigPump:DB$ Pump | ValidTgts$ Creature | TargetMin$ 0 | TargetMax$ 2 | NumAtt$ +1 | KW$ Haste
+Oracle:First strike\nLandfall — Whenever a land enters under your control, up to two target creatures get +1/+0 and gain haste this turn.

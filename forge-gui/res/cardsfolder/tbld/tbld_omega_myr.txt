@@ -1,0 +1,8 @@
+Name:Omega Myr
+ManaCost:2
+Types:Artifact Creature Myr
+PT:1/5
+S:Mode$ ReduceCost | ValidCard$ Card.Self | Type$ Spell | Amount$ 1 | EffectZone$ All | CheckSVar$ X | SVarCompare$ GE3 | Description$ Metalcraft - This costs 1 less if you control three or more artifacts.
+SVar:X:Count$Valid Artifact.YouCtrl
+K:TypeCycling:Myr:3
+Oracle:Metalcraft — This costs 1 less if you control three or more artifacts.\nMyrcycling 3 (3, Discard this: Search your library for a Myr card, reveal it, and put it into your hand.)

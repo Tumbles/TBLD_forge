@@ -1,0 +1,6 @@
+Name:Mana Cylix
+ManaCost:0
+Types:Artifact
+A:AB$ Mana | Cost$ 1 T | Produced$ Any | SpellDescription$ Add one mana of any color.
+A:AB$ Mana | Cost$ 5 T Sac<1/CARDNAME> | Produced$ W U B R G | SpellDescription$ Add WUBRG.
+Oracle:1, T: Add one mana of any color.\n5, T, Sacrifice this: Add WUBRG.

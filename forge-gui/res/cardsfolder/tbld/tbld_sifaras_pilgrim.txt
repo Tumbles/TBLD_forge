@@ -1,0 +1,9 @@
+Name:Sifaras Pilgrim
+ManaCost:G
+Types:Creature Elf Cleric
+PT:1/1
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Creature.Other+YouCtrl | TriggerZones$ Battlefield | Execute$ TrigGain | TriggerDescription$ Whenever another creature enters under your control, gain 1 life.
+SVar:TrigGain:DB$ GainLife | Defined$ You | LifeAmount$ 1
+A:AB$ Mana | Cost$ 2 | Produced$ Any | SpellDescription$ Add one mana of any color.
+K:TypeCycling:Elf:2
+Oracle:Whenever another creature enters under your control, gain 1 life.\n2: Add one mana of any color.\nElfcycling 2

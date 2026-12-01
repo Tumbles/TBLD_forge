@@ -1,0 +1,7 @@
+Name:Captains Cutlass
+ManaCost:1
+Types:Artifact Equipment
+S:Mode$ Continuous | Affected$ Creature.EquippedBy | AddPower$ 2 | Description$ Equipped creature gets +2/+0.
+K:Equip:1
+K:TypeCycling:Legendary:2
+Oracle:Equipped creature gets +2/+0.\nEquip 1 (1: Attach to target creature you control. Can’t equip at flash speed.)\nLegendarycycling 2 (2, Discard this: Search your library for a legendary card, reveal it, and put it into your hand.)

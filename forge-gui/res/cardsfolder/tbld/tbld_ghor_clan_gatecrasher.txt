@@ -1,0 +1,10 @@
+Name:Ghor-Clan Gatecrasher
+ManaCost:R G
+Types:Creature Minotaur Berserker
+PT:2/2
+T:Mode$ BecomesTarget | ValidTarget$ Card.Self | ValidSource$ SpellAbility.OppCtrl | TriggerZones$ Battlefield | Execute$ TrigDmg | TriggerDescription$ Whenever this becomes the target of a spell or ability an opponent controls, this deals 3 damage to that player.
+SVar:TrigDmg:DB$ DealDamage | Defined$ TriggeredSourceSAController | NumDmg$ 3
+T:Mode$ DamageDone | ValidSource$ Card.Self | ValidTarget$ Opponent | CombatDamage$ True | Execute$ TrigPay | TriggerDescription$ Whenever this deals combat damage to an opponent, you may pay RG. When you do, destroy target artifact or enchantment they control.
+SVar:TrigPay:DB$ ImmediateTrigger | UnlessCost$ R G | UnlessPayer$ You | UnlessSwitched$ True | RememberObjects$ TriggeredTarget | Execute$ DBDestroy | TriggerDescription$ When you do, destroy target artifact or enchantment they control.
+SVar:DBDestroy:DB$ Destroy | ValidTgts$ Artifact.ControlledBy DelayTriggerRemembered,Enchantment.ControlledBy DelayTriggerRemembered | TgtPrompt$ Select target artifact or enchantment they control
+Oracle:Whenever this becomes the target of a spell or ability an opponent controls, this deals 3 damage to that player.\nWhenever this deals combat damage to an opponent, you may pay RG. When you do, destroy target artifact or enchantment they control.

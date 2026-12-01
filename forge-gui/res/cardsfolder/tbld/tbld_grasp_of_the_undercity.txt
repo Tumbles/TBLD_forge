@@ -1,0 +1,7 @@
+Name:Grasp of the Undercity
+ManaCost:1 U U
+Types:Sorcery
+A:SP$ ChangeZone | ValidTgts$ Artifact,Creature | TgtPrompt$ Select target artifact or creature | Origin$ Battlefield | Destination$ Library | LibraryPosition$ 1 | SubAbility$ DBSurveil | SpellDescription$ Put target artifact or creature into its owner's library second from the top. Surveil 2.
+SVar:DBSurveil:DB$ Surveil | Amount$ 2
+K:Transmute:U U
+Oracle:Put target artifact or creature into its owner’s library second from the top.\nSurveil 2.\nTransmute UU (UU, Exile this from your hand: Search your library for a card with the same mana value as this, reveal it, and put it into your hand. Can’t transmute at flash speed.)

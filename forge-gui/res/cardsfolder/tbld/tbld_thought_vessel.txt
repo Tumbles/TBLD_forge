@@ -1,0 +1,7 @@
+Name:Thought Vessel
+ManaCost:2
+Types:Artifact
+K:Ward:2
+S:Mode$ Continuous | Affected$ You | SetMaxHandSize$ Unlimited | Description$ You have no maximum hand size.
+A:AB$ Mana | Cost$ T | Produced$ C | SpellDescription$ Add {C}.
+Oracle:Ward 2 (Whenever this becomes the target of a spell or ability an opponent controls, counter it unless that player pays 2.)\nYou have no maximum hand size.\nT: Add C.

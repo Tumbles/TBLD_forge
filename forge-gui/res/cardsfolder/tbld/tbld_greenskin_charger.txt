@@ -1,0 +1,8 @@
+Name:Greenskin Charger
+ManaCost:1 R
+Types:Creature Goblin Warrior
+PT:1/1
+K:Dash:2 R
+T:Mode$ Attacks | ValidCard$ Card.Self | Execute$ TrigToken | TriggerDescription$ Whenever this attacks, create a 1/1 black Goblin Warrior token with menace that's tapped and attacking.
+SVar:TrigToken:DB$ Token | TokenAmount$ 1 | TokenScript$ tbld_b_1_1_goblin_warrior_menace | TokenOwner$ You | TokenTapped$ True | TokenAttacking$ True
+Oracle:Dash 2R (You may cast this for its dash cost. If you do, it gains haste, and it's returned from play to its owner's hand at the next end step.)\nWhenever this attacks, create a 1/1 black Goblin Warrior token with menace that's tapped and attacking.

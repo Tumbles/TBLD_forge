@@ -1,0 +1,7 @@
+Name:Goblin Warrior Token
+ManaCost:no cost
+Colors:black
+Types:Creature Goblin Warrior
+PT:1/1
+K:Menace
+Oracle:Menace

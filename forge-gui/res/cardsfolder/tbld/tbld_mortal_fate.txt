@@ -1,0 +1,5 @@
+Name:Mortal Fate
+ManaCost:B B
+Types:Flash Sorcery
+A:SP$ Destroy | ValidTgts$ Creature.nonGiant+nonHydra+nonSphinx+nonLeviathan+nonDragon | TgtPrompt$ Select target non-Giant, non-Hydra, non-Sphinx, non-Leviathan, non-Dragon creature | SpellDescription$ Destroy target non-Giant, non-Hydra, non-Sphinx, non-Leviathan, non-Dragon creature.
+Oracle:Destroy target non-Giant, non-Hydra, non-Sphinx, non-Leviathan, non-Dragon creature.

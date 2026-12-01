@@ -1,0 +1,8 @@
+Name:Isperia Judge Supreme
+ManaCost:2 W U
+Types:Legendary Creature Sphinx
+PT:3/3
+K:Flying
+S:Mode$ Continuous | Affected$ Card.Self+untapped | AddKeyword$ Ward:3 | Description$ This has ward 3 as long as it's untapped.
+S:Mode$ CantBeCast | ValidCard$ Card | Caster$ Player | NumLimitEachTurn$ 1 | Description$ Players can't cast more than one spell each turn.
+Oracle:Flying\nThis has ward 3 as long as it's untapped.\nPlayers can't cast more than one spell each turn.

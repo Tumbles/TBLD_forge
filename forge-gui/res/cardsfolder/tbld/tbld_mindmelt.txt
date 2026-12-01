@@ -1,0 +1,6 @@
+Name:Mindmelt
+ManaCost:U
+Types:Flash Sorcery
+A:SP$ Mill | ValidTgts$ Player | NumCards$ 2 | SpellDescription$ Target player mills two cards. (They put the top two cards of their library into their graveyard.)
+K:Storm
+Oracle:Target player mills two cards. (They put the top two cards of their library into their graveyard.)\nStorm (When you cast this, copy it for each spell cast before it this turn.)

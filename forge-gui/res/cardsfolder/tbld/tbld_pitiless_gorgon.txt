@@ -1,0 +1,8 @@
+Name:Pitiless Gorgon
+ManaCost:BG BG
+Types:Creature Gorgon
+PT:2/2
+K:Deathtouch
+S:Mode$ CantBlockBy | ValidAttacker$ Creature.Self | ValidBlocker$ Creature.powerLE2 | Description$ Indomitable (This can't be blocked by creatures with power 2 or less.)
+K:TypeCycling:Gorgon:1
+Oracle:Deathtouch (Any amount of damage this deals to a creature is enough to destroy it.)\nIndomitable (This can't be blocked by creatures with power 2 or less.)\nGorgoncycling 1 (1, Discard this: Search your library for a Gorgon card, reveal it, and put it into your hand.)

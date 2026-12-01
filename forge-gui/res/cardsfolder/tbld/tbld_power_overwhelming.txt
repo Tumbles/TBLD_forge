@@ -1,0 +1,7 @@
+Name:Power Overwhelming
+ManaCost:2 B B B
+Types:Sorcery
+R:Event$ Counter | ValidCard$ Card.Self | ValidSA$ Spell | Layer$ CantHappen | Description$ This spell can't be countered.
+A:SP$ Mana | Produced$ B | Amount$ 10 | SubAbility$ DBLife | SpellDescription$ Add BBBBBBBBBB. (Ten) Your life total becomes 1.
+SVar:DBLife:DB$ SetLife | Defined$ You | LifeAmount$ 1
+Oracle:This spell can't be countered.\nAdd BBBBBBBBBB. (Ten)\nYour life total becomes 1.

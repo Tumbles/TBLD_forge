@@ -1,0 +1,11 @@
+Name:Goliath Hammer
+ManaCost:1
+Types:Artifact Equipment
+S:Mode$ Continuous | Affected$ Creature.EquippedBy | AddPower$ 3 | AddToughness$ 3 | RemoveKeyword$ Flying | Description$ Equipped creature gets +3/+3 and loses flying.
+T:Mode$ Attacks | ValidCard$ Card.EquippedBy | TriggerZones$ Battlefield | Execute$ TrigDouble | TriggerDescription$ Whenever equipped creature attacks or blocks, double its power this turn.
+T:Mode$ Blocks | ValidCard$ Card.EquippedBy | TriggerZones$ Battlefield | Execute$ TrigDouble | Secondary$ True | TriggerDescription$ Whenever equipped creature attacks or blocks, double its power this turn.
+SVar:TrigDouble:DB$ Pump | Defined$ Equipped | NumAtt$ X
+SVar:X:Equipped$CardPower
+K:Equip:6
+K:Equip:4:Creature.Giant:Giant
+Oracle:Equipped creature gets +3/+3 and loses flying.\nWhenever equipped creature attacks or blocks, double its power this turn.\nEquip 6\nEquip Giant 4

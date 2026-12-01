@@ -2,6 +2,7 @@
 # forge.tbld.TbldVerified). "java tbld-pool/TbldPool.java verify" counts only these, and cards with no
 # abilities, as implemented. TbldCardPoolTest fails unless this list and the tests' lists are the same.
 Abbot of Keral Keep
+Abyssal Leviathan
 Abzan Ascendancy
 Academy Loremaster
 Academy Nuisance
@@ -165,7 +166,9 @@ Bloodtithe Harvester
 Blossoming Defense
 Boar Umbra
 Bog Rebirth
+Boisterous Cohort
 Boltwing Marauder
+Bombardment Zone
 Bomber Corps
 Bonders Enclave
 Bone Miser
@@ -211,6 +214,7 @@ Capricious Idol
 Capsize
 Captain Ripley Vance
 Captains Claws
+Captains Cutlass
 Careening Mine Cart
 Carnivorous Coppice
 Carrion Feeder
@@ -247,9 +251,12 @@ Clever Lumimancer
 Cling to Dust
 Clock of Omens
 Clockwork Portal
+Cogwork Explorer
+Cogwork Owl
 Coiling Stalker
 Collective Blessing
 Colossification
+Combine Concourse
 Combust
 Commanders Bauble
 Commune with Spirits
@@ -276,6 +283,7 @@ Corsairs Cove
 Cosmic Intervention
 Count on Luck
 Counterflagerate
+Cracked Wasteland
 Crackling Burst
 Crackling Cyclops
 Crash Through
@@ -312,11 +320,15 @@ Darksteel Ingot
 Darksteel Juggernaut
 Darksteel Myr
 Darksteel Reactor
+Dashing Cliff-Guide
+Data Breach
 Davriel Cane Diabolist
 Dawn to Dusk
 Dawnbringer Charioteers
+Dawnglow Kirin
 Days Undoing
 Dazzling Angel
+Dazzling Ritual
 Dazzling Zebracorn
 Dead Drop
 Dead Revels
@@ -340,6 +352,7 @@ Defiant Bloodlord
 Deflecting Palm
 Deft Disruption
 Demanding Dragon
+Demonfire Breach
 Den of Thraxes
 Dense Aquascape
 Deprive
@@ -482,6 +495,7 @@ False Cure
 Famished Paladin
 Fanatic of Mogis
 Fanatical Firebrand
+Farhaven Ranger
 Fathom Feeder
 Faultgrinder
 Feed the Clan
@@ -565,8 +579,10 @@ Geralfs Masterpiece
 Geralfs Mindcrusher
 Geth Thane of Contracts
 Ghalta Primal Hunger
+Ghastly Bargain
 Ghastly Demise
 Ghitu Lavarunner
+Ghor-Clan Gatecrasher
 Ghor-Clan Rampager
 Ghost Ark
 Ghostly Flicker
@@ -623,6 +639,7 @@ Godless Altar
 Gold Myr
 Goldvein Pick
 Golgari Rot Farm
+Goliath Hammer
 Gonti Night Minister
 Graceful Changeling
 Grafted Identity
@@ -630,11 +647,13 @@ Granulate
 Grapple with the Past
 Grasp of Darkness
 Grasp of Fate
+Grasp of the Undercity
 Grave Scrabbler
 Gravitic Punch
 Gray Merchant of Asphodel
 Grazing Musksnuffler
 Greenbelt Rampager
+Greenskin Charger
 Greenweald Advocate
 Greenweaver Druid
 Grim Progress
@@ -656,6 +675,7 @@ Hardened Tactician
 Harpoon Sniper
 Harsh Mentor
 Harvest Season
+Hat Trick
 Haughty Obstruction
 Haunted Cave
 Haunted Dead
@@ -664,12 +684,14 @@ Havoc Demon
 Healers Hawk
 Heap Doll
 Heartland Thicket
+Hearts Yearning
 Hedron Archive
 Hedron Field
 Heinous Offering
 Heir of the Wilds
 Hellspark Elemental
 Herald of Kozilek
+Herald of the Lost Clans
 Herald of the Pantheon
 Hermit Shack
 Heroic Reinforcements
@@ -705,6 +727,7 @@ Hydras Growth
 Hypersonic Dragon
 Ice Barren Harvester
 Ice Float
+Icy Cave
 Ideas Unbound
 Idol of Oblivion
 Idyllic Tutor
@@ -719,6 +742,7 @@ Impervious Greatwurm
 In Oketras Name
 Inception
 Increasing Devotion
+Increasing Mania
 Indelible Hydra
 Indestructibility
 Indoctrinate
@@ -745,6 +769,7 @@ Iron Myr
 Ironscale Hydra
 Irreverent Revelers
 Isochron Scepter
+Isperia Judge Supreme
 Isperias Skywatch
 Izzet Boilerworks
 Jace Prodigious Telepath
@@ -786,6 +811,7 @@ Krark-Clan Stoker
 Kraul Whipcracker
 Krenko Tin Street Kingpin
 Kuldotha Rebirth
+Kuro the Unsought
 Lantern of Insight
 Lathnu Hellion
 Lava Coil
@@ -797,6 +823,7 @@ Leaden Myr
 League Electro-Reactor
 Leap Through Time
 Ledev Guardian
+Leech Seed
 Legacy
 Leonin Arbiter
 Leyfire
@@ -806,6 +833,7 @@ Lightning Axe
 Lightning Helix
 Lilianas Mastery
 Lilianas Steward
+Llanowar Pathmaker
 Llanowar Stalker
 Lock and Load
 Logic Knot
@@ -832,6 +860,7 @@ Magma Spikes
 Magma Spray
 Magus of Paradox
 Magus of Silent Stone
+Magus of the Amulet
 Magus of the Bazaar
 Magus of the Blossom
 Magus of the Chalice
@@ -845,6 +874,7 @@ Majestic Vale
 Makeshift Munitions
 Mammoth Growth
 Mammoth Umbra
+Mana Cylix
 Mana Flare
 Mana Leak
 Mana Severance
@@ -873,6 +903,8 @@ Maximize Velocity
 Meaty Hog
 Meeting of Minds
 Megrim
+Memnite
+Memorialize
 Memoricide
 Memory Erosion
 Memory Lapse
@@ -890,6 +922,7 @@ Midnight Errand
 Miming Slime
 Mindleech Ghoul
 Mindless Bloodlust
+Mindmelt
 Minister of Inquiries
 Ministrant of Obligation
 Minotaur Skullcleaver
@@ -904,6 +937,7 @@ Mnemonic Deluge
 Moat of Thorns
 Mob
 Moderation
+Mogg Conscript
 Mogg Tax Collector
 Moments Peace
 Monastery Siege
@@ -913,15 +947,18 @@ Monstrous Vortex
 Monumental Tragedy
 Moon-Blessed Cleric
 Moonglove Winnower
+Moonlit Dunes
 Moonrise Envoy
 Moonsnare Specialist
 Moriok Scavenger
+Mortal Fate
 Mortals Ardor
 Mortify
 Mossborn Hydra
 Mossy Dell
 Mox Bismuth
 Mox Pyrite
+Mucksoaker
 Mudbutton Torchrunner
 Muddle the Mixture
 Muggy Parish
@@ -943,12 +980,14 @@ Mystic Monastery
 Mystic Reflection
 Mystical Teachings
 Naga Scalesower
+Nameless Agent
 Natural State
 Natures Lore
 Natures Spiral
 Navigators Bauble
 Near-Death Experience
 Nearheath Chaplain
+Necrogen Catalyst
 Nephalia Academy
 Nessian Wilds
 Neutralizing Blast
@@ -961,6 +1000,7 @@ Nimble Larcenist
 Ninja of the Deep Hours
 Nishoba Brawler
 Nissa Revane Animist
+Niv-Mizzet Izzet Parun
 Nivix Cyclops
 Nivmagus Elemental
 No Witnesses
@@ -983,6 +1023,7 @@ Oceanic Trench
 Ochran Assassin
 Ojutai Exemplars
 Okiba-Gang Shinobi
+Omega Myr
 On the Trail
 Open Grave
 Opulent Palace
@@ -1005,10 +1046,13 @@ Over the Edge
 Overgrown Crypt
 Overgrowth
 Overwhelm
+Pain Magnification
 Painful Truths
 Palace Siege
 Paladin of Atonement
 Paleoloth
+Palesun Catalyst
+Paradise Mantle
 Paragon of Honor
 Parasitic Sprouts
 Pardic Dragon
@@ -1035,6 +1079,7 @@ Pieces of the Puzzle
 Piper of the Swarm
 Pit Spinner
 Pitiless Carnage
+Pitiless Gorgon
 Pitiless Horde
 Planar Outburst
 Plasma Bolt
@@ -1047,6 +1092,7 @@ Poison the Cup
 Porcelain Legionnaire
 Positronic Tower
 Pounce
+Power Overwhelming
 Precognitive Perception
 Predator Dragon
 Premonition
@@ -1147,6 +1193,7 @@ River Mimeole
 Riverwise Augur
 Roadside Reliquary
 Roast
+Roba the Hood
 Rodeo Pyromancers
 Roil Cartographer
 Rooftop Storm
@@ -1172,6 +1219,7 @@ Sage of Hours
 Sailor of Means
 Sakura-Tribe Scout
 Salt Mire
+Salty Skerry
 Salvage Drone
 Salvage Slasher
 Salvage Titan
@@ -1242,6 +1290,7 @@ Shrivel
 Sibsig Muckdraggers
 Sidisis Faithful
 Siege-Gang Commander
+Sifaras Pilgrim
 Sifter of Skulls
 Sightless Ghoul
 Sign in Blood
@@ -1419,6 +1468,7 @@ Tethmos High Priest
 Thalia Elite Cathar
 Thassas Rebuff
 Thatcher Revolt
+The Archive of Kariro
 The Birth of Meletis
 The Creation of Avacyn
 The Last Ride
@@ -1434,6 +1484,7 @@ Thornado
 Those Who Serve
 Thought Collapse
 Thought Harvester
+Thought Vessel
 Thousand-Faced Shadow
 Thraben Standard Bearer
 Thrashing Brontodon
@@ -1470,6 +1521,7 @@ Tower of Fortunes
 Tragic Slip
 Train of Thought
 Tranquil Ascetic
+Tranquil Soul
 Tranquility
 Transguild Promenade
 Trapjaw Tyrant
@@ -1548,6 +1600,7 @@ Void Attendant
 Void Snare
 Volcanic Aftershock
 Volcanic Depths
+Volcanic Discharge
 Voldaren Epicure
 Volley Veteran
 Vona Butcher of Magan

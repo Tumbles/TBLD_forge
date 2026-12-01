@@ -1,0 +1,7 @@
+Name:Kuro the Unsought
+ManaCost:G G
+Types:Legendary Creature Human Monk
+PT:2/2
+K:Hexproof
+S:Mode$ CantBlockBy | ValidAttacker$ Creature.Self | ValidBlocker$ Creature.Legendary | Description$ This can't be blocked by legendary creatures.
+Oracle:Hexproof\nThis can’t be blocked by legendary creatures.
