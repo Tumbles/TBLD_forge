@@ -1,0 +1,9 @@
+Name:Static Cyclone
+ManaCost:3 R
+Types:Sorcery
+A:SP$ Upload | FromLibrary$ 2 | SubAbility$ DBHand | SpellDescription$ Upload the top two cards of your library, then upload any number of cards from your hand. This deals X damage to each creature, where X is the number of uploaded cards you own.
+SVar:DBHand:DB$ Upload | ChoiceZone$ Hand | ChoiceAmount$ H | UpTo$ True | SubAbility$ DBDamage
+SVar:DBDamage:DB$ DamageAll | ValidCards$ Creature | NumDmg$ X
+SVar:H:Count$InYourHand
+SVar:X:Count$ValidExile Card.uploaded+YouOwn
+Oracle:Upload the top two cards of your library, then upload any number of cards from your hand. (Exile them. Pay 2 during your turn to download an uploaded card into your hand.)\nThis deals X damage to each creature, where X is the number of uploaded cards you own.

@@ -100,6 +100,7 @@ public class Player extends GameEntity implements Comparable<Player> {
     private int numExploredThisTurn;
     private int numTokenCreatedThisTurn;
     private int numForetoldThisTurn;
+    private int numDownloadedThisTurn;
     private int landsPlayedThisTurn;
     private int landsPlayedMyLastTurn;
     private int numPowerSurgeLands;
@@ -1546,6 +1547,29 @@ public class Player extends GameEntity implements Comparable<Player> {
         numForetoldThisTurn = 0;
     }
 
+    /** TBLD: the uploaded cards this player downloaded this turn. */
+    public final int getNumDownloadedThisTurn() {
+        return numDownloadedThisTurn;
+    }
+
+    /** TBLD: download an uploaded card (put it from exile into its owner's hand) and run "whenever you download". */
+    public final Card download(final Card c, final SpellAbility cause) {
+        final Map<AbilityKey, Object> moveParams = AbilityKey.newMap();
+        final forge.game.card.CardZoneTable table = AbilityKey.addCardZoneTableParams(moveParams, cause);
+        final Card moved = game.getAction().moveToHand(c, cause, moveParams);
+        table.triggerChangesZoneAll(game, cause);
+        if (moved == null || !moved.isInZone(ZoneType.Hand)) {
+            return moved;
+        }
+        numDownloadedThisTurn++;
+        final Map<AbilityKey, Object> runParams = AbilityKey.mapFromPlayer(this);
+        runParams.put(AbilityKey.Card, moved);
+        runParams.put(AbilityKey.Num, numDownloadedThisTurn);
+        game.getTriggerHandler().runTrigger(TriggerType.Downloaded, runParams, false);
+        game.getGameLog().add(forge.game.GameLogEntryType.ZONE_CHANGE, this + " downloads " + moved + ".");
+        return moved;
+    }
+
     public final List<Card> getDiscardedThisTurn() {
         return discardedThisTurn;
     }
@@ -2564,6 +2588,7 @@ public class Player extends GameEntity implements Comparable<Player> {
         resetNumFlipsThisTurn();
         resetNumExploredThisTurn();
         resetNumForetoldThisTurn();
+        numDownloadedThisTurn = 0;
         resetNumTokenCreatedThisTurn();
         setNumCardsInHandStartedThisTurnWith(getCardsIn(ZoneType.Hand).size());
         setTappedLandForManaThisTurn(false);

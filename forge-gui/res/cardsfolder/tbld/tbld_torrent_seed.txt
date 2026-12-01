@@ -1,0 +1,6 @@
+Name:Torrent Seed
+ManaCost:1 U
+Types:Flash Sorcery
+A:SP$ Upload | FromLibrary$ 1 | SpellDescription$ Upload the top card of your library.
+K:Storm
+Oracle:Upload the top card of your library. (Exile it. Pay 2 during your turn to download an uploaded card into your hand.)\nStorm (When you cast this, copy it for each spell cast before it this turn.)

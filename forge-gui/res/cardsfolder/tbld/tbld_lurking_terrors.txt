@@ -1,0 +1,9 @@
+Name:Lurking Terrors
+ManaCost:B B
+Types:Sorcery
+A:SP$ Vote | Defined$ Opponent | Choices$ DBFreak,DBFright | TieBreaker$ You | SpellDescription$ Your opponents vote to choose either freak or fright. If freak is chosen, mill four cards, then return a creature card from your graveyard to play. If fright is chosen, each opponent discards two cards.
+SVar:DBFreak:DB$ Mill | Defined$ You | NumCards$ 4 | SubAbility$ DBReturn | SpellDescription$ Freak
+SVar:DBReturn:DB$ ChangeZone | Origin$ Graveyard | Destination$ Battlefield | ChangeType$ Creature.YouOwn | ChangeNum$ 1 | Hidden$ True | Mandatory$ True
+SVar:DBFright:DB$ Discard | Defined$ Player.Opponent | NumCards$ 2 | Mode$ TgtChoose | SpellDescription$ Fright
+K:Transmute:B B
+Oracle:Your opponents vote to choose either freak or fright. If freak is chosen, mill four cards, then return a creature card from your graveyard to play. If fright is chosen, each opponent discards two cards. (Voting starts with the player to your left. You break ties.)\nTransmute BB

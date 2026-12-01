@@ -1,0 +1,8 @@
+Name:Vital Splicer
+ManaCost:3 G
+Types:Creature Phyrexian Artificer
+PT:1/1
+K:Spirited
+A:AB$ Regenerate | Cost$ 1 | ValidTgts$ Golem | TgtPrompt$ Select target Golem | SpellDescription$ Regenerate target Golem.
+A:AB$ Token | Cost$ 5 G | TokenAmount$ 1 | TokenScript$ c_3_3_a_golem | TokenOwner$ You | SpellDescription$ Create a 3/3 colorless Golem artifact creature token.
+Oracle:Spirited (When this enters, you may activate one of its activated abilities without paying its cost.)\n1: Regenerate target Golem.\n5G: Create a 3/3 colorless Golem artifact creature token.

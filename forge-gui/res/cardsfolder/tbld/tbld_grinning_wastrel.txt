@@ -1,0 +1,7 @@
+Name:Grinning Wastrel
+ManaCost:2
+Types:Flash Artifact Creature Scarecrow
+PT:0/4
+K:Spirited
+A:AB$ ChangeTargets | Cost$ 2 | TargetType$ Spell,Activated,Triggered | ValidTgts$ Card,Emblem | DefinedMagnet$ Self | ChangeSingleTarget$ True | SpellDescription$ Change a target of target spell or ability to this.
+Oracle:Spirited (When this enters, you may activate one of its activated abilities without paying its cost.)\n2: Change a target of target spell or ability to this.

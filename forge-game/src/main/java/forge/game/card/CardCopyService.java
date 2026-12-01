@@ -380,6 +380,7 @@ public class CardCopyService {
         newCopy.setTurnInZone(copyFrom.getTurnInZone());
 
         newCopy.setForetold(copyFrom.isForetold());
+        newCopy.setUploaded(copyFrom.isUploaded());
         newCopy.setForetoldCostByEffect(copyFrom.isForetoldCostByEffect());
 
         newCopy.setPlotted(copyFrom.isPlotted());

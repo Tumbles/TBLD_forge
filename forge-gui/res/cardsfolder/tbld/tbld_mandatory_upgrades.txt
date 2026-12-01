@@ -1,0 +1,9 @@
+Name:Mandatory Upgrades
+ManaCost:B
+Types:Enchantment Aura
+K:Enchant:Creature.YouCtrl:creature you control
+A:SP$ Attach | ValidTgts$ Creature.YouCtrl | TgtPrompt$ Select target creature you control | AILogic$ Pump
+S:Mode$ Continuous | Affected$ Creature.EnchantedBy | AddPower$ 2 | AddToughness$ 1 | RemoveAllAbilities$ True | Description$ Enchanted creature loses all abilities and gets +2/+1.
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Card.AttachedBy | Execute$ TrigUpload | TriggerDescription$ When enchanted creature dies, upload this from your graveyard.
+SVar:TrigUpload:DB$ Upload | Defined$ CorrectedSelf | Origin$ Graveyard
+Oracle:Enchant creature you control\nEnchanted creature loses all abilities and gets +2/+1.\nWhen enchanted creature dies, upload this from your graveyard. (Exile it. Pay 2 during your turn to download an uploaded card you own into your hand.)

@@ -1,0 +1,8 @@
+Name:The Iron Throne
+ManaCost:no cost
+Types:Legendary Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplaceWith$ ETBTapped | ReplacementResult$ Updated | Description$ This enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+A:AB$ Vote | Cost$ 1 T Sac<1/CARDNAME> | SorcerySpeed$ True | Defined$ Opponent | VotePlayer$ Player | TieBreaker$ You | VoteSubAbility$ DBMonarch | SpellDescription$ Your opponents vote to choose a player. The chosen player becomes the monarch. Can't be activated at flash speed.
+SVar:DBMonarch:DB$ BecomeMonarch | Defined$ Remembered
+Oracle:This enters tapped.\n1, T, Sacrifice this: Your opponents vote to choose a player. The chosen player becomes the monarch. Can't be activated at flash speed. (Voting starts with the player to your left. You break ties.)

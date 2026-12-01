@@ -1,0 +1,8 @@
+Name:Cyber-Intelligence Operative
+ManaCost:WB WB
+Types:Creature Human Rogue Soldier
+PT:2/2
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigReveal | TriggerDescription$ When this enters, target opponent reveals their hand and uploads a card from it of your choice.
+SVar:TrigReveal:DB$ RevealHand | ValidTgts$ Opponent | TgtPrompt$ Select target opponent | SubAbility$ DBUpload
+SVar:DBUpload:DB$ Upload | ChoiceZone$ Hand | DefinedPlayer$ Targeted | ChoiceAmount$ 1 | Chooser$ You
+Oracle:When this enters, target opponent reveals their hand and uploads a card from it of your choice. (They exile it. They may pay 2 during their turn to download an uploaded card they own into their hand.)

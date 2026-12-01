@@ -1,0 +1,9 @@
+Name:Disorderly Conduct
+ManaCost:2 R G
+Types:Enchantment
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigDig | TriggerDescription$ When this enters, reveal the top six cards of your library. Upload two creature cards from among them, and put the rest on the bottom of your library in a random order.
+SVar:TrigDig:DB$ Dig | DigNum$ 6 | Reveal$ True | ChangeNum$ 2 | ChangeValid$ Creature | DestinationZone$ Exile | DestinationZone2$ Library | LibraryPosition2$ -1 | RestRandomOrder$ True | RememberChanged$ True | SubAbility$ DBUpload
+SVar:DBUpload:DB$ Upload | Defined$ Remembered | Origin$ Exile | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+S:Mode$ Continuous | Affected$ Creature.!token+YouCtrl | AddKeyword$ Riot | Description$ Nontoken creatures you control have riot.
+Oracle:When this enters, reveal the top six cards of your library. Upload two creature cards from among them, and put the rest on the bottom of your library in a random order. (Exile them. Pay 2 during your turn to download an uploaded card into your hand.)\nNontoken creatures you control have riot. (They enter with your choice of a +1/+1 counter or haste.)

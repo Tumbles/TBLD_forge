@@ -1,0 +1,10 @@
+Name:Mythic Thunderbird
+ManaCost:1 R W
+Types:Creature Elemental Bird
+PT:1/1
+K:Flying
+K:Experience
+T:Mode$ Attacks | ValidCard$ Card.Self | Execute$ TrigDamage | TriggerZones$ Battlefield | TriggerDescription$ Whenever this attacks, it deals X damage divided among any number of targets, where X is the number of +1/+1 counters this has.
+SVar:TrigDamage:DB$ DealDamage | ValidTgts$ Any | TgtPrompt$ Select any number of targets | TargetMin$ 0 | TargetMax$ X | NumDmg$ X | DividedAsYouChoose$ X
+SVar:X:Count$CardCounters.P1P1
+Oracle:Flying\nExperience (Whenever this attacks, if it has less than three +1/+1 counters, put a +1/+1 counter on it.)\nWhenever this attacks, it deals X damage divided among any number of targets, where X is the number of +1/+1 counters this has.

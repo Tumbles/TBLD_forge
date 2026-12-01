@@ -1,0 +1,8 @@
+Name:Devils Bargain
+ManaCost:1 R
+Types:Sorcery
+A:SP$ Vote | Defined$ Opponent | Choices$ DBFire,DBBrimstone | TieBreaker$ You | SpellDescription$ Your opponents vote to choose either fire or brimstone. If fire is chosen, this deals 4 damage to each opponent. If brimstone is chosen, draw four cards, then discard two cards at random.
+SVar:DBFire:DB$ DealDamage | Defined$ Player.Opponent | NumDmg$ 4 | SpellDescription$ Fire
+SVar:DBBrimstone:DB$ Draw | Defined$ You | NumCards$ 4 | SubAbility$ DBDiscard | SpellDescription$ Brimstone
+SVar:DBDiscard:DB$ Discard | Defined$ You | NumCards$ 2 | Mode$ Random
+Oracle:Your opponents vote to choose either fire or brimstone. If fire is chosen, this deals 4 damage to each opponent. If brimstone is chosen, draw four cards, then discard two cards at random.

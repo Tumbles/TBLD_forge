@@ -1,0 +1,9 @@
+Name:Stank Weed
+ManaCost:1 G
+Types:Creature Plant
+PT:0/2
+K:Experience
+S:Mode$ Continuous | Affected$ Plant.YouCtrl+withoutExperience | AddKeyword$ Experience | Description$ Each Plant you control without experience has experience.
+T:Mode$ CounterAdded | ValidCard$ Card.Self | TriggerZones$ Battlefield | CounterType$ P1P1 | Execute$ TrigToken | TriggerDescription$ Whenever a +1/+1 counter is put on this, create a 0/1 Plant token.
+SVar:TrigToken:DB$ Token | TokenAmount$ 1 | TokenScript$ g_0_1_plant | TokenOwner$ You
+Oracle:Experience (Whenever this attacks, if it has less than three +1/+1 counters, put a +1/+1 counter on it.)\nEach Plant you control without experience has experience.\nWhenever a +1/+1 counter is put on this, create a 0/1 Plant token.

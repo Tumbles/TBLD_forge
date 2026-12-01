@@ -1,0 +1,10 @@
+Name:Tidepool Scavenger
+ManaCost:U
+Types:Creature Crab
+PT:0/1
+K:Experience
+T:Mode$ Always | IsPresent$ Card.Self+counters_GE3_P1P1 | TriggerZones$ Battlefield | Execute$ TrigRemove | TriggerDescription$ When this has three or more +1/+1 counters, remove them all. When you do, target player mills twenty cards.
+SVar:TrigRemove:DB$ RemoveCounter | Defined$ Self | CounterType$ P1P1 | CounterNum$ All | SubAbility$ DBImmediate
+SVar:DBImmediate:DB$ ImmediateTrigger | Execute$ TrigMill | TriggerDescription$ When you do, target player mills twenty cards.
+SVar:TrigMill:DB$ Mill | ValidTgts$ Player | TgtPrompt$ Select target player | NumCards$ 20
+Oracle:Experience (Whenever this attacks, if it has less than three +1/+1 counters, put a +1/+1 counter on it.)\nWhen this has three or more +1/+1 counters, remove them all. When you do, target player mills twenty cards.

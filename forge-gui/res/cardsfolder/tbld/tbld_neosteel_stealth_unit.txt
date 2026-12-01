@@ -1,0 +1,10 @@
+Name:Neosteel Stealth Unit
+ManaCost:4 U U U
+Types:Flash Artifact Creature Construct
+PT:3/4
+T:Mode$ Attacks | ValidCard$ Card.Self | TriggerZones$ Battlefield | Execute$ TrigUpload | TriggerDescription$ Whenever this attacks, upload the top three cards of your library.
+SVar:TrigUpload:DB$ Upload | FromLibrary$ 3
+A:AB$ PutCounter | Cost$ ExiledMoveToGrave<1/Card.uploaded+YouOwn/uploaded card you own> | Defined$ Self | CounterType$ P1P1 | CounterNum$ 1 | SpellDescription$ Put a +1/+1 counter on this.
+A:AB$ Pump | Cost$ Discard<1/Card> | Defined$ Self | KW$ Hexproof | SubAbility$ DBTap | SpellDescription$ This gains hexproof this turn. Tap it.
+SVar:DBTap:DB$ Tap | Defined$ Self
+Oracle:Whenever this attacks, upload the top three cards of your library. (Exile them. Pay 2 during your turn to download an uploaded card into your hand.)\nPut an uploaded card you own into your graveyard: Put a +1/+1 counter on this.\nDiscard a card: This gains hexproof this turn. Tap it.

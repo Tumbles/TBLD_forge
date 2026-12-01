@@ -1,0 +1,9 @@
+Name:Forum Moderator
+ManaCost:W
+Types:Creature Human Advisor
+PT:1/1
+K:Spirited
+A:AB$ Upload | Cost$ PayEnergy<3> | FromLibrary$ 1 | SpellDescription$ Upload the top card of your library.
+T:Mode$ Downloaded | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigEnergy | TriggerDescription$ Whenever you download an uploaded card, you get E.
+SVar:TrigEnergy:DB$ PutCounter | Defined$ You | CounterType$ ENERGY | CounterNum$ 1
+Oracle:Spirited (When this enters, you may activate one of its activated abilities without paying its cost.)\nPay EEE (three energy counters): Upload the top card of your library.\nWhenever you download an uploaded card, you get E.

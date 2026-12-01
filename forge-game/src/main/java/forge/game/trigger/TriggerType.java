@@ -94,6 +94,7 @@ public enum TriggerType {
     FlippedCoinOnce(TriggerFlippedCoinOnce.class),
     Forage(TriggerForage.class),
     Foretell(TriggerForetell.class),
+    Downloaded(TriggerDownloaded.class),
     FullyUnlock(TriggerFullyUnlock.class),
     GiveGift(TriggerGiveGift.class),
     Immediate(TriggerImmediate.class),

@@ -1,0 +1,8 @@
+Name:Emry Lady of the Loch
+ManaCost:U
+Types:Legendary Creature Merfolk Wizard
+PT:1/2
+K:Spirited
+A:AB$ Mill | Cost$ 3 U T Discard<1/Card> | NumCards$ 2 | Defined$ You | SubAbility$ DBReturn | SpellDescription$ Mill two cards, then return a noncreature artifact card from your graveyard to your hand.
+SVar:DBReturn:DB$ ChangeZone | Origin$ Graveyard | Destination$ Hand | ChangeType$ Artifact.nonCreature+YouOwn | ChangeNum$ 1 | Hidden$ True | Mandatory$ True
+Oracle:Spirited (When this enters, you may activate one of its activated abilities without paying its cost.)\n3U, T, Discard a card: Mill two cards, then return a noncreature artifact card from your graveyard to your hand.

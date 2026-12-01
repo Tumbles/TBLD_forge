@@ -665,7 +665,7 @@ function counterChip(name, n) {
 }
 
 /** What marks a card in exile as one that comes back or can still be used: a symbol, with the label on hover. */
-const EXILE_MARK_SYMBOLS = { delayed: "↺", foretold: "✦", plotted: "◎", suspended: "⏳", adventure: "❖", mayplay: "▶", exiledwith: "⚓" };
+const EXILE_MARK_SYMBOLS = { delayed: "↺", foretold: "✦", plotted: "◎", uploaded: "⇪", suspended: "⏳", adventure: "❖", mayplay: "▶", exiledwith: "⚓" };
 function exileMarkChip(m) {
   const chip = el("div", "cnt-chip sym kw");
   chip.append(el("i", "", EXILE_MARK_SYMBOLS[m.kind] || "?"));

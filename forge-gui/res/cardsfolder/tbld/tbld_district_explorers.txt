@@ -1,0 +1,10 @@
+Name:District Explorers
+ManaCost:G
+Types:Creature Cat Scout
+PT:1/2
+K:Spirited
+A:AB$ PutCounter | Cost$ 3 T | Defined$ You | CounterType$ ENERGY | CounterNum$ 2 | SpellDescription$ You get EE (two energy counters).
+A:AB$ ChangeZone | Cost$ PayEnergy<3> T | Origin$ Library | Destination$ Exile | ChangeType$ Land | ChangeNum$ 1 | RememberChanged$ True | SubAbility$ DBUpload | SpellDescription$ Search your library for a land card and upload it.
+SVar:DBUpload:DB$ Upload | Defined$ Remembered | Origin$ Exile | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:Spirited (When this enters, you may activate one of its activated abilities without paying its cost.)\n3, T: You get EE (two energy counters).\nPay EEE, T: Search your library for a land card and upload it. (Exile it. Pay 2 during your turn to download an uploaded card into your hand.)

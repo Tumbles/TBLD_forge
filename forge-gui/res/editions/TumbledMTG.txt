@@ -2322,6 +2322,61 @@ Type=Custom_Set
 2358 R Warmongers Cathedral
 2359 R Wizard Spire
 2360 R Zurgo Iron-Willed Khan
+2361 U Akki Rockspeaker
+2362 U Atzocan Archer
+2363 R Belle the Tinker
+2364 U Blisterspit Gremlin
+2365 R Cyber-Intelligence Operative
+2366 R Darkzone Courier
+2367 R Deep Net
+2368 R Devils Bargain
+2369 R Digital Witness
+2370 R Disorderly Conduct
+2371 R District Explorers
+2372 R Emry Lady of the Loch
+2373 R Forum Moderator
+2374 R Galloping Blaze
+2375 R Gideon Defender of Justice
+2376 U Glowspore Shaman
+2377 R Grinning Wastrel
+2378 R Hardware Recovery
+2379 R Hired Hit
+2380 R Leery Gecko
+2381 R Lurking Terrors
+2382 U Magister of Worth
+2383 R Mandatory Upgrades
+2384 U Mardu Heart-Piercer
+2385 U Master Splicer
+2386 U Maul Splicer
+2387 R Mechashredder
+2388 R Mindnet Sentinel
+2389 R Mischief Steward
+2390 R Myr Dabblers
+2391 R Mythic Thunderbird
+2392 R Neosteel Stealth Unit
+2393 R Pactborn Demon
+2394 R Pesky Cave-Bat
+2395 R Pondsong Troubadour
+2396 R Positronic Ritual
+2397 R Practiced Embalmer
+2398 R Re-Spec
+2399 R Recursive Firebird
+2400 U Sail into the West
+2401 U Sensor Splicer
+2402 R Short Circuit
+2403 U Split Decision
+2404 R Stank Weed
+2405 R Static Cyclone
+2406 R Street Hacker
+2407 R Sunset Herald
+2408 R Surf the Web
+2409 R Synaptic Integration
+2410 U Tempest Caller
+2411 R The Iron Throne
+2412 R Tidepool Scavenger
+2413 R Torrent Seed
+2414 U Vital Splicer
+2415 U Wing Splicer
 F1 L Forest
 F2 L Forest
 F3 L Forest

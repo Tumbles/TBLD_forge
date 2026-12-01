@@ -1,0 +1,10 @@
+Name:Pesky Cave-Bat
+ManaCost:3 B
+Types:Creature Bat
+PT:1/1
+K:Flying
+K:Lifelink
+K:Experience
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Card.Self+!token | Execute$ TrigCopy | TriggerDescription$ When this dies, if it isn't a token, create a token that's a copy of it.
+SVar:TrigCopy:DB$ CopyPermanent | Defined$ TriggeredCardLKICopy
+Oracle:Flying, lifelink\nExperience (Whenever this attacks, if it has less than three +1/+1 counters, put a +1/+1 counter on it.)\nWhen this dies, if it isn’t a token, create a token that’s a copy of it.

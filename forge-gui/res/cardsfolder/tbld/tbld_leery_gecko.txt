@@ -1,0 +1,10 @@
+Name:Leery Gecko
+ManaCost:G
+Types:Creature Lizard
+PT:2/2
+K:Reach
+K:Experience
+S:Mode$ CantAttack | ValidCard$ Card.Self | CheckSVar$ X | SVarCompare$ EQ0 | Description$ This can't attack unless you control a creature with greater power.
+SVar:X:Count$Valid Creature.YouCtrl+powerGTY
+SVar:Y:Count$CardPower
+Oracle:Reach\nExperience (Whenever this attacks, if it has less than three +1/+1 counters, put a +1/+1 counter on it.)\nThis can’t attack unless you control a creature with greater power.

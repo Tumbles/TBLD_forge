@@ -1,0 +1,11 @@
+Name:Pactborn Demon
+ManaCost:3 B B
+Types:Creature Demon
+PT:3/3
+K:Menace
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigVote | TriggerDescription$ When this enters, your opponents vote to choose either bind or unshackle. If bind is chosen, search your library for a non-Demon card, reveal it, and put it into your hand. If unshackle is chosen, put three +1/+1 counters on this, and this gains haste. (Voting starts with the player to your left. You break ties.)
+SVar:TrigVote:DB$ Vote | Defined$ Opponent | Choices$ DBBind,DBUnshackle | TieBreaker$ You
+SVar:DBBind:DB$ ChangeZone | Origin$ Library | Destination$ Hand | ChangeType$ Card.nonDemon | ChangeNum$ 1 | Reveal$ True | SpellDescription$ Bind
+SVar:DBUnshackle:DB$ PutCounter | Defined$ Self | CounterType$ P1P1 | CounterNum$ 3 | SubAbility$ DBHaste | SpellDescription$ Unshackle
+SVar:DBHaste:DB$ Animate | Defined$ Self | Keywords$ Haste | Duration$ Permanent
+Oracle:Menace\nWhen this enters, your opponents vote to choose either bind or unshackle. If bind is chosen, search your library for a non-Demon card, reveal it, and put it into your hand. If unshackle is chosen, put three +1/+1 counters on this, and this gains haste. (Voting starts with the player to your left. You break ties.)

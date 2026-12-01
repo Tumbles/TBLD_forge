@@ -1,0 +1,10 @@
+Name:Practiced Embalmer
+ManaCost:W
+Types:Creature Zombie Cleric
+PT:1/1
+K:Spirited
+A:AB$ Sacrifice | Cost$ 2 W T | SacValid$ Creature.Other+!token | SacMessage$ another nontoken creature | RememberSacrificed$ True | SubAbility$ DBImmediate | SpellDescription$ Sacrifice another nontoken creature. When you do, create a tapped token that's a copy of the sacrificed creature, except it's a white Zombie in addition to its other types.
+SVar:DBImmediate:DB$ ImmediateTrigger | ConditionDefined$ Remembered | ConditionPresent$ Card | RememberObjects$ RememberedLKI | Execute$ TrigCopy | SubAbility$ DBCleanup | TriggerDescription$ When you do, create a tapped token that's a copy of the sacrificed creature, except it's a white Zombie in addition to its other types.
+SVar:TrigCopy:DB$ CopyPermanent | Defined$ DelayTriggerRememberedLKI | TokenTapped$ True | AddTypes$ Zombie | SetColor$ White
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:Spirited (When this enters, you may activate one of its activated abilities without paying its cost.)\n2W, T: Sacrifice another nontoken creature. When you do, create a tapped token that’s a copy of the sacrificed creature, except it’s a white Zombie in addition to its other types.

@@ -1,0 +1,7 @@
+Name:Tempest Caller
+ManaCost:2 U U
+Types:Creature Merfolk Wizard
+PT:2/3
+K:Spirited
+A:AB$ TapAll | Cost$ 3 U U | ValidTgts$ Opponent | ValidCards$ Creature | ConditionPlayerTurn$ True | SpellDescription$ If it's your turn, tap all creatures target opponent controls.
+Oracle:Spirited (When this enters, you may activate one of its activated abilities without paying its cost.)\n3UU: If it’s your turn, tap all creatures target opponent controls.

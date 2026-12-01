@@ -149,7 +149,17 @@ public class VoteEffect extends SpellAbilityEffect {
                     subAbs.add((SpellAbility)type);
                 }
             } else {
-                final List<Object> mostVotes = getMostVotes(votes);
+                List<Object> mostVotes = getMostVotes(votes);
+                // TBLD voting: "You break ties."
+                if (mostVotes.size() > 1 && sa.hasParam("TieBreaker")) {
+                    final Player breaker = AbilityUtils.getDefinedPlayers(host, sa.getParam("TieBreaker"), sa).get(0);
+                    final Object pick = breaker.getController().vote(sa, host + " - break the tie:",
+                            Lists.newArrayList(mostVotes), votes, breaker, false);
+                    if (pick != null) {
+                        mostVotes = Lists.newArrayList(pick);
+                        game.fireEvent(new GameEventRandomLog(breaker + " breaks the tie: " + pick));
+                    }
+                }
                 if (sa.hasAdditionalAbility("VoteTiedAbility") && mostVotes.size() > 1) {
                     subAbs.add(sa.getAdditionalAbility("VoteTiedAbility"));
                 } else if (sa.hasAdditionalAbility("VoteSubAbility")) {

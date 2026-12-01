@@ -1,0 +1,7 @@
+Name:Re-Spec
+ManaCost:1 G U
+Types:Flash Sorcery
+A:SP$ Upload | ValidTgts$ Creature | TgtPrompt$ Select target creature | SubAbility$ DBPut | SpellDescription$ Upload target creature. Its controller may put an uploaded creature card they own into play tapped.
+SVar:DBPut:DB$ ChangeZone | Origin$ Exile | Destination$ Battlefield | DefinedPlayer$ TargetedController | Chooser$ TargetedController | ChangeType$ Creature.uploaded | ChangeNum$ 1 | Hidden$ True | Optional$ True | Tapped$ True | SubAbility$ DBDraw
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 1 | SpellDescription$ Draw a card.
+Oracle:Upload target creature. Its controller may put an uploaded creature card they own into play tapped. (To upload a card, exile it. Pay 2 during your turn to put an uploaded card you own into your hand.)\nDraw a card.

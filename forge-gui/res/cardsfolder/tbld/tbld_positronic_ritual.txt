@@ -1,0 +1,10 @@
+Name:Positronic Ritual
+ManaCost:R
+Types:Sorcery
+A:SP$ PutCounter | Defined$ You | CounterType$ ENERGY | CounterNum$ 3 | SubAbility$ DBChooseNumber | SpellDescription$ You get EEE (three energy counters), then you may pay any amount of E. Add that much R. Upload a card from your hand.
+SVar:DBChooseNumber:DB$ ChooseNumber | Max$ Max | ListTitle$ amount of energy to pay | SubAbility$ DBMana
+SVar:DBMana:DB$ Mana | Produced$ R | Amount$ X | UnlessCost$ PayEnergy<X> | UnlessPayer$ You | UnlessSwitched$ True | SubAbility$ DBUpload
+SVar:DBUpload:DB$ Upload | ChoiceZone$ Hand | ChoiceAmount$ 1
+SVar:Max:Count$YourCountersEnergy
+SVar:X:Count$ChosenNumber
+Oracle:You get EEE (three energy counters), then you may pay any amount of E. Add that much R.\nUpload a card from your hand. (Exile it. Pay 2 during your turn to download an uploaded card into your hand.)

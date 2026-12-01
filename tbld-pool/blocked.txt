@@ -1,85 +1,51 @@
 # Cards that can't be scripted yet: "Name | reason". The pool tool shows them as blocked and leaves them out of
 # its to-do lists. Remove a line once the reason is gone (the mechanic exists, or Brett fixed the card).
-Akki Rockspeaker | Spirited (TBLD mechanic, not in the engine yet)
-Blisterspit Gremlin | Spirited (TBLD mechanic, not in the engine yet)
-Mardu Heart-Piercer | Spirited (TBLD mechanic, not in the engine yet)
 Stomping Slabs | Needs a custom script: reveal seven in random order, draw otherwise, the card goes to the bottom
 Zada Hedron Grinder | Brett's data: type line "Legendary Creature - Goblin 4"
 Indebted Spirit | Brett's data: type "Enhantment"
 Eater of Virtue | Brett's data: type "Legnedary"
 Bludgeon | Brett's data: type "sorcery" in lower case
-Atzocan Archer | Spirited (TBLD mechanic, not in the engine yet)
 Elvish Eulogist | Shift (TBLD face-down mechanic, not in the engine yet)
-Maul Splicer | Spirited (TBLD mechanic, not in the engine yet)
-Vital Splicer | Spirited (TBLD mechanic, not in the engine yet)
 Warpspeed | Upload (TBLD mechanic, not in the engine yet)
 Angel of Finality | Shift (TBLD face-down mechanic, not in the engine yet)
-Master Splicer | Spirited (TBLD mechanic, not in the engine yet)
-Sensor Splicer | Spirited (TBLD mechanic, not in the engine yet)
 Ancestral Communion | Needs a custom draw replacement ("if you would draw one or more cards, draw three instead")
 Cast Through Time | Giving rebound to the first sorcery from hand each turn needs testing in the engine
 Higure the Still Wind | Searching a card into exile face down and using ninjutsu from there needs custom work
 Metamorphic Alteration | Reflex (keyword not known yet)
 Nix | Needs a check of mana spent against mana value
 Slickshot Lockpicker | Reflex (TBLD keyword, not in the engine yet)
-Split Decision | Voting (TBLD voting rules not done yet)
-Tempest Caller | Spirited (TBLD mechanic, not in the engine yet)
 Watertrap Weaver | "Pay 1U any number of times, when you do" needs custom work
-Wing Splicer | Spirited (TBLD mechanic, not in the engine yet)
 Wipe Away | Crescendo (TBLD keyword, not in the engine yet)
 Dead Weight | Reflex (TBLD keyword, not in the engine yet)
 Tainted Pact | Exiling until two cards share a name or you stop needs custom work
 Thieving Sprite | Revealing X cards, exiling one until it leaves and casting it needs custom work
 Flying Crane Technique | Crescendo (TBLD keyword, not in the engine yet)
-Glowspore Shaman | Spirited (TBLD mechanic, not in the engine yet)
 Gorger Wurm | Devour X plus X more counters needs custom work
 Shadow Guildmage | Brett's data: cost "U/UB/B" (probably U/B U/B)
-Grinning Wastrel | Spirited (TBLD mechanic, not in the engine yet)
-Devils Bargain | Voting (TBLD voting rules not done yet)
-Lurking Terrors | Voting (TBLD voting rules not done yet)
-Pesky Cave-Bat | Experience (TBLD keyword, not in the engine yet)
 Happy Paddler | Experience (TBLD keyword, not in the engine yet)
 Twisted Myr | Cost "3HH" and "XHH": generic Phyrexian mana (H) has no Forge equivalent
-Tidepool Scavenger | Experience (TBLD keyword, not in the engine yet)
 Budding Chick | Experience (TBLD keyword, not in the engine yet)
-Myr Dabblers | Spirited (TBLD mechanic, not in the engine yet)
 The Road Ahead | Journey (TBLD mechanic, not in the engine yet)
-Mechashredder | Voting (TBLD voting rules not done yet)
-Positronic Ritual | Upload (TBLD mechanic, not in the engine yet)
 Phyrexian Factory | Activation cost HH: generic Phyrexian mana (H) has no Forge equivalent
 Steelarm Outfitter | "Attach any number of Equipment you control to another target creature" (choosing any number of Equipment) is not scripted; Arm itself now exists (token tbld_c_a_weapon_equip2)
-Forum Moderator | Spirited and Upload (TBLD mechanics, not in the engine yet)
 Flurry of Fists | Reflex (TBLD mechanic, not in the engine yet)
 Curse of Malware | TBLD luck rules (tag LUCK: roll until a 1, with virus counters) not in the engine yet
 Sanctums Light | Journey (TBLD mechanic, not in the engine yet)
 One on One | Journey and Vanguard (TBLD mechanics, not in the engine yet)
-Sunset Herald | Spirited (TBLD mechanic, not in the engine yet)
 Hail of Daggers | Reflex (TBLD mechanic, not in the engine yet)
-Mindnet Sentinel | Upload (TBLD mechanic, not in the engine yet)
 Lucky Tomcat | Experience and luck rolls (TBLD mechanics, not in the engine yet)
-Mischief Steward | modified voting (TBLD mechanic, not in the engine yet)
-Hired Hit | Upload (TBLD mechanic, not in the engine yet)
 Bar the Way | Journey (TBLD mechanic, not in the engine yet)
 Last of Us | Journey (TBLD mechanic, not in the engine yet)
 Complex Sprawl | Upload (TBLD mechanic, not in the engine yet)
-Street Hacker | Upload (TBLD mechanic, not in the engine yet)
-Stank Weed | Experience (TBLD mechanic, not in the engine yet)
 Nibbling Whelp | Experience (TBLD mechanic, not in the engine yet)
 Bramblewood Elves | Shift (TBLD mechanic, not in the engine yet)
-The Iron Throne | modified voting (TBLD mechanic, not in the engine yet)
 Assimilator Slime | gaining another card's colors, creature types and abilities (copy-like effect) is not supported yet
 Sifara Sunborn | "face down creature spell" needs Shift/face-down casting, which the engine lacks; it can't be confirmed working yet
-Digital Witness | Upload (TBLD mechanic, not in the engine yet)
 Gamblers Bauble | luck counters (TBLD mechanic, not in the engine yet)
-Emry Lady of the Loch | Spirited (TBLD mechanic, not in the engine yet)
 Ral Zarek Explosive Intellect | Reflex (TBLD mechanic, not in the engine yet)
 Nahiri Furious Lithomancer | Activating an Equipment's equip ability from a trigger (like Spirited, not in the engine yet)
 Grand Library of Paliano | Modified voting (TBLD mechanic, not in the engine yet)
-Practiced Embalmer | Spirited (TBLD mechanic, not in the engine yet)
 Massive Growth Spurt | Reflex (TBLD mechanic, not in the engine yet)
-Surf the Web | Upload (TBLD mechanic, not in the engine yet)
-Darkzone Courier | Upload (TBLD mechanic, not in the engine yet)
-Deep Net | Upload (TBLD mechanic, not in the engine yet)
 Timberwatch Captain | Shift (TBLD mechanic, not in the engine yet)
 Praetors Crony | generic Phyrexian mana H (no Forge equivalent)
 Curse of Uncertainty | targets chosen at random (not in the engine)

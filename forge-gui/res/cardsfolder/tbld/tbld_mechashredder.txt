@@ -1,0 +1,11 @@
+Name:Mechashredder
+ManaCost:2
+Types:Artifact Creature Dinosaur Construct
+PT:3/3
+K:Trample
+S:Mode$ MustAttack | ValidCreature$ Card.Self | Description$ This attacks each combat if able.
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Card.Self | Execute$ TrigVote | TriggerDescription$ When this dies, your opponents vote to choose either gas or sand. If gas is chosen, each player draws two cards. If sand is chosen, each player discards two cards. (Voting starts with the player to your left. You break ties.)
+SVar:TrigVote:DB$ Vote | Defined$ Opponent | Choices$ DBGas,DBSand | TieBreaker$ You
+SVar:DBGas:DB$ Draw | Defined$ Player | NumCards$ 2 | SpellDescription$ Gas
+SVar:DBSand:DB$ Discard | Defined$ Player | NumCards$ 2 | Mode$ TgtChoose | SpellDescription$ Sand
+Oracle:Trample\nThis attacks each combat if able.\nWhen this dies, your opponents vote to choose either gas or sand. If gas is chosen, each player draws two cards. If sand is chosen, each player discards two cards. (Voting starts with the player to your left. You break ties.)

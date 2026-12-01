@@ -292,6 +292,10 @@ public class CostExile extends CostPartWithList {
         AbilityKey.addCardZoneTableParams(moveParams, table);
         Card newCard = targetCard.getGame().getAction().exile(targetCard, null, moveParams);
         SpellAbilityEffect.handleExiledWith(newCard, ability);
+        // TBLD: "As an additional cost to cast this, upload a card from your hand"
+        if (newCard != null && ability != null && ability.hasParam("UploadCost") && newCard.isInZone(forge.game.zone.ZoneType.Exile)) {
+            newCard.setUploaded(true);
+        }
         return newCard;
     }
 

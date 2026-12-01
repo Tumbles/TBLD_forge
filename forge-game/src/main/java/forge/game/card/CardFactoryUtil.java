@@ -128,6 +128,13 @@ public class CardFactoryUtil {
         return AbilityFactory.getAbility(unlockStr, cardState);
     }
 
+    /** TBLD: the download special action of an uploaded card (its owner, during their turn, pays 2). */
+    public static SpellAbility abilityDownload(CardState cardState) {
+        String str = "ST$ Download | Cost$ 2 | Defined$ Self | ActivationZone$ Exile | PlayerTurn$ True"
+                + " | Secondary$ True | SpellDescription$ Download (put this uploaded card into your hand)";
+        return AbilityFactory.getAbility(str, cardState);
+    }
+
     public static SpellAbility abilityTurnFaceUp(final CardState cardState, final Cost cost, String key, String desc, String reminderDesc) {
         StringBuilder sbCost = new StringBuilder();
         if (!cost.isOnlyManaCost()) {
@@ -643,6 +650,27 @@ public class CardFactoryUtil {
             final Trigger trigger = TriggerHandler.parseTrigger(trig, card, intrinsic);
             trigger.setOverridingAbility(AbilityFactory.getAbility(effect, card));
 
+            inst.addTrigger(trigger);
+        } else if (keyword.equals("Experience")) {
+            // TBLD: Whenever this attacks, if it has less than three +1/+1 counters, put a +1/+1 counter on it.
+            final String trig = "Mode$ Attacks | ValidCard$ Card.Self | TriggerZones$ Battlefield | Secondary$ True"
+                    + " | IsPresent$ Card.Self+counters_LT3_P1P1 | TriggerDescription$ Experience ("
+                    + inst.getReminderText() + ")";
+            final String effect = "DB$ PutCounter | Defined$ Self | CounterType$ P1P1 | CounterNum$ 1"
+                    + " | ConditionDefined$ Self | ConditionPresent$ Card.counters_LT3_P1P1";
+
+            final Trigger trigger = TriggerHandler.parseTrigger(trig, card, intrinsic);
+            trigger.setOverridingAbility(AbilityFactory.getAbility(effect, card));
+            inst.addTrigger(trigger);
+        } else if (keyword.equals("Spirited")) {
+            // TBLD: When this enters, you may activate one of its activated abilities without paying its cost.
+            final String trig = "Mode$ ChangesZone | Destination$ Battlefield | ValidCard$ Card.Self"
+                    + " | OptionalDecider$ You | Secondary$ True | TriggerDescription$ Spirited ("
+                    + inst.getReminderText() + ")";
+            final String effect = "DB$ ActivateAbility | Defined$ You | Spirited$ True";
+
+            final Trigger trigger = TriggerHandler.parseTrigger(trig, card, intrinsic);
+            trigger.setOverridingAbility(AbilityFactory.getAbility(effect, card));
             inst.addTrigger(trigger);
         } else if (keyword.equals("Ascend")) {
             // Ascend trigger only for Permanent

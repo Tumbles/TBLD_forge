@@ -228,6 +228,8 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
     private SpellAbility cloakedSA;
 
     private boolean foretold;
+    private boolean uploaded;
+    private SpellAbility downloadAbility;
     private boolean foretoldCostByEffect;
 
     private boolean plotted;
@@ -6761,6 +6763,22 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
         this.foretold = foretold;
     }
 
+    /** TBLD: an uploaded card is in exile, and its owner may pay 2 during their turn to download it into their hand. */
+    public final boolean isUploaded() {
+        return uploaded && isInZone(ZoneType.Exile);
+    }
+    public final void setUploaded(final boolean uploaded) {
+        this.uploaded = uploaded;
+    }
+
+    /** TBLD: "Pay 2 during your turn to download an uploaded card into your hand" (a special action). */
+    public SpellAbility getDownloadAbility() {
+        if (downloadAbility == null) {
+            downloadAbility = CardFactoryUtil.abilityDownload(getCurrentState());
+        }
+        return downloadAbility;
+    }
+
     public final boolean isPlotted() {
         return this.plotted;
     }
@@ -7575,6 +7593,10 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
                     consumer.accept(sa);
                 }
             }
+        }
+
+        if (isUploaded()) {
+            abilities.add(getDownloadAbility());
         }
 
         if (isInPlay() && !isPhasedOut() && player.canCastSorcery()) {

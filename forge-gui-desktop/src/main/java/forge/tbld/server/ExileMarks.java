@@ -49,6 +49,9 @@ final class ExileMarks {
         if (card.isForetold()) {
             add(marks, "foretold", "Foretold: you may cast it for its foretell cost on a later turn");
         }
+        if (card.isUploaded()) {
+            add(marks, "uploaded", "Uploaded: its owner may pay 2 during their turn to download it into their hand");
+        }
         if (card.isPlotted()) {
             add(marks, "plotted", "Plotted: you may cast it without paying its mana cost on a later turn");
         }

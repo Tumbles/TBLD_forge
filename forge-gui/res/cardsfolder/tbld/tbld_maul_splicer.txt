@@ -1,0 +1,8 @@
+Name:Maul Splicer
+ManaCost:5 G
+Types:Creature Phyrexian Artificer
+PT:1/1
+K:Spirited
+S:Mode$ Continuous | Affected$ Golem.YouCtrl | AddKeyword$ Trample | Description$ Golems you control have trample.
+A:AB$ Token | Cost$ 8 G | TokenAmount$ 2 | TokenScript$ c_3_3_a_golem | TokenOwner$ You | SpellDescription$ Create two 3/3 colorless Golem artifact creature tokens.
+Oracle:Spirited (When this enters, you may activate one of its activated abilities without paying its cost.)\nGolems you control have trample.\n8G: Create two 3/3 colorless Golem artifact creature tokens.

@@ -1801,6 +1801,10 @@ public class CardProperty {
                 return false;
             }
             return card.getCastSA().isSneak();
+        } else if (property.equals("uploaded")) {
+            if (!card.isUploaded()) {
+                return false;
+            }
         } else if (property.equals("foretold")) {
             if (!card.isForetold()) {
                 return false;

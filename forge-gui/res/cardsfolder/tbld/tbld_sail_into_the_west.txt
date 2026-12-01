@@ -1,0 +1,9 @@
+Name:Sail into the West
+ManaCost:1 G U
+Types:Flash Sorcery
+A:SP$ Vote | Defined$ Opponent | Choices$ DBEmbark,DBReturn | TieBreaker$ You | SpellDescription$ Your opponents vote to choose either embark or return. If embark is chosen, each player discards their hand and draws seven cards. If return is chosen, return up to two cards from your graveyard to your hand.
+SVar:DBEmbark:DB$ Discard | Defined$ Player | Mode$ Hand | SubAbility$ DBDraw | SpellDescription$ Embark
+SVar:DBDraw:DB$ Draw | Defined$ Player | NumCards$ 7
+SVar:DBReturn:DB$ ChooseCard | Defined$ You | Choices$ Card.YouOwn | ChoiceZone$ Graveyard | MinAmount$ 0 | Amount$ 2 | ChoiceTitle$ Choose up to two cards to return to your hand | SubAbility$ DBReturnCards | SpellDescription$ Return
+SVar:DBReturnCards:DB$ ChangeZone | Defined$ ChosenCard | Origin$ Graveyard | Destination$ Hand
+Oracle:Your opponents vote to choose either embark or return. If embark is chosen, each player discards their hand and draws seven cards. If return is chosen, return up to two cards from your graveyard to your hand. (Voting starts with the player to your left. You break ties.)

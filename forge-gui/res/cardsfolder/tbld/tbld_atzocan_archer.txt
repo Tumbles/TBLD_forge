@@ -1,0 +1,8 @@
+Name:Atzocan Archer
+ManaCost:2 G
+Types:Creature Human Archer
+PT:1/4
+K:Reach
+K:Spirited
+A:AB$ Fight | Cost$ 4 G | Defined$ Self | ValidTgts$ Creature | TgtPrompt$ Select target creature | SpellDescription$ This fights target creature.
+Oracle:Reach\nSpirited (When this enters, you may activate one of its activated abilities without paying its cost.)\n4G: This fights target creature.

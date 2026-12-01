@@ -1751,7 +1751,7 @@ tags=RAMP ELDRAZI
 
 [Blisterspit Gremlin]
 cost=R
-type=Creature - Goblin Warrior
+type=Creature - Goblin
 pt=1/1
 text=Spirited (When this enters, you may activate one of its activated abilities without paying its cost.)\n1, T: This deals 1 damage to each opponent.\nWhenever you cast a noncreature spell, untap this.
 rarity=Uncommon

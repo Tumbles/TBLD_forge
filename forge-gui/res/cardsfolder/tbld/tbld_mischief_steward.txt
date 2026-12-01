@@ -1,0 +1,9 @@
+Name:Mischief Steward
+ManaCost:2 B
+Types:Creature Rat Warrior
+PT:2/2
+T:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigVote | TriggerDescription$ At your upkeep, your opponents vote to choose either flog or rabble. If flog is chosen, each opponent discards a card. If rabble is chosen, create three 1/1 black Rat tokens that can't block. (Voting starts with the player to your left. You break ties.)
+SVar:TrigVote:DB$ Vote | Defined$ Opponent | Choices$ DBFlog,DBRabble | TieBreaker$ You
+SVar:DBFlog:DB$ Discard | Defined$ Player.Opponent | NumCards$ 1 | Mode$ TgtChoose | SpellDescription$ Flog
+SVar:DBRabble:DB$ Token | TokenAmount$ 3 | TokenScript$ b_1_1_rat_noblock | TokenOwner$ You | SpellDescription$ Rabble
+Oracle:At your upkeep, your opponents vote to choose either flog or rabble. If flog is chosen, each opponent discards a card. If rabble is chosen, create three 1/1 black Rat tokens that can’t block. (Voting starts with the player to your left. You break ties.)

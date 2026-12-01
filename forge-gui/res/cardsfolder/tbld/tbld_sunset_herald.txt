@@ -1,0 +1,8 @@
+Name:Sunset Herald
+ManaCost:4 W W
+Types:Flash Creature Dragon
+PT:4/4
+K:Flying
+K:Spirited
+A:AB$ ChangeZone | Cost$ 2 W W Exile<1/CARDNAME> | Origin$ Graveyard | Destination$ Battlefield | Defined$ ValidGraveyard Creature.YouOwn+ThisTurnEnteredFrom_Battlefield | SpellDescription$ Return to play all creature cards in your graveyard that died this turn.
+Oracle:Flying\nSpirited (When this enters, you may activate one of its activated abilities without paying its cost.)\n2WW, Exile this: Return to play all creature cards in your graveyard that died this turn.

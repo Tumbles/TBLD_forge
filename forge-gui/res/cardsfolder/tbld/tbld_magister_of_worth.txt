@@ -1,0 +1,10 @@
+Name:Magister of Worth
+ManaCost:3 W W B
+Types:Creature Angel
+PT:4/4
+K:Flying
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigVote | TriggerDescription$ When this enters, your opponents vote to choose either grace or condemnation. If grace is chosen, each player returns each creature card from their graveyard to play. If condemnation is chosen, destroy all creatures other than this. (Voting starts with the player to your left. You break ties.)
+SVar:TrigVote:DB$ Vote | Defined$ Opponent | Choices$ DBGrace,DBCondemnation | TieBreaker$ You
+SVar:DBGrace:DB$ ChangeZoneAll | ChangeType$ Creature | Origin$ Graveyard | Destination$ Battlefield | SpellDescription$ Grace
+SVar:DBCondemnation:DB$ DestroyAll | ValidCards$ Creature.Other | SpellDescription$ Condemnation
+Oracle:Flying\nWhen this enters, your opponents vote to choose either grace or condemnation. If grace is chosen, each player returns each creature card from their graveyard to play. If condemnation is chosen, destroy all creatures other than this. (Voting starts with the player to your left. You break ties.)

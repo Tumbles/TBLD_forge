@@ -1,0 +1,7 @@
+Name:Surf the Web
+ManaCost:U
+Types:Sorcery
+A:SP$ Upload | FromLibrary$ 2 | SubAbility$ DBBottom | SpellDescription$ Upload the top two cards of your library, then put an uploaded card you own on the bottom of your library. You may download an uploaded card you own into your hand.
+SVar:DBBottom:DB$ ChangeZone | Origin$ Exile | Destination$ Library | LibraryPosition$ -1 | ChangeType$ Card.uploaded+YouOwn | ChangeNum$ 1 | Hidden$ True | Mandatory$ True | SubAbility$ DBDownload
+SVar:DBDownload:DB$ Download | Optional$ True
+Oracle:Upload the top two cards of your library, then put an uploaded card you own on the bottom of your library. You may download an uploaded card you own into your hand. (To upload a card, exile it. Pay 2 during your turn to download an uploaded card into your hand.)

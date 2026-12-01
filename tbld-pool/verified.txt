@@ -2318,3 +2318,58 @@ Wanderwine Hub
 Warmongers Cathedral
 Wizard Spire
 Zurgo Iron-Willed Khan
+Akki Rockspeaker
+Atzocan Archer
+Belle the Tinker
+Blisterspit Gremlin
+Cyber-Intelligence Operative
+Darkzone Courier
+Deep Net
+Devils Bargain
+Digital Witness
+Disorderly Conduct
+District Explorers
+Emry Lady of the Loch
+Forum Moderator
+Galloping Blaze
+Gideon Defender of Justice
+Glowspore Shaman
+Grinning Wastrel
+Hardware Recovery
+Hired Hit
+Leery Gecko
+Lurking Terrors
+Magister of Worth
+Mandatory Upgrades
+Mardu Heart-Piercer
+Master Splicer
+Maul Splicer
+Mechashredder
+Mindnet Sentinel
+Mischief Steward
+Myr Dabblers
+Mythic Thunderbird
+Neosteel Stealth Unit
+Pactborn Demon
+Pesky Cave-Bat
+Pondsong Troubadour
+Positronic Ritual
+Practiced Embalmer
+Re-Spec
+Recursive Firebird
+Sail into the West
+Sensor Splicer
+Short Circuit
+Split Decision
+Stank Weed
+Static Cyclone
+Street Hacker
+Sunset Herald
+Surf the Web
+Synaptic Integration
+Tempest Caller
+The Iron Throne
+Tidepool Scavenger
+Torrent Seed
+Vital Splicer
+Wing Splicer

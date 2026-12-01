@@ -1,0 +1,5 @@
+Name:Hired Hit
+ManaCost:R
+Types:Flash Sorcery
+A:SP$ DealDamage | Cost$ R ExileFromHand<1/Card/card> | UploadCost$ True | ValidTgts$ Any | NumDmg$ 3 | SpellDescription$ This deals 3 damage to any target.
+Oracle:As an additional cost to cast this, upload a card from your hand. (Exile it. Pay 2 during your turn to download an uploaded card into your hand.)\nThis deals 3 damage to any target.

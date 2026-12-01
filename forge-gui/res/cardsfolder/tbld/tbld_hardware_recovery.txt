@@ -1,0 +1,7 @@
+Name:Hardware Recovery
+ManaCost:B
+Types:Sorcery
+A:SP$ Charm | Choices$ DBReturn,DBUpload
+SVar:DBReturn:DB$ ChangeZone | Origin$ Graveyard | Destination$ Battlefield | ChangeType$ Creature.Artifact+YouOwn | ChangeNum$ 1 | Hidden$ True | Mandatory$ True | SpellDescription$ Return an artifact creature card from your graveyard to play.
+SVar:DBUpload:DB$ Upload | ValidTgts$ Artifact.nonCreature+YouOwn | TgtZone$ Graveyard | TargetMin$ 0 | TargetMax$ 2 | TgtPrompt$ Select up to two target noncreature artifacts in your graveyard | SpellDescription$ Upload up to two target noncreature artifacts from your graveyard.
+Oracle:Choose one —\n• Return an artifact creature card from your graveyard to play.\n• Upload up to two target noncreature artifacts from your graveyard. (Exile them. Pay 2 during your turn to download an uploaded card into your hand.)

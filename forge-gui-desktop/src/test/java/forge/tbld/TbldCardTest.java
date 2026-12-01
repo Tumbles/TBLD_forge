@@ -73,6 +73,8 @@ public abstract class TbldCardTest extends AITest {
         public Map<Card, Card> blocks = Map.of();
         /** The players for whom this player chose a vote (the AI chooses), in order. */
         public final List<Player> votedFor = new ArrayList<>();
+        /** Votes this player casts, used in order: a player, or a word of the option's description ("Grace"); the AI's once used up. */
+        public final List<Object> votes = new ArrayList<>();
         /** The title, the asking ability and what the browser is told of the ability that was resolving (as it was then) at the last choice of cards or players for an effect. */
         public String lastChoiceTitle;
         public SpellAbility lastChoiceAsker;
@@ -161,6 +163,16 @@ public abstract class TbldCardTest extends AITest {
         public Object vote(final SpellAbility sa, final String prompt, final List<Object> options,
                 final com.google.common.collect.ListMultimap<Object, Player> votes, final Player forPlayer, final boolean optional) {
             choices.votedFor.add(forPlayer);
+            if (!choices.votes.isEmpty()) {
+                final Object want = choices.votes.remove(0);
+                for (final Object o : options) {
+                    if (o.equals(want) || want instanceof String && (o instanceof SpellAbility
+                            ? ((SpellAbility) o).getDescription() : o.toString()).contains((String) want)) {
+                        return o;
+                    }
+                }
+                throw new AssertionError("no vote option " + want + " among " + options);
+            }
             return super.vote(sa, prompt, options, votes, forPlayer, optional);
         }
 
@@ -314,6 +326,16 @@ public abstract class TbldCardTest extends AITest {
                 return super.chooseCardsForZoneChange(destination, origin, sa, fetchList, min, max, delayedReveal, selectPrompt, decider);
             }
             return pick(fetchList, min, max);
+        }
+
+        /** Targets of an ability an effect activates (Spirited): {@link Choices#targets} when set. */
+        @Override
+        public boolean chooseTargetsFor(final SpellAbility currentAbility) {
+            if (choices.targets == null) {
+                return super.chooseTargetsFor(currentAbility);
+            }
+            setTargets(currentAbility, choices.targets);
+            return true;
         }
 
         /** A spell cast by an effect (rebound, madness, cascade): cast when confirm is true, with the given targets. */

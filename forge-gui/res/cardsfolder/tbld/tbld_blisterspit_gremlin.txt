@@ -1,0 +1,9 @@
+Name:Blisterspit Gremlin
+ManaCost:R
+Types:Creature Goblin
+PT:1/1
+K:Spirited
+A:AB$ DealDamage | Cost$ 1 T | Defined$ Player.Opponent | NumDmg$ 1 | SpellDescription$ This deals 1 damage to each opponent.
+T:Mode$ SpellCast | ValidCard$ Card.nonCreature | ValidActivatingPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigUntap | TriggerDescription$ Whenever you cast a noncreature spell, untap this.
+SVar:TrigUntap:DB$ Untap | Defined$ Self
+Oracle:Spirited (When this enters, you may activate one of its activated abilities without paying its cost.)\n1, T: This deals 1 damage to each opponent.\nWhenever you cast a noncreature spell, untap this.

@@ -1,0 +1,11 @@
+Name:Recursive Firebird
+ManaCost:3 R
+Types:Creature Elemental Bird
+PT:3/3
+K:Flying
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigEnergy | TriggerDescription$ When this enters, you get EEE (three energy counters).
+SVar:TrigEnergy:DB$ PutCounter | Defined$ You | CounterType$ ENERGY | CounterNum$ 3
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Card.Self | Execute$ TrigImmediate | TriggerDescription$ When this dies, you may pay EE. When you do, upload it.
+SVar:TrigImmediate:DB$ ImmediateTrigger | UnlessCost$ PayEnergy<2> | UnlessPayer$ You | UnlessSwitched$ True | RememberObjects$ TriggeredNewCardLKICopy | Execute$ TrigUpload | TriggerDescription$ When you do, upload it.
+SVar:TrigUpload:DB$ Upload | Defined$ DelayTriggerRememberedLKI | Origin$ Graveyard
+Oracle:Flying\nWhen this enters, you get EEE (three energy counters).\nWhen this dies, you may pay EE. When you do, upload it. (Exile it. Pay 2 during your turn to download an uploaded card into your hand.)

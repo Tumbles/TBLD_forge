@@ -1,0 +1,8 @@
+Name:Glowspore Shaman
+ManaCost:B G
+Types:Creature Elf Shaman
+PT:3/1
+K:Spirited
+A:AB$ Mill | Cost$ 1 BG BG | NumCards$ 3 | Defined$ You | SubAbility$ DBChangeZone | SpellDescription$ Mill three cards. You may put a land card from your graveyard on top of your library.
+SVar:DBChangeZone:DB$ ChangeZone | Origin$ Graveyard | Destination$ Library | ChangeType$ Land.YouOwn | ChangeNum$ 1 | Hidden$ True | Optional$ True
+Oracle:Spirited (When this enters, you may activate one of its activated abilities without paying its cost.)\n1B/GB/G: Mill three cards. You may put a land card from your graveyard on top of your library.

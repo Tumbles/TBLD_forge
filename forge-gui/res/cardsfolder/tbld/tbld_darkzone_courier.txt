@@ -1,0 +1,11 @@
+Name:Darkzone Courier
+ManaCost:2 B
+Types:Creature Human Scout
+PT:3/4
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigExile | TriggerDescription$ When this enters, exile the top four cards of your library face down. You may look at them.
+SVar:TrigExile:DB$ Dig | DigNum$ 4 | ChangeNum$ All | DestinationZone$ Exile | ExileFaceDown$ True | WithMayLook$ True
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Card.Self | Execute$ TrigGrave | TriggerDescription$ When this dies, put those cards into your graveyard, then upload one of them.
+SVar:TrigGrave:DB$ ChangeZone | Defined$ ValidExile Card.ExiledWithSource | Origin$ Exile | Destination$ Graveyard | RememberChanged$ True | SubAbility$ DBUpload
+SVar:DBUpload:DB$ Upload | Defined$ Remembered | Origin$ Graveyard | ChoiceAmount$ 1 | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:When this enters, exile the top four cards of your library face-down. You may look at them. When this dies, put those cards into your graveyard, then upload one of them. (Exile it. Pay 2 during your turn to download an uploaded card into your hand.)

@@ -1,0 +1,10 @@
+Name:Myr Dabblers
+ManaCost:1
+Types:Artifact Creature Myr
+PT:1/1
+K:Spirited
+A:AB$ PutCounter | Cost$ 1 T | Defined$ You | CounterType$ ENERGY | CounterNum$ 1 | SpellDescription$ You get E (an energy counter).
+A:AB$ TapOrUntap | Cost$ T PayEnergy<1> | ValidTgts$ Artifact | TgtPrompt$ Select target artifact | SpellDescription$ Tap or untap target artifact.
+A:AB$ Draw | Cost$ T PayEnergy<1> | NumCards$ 1 | SubAbility$ DBDiscard | SpellDescription$ Draw a card, then discard two cards unless you discard an artifact.
+SVar:DBDiscard:DB$ Discard | Defined$ You | NumCards$ 2 | Mode$ TgtChoose | UnlessType$ Artifact
+Oracle:Spirited (When this enters, you may activate one of its activated abilities without paying its cost.)\n1, T: You get E (an energy counter).\nT, Pay E: Tap or untap target artifact.\nT, Pay E: Draw a card, then discard two cards unless you discard an artifact.

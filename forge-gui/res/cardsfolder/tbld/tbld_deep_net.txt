@@ -1,0 +1,7 @@
+Name:Deep Net
+ManaCost:B B B
+Types:Enchantment
+R:Event$ BeginPhase | ActiveZones$ Battlefield | ValidPlayer$ You | Phase$ Draw | Skip$ True | Description$ Skip your draw step.
+A:AB$ Upload | Cost$ B | FromLibrary$ 2 | PlayerTurn$ True | SpellDescription$ Upload the top two cards of your library. Activate only during your turn.
+A:AB$ Download | Cost$ PayLife<2> | SorcerySpeed$ True | SpellDescription$ Download an uploaded card you own. Can't be activated at flash speed.
+Oracle:Skip your draw step.\nB: Upload the top two cards of your library. Activate only during your turn. (Exile it. Pay 2 during your turn to download an uploaded card into your hand.)\nPay 2 life: Download an uploaded card you own. Can’t be activated at flash speed.

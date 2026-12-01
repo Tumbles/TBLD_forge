@@ -5,10 +5,12 @@ import java.util.List;
 import org.apache.commons.lang3.StringUtils;
 
 import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.Lists;
 
 import forge.game.ability.SpellAbilityEffect;
 import forge.game.card.Card;
 import forge.game.card.CardLists;
+import forge.game.cost.Cost;
 import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
 import forge.game.zone.ZoneType;
@@ -17,7 +19,7 @@ import forge.util.Localizer;
 
 public class ActivateAbilityEffect extends SpellAbilityEffect {
     public static final String[] OPTIONAL_PARAMS = {
-        "Defined", "ManaAbility", "Type",
+        "Defined", "ManaAbility", "Type", "Spirited",
     };
 
     @Override
@@ -37,6 +39,10 @@ public class ActivateAbilityEffect extends SpellAbilityEffect {
 
     @Override
     public void resolve(SpellAbility sa) {
+        if (sa.hasParam("Spirited")) {
+            resolveSpirited(sa);
+            return;
+        }
         final boolean isManaAb = sa.hasParam("ManaAbility");
         // TODO: improve ai and fix corner cases
 
@@ -61,4 +67,61 @@ public class ActivateAbilityEffect extends SpellAbilityEffect {
         }
     }
 
+
+    /**
+     * TBLD Spirited: the activating player may activate one of the host's activated abilities without paying its
+     * cost (no mana, no tapping, sacrificing or other cost). The ability is activated as usual otherwise: it uses
+     * the stack unless it is a mana ability, and its targets are chosen.
+     */
+    private void resolveSpirited(final SpellAbility sa) {
+        final Player p = sa.getActivatingPlayer();
+        final Card host = p.getGame().getCardState(sa.getHostCard());
+        if (host == null || !host.isInPlay()) {
+            return;
+        }
+        final List<SpellAbility> abilities = Lists.newArrayList();
+        for (final SpellAbility ab : host.getSpellAbilities()) {
+            if (ab.isActivatedAbility() && !ab.isSpell()) {
+                abilities.add(ab);
+            }
+        }
+        for (final SpellAbility ab : host.getManaAbilities()) {
+            if (!abilities.contains(ab)) {
+                abilities.add(ab);
+            }
+        }
+        if (abilities.isEmpty()) {
+            return;
+        }
+        final SpellAbility chosen = p.getController().chooseSingleSpellForEffect(abilities, sa,
+                "Choose an ability of " + host.getName() + " to activate without paying its cost", ImmutableMap.of());
+        if (chosen == null) {
+            return;
+        }
+        final SpellAbility copy = chosen.copyWithDefinedCost(new Cost("0", true));
+        copy.setActivatingPlayer(p);
+        if (copy.isManaAbility()) {
+            p.getController().playSpellAbilityNoStack(copy, true);
+            return;
+        }
+        if (!p.getController().isAI()) {
+            p.getController().playSaFromPlayEffect(copy);
+            return;
+        }
+        if (copy.usesTargeting() || hasTargetingSub(copy)) {
+            if (!p.getController().chooseTargetsFor(copy)) {
+                return;
+            }
+        }
+        p.getGame().getStack().add(copy);
+    }
+
+    private static boolean hasTargetingSub(final SpellAbility sa) {
+        for (SpellAbility sub = sa.getSubAbility(); sub != null; sub = sub.getSubAbility()) {
+            if (sub.usesTargeting()) {
+                return true;
+            }
+        }
+        return false;
+    }
 }

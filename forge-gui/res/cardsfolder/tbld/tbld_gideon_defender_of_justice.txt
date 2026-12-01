@@ -1,0 +1,7 @@
+Name:Gideon Defender of Justice
+ManaCost:W W W
+Types:Legendary Creature Human Soldier
+PT:3/3
+K:Spirited
+A:AB$ PumpAll | Cost$ W Sac<1/CARDNAME> | ValidCards$ Creature.YouCtrl | KW$ Indestructible | Duration$ UntilYourNextTurn | SpellDescription$ Creatures you control gain indestructible until your next turn.
+Oracle:Spirited (When this enters, you may activate one of its activated abilities without paying its cost.)\nW, Sacrifice this: Creatures you control gain indestructible until your next turn.

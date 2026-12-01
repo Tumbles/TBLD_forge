@@ -207,6 +207,8 @@ public enum ApiType {
     TimeTravel (TimeTravelEffect.class),
     Token (TokenEffect.class),
     TwoPiles (TwoPilesEffect.class),
+    Upload (UploadEffect.class),
+    Download (DownloadEffect.class),
     Unattach (UnattachEffect.class),
     UnlockDoor (UnlockDoorEffect.class),
     Untap (UntapEffect.class),

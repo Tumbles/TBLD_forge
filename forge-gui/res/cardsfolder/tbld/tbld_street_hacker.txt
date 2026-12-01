@@ -1,0 +1,11 @@
+Name:Street Hacker
+ManaCost:R
+Types:Creature Human Rogue
+PT:2/1
+K:Menace
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigUpload | TriggerDescription$ When this enters, upload a card from your hand.
+SVar:TrigUpload:DB$ Upload | ChoiceZone$ Hand | ChoiceAmount$ 1
+T:Mode$ Downloaded | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigCantBlock | TriggerDescription$ Whenever you download a card, target creature can't block this turn.
+SVar:TrigCantBlock:DB$ Effect | ValidTgts$ Creature | TgtPrompt$ Select target creature | RememberObjects$ Targeted | StaticAbilities$ STCantBlock | ForgetOnMoved$ Battlefield
+SVar:STCantBlock:Mode$ CantBlock | ValidCard$ Card.IsRemembered | Description$ Target creature can't block this turn.
+Oracle:Menace\nWhen this enters, upload a card from your hand. (Exile it. Pay 2 during your turn to download an uploaded card into your hand.)\nWhenever you download a card, target creature can’t block this turn.

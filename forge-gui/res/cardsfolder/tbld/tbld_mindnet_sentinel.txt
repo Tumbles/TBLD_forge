@@ -1,0 +1,10 @@
+Name:Mindnet Sentinel
+ManaCost:1 W
+Types:Creature Angel
+PT:2/2
+K:Flying
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigUpload | TriggerDescription$ When this enters, upload up to three cards from your hand.
+SVar:TrigUpload:DB$ Upload | ChoiceZone$ Hand | ChoiceAmount$ 3 | UpTo$ True
+S:Mode$ Continuous | Affected$ Card.Self | AddPower$ X | AddToughness$ X | Description$ This gets +1/+1 for each uploaded card you own.
+SVar:X:Count$ValidExile Card.uploaded+YouOwn
+Oracle:Flying\nWhen this enters, upload up to three cards from your hand. (To upload a card, exile it. Pay 2 during your turn to download an uploaded card into your hand.)\nThis gets +1/+1 for each uploaded card you own.

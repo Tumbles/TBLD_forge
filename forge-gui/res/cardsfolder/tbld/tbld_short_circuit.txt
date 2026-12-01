@@ -1,0 +1,8 @@
+Name:Short Circuit
+ManaCost:U R
+Types:Flash Sorcery
+A:SP$ DealDamage | ValidTgts$ Any | NumDmg$ 2 | SubAbility$ DBChoice | SpellDescription$ This deals 2 damage to any target. Choose one — You get EE; or upload the top card of your library.
+SVar:DBChoice:DB$ GenericChoice | Defined$ You | Choices$ DBEnergy,DBUpload
+SVar:DBEnergy:DB$ PutCounter | Defined$ You | CounterType$ ENERGY | CounterNum$ 2 | SpellDescription$ You get EE (two energy counters).
+SVar:DBUpload:DB$ Upload | FromLibrary$ 1 | SpellDescription$ Upload the top card of your library.
+Oracle:This deals 2 damage to any target.\nChoose one —\n• You get EE (two energy counters).\n• Upload the top card of your library. (Exile it. Pay 2 during your turn to download an uploaded card into your hand.)

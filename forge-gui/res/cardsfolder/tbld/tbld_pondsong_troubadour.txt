@@ -1,0 +1,11 @@
+Name:Pondsong Troubadour
+ManaCost:1 G
+Types:Creature Frog Rogue
+PT:0/1
+K:Hexproof
+S:Mode$ Continuous | Affected$ Card.Self+attacking | AddKeyword$ Flying | Description$ This has flying as long as it's attacking.
+T:Mode$ Attacks | ValidCard$ Card.Self | TriggerZones$ Battlefield | Execute$ TrigVote | TriggerDescription$ Whenever this attacks, your opponents vote to choose either ballad or lullaby. If ballad is chosen, put a +1/+1 counter on a creature you control. If lullaby is chosen, each player draws a card.
+SVar:TrigVote:DB$ Vote | Defined$ Opponent | Choices$ DBBallad,DBLullaby | TieBreaker$ You
+SVar:DBBallad:DB$ PutCounter | Choices$ Creature.YouCtrl | ChoiceTitle$ Choose a creature you control | CounterType$ P1P1 | CounterNum$ 1 | SpellDescription$ Ballad
+SVar:DBLullaby:DB$ Draw | Defined$ Player | NumCards$ 1 | SpellDescription$ Lullaby
+Oracle:Hexproof\nThis has flying as long as it's attacking.\nWhenever this attacks, your opponents vote to choose either ballad or lullaby. If ballad is chosen, put a +1/+1 counter on a creature you control. If lullaby is chosen, each player draws a card.

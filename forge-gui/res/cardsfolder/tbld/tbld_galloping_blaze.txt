@@ -1,0 +1,8 @@
+Name:Galloping Blaze
+ManaCost:1 R R
+Types:Creature Elemental Horse
+PT:2/1
+K:Haste
+K:Experience
+S:Mode$ Continuous | Affected$ Card.Self | AddKeyword$ Trample | IsPresent$ Card.Self+counters_GE3_P1P1 | Description$ As long as this has three or more +1/+1 counters, it has trample.
+Oracle:Haste\nExperience (Whenever this attacks, if it has less than three +1/+1 counters, put a +1/+1 counter on it.)\nAs long as this has three or more +1/+1 counters, it has trample.
