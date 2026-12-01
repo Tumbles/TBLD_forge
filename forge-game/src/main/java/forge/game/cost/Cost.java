@@ -348,6 +348,11 @@ public class Cost implements Serializable {
             final String[] splitStr = abCostParse(parse, 1);
             return new CostPayEnergy(splitStr[0]);
         }
+        if (parse.startsWith("PayLuck<")) {
+            // TBLD: PayLuck<N>, "Pay a luck counter"
+            final String[] splitStr = abCostParse(parse, 1);
+            return new CostPayEnergy(splitStr[0], forge.game.card.CounterEnumType.LUCK);
+        }
         if (parse.startsWith("PayShards<")) { //Adventure specific energy-esque tokens
             // Payshards<ShardCost>
             final String[] splitStr = abCostParse(parse, 1);
@@ -693,7 +698,7 @@ public class Cost implements Serializable {
 
     public final CostPayEnergy getCostEnergy() {
         for (final CostPart part : this.costParts) {
-            if (part instanceof CostPayEnergy) {
+            if (part instanceof CostPayEnergy && !((CostPayEnergy) part).isLuck()) {
                 return (CostPayEnergy) part;
             }
         }

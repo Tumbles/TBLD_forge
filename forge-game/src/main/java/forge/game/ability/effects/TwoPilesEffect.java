@@ -83,7 +83,12 @@ public class TwoPilesEffect extends SpellAbilityEffect {
             } else {
                 CardCollectionView pool0;
                 if (sa.hasParam("DefinedCards")) {
-                    pool0 = AbilityUtils.getDefinedCards(source, sa.getParam("DefinedCards"), sa);
+                    // TBLD (Tall Tales): "Remembered & Self" joins several definitions
+                    final CardCollection joined = new CardCollection();
+                    for (final String d : sa.getParam("DefinedCards").split(" & ")) {
+                        joined.addAll(AbilityUtils.getDefinedCards(source, d, sa));
+                    }
+                    pool0 = joined;
                 } else {
                     pool0 = p.getCardsIn(zone);
                 }

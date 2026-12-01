@@ -1,0 +1,11 @@
+Name:Charmed Domain
+ManaCost:no cost
+Types:Land
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigSac | TriggerDescription$ When this enters, sacrifice up to three untapped lands. You get that many luck counters.
+SVar:TrigSac:DB$ Sacrifice | Defined$ You | SacValid$ Land.untapped | SacMessage$ untapped land | Amount$ 3 | Optional$ True | RememberSacrificed$ True | SubAbility$ DBLuck
+SVar:DBLuck:DB$ PutCounter | Defined$ You | CounterType$ LUCK | CounterNum$ X | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+SVar:X:Remembered$Amount
+A:AB$ Mana | Cost$ T | Produced$ C | SpellDescription$ Add C.
+A:AB$ Mana | Cost$ T PayLuck<1> | Produced$ Any | Amount$ 3 | SpellDescription$ Add three mana of any one color.
+Oracle:When this enters, sacrifice up to three untapped lands. You get that many luck counters. (Before you flip a coin or roll a die, you may pay a luck counter to choose the result.)\nT: Add C.\nT, Pay a luck counter: Add three mana of any one color.

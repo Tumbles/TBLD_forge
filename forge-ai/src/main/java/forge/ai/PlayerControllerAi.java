@@ -2175,4 +2175,16 @@ public class PlayerControllerAi extends PlayerController {
 
         return choices;
     }
+
+    /** TBLD luck: the AI pays a luck counter to win a flip or roll the highest number. */
+    @Override
+    public Integer chooseLuckResult(final SpellAbility sa, final int sides, final String what) {
+        return sides == 2 ? 1 : sides;
+    }
+
+    /** TBLD (Beggars Ace): ignore a result that is already the worst (a lost flip, a 1): the luck counter is free. */
+    @Override
+    public boolean confirmIgnoreResult(final SpellAbility sa, final Card source, final int sides, final int result) {
+        return sides == 2 ? result == 2 : result == 1;
+    }
 }

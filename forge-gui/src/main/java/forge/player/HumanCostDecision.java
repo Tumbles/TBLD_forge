@@ -761,6 +761,12 @@ public class HumanCostDecision extends CostDecisionMakerBase {
     public PaymentDecision visit(final CostPayEnergy cost) {
         int c = cost.getAbilityAmount(ability);
 
+        if (cost.isLuck()) {
+            if (cost.canPay(ability, player, isEffect()) && confirmCost(cost, cost + "? (You have " + player.getCounters(cost.getCounterType()) + ")")) {
+                return PaymentDecision.number(c);
+            }
+            return null;
+        }
         if (player.canPayEnergy(c) &&
                 confirmCost(cost, Localizer.getInstance().getMessage("lblPayEnergyConfirm", cost, player.getCounters(CounterEnumType.ENERGY), "{E}"))) {
             return PaymentDecision.number(c);

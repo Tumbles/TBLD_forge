@@ -623,6 +623,11 @@ public class GameAction {
             game.getTriggerHandler().runTrigger(TriggerType.ChangesController, runParams2, false);
         }
 
+        // TBLD Weather: as a Weather enters, players sacrifice each Weather that doesn't share a color with it
+        if (toBattlefield && !suppress) {
+            forge.game.tbld.TbldWeather.entered(game, copied);
+        }
+
         if (zoneFrom == null) {
             return copied;
         }

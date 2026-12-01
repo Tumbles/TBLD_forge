@@ -1,0 +1,9 @@
+Name:Gamblers Bauble
+ManaCost:1
+Types:Artifact
+A:AB$ Draw | Cost$ T Sac<1/CARDNAME> | Defined$ You | NumCards$ 1 | SubAbility$ DBChoice | SpellDescription$ Draw a card, then choose one — • Gain 1 life. • Flip a coin. If you win the flip, you get a luck counter.
+SVar:DBChoice:DB$ GenericChoice | Defined$ You | Choices$ DBGain,DBFlip
+SVar:DBGain:DB$ GainLife | Defined$ You | LifeAmount$ 1 | SpellDescription$ Gain 1 life.
+SVar:DBFlip:DB$ FlipCoin | WinSubAbility$ DBLuck | SpellDescription$ Flip a coin. If you win the flip, you get a luck counter.
+SVar:DBLuck:DB$ PutCounter | Defined$ You | CounterType$ LUCK | CounterNum$ 1
+Oracle:T, Sacrifice this: Draw a card, then choose one —\n• Gain 1 life.\n• Flip a coin. If you win the flip, you get a luck counter. (Before you flip a coin or roll a die, you may pay a luck counter to choose the result.)

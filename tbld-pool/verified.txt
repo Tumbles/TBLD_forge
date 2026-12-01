@@ -162,6 +162,7 @@ Bearer of the Heavens
 Become Immense
 Beelzus Plaguetouched Maestro
 Beetleback Chief
+Beggars Ace
 Beguiler of Wills
 Beholder of Arcane Lore
 Beneficent Ancestor
@@ -209,6 +210,7 @@ Blossoming Defense
 Blossoming Heath
 Boar Umbra
 Bog Rebirth
+Boiling Storm
 Boisterous Cohort
 Bolrac-Clan Wrecker
 Boltwing Marauder
@@ -298,7 +300,9 @@ Chamber of Secrets
 Chandra Hotshot Pyromancer
 Charcoal Diamond
 Charging Badger
+Charmed Domain
 Chart a Course
+Cheery Leprechaun
 Chimeric Mass
 Chittering Vermin
 Chorus Summoner
@@ -718,6 +722,7 @@ Future Sight
 Gaeas Gift
 Gallant Charge
 Galvanic Blast
+Gamblers Bauble
 Garrison Guildmage
 Garruk Savage Hunter
 Garruks Command
@@ -766,6 +771,7 @@ Glint Hawk
 Glint-Sleeve Siphoner
 Global Presence
 Glorious End
+Glowing Sunrise
 Gluttonous Slime
 Glyph Keeper
 Gnarlback Rhino
@@ -859,6 +865,7 @@ Healers Hawk
 Heap Doll
 Heartland Thicket
 Hearts Yearning
+Heavy Rain
 Hedron Archive
 Hedron Field
 Heinous Offering
@@ -1068,6 +1075,7 @@ Lotus Garden
 Love Lost
 Loxodon Militant
 Lucid Dreams
+Lucky Tomcat
 Lullmage Mentor
 Luminescent Stand
 Lunar Charm
@@ -1492,6 +1500,7 @@ Rancid Rats
 Ranger Tactics
 Rankles Prank
 Ransack the Lab
+Rashida the Discerning
 Ravenous Rats
 Ravens Crime
 Ravine Passage
@@ -1834,9 +1843,11 @@ Stasis
 Staunch Naturalist
 Steady Progress
 Stealth Mission
+Steam Augury
 Steelslag Catalyst
 Stellar Resonance
 Stern Dismissal
+Stickup
 Stifle
 Stillhollow Headhunter
 Stingerfling Spider
@@ -1900,6 +1911,7 @@ Sweeping Destruction
 Swift Warden
 Swiftblade Vindicator
 Swiftclaw Commando
+Swindlers Wile
 Sylvan Anthem
 Sylvan Ranger
 Sylvan Scrying
@@ -1912,6 +1924,7 @@ Syphon Life
 Tainted Indulgence
 Tajic Blade of the Legion
 Tajuru Pathwarden
+Tall Tales
 Talrand Sky Summoner
 Tangle Wire
 Tangled Colony
@@ -2134,6 +2147,7 @@ Wash Ashore
 Waterlogged Tomb
 Wavecrash Triton
 Wealthy Prelate
+Weather Elemental
 Weaver of Harmony
 Welcome to the Fold
 Werefox Bodyguard
@@ -2162,6 +2176,7 @@ Wirewood Cache
 Wirewood Herald
 Wish
 Wishclaw Talisman
+Wishing Well of Whimsy
 Wispweaver Angel
 Witchs Oven
 Withering Wail
@@ -2196,7 +2211,6 @@ Zonot Guildmage
 Zuran Orb
 Aetherworks Reactor
 Coldwater Paladin
-
 Data Exchange
 Dynamic Action
 Flayers Sway

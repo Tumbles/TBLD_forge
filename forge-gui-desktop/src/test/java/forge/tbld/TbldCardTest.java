@@ -87,6 +87,17 @@ public abstract class TbldCardTest extends AITest {
         public String counterType;
         /** The names of the counter types offered at the last such choice. */
         public List<String> offeredCounters = List.of();
+        /** Results chosen by paying a luck counter, in order (coin: 1 win, 2 lose; die: the number); 0 declines; the AI's once used up. */
+        public final List<Integer> luck = new ArrayList<>();
+        /** Whether to ignore a flip or roll result (Beggars Ace); the AI decides when null. */
+        public Boolean ignoreResult;
+        /** The result this player chooses for another player's ignored flip or roll; the AI's when null. */
+        public Integer resultForOther;
+        /** The pile chosen (true: pile 1) when choosing between two piles; the AI's when null. */
+        public Boolean pile1;
+        /** The two piles offered at the last pile choice, and whether pile 1, pile 2 were face down. */
+        public List<CardCollectionView> offeredPiles = List.of();
+        public String offeredFaceDown;
     }
 
     /** An AI player whose choices a test can override. */
@@ -134,6 +145,33 @@ public abstract class TbldCardTest extends AITest {
             }
             sa.setChosenList(out);
             return out;
+        }
+
+        @Override
+        public Integer chooseLuckResult(final SpellAbility sa, final int sides, final String what) {
+            if (choices.luck.isEmpty()) {
+                return super.chooseLuckResult(sa, sides, what);
+            }
+            final int v = choices.luck.remove(0);
+            return v == 0 ? null : v;
+        }
+
+        @Override
+        public boolean confirmIgnoreResult(final SpellAbility sa, final Card source, final int sides, final int result) {
+            return choices.ignoreResult != null ? choices.ignoreResult : super.confirmIgnoreResult(sa, source, sides, result);
+        }
+
+        @Override
+        public int chooseResultForOther(final SpellAbility sa, final Player roller, final int sides, final String what) {
+            return choices.resultForOther != null ? choices.resultForOther : super.chooseResultForOther(sa, roller, sides, what);
+        }
+
+        @Override
+        public boolean chooseCardsPile(final SpellAbility sa, final CardCollectionView pile1, final CardCollectionView pile2,
+                final String faceUp) {
+            choices.offeredPiles = List.of(new CardCollection(pile1), new CardCollection(pile2));
+            choices.offeredFaceDown = faceUp;
+            return choices.pile1 != null ? choices.pile1 : super.chooseCardsPile(sa, pile1, pile2, faceUp);
         }
 
         /** A choice between abilities ("choose one" of GenericChoice, such as germinate): the next of the modes. */

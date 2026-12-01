@@ -20,6 +20,7 @@ package forge.game.cost;
 import com.google.common.base.Strings;
 import forge.game.card.Card;
 import forge.game.card.CounterEnumType;
+import forge.game.card.CounterType;
 import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
 
@@ -32,6 +33,9 @@ public class CostPayEnergy extends CostPart {
     
     int paidAmount = 0;
 
+    /** The player counter paid: energy, or a TBLD luck counter ("Pay a luck counter", cost {@code PayLuck<N>}). */
+    private final CounterType counterType;
+
     /**
      * Instantiates a new cost pay energy.
      *
@@ -39,7 +43,20 @@ public class CostPayEnergy extends CostPart {
      *            the amount
      */
     public CostPayEnergy(final String amount) {
+        this(amount, CounterEnumType.ENERGY);
+    }
+
+    public CostPayEnergy(final String amount, final CounterType counterType) {
         this.setAmount(amount);
+        this.counterType = counterType;
+    }
+
+    public final CounterType getCounterType() {
+        return counterType;
+    }
+
+    public final boolean isLuck() {
+        return counterType.is(CounterEnumType.LUCK);
     }
 
     @Override
@@ -52,7 +69,7 @@ public class CostPayEnergy extends CostPart {
 
     @Override
     public Integer getMaxAmountX(final SpellAbility ability, final Player payer, final boolean effect) {
-        return payer.getCounters(CounterEnumType.ENERGY);
+        return payer.getCounters(counterType);
     }
 
     /*
@@ -64,6 +81,11 @@ public class CostPayEnergy extends CostPart {
     public final String toString() {
         final StringBuilder sb = new StringBuilder();
         sb.append("Pay ");
+        if (isLuck()) {
+            final int n = getAmount().equals("X") ? -1 : Integer.parseInt(getAmount());
+            sb.append(n == 1 ? "a luck counter" : (n < 0 ? "X" : String.valueOf(n)) + " luck counters");
+            return sb.toString();
+        }
         if (getAmount().equals("X")) {
             sb.append("X {E}");
         } else {
@@ -80,6 +102,10 @@ public class CostPayEnergy extends CostPart {
     @Override
     public final void refund(final Card source) {
         // Really should be activating player
+        if (isLuck()) {
+            source.getController().addCounterInternal(counterType, this.paidAmount, source.getController(), true, null, null);
+            return;
+        }
         source.getController().loseEnergy(this.paidAmount * -1);
     }
 
@@ -92,12 +118,19 @@ public class CostPayEnergy extends CostPart {
      */
     @Override
     public final boolean canPay(final SpellAbility ability, final Player payer, final boolean effect) {
-        return payer.getCounters(CounterEnumType.ENERGY) >= this.getAbilityAmount(ability);
+        return payer.getCounters(counterType) >= this.getAbilityAmount(ability);
     }
 
     @Override
     public boolean payAsDecided(Player ai, PaymentDecision decision, SpellAbility ability, final boolean effect) {
         paidAmount = decision.c;
+        if (isLuck()) {
+            if (ai.getCounters(counterType) < paidAmount) {
+                return false;
+            }
+            ai.subtractCounter(counterType, paidAmount, ai);
+            return true;
+        }
         return ai.payEnergy(paidAmount, null);
     }
 

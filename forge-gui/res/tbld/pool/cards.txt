@@ -15908,7 +15908,7 @@ color=B
 cost=3UU
 type=Legendary Creature - Sphinx
 pt=1/5
-text=Flying\nWhen this enters, an opponent looks at the top five cards of your library and separates them into a face up pile and a face down pile. Put one pile into your hand and the other into your graveyard.
+text=Flying\nWhen this enters, target opponent looks at the top five cards of your library and separates them into a face up pile and a face down pile. Put one pile into your hand and the other into your graveyard.
 rarity=Rare
 color=U
 
@@ -20245,7 +20245,7 @@ color=W
 [Swindlers Wile]
 cost=1UB
 type=Flash Sorcery
-text=Look at the top four cards of your library and separate them into a face-down pile and a face-up pile. Target opponent chooses one of those piles. Put that pile into your hand and the other into your graveyard.
+text=Look at the top four cards of your library and separate them into a face down pile and a face up pile. Target opponent chooses one of those piles. Put that pile into your hand and the other into your graveyard.
 rarity=Rare
 color=MUB
 

@@ -1,0 +1,12 @@
+Name:Weather Elemental
+ManaCost:4
+Types:Creature Elemental
+PT:2/2
+K:Flying
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigAcclimate | TriggerDescription$ Whenever this enters or attacks, it acclimates.
+T:Mode$ Attacks | ValidCard$ Card.Self | Execute$ TrigAcclimate | Secondary$ True | TriggerDescription$ Whenever this enters or attacks, it acclimates.
+SVar:TrigAcclimate:DB$ GenericChoice | Defined$ You | Choices$ DBWeather,DBCounter
+SVar:DBWeather:DB$ ChangeZone | Origin$ Graveyard,Sideboard | Destination$ Hand | ChangeType$ Weather.YouOwn | ChangeNum$ 1 | Hidden$ True | SpellDescription$ Put a Weather card from your graveyard or sideboard into your hand.
+SVar:DBCounter:DB$ PutCounter | Defined$ Self | CounterType$ P1P1 | CounterNum$ 1 | SpellDescription$ Put a +1/+1 counter on this.
+S:Mode$ Panharmonicon | ValidMode$ ChangesZone,ChangesZoneAll | ValidCard$ Weather.YouCtrl | ValidCause$ Weather.YouCtrl | Destination$ Battlefield | Description$ If a Weather entering under your control would cause an ability of it to trigger, that ability triggers an additional time.
+Oracle:Flying\nWhenever this enters or attacks, it acclimates. (You may put a Weather card from your graveyard or sideboard into your hand, or put a +1/+1 counter on this.)\nIf a Weather entering under your control would cause an ability of it to trigger, that ability triggers an additional time.

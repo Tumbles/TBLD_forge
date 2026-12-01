@@ -200,9 +200,13 @@ public class FlipCoinEffect extends SpellAbilityEffect {
      * @param multiplier
      * @return a boolean.
      */
-    private static boolean flipCoin(final Player flipper, final SpellAbility sa, int multiplier, final Boolean fixedResult, final String info) {
+    private static boolean flipCoin(final Player flipper, final SpellAbility sa, int multiplier, Boolean fixedResult, final String info) {
         Set<Boolean> flipResults = new HashSet<>();
         boolean noCall = sa.hasParam("NoCall");
+        if (fixedResult == null) {
+            // TBLD luck counters: the result (a win, or heads) chosen with a luck counter before the flip; no call then
+            fixedResult = forge.game.tbld.TbldLuck.beforeFlip(flipper, sa, !noCall);
+        }
         boolean choice = true;
         if (fixedResult != null) {
             flipResults.add(fixedResult);
@@ -219,6 +223,9 @@ public class FlipCoinEffect extends SpellAbilityEffect {
 
         boolean result = flipResults.size() == 1 ? flipResults.iterator().next() : flipper.getController().chooseFlipResult(sa, flipper, !noCall);
         boolean wonOrHeads = result == choice;
+        // TBLD (Beggars Ace): the flip may be ignored, an opponent choosing the result
+        wonOrHeads = forge.game.tbld.TbldLuck.afterFlip(flipper, sa, wonOrHeads);
+        result = wonOrHeads == choice;
 
         String outcome;
         if (noCall) {

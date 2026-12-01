@@ -1,0 +1,10 @@
+Name:Beggars Ace
+ManaCost:2
+Types:Artifact
+SVar:TbldIgnoreResult:True
+S:Mode$ Continuous | Affected$ Card.Self | Description$ Once each turn, after you flip a coin or roll a die, you may ignore the flip or roll and have an opponent choose the result. If you do, you get a luck counter.
+A:AB$ Shuffle | Cost$ 1 T | Defined$ You | SpellDescription$ Shuffle.
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Any | ValidCard$ Card.Self | Execute$ TrigFlip | TriggerDescription$ When this leaves play, flip a coin. If you win the flip, draw three cards.
+SVar:TrigFlip:DB$ FlipCoin | WinSubAbility$ DBDraw
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 3
+Oracle:Once each turn, after you flip a coin or roll a die, you may ignore the flip or roll and have an opponent choose the result. If you do, you get a luck counter. (Before you flip a coin or roll a die, you may pay a luck counter to choose the result.)\n1, T: Shuffle.\nWhen this leaves play, flip a coin. If you win the flip, draw three cards.

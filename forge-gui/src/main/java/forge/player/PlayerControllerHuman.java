@@ -2846,48 +2846,21 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
     @Override
     public boolean chooseCardsPile(final SpellAbility sa, final CardCollectionView pile1,
                                    final CardCollectionView pile2, final String faceUp) {
-        final String p1Str = TextUtil.concatNoSpace("-- Pile 1 (", String.valueOf(pile1.size()), " cards) --");
-        final String p2Str = TextUtil.concatNoSpace("-- Pile 2 (", String.valueOf(pile2.size()), " cards) --");
+        // TBLD: the piles are offered as two options naming their cards, so every client (the browser too) shows them; a
+        // face-down pile (FaceDown$ One: pile 1, True: both) names only how many cards it has
+        final String p1 = pileLabel(1, pile1, !faceUp.equals("False"));
+        final String p2 = pileLabel(2, pile2, faceUp.equals("True"));
+        final String chosen = getGui().one(localizer.getMessage("lblChooseaPile"), ImmutableList.of(p1, p2));
+        return !p2.equals(chosen);
+    }
 
-        /*
-         * if (faceUp.equals("True")) { final List<String> possibleValues =
-         * ImmutableList.of(p1Str , p2Str); return
-         * getGui().confirm(CardView.get(sa.getHostCard()), "Choose a Pile",
-         * possibleValues); }
-         */
-
-        final List<CardView> cards = Lists.newArrayListWithCapacity(pile1.size() + pile2.size() + 2);
-        final CardView pileView1 = new CardView(Integer.MIN_VALUE, null, p1Str);
-
-        cards.add(pileView1);
-        if (faceUp.equals("False")) {
-            tempShowCards(pile1);
-            cards.addAll(CardView.getCollection(pile1));
+    private static String pileLabel(final int n, final CardCollectionView pile, final boolean faceDown) {
+        final StringBuilder sb = new StringBuilder("Pile ").append(n).append(" (").append(pile.size())
+                .append(pile.size() == 1 ? " card" : " cards").append(faceDown ? ", face down)" : ")");
+        if (!faceDown && !pile.isEmpty()) {
+            sb.append(": ").append(pile.stream().map(Card::getName).collect(Collectors.joining(", ")));
         }
-
-        final CardView pileView2 = new CardView(Integer.MIN_VALUE + 1, null, p2Str);
-        cards.add(pileView2);
-        if (!faceUp.equals("True")) {
-            tempShowCards(pile2);
-            cards.addAll(CardView.getCollection(pile2));
-        }
-
-        // make sure Pile 1 or Pile 2 is clicked on
-        boolean result;
-        while (true) {
-            final CardView chosen = getGui().one(localizer.getMessage("lblChooseaPile"), cards);
-            if (chosen.equals(pileView1)) {
-                result = true;
-                break;
-            }
-            if (chosen.equals(pileView2)) {
-                result = false;
-                break;
-            }
-        }
-
-        endTempShowCards();
-        return result;
+        return sb.toString();
     }
 
     @Override
@@ -4393,5 +4366,41 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
                 + p.getCardsIn(ZoneType.Battlefield).size()
                 + p.getCardsIn(ZoneType.Flashback).size();
         return Math.min(1500L, Math.max(50L, 50L * cardCount));
+    }
+
+    /** TBLD luck: asks whether to pay a luck counter, then for the result. */
+    @Override
+    public Integer chooseLuckResult(final SpellAbility sa, final int sides, final String what) {
+        final int luck = player.getCounters(forge.game.card.CounterEnumType.LUCK);
+        if (!getGui().confirm(sa == null ? null : CardView.get(sa.getHostCard()),
+                "Pay a luck counter to choose the result of the " + what + "? (You have " + luck + ")")) {
+            return null;
+        }
+        return chooseResult("Choose the result of the " + what, sides);
+    }
+
+    @Override
+    public boolean confirmIgnoreResult(final SpellAbility sa, final Card source, final int sides, final int result) {
+        return getGui().confirm(CardView.get(source), source.getName() + ": the " + (sides == 2 ? "coin flip" : "roll") + " result is "
+                + forge.game.tbld.TbldLuck.describe(result, sides) + ". Ignore it and have an opponent choose the result? You get a luck counter.");
+    }
+
+    @Override
+    public int chooseResultForOther(final SpellAbility sa, final Player roller, final int sides, final String what) {
+        return chooseResult("Choose the result of " + roller + "'s " + what, sides);
+    }
+
+    private int chooseResult(final String title, final int sides) {
+        final List<String> options = new ArrayList<>();
+        if (sides == 2) {
+            options.add("Win (heads)");
+            options.add("Lose (tails)");
+        } else {
+            for (int i = 1; i <= sides; i++) {
+                options.add(String.valueOf(i));
+            }
+        }
+        final String c = getGui().one(title, options);
+        return c == null ? 1 : options.indexOf(c) + 1;
     }
 }

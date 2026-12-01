@@ -411,6 +411,7 @@ Rune
 Saga:Sagas
 Shrine:Shrines
 Shard
+Weather:Weathers
 [ArtifactTypes]
 Attraction
 Blood

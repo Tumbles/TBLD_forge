@@ -1,0 +1,11 @@
+Name:Wishing Well of Whimsy
+ManaCost:no cost
+Types:Legendary Land
+A:AB$ Mana | Cost$ T | Produced$ C | SpellDescription$ Add C.
+A:AB$ GainLife | Cost$ 2 T | Defined$ You | LifeAmount$ 1 | SubAbility$ DBFlip | SpellDescription$ Gain 1 life, then flip a coin. If you win the flip, you get a luck counter. You may pay three luck counters and sacrifice this. When you do, search your library for a card with odd mana value and cast it without paying its mana cost.
+SVar:DBFlip:DB$ FlipCoin | WinSubAbility$ DBLuck | SubAbility$ DBWish
+SVar:DBLuck:DB$ PutCounter | Defined$ You | CounterType$ LUCK | CounterNum$ 1
+SVar:DBWish:DB$ ImmediateTrigger | UnlessCost$ PayLuck<3> Sac<1/CARDNAME> | UnlessPayer$ You | UnlessSwitched$ True | Execute$ TrigCast | TriggerDescription$ When you do, search your library for a card with odd mana value and cast it without paying its mana cost.
+SVar:TrigCast:DB$ Play | ValidZone$ Library | Valid$ Card.cmcOdd+YouOwn | ValidSA$ Spell | Controller$ You | WithoutManaCost$ True | Optional$ True | SubAbility$ DBShuffle
+SVar:DBShuffle:DB$ Shuffle | Defined$ You
+Oracle:T: Add C.\n2, T: Gain 1 life, then flip a coin. If you win the flip, you get a luck counter. You may pay three luck counters and sacrifice this. When you do, search your library for a card with odd mana value and cast it without paying its mana cost. (Before you flip a coin or roll a die, you may pay a luck counter to choose the result.)

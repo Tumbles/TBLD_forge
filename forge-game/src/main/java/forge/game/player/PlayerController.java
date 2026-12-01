@@ -436,4 +436,22 @@ public abstract class PlayerController {
     }
 
     public boolean isOrderedZone() { return false; }
+
+    /**
+     * TBLD luck: before a coin flip (sides 2: 1 is a win or heads, 2 a loss or tails) or a die roll, the result this
+     * player chooses by paying a luck counter, or null to not pay one.
+     */
+    public Integer chooseLuckResult(final SpellAbility sa, final int sides, final String what) {
+        return null;
+    }
+
+    /** TBLD (Beggars Ace): whether to ignore this flip or roll result and have an opponent choose it, for a luck counter. */
+    public boolean confirmIgnoreResult(final SpellAbility sa, final Card source, final int sides, final int result) {
+        return false;
+    }
+
+    /** TBLD (Beggars Ace): the result this player chooses for another player's flip (sides 2) or roll. */
+    public int chooseResultForOther(final SpellAbility sa, final Player roller, final int sides, final String what) {
+        return sides == 2 ? 2 : 1;
+    }
 }

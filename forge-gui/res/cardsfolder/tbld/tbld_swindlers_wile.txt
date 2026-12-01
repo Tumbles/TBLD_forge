@@ -1,0 +1,8 @@
+Name:Swindlers Wile
+ManaCost:1 U B
+Types:Flash Sorcery
+A:SP$ PeekAndReveal | PeekAmount$ 4 | NoReveal$ True | RememberPeeked$ True | SubAbility$ Separate | SpellDescription$ Look at the top four cards of your library and separate them into a face down pile and a face up pile. Target opponent chooses one of those piles. Put that pile into your hand and the other into your graveyard.
+SVar:Separate:DB$ TwoPiles | Defined$ You | Separator$ You | Chooser$ TargetedPlayer | ValidTgts$ Opponent | DefinedCards$ Remembered | ChosenPile$ DBHand | UnchosenPile$ DBGrave | Zone$ Library | FaceDown$ One
+SVar:DBHand:DB$ ChangeZone | Defined$ Remembered | Origin$ Library | Destination$ Hand
+SVar:DBGrave:DB$ ChangeZone | Defined$ Remembered | Origin$ Library | Destination$ Graveyard
+Oracle:Look at the top four cards of your library and separate them into a face down pile and a face up pile. Target opponent chooses one of those piles. Put that pile into your hand and the other into your graveyard.

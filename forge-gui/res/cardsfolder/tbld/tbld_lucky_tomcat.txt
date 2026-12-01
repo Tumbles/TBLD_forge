@@ -1,0 +1,15 @@
+Name:Lucky Tomcat
+ManaCost:R W
+Types:Creature Cat
+PT:1/1
+K:First Strike
+K:Experience
+T:Mode$ Always | IsPresent$ Card.Self+counters_GE3_P1P1 | TriggerZones$ Battlefield | Execute$ TrigRemove | TriggerDescription$ Whenever this has three or more +1/+1 counters, remove them all, then roll a d6 three times —
+SVar:TrigRemove:DB$ RemoveCounter | Defined$ Self | CounterType$ P1P1 | CounterNum$ All | SubAbility$ DBRoll
+SVar:DBRoll:DB$ RollDice | Sides$ 6 | Amount$ 3 | SubsForEach$ True | RollAgainOn$ 6 | ResultSubAbilities$ 1:DBDraw,2-3:DBPump,4-5:DBTreasure,6:DBCounters
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 1 | SubAbility$ DBGain | SpellDescription$ Draw a card and gain 3 life.
+SVar:DBGain:DB$ GainLife | Defined$ You | LifeAmount$ 3
+SVar:DBPump:DB$ Pump | Defined$ Self | NumAtt$ +3 | SpellDescription$ This gets +3/+0 this turn.
+SVar:DBTreasure:DB$ Token | TokenAmount$ 3 | TokenScript$ c_a_treasure_sac | TokenOwner$ You | SpellDescription$ Create three Treasure tokens.
+SVar:DBCounters:DB$ PutCounterAll | ValidCards$ Creature.YouCtrl+Other | CounterType$ P1P1 | CounterNum$ 1 | SpellDescription$ Put a +1/+1 counter on each other creature you control. Roll again.
+Oracle:First strike, experience\nWhenever this has three or more +1/+1 counters, remove them all, then roll a d6 three times —\n1 | Draw a card and gain 3 life.\n2-3 | This gets +3/+0 this turn.\n4-5 | Create three Treasure tokens.\n6 | Put a +1/+1 counter on each other creature you control. Roll again.

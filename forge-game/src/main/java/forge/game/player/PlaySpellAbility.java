@@ -363,14 +363,16 @@ public class PlaySpellAbility {
                 }
             }
             else if (part instanceof CostPayEnergy) {
-                CounterType counterType = CounterEnumType.ENERGY;
+                CounterType counterType = ((CostPayEnergy) part).getCounterType();
                 int amount = part.getAbilityAmount(sourceAbility);
 
                 if (!mandatory && !p.getController().confirmPayment(part, Localizer.getInstance().getMessage("lblDoYouWantSpendNTargetTypeCounter", amount, counterType.getName()), sourceAbility)) {
                     return false;
                 }
-
-                p.payEnergy(amount, source);
+                if (p.getCounters(counterType) < amount) {
+                    return false;
+                }
+                p.subtractCounter(counterType, amount, p);
             }
             else if (part instanceof CostExert) {
                 part.payAsDecided(p, PaymentDecision.card(source), sourceAbility, hcd.isEffect());

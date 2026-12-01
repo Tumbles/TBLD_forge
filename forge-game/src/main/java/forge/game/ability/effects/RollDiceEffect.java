@@ -146,6 +146,10 @@ public class RollDiceEffect extends SpellAbilityEffect {
         if (sa != null && sa.hasParam("UseHighestRoll")) {
             naturalRolls.subList(0, naturalRolls.size() - 1).clear();
         }
+        if (sa != null && sa.hasParam("UseLowestRoll") && naturalRolls.size() > 1) {
+            // TBLD (Cheery Leprechaun): only the lower result counts
+            naturalRolls.subList(1, naturalRolls.size()).clear();
+        }
 
         // Reroll Phase:
         String monitorKeyword = "Once each turn, you may pay {1} to reroll one or more dice you rolled.";
@@ -427,7 +431,10 @@ public class RollDiceEffect extends SpellAbilityEffect {
         List<Integer> rolled = new ArrayList<>();
 
         for (int i = 0; i < amount; i++) {
-            int roll = MyRandom.getRandom().nextInt(sides) + 1;
+            // TBLD luck counters: a result chosen with a luck counter before the roll; Beggars Ace may ignore it afterwards
+            final Integer lucky = forge.game.tbld.TbldLuck.beforeRoll(player, null, sides, "d" + sides + " roll");
+            int roll = lucky != null ? lucky : MyRandom.getRandom().nextInt(sides) + 1;
+            roll = forge.game.tbld.TbldLuck.afterRoll(player, null, sides, roll, "d" + sides + " roll");
             player.getGame().fireEvent(new GameEventRollDie(sides, roll));
             player.roll();
             naturalRolls.add(roll);
@@ -521,6 +528,14 @@ public class RollDiceEffect extends SpellAbilityEffect {
             }
         } else {
             resolveSub(sa, total);
+        }
+        // TBLD (Lucky Tomcat): "N | ... Roll again." rolls one more die for each result N, with the same results
+        if (sa.hasParam("RollAgainOn")) {
+            final int again = AbilityUtils.calculateAmount(host, sa.getParam("RollAgainOn"), sa);
+            final int n = (int) rolls.stream().filter(r -> r == again).count();
+            if (n > 0) {
+                total += rollDice(sa, player, n, sides);
+            }
         }
 
         if (sa.hasParam("NoteDoubles")) {

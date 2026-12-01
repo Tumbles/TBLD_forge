@@ -1,0 +1,8 @@
+Name:Heavy Rain
+ManaCost:U U
+Types:Enchantment Weather
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigCounters | TriggerDescription$ When this enters, put a +1/+1 counter on each creature you control.
+SVar:TrigCounters:DB$ PutCounterAll | ValidCards$ Creature.YouCtrl | CounterType$ P1P1 | CounterNum$ 1
+T:Mode$ Drawn | ValidCard$ Card | TriggerZones$ Battlefield | Execute$ TrigMill | TriggerDescription$ Whenever a player draws one or more cards, they mill that many cards.
+SVar:TrigMill:DB$ Mill | Defined$ TriggeredCardController | NumCards$ 1
+Oracle:(As a Weather enters, players sacrifice each Weather that doesn’t share a color with it.)\nWhen this enters, put a +1/+1 counter on each creature you control.\nWhenever a player draws one or more cards, they mill that many cards.

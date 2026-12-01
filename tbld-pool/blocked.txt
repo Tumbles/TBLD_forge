@@ -23,13 +23,11 @@ Twisted Myr | Cost "3HH" and "XHH": generic Phyrexian mana (H) has no Forge equi
 Budding Chick | Experience (TBLD keyword, not in the engine yet)
 Phyrexian Factory | Activation cost HH: generic Phyrexian mana (H) has no Forge equivalent
 Steelarm Outfitter | "Attach any number of Equipment you control to another target creature" (choosing any number of Equipment) is not scripted; Arm itself now exists (token tbld_c_a_weapon_equip2)
-Curse of Malware | TBLD luck rules (tag LUCK: roll until a 1, with virus counters) not in the engine yet
-Lucky Tomcat | Experience and luck rolls (TBLD mechanics, not in the engine yet)
+Curse of Malware | "choose a number X, roll a d6 X times or until you roll a 1" with a per-roll table and virus counters: not scripted yet (luck counters now exist)
 Complex Sprawl | Upload (TBLD mechanic, not in the engine yet)
 Nibbling Whelp | Experience (TBLD mechanic, not in the engine yet)
 Assimilator Slime | gaining another card's colors, creature types and abilities (copy-like effect) is not supported yet
 Sifara Sunborn | "face down creature spell" needs Shift/face-down casting, which the engine lacks; it can't be confirmed working yet
-Gamblers Bauble | luck counters (TBLD mechanic, not in the engine yet)
 Nahiri Furious Lithomancer | Activating an Equipment's equip ability from a trigger (like Spirited, not in the engine yet)
 Grand Library of Paliano | Modified voting (TBLD mechanic, not in the engine yet)
 Praetors Crony | generic Phyrexian mana H (no Forge equivalent)

@@ -397,7 +397,7 @@ public class AiCostDecision extends CostDecisionMakerBase {
     @Override
     public PaymentDecision visit(CostPayEnergy cost) {
         int c = cost.getAbilityAmount(ability);
-        if (!player.canPayEnergy(c)) {
+        if (!cost.canPay(ability, player, isEffect())) {
             return null;
         }
         return PaymentDecision.number(c);

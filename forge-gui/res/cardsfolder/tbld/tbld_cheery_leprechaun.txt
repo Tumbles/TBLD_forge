@@ -1,0 +1,11 @@
+Name:Cheery Leprechaun
+ManaCost:1 G
+Types:Flash Creature Faerie
+PT:1/3
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Card.Self | Execute$ TrigCharm | TriggerDescription$ When this dies, choose one —
+SVar:TrigCharm:DB$ Charm | Choices$ DBRoll,DBDraw
+SVar:DBRoll:DB$ RollDice | Sides$ 6 | Amount$ 2 | UseLowestRoll$ True | ResultSVar$ Low | SubAbility$ DBTreasure | SpellDescription$ Roll a d6 twice. Create a number of Treasure tokens equal to the lower result.
+SVar:DBTreasure:DB$ Token | TokenAmount$ Low | TokenScript$ c_a_treasure_sac | TokenOwner$ You
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 1 | SubAbility$ DBLuck | SpellDescription$ Draw a card. You get a luck counter.
+SVar:DBLuck:DB$ PutCounter | Defined$ You | CounterType$ LUCK | CounterNum$ 1
+Oracle:When this dies, choose one —\n• Roll a d6 twice. Create a number of Treasure tokens equal to the lower result.\n• Draw a card. You get a luck counters. (Before you flip a coin or roll a die, you may pay a luck counter to choose the result.)

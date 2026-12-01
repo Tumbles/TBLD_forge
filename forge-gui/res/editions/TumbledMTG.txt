@@ -2407,6 +2407,21 @@ Type=Custom_Set
 2443 R Timberwatch Captain
 2444 R Vastwood Archdruid
 2445 R Watering Hole
+2446 R Beggars Ace
+2447 R Boiling Storm
+2448 R Charmed Domain
+2449 R Cheery Leprechaun
+2450 R Gamblers Bauble
+2451 R Glowing Sunrise
+2452 R Heavy Rain
+2453 R Lucky Tomcat
+2454 R Rashida the Discerning
+2455 U Steam Augury
+2456 R Stickup
+2457 R Swindlers Wile
+2458 R Tall Tales
+2459 R Weather Elemental
+2460 R Wishing Well of Whimsy
 F1 L Forest
 F2 L Forest
 F3 L Forest

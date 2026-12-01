@@ -1,0 +1,9 @@
+Name:Boiling Storm
+ManaCost:2 R
+Types:Sorcery
+A:SP$ Charm | MinCharmNum$ 1 | CharmNum$ Y | Choices$ DBPump,DBDamage
+SVar:X:Count$Valid Weather.YouCtrl
+SVar:Y:Count$Compare X GE1.2.1
+SVar:DBPump:DB$ PumpAll | ValidCards$ Creature.YouCtrl | NumAtt$ +2 | NumDef$ +1 | SpellDescription$ Creatures you control get +2/+1 this turn.
+SVar:DBDamage:DB$ DamageAll | ValidCards$ Creature | NumDmg$ 2 | SpellDescription$ This deals 2 damage to each creature.
+Oracle:Choose one. If you control a Weather as you cast this, you may choose both instead —\n• Creatures you control get +2/+1 this turn.\n• This deals 2 damage to each creature.

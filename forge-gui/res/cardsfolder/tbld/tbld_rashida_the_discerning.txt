@@ -1,0 +1,11 @@
+Name:Rashida the Discerning
+ManaCost:3 U U
+Types:Legendary Creature Sphinx
+PT:1/5
+K:Flying
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigPeek | TriggerDescription$ When this enters, target opponent looks at the top five cards of your library and separates them into a face up pile and a face down pile. Put one pile into your hand and the other into your graveyard.
+SVar:TrigPeek:DB$ PeekAndReveal | Defined$ You | PeekAmount$ 5 | NoPeek$ True | NoReveal$ True | RememberPeeked$ True | SubAbility$ Separate
+SVar:Separate:DB$ TwoPiles | Defined$ You | Separator$ TargetedPlayer | Chooser$ You | ValidTgts$ Opponent | DefinedCards$ Remembered | ChosenPile$ DBHand | UnchosenPile$ DBGrave | Zone$ Library | FaceDown$ One
+SVar:DBHand:DB$ ChangeZone | Defined$ Remembered | Origin$ Library | Destination$ Hand
+SVar:DBGrave:DB$ ChangeZone | Defined$ Remembered | Origin$ Library | Destination$ Graveyard
+Oracle:Flying\nWhen this enters, target opponent looks at the top five cards of your library and separates them into a face up pile and a face down pile. Put one pile into your hand and the other into your graveyard.

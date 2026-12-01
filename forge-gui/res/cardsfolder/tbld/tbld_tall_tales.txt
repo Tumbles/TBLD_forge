@@ -1,0 +1,8 @@
+Name:Tall Tales
+ManaCost:3 U U
+Types:Flash Sorcery
+A:SP$ PeekAndReveal | PeekAmount$ 4 | RememberRevealed$ True | NoPeek$ True | SubAbility$ DBTwoPiles | SpellDescription$ Reveal the top four cards of your library. A random opponent separates them into two piles, then puts this spell into one of the piles. Put the cards from one pile into their owners' hands and the rest into the graveyard.
+SVar:DBTwoPiles:DB$ TwoPiles | Defined$ You | Separator$ Player.Opponent | Chooser$ You | DefinedCards$ Remembered & Self | ChosenPile$ DBHand | UnchosenPile$ DBGrave
+SVar:DBHand:DB$ ChangeZone | Defined$ Remembered | Origin$ Library,Stack | Destination$ Hand
+SVar:DBGrave:DB$ ChangeZone | Defined$ Remembered | Origin$ Library,Stack | Destination$ Graveyard
+Oracle:Reveal the top four cards of your library. A random opponent separates them into two piles, then puts this spell into one of the piles. Put the cards from one pile into their owners' hands and the rest into the graveyard.
