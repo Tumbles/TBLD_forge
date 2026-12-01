@@ -85,3 +85,5 @@ Deep Net | Upload (TBLD mechanic, not in the engine yet)
 Timberwatch Captain | Shift (TBLD mechanic, not in the engine yet)
 Praetors Crony | generic Phyrexian mana H (no Forge equivalent)
 Curse of Uncertainty | targets chosen at random (not in the engine)
+Morphic Pool | "a player of your choice adds" as a mana ability (a choice with no stack)
+Pillar of the Paruns | "or to activate an emblem's ability" mana restriction not expressible; untestable

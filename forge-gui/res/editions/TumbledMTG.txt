@@ -1561,10 +1561,8 @@ Type=Custom_Set
 1592 R Kozilek Cosmic Distortion
 1593 R Spawn of Emrakul
 1594 U Ulamogs Crusher
-1595 U Morphic Pool
 1596 C Nimble Larcenist
 1597 U Opulent Palace
-1598 U Pillar of the Paruns
 1599 C Platinum Angel
 1600 C Pristine Talisman
 1601 C Putrefy

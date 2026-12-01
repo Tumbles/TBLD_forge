@@ -1,10 +1,15 @@
 Name:Wash Ashore
 ManaCost:1 U
 Types:Flash Sorcery
-A:SP$ DigUntil | Defined$ Player | Valid$ Land | Amount$ 2 | FoundDestination$ Graveyard | RevealedDestination$ Graveyard | RememberRevealed$ True | RevealRandomOrder$ False | SubAbility$ DBReturn | SpellDescription$ Each player reveals cards from the top of their library until two land cards are revealed, then puts each card revealed this way into their graveyard. If you revealed more cards this way than each other player, return this spell to its owner's hand. Otherwise, create a Treasure token.
-SVar:DBReturn:DB$ ChangeZone | Defined$ Parent | Origin$ Stack | Destination$ Hand | ConditionCheckSVar$ X | ConditionSVarCompare$ GTY | SubAbility$ DBTreasure
-SVar:DBTreasure:DB$ Token | TokenScript$ c_a_treasure_sac | TokenOwner$ You | ConditionCheckSVar$ X | ConditionSVarCompare$ LEY | SubAbility$ DBCleanup
-SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
-SVar:X:Remembered$Valid Card.YouOwn
-SVar:Y:Remembered$Valid Card.OppOwn
+A:SP$ StoreSVar | SVar$ Z | Type$ Number | Expression$ 0 | SubAbility$ DBMine | SpellDescription$ Each player reveals cards from the top of their library until two land cards are revealed, then puts each card revealed this way into their graveyard. If you revealed more cards this way than each other player, return this spell to its owner's hand. Otherwise, create a Treasure token.
+SVar:DBMine:DB$ DigUntil | Defined$ You | Valid$ Land | Amount$ 2 | FoundDestination$ Graveyard | RevealedDestination$ Graveyard | RememberRevealed$ True | SubAbility$ DBStoreX
+SVar:DBStoreX:DB$ StoreSVar | SVar$ X | Type$ Calculate | Expression$ Remembered$Amount | SubAbility$ DBClear
+SVar:DBClear:DB$ Cleanup | ClearRemembered$ True | SubAbility$ DBRepeat
+SVar:DBRepeat:DB$ RepeatEach | RepeatPlayers$ Player.Opponent | RepeatSubAbility$ DBOpp | SubAbility$ DBClear2
+SVar:DBOpp:DB$ DigUntil | Defined$ Remembered | Valid$ Land | Amount$ 2 | FoundDestination$ Graveyard | RevealedDestination$ Graveyard | RememberRevealed$ True | SubAbility$ DBT
+SVar:DBT:DB$ StoreSVar | SVar$ T | Type$ Calculate | Expression$ Remembered$Amount | SubAbility$ DBZ
+SVar:DBZ:DB$ StoreSVar | SVar$ Z | Type$ Calculate | Expression$ Count$Compare T GTZ.T.Z
+SVar:DBClear2:DB$ Cleanup | ClearRemembered$ True | SubAbility$ DBReturn
+SVar:DBReturn:DB$ ChangeZone | Defined$ Parent | Origin$ Stack | Destination$ Hand | ConditionCheckSVar$ X | ConditionSVarCompare$ GTZ | SubAbility$ DBTreasure
+SVar:DBTreasure:DB$ Token | TokenScript$ c_a_treasure_sac | TokenOwner$ You | ConditionCheckSVar$ X | ConditionSVarCompare$ LEZ
 Oracle:Each player reveals cards from the top of their library until two land cards are revealed, then puts each card revealed this way into their graveyard. If you revealed more cards this way than each other player, return this spell to its owner's hand. Otherwise, create a Treasure token.

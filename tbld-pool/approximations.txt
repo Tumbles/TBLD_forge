@@ -16,6 +16,3 @@ Augury Raven | Foretell costs U, as its picture says; the card XML says 1U.
 Deep-Sea Kraken | No hexproof, as its picture says; the card XML gives it hexproof.
 Eldrazi Skyspawner | Makes its Spawn token when it enters, as its picture says; the card XML says when you cast it.
 Bountiful Promenade | "A player of your choice adds G/W" is a ChoosePlayer + Mana ability that uses the stack (as Forge's Victory Chimes), not a mana ability, so the mana can't be spent while paying a cost.
-Morphic Pool | "A player of your choice adds U/B" is a ChoosePlayer then Mana on the stack, not a mana ability (like Bountiful Promenade).
-Wash Ashore | "More cards than each other player" compares with the total of all opponents' revealed cards (exact in a two-player game).
-Misappropriation | The tapped-permanent restriction is part of "enchant", so the Aura also fizzles if its target untaps before it resolves (the text restricts only the choice when casting).

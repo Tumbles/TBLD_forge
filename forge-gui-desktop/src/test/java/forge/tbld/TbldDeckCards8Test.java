@@ -10,6 +10,7 @@ import forge.game.zone.ZoneType;
 import org.testng.AssertJUnit;
 import org.testng.annotations.Test;
 
+import forge.game.Game;
 import java.util.Map;
 import java.util.HashSet;
 import java.util.List;
@@ -35,7 +36,6 @@ public class TbldDeckCards8Test extends TbldCardTest {
             "Smokey Badland",
             "Clan Hunting Grounds",
             "Haunted Cave",
-            "Morphic Pool",
             "Opulent Palace",
             "Edge of Vesuva",
             "Sandstone Crag",
@@ -427,22 +427,6 @@ public class TbldDeckCards8Test extends TbldCardTest {
         untapAll(me);
         mana(current(c), null);
         AssertJUnit.assertEquals(1, pool(me, forge.card.MagicColor.RED));
-    }
-
-    @Test
-    public void morphicPool() {
-        newGame();
-        choices(me).prefer = e -> e == me;
-        final Card c = enter("Morphic Pool", me);
-        AssertJUnit.assertTrue("enters tapped with one opponent", current(c).isTapped());
-        untapAll(me);
-        mana(current(c), "{U}");
-        AssertJUnit.assertEquals(1, pool(me, forge.card.MagicColor.BLUE));
-        me.getManaPool().clearPool(false);
-        untapAll(me);
-        mana(current(c), "{B}");
-        AssertJUnit.assertEquals(1, pool(me, forge.card.MagicColor.BLACK));
-        AssertJUnit.assertEquals(0, pool(opp, forge.card.MagicColor.BLUE) + pool(opp, forge.card.MagicColor.BLACK));
     }
 
     @Test
@@ -988,16 +972,8 @@ public class TbldDeckCards8Test extends TbldCardTest {
         newGame();
         lands("Island", 2, me);
         // the last named is on top: nonland cards first, then the two lands
-        final String[] mineL = new String[mine];
-        final String[] theirL = new String[theirs];
-        for (int i = 0; i < mine; i++) {
-            mineL[i] = i < 2 ? "Island" : "Woolly Thoctar";
-        }
-        for (int i = 0; i < theirs; i++) {
-            theirL[i] = i < 2 ? "Plains" : "Woolly Thoctar";
-        }
-        library(me, mineL);
-        library(opp, theirL);
+        library(me, reveal(mine, "Island"));
+        library(opp, reveal(theirs, "Plains"));
         final int myGrave = count(me, ZoneType.Graveyard);
         final int theirGrave = count(opp, ZoneType.Graveyard);
         final Card w = hand("Wash Ashore", me);
@@ -1008,11 +984,59 @@ public class TbldDeckCards8Test extends TbldCardTest {
         AssertJUnit.assertEquals(returns ? 0 : 1, treasures(me));
     }
 
+    private static String[] reveal(final int n, final String land) {
+        final String[] r = new String[n];
+        for (int i = 0; i < n; i++) {
+            r[i] = i < 2 ? land : "Woolly Thoctar";
+        }
+        return r;
+    }
+
     @Test
     public void washAshore() {
         washAshore(3, 2, true);
         washAshore(2, 3, false);
         washAshore(2, 2, false);
+        // twice: the SVars it stores are reset by every cast
+        washAshore(4, 2, true);
+
+        // three players: more than EACH other player, not more than all of them together
+        for (final int[] c : new int[][] {{4, 3, 2, 1}, {4, 4, 2, 0}, {3, 2, 2, 1}}) {
+            game = threePlayerGame();
+            final Player a = game.getPlayers().get(0);
+            final Player b = game.getPlayers().get(1);
+            final Player d = game.getPlayers().get(2);
+            me = a;
+            opp = b;
+            lands("Island", 2, a);
+            library(a, reveal(c[0], "Island"));
+            library(b, reveal(c[1], "Plains"));
+            library(d, reveal(c[2], "Plains"));
+            final Card w = hand("Wash Ashore", a);
+            cast(w);
+            AssertJUnit.assertEquals(c[3] == 1, in(w, ZoneType.Hand));
+            AssertJUnit.assertEquals(c[3] == 1 ? 0 : 1, treasures(a));
+        }
+    }
+
+    private Game threePlayerGame() {
+        final java.util.List<forge.game.player.RegisteredPlayer> players = new java.util.ArrayList<>();
+        for (int i = 0; i < 3; i++) {
+            players.add(new forge.game.player.RegisteredPlayer(new forge.deck.Deck())
+                    .setPlayer(new forge.ai.LobbyPlayerAi("ai" + i, null)));
+        }
+        final forge.game.GameRules rules = new forge.game.GameRules(forge.game.GameType.Constructed);
+        final Game g = new Game(players, rules, new forge.game.Match(rules, players, "Test"));
+        g.setAge(forge.game.GameStage.Play);
+        g.getPhaseHandler().devModeSet(PhaseType.MAIN1, g.getPlayers().get(0));
+        g.getPhaseHandler().onStackResolved();
+        for (final Player p : g.getPlayers()) {
+            p.dangerouslySetController(new Controller(g, p));
+            for (int i = 0; i < 10; i++) {
+                addCardToZone("Woolly Thoctar", p, ZoneType.Library);
+            }
+        }
+        return g;
     }
 
     @Test
@@ -1270,12 +1294,15 @@ public class TbldDeckCards8Test extends TbldCardTest {
         final Card aura = hand("Misappropriation", me);
         final SpellAbility sa = aura.getFirstSpellAbility();
         sa.setActivatingPlayer(me);
-        AssertJUnit.assertFalse("can't target an untapped permanent " + sa + " " + java.util.Arrays.toString(sa.getTargetRestrictions().getValidTgts()) + " tapped=" + current(t).isTapped(), sa.canTarget(current(t)));
+        AssertJUnit.assertFalse("can't choose an untapped permanent as its target", forge.ai.ComputerUtil.handlePlayingSpellAbility(me, sa, targeting(t)));
+        AssertJUnit.assertTrue(in(aura, ZoneType.Hand));
         current(t).setTapped(true);
-        AssertJUnit.assertTrue("a tapped one is fine", sa.canTarget(current(t)));
-        cast(me, sa, targeting(t));
+        put(me, current(aura).getFirstSpellAbility(), targeting(t));
+        current(t).setTapped(false); // untaps in response: the Aura still resolves
+        resolve();
         AssertJUnit.assertEquals("I control it", me, current(t).getController());
         AssertJUnit.assertEquals(current(aura), current(t).getEnchantedBy().get(0));
+        AssertJUnit.assertFalse(current(t).isTapped());
     }
 
     @Test
