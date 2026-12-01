@@ -1,4 +1,4 @@
-# Supervisor for the TBLD game servers: 8095 (site matches, with the secret) and 8091 (playtest table).
+﻿# Supervisor for the TBLD game servers: 8095 (site matches, with the secret) and 8091 (playtest table).
 # Run it once:  powershell -ExecutionPolicy Bypass -File tbld-e2e\supervisor.ps1
 # That registers a per-user scheduled task that starts the supervisor at every logon, and starts it now.
 #
@@ -57,7 +57,13 @@ function Start-Server($s) {
     -ArgumentList '-Xmx4096m', '-Dio.netty.tryReflectionSetAccessible=true', '-Dfile.encoding=UTF-8', $flags, '-jar', "`"$jar`"", 'tbld', "$($s.Port)" `
     -RedirectStandardOutput $out -RedirectStandardError $err
   Remove-Item Env:GAME_SERVER_SECRET -ErrorAction SilentlyContinue
+  $s.Started = Get-Date; $s.Fails = 0; $s.WasUp = $false
   Write-Log "started $($s.Name), pid $($s.Proc.Id)"
+}
+
+# True when something accepts connections on the port
+function Test-PortOpen($port) {
+  try { $c = New-Object Net.Sockets.TcpClient; $ok = $c.ConnectAsync('127.0.0.1', $port).Wait(3000); $c.Close(); return $ok } catch { return $false }
 }
 
 function Stop-Port($port) {
@@ -92,6 +98,19 @@ while ($true) {
       Write-Log "$($s.Name) exited with $($s.Proc.ExitCode); restarting"
       Start-Sleep -Seconds 3
       Start-Server $s
+      continue
+    }
+    # Hung server: alive but not answering. Up to 5 minutes to start; once it has answered, 3 misses in a row (~15 s) means hung.
+    if (Test-PortOpen $s.Port) { $s.WasUp = $true; $s.Fails = 0 }
+    else {
+      $s.Fails++
+      $limit = if ($s.WasUp) { 3 } else { 60 }
+      if ($s.Fails -ge $limit) {
+        Write-Log "$($s.Name) not answering; killing and restarting"
+        Stop-Port $s.Port; Stop-Process -Id $s.Proc.Id -Force -ErrorAction SilentlyContinue
+        Start-Sleep -Seconds 3
+        Start-Server $s
+      }
     }
   }
   if (Test-Path -LiteralPath $newJar) {
@@ -106,3 +125,4 @@ while ($true) {
     foreach ($s in $servers) { Start-Server $s }
   }
 }
+
