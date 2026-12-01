@@ -167,6 +167,35 @@ public class TbldOnlineMatchTest extends AITest {
         }
     }
 
+    @Test(timeOut = 60000)
+    public void concedingTheMatchEndsItForTheOpponent() throws Exception {
+        final Sink sink = new Sink(0);
+        final TbldWebServer server = new TbldWebServer(2, seat -> TbldWebServer.testDeck(), SECRET, false);
+        final int port = server.start(0);
+        final HttpClient http = HttpClient.newHttpClient();
+        TbldBot h1 = null;
+        try {
+            AssertJUnit.assertEquals(201, call(http, port, "POST", "/internal/matches",
+                    spec("H", 3, null, 180, RED, GREEN, sink.url()).replace("\"disconnectSeconds\"", "\"readySeconds\":600,\"disconnectSeconds\""), SECRET).statusCode());
+            h1 = new TbldBot(http, port, "H", token("u1", "H", 1, System.currentTimeMillis() / 1000 + 3600, SECRET), 1);
+            final JsonObject o = new JsonObject();
+            o.addProperty("t", "act");
+            o.addProperty("m", "concedeMatch");
+            h1.sendMessage(o);
+            AssertJUnit.assertTrue("events: " + sink.events, waitFor(() -> sink.of("H", "match_ended") != null, 20));
+            AssertJUnit.assertEquals(2, sink.of("H", "match_ended").get("winnerSeat").getAsInt());
+            AssertJUnit.assertEquals("concede", sink.of("H", "match_ended").get("reason").getAsString());
+            final TbldBot bot = h1;
+            AssertJUnit.assertTrue(waitFor(() -> bot.results.size() == 1 && bot.results.get(0).get("matchOver").getAsBoolean(), 5));
+        } finally {
+            if (h1 != null) {
+                h1.close();
+            }
+            server.stop();
+            sink.stop();
+        }
+    }
+
     @Test(timeOut = 180000)
     public void clockAndDisconnectRule() throws Exception {
         final Sink sink = new Sink(0);

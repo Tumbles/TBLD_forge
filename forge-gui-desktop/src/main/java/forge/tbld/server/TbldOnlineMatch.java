@@ -387,6 +387,8 @@ public final class TbldOnlineMatch {
         final String type = msg.has("t") ? msg.get("t").getAsString() : "";
         if ("act".equals(type) && msg.has("m") && "concede".equals(msg.get("m").getAsString())) {
             concede(seat - 1);
+        } else if ("act".equals(type) && msg.has("m") && "concedeMatch".equals(msg.get("m").getAsString())) {
+            concedeMatch(seat - 1);
         } else if ("ready".equals(type)) {
             setReady(seat - 1);
         } else if ("sideboard".equals(type)) {
@@ -400,6 +402,22 @@ public final class TbldOnlineMatch {
     private synchronized void concede(final int i) {
         if (gameRunning && forcedLoser < 0) {
             concessionPending[i] = true;
+        }
+    }
+
+    /** A player concedes the whole match: the opponent wins it, like a disconnect forfeit but with reason concede. */
+    private synchronized void concedeMatch(final int i) {
+        if (over || deleted || matchLoser >= 0) {
+            return;
+        }
+        log("seat " + (i + 1) + " concedes the match");
+        matchLoser = i;
+        matchLoseReason = "concede";
+        if (gameRunning) {
+            // finishGame ends the match once the game has ended
+            forfeit(i, "concede");
+        } else {
+            endMatch(null, "concede", other(i) + 1, "concede");
         }
     }
 

@@ -537,7 +537,7 @@
         <input type="range" id="sfx-vol" min="0" max="100" step="5" title="Sound volume">
       </div>
       <div class="set-row" id="yields"></div>
-      <div class="set-row" id="concede-row" style="display: none"><button class="btn" id="concede" title="Lose this game now">Concede game</button></div>
+      <div class="set-row" id="concede-row" style="display: none"><button class="btn" id="concede" title="Lose this game now">Concede game</button> <button class="btn" id="concede-match" title="Forfeit the whole match">Concede match</button></div>
     </div>
     <div class="panel" id="playtest" title="Temporary controls for playtesting; not part of the finished client">
       <div class="pt-head">Playtest only</div>
@@ -2710,6 +2710,10 @@ function resultText(r) {
   if (!r.matchOver) return text + " The next game starts in a moment.";
   if (r.matchReason === "disconnect" && r.reason !== "disconnect") {
     text += isMe(r.matchWinnerSeat) ? " You won the match: your opponent stayed disconnected." : " Your opponent won the match: you stayed disconnected.";
+  } else if (r.matchReason === "concede" && r.reason !== "concede") {
+    text += isMe(r.matchWinnerSeat) ? " Your opponent conceded the match." : " You conceded the match.";
+  } else if (r.matchReason === "concede" && r.bestOf > 1) {
+    text += isMe(r.matchWinnerSeat) ? " You won the match: your opponent conceded it." : " Your opponent won the match: you conceded it.";
   } else if (r.bestOf > 1) {
     text += r.matchWinnerSeat ? (isMe(r.matchWinnerSeat) ? " You won the match." : " Your opponent won the match.") : " The match is a draw.";
   }
@@ -2833,6 +2837,14 @@ function showSideboard(msg) {
 
 document.getElementById("concede").onclick = () => {
   if (window.confirm("Concede this game?")) send({ t: "act", m: "concede" });
+};
+
+document.getElementById("concede-match").onclick = () => {
+  if (window.confirm("Concede the whole MATCH, not just this game?
+
+Your opponent wins the match and the result is final.
+
+OK = concede match, Cancel = keep playing.")) send({ t: "act", m: "concedeMatch" });
 };
 
 if (onlineMatch) {
