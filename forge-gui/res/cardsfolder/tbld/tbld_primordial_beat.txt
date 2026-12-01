@@ -1,0 +1,9 @@
+Name:Primordial Beat
+ManaCost:1 G
+Types:Enchantment
+K:Cycling:3
+T:Mode$ Cycled | ValidCard$ Card | TriggerZones$ Battlefield | Execute$ TrigCharm | TriggerDescription$ Whenever a player cycles a card, choose one —
+SVar:TrigCharm:DB$ Charm | Choices$ DBAtt,DBDef
+SVar:DBAtt:DB$ PumpAll | ValidCards$ Creature.YouCtrl | NumAtt$ +1 | SpellDescription$ Creatures you control get +1/+0 this turn.
+SVar:DBDef:DB$ PumpAll | ValidCards$ Creature.YouCtrl | NumDef$ +1 | SpellDescription$ Creatures you control get +0/+1 this turn.
+Oracle:Whenever a player cycles a card, choose one —\n• Creatures you control get +1/+0 this turn.\n• Creatures you control get +0/+1 this turn.\nCycling 3 (3, Discard this: Draw a card.)

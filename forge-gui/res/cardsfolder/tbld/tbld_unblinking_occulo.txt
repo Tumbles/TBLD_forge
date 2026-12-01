@@ -1,0 +1,12 @@
+Name:Unblinking Occulo
+ManaCost:1 W W
+Types:Enchantment Creature Elemental
+PT:3/3
+K:Vigilance
+K:Evoke:W
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$TrigExile | TriggerDescription$ When this enters, exile another target permanent. At the next end step, return it to play under its owner's control.
+SVar:TrigExile:DB$ ChangeZone | ValidTgts$ Permanent.Other | TgtPrompt$ Select another target permanent | Origin$ Battlefield | Destination$ Exile | RememberChanged$ True | SubAbility$ DelTrigEffect
+SVar:DelTrigEffect:DB$ DelayedTrigger | Mode$ Phase | Phase$ End of Turn | Execute$ TrigReturn | RememberObjects$ RememberedLKI | TriggerDescription$ Return the exiled card to play under its owner's control at the next end step. | SubAbility$ DBCleanup
+SVar:TrigReturn:DB$ ChangeZone | Defined$ DelayTriggerRememberedLKI | Origin$ Exile | Destination$ Battlefield
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:Vigilance\nWhen this enters, exile another target permanent. At the next end step, return it to play under its owner’s control.\nEvoke W (You may cast this for its evoke cost. If you do, sacrifice it when it enters.)

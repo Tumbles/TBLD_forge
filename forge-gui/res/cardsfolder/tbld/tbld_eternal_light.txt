@@ -1,0 +1,7 @@
+Name:Eternal Light
+ManaCost:1 G G W W
+Types:Flash Sorcery
+S:Mode$ AlternativeCost | ValidSA$ Spell.Self | EffectZone$ All | Cost$ ExileFromHand<1/Card.Green/green card> ExileFromHand<1/Card.White/white card> | Description$ You may exile a green card and a white card from your hand rather than pay this spell's mana cost.
+A:SP$ SetLife | ValidTgts$ Player | TgtPrompt$ Select target player | LifeAmount$ X | SpellDescription$ Target player's life total becomes equal to their starting life total.
+SVar:X:TargetedPlayer$StartingLife
+Oracle:You may exile a green card and a white card from your hand rather than pay this spell's mana cost.\nTarget player's life total becomes equal to their starting life total.

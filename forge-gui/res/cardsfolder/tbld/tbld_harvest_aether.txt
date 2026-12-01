@@ -1,0 +1,6 @@
+Name:Harvest Aether
+ManaCost:1 G W
+Types:Sorcery
+K:Replicate:PayEnergy<2>
+A:SP$ ChangeZone | Origin$ Library | Destination$ Battlefield | ChangeType$ Land.hasABasicLandType | ChangeNum$ 1 | SpellDescription$ Search your library for a basic-typed land card and put it into play.
+Oracle:Replicate—Pay EE. (When you cast this, copy it for each time you paid its replicate cost.)\nSearch your library for a basic-typed land card and put it into play.

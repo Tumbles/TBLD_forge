@@ -1,0 +1,12 @@
+Name:Endurance Charm
+ManaCost:W B G
+Types:Flash Sorcery Charm
+A:SP$ Charm | Choices$ DBDestroy,DBReturn,DBCounters
+SVar:DBDestroy:DB$ DestroyAll | ValidTgts$ Creature.YouCtrl | TgtPrompt$ Select target creature you control | ValidCards$ Creature.powerGTX | SpellDescription$ Destroy all creatures with power greater than target creature you control.
+SVar:X:Targeted$CardPower
+SVar:DBReturn:DB$ ChangeZone | ValidTgts$ Creature.YouOwn | TgtZone$ Graveyard | TgtPrompt$ Select target creature card in your graveyard | Origin$ Graveyard | Destination$ Battlefield | SubAbility$ DBLose | RememberChanged$ True | SpellDescription$ Return target creature card from your graveyard to play. Lose life equal to its mana value.
+SVar:DBLose:DB$ LoseLife | Defined$ You | LifeAmount$ Y | SubAbility$ DBCleanup
+SVar:Y:Remembered$CardManaCost
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+SVar:DBCounters:DB$ PutCounter | ValidTgts$ Creature | TgtPrompt$ Select target creature | CounterType$ P1P1 | CounterNum$ 3 | SpellDescription$ Put three +1/+1 counters on target creature.
+Oracle:Choose one —\n• Destroy all creatures with power greater than target creature you control.\n• Return target creature card from your graveyard to play. Lose life equal to its mana value.\n• Put three +1/+1 counters on target creature.

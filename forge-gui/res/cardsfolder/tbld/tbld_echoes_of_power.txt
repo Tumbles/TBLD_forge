@@ -1,0 +1,7 @@
+Name:Echoes of Power
+ManaCost:3 R
+Types:Enchantment
+K:Cycling:3
+T:Mode$ Cycled | ValidCard$ Card | TriggerZones$ Battlefield | OptionalDecider$ You | Execute$ TrigCopy | TriggerDescription$ Whenever a player cycles a card, you may copy target sorcery spell.
+SVar:TrigCopy:DB$ CopySpellAbility | ValidTgts$ Sorcery | TargetType$ Spell | TgtPrompt$ Select target sorcery spell | Controller$ You
+Oracle:Whenever a player cycles a card, you may copy target sorcery spell.\nCycling 3 (3, Discard this: Draw a card.)

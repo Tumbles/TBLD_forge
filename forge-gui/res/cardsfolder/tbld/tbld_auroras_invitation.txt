@@ -1,0 +1,11 @@
+Name:Auroras Invitation
+ManaCost:U
+Types:Sorcery
+K:Buyback:PayEnergy<2>
+A:SP$ Charm | Choices$ DBMonk,DBSpirit,DBCrab
+SVar:DBMonk:DB$ Token | TokenAmount$ 1 | TokenScript$ w_1_1_monk_prowess | TokenOwner$ You | SpellDescription$ Create a 1/1 white Monk token with prowess.
+SVar:DBSpirit:DB$ Token | TokenAmount$ 1 | TokenScript$ w_1_1_spirit_flying | TokenOwner$ You | SpellDescription$ Create a 1/1 white Spirit token with flying.
+SVar:DBCrab:DB$ Token | TokenAmount$ 1 | TokenScript$ u_0_3_crab | TokenOwner$ You | SubAbility$ DBChoose | SpellDescription$ Create a 0/3 blue Crab token. A player of your choice mills three cards.
+SVar:DBChoose:DB$ ChoosePlayer | Defined$ You | Choices$ Player | SubAbility$ DBMill
+SVar:DBMill:DB$ Mill | Defined$ ChosenPlayer | NumCards$ 3
+Oracle:Buyback—Pay EE. (You may pay two energy counters as you cast this. If you do, put this into your hand as it resolves.)\nChoose one —\n• Create a 1/1 white Monk token with prowess.\n• Create a 1/1 white Spirit token with flying.\n• Create a 0/3 blue Crab token. A player of your choice mills three cards.

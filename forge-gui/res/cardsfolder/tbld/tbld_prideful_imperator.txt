@@ -1,0 +1,8 @@
+Name:Prideful Imperator
+ManaCost:4 U U
+Types:Creature Cat Sphinx
+PT:4/4
+K:Spectacle:2 U
+K:Flying
+K:Ward:3
+Oracle:Spectacle 2U (You may cast this spell for its spectacle cost rather than its mana cost if an opponent lost life this turn.)\nFlying, ward 3 (Whenever this becomes the target of a spell or ability an opponent controls, counter it unless they pay 3.)

@@ -66,3 +66,6 @@ Shell Up | type=Flash Enchantment - Aura
 Starry Reach | text=(T: Add U or R.)\nWhen this enters, target opponent may draw a card. If they do, they exile a card from their hand at the next end step.\nDiscard this: Scry 2.
 Stillhollow Headhunter | type=Flash Creature - Spirit
 Shell Up | text=Enchant creature\nEnchanted creature gets +0/+2 and assigns combat damage equal to its toughness rather than its power.
+Auroras Invitation | text=Buyback—Pay EE. (You may pay two energy counters as you cast this. If you do, put this into your hand as it resolves.)\nChoose one —\n• Create a 1/1 white Monk token with prowess.\n• Create a 1/1 white Spirit token with flying.\n• Create a 0/3 blue Crab token. A player of your choice mills three cards.
+Rafter Demon | type=Creature - Devil
+Undercity Guildmage | text=1B/G, T, Exile a creature card from your graveyard: Put a +1/+1 counter on target creature, then proliferate. Can’t be activated at flash speed. (To proliferate, choose any number of permanents and/or players with counters, then give each another counter of a kind already there.)\n3B/G, T: Mill four cards. Gain 2 life for each land card milled this way.

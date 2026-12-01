@@ -1,0 +1,11 @@
+Name:Absurdity
+ManaCost:4 R R
+Types:Flash Enchantment Creature Elemental
+PT:6/3
+K:Evoke:R ExileFromHand<1/Card.nonLand+Other/nonland card>
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$TrigCharm | TriggerDescription$ When this enters, choose one —
+SVar:TrigCharm:DB$ Charm | Choices$ DBChange,DBCounter
+SVar:DBChange:DB$ ChangeTargets | TargetType$ Spell | ValidTgts$ Card | TargetValidTargeting$ Permanent | TgtPrompt$ Select target spell that is targeting a permanent | SpellDescription$ Choose new targets for target spell that is targeting a permanent.
+SVar:DBCounter:DB$ PutCounter | ValidTgts$ Creature | TgtPrompt$ Select target creature | CounterType$ P1P1 | CounterNum$ 1 | SubAbility$ DBTrample | SpellDescription$ Put a +1/+1 counter and a trample counter on target creature.
+SVar:DBTrample:DB$ PutCounter | Defined$ Targeted | CounterType$ Trample | CounterNum$ 1
+Oracle:When this enters, choose one —\n• Choose new targets for target spell that is targeting a permanent.\n• Put a +1/+1 counter and a trample counter on target creature.\nEvoke—R, Exile a nonland card from your hand.

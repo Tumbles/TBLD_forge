@@ -1,0 +1,9 @@
+Name:Gilded Goblet
+ManaCost:X X 1
+Types:Artifact
+K:etbCounter:CHARGE:X
+SVar:X:Count$xPaid
+A:AB$ Mana | Cost$ T | Produced$ Any | Amount$ Y | SpellDescription$ Choose a color. Add one mana of that color for each charge counter this has.
+SVar:Y:Count$CardCounters.CHARGE
+A:AB$ PutCounter | Cost$ 3 T | ValidTgts$ Artifact | TgtPrompt$ Select target artifact | CounterType$ CHARGE | CounterNum$ 1 | SpellDescription$ Put a charge counter on target artifact.
+Oracle:This enters with X charge counters.\nT: Choose a color. Add one mana of that color for each charge counter this has.\n3, T: Put a charge counter on target artifact.

@@ -1,0 +1,6 @@
+Name:Willbreakers Sway
+ManaCost:1 U U U
+Types:Enchantment
+T:Mode$ BecomesTarget | ValidTarget$ Creature | ValidSource$ SpellAbility.YouCtrl | TriggerZones$ Battlefield | Execute$ TrigControl | TriggerDescription$ Whenever a creature becomes the target of a spell or ability you control, gain control of that creature for as long as you control this.
+SVar:TrigControl:DB$ GainControl | Defined$ TriggeredTarget | LoseControl$ LeavesPlay,LoseControl
+Oracle:Whenever a creature becomes the target of a spell or ability you control, gain control of that creature for as long as you control this.

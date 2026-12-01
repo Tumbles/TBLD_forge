@@ -1,0 +1,9 @@
+Name:Stellar Resonance
+ManaCost:U
+Types:Enchantment
+K:Cycling:3
+T:Mode$ Cycled | ValidCard$ Card | TriggerZones$ Battlefield | Execute$ TrigUntap | TriggerDescription$ Whenever a player cycles a card, untap up to one target artifact or creature. That permanent's mana abilities can't be activated this turn.
+SVar:TrigUntap:DB$ Untap | ValidTgts$ Artifact,Creature | TgtPrompt$ Select up to one target artifact or creature | TargetMin$ 0 | TargetMax$ 1 | SubAbility$ DBEffect
+SVar:DBEffect:DB$ Effect | RememberObjects$ Targeted | StaticAbilities$ NoMana | ForgetOnMoved$ Battlefield | ConditionDefined$ Targeted | ConditionPresent$ Card | ConditionCompare$ GE1
+SVar:NoMana:Mode$ CantBeActivated | ValidCard$ Card.IsRemembered | ValidSA$ Activated.ManaAbility | Description$ That permanent's mana abilities can't be activated this turn.
+Oracle:Whenever a player cycles a card, untap up to one target artifact or creature. That permanent’s mana abilities can’t be activated this turn.\nCycling 3 (3, Discard this: Draw a card.)

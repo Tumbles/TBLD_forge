@@ -1,0 +1,12 @@
+Name:Gillys Command
+ManaCost:U U U
+Types:Flash Sorcery
+A:SP$ Charm | CharmNum$ 2 | Choices$ DBShrink,DBMerfolk,DBClue,DBCounter
+SVar:DBShrink:DB$ PumpAll | ValidCards$ Creature.OppCtrl | NumAtt$ -2 | IsCurse$ True | SpellDescription$ Creatures your opponents control get -2/-0 this turn.
+SVar:DBMerfolk:DB$ Token | TokenAmount$ 1 | TokenScript$ u_1_1_merfolk_hexproof | TokenOwner$ You | RememberTokens$ True | SubAbility$ DBExplore | SpellDescription$ Create a 1/1 blue Merfolk token with hexproof. It explores.
+SVar:DBExplore:DB$ Explore | Defined$ Remembered | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+SVar:DBClue:DB$ Token | TokenAmount$ 2 | TokenScript$ tbld_c_e_clue_scan | TokenOwner$ You | SpellDescription$ Investigate twice.
+SVar:DBCounter:DB$ Counter | TargetType$ Spell | ValidTgts$ Card.nonCreature | TgtPrompt$ Select target noncreature spell | SubAbility$ DBDraw | SpellDescription$ Counter target noncreature spell. Its controller draws a card.
+SVar:DBDraw:DB$ Draw | Defined$ TargetedController | NumCards$ 1
+Oracle:Choose two —\n• Creatures your opponents control get -2/-0 this turn.\n• Create a 1/1 blue Merfolk token with hexproof. It explores.\n• Investigate twice.\n• Counter target noncreature spell. Its controller draws a card.

@@ -1,0 +1,8 @@
+Name:Master of Faces
+ManaCost:U
+Types:Creature Shapeshifter
+PT:0/1
+K:Prowess
+T:Mode$ SpellCast | ValidCard$ Card.nonCreature | ValidActivatingPlayer$ You | TriggerZones$ Battlefield | OptionalDecider$ You | Execute$ TrigClone | TriggerDescription$ Whenever you cast a noncreature spell, you may have this become a copy of another target creature this turn, except it has prowess and is a Shapeshifter in addition to its other types.
+SVar:TrigClone:DB$ Clone | ValidTgts$ Creature.Other | TgtPrompt$ Select another target creature | Duration$ UntilEndOfTurn | AddKeywords$ Prowess | AddTypes$ Shapeshifter
+Oracle:Prowess\nWhenever you cast a noncreature spell, you may have this become a copy of another target creature this turn, except it has prowess and is a Shapeshifter in addition to its other types.

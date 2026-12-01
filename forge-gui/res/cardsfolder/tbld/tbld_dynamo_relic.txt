@@ -1,0 +1,11 @@
+Name:Dynamo Relic
+ManaCost:3
+Types:Artifact
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ This enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+K:etbCounter:CHARGE:1
+A:AB$ Mana | Cost$ T | Produced$ C | Amount$ X | SubAbility$ DBCharge | SpellDescription$ Put a charge counter and a stun counter on this, then add C for each charge counter this has. (If a permanent with a stun counter would become untapped, remove one from it instead.)
+SVar:DBCharge:DB$ PutCounter | Defined$ Self | CounterType$ CHARGE | CounterNum$ 1 | SubAbility$ DBStun
+SVar:DBStun:DB$ PutCounter | Defined$ Self | CounterType$ STUN | CounterNum$ 1
+SVar:X:Count$CardCounters.CHARGE/Plus.1
+Oracle:This enters tapped with a charge counter.\nT: Put a charge counter and a stun counter on this, then add C for each charge counter this has. (If a permanent with a stun counter would become untapped, remove one from it instead.)

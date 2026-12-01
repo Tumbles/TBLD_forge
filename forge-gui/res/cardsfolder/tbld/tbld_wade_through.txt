@@ -1,0 +1,10 @@
+Name:Wade Through
+ManaCost:X U U
+Types:Sorcery
+A:SP$ Draw | Defined$ You | NumCards$ X | SubAbility$ DBDiscard | SpellDescription$ Draw X cards, then discard any number of cards. Create a Treasure token for each card discarded this way. (It's an artifact with "T, Sacrifice this: Add one mana of any color.")
+SVar:X:Count$xPaid
+SVar:DBDiscard:DB$ Discard | Defined$ You | Mode$ TgtChoose | AnyNumber$ True | RememberDiscarded$ True | SubAbility$ DBTreasure
+SVar:DBTreasure:DB$ Token | TokenAmount$ Y | TokenScript$ c_a_treasure_sac | TokenOwner$ You | SubAbility$ DBCleanup
+SVar:Y:Remembered$Amount
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:Draw X cards, then discard any number of cards. Create a Treasure token for each card discarded this way. (It’s an artifact with “T, Sacrifice this: Add one mana of any color.”)

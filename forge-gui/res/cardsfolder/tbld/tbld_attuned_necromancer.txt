@@ -1,0 +1,10 @@
+Name:Attuned Necromancer
+ManaCost:2 B G
+Types:Creature Elf Wizard
+PT:3/2
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$TrigDraw | TriggerDescription$ When this enters, you draw a card and get EEE (three energy counters).
+SVar:TrigDraw:DB$ Draw | Defined$ You | NumCards$ 1 | SubAbility$ DBEnergy
+SVar:DBEnergy:DB$ PutCounter | Defined$ You | CounterType$ ENERGY | CounterNum$ 3
+A:AB$ PutCounter | Cost$ Sac<1/Creature> | Defined$ You | CounterType$ ENERGY | CounterNum$ 1 | SpellDescription$ You get E.
+A:AB$ ChangeZone | Cost$ PayEnergy<9> | ValidTgts$ Creature | TgtZone$ Graveyard | TgtPrompt$ Select target creature card in a graveyard | Origin$ Graveyard | Destination$ Battlefield | GainControl$ True | SpellDescription$ Put target creature card from a graveyard into play under your control.
+Oracle:When this enters, you draw a card and get EEE (three energy counters).\nSacrifice a creature: You get E.\nPay nine E: Put target creature card from a graveyard into play under your control.

@@ -1,0 +1,9 @@
+Name:Legion Stronghold
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ This enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+A:AB$ Mana | Cost$ 1 T | Produced$ R W | SpellDescription$ Add RW.
+A:AB$ UntapAll | Cost$ R W T Sac<1/CARDNAME> | ValidCards$ Creature.attackedThisTurn | ActivationPhases$ Main1,Main2 | PlayerTurn$ True | SubAbility$ DBAddCombat | SpellDescription$ Untap all creatures that attacked this turn. After this phase, there is an additional combat phase followed by an additional main phase. Activate only during your main phase.
+SVar:DBAddCombat:DB$ AddPhase | ExtraPhase$ Combat | FollowedBy$ Main2 | ConditionPhases$ Main1,Main2
+Oracle:This enters tapped.\n1, T: Add RW.\nRW, T, Sacrifice this: Untap all creatures that attacked this turn. After this phase, there is an additional combat phase followed by an additional main phase. Activate only during your main phase.

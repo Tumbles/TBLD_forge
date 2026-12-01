@@ -5,6 +5,7 @@
 Abbot of Keral Keep
 Absolution
 Absolution of Flesh
+Absurdity
 Abyssal Leviathan
 Abzan Ascendancy
 Academy Loremaster
@@ -41,6 +42,7 @@ Alloy Myr
 Alms of the Vein
 Alpha Authority
 Alpha Myr
+Altar of Compleation
 Altar of the Brood
 Ambitions Cost
 Anafenza the Foremost
@@ -105,6 +107,7 @@ Astral Slide
 Atlantean Reejery
 Atlantean Sentinel
 Atog
+Attuned Necromancer
 Auger Spree
 Augur of Bolas
 Augury Raven
@@ -113,7 +116,9 @@ Auratouched Vagabond
 Aurelia Inspiring Commander
 Auriok Edgewright
 Auriok Mettle
+Auroras Invitation
 Autumnal Veil
+Avacyn Hope of Innistrad
 Avacyns Memorial
 Aven Squire
 Avenger of Zendikar
@@ -201,6 +206,7 @@ Bloodthorn Templar
 Bloodthrone Vampire
 Bloodtithe Harvester
 Blossoming Defense
+Blossoming Heath
 Boar Umbra
 Bog Rebirth
 Boisterous Cohort
@@ -338,6 +344,7 @@ Condescend
 Conduit Goblin
 Confirm Suspicions
 Confound
+Conquest Charm
 Conrad the First Light
 Consecrated Armory
 Conspiracy Charm
@@ -352,6 +359,7 @@ Core Zealot
 Coretapper
 Corpsebind
 Corpsejack Menace
+Corpus Manipulator
 Corroded Hollow
 Corrupted Crossroads
 Corsairs Cove
@@ -396,6 +404,7 @@ Cyber-Enhanced Tyranno
 Cyclonic Rift
 Cyclops Electromancer
 Cyclops Superconductor
+Cytoplastic Splice
 Dack Greatest Thief in the Multiverse
 Daggerdrome Imp
 Dakra Sea Seer
@@ -528,10 +537,12 @@ Dustrier
 Dutiful Return
 Dwarven Alchemist
 Dynacharge
+Dynamo Relic
 Earthen Bauble
 Easy Prey
 Easy Score
 Echo of Eons
+Echoes of Power
 Echoing Decay
 Echoing Deeps
 Ecstatic Electromancer
@@ -571,6 +582,7 @@ Enchanters Bauble
 Enchanters Wand
 End Dispute
 Endless Ranks of the Dead
+Endurance Charm
 Enlightened Ascetic
 Enlist an Underdog
 Enter the Unknown
@@ -584,6 +596,7 @@ Eremite Shelter
 Essence Capture
 Essence Infusion
 Essence Scatter
+Eternal Light
 Eternal Taskmaster
 Ethriel Heritage Keeper
 Eureka
@@ -646,6 +659,7 @@ Firenado
 Fishers Haul
 Fist of Suns
 Fists of Ironwood
+Fjoldorin Siege-Corpse
 Flame Jab
 Flame Rift
 Flame Wave
@@ -662,6 +676,7 @@ Fling
 Flitting Sentry
 Flourishing Fox
 Flux Channeler
+Focus Charm
 Followed Footsteps
 Foraging Oozeling
 Force Spike
@@ -733,8 +748,10 @@ Ghoultree
 Giant Growth
 Gift of Immortality
 Gift of Orzhova
+Gilded Goblet
 Gilded Goose
 Gilded Lotus
+Gillys Command
 Gilt-Leaf Curator
 Gilt-Leaf Palace
 Gladecover Scout
@@ -787,6 +804,7 @@ Gonti Night Minister
 Graceful Changeling
 Graceful Seraph
 Grafted Identity
+Grand Finale
 Granulate
 Grapple with the Past
 Grasp of Darkness
@@ -799,6 +817,7 @@ Graviton Pummeler
 Gray Merchant of Asphodel
 Grazing Musksnuffler
 Greater Pit Fiend
+Greenbelt Harmonization
 Greenbelt Rampager
 Greenkeeper Congregation
 Greenskin Charger
@@ -824,6 +843,7 @@ Hardened Tactician
 Harmony Charm
 Harpoon Sniper
 Harsh Mentor
+Harvest Aether
 Harvest Season
 Hat Trick
 Hateful Monolith
@@ -1017,6 +1037,7 @@ Leap Through Time
 Ledev Guardian
 Leech Seed
 Legacy
+Legion Stronghold
 Leonin Arbiter
 Lexmondus Fleshlord of Unx
 Leyfire
@@ -1118,10 +1139,12 @@ Marwyn the Nurturer
 Mass Manipulation
 Massacre Girl
 Massacre Totem
+Master of Faces
 Master of Predicaments
 Master the Cosmos
 Masterminds Acquisition
 Masters Call
+Mating Call
 Matlaxal the Devastator
 Maximize Altitude
 Maximize Velocity
@@ -1150,6 +1173,7 @@ Millstone
 Miming Slime
 Mina and Denn Wildborn
 Mind Funeral
+Mind Grind
 Mindcrank
 Mindleech Ghoul
 Mindless Bloodlust
@@ -1208,6 +1232,7 @@ Mudbutton Torchrunner
 Muddle the Mixture
 Muggy Parish
 Mulldrifter
+Multicast
 Mummy Paramount
 Murk Strider
 Mutiny
@@ -1238,6 +1263,7 @@ Nearheath Chaplain
 Nebuthan Crook
 Necrogen Catalyst
 Necropouncer
+Neoform
 Nephalia Academy
 Nessian Wilds
 Nesting Grounds
@@ -1279,6 +1305,7 @@ Oathsworn Vampire
 Ob Nixilis the Hateful
 Obeka Brute Chronologist
 Occlude
+Occult Ritual
 Oceanic Trench
 Ochran Assassin
 Official Bribe
@@ -1391,12 +1418,14 @@ Presence of Evil
 Pressure Point
 Prey Upon
 Prickly Gulch
+Prideful Imperator
 Priest of the Blood Rite
 Primal Challenge
 Primal Prayers
 Primeval Hydra
 Primeval Tar Pit
 Primitive Den
+Primordial Beat
 Prismatic Lens
 Prismite
 Pristine Talisman
@@ -1444,6 +1473,7 @@ Radiant Flames
 Radical Idea
 Radioactive Decay
 Rafiq of the Many
+Rafter Demon
 Rageboiler of Mogis
 Raging Redcap
 Raiders Spoils
@@ -1510,6 +1540,7 @@ Riddlespeaker
 Ride Down
 Rift Bolt
 Rift Sower
+Riftsweepers Bauble
 Rigging Runner
 Righteous Authority
 Righteous Purge
@@ -1787,6 +1818,7 @@ Spring-Leaf Avenger
 Spyglass Siren
 Squadron Hawk
 Squall Nimbulus
+Staggering Force
 Staggering Insight
 Staggershock
 Stagnant Pools
@@ -1803,6 +1835,7 @@ Staunch Naturalist
 Steady Progress
 Stealth Mission
 Steelslag Catalyst
+Stellar Resonance
 Stern Dismissal
 Stifle
 Stillhollow Headhunter
@@ -1821,6 +1854,7 @@ Stone Rain
 Stonybrook Schoolmaster
 Stormbound Geist
 Stormchaser Mage
+Stormfront Hellkite
 Strafe
 Strange Utopia
 Strategic Planning
@@ -1832,6 +1866,7 @@ Stroke of Midnight
 Stromkirk Condemned
 Strongarm Monk
 Stronghold Abbey
+Stubborn Resistance
 Stubborn Specter
 Submerged Tower
 Subvert
@@ -1848,6 +1883,7 @@ Summer Bloom
 Summon the School
 Summoned Stairway
 Summoning Stone
+Sun-Blessed Veteran
 Sunblade Angel
 Sundial of the Infinite
 Sunny Meadow
@@ -1857,6 +1893,7 @@ Surrak Dragonclaw
 Surtland Elementalist
 Surtland Flinger
 Survey the Wreckage
+Survival Guide
 Swarm Sluiceway
 Swathcutter Giant
 Sweeping Destruction
@@ -1887,6 +1924,7 @@ Tattered Apparition
 Taunting Elf
 Teesh Fair Mousemaiden
 Telepathic Overload
+Teleportal
 Tempest Harvester
 Temple Bell
 Temporal Contortion
@@ -1930,6 +1968,7 @@ Thrumming Core
 Thundering Charge
 Tibalt Sadistic Reprobate
 Tidecrest Maiden
+Tiderift Kraken
 Tigers Claw Apprentice
 Tilling Treefolk
 Timberprong
@@ -1983,6 +2022,7 @@ Triton Fortune Hunter
 Triton Meddler
 Triton Shorestalker
 Tropic Channel
+Trostani Voice of Selesnya
 Trove Warden
 Truefire Captain
 Trumpeting Herd
@@ -1999,8 +2039,10 @@ Ulamog the Insatiable
 Ulamogs Crusher
 Ulcerate
 Unbidden Recollection
+Unblinking Occulo
 Unbridled Growth
 Undead Butler
+Undercity Guildmage
 Undergrowth Mystic
 Underworld Connections
 Underworld Rage-Hound
@@ -2008,6 +2050,7 @@ Unexpected Fangs
 Unexpected Windfall
 Unholy Corruption
 Unmake
+Unnatural Moonrise
 Unnatural Predation
 Unpiphany
 Unsettling Embrace
@@ -2071,8 +2114,10 @@ Voracious Null
 Voracious Vermin
 Vorinclex Voice of Hunger
 Vraska Assassin Unseen
+Wade Through
 Wail of War
 Wake the Reflections
+Waker of Eons
 Waking Nightmares
 Walking Beanstalk
 Wand of Vertebrae
@@ -2102,8 +2147,10 @@ Wide Open Range
 Wide-Eyed Remnant
 Wild Territory
 Wild Wasteland
+Wilderness Charm
 Wildfire
 Wildheart Invoker
+Willbreakers Sway
 Wilted Lotus
 Winding Waterway
 Winding Way
@@ -2131,6 +2178,7 @@ Worldsouls Rage
 Wreath of Geists
 Wrecking Ball
 Wrench Mind
+Wretched Chantry
 Writhing Chrysalis
 Yixilid Silencer
 Young Wolf
@@ -2139,6 +2187,7 @@ Zeal Charm
 Zealous Guardian
 Zen
 Zetalpa Primal Dawn
+Zhakinaes Shackled
 Zhur-Taa Ancient
 Zhur-Taa Goblin
 Zhur-Taa Gore Swine

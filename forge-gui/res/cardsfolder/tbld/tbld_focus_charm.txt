@@ -1,0 +1,10 @@
+Name:Focus Charm
+ManaCost:U R W
+Types:Flash Sorcery Charm
+A:SP$ Charm | Choices$ DBCounter,DBChange,DBMonks
+SVar:DBCounter:DB$ Counter | TargetType$ Spell | ValidTgts$ Creature | TgtPrompt$ Select target creature spell | SpellDescription$ Counter target creature spell.
+SVar:DBChange:DB$ ChangeTargets | TargetType$ Spell,Activated,Triggered | ValidTgts$ Card | TgtPrompt$ Select target spell or ability | SpellDescription$ Choose new targets for target spell or ability.
+SVar:DBMonks:DB$ Token | TokenAmount$ 2 | TokenScript$ w_1_1_monk_prowess | TokenOwner$ You | RememberTokens$ True | SubAbility$ DBPump | SpellDescription$ Create two 1/1 white Monk tokens with prowess. They get +1/+1 this turn.
+SVar:DBPump:DB$ PumpAll | ValidCards$ Card.IsRemembered | NumAtt$ +1 | NumDef$ +1 | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:Choose one —\n• Counter target creature spell.\n• Choose new targets for target spell or ability.\n• Create two 1/1 white Monk tokens with prowess. They get +1/+1 this turn.

@@ -1,0 +1,10 @@
+Name:Waker of Eons
+ManaCost:4 U U U
+Types:Flash Enchantment Creature Elemental
+PT:7/7
+K:Flying
+K:Evoke:3 U U
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$TrigShuffle | TriggerDescription$ When this enters, each player shuffles their hand and graveyard into their library, then draws seven cards.
+SVar:TrigShuffle:DB$ ChangeZoneAll | ChangeType$ Card | Origin$ Hand,Graveyard | Destination$ Library | Shuffle$ True | SubAbility$ DBDraw
+SVar:DBDraw:DB$ Draw | Defined$ Player | NumCards$ 7
+Oracle:Flying\nWhen this enters, each player shuffles their hand and graveyard into their library, then draws seven cards.\nEvoke 3UU (You may cast this for its evoke cost. If you do, sacrifice it when it enters.)

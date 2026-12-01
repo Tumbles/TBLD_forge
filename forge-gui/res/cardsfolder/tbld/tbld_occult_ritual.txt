@@ -1,0 +1,7 @@
+Name:Occult Ritual
+ManaCost:2B 2B
+Types:Sorcery
+T:Mode$ SpellCast | ValidCard$ Card.Self | TriggerZones$ Stack | Execute$ TrigCounter | TriggerDescription$ When you cast this, any opponent may discard two cards. If a player does, counter this spell.
+SVar:TrigCounter:DB$ Counter | Defined$ TriggeredSpellAbility | UnlessCost$ Discard<2/Card> | UnlessPayer$ Player.Opponent | UnlessSwitched$ True
+A:SP$ Mana | Produced$ B | Amount$ 6 | SpellDescription$ Add BBBBBB.
+Oracle:(This card’s mana value is 4.)\nWhen you cast this, any opponent may discard two cards. If a player does, counter this spell.\nAdd BBBBBB. (Six)

@@ -1,0 +1,8 @@
+Name:Grand Finale
+ManaCost:3 R
+Types:Sorcery
+K:Storm
+A:SP$ Effect | Triggers$ NextSorcery | SpellDescription$ When you cast your next sorcery spell this turn, copy that spell.
+SVar:NextSorcery:Mode$ SpellCast | ValidCard$ Sorcery | ValidActivatingPlayer$ You | Execute$ TrigCopy | OneOff$ True | TriggerDescription$ When you cast your next sorcery spell this turn, copy that spell.
+SVar:TrigCopy:DB$ CopySpellAbility | Defined$ TriggeredSpellAbility | Controller$ You
+Oracle:When you cast your next sorcery spell this turn, copy that spell.\nStorm (When you cast this, copy it for each spell cast before it this turn.)

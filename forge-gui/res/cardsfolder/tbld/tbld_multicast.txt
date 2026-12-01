@@ -1,0 +1,8 @@
+Name:Multicast
+ManaCost:1 R
+Types:Sorcery
+K:Replicate:1 R
+A:SP$ Effect | Triggers$ NextSorcery | SpellDescription$ When you cast your next sorcery spell this turn, copy that spell.
+SVar:NextSorcery:Mode$ SpellCast | ValidCard$ Sorcery | ValidActivatingPlayer$ You | Execute$ TrigCopy | OneOff$ True | TriggerDescription$ When you cast your next sorcery spell this turn, copy that spell.
+SVar:TrigCopy:DB$ CopySpellAbility | Defined$ TriggeredSpellAbility | Controller$ You
+Oracle:Replicate 1R (When you cast this, copy it for each time you paid its replicate cost.)\nWhen you cast your next sorcery spell this turn, copy it.

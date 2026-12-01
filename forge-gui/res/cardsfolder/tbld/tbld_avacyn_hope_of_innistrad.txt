@@ -1,0 +1,13 @@
+Name:Avacyn Hope of Innistrad
+ManaCost:1 W W W
+Types:Legendary Creature Angel
+PT:3/0
+K:Flying
+K:Vigilance
+K:Hexproof:Card.Black:black
+S:Mode$ Continuous | Affected$ Creature.Other+YouCtrl | AddKeyword$ Hexproof:Card.Black:black | Description$ Other creatures you control have hexproof from black
+S:Mode$ Continuous | Affected$ Card.Self | CharacteristicDefining$ True | SetToughness$ X | Description$ This creature's toughness is equal to the number of Plains you control.
+SVar:X:Count$Valid Plains.YouCtrl
+R:Event$ DamageDone | ActiveZones$ Battlefield | ValidTarget$ You | ReplaceWith$ DmgThis | DamageTarget$ Self | Description$ All damage that would be dealt to you is dealt to CARDNAME instead.
+SVar:DmgThis:DB$ ReplaceEffect | VarName$ Affected | VarValue$ Self | VarType$ Card
+Oracle:Flying, vigilance, hexproof from black\nOther creatures you control have hexproof from black\nThis creature’s toughness is equal to the number of Plains you control.\nAll damage that would be dealt to you is dealt to this instead.

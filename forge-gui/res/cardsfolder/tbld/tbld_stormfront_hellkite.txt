@@ -1,0 +1,9 @@
+Name:Stormfront Hellkite
+ManaCost:3 R R R
+Types:Creature Dragon
+PT:5/3
+K:Flying
+K:Madness:2 R
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$TrigToken | TriggerDescription$ When this enters, create a red enchantment token with "If a sorcery spell you control would deal damage, it deals twice that much damage instead."
+SVar:TrigToken:DB$ Token | TokenAmount$ 1 | TokenScript$ tbld_r_e_sorcery_double | TokenOwner$ You
+Oracle:Flying\nWhen this enters, create a red enchantment token with “If a sorcery spell you control would deal damage, it deals twice that much damage instead.”\nMadness 2R (If you discard this card, discard it into exile. When you do, cast it for its madness cost or put it into your graveyard.)

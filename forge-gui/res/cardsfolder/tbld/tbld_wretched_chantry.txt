@@ -1,0 +1,8 @@
+Name:Wretched Chantry
+ManaCost:2 RP
+Types:Artifact
+A:AB$ DealDamage | Cost$ T Discard<1/Card> | ValidTgts$ Any | NumDmg$ 1 | SorcerySpeed$ True | SpellDescription$ This deals 1 damage to any target. Can't be activated at flash speed.
+T:Mode$ Untaps | ValidCard$ Card.Self | TriggerZones$ Battlefield | Execute$ TrigPay | TriggerDescription$ Whenever this untaps, you may pay 1H/R. When you do, draw a card.
+SVar:TrigPay:DB$ ImmediateTrigger | UnlessCost$ 1 RP | UnlessPayer$ You | UnlessSwitched$ True | Execute$ TrigDraw | TriggerDescription$ When you do, draw a card.
+SVar:TrigDraw:DB$ Draw | Defined$ You | NumCards$ 1
+Oracle:(H/R can be paid with either R or 2 life.)\nT, Discard a card: This deals 1 damage to any target. Can’t be activated at flash speed.\nWhenever this untaps, you may pay 1H/R. When you do, draw a card.

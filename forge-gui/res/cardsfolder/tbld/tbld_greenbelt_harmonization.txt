@@ -1,0 +1,7 @@
+Name:Greenbelt Harmonization
+ManaCost:G
+Types:Enchantment
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Land.YouCtrl | TriggerZones$ Battlefield | Execute$ TrigEnergy | TriggerDescription$ Landfall — Whenever a land enters under your control, you get E (an energy counter).
+SVar:TrigEnergy:DB$ PutCounter | Defined$ You | CounterType$ ENERGY | CounterNum$ 1
+A:AB$ ChangeZone | Cost$ PayEnergy<3> | Origin$ Library | Destination$ Hand | ChangeType$ Land.hasABasicLandType | ChangeNum$ 1 | SpellDescription$ Search your library for a basic-typed land card, reveal it, and put it into your hand.
+Oracle:Landfall — Whenever a land enters under your control, you get E (an energy counter).\nPay EEE: Search your library for a basic-typed land card, reveal it, and put it into your hand.

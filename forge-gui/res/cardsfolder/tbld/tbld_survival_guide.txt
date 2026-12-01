@@ -1,0 +1,8 @@
+Name:Survival Guide
+ManaCost:1
+Types:Artifact
+R:Event$ Untap | ValidCard$ Card.Self | ValidStepTurnToController$ You | Layer$ CantHappen | Description$ This doesn't untap during your untap step.
+A:AB$ ChangeZone | Cost$ G T Discard<1/Creature> | Origin$ Library | Destination$ Hand | ChangeType$ Creature | ChangeNum$ 1 | SpellDescription$ Search your library for a creature card, reveal it, and put it into your hand.
+T:Mode$ ChangesZone | ValidCard$ Creature.YouCtrl | Destination$ Battlefield | TriggerZones$ Battlefield | Execute$ TrigUntap | TriggerDescription$ Whenever one or more creatures you control enter, untap this.
+SVar:TrigUntap:DB$ Untap | Defined$ Self
+Oracle:This doesn’t untap during your untap step.\nG, T, Discard a creature card: Search your library for a creature card, reveal it, and put it into your hand.\nWhenever one or more creatures you control enter, untap this.

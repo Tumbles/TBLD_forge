@@ -1,0 +1,8 @@
+Name:Fjoldorin Siege-Corpse
+ManaCost:1 U U
+Types:Creature Zombie Troll
+PT:5/3
+R:Event$ Untap | ValidCard$ Card.Self | ValidStepTurnToController$ You | Layer$ CantHappen | Description$ This doesn't untap during your untap step.
+A:AB$ Untap | Cost$ Sac<1/Creature> | ValidTgts$ Zombie | TgtPrompt$ Select target Zombie | SpellDescription$ Untap target Zombie.
+A:AB$ Regenerate | Cost$ B | Defined$ Self | SpellDescription$ Regenerate this. (The next time this would be destroyed this turn, it isn't. Instead tap it, remove all damage from it, and remove it from combat.)
+Oracle:This doesn't untap during your untap step.\nSacrifice a creature: Untap target Zombie.\nB: Regenerate this. (The next time this would be destroyed this turn, it isn't. Instead tap it, remove all damage from it, and remove it from combat.)

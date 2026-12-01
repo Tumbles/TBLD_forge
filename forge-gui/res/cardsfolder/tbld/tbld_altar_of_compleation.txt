@@ -1,0 +1,6 @@
+Name:Altar of Compleation
+ManaCost:B
+Types:Artifact
+A:AB$ Mill | Cost$ T Sac<1/Artifact.Other;Creature.Other/another artifact or creature> | ValidTgts$ Player | TgtPrompt$ Select any number of target players | TargetMin$ 0 | TargetMax$ 99 | NumCards$ 3 | SubAbility$ DBBlight | SpellDescription$ Any number of target players each mill three cards and create a Blight token. (It's an enchantment with "At your end step, lose 1 life" and "2: Exile this.")
+SVar:DBBlight:DB$ Token | TokenAmount$ 1 | TokenScript$ tbld_e_blight | TokenOwner$ Targeted
+Oracle:T, Sacrifice another artifact or creature: Any number of target players each mill three cards and create a Blight token. (It's an enchantment with "At your end step, lose 1 life" and "2: Exile this.")

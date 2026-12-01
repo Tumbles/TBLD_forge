@@ -1,0 +1,12 @@
+Name:Zhakinaes Shackled
+ManaCost:1 R G
+Types:Legendary Creature Dragon
+PT:2/2
+K:Flying
+K:Ward:2
+S:Mode$ CantAttack | ValidCard$ Card.Self+powerLE5 | Description$ This can't attack or block unless its power is 6 or greater.
+S:Mode$ CantBlockBy | ValidAttacker$ Creature | ValidBlocker$ Card.Self+powerLE5
+T:Mode$ SpellCast | ValidCard$ Card.nonCreature | TriggerZones$ Battlefield | Execute$ TrigCounter | TriggerDescription$ Whenever a player casts a noncreature spell, put a +1/+1 counter on this. This deals 2 damage to that player.
+SVar:TrigCounter:DB$ PutCounter | Defined$ Self | CounterType$ P1P1 | CounterNum$ 1 | SubAbility$ DBDamage
+SVar:DBDamage:DB$ DealDamage | Defined$ TriggeredActivator | NumDmg$ 2
+Oracle:Flying, ward 2\nThis can't attack or block unless its power is 6 or greater.\nWhenever a player casts a noncreature spell, put a +1/+1 counter on this. This deals 2 damage to that player.

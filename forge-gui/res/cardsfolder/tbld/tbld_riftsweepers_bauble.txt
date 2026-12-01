@@ -1,0 +1,6 @@
+Name:Riftsweepers Bauble
+ManaCost:1
+Types:Artifact
+A:AB$ ChangeZone | Cost$ T Sac<1/CARDNAME> | ValidTgts$ Card.inZoneExile | TgtZone$ Exile | TgtPrompt$ Choose up to one card in exile | TargetMin$ 0 | TargetMax$ 1 | Origin$ Exile | Destination$ Library | Shuffle$ True | SubAbility$ DBDraw | SpellDescription$ Choose up to one card in exile. Its owner shuffles it into their library. Draw a card unless you chose a card owned by an opponent.
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 1 | ConditionDefined$ Targeted | ConditionPresent$ Card.OppOwn | ConditionCompare$ EQ0
+Oracle:T, Sacrifice this: Choose up to one card in exile. Its owner shuffles it into their library. Draw a card unless you chose a card owned by an opponent.

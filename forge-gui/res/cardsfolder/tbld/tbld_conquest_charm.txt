@@ -1,0 +1,12 @@
+Name:Conquest Charm
+ManaCost:R W B
+Types:Flash Sorcery Charm
+A:SP$ Charm | Choices$ DBUntap,DBExile,DBDraw
+SVar:DBUntap:DB$ Untap | ValidTgts$ Creature.attacking | TgtPrompt$ Select one or more target attacking creatures | TargetMin$ 1 | TargetMax$ 99 | SubAbility$ DBAddCombat | SpellDescription$ Untap one or more target attacking creatures. After this phase, there is an additional combat phase.
+SVar:DBAddCombat:DB$ AddPhase | ExtraPhase$ Combat | AfterPhase$ EndCombat
+SVar:DBExile:DB$ ChangeZone | ValidTgts$ Creature | TgtPrompt$ Select target creature | Origin$ Battlefield | Destination$ Exile | SubAbility$ DBGain | SpellDescription$ Exile target creature. Its controller gains life equal to its power.
+SVar:DBGain:DB$ GainLife | Defined$ TargetedController | LifeAmount$ X
+SVar:X:TargetedLKI$CardPower
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 2 | SubAbility$ DBLose | SpellDescription$ Draw two cards and lose 2 life.
+SVar:DBLose:DB$ LoseLife | Defined$ You | LifeAmount$ 2
+Oracle:Choose one —\n• Untap one or more target attacking creatures. After this phase, there is an additional combat phase.\n• Exile target creature. Its controller gains life equal to its power.\n• Draw two cards and lose 2 life.

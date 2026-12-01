@@ -1,0 +1,8 @@
+Name:Tiderift Kraken
+ManaCost:5 U U U U
+Types:Flash Creature Leviathan
+PT:4/5
+K:Convoke
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$TrigBounce | TriggerDescription$ When this enters, return all nonland permanents you don't control to their owners' hands.
+SVar:TrigBounce:DB$ ChangeZoneAll | ChangeType$ Permanent.nonLand+YouDontCtrl | Origin$ Battlefield | Destination$ Hand
+Oracle:Convoke (Your creatures can help cast this. Each creature you tap while casting this pays for 1 or one mana of that creature’s color.)\nWhen this enters, return all nonland permanents you don’t control to their owners’ hands.

@@ -1,0 +1,7 @@
+Name:Mating Call
+ManaCost:1 G G
+Types:Flash Sorcery
+K:Buyback:3 G
+A:SP$ ChangeZone | Origin$ Library | Destination$ Battlefield | ChangeType$ Creature.cmcEQX | ChangeNum$ 1 | SpellDescription$ Search your library for a creature card with mana value equal to the number of creatures you control and put it into play.
+SVar:X:Count$Valid Creature.YouCtrl
+Oracle:Buyback 3G (You may pay an additional 3G as you cast this. If you do, put this into your hand as it resolves.)\nSearch your library for a creature card with mana value equal to the number of creatures you control and put it into play.

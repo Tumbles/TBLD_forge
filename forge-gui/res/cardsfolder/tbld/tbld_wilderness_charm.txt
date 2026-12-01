@@ -1,0 +1,8 @@
+Name:Wilderness Charm
+ManaCost:R G
+Types:Flash Sorcery Charm
+A:SP$ Charm | Choices$ DBPump,DBLands,DBSac
+SVar:DBPump:DB$ Pump | ValidTgts$ Creature | TgtPrompt$ Select target creature | NumAtt$ +1 | KW$ Double Strike | SpellDescription$ Target creature gets +1/+0 and gains double strike this turn.
+SVar:DBLands:DB$ ChangeZone | Origin$ Library | Destination$ Hand | ChangeType$ Land.hasABasicLandType | ChangeNum$ 2 | SpellDescription$ Search your library for up to two basic-typed land cards, reveal them, and put them into your hand.
+SVar:DBSac:DB$ Sacrifice | Defined$ Player | SacValid$ Land | SacMessage$ Land | SpellDescription$ Each player sacrifices a land.
+Oracle:Choose one -\n• Target creature gets +1/+0 and gains double strike this turn.\n• Search your library for up to two basic-typed land cards, reveal them, and put them into your hand.\n• Each player sacrifices a land.

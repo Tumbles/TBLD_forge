@@ -1087,7 +1087,7 @@ color=W
 [Auroras Invitation]
 cost=U
 type=Sorcery
-text=Buyback—Pay EE. (You may pay two energy counters as you cast this. If you do, put this into your hand as it resolves.)\nChoose one —\n• Create a 1/1 white Monk token with prowess.\n• Create a 1/1 white Spirit token with flying.\n• Create a 0/3 blue Crab token. Target player mills three cards.
+text=Buyback—Pay EE. (You may pay two energy counters as you cast this. If you do, put this into your hand as it resolves.)\nChoose one —\n• Create a 1/1 white Monk token with prowess.\n• Create a 1/1 white Spirit token with flying.\n• Create a 0/3 blue Crab token. A player of your choice mills three cards.
 rarity=Rare
 color=U
 tags=ADDED NEW ENERGY SPIRIT
@@ -15738,7 +15738,7 @@ color=MGWU
 
 [Rafter Demon]
 cost=1BR
-type=Creature - Demon
+type=Creature - Devil
 pt=4/2
 text=Spectacle 2BR (You may cast this for its spectacle cost rather than its mana cost if an opponent lost life this turn.)\nWhen this enters, if its spectacle cost was paid, each player discards a card at random, then you draw a card.
 rarity=Uncommon
@@ -21728,7 +21728,7 @@ tags=SACOUTLET
 cost=B/GB/G
 type=Creature - Elf Shaman
 pt=2/2
-text=1B, T, Exile a creature card from your graveyard: Put a +1/+1 counter on target creature, then proliferate. Can’t be activated at flash speed. (To proliferate, choose any number of permanents and/or players with counters, then give each another counter of a kind already there.)\n3G, T: Mill four cards. Gain 2 life for each land card milled this way.
+text=1B/G, T, Exile a creature card from your graveyard: Put a +1/+1 counter on target creature, then proliferate. Can’t be activated at flash speed. (To proliferate, choose any number of permanents and/or players with counters, then give each another counter of a kind already there.)\n3B/G, T: Mill four cards. Gain 2 life for each land card milled this way.
 rarity=Rare
 color=HBG
 tags=CHANGED NEW PLUSCOUNTER ELF

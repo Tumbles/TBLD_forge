@@ -1,0 +1,9 @@
+Name:Rafter Demon
+ManaCost:1 B R
+Types:Creature Devil
+PT:4/2
+K:Spectacle:2 B R
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self+spectacle | Execute$ TrigDiscard | TriggerDescription$ When CARDNAME enters, if its spectacle cost was paid, each player discards a card at random, then you draw a card.
+SVar:TrigDiscard:DB$ Discard | Defined$ Player | NumCards$ 1 | Mode$ Random | SubAbility$ DBDraw
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 1
+Oracle:Spectacle 2BR (You may cast this for its spectacle cost rather than its mana cost if an opponent lost life this turn.)\nWhen this enters, if its spectacle cost was paid, each player discards a card at random, then you draw a card.

@@ -1,0 +1,7 @@
+Name:Stubborn Resistance
+ManaCost:2 W W
+Types:Enchantment
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$TrigExile | TriggerDescription$ When this enters, exile target nonland permanent until this leaves play.
+SVar:TrigExile:DB$ ChangeZone | ValidTgts$ Permanent.nonLand | TgtPrompt$ Select target nonland permanent | Origin$ Battlefield | Destination$ Exile | Duration$ UntilHostLeavesPlay
+A:AB$ PumpAll | Cost$ 1 W | ValidCards$ Creature.YouCtrl | NumAtt$ +1 | NumDef$ +1 | SpellDescription$ Creatures you control get +1/+1 this turn.
+Oracle:When this enters, exile target nonland permanent until this leaves play.\n1W: Creatures you control get +1/+1 this turn.
