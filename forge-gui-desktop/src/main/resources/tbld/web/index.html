@@ -356,6 +356,8 @@
   #settings select { flex: 1; min-width: 0; font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line);
     border-radius: 6px; padding: 3px 4px; cursor: pointer; }
   #settings .btn { padding: 4px 12px; font-size: 12px; }
+  #sfx-vol { flex: 1; min-width: 0; accent-color: var(--accent); cursor: pointer; }
+  #sfx-vol:disabled { opacity: .4; cursor: default; }
   /* On/off switches */
   .switch input { appearance: none; -webkit-appearance: none; margin: 0; width: 28px; height: 16px; border-radius: 8px; flex: none;
     background: #3a4050; position: relative; cursor: pointer; transition: background .15s; }
@@ -527,6 +529,11 @@
       <div class="set-row">
         <label class="switch" id="autostack-label" title="Put your simultaneous triggered abilities on the stack in a default order, without asking. Off: you choose the order each time.">
           <input type="checkbox" id="autostack"> Auto stack abilities</label>
+      </div>
+      <div class="set-row">
+        <label class="switch" id="sfx-label" title="Short, quiet sounds for draws, spells, permanents entering, tapping, deaths, exile, life changes and the start of your turn.">
+          <input type="checkbox" id="sfx-on"> Sound</label>
+        <input type="range" id="sfx-vol" min="0" max="100" step="5" title="Sound volume">
       </div>
       <div class="set-row" id="yields"></div>
       <div class="set-row" id="concede-row" style="display: none"><button class="btn" id="concede" title="Lose this game now">Concede game</button></div>
@@ -1039,6 +1046,7 @@ function handle(msg) {
     document.getElementById("status").textContent = "Starting a new game...";
     cardCache.clear();
     fxCounts = null;
+    sfxPrev = null;
     renderDecision();
     sendPrefs();
     return;
@@ -1309,6 +1317,135 @@ function fxMove(k, n, r, to, inStack, ch) {
   a.onfinish = a.oncancel = () => { n.style.zIndex = ""; };
 }
 
+// ------------------------------------------------------------------ sound
+/*
+ * Quiet synthesized sounds (Web Audio; no sound files) for what changed between two game states. Each kind of event
+ * sounds at most once per update. The sound switch and volume are remembered in this browser for every seat.
+ */
+const sfxOnKey = "tbld.sfx.on", sfxVolKey = "tbld.sfx.volume";
+const sfxOnBox = document.getElementById("sfx-on"), sfxVolBox = document.getElementById("sfx-vol");
+function sfxGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function sfxSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+sfxOnBox.checked = sfxGet(sfxOnKey) !== "false";
+sfxVolBox.value = sfxGet(sfxVolKey) || "50";
+sfxVolBox.disabled = !sfxOnBox.checked;
+let sfxCtx = null, sfxOut = null, sfxPrev = null;
+function sfxLevel() { return sfxOnBox.checked ? Math.pow(Number(sfxVolBox.value) / 100, 1.5) * 0.6 : 0; }
+// Browsers allow audio only after the player has clicked or pressed a key
+function sfxUnlock() {
+  if (!sfxCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    sfxCtx = new AC();
+    sfxOut = sfxCtx.createGain();
+    sfxOut.gain.value = sfxLevel();
+    sfxOut.connect(sfxCtx.destination);
+  }
+  if (sfxCtx.state === "suspended") sfxCtx.resume();
+}
+window.addEventListener("pointerdown", sfxUnlock, true);
+window.addEventListener("keydown", sfxUnlock, true);
+function sfxApplyLevel() { if (sfxOut) sfxOut.gain.setTargetAtTime(sfxLevel(), sfxCtx.currentTime, 0.02); }
+sfxOnBox.onchange = () => { sfxSet(sfxOnKey, String(sfxOnBox.checked)); sfxVolBox.disabled = !sfxOnBox.checked; sfxApplyLevel(); if (sfxOnBox.checked) sfxPlay(["cast"]); };
+sfxVolBox.oninput = () => { sfxSet(sfxVolKey, sfxVolBox.value); sfxApplyLevel(); };
+sfxVolBox.onchange = () => sfxPlay(["cast"]);
+
+/** A tone from {@code f0} to {@code f1} Hz, {@code at} seconds from now, with a quick attack and a smooth fade. */
+function sfxTone(at, dur, f0, f1, gain, type) {
+  const t = sfxCtx.currentTime + at, o = sfxCtx.createOscillator(), g = sfxCtx.createGain();
+  o.type = type || "sine";
+  o.frequency.setValueAtTime(f0, t);
+  if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(gain, t + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(sfxOut);
+  o.start(t); o.stop(t + dur + 0.02);
+}
+let sfxNoiseBuf = null;
+/** Filtered noise: a band around {@code f0} moving to {@code f1} Hz. */
+function sfxNoise(at, dur, f0, f1, gain, q) {
+  if (!sfxNoiseBuf) {
+    sfxNoiseBuf = sfxCtx.createBuffer(1, sfxCtx.sampleRate, sfxCtx.sampleRate);
+    const d = sfxNoiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const t = sfxCtx.currentTime + at, src = sfxCtx.createBufferSource(), f = sfxCtx.createBiquadFilter(), g = sfxCtx.createGain();
+  src.buffer = sfxNoiseBuf;
+  f.type = "bandpass"; f.Q.value = q || 1;
+  f.frequency.setValueAtTime(f0, t);
+  if (f1 !== f0) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(gain, t + Math.min(0.02, dur / 3));
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(f).connect(g).connect(sfxOut);
+  src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.02);
+}
+const SFX = {
+  draw:     at => sfxNoise(at, 0.07, 3200, 1800, 0.35, 1.2),
+  oppDraw:  at => sfxNoise(at, 0.06, 2600, 1600, 0.15, 1.2),
+  cast:     at => { sfxTone(at, 0.12, 520, 520, 0.12); sfxTone(at + 0.06, 0.18, 780, 780, 0.09); },
+  resolve:  at => sfxTone(at, 0.12, 440, 330, 0.07),
+  enter:    at => { sfxTone(at, 0.14, 150, 85, 0.35); sfxNoise(at, 0.05, 900, 500, 0.08, 0.8); },
+  tap:      at => sfxTone(at, 0.03, 1500, 1100, 0.06, "triangle"),
+  untap:    at => sfxNoise(at, 0.09, 900, 2400, 0.10, 1.5),
+  dies:     at => { sfxTone(at, 0.26, 220, 110, 0.18); sfxNoise(at, 0.12, 400, 200, 0.06, 0.7); },
+  exile:    at => sfxNoise(at, 0.3, 1200, 5000, 0.12, 2),
+  lifeLoss: at => sfxTone(at, 0.16, 200, 150, 0.22, "triangle"),
+  lifeGain: at => { sfxTone(at, 0.15, 660, 660, 0.08); sfxTone(at + 0.07, 0.22, 990, 990, 0.06); },
+  myTurn:   at => { sfxTone(at, 0.35, 587, 587, 0.09); sfxTone(at + 0.12, 0.5, 880, 880, 0.08); },
+  oppTurn:  at => sfxTone(at, 0.3, 392, 392, 0.06),
+  win:      at => [523, 659, 784].forEach((f, i) => sfxTone(at + i * 0.13, 0.5, f, f, 0.1)),
+  lose:     at => [440, 349].forEach((f, i) => sfxTone(at + i * 0.18, 0.5, f, f, 0.09)),
+};
+function sfxPlay(kinds) {
+  if (!sfxCtx || !sfxOut || sfxCtx.state !== "running" || !sfxLevel()) return;
+  kinds.slice(0, 4).forEach((k, i) => SFX[k](i * 0.045));
+}
+/** What the sounds compare between updates. */
+function sfxSummary(st) {
+  const players = new Map();
+  for (const p of st.players) players.set(String(p.id), { life: p.life, hand: Array.isArray(p.hand) ? p.hand.length : p.hand, library: p.library,
+    gy: (p.graveyard || []).length, ex: (p.exile || []).length, bf: new Map(p.battlefield.map(c => [c.id, !!c.tapped])) });
+  return { players, stack: (st.stack || []).length, active: st.activePlayer, turn: st.turn, over: !!st.gameOver };
+}
+function sfxUpdate() {
+  const prev = sfxPrev, cur = sfxSummary(state);
+  sfxPrev = cur;
+  // Nothing sounds for the first state of a game or a reconnect
+  if (!prev || cur.turn < prev.turn || prev.players.size !== cur.players.size) return;
+  const out = new Set(), me = String(state.me);
+  if (cur.over && !prev.over) {
+    const won = [...(state.log || [])].reverse().find(l => / has won /.test(l));
+    sfxPlay([won && won.startsWith(playerName(state.me) + " ") ? "win" : "lose"]);
+    return;
+  }
+  if (cur.active !== prev.active) out.add(String(cur.active) === me ? "myTurn" : "oppTurn");
+  const allBf = new Set([...prev.players.values()].flatMap(p => [...p.bf.keys()]));
+  let entered = false, left = false, tapped = false, untapped = false;
+  for (const [pid, p] of cur.players) {
+    const o = prev.players.get(pid);
+    if (!o) continue;
+    for (const [id, t] of p.bf) {
+      if (!allBf.has(id)) entered = true;
+      else if (o.bf.has(id) && o.bf.get(id) !== t) t ? tapped = true : untapped = true;
+    }
+    for (const id of o.bf.keys()) if (![...cur.players.values()].some(q => q.bf.has(id))) left = true;
+    if (p.library < o.library && p.hand > o.hand) out.add(pid === me ? "draw" : "oppDraw");
+    if (p.life < o.life) out.add("lifeLoss"); else if (p.life > o.life) out.add("lifeGain");
+    if (p.ex > o.ex) out.add("exile");
+    else if (left && p.gy > o.gy) out.add("dies");
+  }
+  if (cur.stack > prev.stack) out.add("cast");
+  if (entered) out.add("enter");
+  else if (cur.stack < prev.stack && !out.has("dies") && !out.has("exile")) out.add("resolve");
+  // The untap step untaps everything at once: one sound for it, and none for each card
+  if (untapped && !out.has("myTurn") && !out.has("oppTurn")) out.add("untap");
+  if (tapped) out.add("tap");
+  const order = ["myTurn", "oppTurn", "cast", "enter", "resolve", "dies", "exile", "lifeLoss", "lifeGain", "draw", "oppDraw", "tap", "untap"];
+  sfxPlay(order.filter(k => out.has(k)));
+}
+
 function render() {
   const fxBefore = fxSnapshot();
   if (online && !matchResult) notice("");
@@ -1346,6 +1483,7 @@ function render() {
   renderLog();
   syncViewer();
   requestAnimationFrame(() => { fitAll(); fxAnimate(fxBefore); drawArrows(); });
+  sfxUpdate();
 }
 
 const isLand = c => /\bLand\b/.test(c.type || "");
