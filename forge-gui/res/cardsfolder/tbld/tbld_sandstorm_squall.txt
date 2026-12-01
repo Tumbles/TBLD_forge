@@ -1,0 +1,7 @@
+Name:Sandstorm Squall
+ManaCost:7 R
+Types:Sorcery
+K:Delve
+A:SP$ DamageAll | ValidCards$ Creature | NumDmg$ 4 | SpellDescription$ CARDNAME deals 4 damage to each creature.
+K:Cycling:2
+Oracle:Delve (Each card you exile from your graveyard while casting this pays for 1.)\nThis deals 4 damage to each creature.\nCycling 2 (2, Discard this: Draw a card.)

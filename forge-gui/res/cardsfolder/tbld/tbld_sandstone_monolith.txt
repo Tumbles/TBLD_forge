@@ -1,0 +1,9 @@
+Name:Sandstone Monolith
+ManaCost:2
+Types:Artifact
+R:Event$ Untap | ValidCard$ Card.Self | ValidStepTurnToController$ You | Layer$ CantHappen | Description$ CARDNAME doesn't untap during your untap step.
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | OptionalDecider$ You | Execute$ TrigShuffle | TriggerDescription$ When this enters, you may shuffle your graveyard into your library.
+SVar:TrigShuffle:DB$ ChangeZoneAll | ChangeType$ Card.YouOwn | Origin$ Graveyard | Destination$ Library | Shuffle$ True
+A:AB$ Mana | Cost$ T | Produced$ C | Amount$ 2 | SpellDescription$ Add {C}{C}.
+A:AB$ Untap | Cost$ 4 | Defined$ Self | SpellDescription$ Untap CARDNAME.
+Oracle:This doesn’t untap during your untap step.\nWhen this enters, you may shuffle your graveyard into your library.\nT: Add CC.\n4: Untap this.

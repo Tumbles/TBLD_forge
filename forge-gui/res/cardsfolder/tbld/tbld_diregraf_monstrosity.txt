@@ -1,0 +1,8 @@
+Name:Diregraf Monstrosity
+ManaCost:2 B B
+Types:Creature Zombie Horror
+PT:4/4
+T:Mode$ Phase | Phase$ End of Turn | TriggerZones$ Battlefield | IsPresent$ Card.Self+attackedThisTurn,Card.Self+blockedThisTurn | Execute$ TrigCounter | TriggerDescription$ At each end step, if this attacked or blocked this turn, put a -1/-1 counter on this and create two 2/2 black Zombie tokens with decayed.
+SVar:TrigCounter:DB$ PutCounter | Defined$ Self | CounterType$ M1M1 | CounterNum$ 1 | SubAbility$ DBZombies
+SVar:DBZombies:DB$ Token | TokenAmount$ 2 | TokenScript$ b_2_2_zombie_decayed | TokenOwner$ You
+Oracle:At each end step, if this attacked or blocked this turn, put a -1/-1 counter on this and create two 2/2 black Zombie tokens with decayed. (They can’t block. When they attack, sacrifice them at end of combat.)

@@ -1,0 +1,9 @@
+Name:Cloven Geomancer
+ManaCost:R G
+Types:Creature Satyr Shaman
+PT:2/2
+A:AB$ DealDamage | Cost$ 1 R Discard<1/Land> | ValidTgts$ Any | NumDmg$ 2 | SpellDescription$ CARDNAME deals 2 damage to any target.
+A:AB$ PutCounter | Cost$ X G | ValidTgts$ Land.nonCreature | TgtPrompt$ Select target noncreature land | CounterType$ P1P1 | CounterNum$ X | SubAbility$ DBAnimate | SpellDescription$ Put X +1/+1 counters on target noncreature land. It becomes a 0/0 Elemental creature with haste in addition to its other types.
+SVar:DBAnimate:DB$ Animate | Defined$ Targeted | Power$ 0 | Toughness$ 0 | Types$ Creature,Elemental | Keywords$ Haste | Duration$ Permanent
+SVar:X:Count$xPaid
+Oracle:1R, Discard a land card: This deals 2 damage to any target.\nXG: Put X +1/+1 counters on target noncreature land. It becomes a 0/0 Elemental creature with haste in addition to its other types.

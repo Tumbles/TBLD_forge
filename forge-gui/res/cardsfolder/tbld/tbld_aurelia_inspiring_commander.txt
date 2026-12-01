@@ -1,0 +1,11 @@
+Name:Aurelia Inspiring Commander
+ManaCost:2 RW RW
+Types:Legendary Creature Angel
+PT:4/3
+K:Flying
+K:First Strike
+K:Mentor
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigCounter | TriggerDescription$ When this enters, put a +1/+1 counter on target creature you control with power 3 or less.
+SVar:TrigCounter:DB$ PutCounter | ValidTgts$ Creature.YouCtrl+powerLE3 | TgtPrompt$ Select target creature you control with power 3 or less | CounterType$ P1P1 | CounterNum$ 1
+S:Mode$ Continuous | Affected$ Creature.YouCtrl+counters_GE1_P1P1+withoutMentor | AddKeyword$ Mentor | Description$ Creatures you control with a +1/+1 counter that don't have mentor gain mentor.
+Oracle:Flying, first strike\nMentor (Whenever this attacks, put a +1/+1 counter on target attacking creature with lesser power.)\nWhen this enters, put a +1/+1 counter on target creature you control with power 3 or less.\nCreatures you control with a +1/+1 counter that don’t have mentor gain mentor.

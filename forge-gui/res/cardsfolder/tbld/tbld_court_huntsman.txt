@@ -1,0 +1,9 @@
+Name:Court Huntsman
+ManaCost:2W 2W 2W
+Types:Creature Human Scout
+PT:3/4
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigCharm | TriggerDescription$ When this enters, choose one -
+SVar:TrigCharm:DB$ Charm | Choices$ DBDogs,DBBird
+SVar:DBDogs:DB$ Token | TokenAmount$ 2 | TokenScript$ tbld_w_1_1_dog_nontoken | TokenOwner$ You | SpellDescription$ Create two 1/1 white Dog tokens with "This can't attack unless you control a nontoken creature."
+SVar:DBBird:DB$ Token | TokenAmount$ 1 | TokenScript$ tbld_w_1_2_bird_flying | TokenOwner$ You | SpellDescription$ Create a 1/2 white Bird token with flying.
+Oracle:When this enters, choose one -\n• Create two 1/1 white Dog tokens with "This can't attack unless you control a nontoken creature."\n• Create a 1/2 white Bird token with flying.

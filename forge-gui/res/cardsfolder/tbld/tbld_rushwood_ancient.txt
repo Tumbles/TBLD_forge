@@ -1,0 +1,8 @@
+Name:Rushwood Ancient
+ManaCost:1 G G
+Types:Creature Treefolk
+PT:2/2
+K:Haste
+S:Mode$ Continuous | Affected$ You | AdjustLandPlays$ 1 | Description$ You may play an additional land on each of your turns.
+A:AB$ Pump | Cost$ 1 G Sac<1/Land> | Defined$ Self | NumAtt$ +3 | NumDef$ +3 | SpellDescription$ CARDNAME gets +3/+3 until end of turn.
+Oracle:Haste\nYou may play an additional land on each of your turns.\n1G, Sacrifice a land you control: This gets +3/+3 this turn.

@@ -1,0 +1,8 @@
+Name:Defrag
+ManaCost:W
+Types:Flash Sorcery
+K:Entwine:U
+A:SP$ Charm | Choices$ DBCreature,DBNonCreature
+SVar:DBCreature:DB$ ChangeZone | ValidTgts$ Artifact.Creature+YouOwn | TgtPrompt$ Select target artifact creature card in your graveyard | Origin$ Graveyard | Destination$ Hand | SpellDescription$ Return target artifact creature card from your graveyard to your hand.
+SVar:DBNonCreature:DB$ ChangeZone | ValidTgts$ Artifact.nonCreature+YouOwn | TgtPrompt$ Select target noncreature artifact card in your graveyard | Origin$ Graveyard | Destination$ Hand | SpellDescription$ Return target noncreature artifact card from your graveyard to your hand.
+Oracle:Choose one —\n• Return target artifact creature card from your graveyard to your hand.\n• Return target noncreature artifact card from your graveyard to your hand.\nEntwine U (Choose both if you pay the entwine cost.)

@@ -1,0 +1,8 @@
+Name:Entropic Changeling
+ManaCost:R
+Types:Creature Shapeshifter
+PT:1/1
+K:Changeling
+K:Haste
+A:AB$ Mana | Cost$ Sac<1/CARDNAME> | Produced$ R | SpellDescription$ Add {R}.
+Oracle:Changeling (This is every creature type at all times.)\nHaste\nSacrifice this: Add R.

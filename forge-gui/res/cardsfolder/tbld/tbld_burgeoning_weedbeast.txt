@@ -1,0 +1,11 @@
+Name:Burgeoning Weedbeast
+ManaCost:X G G W
+Types:Creature Plant Hydra
+PT:0/0
+K:etbCounter:P1P1:X
+SVar:X:Count$xPaid
+A:AB$ PutCounter | Cost$ tapXType<2/Creature.untapped/untapped creatures you control> | CounterType$ P1P1 | CounterNum$ 1 | SpellDescription$ Put a +1+1 counter on CARDNAME.
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Card.Self | Execute$ TrigToken | TriggerDescription$ When this dies, create a 1/1 green Saproling token for each +1/+1 counter this had.
+SVar:TrigToken:DB$ Token | TokenAmount$ Y | TokenScript$ g_1_1_saproling | TokenOwner$ You
+SVar:Y:TriggeredCard$CardCounters.P1P1
+Oracle:This enters with X +1/+1 counters.\nTap two untapped creatures you control: Put a +1+1 counter on this.\nWhen this dies, create a 1/1 green Saproling token for each +1/+1 counter this had.

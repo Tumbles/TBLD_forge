@@ -11,6 +11,7 @@ Academy Loremaster
 Academy Nuisance
 Active Eruptions
 Adaptive Blessing
+Addled Thoughts
 Adorned Pouncer
 Adrenaline Rush
 Aesqus Benthic Oracle
@@ -70,6 +71,7 @@ Arcbound Hydra
 Arcbound Worker
 Archdemon of Murmers
 Archemages Academy
+Archival Analysis
 Archweaver
 Ardent Ritual
 Arena Athlete
@@ -105,6 +107,7 @@ Augur of Bolas
 Augury Raven
 Aunties Hovel
 Auratouched Vagabond
+Aurelia Inspiring Commander
 Auriok Edgewright
 Auriok Mettle
 Autumnal Veil
@@ -142,6 +145,7 @@ Battlefield Thaumaturge
 Battlegrace Angel
 Battlemages Wand
 Battlewise Hoplite
+Bayou Revival
 Bazaar Trademage
 Bazaar of Urshad
 Beamsplitter Mage
@@ -235,8 +239,10 @@ Broken Angel
 Bronze Bell Shrine
 Bronze Guardian
 Brood Monitor
+Brutal Subjugation
 Brutalizer Exarch
 Bump in the Night
+Burgeoning Weedbeast
 Burial Chamber
 Buried Ruin
 Burning Anger
@@ -284,6 +290,7 @@ Charcoal Diamond
 Charging Badger
 Chart a Course
 Chimeric Mass
+Chittering Vermin
 Chorus Summoner
 Chosen Hoplite
 Chromanticore
@@ -294,6 +301,7 @@ Circular Logic
 Citadel Siege
 Citywatch Sphinx
 Civic Spires
+Clacking Scarecrow
 Clan Hunting Grounds
 Classy Theater
 Cleansing Dawn
@@ -303,6 +311,7 @@ Clever Lumimancer
 Cling to Dust
 Clock of Omens
 Clockwork Portal
+Cloven Geomancer
 Clutching Gloom
 Cogwork Explorer
 Cogwork Owl
@@ -319,12 +328,14 @@ Composer of Spring
 Concentrate
 Conclave Equenaut
 Conclave Guardian Grove
+Conclave Stone-Seeder
 Condenser Depot
 Condescend
 Conduit Goblin
 Confirm Suspicions
 Confound
 Conrad the First Light
+Consecrated Armory
 Conspiracy Charm
 Consulate Crackdown
 Consulate Turret
@@ -345,6 +356,7 @@ Cosmic Intervention
 Count on Luck
 Counterflagerate
 Court Guildmage
+Court Huntsman
 Cracked Wasteland
 Crackling Burst
 Crackling Cyclops
@@ -372,6 +384,7 @@ Cultivate
 Curiosity Charm
 Curious Inquiry
 Curse of Shaken Faith
+Curse of Tithes
 Curse-Blood Morrigan
 Curse-Mad Hulk
 Cursory Glance
@@ -389,6 +402,7 @@ Darksteel Ingot
 Darksteel Juggernaut
 Darksteel Myr
 Darksteel Reactor
+Darksteel Replica
 Dashing Cliff-Guide
 Data Breach
 Davriel Cane Diabolist
@@ -421,6 +435,7 @@ Defeat
 Defend the Hearth
 Defiant Bloodlord
 Deflecting Palm
+Defrag
 Deft Disruption
 Deliver from Death
 Demanding Dragon
@@ -447,6 +462,7 @@ Diabolic Tutor
 Diffuse
 Dimir Aqueduct
 Direct Current
+Diregraf Monstrosity
 Diregraf Wrigglers
 Disciple of the Vault
 Disconcert
@@ -463,6 +479,7 @@ Divination
 Divine Aid
 Divine Gambit
 Divine Mishap
+Diviner of Calamity
 Djinn Illuminatus
 Domineer
 Dominion Charm
@@ -502,6 +519,7 @@ Druid of the Anima
 Druidic Blessing
 Dubious Challenge
 Duplicate
+Dustrier
 Dutiful Return
 Dwarven Alchemist
 Dynacharge
@@ -540,14 +558,18 @@ Emberform Changeling
 Embernut Orchard
 Emergent Sequence
 Emmara Advocate for Peace
+Empathetic Changeling
 Empty Hamlet
 Emrakul Unfathomable Will
 Enchanters Bauble
+Enchanters Wand
 End Dispute
 Endless Ranks of the Dead
 Enlightened Ascetic
+Enlist an Underdog
 Enter the Unknown
 Entomber Exarch
+Entropic Changeling
 Epic Confrontation
 Epic Experiment
 Erase
@@ -603,6 +625,7 @@ Festering Goblin
 Field Researcher
 Field of Ruin
 Fierce Empath
+Fiery Fervor
 Fiery Fusillade
 Fiery Temper
 Fire Diamond
@@ -640,6 +663,7 @@ Forerunner of the Heralds
 Forerunner of the Legion
 Forger of Glory
 Forgotten Creation
+Forgotten Sands
 Forked Bolt
 Formidable Chimera
 Fortifying Draught
@@ -673,6 +697,7 @@ Gallant Charge
 Galvanic Blast
 Garrison Guildmage
 Garruk Savage Hunter
+Garruks Command
 Gaze of Adamaro
 Gelatinous Genesis
 Gelatinous Hydra
@@ -704,6 +729,7 @@ Gilded Lotus
 Gilt-Leaf Curator
 Gilt-Leaf Palace
 Gladecover Scout
+Glademaker
 Glare of Subdual
 Glaze Fiend
 Gleam of Battle
@@ -1004,6 +1030,7 @@ Look Upon the Dark
 Lord of the Accursed
 Lost in Admiration
 Lotus Cobra
+Lotus Garden
 Love Lost
 Loxodon Militant
 Lucid Dreams
@@ -1161,6 +1188,7 @@ Mox Bismuth
 Mox Pyrite
 Mox Tantalite
 Mucksoaker
+Mucky Clutch
 Mudbutton Torchrunner
 Muddle the Mixture
 Muggy Parish
@@ -1328,10 +1356,12 @@ Plea for Guidance
 Plunge into Darkness
 Poison Dart Frog
 Poison the Cup
+Pondpad Basin
 Porcelain Legionnaire
 Porous Aquifer
 Positronic Tower
 Pounce
+Powder Keg
 Power Overwhelming
 Prairie Lodge
 Precarious Mineshaft
@@ -1389,6 +1419,8 @@ Quell the Fierce
 Quiet Space
 Quilled Sliver
 Qumulox
+Rabid Frenzy
+Radiant Anthem
 Radiant Flames
 Radical Idea
 Radioactive Decay
@@ -1407,6 +1439,7 @@ Ramari Thug
 Rampage of the Valkyries
 Ramshackle Windmill
 Rancid Rats
+Ranger Tactics
 Rankles Prank
 Ransack the Lab
 Ravenous Rats
@@ -1446,6 +1479,7 @@ Return to Nature
 Revenge of the Rats
 Reverence Charm
 Rewind
+Rhudai Pathfinder
 Rickety Tracks
 Riddle Gate Gargoyle
 Riddlespeaker
@@ -1479,24 +1513,33 @@ Rotted Dregs
 Rotting Butcher
 Roughscale Poacher
 Roving Ballista
+Royal Vault
 Rubblebelt Rioters
 Rubblebelt Runner
 Ruination Guide
 Ruination Rioter
+Ruined Brushland
+Ruined Morass
+Ruined Sea
+Ruined Summit
+Ruined Woodland
 Rule of Law
 Rumblethrag
 Rune of Sustenance
 Runed Halo
 Rush of Blood
+Rushwood Ancient
 Sacred Cat
 Sacred Standing Stones
 Sacred Wolf
 Sage of Hours
+Sages Wand
 Sailfin Merfolk
 Sailor of Means
 Sakura-Tribe Scout
 Salt Charm
 Salt Mire
+Saltcrusted Steppe
 Salty Skerry
 Salvage Drone
 Salvage Slasher
@@ -1506,11 +1549,16 @@ Sanctuary Guildmage
 Sanctum Seeker
 Sandsteppe Citadel
 Sandstone Crag
+Sandstone Monolith
 Sandstone Sentinel
+Sandstorm Squall
+Satyr Enchanter
 Satyr Hoplite
 Satyr Rambler
 Satyr Wayfinder
 Savage Knuckleblade
+Savage Lands
+Savage Twister
 Savagery Charm
 Sawtooth Wanderer
 Scab-Clan Mauler
@@ -1527,6 +1575,7 @@ Scornful Rejection
 Scorpion Turret
 Scrap Mastery
 Scrape By
+Scrappy Calf
 Scrappy Myr
 Scroll Thief
 Scrounge

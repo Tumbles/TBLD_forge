@@ -1,0 +1,8 @@
+Name:Empathetic Changeling
+ManaCost:W
+Types:Creature Shapeshifter
+PT:1/1
+K:Changeling
+K:Ward:1
+A:AB$ Regenerate | Cost$ 1 T | ValidTgts$ Creature.Other | TgtPrompt$ Select another target creature | SpellDescription$ Regenerate another target creature.
+Oracle:Changeling\nWard 1 (Whenever this becomes the target of a spell or ability an opponent controls, counter it unless that player pays 1.)\n1, T: Regenerate another target creature.

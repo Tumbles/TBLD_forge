@@ -1,0 +1,10 @@
+Name:Diviner of Calamity
+ManaCost:2 B R
+Types:Creature Minotaur Wizard
+PT:2/3
+S:Mode$ Continuous | Affected$ Creature.YouCtrl+Other | AddPower$ 1 | AddKeyword$ Haste | IsPresent$ Enchantment.YouCtrl | Description$ As long as you control an enchantment, other creatures you control get +1/+0 and have haste.
+A:AB$ Dig | Cost$ 1 Discard<1/Card> | DigNum$ 1 | ChangeNum$ All | DestinationZone$ Exile | RememberChanged$ True | SubAbility$ DBPlay | SpellDescription$ Exile the top card of your library. You may play it this turn.
+SVar:DBPlay:DB$ Effect | RememberObjects$ Remembered | StaticAbilities$ MayPlay | ForgetOnMoved$ Exile | SubAbility$ DBCleanup
+SVar:MayPlay:Mode$ Continuous | MayPlay$ True | Affected$ Card.IsRemembered | AffectedZone$ Exile | Description$ You may play it this turn.
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:As long as you control an enchantment, other creatures you control get +1/+0 and have haste.\n1, Discard a card: Exile the top card of your library. You may play it this turn.

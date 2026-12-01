@@ -1,0 +1,10 @@
+Name:Fiery Fervor
+ManaCost:B R
+Types:Enchantment
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigSac | TriggerDescription$ When this enters, you may sacrifice a creature. If you do, each opponent sacrifices a creature.
+SVar:TrigSac:DB$ Sacrifice | Defined$ You | SacValid$ Creature | Optional$ True | RememberSacrificed$ True | SubAbility$ DBOpp
+SVar:DBOpp:DB$ Sacrifice | Defined$ Player.Opponent | SacValid$ Creature | ConditionDefined$ Remembered | ConditionPresent$ Card | ConditionCompare$ GE1 | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Creature.YouCtrl | TriggerZones$ Battlefield | Execute$ TrigDmg | TriggerDescription$ Whenever a creature you control dies, this deals 1 damage to target opponent.
+SVar:TrigDmg:DB$ DealDamage | ValidTgts$ Opponent | NumDmg$ 1
+Oracle:When this enters, you may sacrifice a creature. If you do, each opponent sacrifices a creature.\nWhenever a creature you control dies, this deals 1 damage to target opponent.

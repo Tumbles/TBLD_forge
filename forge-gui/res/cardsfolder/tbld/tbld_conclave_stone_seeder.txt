@@ -1,0 +1,7 @@
+Name:Conclave Stone-Seeder
+ManaCost:3 G
+Types:Creature Elf Shaman
+PT:2/4
+K:Convoke
+A:AB$ Untap | Cost$ T | ValidTgts$ Land | TargetMin$ 0 | TargetMax$ 3 | TgtPrompt$ Select up to three target lands | SpellDescription$ Untap up to three target lands.
+Oracle:Convoke (Your creatures can help cast this. Each creature you tap while casting this pays for 1 or one mana of that creature’s color.)\nT: Untap up to three target lands.

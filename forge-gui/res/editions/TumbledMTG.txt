@@ -2003,6 +2003,55 @@ Type=Custom_Set
 2037 R Tinfeather Familiar
 2038 R Walking Beanstalk
 2039 R Wide-Eyed Remnant
+2040 U Saltcrusted Steppe
+2041 U Satyr Enchanter
+2042 U Savage Lands
+2043 U Savage Twister
+2044 R Addled Thoughts
+2045 R Archival Analysis
+2046 R Aurelia Inspiring Commander
+2047 R Bayou Revival
+2048 R Brutal Subjugation
+2049 R Burgeoning Weedbeast
+2050 R Chittering Vermin
+2051 R Clacking Scarecrow
+2052 R Cloven Geomancer
+2053 R Conclave Stone-Seeder
+2054 R Consecrated Armory
+2055 R Court Huntsman
+2056 R Curse of Tithes
+2057 R Darksteel Replica
+2058 R Defrag
+2059 R Diregraf Monstrosity
+2060 R Diviner of Calamity
+2061 R Dustrier
+2062 R Empathetic Changeling
+2063 R Enchanters Wand
+2064 R Enlist an Underdog
+2065 R Entropic Changeling
+2066 R Fiery Fervor
+2067 R Forgotten Sands
+2068 R Garruks Command
+2069 R Glademaker
+2070 R Lotus Garden
+2071 U Mucky Clutch
+2072 U Pondpad Basin
+2073 C Powder Keg
+2074 R Rabid Frenzy
+2075 R Radiant Anthem
+2076 R Ranger Tactics
+2077 R Rhudai Pathfinder
+2078 R Royal Vault
+2079 R Ruined Brushland
+2080 R Ruined Morass
+2081 R Ruined Sea
+2082 R Ruined Summit
+2083 R Ruined Woodland
+2084 R Rushwood Ancient
+2085 R Sages Wand
+2086 R Sandstone Monolith
+2087 R Sandstorm Squall
+2088 R Scrappy Calf
 F1 L Forest
 F2 L Forest
 F3 L Forest

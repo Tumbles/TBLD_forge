@@ -1,0 +1,8 @@
+Name:Glademaker
+ManaCost:G
+Types:Creature Satyr Shaman
+PT:0/1
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Land.YouCtrl | TriggerZones$ Battlefield | Execute$ TrigPump | TriggerDescription$ Landfall — Whenever a land enters under your control, this gets +2/+2 this turn.
+SVar:TrigPump:DB$ Pump | Defined$ Self | NumAtt$ +2 | NumDef$ +2
+A:AB$ ChangeZone | Cost$ 1 Untap | Origin$ Hand | Destination$ Battlefield | ChangeType$ Land | ChangeNum$ 1 | Hidden$ True | SpellDescription$ Put a land card from your hand into play.
+Oracle:Landfall — Whenever a land enters under your control, this gets +2/+2 this turn.\n1, Q: Put a land card from your hand into play. (Q is the untap symbol. Can’t be activated if summoning sick.)

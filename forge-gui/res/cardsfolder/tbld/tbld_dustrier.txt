@@ -1,0 +1,10 @@
+Name:Dustrier
+ManaCost:no cost
+Types:Land Creature Desert Horse
+PT:1/1
+K:Haste
+T:Mode$ Attacks | ValidCard$ Card.Self | Execute$ TrigPump | TriggerDescription$ Whenever this attacks, it gets +1/+1 this turn for each Desert you control.
+SVar:TrigPump:DB$ Pump | Defined$ Self | NumAtt$ +X | NumDef$ +X
+SVar:X:Count$Valid Desert.YouCtrl
+A:AB$ Mana | Cost$ T | Produced$ C | SpellDescription$ Add {C}.
+Oracle:(This can’t be cast as a spell.)\nHaste\nWhenever this attacks, it gets +1/+1 this turn for each Desert you control.\nT: Add C.

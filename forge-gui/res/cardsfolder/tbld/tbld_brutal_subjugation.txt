@@ -1,0 +1,6 @@
+Name:Brutal Subjugation
+ManaCost:4 B B B B
+Types:Sorcery
+A:SP$ DestroyAll | ValidCards$ Creature | SubAbility$ DBMonarch | SpellDescription$ Destroy all creatures.
+SVar:DBMonarch:DB$ BecomeMonarch | Defined$ You | SpellDescription$ You become the monarch.
+Oracle:Destroy all creatures.\nYou become the monarch. (The monarch draws a card at their end step. Whenever the monarch is dealt combat damage by a creature, its controller becomes the monarch.)

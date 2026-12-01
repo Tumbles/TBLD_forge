@@ -1,0 +1,8 @@
+Name:Savage Twister
+ManaCost:X R G
+Types:Flash Sorcery
+R:Event$ Counter | ValidCard$ Card.Self | Layer$ CantHappen | ActiveZones$ Stack | Description$ This spell can't be countered.
+A:SP$ DamageAll | ValidCards$ Creature | NumDmg$ Y | SpellDescription$ CARDNAME deals X+1 damage to each creature.
+SVar:X:Count$xPaid
+SVar:Y:SVar$X/Plus.1
+Oracle:This spell can’t be countered.\nThis deals X+1 damage to each creature.

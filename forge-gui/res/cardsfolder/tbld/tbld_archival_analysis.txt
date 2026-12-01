@@ -1,0 +1,9 @@
+Name:Archival Analysis
+ManaCost:1 U
+Types:Flash Sorcery
+K:Entwine:U
+A:SP$ Charm | Choices$ DBShuffle,DBDraw
+SVar:DBShuffle:DB$ ChangeZoneAll | ChangeType$ Card.YouOwn | Origin$ Graveyard | Destination$ Library | Shuffle$ True | SpellDescription$ Shuffle your graveyard into your library.
+SVar:DBDraw:DB$ Draw | NumCards$ 3 | SubAbility$ DBDiscard | SpellDescription$ Draw three cards, then discard three cards.
+SVar:DBDiscard:DB$ Discard | Defined$ You | NumCards$ 3 | Mode$ TgtChoose
+Oracle:Choose one —\n• Shuffle your graveyard into your library.\n• Draw three cards, then discard three cards.\nEntwine U (Choose both if you pay the entwine cost.)

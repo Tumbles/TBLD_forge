@@ -2902,7 +2902,7 @@ tags=PLUSCOUNTER
 cost=1W
 type=Artifact Creature - Scarecrow
 pt=3/1
-text=Lands entering play don't cause abilities to trigger.\nLand cards can't enter from graveyards.\nThis has first strike as long as a land entered under your control this turn.
+text=Lands entering play don't cause abilities to trigger.\nLand cards can't enter play from graveyards.\nThis has first strike as long as a land entered play under your control this turn.
 rarity=Rare
 color=W
 
@@ -3456,7 +3456,7 @@ tags=CHANGED NEW COUNTERSPELL
 cost=2/W2/W2/W
 type=Creature - Human Scout
 pt=3/4
-text=When this enters, choose one -\n• Create two 1/1 white Dog tokens with "This cant attack unless you control a nontoken creature."\n• Create a 1/2 white Bird creature token with flying.
+text=When this enters, choose one -\n• Create two 1/1 white Dog tokens with "This can't attack unless you control a nontoken creature."\n• Create a 1/2 white Bird token with flying.
 rarity=Rare
 color=WC
 tags=CHANGED NEW 2BRID
@@ -5607,7 +5607,7 @@ tags=PLUSCOUNTER REANIMATE
 
 [Enemies to Lovers Arc]
 cost=U
-type=Enchantment - Aura
+type=Flash Enchantment - Aura
 text=Enchant creature you don’t control\nIf enchanted creature would be destroyed, gain control of it instead. If you do, untap it and remove all damage from it. (Then put this into its owner’s graveyard.)
 rarity=Rare
 color=U
@@ -6962,7 +6962,7 @@ tags=ZOMBIE
 
 [Forgotten Sands]
 type=Land - Plains Swamp
-text=(T: Add W or B.)\nWhen this enters, put a stun counter on a land you control. (If a permanent with a stun counter would become untapped, remove one from it instead.)\nDiscard this: Scry 2.
+text=(T: Add W or B.)\nWhen this enters, put a stun counter on a land you control. (If a permanent with a stun counter would become untapped, remove one from it instead.)\nDiscard this: Look at target player’s hand.
 rarity=Rare
 color=MWB
 tags=ADDED NEW
@@ -16778,7 +16778,7 @@ tags=ADDED NEW
 
 [Ruined Summit]
 type=Land - Mountain Wastes
-text=(T: Add W or C.)\nThis enters tapped.\nCycling 1 (1, Discard this: Draw a card.)
+text=(T: Add R or C.)\nThis enters tapped.\nCycling 1 (1, Discard this: Draw a card.)
 rarity=Rare
 color=R
 tags=ADDED NEW
@@ -17125,7 +17125,7 @@ color=MGUR
 
 [Savage Lands]
 type=Land
-text=This enters tapped.\nT: Add B, G, or W.\nWhen this enters, scan. (Look at the top two cards of your library and exile one of them.)
+text=This enters tapped.\nT: Add B, R, or G.\nWhen this enters, scan. (Look at the top two cards of your library and exile one of them.)
 rarity=Uncommon
 color=HBRG
 

@@ -1,0 +1,8 @@
+Name:Ruined Summit
+ManaCost:no cost
+Types:Land Mountain Wastes
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ CARDNAME enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+A:AB$ Mana | Cost$ T | Produced$ C | SpellDescription$ Add {C}.
+K:Cycling:1
+Oracle:(T: Add R or C.)\nThis enters tapped.\nCycling 1 (1, Discard this: Draw a card.)

@@ -1,0 +1,6 @@
+Name:Rabid Frenzy
+ManaCost:B
+Types:Sorcery
+K:Rebound
+A:SP$ Pump | ValidTgts$ Creature | NumAtt$ +3 | KW$ Deathtouch | SpellDescription$ Target creature gets +3/+0 and gains deathtouch until end of turn.
+Oracle:Target creature gets +3/+0 and gains deathtouch this turn.\nRebound (If you cast this from your hand, exile it as it resolves. At your next upkeep, you may cast this from exile without paying its mana cost.)

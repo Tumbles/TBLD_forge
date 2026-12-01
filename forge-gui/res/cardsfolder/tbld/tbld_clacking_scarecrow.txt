@@ -1,0 +1,9 @@
+Name:Clacking Scarecrow
+ManaCost:1 W
+Types:Artifact Creature Scarecrow
+PT:3/1
+S:Mode$ DisableTriggers | ValidCause$ Land | ValidMode$ ChangesZone | Destination$ Battlefield | Description$ Lands entering play don't cause abilities to trigger.
+R:Event$ Moved | ValidCard$ Land | Origin$ Graveyard | Destination$ Battlefield | Layer$ CantHappen | ActiveZones$ Battlefield | Description$ Land cards can't enter play from graveyards.
+S:Mode$ Continuous | Affected$ Card.Self | AddKeyword$ First Strike | CheckSVar$ X | SVarCompare$ GE1 | Description$ This has first strike as long as a land entered play under your control this turn.
+SVar:X:Count$ThisTurnEntered_Battlefield_Land.YouCtrl
+Oracle:Lands entering play don't cause abilities to trigger.\nLand cards can't enter play from graveyards.\nThis has first strike as long as a land entered play under your control this turn.

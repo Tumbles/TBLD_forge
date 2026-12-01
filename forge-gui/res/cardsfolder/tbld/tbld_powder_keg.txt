@@ -1,0 +1,8 @@
+Name:Powder Keg
+ManaCost:2
+Types:Artifact
+T:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ You | TriggerZones$ Battlefield | OptionalDecider$ You | Execute$ TrigFuse | TriggerDescription$ At your upkeep, you may put a fuse counter on this.
+SVar:TrigFuse:DB$ PutCounter | Defined$ Self | CounterType$ FUSE | CounterNum$ 1
+A:AB$ DestroyAll | Cost$ T Sac<1/CARDNAME> | ValidCards$ Artifact.cmcEQX,Creature.cmcEQX | SpellDescription$ Destroy each artifact and creature with mana value equal to the number of fuse counters this has.
+SVar:X:Sacrificed$CardCounters.FUSE
+Oracle:At your upkeep, you may put a fuse counter on this.\nT, Sacrifice this: Destroy each artifact and creature with mana value equal to the number of fuse counters this has.

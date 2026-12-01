@@ -15,6 +15,7 @@ Planet:Planets
 Power-Plant
 Sphere:Spheres
 Station:Stations
+Wastes
 Tower
 Town:Towns
 Urza's

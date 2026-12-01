@@ -1,0 +1,8 @@
+Name:Addled Thoughts
+ManaCost:1 B
+Types:Sorcery
+K:Entwine:1 B
+A:SP$ Charm | Choices$ DBCreature,DBNonCreature
+SVar:DBCreature:DB$ Discard | ValidTgts$ Player | TgtPrompt$ Select target player | Mode$ RevealYouChoose | DiscardValid$ Creature | NumCards$ 1 | SpellDescription$ Target player reveals their hand and discards a creature card of your choice.
+SVar:DBNonCreature:DB$ Discard | ValidTgts$ Player | TgtPrompt$ Select target player | Mode$ RevealYouChoose | DiscardValid$ Card.nonCreature+nonLand | NumCards$ 1 | SpellDescription$ Target player reveals their hand and discards a noncreature, nonland card of your choice.
+Oracle:Choose one —\n• Target player reveals their hand and discards a creature card of your choice.\n• Target player reveals their hand and discards a noncreature, nonland card of your choice.\nEntwine 1B (Choose both if you pay the entwine cost.)

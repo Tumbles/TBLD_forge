@@ -1,0 +1,10 @@
+Name:Chittering Vermin
+ManaCost:B
+Types:Creature Rat
+PT:1/1
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigCharm | TriggerDescription$ When this enters, choose one -
+SVar:TrigCharm:DB$ Charm | Choices$ DBDiscard,DBExile,DBSearch
+SVar:DBDiscard:DB$ Discard | Defined$ Player | NumCards$ 1 | Mode$ TgtChoose | SpellDescription$ Each player discards a card.
+SVar:DBExile:DB$ ChangeZone | ValidTgts$ Card | TgtZone$ Graveyard | TgtPrompt$ Select target card in a graveyard | Origin$ Graveyard | Destination$ Exile | SpellDescription$ Exile target card from a graveyard.
+SVar:DBSearch:DB$ ChangeZone | Origin$ Library | Destination$ Library | LibraryPosition$ 0 | ChangeType$ Card.Rat | ChangeNum$ 1 | NoShuffle$ True | Reveal$ True | SpellDescription$ Search your library for a Rat card, reveal it, and put it on top of your library.
+Oracle:When this enters, choose one -\n• Each player discards a card.\n• Exile target card from a graveyard.\n• Search your library for a Rat card, reveal it, and put it on top of your library.

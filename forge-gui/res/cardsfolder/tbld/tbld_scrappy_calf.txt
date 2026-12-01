@@ -1,0 +1,6 @@
+Name:Scrappy Calf
+ManaCost:W
+Types:Creature Minotaur
+PT:1/2
+A:AB$ ChangeZone | Cost$ 1 W ExileFromGrave<1/CARDNAME> | ActivationZone$ Graveyard | Origin$ Library | Destination$ Hand | ChangeType$ Card.Minotaur | ChangeNum$ 1 | NoShuffle$ True | Reveal$ True | SpellDescription$ Search your library for a Minotaur card, reveal it, and put it into your hand.
+Oracle:1W, Exile this from your graveyard: Search your library for a Minotaur card, reveal it, and put it into your hand.

@@ -1,0 +1,9 @@
+Name:Garruks Command
+ManaCost:2 G G G G G
+Types:Sorcery
+A:SP$ Charm | CharmNum$ 2 | Choices$ DBDestroy,DBWolves,DBPump,DBReturn
+SVar:DBDestroy:DB$ Destroy | ValidTgts$ Permanent.nonCreature | TargetMin$ 0 | TargetMax$ 2 | TgtPrompt$ Select up to two target noncreature permanents | SpellDescription$ Destroy up to two target noncreature permanents.
+SVar:DBWolves:DB$ Token | TokenAmount$ 3 | TokenScript$ tbld_g_2_1_wolf | TokenOwner$ You | SpellDescription$ Create three 2/1 green Wolf tokens.
+SVar:DBPump:DB$ PumpAll | ValidCards$ Creature.YouCtrl | NumAtt$ +1 | NumDef$ +1 | KW$ Trample & Haste | SpellDescription$ Creatures you control get +1/+1 and gain trample and haste this turn.
+SVar:DBReturn:DB$ ChangeZone | ValidTgts$ Card.nonSorcery+YouOwn | TargetMin$ 0 | TargetMax$ 2 | TgtPrompt$ Select up to two target nonsorcery cards in your graveyard | Origin$ Graveyard | Destination$ Hand | SpellDescription$ Return up to two target nonsorcery cards from your graveyard to your hand.
+Oracle:Choose two —\n• Destroy up to two target noncreature permanents.\n• Create three 2/1 green Wolf tokens.\n• Creatures you control get +1/+1 and gain trample and haste this turn.\n• Return up to two target nonsorcery cards from your graveyard to your hand.

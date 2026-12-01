@@ -1,0 +1,8 @@
+Name:Dog Token
+ManaCost:no cost
+Colors:white
+Types:Creature Dog
+PT:1/1
+S:Mode$ CantAttack | ValidCard$ Card.Self | CheckSVar$ X | SVarCompare$ LT1 | Description$ This can't attack unless you control a nontoken creature.
+SVar:X:Count$Valid Creature.!token+YouCtrl
+Oracle:This can't attack unless you control a nontoken creature.

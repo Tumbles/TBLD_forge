@@ -1,0 +1,8 @@
+Name:Darksteel Replica
+ManaCost:5
+Types:Artifact
+K:Improvise
+K:Indestructible
+K:ETBReplacement:Copy:DBCopy:Optional
+SVar:DBCopy:DB$ Clone | Choices$ Artifact | AddKeywords$ Indestructible | SpellDescription$ You may have CARDNAME enter as a copy of any artifact in play, except it has indestructible.
+Oracle:Improvise (Each artifact you tap while casting this pays for 1.)\nIndestructible (Damage and effects that say "destroy" don't destroy this.)\nYou may have this enter as a copy of any artifact in play, except it has indestructible.
