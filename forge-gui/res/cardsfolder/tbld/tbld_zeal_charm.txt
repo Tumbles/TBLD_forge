@@ -1,0 +1,8 @@
+Name:Zeal Charm
+ManaCost:R W
+Types:Flash Sorcery Charm
+A:SP$ Charm | Choices$ DBNoBlock,DBReturn,DBPump
+SVar:DBNoBlock:DB$ Pump | ValidTgts$ Creature.withoutFlying | TgtPrompt$ Select target creature without flying | TargetMin$ 2 | TargetMax$ 2 | KW$ HIDDEN CARDNAME can't block. | IsCurse$ True | SpellDescription$ Two target creatures without flying can't block this turn.
+SVar:DBReturn:DB$ ChangeZone | Origin$ Graveyard | Destination$ Battlefield | ValidTgts$ Creature.YouOwn+cmcEQ1 | TgtPrompt$ Select target creature card with mana value 1 in your graveyard | TargetMin$ 2 | TargetMax$ 2 | SpellDescription$ Return two creature cards with mana value 1 from your graveyard to play.
+SVar:DBPump:DB$ Pump | ValidTgts$ Creature | TgtPrompt$ Select up to three target creatures | TargetMin$ 0 | TargetMax$ 3 | NumAtt$ +2 | SpellDescription$ Up to three target creatures each get +2/+0 this turn.
+Oracle:Choose one —\n• Two target creatures without flying can’t block this turn.\n• Return two creature cards with mana value 1 from your graveyard to play.\n• Up to three target creatures each get +2/+0 this turn.

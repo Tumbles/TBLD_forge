@@ -14,6 +14,7 @@ Mine
 Planet:Planets
 Power-Plant
 Sphere:Spheres
+Station:Stations
 Tower
 Town:Towns
 Urza's

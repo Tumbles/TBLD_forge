@@ -4,3 +4,5 @@
 # Import warns when the XML no longer needs a line, so it can be deleted once Brett fixes his XML.
 Muggy Parish | text=(T: Add W or U.)\nWhen this enters, target opponent may draw a card. If they do, they exile a card from their hand at the next end step.\nDiscard this: Scry 2.
 Gelatinous Hydra | text=This enters with X +1/+1 counters.\nWhen this dies, if it had two or more +1/+1 counters, create two tokens with no mana cost that are copies of this. Put a number of +1/+1 counters on each of them equal to half the number of +1/+1 counters that were on this, rounded down.
+Majestic Vale | text=(T: Add R or G.)\nWhen this enters, target opponent may draw a card. If they do, they exile a card from their hand at the next end step.\nDiscard this: Scry 2.
+Magma Sink | text=(T: Add B or R.)\nWhen this enters, target opponent may draw a card. If they do, they exile a card from their hand at the next end step.\nDiscard this: Scry 2.

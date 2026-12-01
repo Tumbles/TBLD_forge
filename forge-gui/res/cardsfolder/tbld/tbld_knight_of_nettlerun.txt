@@ -1,0 +1,8 @@
+Name:Knight of Nettlerun
+ManaCost:G G
+Types:Creature Elf Knight
+PT:3/4
+R:Event$ Untap | ValidCard$ Card.Self | ValidStepTurnToController$ You | Layer$ CantHappen | Description$ This doesn't untap during your untap step.
+T:Mode$ SpellCast | ValidCard$ Card.Green | ValidActivatingPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigUntap | TriggerDescription$ Whenever you cast a green spell, untap this.
+SVar:TrigUntap:DB$ Untap | Defined$ Self
+Oracle:This doesn't untap during your untap step.\nWhenever you cast a green spell, untap this.

@@ -1,0 +1,8 @@
+Name:Stitched Thug
+ManaCost:2 B
+Types:Creature Zombie Rat Warrior
+PT:3/2
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigSac | TriggerDescription$ When this enters, each player sacrifices a creature and discards a card.
+SVar:TrigSac:DB$ Sacrifice | Defined$ Player | SacValid$ Creature | SacMessage$ creature | SubAbility$ DBDiscard
+SVar:DBDiscard:DB$ Discard | Defined$ Player | NumCards$ 1 | Mode$ TgtChoose
+Oracle:When this enters, each player sacrifices a creature and discards a card.

@@ -1,0 +1,8 @@
+Name:Teesh Fair Mousemaiden
+ManaCost:1 W
+Types:Legendary Creature Rat Cleric
+PT:0/2
+K:Exalted
+A:AB$ Draw | Cost$ W T | Defined$ Player | NumCards$ 1 | SpellDescription$ Each player draws a card.
+A:AB$ Regenerate | Cost$ T Sac<1/CARDNAME> | ValidTgts$ Creature | SpellDescription$ Regenerate target creature.
+Oracle:Exalted (Whenever a creature you control attacks alone, it gets +1/+1 this turn.)\nW, T: Each player draws a card.\nT, Sacrifice this: Regenerate target creature.

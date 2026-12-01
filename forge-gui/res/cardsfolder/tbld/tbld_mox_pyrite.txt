@@ -1,0 +1,5 @@
+Name:Mox Pyrite
+ManaCost:0
+Types:Legendary Artifact
+A:AB$ Mana | Cost$ T | Produced$ Any | RestrictValid$ Spell.Land | SpellDescription$ Add one mana of any color. This mana can't be used to cast spells or activate abilities.
+Oracle:T: Add one mana of any color. This mana can’t be used to cast spells or activate abilities.

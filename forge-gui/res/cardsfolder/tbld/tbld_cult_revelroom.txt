@@ -1,0 +1,12 @@
+Name:Cult Revelroom
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ This enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+A:AB$ Mana | Cost$ 1 T | Produced$ B R | SpellDescription$ Add {B}{R}.
+A:AB$ Dig | Cost$ 1 B R T | Defined$ You | DigNum$ 1 | ChangeNum$ All | DestinationZone$ Exile | RememberChanged$ True | PlayerTurn$ True | CheckSVar$ X | SVarCompare$ GE1 | SubAbility$ DBEffect | SpellDescription$ Exile the top card of your library. Until the end of your next turn, you may play it from exile. Activate only during your turn, and only if an opponent lost life this turn.
+SVar:X:PlayerCountRegisteredOpponents$HighestLifeLostThisTurn
+SVar:DBEffect:DB$ Effect | RememberObjects$ RememberedCard | StaticAbilities$ STPlay | SubAbility$ DBCleanup | ForgetOnMoved$ Exile | Duration$ UntilTheEndOfYourNextTurn
+SVar:STPlay:Mode$ Continuous | MayPlay$ True | Affected$ Card.IsRemembered | AffectedZone$ Exile | Description$ Until the end of your next turn, you may play the exiled card.
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:This enters tapped.\n1, T: Add BR.\n1BR, T: Exile the top card of your library. Until the end of your next turn, you may play it from exile. Activate only during your turn, and only if an opponent lost life this turn.

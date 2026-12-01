@@ -11190,7 +11190,7 @@ tags=ADDED NEW POKEMON
 
 [Magma Sink]
 type=Land - Swamp Mountain
-text=(T: Add B or R.)\nWhen this enters, put a stun counter on a land you control.\nDiscard this: Look at target player’s hand.
+text=(T: Add B or R.)\nWhen this enters, target opponent may draw a card. If they do, they exile a card from their hand at the next end step.\nDiscard this: Scry 2.
 rarity=Rare
 color=MBR
 tags=CHANGED NEW
@@ -11368,7 +11368,7 @@ color=B
 
 [Majestic Vale]
 type=Land - Mountain Forest
-text=(T: Add R or G.)\nWhen this enters, put a stun counter on a land you control.\nDiscard this: Look at target player’s hand.
+text=(T: Add R or G.)\nWhen this enters, target opponent may draw a card. If they do, they exile a card from their hand at the next end step.\nDiscard this: Scry 2.
 rarity=Rare
 color=MRG
 tags=CHANGED NEW

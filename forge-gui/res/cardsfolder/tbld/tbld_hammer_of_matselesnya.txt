@@ -1,0 +1,7 @@
+Name:Hammer of MatSelesnya
+ManaCost:3 G G W
+Types:Sorcery
+K:Convoke
+A:SP$ Token | TokenAmount$ 1 | TokenScript$ tbld_g_5_5_wurm_indomitable | TokenOwner$ You | SubAbility$ DBDraw | SpellDescription$ Create a 5/5 green Wurm token with indomitable. Draw a card.
+SVar:DBDraw:DB$ Draw | NumCards$ 1
+Oracle:Convoke (Your creatures can help cast this. Each creature you tap while casting this pays for 1 or one mana of that creature’s color.)\nCreate a 5/5 green Wurm token with indomitable. (This can’t be blocked by creatures with power 2 or less.)\nDraw a card.

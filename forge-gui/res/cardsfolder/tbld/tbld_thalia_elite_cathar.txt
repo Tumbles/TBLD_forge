@@ -1,0 +1,8 @@
+Name:Thalia Elite Cathar
+ManaCost:1 W W
+Types:Legendary Creature Human Soldier
+PT:2/1
+K:First Strike
+K:Renown:1
+S:Mode$ RaiseCost | ValidCard$ Card.nonCreature | Type$ Spell | Activator$ Player | Amount$ 1 | EffectZone$ Battlefield | IsPresent$ Card.Self+IsRenowned | Description$ As long as this is renowned, noncreature spells cost 1 more.
+Oracle:First strike\nRenown 1 (When this deals combat damage to a player, if it isn’t renowned, put a +1/+1 counter on it and it becomes renowned.)\nAs long as this is renowned, noncreature spells cost 1 more.

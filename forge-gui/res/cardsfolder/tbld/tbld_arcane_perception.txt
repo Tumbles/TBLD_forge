@@ -1,0 +1,5 @@
+Name:Arcane Perception
+ManaCost:U
+Types:Sorcery
+A:SP$ Dig | DigNum$ 4 | ChangeNum$ 1 | Optional$ True | ChangeValid$ Card.nonLand+nonCreature | RestRandomOrder$ True | DestinationZone2$ Library | LibraryPosition2$ -1 | Reveal$ True | SpellDescription$ Look at the top four cards of your library. Reveal up to one nonland, noncreature card from among them and put it into your hand, then put the rest on the bottom of your library in a random order.
+Oracle:Look at the top four cards of your library. Reveal up to one nonland, noncreature card from among them and put it into your hand, then put the rest on the bottom of your library in a random order.

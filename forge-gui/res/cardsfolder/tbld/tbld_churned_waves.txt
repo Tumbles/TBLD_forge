@@ -1,0 +1,11 @@
+Name:Churned Waves
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ This enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigPay | TriggerDescription$ When this enters, you may pay UU. When you do, if this is in play, put target nonland permanent into its owner's library beneath the top three cards. Its controller investigates.
+SVar:TrigPay:DB$ ImmediateTrigger | UnlessCost$ U U | UnlessPayer$ You | UnlessSwitched$ True | Execute$ DBEffect | ConditionDefined$ Self | ConditionPresent$ Card.Self+inZoneBattlefield | TriggerDescription$ When this enters, you may pay UU. When you do, if this is in play, put target nonland permanent into its owner's library beneath the top three cards. Its controller investigates.
+SVar:DBEffect:DB$ ChangeZone | ValidTgts$ Permanent.nonLand | TgtPrompt$ Select target nonland permanent | Origin$ Battlefield | Destination$ Library | LibraryPosition$ 3 | SubAbility$ DBInvestigate
+SVar:DBInvestigate:DB$ Token | TokenScript$ tbld_c_e_clue_scan | TokenOwner$ TargetedController
+A:AB$ Mana | Cost$ T | Produced$ U | SpellDescription$ Add {U}.
+Oracle:This enters tapped.\nWhen this enters, you may pay UU. When you do, if this is in play, put target nonland permanent into its owner’s library beneath the top three cards. Its controller investigates. (They create a Clue enchantment token with “2, Sacrifice this: Scan, then draw a card.”)\nT: Add U.

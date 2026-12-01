@@ -1,0 +1,5 @@
+Name:Soul Dowsing
+ManaCost:U
+Types:Flash Sorcery
+A:SP$ Dig | Defined$ You | DigNum$ 2 | ChangeNum$ 1 | DestinationZone$ Hand | DestinationZone2$ Graveyard | Reveal$ True | SpellDescription$ An opponent looks at the top two cards of your library and reveals one of their choice. Put one of the cards into your hand and the other into your graveyard.
+Oracle:An opponent looks at the top two cards of your library and reveals one of their choice. Put one of the cards into your hand and the other into your graveyard.

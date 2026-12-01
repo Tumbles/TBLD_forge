@@ -1,0 +1,9 @@
+Name:Atlantean Reejery
+ManaCost:1 U U
+Types:Creature Merfolk Knight
+PT:2/2
+T:Mode$ SpellCast | ValidActivatingPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigPump | TriggerDescription$ Whenever you cast a spell, Merfolk you control get +1/+1 this turn.
+SVar:TrigPump:DB$ PumpAll | ValidCards$ Merfolk.YouCtrl | NumAtt$ +1 | NumDef$ +1
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Merfolk.YouCtrl | TriggerZones$ Battlefield | Execute$ TrigUntap | TriggerDescription$ Whenever a Merfolk enters under your control, untap target permanent.
+SVar:TrigUntap:DB$ Untap | ValidTgts$ Permanent | TgtPrompt$ Select target permanent
+Oracle:Whenever you cast a spell, Merfolk you control get +1/+1 this turn.\nWhenever a Merfolk enters under your control, untap target permanent.

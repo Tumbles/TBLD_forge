@@ -1,0 +1,10 @@
+Name:Furnace Fodder
+ManaCost:1 R
+Types:Sorcery
+A:SP$ Charm | Choices$ DBTokens,DBSac
+SVar:DBTokens:DB$ Token | TokenAmount$ 2 | TokenScript$ tbld_r_1_1_goblin_alone | TokenOwner$ You | SpellDescription$ Create two 1/1 red Goblin tokens that can't attack or block alone.
+SVar:DBSac:DB$ Sacrifice | SacValid$ Creature | SacMessage$ creature | RememberSacrificed$ True | SubAbility$ DBReflex | SpellDescription$ Sacrifice a creature. When you do, this deals 3 damage to any target.
+SVar:DBReflex:DB$ ImmediateTrigger | Execute$ TrigDmg | ConditionDefined$ Remembered | ConditionPresent$ Card | SubAbility$ DBCleanup | TriggerDescription$ When you do, this deals 3 damage to any target.
+SVar:TrigDmg:DB$ DealDamage | ValidTgts$ Any | NumDmg$ 3
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:Choose one —\n• Create two 1/1 red Goblin tokens that can’t attack or block alone.\n• Sacrifice a creature. When you do, this deals 3 damage to any target.

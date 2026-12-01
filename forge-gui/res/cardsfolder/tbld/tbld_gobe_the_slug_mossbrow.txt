@@ -1,0 +1,8 @@
+Name:Gobe The Slug Mossbrow
+ManaCost:3 G G
+Types:Legendary Creature Troll
+PT:5/3
+R:Event$ Counter | ValidCard$ Card.Self | ValidSA$ Spell | Layer$ CantHappen | Description$ This spell can't be countered.
+K:Hexproof
+K:Persist
+Oracle:This spell can’t be countered.\nHexproof\nPersist (When this creature dies, if it had no -1/-1 counters on it, return it to the battlefield under its owner’s control with a -1/-1 counter on it.)

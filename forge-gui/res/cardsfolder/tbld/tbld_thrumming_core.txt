@@ -1,0 +1,9 @@
+Name:Thrumming Core
+ManaCost:no cost
+Types:Land Station
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ This enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+A:AB$ Mana | Cost$ T | Produced$ C | SpellDescription$ Add {C}.
+A:AB$ Mana | Cost$ T | Produced$ C | Amount$ 3 | CheckSVar$ X | SVarCompare$ GE3 | SpellDescription$ Add CCC. Activate only if you control three or more Stations with different names.
+SVar:X:Count$Valid Station.YouCtrl$DifferentCardNames
+Oracle:This enters tapped\nT: Add C.\nT: Add CCC. Activate only if you control three or more Stations with different names.

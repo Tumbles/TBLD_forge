@@ -1398,6 +1398,61 @@ Type=Custom_Set
 1428 R Vindictive Changeling
 1429 R Waking Nightmares
 1430 R Wary Cliffrover
+1431 U Myr Sire
+1432 U Mystic Monastery
+1433 U Perilous Myr
+1434 U Sisters of Stone Death
+1435 R Active Eruptions
+1436 R Aetheric Generator
+1437 R Arcane Perception
+1438 R Arcbound Hydra
+1439 R Assassin Squad Ambush
+1440 R Astral Eye
+1441 R Atlantean Reejery
+1442 R Bant Ascendancy
+1443 R Besieged Battlements
+1444 R Blade Projection
+1445 R Capricious Idol
+1446 R Cemetery Hillock
+1447 R Churned Waves
+1448 R Cult Revelroom
+1449 R Devil-Dagger Belligerent
+1450 R Exotic Habitat
+1451 R Fresh Water
+1452 R Frontier Rover
+1453 R Frothy Surf
+1454 R Furnace Fodder
+1455 R Glen Elendra Commando
+1456 R Gobe The Slug Mossbrow
+1457 R Graceful Changeling
+1458 R Grim Revenant
+1459 R Hammer of MatSelesnya
+1460 R Haunted Tomb
+1461 R Highborn Stalker
+1462 R Hunters Bidding
+1463 R Ice Barren Harvester
+1464 R Imperial Coliseum
+1465 R Inception
+1466 R Knight of Nettlerun
+1467 R Magus of the Chalice
+1468 R Majestic Vale
+1469 R Minotaur Younghorn
+1470 R Mogg Tax Collector
+1471 R Mox Pyrite
+1472 R Parasitic Sprouts
+1473 R Positronic Tower
+1474 R Sifara Sunborn
+1475 R Slathering Grave-Troll
+1476 R Somber Pause
+1477 R Soul Dowsing
+1478 R Stitch Cadaver
+1479 R Stitched Thug
+1480 R Teesh Fair Mousemaiden
+1481 R Thalia Elite Cathar
+1482 R Thrumming Core
+1483 R Volcanic Aftershock
+1484 R Wide Open Range
+1485 R Zeal Charm
 F1 L Forest
 F2 L Forest
 F3 L Forest

@@ -1,0 +1,7 @@
+Name:Hunters Bidding
+ManaCost:3 G
+Types:Sorcery
+S:Mode$ ReduceCost | ValidCard$ Card.Self | Type$ Spell | Amount$ 3 | EffectZone$ All | CheckSVar$ RaidTest | Description$ Raid — This costs 3 less if you attacked with a creature this turn.
+SVar:RaidTest:Count$AttackersDeclared
+A:SP$ ChangeZone | Origin$ Library | Destination$ Hand | ChangeType$ Creature | ChangeNum$ 1 | SpellDescription$ Search your library for a creature card, reveal it, and put it into your hand.
+Oracle:Raid — This costs 3 less if you attacked with a creature this turn.\nSearch your library for a creature card, reveal it, and put it into your hand.

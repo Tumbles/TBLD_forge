@@ -1,7 +1,10 @@
 Name:Magma Sink
 ManaCost:no cost
 Types:Land Swamp Mountain
-T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigStun | TriggerDescription$ When this enters, put a stun counter on a land you control.
-SVar:TrigStun:DB$ PutCounter | Choices$ Land.YouCtrl | ChoiceTitle$ Choose a land you control | CounterType$ STUN | CounterNum$ 1
-A:AB$ RevealHand | Cost$ Discard<1/CARDNAME> | ActivationZone$ Hand | ValidTgts$ Player | TgtPrompt$ Select target player | Look$ True | SpellDescription$ Look at target player's hand.
-Oracle:(T: Add B or R.)\nWhen this enters, put a stun counter on a land you control.\nDiscard this: Look at target player’s hand.
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigDraw | TriggerDescription$ When this enters, target opponent may draw a card. If they do, they exile a card from their hand at the next end step.
+SVar:TrigDraw:DB$ Draw | ValidTgts$ Opponent | NumCards$ 1 | OptionalDecider$ Targeted | RememberDrawn$ True | SubAbility$ DBDelay
+SVar:DBDelay:DB$ DelayedTrigger | Mode$ Phase | Phase$ End of Turn | ConditionDefined$ Remembered | ConditionPresent$ Card | ConditionCompare$ GE1 | RememberObjects$ Targeted | Execute$ TrigExile | SubAbility$ DBCleanup | TriggerDescription$ At the next end step, that player exiles a card from their hand.
+SVar:TrigExile:DB$ ChangeZone | Origin$ Hand | Destination$ Exile | DefinedPlayer$ DelayTriggerRemembered | ChangeType$ Card | ChangeNum$ 1 | Hidden$ True | Mandatory$ True | IsCurse$ True
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+A:AB$ Scry | Cost$ Discard<1/CARDNAME> | ActivationZone$ Hand | ScryNum$ 2 | SpellDescription$ Scry 2.
+Oracle:(T: Add B or R.)\nWhen this enters, target opponent may draw a card. If they do, they exile a card from their hand at the next end step.\nDiscard this: Scry 2.

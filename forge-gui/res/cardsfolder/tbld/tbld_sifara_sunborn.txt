@@ -1,0 +1,7 @@
+Name:Sifara Sunborn
+ManaCost:2 W W
+Types:Legendary Creature Elf
+PT:2/2
+T:Mode$ SpellCast | ValidCard$ Creature.faceDown,Creature.sharesCreatureTypeWith Valid Creature.YouCtrl | ValidActivatingPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigDraw | TriggerDescription$ Whenever you cast a face down creature spell or a creature spell that shares a creature type with a creature you control, draw a card.
+SVar:TrigDraw:DB$ Draw | Defined$ You | NumCards$ 1
+Oracle:Whenever you cast a face down creature spell or a creature spell that shares a creature type with a creature you control, draw a card.

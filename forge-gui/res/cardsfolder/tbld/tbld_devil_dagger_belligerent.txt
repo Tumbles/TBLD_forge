@@ -1,0 +1,10 @@
+Name:Devil-Dagger Belligerent
+ManaCost:1 R
+Types:Creature Human Rogue
+PT:2/1
+K:First Strike
+T:Mode$ Attacks | ValidCard$ Card.Self | Execute$ TrigDiscard | TriggerDescription$ Whenever this attacks, you may discard a card. When you do, this deals 2 damage to any target.
+SVar:TrigDiscard:AB$ ImmediateTrigger | Cost$ Discard<1/Card> | Execute$ TrigDmg | TriggerDescription$ You may discard a card. When you do, this deals 2 damage to any target.
+SVar:TrigDmg:DB$ DealDamage | ValidTgts$ Any | NumDmg$ 2
+K:Encore:3 R
+Oracle:First strike\nWhenever this attacks, you may discard a card. When you do, this deals 2 damage to any target.\nEncore 3R (3R, Exile this from your graveyard: For each opponent, create a token copy with haste that attacks them this turn if able. Sacrifice them at the next end step. Can’t be activated at flash speed.)

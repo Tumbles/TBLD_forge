@@ -1,0 +1,8 @@
+Name:Highborn Stalker
+ManaCost:B B
+Types:Flash Creature Vampire Noble
+PT:2/2
+K:Menace
+S:Mode$ Continuous | Affected$ Vampire.attacking+unblocked+YouCtrl | AddPower$ 1 | CheckSVar$ X | SVarCompare$ GE1 | Description$ As long as an opponent has 10 or less life, unblocked attacking Vampires you control get +1/+0.
+SVar:X:PlayerCountOpponents$HasPropertylifeLE10
+Oracle:Menace\nAs long as an opponent has 10 or less life, unblocked attacking Vampires you control get +1/+0.

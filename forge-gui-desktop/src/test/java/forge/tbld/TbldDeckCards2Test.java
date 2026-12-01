@@ -279,7 +279,7 @@ public class TbldDeckCards2Test extends TbldCardTest {
 
     @Test
     public void magmaSink() {
-        stunLand("Magma Sink", "B", "R");
+        opponentDrawLand("Magma Sink", "B", "R");
     }
 
     @Test

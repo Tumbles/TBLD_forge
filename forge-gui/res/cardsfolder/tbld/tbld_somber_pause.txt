@@ -1,0 +1,7 @@
+Name:Somber Pause
+ManaCost:W W
+Types:Flash Sorcery
+K:Buyback:Discard<2/Card>
+A:SP$ Effect | ReplacementEffects$ RPrevent | SpellDescription$ Prevent all damage that would be dealt this turn.
+SVar:RPrevent:Event$ DamageDone | Prevent$ True | ActiveZones$ Command | Description$ Prevent all damage that would be dealt this turn.
+Oracle:Buyback—Discard two cards. (You may discard two cards as you cast this. If you do, put this into your hand as it resolves.)\nPrevent all damage that would be dealt this turn.

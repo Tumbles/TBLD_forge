@@ -1,0 +1,8 @@
+Name:Arcbound Hydra
+ManaCost:X X 3
+Types:Artifact Creature Hydra
+PT:0/0
+K:Affinity:Artifact
+K:Modular:X
+SVar:X:Count$xPaid
+Oracle:Affinity for artifacts (This costs 1 less for each artifact you control.)\nModular X (This enters with X +1/+1 counters on it. When it dies, you may put its +1/+1 counters on target artifact creature.)

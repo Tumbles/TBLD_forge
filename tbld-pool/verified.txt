@@ -5,12 +5,14 @@ Abbot of Keral Keep
 Abzan Ascendancy
 Academy Loremaster
 Academy Nuisance
+Active Eruptions
 Adorned Pouncer
 Aether Hub
 Aether Snap
 Aetherflux Conduit
 Aethergeode Miner
 Aetheric Amplifier
+Aetheric Generator
 Aethertorch Renegade
 Aggressive Mining
 Aid from the Cowl
@@ -45,9 +47,11 @@ Arborback Stomper
 Arc Trail
 Arcane Artisan
 Arcane Flight
+Arcane Perception
 Arcane Sanctum
 Arcbond
 Arcbound Bruiser
+Arcbound Hydra
 Arcbound Worker
 Archemages Academy
 Archweaver
@@ -66,9 +70,12 @@ Ashen Stronghold
 Ashling the Pilgrim
 Ashmaw Tyrant
 Aspect of Hydra
+Assassin Squad Ambush
 Assault Strobe
 Astral Cornucopia
+Astral Eye
 Astral Slide
+Atlantean Reejery
 Atog
 Auger Spree
 Augur of Bolas
@@ -90,6 +97,7 @@ Backstab
 Banishing Light
 Bankrupt in Blood
 Banners Raised
+Bant Ascendancy
 Baral Chief of Compliance
 Barbed Lightning
 Barbed Merfolk
@@ -103,8 +111,8 @@ Battle Screech
 Battlefield Thaumaturge
 Battlegrace Angel
 Battlewise Hoplite
-Bazaar of Urshad
 Bazaar Trademage
+Bazaar of Urshad
 Beamsplitter Mage
 Bearer of Silence
 Bearer of the Heavens
@@ -113,6 +121,7 @@ Beetleback Chief
 Beguiler of Wills
 Beneficent Ancestor
 Benthic Infiltrator
+Besieged Battlements
 Bestial Rancor
 Binding Mummy
 Biovisionary
@@ -120,6 +129,7 @@ Birthing Hulk
 Birthing Slime
 Bishop of Rebirth
 Blade Instructor
+Blade Projection
 Blade-Blizzard Kitsune
 Blanchwood Armor
 Blaze
@@ -180,6 +190,7 @@ Callous Bloodmage
 Callous Oppression
 Campus Renovation
 Candelabra of Tawnos
+Capricious Idol
 Capsize
 Captain Ripley Vance
 Captains Claws
@@ -193,6 +204,7 @@ Cathartic Pyre
 Cathartic Reunion
 Caustic Crawler
 Caustic Tar
+Cemetery Hillock
 Centaur Battlemaster
 Ceremonial Boneyard
 Chain of Lightning
@@ -204,6 +216,7 @@ Chimeric Mass
 Chromanticore
 Chromatic Bauble
 Chronoboost
+Churned Waves
 Circular Logic
 Citadel Siege
 Citywatch Sphinx
@@ -252,6 +265,7 @@ Cryptborn Horror
 Cryptolith Rite
 Crystal Vein
 Culling Drone
+Cult Revelroom
 Cultivate
 Curiosity Charm
 Curious Inquiry
@@ -301,6 +315,7 @@ Desert Cache
 Desolation Twin
 Despark
 Despoiler of Souls
+Devil-Dagger Belligerent
 Devious Cover-Up
 Devour the Weak
 Diabolic Intent
@@ -401,6 +416,7 @@ Evernight Shade
 Exclude
 Execute
 Exhaustion
+Exotic Habitat
 Exotic Orchard
 Expansive Tundra
 Experimental Frenzy
@@ -471,12 +487,15 @@ Foul-Tongue Shriek
 Frantic Salvage
 Frazzle
 Freed from the Real
+Fresh Water
 Frogify
 Frogmite
 From Beyond
 From the Furnace
 Frontier Bivouac
+Frontier Rover
 Frontier Siege
+Frothy Surf
 Full Throttle
 Fulminator Mage
 Funerary Grounds
@@ -484,6 +503,7 @@ Fungal Infection
 Fungal Reaches
 Fungus Gorge
 Furious Spinesplitter
+Furnace Fodder
 Fusion Elemental
 Future Sight
 Gaeas Gift
@@ -517,6 +537,7 @@ Gladecover Scout
 Glare of Subdual
 Glaze Fiend
 Gleam of Battle
+Glen Elendra Commando
 Glimmermoth
 Glimpse of Glory
 Glint Hawk
@@ -531,6 +552,7 @@ Gnawing Vermin
 Go Blank
 Go for Blood
 Go for the Throat
+Gobe The Slug Mossbrow
 Goblin Arsonist
 Goblin Banneret
 Goblin Charbelcher
@@ -553,6 +575,7 @@ Gold Myr
 Goldvein Pick
 Golgari Rot Farm
 Gonti Night Minister
+Graceful Changeling
 Grafted Identity
 Granulate
 Grapple with the Past
@@ -564,6 +587,7 @@ Gray Merchant of Asphodel
 Greenbelt Rampager
 Greenweald Advocate
 Greenweaver Druid
+Grim Revenant
 Grip of Desolation
 Groundswell
 Grove Rumbler
@@ -573,6 +597,7 @@ Gruul Turf
 Guild Globe
 Gurgling Mill
 Hall of Tagsin
+Hammer of MatSelesnya
 Hard Evidence
 Hardened Tactician
 Harpoon Sniper
@@ -580,6 +605,7 @@ Harsh Mentor
 Harvest Season
 Haughty Obstruction
 Haunted Dead
+Haunted Tomb
 Havoc Demon
 Healers Hawk
 Heap Doll
@@ -597,6 +623,7 @@ Hidden Herbalists
 Hidetsugus Second Rite
 High Fae Trickster
 High Priest of Penance
+Highborn Stalker
 Highspire Infusion
 Highway Robbery
 Hijack
@@ -614,10 +641,12 @@ Hound of Griselbrand
 Howl of the Horde
 Hullbreaker Horror
 Hunger of the Howlpack
+Hunters Bidding
 Hunters Mark
 Hussar Patrol
 Hydras Growth
 Hypersonic Dragon
+Ice Barren Harvester
 Ice Float
 Ideas Unbound
 Idol of Oblivion
@@ -627,8 +656,10 @@ Illness in the Ranks
 Illusion of Choice
 Illusionary Armor
 Impact Tremors
+Imperial Coliseum
 Impervious Greatwurm
 In Oketras Name
+Inception
 Increasing Devotion
 Indestructibility
 Indulgent Aristocrat
@@ -678,6 +709,7 @@ Karoo
 Kavu Climber
 Kiki-Jiki Mirror Breaker
 Kiln Fiend
+Knight of Nettlerun
 Knight of New Benalia
 Knight of Old Benalia
 Knowledge is Power
@@ -727,12 +759,14 @@ Magus of Paradox
 Magus of Silent Stone
 Magus of the Bazaar
 Magus of the Blossom
+Magus of the Chalice
 Magus of the Disk
 Magus of the Helm
 Magus of the Library
 Magus of the Tabernacle
 Magus of the Vineyard
 Maim
+Majestic Vale
 Makeshift Munitions
 Mammoth Growth
 Mammoth Umbra
@@ -780,6 +814,7 @@ Mindless Bloodlust
 Minister of Inquiries
 Ministrant of Obligation
 Minotaur Skullcleaver
+Minotaur Younghorn
 Miracle Growth
 Mirror March
 Miscalculation
@@ -789,6 +824,7 @@ Mnemonic Deluge
 Moat of Thorns
 Mob
 Moderation
+Mogg Tax Collector
 Moments Peace
 Monastery Siege
 Monstrify
@@ -804,6 +840,7 @@ Mortify
 Mossborn Hydra
 Mossy Dell
 Mox Bismuth
+Mox Pyrite
 Mudbutton Torchrunner
 Muddle the Mixture
 Muggy Parish
@@ -818,8 +855,10 @@ Myr Galvanizer
 Myr Propagator
 Myr Retriever
 Myr Scrapling
+Myr Sire
 Myr Superion
 Mysterious Disappearance
+Mystic Monastery
 Mystic Reflection
 Mystical Teachings
 Naga Scalesower
@@ -881,9 +920,11 @@ Palace Siege
 Paladin of Atonement
 Paleoloth
 Paragon of Honor
+Parasitic Sprouts
 Pardic Dragon
 Part the Waterveil
 Peema Aether-Seer
+Perilous Myr
 Perilous Predicament
 Perilous Vault
 Perpetual Timepiece
@@ -907,6 +948,7 @@ Plunge into Darkness
 Poison Dart Frog
 Poison the Cup
 Porcelain Legionnaire
+Positronic Tower
 Pounce
 Precognitive Perception
 Predator Dragon
@@ -979,8 +1021,8 @@ Resolute Archangel
 Resurgent Dryad
 Retract
 Retraction Helix
-Return to Nature
 Return Upon the Tide
+Return to Nature
 Revenge of the Rats
 Rewind
 Riddle Gate Gargoyle
@@ -1085,12 +1127,14 @@ Shrivel
 Sibsig Muckdraggers
 Sidisis Faithful
 Siege-Gang Commander
+Sifara Sunborn
 Sifter of Skulls
 Sightless Ghoul
 Sign in Blood
 Silent Skimmer
 Silverclad Ferocidons
 Sinister Edict
+Sisters of Stone Death
 Skaab Ruinator
 Skarrg Goliath
 Skarrgan Firebird
@@ -1104,6 +1148,7 @@ Skittering Infestor
 Skulduggery
 Skullwinder
 Skyshroud Claim
+Slathering Grave-Troll
 Slaughterhorn
 Sleep of the Dead
 Sleuthing Woodsman
@@ -1120,9 +1165,11 @@ Solar Charm
 Solemn Offering
 Solitary Confinement
 Solstice Charm
+Somber Pause
 Song of the Dryads
 Song of the Worldsoul
 Songs of the Damned
+Soul Dowsing
 Soul of Eternity
 Souldrinker
 Soulfire Grand Master
@@ -1167,8 +1214,10 @@ Stealth Mission
 Stern Dismissal
 Stifle
 Stingerfling Spider
+Stitch Cadaver
 Stitch in Time
 Stitched Assistant
+Stitched Thug
 Stitchers Apprentice
 Stitchers Laboratory
 Stitchwing Skaab
@@ -1222,6 +1271,7 @@ Targ Nar Demon-Fang Gnoll
 Tarnished Citadel
 Tattered Apparition
 Taunting Elf
+Teesh Fair Mousemaiden
 Tempest Harvester
 Temple Bell
 Terisiares Devastation
@@ -1229,6 +1279,7 @@ Terminal Agony
 Terrifying Visage
 Terror Tide
 Tethmos High Priest
+Thalia Elite Cathar
 Thassas Rebuff
 Thatcher Revolt
 The Birth of Meletis
@@ -1249,6 +1300,7 @@ Thrashing Brontodon
 Thrill of Possibility
 Thriving Grubs
 Thriving Rats
+Thrumming Core
 Thundering Charge
 Tibalt Sadistic Reprobate
 Tilling Treefolk
@@ -1343,6 +1395,7 @@ Vito Thorn of the Dusk Rose
 Vodalian Mindsinger
 Void Attendant
 Void Snare
+Volcanic Aftershock
 Volcanic Depths
 Voldaren Epicure
 Volley Veteran
@@ -1367,6 +1420,7 @@ Welcome to the Fold
 Werefox Bodyguard
 Whirlwind
 Whisper Blood Liturgist
+Wide Open Range
 Wild Wasteland
 Wildfire
 Wildheart Invoker
@@ -1387,6 +1441,7 @@ Wrench Mind
 Yixilid Silencer
 Young Wolf
 Youthful Valkyrie
+Zeal Charm
 Zen
 Zetalpa Primal Dawn
 Zhur-Taa Ancient

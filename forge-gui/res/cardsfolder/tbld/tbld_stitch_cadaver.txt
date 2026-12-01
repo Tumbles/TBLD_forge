@@ -1,0 +1,8 @@
+Name:Stitch Cadaver
+ManaCost:1 B
+Types:Flash Sorcery
+A:SP$ Token | TokenAmount$ 1 | TokenScript$ b_2_2_zombie_decayed | TokenOwner$ You | SubAbility$ DBDraw | SpellDescription$ Create a 2/2 black Zombie token with decayed. Draw a card and lose 1 life.
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 1 | SubAbility$ DBLose
+SVar:DBLose:DB$ LoseLife | Defined$ You | LifeAmount$ 1
+K:Jump-start
+Oracle:Create a 2/2 black Zombie token with decayed. (It can’t block. When it attacks, sacrifice it at end of combat.)\nDraw a card and lose 1 life.\nJump-start (You may cast this from your graveyard by discarding a card in addition to paying its other costs. Then exile this.)

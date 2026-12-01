@@ -1,0 +1,7 @@
+Name:Imperial Coliseum
+ManaCost:no cost
+Types:Land
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigTreasure | TriggerDescription$ When this enters, target opponent creates a Treasure token.
+SVar:TrigTreasure:DB$ Token | ValidTgts$ Opponent | TokenScript$ c_a_treasure_sac | TokenOwner$ Targeted
+A:AB$ Mana | Cost$ T | Produced$ Any | SpellDescription$ Add one mana of any color.
+Oracle:When this enters, target opponent creates a Treasure token. (It’s an artifact with “T, Sacrifice this: Add one mana of any color.”)\nT: Add one mana of any color.

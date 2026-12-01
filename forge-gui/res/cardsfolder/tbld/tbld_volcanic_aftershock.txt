@@ -1,0 +1,6 @@
+Name:Volcanic Aftershock
+ManaCost:R
+Types:Sorcery
+A:SP$ DamageAll | ValidCards$ Creature.wasDealtDamageThisTurn | ValidPlayers$ Player.wasDealtDamageThisTurn | NumDmg$ 1 | SubAbility$ DBDraw | SpellDescription$ This deals 1 damage to each creature that was dealt damage this turn and to each player that was dealt damage this turn.
+SVar:DBDraw:DB$ Draw | NumCards$ 1 | SpellDescription$ Draw a card.
+Oracle:This deals 1 damage to each creature that was dealt damage this turn and to each player that was dealt damage this turn.\nDraw a card.

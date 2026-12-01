@@ -678,4 +678,44 @@ public abstract class TbldCardTest extends AITest {
         current(c).setDamage(current(c).getNetToughness());
         resolve();
     }
+
+    /** A dual land that lets the opponent draw (then exile a card at the next end step) and has "discard this: scry 2". */
+    protected void opponentDrawLand(final String name, final String a, final String b) {
+        newGame();
+        choices(me).targets = List.of(opp);
+        choices(opp).confirm = true;
+        final Card land = enter(name, me);
+        choices(me).targets = null;
+        AssertJUnit.assertEquals("the opponent drew", 1, count(opp, ZoneType.Hand));
+        AssertJUnit.assertEquals(0, count(opp, ZoneType.Exile));
+        playUntil(opp, PhaseType.UPKEEP);
+        AssertJUnit.assertEquals("exiled a card from their hand at the end step", 1, count(opp, ZoneType.Exile));
+        AssertJUnit.assertEquals(0, count(opp, ZoneType.Hand));
+        final StringBuilder produced = new StringBuilder();
+        for (final SpellAbility m : current(land).getManaAbilities()) {
+            produced.append(m.getManaPart().getOrigProduced()).append('|');
+        }
+        AssertJUnit.assertTrue(produced.toString().contains(a) && produced.toString().contains(b));
+
+        newGame();
+        choices(me).targets = List.of(opp);
+        choices(opp).confirm = false;
+        enter(name, me);
+        AssertJUnit.assertEquals("declined: no draw", 0, count(opp, ZoneType.Hand));
+        playUntil(opp, PhaseType.UPKEEP);
+        AssertJUnit.assertEquals("declined: nothing exiled", 0, count(opp, ZoneType.Exile));
+
+        newGame();
+        final int[] scry = new int[1];
+        game.subscribeToEvents(new Object() {
+            @com.google.common.eventbus.Subscribe
+            public void onScry(final forge.game.event.GameEventScry e) {
+                scry[0] += e.toTop() + e.toBottom();
+            }
+        });
+        final Card c = hand(name, me);
+        activate(c, "Scry");
+        AssertJUnit.assertEquals("discard this: scry 2", 2, scry[0]);
+        AssertJUnit.assertTrue(in(c, ZoneType.Graveyard));
+    }
 }

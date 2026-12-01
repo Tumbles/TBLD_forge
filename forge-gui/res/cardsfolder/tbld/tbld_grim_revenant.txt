@@ -1,0 +1,10 @@
+Name:Grim Revenant
+ManaCost:2 B
+Types:Creature Spirit
+PT:2/2
+K:Flying
+K:Deathtouch
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Creature.!token+Other+YouCtrl | TriggerZones$ Battlefield | Execute$ TrigLose | TriggerDescription$ Whenever another nontoken creature you control dies, target player loses 1 life and draws a card.
+SVar:TrigLose:DB$ LoseLife | ValidTgts$ Player | LifeAmount$ 1 | SubAbility$ DBDraw
+SVar:DBDraw:DB$ Draw | Defined$ Targeted | NumCards$ 1
+Oracle:Flying, deathtouch\nWhenever another nontoken creature you control dies, target player loses 1 life and draws a card.

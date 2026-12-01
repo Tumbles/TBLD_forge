@@ -1,0 +1,10 @@
+Name:Sisters of Stone Death
+ManaCost:B B G G
+Types:Legendary Creature Gorgon
+PT:3/6
+A:AB$ MustBlock | Cost$ G | ValidTgts$ Creature | SpellDescription$ Target creature blocks CARDNAME this turn if able.
+A:AB$ ChooseCard | Cost$ B G | Choices$ Creature.blockingSource,Creature.blockedBySource | ChoiceTitle$ Choose a creature blocking or blocked by this | Mandatory$ True | SubAbility$ DBExile | SpellDescription$ Exile a creature blocking or blocked by this.
+SVar:DBExile:DB$ ChangeZone | Defined$ ChosenCard | Origin$ Battlefield | Destination$ Exile | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearChosenCard$ True
+A:AB$ ChangeZone | Cost$ 2 B | Origin$ Exile | Destination$ Battlefield | ChangeType$ Creature.ExiledWithSource | Hidden$ True | Mandatory$ True | ChangeNum$ 1 | GainControl$ True | SpellDescription$ Put a creature card exiled by this into play under your control.
+Oracle:G: Target creature blocks this creature this turn if able.\nBG: Exile a creature blocking or blocked by this.\n2B: Put a creature card exiled by this into play under your control.

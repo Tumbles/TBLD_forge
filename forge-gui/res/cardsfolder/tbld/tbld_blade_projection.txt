@@ -1,0 +1,11 @@
+Name:Blade Projection
+ManaCost:W
+Types:Enchantment Aura
+K:Enchant creature
+A:SP$ Attach | Cost$ W | ValidTgts$ Creature | AILogic$ Pump
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigDraw | TriggerDescription$ When this enters, draw a card.
+SVar:TrigDraw:DB$ Draw | Defined$ You | NumCards$ 1
+S:Mode$ Continuous | Affected$ Creature.EnchantedBy | AddKeyword$ First Strike | Description$ Enchanted creature has first strike.
+A:AB$ Animate | Cost$ 4 W | Defined$ Self | staticAbilities$ STDouble | Duration$ Permanent | SpellDescription$ This gains "Enchanted creature has double strike."
+SVar:STDouble:Mode$ Continuous | Affected$ Creature.EnchantedBy | AddKeyword$ Double Strike | Description$ Enchanted creature has double strike.
+Oracle:Enchant creature\nWhen this enters, draw a card.\nEnchanted creature has first strike.\n4W: This gains “Enchanted creature has double strike.”

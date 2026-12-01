@@ -1,0 +1,8 @@
+Name:Fresh Water
+ManaCost:U
+Types:Enchantment
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Island.YouCtrl | TriggerZones$ Battlefield | Execute$ TrigDraw | TriggerDescription$ Whenever an Island enters under your control, draw a card, then discard a card.
+SVar:TrigDraw:DB$ Draw | Defined$ You | NumCards$ 1 | SubAbility$ DBDiscard
+SVar:DBDiscard:DB$ Discard | Defined$ You | NumCards$ 1 | Mode$ TgtChoose
+K:TypeCycling:Island:2
+Oracle:Whenever an Island enters under your control, draw a card, then discard a card.\nIslandcycling 2 (2, Discard this: Search your library for an Island card, reveal it, and put it into your hand.)

@@ -1,0 +1,6 @@
+Name:Positronic Tower
+ManaCost:no cost
+Types:Land Station
+A:AB$ Mana | Cost$ T | Produced$ C | SpellDescription$ Add {C}.
+A:AB$ Untap | Cost$ T AddCounter<1/STUN> | ValidTgts$ Land | TgtPrompt$ Select target land | SpellDescription$ Untap target land.
+Oracle:T: Add C.\nT, Put a stun counter on this: Untap target land.

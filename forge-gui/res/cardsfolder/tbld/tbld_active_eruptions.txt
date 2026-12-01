@@ -1,0 +1,13 @@
+Name:Active Eruptions
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ This enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigPay | TriggerDescription$ When this enters, you may pay 5RR. When you do, if this is in play, choose up to three targets. This deals 8 damage to the first target, 4 damage to the second target, and 2 damage to the third target.
+SVar:TrigPay:DB$ ImmediateTrigger | UnlessCost$ 5 R R | UnlessPayer$ You | UnlessSwitched$ True | Execute$ DBEffect | ConditionDefined$ Self | ConditionPresent$ Card.Self+inZoneBattlefield | TriggerDescription$ When this enters, you may pay 5RR. When you do, if this is in play, choose up to three targets. This deals 8 damage to the first target, 4 damage to the second target, and 2 damage to the third target.
+SVar:DBEffect:DB$ DealDamage | ValidTgts$ Any | TargetMin$ 0 | TgtPrompt$ Select any target to deal 8 damage to | NumDmg$ 8 | DamageMap$ True | SubAbility$ DBTwo
+SVar:DBTwo:DB$ DealDamage | ValidTgts$ Any | TargetMin$ 0 | TgtPrompt$ Select another target to deal 4 damage to | NumDmg$ 4 | TargetUnique$ True | SubAbility$ DBThree
+SVar:DBThree:DB$ DealDamage | ValidTgts$ Any | TargetMin$ 0 | TgtPrompt$ Select another target to deal 2 damage to | NumDmg$ 2 | TargetUnique$ True | SubAbility$ DBResolve
+SVar:DBResolve:DB$ DamageResolve
+A:AB$ Mana | Cost$ T | Produced$ R | SpellDescription$ Add {R}.
+Oracle:This enters tapped.\nWhen this enters, you may pay 5RR. When you do, if this is in play, choose up to three targets. This deals 8 damage to the first target, 4 damage to the second target, and 2 damage to the third target.\nT: Add R.

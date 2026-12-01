@@ -1,0 +1,8 @@
+Name:Frothy Surf
+ManaCost:no cost
+Types:Land
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigLose | TriggerDescription$ When this enters, lose 1 life.
+SVar:TrigLose:DB$ LoseLife | Defined$ You | LifeAmount$ 1
+A:AB$ Mana | Cost$ 1 T | Produced$ U U | SpellDescription$ Add {U}{U}.
+A:AB$ Counter | Cost$ U U Discard<1/CARDNAME> | ActivationZone$ Hand | TgtPrompt$ Choose target ability you don't control | ValidTgts$ Card.OppCtrl,Emblem.OppCtrl | TargetType$ Activated,Triggered | SpellDescription$ Counter target ability you don't control.
+Oracle:When this enters, lose 1 life.\n1, T: Add UU.\nUU, Discard this: Counter target ability you don’t control.

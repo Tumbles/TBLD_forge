@@ -138,36 +138,6 @@ public class TbldDeckCards1Test extends TbldCardTest {
 
     // ---- Lands -----------------------------------------------------------------------------------------------
 
-    /** Gurgling Mill and its cycle: the opponent may draw, then exiles a card at the next end step; discard: scry 2. */
-    private void opponentDrawLand(final String name, final String a, final String b) {
-        newGame();
-        choices(me).targets = List.of(opp);
-        choices(opp).confirm = true;
-        final Card land = enter(name, me);
-        choices(me).targets = null;
-        AssertJUnit.assertEquals("the opponent drew", 1, count(opp, ZoneType.Hand));
-        AssertJUnit.assertEquals(0, count(opp, ZoneType.Exile));
-        playUntil(opp, PhaseType.UPKEEP);
-        AssertJUnit.assertEquals("exiled a card from their hand at the end step", 1, count(opp, ZoneType.Exile));
-        AssertJUnit.assertEquals(0, count(opp, ZoneType.Hand));
-        AssertJUnit.assertTrue(produces(land).contains(a) && produces(land).contains(b));
-
-        newGame();
-        choices(me).targets = List.of(opp);
-        choices(opp).confirm = false;
-        enter(name, me);
-        AssertJUnit.assertEquals("declined: no draw", 0, count(opp, ZoneType.Hand));
-        playUntil(opp, PhaseType.UPKEEP);
-        AssertJUnit.assertEquals("declined: nothing exiled", 0, count(opp, ZoneType.Exile));
-
-        newGame();
-        final Scries s = scries();
-        final Card c = hand(name, me);
-        activate(c, "Scry");
-        AssertJUnit.assertEquals("discard this: scry 2", 2, s.total);
-        AssertJUnit.assertTrue(in(c, ZoneType.Graveyard));
-    }
-
     @Test
     public void gurglingMill() {
         opponentDrawLand("Gurgling Mill", "G", "U");

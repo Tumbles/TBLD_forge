@@ -1,0 +1,9 @@
+Name:Bant Ascendancy
+ManaCost:G W U
+Types:Enchantment
+S:Mode$ Continuous | Affected$ Creature.YouCtrl | AddKeyword$ Ward:1 | Description$ Creatures you control have ward 1.
+T:Mode$ Attacks | ValidCard$ Creature.YouCtrl | Alone$ True | TriggerZones$ Battlefield | Execute$ TrigCounter | TriggerDescription$ Whenever a creature you control attacks alone, put a +1/+1 counter on it, then draw a card and gain 3 life.
+SVar:TrigCounter:DB$ PutCounter | Defined$ TriggeredAttackerLKICopy | CounterType$ P1P1 | CounterNum$ 1 | SubAbility$ DBDraw
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 1 | SubAbility$ DBGain
+SVar:DBGain:DB$ GainLife | Defined$ You | LifeAmount$ 3
+Oracle:Creatures you control have ward 1.\nWhenever a creature you control attacks alone, put a +1/+1 counter on it, then draw a card and gain 3 life.

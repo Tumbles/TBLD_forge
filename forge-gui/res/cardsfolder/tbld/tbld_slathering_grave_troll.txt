@@ -1,0 +1,9 @@
+Name:Slathering Grave-Troll
+ManaCost:1 BG BG
+Types:Creature Zombie Troll
+PT:2/2
+K:Dredge:2
+K:Trample
+A:AB$ PutCounter | Cost$ 2 BG Discard<1/Card> | CounterType$ P1P1 | CounterNum$ 2 | SubAbility$ DBRegen | SpellDescription$ Put two +1/+1 counters on this. Regenerate this.
+SVar:DBRegen:DB$ Regenerate | Defined$ Self
+Oracle:Dredge 2 (If you would draw a card, instead you mill two cards instead. If you do, return this card from your graveyard to your hand. Otherwise, draw a card.)\nTrample\n2B/G, Discard a card: Put two +1/+1 counters on this. Regenerate this.

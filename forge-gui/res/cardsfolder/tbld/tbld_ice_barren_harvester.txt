@@ -1,0 +1,11 @@
+Name:Ice Barren Harvester
+ManaCost:B
+Types:Creature Zombie Wizard
+PT:1/1
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ This enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+T:Mode$ Untaps | ValidCard$ Card.Self | Execute$ TrigLose | TriggerDescription$ Whenever this untaps, lose 2 life.
+SVar:TrigLose:DB$ LoseLife | Defined$ You | LifeAmount$ 2
+T:Mode$ Attacks | ValidCard$ Card.Self | Execute$ TrigOpp | TriggerDescription$ Whenever this attacks, each opponent loses 2 life.
+SVar:TrigOpp:DB$ LoseLife | Defined$ Player.Opponent | LifeAmount$ 2
+Oracle:This enters tapped.\nWhenever this untaps, lose 2 life.\nWhenever this attacks, each opponent loses 2 life.

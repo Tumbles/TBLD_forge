@@ -1,0 +1,8 @@
+Name:Perilous Myr
+ManaCost:2
+Types:Artifact Creature Myr
+PT:1/1
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Card.Self | Execute$ TrigDmg | TriggerDescription$ When this dies, it deals 2 damage to any target.
+SVar:TrigDmg:DB$ DealDamage | ValidTgts$ Any | NumDmg$ 2
+A:AB$ Draw | Cost$ 4 Sac<1/CARDNAME> | NumCards$ 1 | SpellDescription$ Draw a card.
+Oracle:When this dies, it deals 2 damage to any target.\n4, Sacrifice this: Draw a card.

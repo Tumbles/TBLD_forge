@@ -1,0 +1,10 @@
+Name:Parasitic Sprouts
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ This enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigPay | TriggerDescription$ When this enters, you may pay GG. When you do, if this is in play, mill ten cards.
+SVar:TrigPay:DB$ ImmediateTrigger | UnlessCost$ G G | UnlessPayer$ You | UnlessSwitched$ True | Execute$ DBEffect | ConditionDefined$ Self | ConditionPresent$ Card.Self+inZoneBattlefield | TriggerDescription$ When this enters, you may pay GG. When you do, if this is in play, mill ten cards.
+SVar:DBEffect:DB$ Mill | Defined$ You | NumCards$ 10
+A:AB$ Mana | Cost$ T | Produced$ G | SpellDescription$ Add {G}.
+Oracle:This enters tapped.\nWhen this enters, you may pay GG. When you do, if this is in play, mill ten cards.\nT: Add G.

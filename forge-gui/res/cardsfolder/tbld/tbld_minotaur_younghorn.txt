@@ -1,0 +1,6 @@
+Name:Minotaur Younghorn
+ManaCost:R
+Types:Creature Minotaur
+PT:1/2
+S:Mode$ Continuous | Affected$ Card.Self | AddPower$ 1 | AddToughness$ 1 | IsPresent$ Creature.attacking+Other+YouCtrl | Description$ This gets +1/+1 as long as you control another attacking creature.
+Oracle:This gets +1/+1 as long as you control another attacking creature.

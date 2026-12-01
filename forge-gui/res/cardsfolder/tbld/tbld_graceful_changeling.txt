@@ -1,0 +1,8 @@
+Name:Graceful Changeling
+ManaCost:1 G
+Types:Creature Shapeshifter
+PT:2/1
+K:Changeling
+S:Mode$ Continuous | Affected$ Card.Self+untapped | AddKeyword$ Hexproof | Description$ This has hexproof as long as it's untapped.
+A:AB$ Mana | Cost$ T | Produced$ Any | SpellDescription$ Add one mana of any color.
+Oracle:Changeling (This is every creature type at all times.)\nThis has hexproof as long as it's untapped.\nT: Add one mana of any color.

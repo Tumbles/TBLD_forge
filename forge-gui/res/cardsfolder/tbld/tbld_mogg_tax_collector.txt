@@ -1,0 +1,7 @@
+Name:Mogg Tax Collector
+ManaCost:1 R W
+Types:Creature Goblin Soldier
+PT:2/2
+T:Mode$ Drawn | ValidCard$ Card | TriggerZones$ Battlefield | Execute$ TrigDiscard | TriggerDescription$ Whenever a player draws a card, they discard a card unless they pay 2.
+SVar:TrigDiscard:DB$ Discard | Defined$ TriggeredPlayer | NumCards$ 1 | Mode$ TgtChoose | UnlessCost$ 2 | UnlessPayer$ TriggeredPlayer
+Oracle:Whenever a player draws a card, they discard a card unless they pay 2.

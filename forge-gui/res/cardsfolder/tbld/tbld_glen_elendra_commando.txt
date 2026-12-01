@@ -1,0 +1,8 @@
+Name:Glen Elendra Commando
+ManaCost:2 U
+Types:Flash Creature Faerie Soldier
+PT:3/1
+K:Flying
+A:AB$ Draw | Cost$ 4 U | NumCards$ 1 | SubAbility$ DBToken | SpellDescription$ Draw a card and create a 1/1 blue Faerie Soldier creature token with flying.
+SVar:DBToken:DB$ Token | TokenAmount$ 1 | TokenScript$ u_1_1_faerie_soldier_flying | TokenOwner$ You
+Oracle:Flying\n4U: Draw a card and create a 1/1 blue Faerie Soldier creature token with flying.

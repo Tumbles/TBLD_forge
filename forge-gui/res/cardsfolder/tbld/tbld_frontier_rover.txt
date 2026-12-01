@@ -1,0 +1,8 @@
+Name:Frontier Rover
+ManaCost:2 G
+Types:Creature Orc Scout Warrior
+PT:2/2
+K:Riot
+T:Mode$ DamageDone | ValidSource$ Card.Self | ValidTarget$ Opponent | TriggerZones$ Battlefield | Execute$ TrigSearch | TriggerDescription$ Whenever this deals damage to an opponent, search your library for a basic-typed land card and put it into play.
+SVar:TrigSearch:DB$ ChangeZone | Origin$ Library | Destination$ Battlefield | ChangeType$ Land.hasABasicLandType | ChangeTypeDesc$ basic-typed land | ChangeNum$ 1
+Oracle:Riot (This enters with your choice of a +1/+1 counter or haste.)\nWhenever this deals damage to an opponent, search your library for a basic-typed land card and put it into play.

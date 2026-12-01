@@ -1,0 +1,10 @@
+Name:Capricious Idol
+ManaCost:1
+Types:Artifact
+A:AB$ Mana | Cost$ T | Produced$ Any | SubAbility$ DBChoose | SpellDescription$ Add one mana of any color. An opponent of your choice gains control of this.
+SVar:DBChoose:DB$ ChoosePlayer | Defined$ You | Choices$ Player.Opponent | SubAbility$ DBGain
+SVar:DBGain:DB$ GainControl | Defined$ Self | NewController$ ChosenPlayer | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearChosenPlayer$ True
+A:AB$ ExchangeControl | Cost$ 4 T | Defined$ Self | ValidTgts$ Permanent.nonLand+Other | TgtPrompt$ Select target nonland permanent | SubAbility$ DBUntap | SpellDescription$ Exchange control of this and target nonland permanent. Untap this.
+SVar:DBUntap:DB$ Untap | Defined$ Self
+Oracle:T: Add one mana of any color. An opponent of your choice gains control of this.\n4, T: Exchange control of this and target nonland permanent. Untap this.
