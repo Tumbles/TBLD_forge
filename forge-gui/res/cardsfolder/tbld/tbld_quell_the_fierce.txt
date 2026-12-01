@@ -1,0 +1,5 @@
+Name:Quell the Fierce
+ManaCost:U
+Types:Flash Sorcery
+A:SP$ Counter | TargetType$ Spell | ValidTgts$ Card.Red,Card.Green | TgtPrompt$ Select target red or green spell | UnlessCost$ 2 | SpellDescription$ Counter target red or green spell unless its controller pays 2.
+Oracle:Counter target red or green spell unless its controller pays 2.

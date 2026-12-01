@@ -1,0 +1,8 @@
+Name:Ordruun Mentor
+ManaCost:2 RW
+Types:Creature Minotaur Soldier
+PT:3/2
+K:Mentor
+T:Mode$ AttackersDeclared | AttackingPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigPump | TriggerDescription$ Whenever you attack, target attacking creature gains first strike this turn.
+SVar:TrigPump:DB$ Pump | ValidTgts$ Creature.attacking | TgtPrompt$ Select target attacking creature | KW$ First Strike
+Oracle:Mentor (Whenever this attacks, put a +1/+1 counter on target attacking creature with lesser power.)\nWhenever you attack, target attacking creature gains first strike this turn.

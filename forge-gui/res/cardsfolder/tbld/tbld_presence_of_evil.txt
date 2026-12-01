@@ -1,0 +1,6 @@
+Name:Presence of Evil
+ManaCost:3 B B
+Types:Sorcery
+A:SP$ LoseLife | ValidTgts$ Player | TgtPrompt$ Select target player | LifeAmount$ 6 | SpellDescription$ Target player loses 6 life.
+K:Transmute:B B
+Oracle:Target player loses 6 life.\nTransmute BB (BB, Exile this from your hand: Search your library for a card with the same mana value as this, reveal it, and put it into your hand. Can’t transmute at flash speed.)

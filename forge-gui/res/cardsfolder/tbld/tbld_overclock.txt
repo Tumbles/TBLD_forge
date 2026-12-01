@@ -1,0 +1,6 @@
+Name:Overclock
+ManaCost:5 U U
+Types:Sorcery
+K:Affinity:Artifact
+A:SP$ AddTurn | ValidTgts$ Player | TgtPrompt$ Select target player | NumTurns$ 1 | SpellDescription$ Target player takes an extra turn after this one.
+Oracle:Affinity for artifacts (This costs 1 less for each artifact you control.)\nTarget player takes an extra turn after this one.

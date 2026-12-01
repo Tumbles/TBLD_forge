@@ -1,0 +1,8 @@
+Name:Myr Winnower
+ManaCost:2
+Types:Artifact Creature Myr
+PT:1/1
+A:AB$ PutCounter | Cost$ T | SorcerySpeed$ True | Defined$ Self | CounterType$ P1P1 | CounterNum$ 1 | SpellDescription$ Put a +1/+1 counter on this. Can’t be activated at flash speed.
+T:Mode$ Taps | ValidCard$ Card.Self | TriggerZones$ Battlefield | OptionalDecider$ You | Execute$ TrigSac | TriggerDescription$ Whenever this becomes tapped, you may sacrifice an artifact. If you do, put a +1/+1 counter on this.
+SVar:TrigSac:AB$ PutCounter | Cost$ Sac<1/Artifact> | Defined$ Self | CounterType$ P1P1 | CounterNum$ 1
+Oracle:T: Put a +1/+1 counter on this. Can’t be activated at flash speed.\nWhenever this becomes tapped, you may sacrifice an artifact. If you do, put a +1/+1 counter on this.

@@ -1,0 +1,9 @@
+Name:Nightveil Transmutation
+ManaCost:B
+Types:Sorcery
+A:SP$ ChangeZone | Origin$ Hand | Destination$ Exile | ChangeType$ Card | ChangeNum$ 1 | Hidden$ True | Mandatory$ True | RememberChanged$ True | SubAbility$ DBSearch | SpellDescription$ Exile a card from your hand. If you do, search your library for a card with the same mana value as that card, reveal it, and put it into your hand.
+SVar:DBSearch:DB$ ChangeZone | Origin$ Library | Destination$ Hand | ChangeType$ Card.cmcEQX | ChangeNum$ 1 | Reveal$ True | ConditionDefined$ Remembered | ConditionPresent$ Card | ConditionCompare$ GE1 | SubAbility$ DBCleanup
+SVar:X:Remembered$CardManaCost
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+K:Flashback:U B
+Oracle:Exile a card from your hand. If you do, search your library for a card with the same mana value as that card, reveal it, and put it into your hand.\nFlashback UB (You may cast this from your graveyard for its flashback cost. Then exile it.)

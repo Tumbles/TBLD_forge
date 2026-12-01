@@ -1,0 +1,11 @@
+Name:Primal Challenge
+ManaCost:G
+Types:Sorcery
+K:Multikicker:1 G
+A:SP$ TargetOnly | ValidTgts$ Creature.YouCtrl | TgtPrompt$ Select target creature you control | SubAbility$ DBRepeat | SpellDescription$ Double the power of target creature you control once this turn for each time this was kicked. Then it fights up to one target creature you don’t control.
+SVar:DBRepeat:DB$ Repeat | MaxRepeat$ K | RepeatSubAbility$ DBDouble | SubAbility$ DBFight
+SVar:K:Count$TimesKicked
+SVar:DBDouble:DB$ Pump | Defined$ ParentTarget | NumAtt$ +P
+SVar:P:Targeted$CardPower
+SVar:DBFight:DB$ Fight | Defined$ ParentTarget | ValidTgts$ Creature.YouDontCtrl | TgtPrompt$ Select up to one target creature you don’t control | TargetMin$ 0 | TargetMax$ 1
+Oracle:Multikicker 1G (You may pay an additional 1G any number of times as you cast this.)\nDouble the power of target creature you control once this turn for each time this was kicked. Then it fights up to one target creature you don’t control.

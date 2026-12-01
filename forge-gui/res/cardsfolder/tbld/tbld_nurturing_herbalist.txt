@@ -1,0 +1,7 @@
+Name:Nurturing Herbalist
+ManaCost:GW GW
+Types:Creature Human Shaman
+PT:1/2
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigPut | TriggerDescription$ When this enters, put a +1/+1 counter on each of up to two other target creatures.
+SVar:TrigPut:DB$ PutCounter | ValidTgts$ Creature.Other | TgtPrompt$ Select up to two other target creatures | TargetMin$ 0 | TargetMax$ 2 | CounterType$ P1P1 | CounterNum$ 1
+Oracle:When this enters, put a +1/+1 counter on each of up to two other target creatures.

@@ -1,0 +1,11 @@
+Name:Nezumi Bandit
+ManaCost:1 B
+Types:Creature Rat Rogue
+PT:1/1
+K:Skulk
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Any | ValidCard$ Card.Self | Execute$ TrigCharm | TriggerDescription$ When this leaves play, choose one -
+SVar:TrigCharm:DB$ Charm | Choices$ DBDraw,DBDiscard
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 1 | SubAbility$ DBLose | SpellDescription$ Draw a card and lose 1 life.
+SVar:DBLose:DB$ LoseLife | Defined$ You | LifeAmount$ 1
+SVar:DBDiscard:DB$ Discard | ValidTgts$ Player | TgtPrompt$ Select target player | NumCards$ 1 | Mode$ TgtChoose | SpellDescription$ Target player discards a card.
+Oracle:Skulk (This can't be blocked by creatures with greater power.)\nWhen this leaves play, choose one -\n• Draw a card and lose 1 life.\n• Target player discards a card.

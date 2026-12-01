@@ -1,0 +1,9 @@
+Name:Moira Agent of the Fates
+ManaCost:B B
+Types:Legendary Creature Wizard
+PT:2/2
+T:Mode$ SpellCast | ValidActivatingPlayer$ You | TargetsValid$ Card.Self | TriggerZones$ Battlefield | Execute$ TrigCharm | TriggerDescription$ Heroic — Whenever you cast a spell that targets this, choose one —
+SVar:TrigCharm:DB$ Charm | Choices$ DBSac,DBDiscard
+SVar:DBSac:DB$ Sacrifice | Defined$ Player.Opponent | SacValid$ Creature | SpellDescription$ Each opponent sacrifices a creature.
+SVar:DBDiscard:DB$ Discard | Defined$ Player.Opponent | NumCards$ 1 | Mode$ TgtChoose | SpellDescription$ Each opponent discards a card.
+Oracle:Heroic — Whenever you cast a spell that targets this, choose one —\n• Each opponent sacrifices a creature.\n• Each opponent discards a card.

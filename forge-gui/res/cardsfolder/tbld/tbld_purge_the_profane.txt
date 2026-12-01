@@ -1,0 +1,7 @@
+Name:Purge the Profane
+ManaCost:W B
+Types:Sorcery
+K:Rebound
+A:SP$ Discard | ValidTgts$ Player | TgtPrompt$ Select target player | NumCards$ 1 | Mode$ TgtChoose | SubAbility$ DBGain | SpellDescription$ Target player discards a card. Gain 1 life.
+SVar:DBGain:DB$ GainLife | Defined$ You | LifeAmount$ 1
+Oracle:Target player discards a card.\nGain 1 life.\nRebound (If you cast this from your hand, exile it as it resolves. At your next upkeep, you may cast this from exile without paying its mana cost.)

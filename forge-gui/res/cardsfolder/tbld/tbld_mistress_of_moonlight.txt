@@ -1,0 +1,8 @@
+Name:Mistress of Moonlight
+ManaCost:B
+Types:Creature Elf Vampire Shaman
+PT:1/1
+K:Lifelink
+A:AB$ LoseLife | Cost$ 3 B | ValidTgts$ Player | LifeAmount$ 2 | SubAbility$ DBGain | SpellDescription$ Target player loses 2 life and you gain 2 life.
+SVar:DBGain:DB$ GainLife | Defined$ You | LifeAmount$ 2
+Oracle:Lifelink\n3B: Target player loses 2 life and you gain 2 life.

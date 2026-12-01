@@ -1,0 +1,7 @@
+Name:Night Call
+ManaCost:B B R
+Types:Sorcery
+A:SP$ ChangeZone | ValidTgts$ Creature.YouOwn | TgtPrompt$ Select target creature card in your graveyard | TgtZone$ Graveyard | Origin$ Graveyard | Destination$ Battlefield | WithCountersType$ TIME | WithCountersAmount$ 2 | RememberChanged$ True | SubAbility$ DBAnimate | SpellDescription$ Return target creature card from your graveyard to play with two time counters. It gains haste and vanishing. (At your upkeep, remove a time counter from it. When the last is removed, sacrifice it.)
+SVar:DBAnimate:DB$ Animate | Defined$ Remembered | Keywords$ Haste & Vanishing:2 | Duration$ Permanent | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:Return target creature card from your graveyard to play with two time counters. It gains haste and vanishing. (At your upkeep, remove a time counter from it. When the last is removed, sacrifice it.)

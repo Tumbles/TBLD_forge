@@ -1,0 +1,8 @@
+Name:Patrol Walker
+ManaCost:1
+Types:Artifact Vehicle
+PT:4/3
+K:Vigilance
+K:Crew:3
+K:Cycling:2
+Oracle:Vigilance\nCrew 3 (Tap any number of creatures you control with total power 3 or greater: This becomes an artifact creature this turn.)\nCycling 2 (2, Discard this: Draw a card.)

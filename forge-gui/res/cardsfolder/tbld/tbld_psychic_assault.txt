@@ -1,0 +1,9 @@
+Name:Psychic Assault
+ManaCost:B
+Types:Sorcery
+A:SP$ RevealHand | ValidTgts$ Player | TgtPrompt$ Select target player | Look$ True | SubAbility$ DBDiscard | SpellDescription$ Look at target player's hand. They discard a card.
+SVar:DBDiscard:DB$ Discard | Defined$ Targeted | NumCards$ 1 | Mode$ TgtChoose
+A:AB$ NameCard | Cost$ 2 B B ExileFromGrave<1/CARDNAME> | ActivationZone$ Graveyard | PlayerTurn$ True | Defined$ You | SubAbility$ DBDiscardAll | SpellDescription$ Choose a card name. Target player reveals their hand and discards all cards with that name. Activate only during your turn.
+SVar:DBDiscardAll:DB$ Discard | ValidTgts$ Player | TgtPrompt$ Select target player | Mode$ RevealDiscardAll | DiscardValid$ Card.NamedCard | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearNamedCard$ True
+Oracle:Look at target player's hand. They discard a card.\n2BB, Exile this from your graveyard: Choose a card name. Target player reveals their hand and discards all cards with that name. Activate only during your turn.

@@ -1,0 +1,6 @@
+Name:Nippy Breeze
+ManaCost:U
+Types:Flash Sorcery
+A:SP$ Counter | TargetType$ Spell | ValidTgts$ Card.Red,Card.Green | TgtPrompt$ Select target red or green spell | UnlessCost$ 1 | SubAbility$ DBDraw | SpellDescription$ Counter target red or green spell unless its controller pays 1.
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 1 | SpellDescription$ Draw a card.
+Oracle:Counter target red or green spell unless its controller pays 1.\nDraw a card.

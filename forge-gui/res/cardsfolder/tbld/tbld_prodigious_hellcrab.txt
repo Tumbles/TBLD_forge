@@ -1,0 +1,11 @@
+Name:Prodigious Hellcrab
+ManaCost:6 U
+Types:Creature Crab
+PT:6/7
+T:Mode$ Attacks | ValidCard$ Card.Self | Execute$ TrigMill | TriggerDescription$ Whenever this attacks, each player mills seven cards.
+SVar:TrigMill:DB$ Mill | Defined$ Player | NumCards$ 7
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Card.Self | Execute$ TrigDraw | TriggerDescription$ When this dies, draw a card.
+SVar:TrigDraw:DB$ Draw | Defined$ You | NumCards$ 1
+K:Cycling:2
+SVar:HasAttackEffect:TRUE
+Oracle:Whenever this attacks, each player mills seven cards.\nWhen this dies, draw a card.\nCycling 2 (2, Discard this: Draw a card.)

@@ -12022,7 +12022,7 @@ tags=PLUSCOUNTER OOZE
 cost=2RG
 type=Legendary Creature - Elf Shaman
 pt=4/4
-text=You may play an additional land on each of your turns.\nR/GR/G, Return a land you control to its owner’s hand: Target attacking creature gets +1/+0 and gains trample this turn.
+text=You may play an additional land on each of your turns.\nRG, Return a land you control to its owner’s hand: Target creature gains trample this turn.
 rarity=Uncommon
 color=MRG
 tags=RAMP
@@ -12316,7 +12316,7 @@ tags=ADDED NEW
 
 [Moldering Corpus]
 type=Land - Swamp Forest
-text=(T: Add B or G.)\nWhen this enters, put a stun counter on a land you control. (If a permanent with a stun counter would become untapped, remove one from it instead.)\nDiscard this: Scry 2.
+text=(T: Add B or G.)\nWhen this enters, put a stun counter on a land you control. (If a permanent with a stun counter would become untapped, remove one from it instead.)\nDiscard this: Look at target player’s hand.
 rarity=Rare
 color=M
 tags=ADDED NEW
@@ -14312,7 +14312,7 @@ tags=MERFOLK ZOMBIE VAMPIRE GOBLIN ANGEL RAT ELF SPIRIT MYR DRAGON OOZE MINOTAUR
 cost=BB
 type=Creature - Demon
 pt=5/3
-text=At your upkeep, discard a card. If you can't, lose 2 life.
+text=At your upkeep, discard a card at random. If you can’t, tap this and lose 1 life.
 rarity=Rare
 color=B
 
@@ -15496,7 +15496,7 @@ tags=MERFOLK
 [Purge the Profane]
 cost=WB
 type=Sorcery
-text=Target player discards a card and you gain 1 life.\nRebound (If you cast this from your hand, exile it as it resolves. At your next upkeep, you may cast this from exile without paying its mana cost.)
+text=Target player discards a card.\nGain 1 life.\nRebound (If you cast this from your hand, exile it as it resolves. At your next upkeep, you may cast this from exile without paying its mana cost.)
 rarity=Uncommon
 color=MWB
 

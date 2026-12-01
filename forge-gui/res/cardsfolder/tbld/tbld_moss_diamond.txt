@@ -1,0 +1,10 @@
+Name:Moss Diamond
+ManaCost:2
+Types:Artifact
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ This enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+K:Indestructible
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigSac | TriggerDescription$ When this enters, sacrifice a land.
+SVar:TrigSac:DB$ Sacrifice | Defined$ You | SacValid$ Land | Amount$ 1
+A:AB$ Mana | Cost$ T | Produced$ G | Amount$ 2 | SpellDescription$ Add GG.
+Oracle:This enters tapped.\nIndestructible\nWhen this enters, sacrifice a land.\nT: Add GG.

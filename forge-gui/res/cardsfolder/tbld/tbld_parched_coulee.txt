@@ -1,0 +1,10 @@
+Name:Parched Coulee
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplaceWith$ LandTapped | ReplacementResult$ Updated | Description$ This enters tapped unless you control two or more basic-typed lands.
+SVar:LandTapped:DB$ Tap | Defined$ Self | ETB$ True | ConditionCheckSVar$ X | ConditionSVarCompare$ LE1
+SVar:X:Count$Valid Land.YouCtrl+hasABasicLandType
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigGain | TriggerDescription$ When this enters, gain 1 life.
+SVar:TrigGain:DB$ GainLife | Defined$ You | LifeAmount$ 1
+A:AB$ Mana | Cost$ T | Produced$ Combo U R | SpellDescription$ Add U or R.
+Oracle:This enters tapped unless you control two or more basic-typed lands.\nWhen this enters, gain 1 life.\nT: Add U or R.

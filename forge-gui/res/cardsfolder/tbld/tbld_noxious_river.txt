@@ -1,0 +1,9 @@
+Name:Noxious River
+ManaCost:no cost
+Types:Land Island Swamp
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigCharm | TriggerDescription$ When this enters, choose one —
+SVar:TrigCharm:DB$ Charm | Choices$ DBStun,DBLose
+SVar:DBStun:DB$ PutCounter | Defined$ Self | CounterType$ STUN | CounterNum$ 2 | SpellDescription$ Put two stun counters on this.
+SVar:DBLose:DB$ LoseLife | Defined$ You | LifeAmount$ 5 | SpellDescription$ Lose 5 life.
+A:AB$ GainLife | Cost$ Discard<1/CARDNAME> | ActivationZone$ Hand | LifeAmount$ 2 | SpellDescription$ Gain 2 life.
+Oracle:(T: Add U or B.)\nWhen this enters, choose one —\n• Put two stun counters on this.\n• Lose 5 life.\nDiscard this: Gain 2 life.

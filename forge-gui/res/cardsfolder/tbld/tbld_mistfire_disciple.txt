@@ -1,0 +1,9 @@
+Name:Mistfire Disciple
+ManaCost:1 U
+Types:Creature Human Monk
+PT:2/2
+T:Mode$ SpellCast | ValidCard$ Card.nonCreature | ValidActivatingPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigCharm | TriggerDescription$ Whenever you cast a noncreature spell, choose one -
+SVar:TrigCharm:DB$ Charm | Choices$ DBPumpSelf,DBFlying
+SVar:DBPumpSelf:DB$ Pump | Defined$ Self | NumAtt$ +1 | NumDef$ +1 | SpellDescription$ This gets +1/+1 this turn.
+SVar:DBFlying:DB$ Pump | ValidTgts$ Creature | KW$ Flying | SpellDescription$ Target creature gains flying this turn.
+Oracle:Whenever you cast a noncreature spell, choose one -\n• This gets +1/+1 this turn.\n• Target creature gains flying this turn.

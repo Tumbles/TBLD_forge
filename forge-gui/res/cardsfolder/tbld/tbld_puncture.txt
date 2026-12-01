@@ -1,0 +1,5 @@
+Name:Puncture
+ManaCost:2R 2R
+Types:Flash Sorcery
+A:SP$ DealDamage | ValidTgts$ Creature | TgtPrompt$ Select target creature | NumDmg$ 4 | SpellDescription$ This deals 4 damage to target creature.
+Oracle:This deals 4 damage to target creature.

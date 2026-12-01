@@ -1,0 +1,7 @@
+Name:Palladium Myr
+ManaCost:3
+Types:Artifact Creature Myr
+PT:2/2
+S:Mode$ ReduceCost | ValidCard$ Card.Self | Type$ Spell | Amount$ 1 | EffectZone$ All | Condition$ Metalcraft | Description$ Metalcraft - This costs 1 less if you control three or more artifacts.
+A:AB$ Mana | Cost$ T | Produced$ C | Amount$ 2 | SpellDescription$ Add CC.
+Oracle:Metalcraft - This costs 1 less if you control three or more artifacts.\nT: Add CC.

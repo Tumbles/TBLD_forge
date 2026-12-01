@@ -1086,10 +1086,13 @@ Midnight Ride
 Mighty Beetle
 Millstone
 Miming Slime
+Mina and Denn Wildborn
 Mind Funeral
+Mindcrank
 Mindleech Ghoul
 Mindless Bloodlust
 Mindmelt
+Mindscape
 Minister of Inquiries
 Ministrant of Obligation
 Minotaur Skullcleaver
@@ -1099,6 +1102,8 @@ Mirror March
 Misappropriation
 Miscalculation
 Mist Intruder
+Mistfire Disciple
+Mistress of Moonlight
 Mizzium Mortars
 Mnemonic Deluge
 Moat of Thorns
@@ -1106,7 +1111,11 @@ Mob
 Moderation
 Mogg Conscript
 Mogg Tax Collector
+Mogiss Chosen
+Moira Agent of the Fates
+Moldering Corpus
 Molten Slagheap
+Moltensteel Hellkite
 Moments Peace
 Monastery Siege
 Monstrify
@@ -1123,8 +1132,10 @@ Mortal Fate
 Mortals Ardor
 Mortify
 Mortiloth
+Moss Diamond
 Mossborn Hydra
 Mossy Dell
+Mox Amber
 Mox Bismuth
 Mox Pyrite
 Mox Tantalite
@@ -1147,6 +1158,7 @@ Myr Scrapling
 Myr Servitor
 Myr Sire
 Myr Superion
+Myr Winnower
 Mysterious Disappearance
 Mystic Monastery
 Mystic Reflection
@@ -1160,16 +1172,22 @@ Navigators Bauble
 Near-Death Experience
 Nearheath Chaplain
 Necrogen Catalyst
+Necropouncer
 Nephalia Academy
 Nessian Wilds
 Neutralizing Blast
 Nevermore
 New Perspectives
+Nezumi Bandit
 Nezumi Ronin
+Night Call
+Nightveil Aristocrat
+Nightveil Transmutation
 Nim Lasher
 Nimble Amalgam
 Nimble Larcenist
 Ninja of the Deep Hours
+Nippy Breeze
 Nishoba Brawler
 Nissa Revane Animist
 Niv-Mizzet Izzet Parun
@@ -1180,8 +1198,10 @@ Nomad Outpost
 Noose Constrictor
 Norns Disdain
 Novijen Sages
+Noxious River
 Nullmage Shepherd
 Nullpriest of Oblivion
+Nurturing Herbalist
 Nyleas Colossus
 Nyx Channeler
 Nyxborn Hydra
@@ -1195,6 +1215,7 @@ Obeka Brute Chronologist
 Occlude
 Oceanic Trench
 Ochran Assassin
+Official Bribe
 Ojutai Exemplars
 Okiba-Gang Shinobi
 Omega Myr
@@ -1203,22 +1224,28 @@ Oobo Traveler
 Oona Mother of all Fae
 Open Grave
 Opulent Palace
+Oracles Wand
 Oran-Rief Ooze
 Ordeal of Erebos
 Ordeal of Heliod
 Ordeal of Nylea
 Ordeal of Purphoros
 Ordeal of Thassa
+Ordruun Mentor
 Oreskos Vale
 Ornithopter
 Orochi Merge-Keeper
 Orzhov Basilica
 Orzhov Enforcer
+Oust from the Vault
 Out of Air
+Outback Mesa
 Outcaster Trailblazer
+Outplay
 Outpost Siege
 Outpost Treefort
 Over the Edge
+Overclock
 Overgrown Crypt
 Overgrowth
 Overwhelm
@@ -1228,26 +1255,35 @@ Palace Siege
 Paladin of Atonement
 Paleoloth
 Palesun Catalyst
+Pall of Death
+Palladium Myr
 Paradise Mantle
 Paragon of Honor
+Parasitic Contortion
 Parasitic Sprouts
+Parched Coulee
 Pardic Dragon
 Part the Waterveil
 Patience Charm
+Patrol Walker
 Peat Sump
 Peema Aether-Seer
 Pelagic Peddler
 Pelios Managorger
+Penetrator Tank
 Perilous Myr
 Perilous Predicament
 Perilous Vault
 Perish Song
 Pernicious Hoodlum
+Pernicious One
 Perpetual Timepiece
 Persistent Petitioners
+Peruse
 Pestermite
 Pestilence
 Pestilence Demon
+Petrified Field
 Phalanx Leader
 Phantasmal Dreadmaw
 Phantom Carriage
@@ -1282,29 +1318,42 @@ Precognitive Perception
 Predator Dragon
 Predators Instinct
 Premonition
+Presence of Evil
 Pressure Point
 Prey Upon
+Prickly Gulch
 Priest of the Blood Rite
+Primal Challenge
 Primal Prayers
 Primeval Hydra
+Primeval Tar Pit
 Primitive Den
 Prismatic Lens
+Prismite
 Pristine Talisman
+Prodigious Hellcrab
 Profound Journey
 Prolific Necromancer
 Prophesied Calamity
 Prophet of Distortion
 Prophetic Flamespeaker
 Prosperous Thief
+Psionic Ploy
+Psychic Assault
 Psychic Heist
 Psychic Surgery
 Psychobstruct
 Public Outburst
 Pulse Tracker
 Pulverizer Exarch
+Pump It Up
+Puncture
 Purelight Cleric
+Puresight Merrow
+Purge the Profane
 Purloin
 Putrefy
+Putrid Crony
 Putrid Goblin
 Putrid Leech
 Pyre of Heroes
@@ -1315,6 +1364,7 @@ Quakestep Behemoth
 Quasiduplicate
 Queen of the Hive
 Queens Agent
+Quell the Fierce
 Quiet Space
 Quilled Sliver
 Qumulox

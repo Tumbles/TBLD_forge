@@ -1,0 +1,8 @@
+Name:Mindcrank
+ManaCost:2
+Types:Artifact
+A:AB$ Effect | Cost$ T | ValidTgts$ Opponent | TgtPrompt$ Select target opponent | RememberObjects$ Targeted | Triggers$ TrigLife | SpellDescription$ Whenever target opponent loses life this turn, they mill three times that many cards.
+SVar:TrigLife:Mode$ LifeLost | ValidPlayer$ Player.IsRemembered | Execute$ TrigMill | TriggerDescription$ Whenever target opponent loses life this turn, they mill three times that many cards.
+SVar:TrigMill:DB$ Mill | Defined$ TriggeredPlayer | NumCards$ X
+SVar:X:TriggerCount$LifeAmount/Times.3
+Oracle:T: Whenever target opponent loses life this turn, they mill three times that many cards. (Damage causes loss of life.)

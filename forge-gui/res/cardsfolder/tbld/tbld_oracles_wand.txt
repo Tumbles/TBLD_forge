@@ -1,0 +1,6 @@
+Name:Oracles Wand
+ManaCost:1 U
+Types:Artifact
+A:AB$ ChangeZone | Cost$ T Sac<1/CARDNAME> | ValidTgts$ Permanent.nonLand | TgtPrompt$ Select target nonland permanent | Origin$ Battlefield | Destination$ Hand | SpellDescription$ Return target nonland permanent to its owner’s hand.
+A:AB$ RearrangeTopOfLibrary | Cost$ U T | SorcerySpeed$ True | NumCards$ 3 | MayShuffle$ True | SpellDescription$ Look at the top three cards of your library, then put them back in any order. You may shuffle. Can’t be activated at flash speed.
+Oracle:T, Sacrifice this: Return target nonland permanent to its owner’s hand.\nU, T: Look at the top three cards of your library, then put them back in any order. You may shuffle. Can’t be activated at flash speed.

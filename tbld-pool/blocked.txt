@@ -89,3 +89,5 @@ Morphic Pool | "a player of your choice adds" as a mana ability (a choice with n
 Pillar of the Paruns | "or to activate an emblem's ability" mana restriction not expressible; untestable
 Coldwater Paladin | "This can only attack or block alone" is ambiguous (may it be joined by others? may others join its block?); not scripted until Brett says
 Aetherworks Reactor | picture says "You get EE (three energy counters)": two symbols but "three"; not scripted until Brett says
+Nyxflare | its mana can't be used to pay generic mana costs, and Forge's mana restrictions can't say that
+Primordial Embrace | entwined, the creature it sacrifices is read without the +1/+1 counter its first mode put on it (draws 6, not 7); the engine's last-known power lags counters put in the same resolution

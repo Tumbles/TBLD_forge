@@ -1,0 +1,8 @@
+Name:Oust from the Vault
+ManaCost:2 U U
+Types:Flash Sorcery
+S:Mode$ AlternativeCost | ValidSA$ Spell.Self | EffectZone$ All | Cost$ Sac<2/Treasure/Treasure> | Description$ You may sacrifice two Treasures rather than pay this spell's mana cost.
+A:SP$ Counter | TargetType$ Spell | ValidTgts$ Card.nonArtifact | TgtPrompt$ Select target nonartifact spell | SubAbility$ DBDraw | SpellDescription$ Counter target nonartifact spell.
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 1 | SubAbility$ DBTreasure | SpellDescription$ Draw a card.
+SVar:DBTreasure:DB$ Token | TokenScript$ c_a_treasure_sac | TokenOwner$ You | SpellDescription$ Create a Treasure token.
+Oracle:You may sacrifice two Treasures rather than pay this spell's mana cost.\nCounter target nonartifact spell.\nDraw a card.\nCreate a Treasure token.

@@ -1,0 +1,6 @@
+Name:Pump It Up
+ManaCost:W
+Types:Sorcery
+A:SP$ PutCounter | ValidTgts$ Creature | TgtPrompt$ Select up to X target creatures | TargetMin$ 0 | TargetMax$ X | CounterType$ P1P1 | CounterNum$ 1 | SpellDescription$ Put a +1/+1 counter on each of up to X target creatures, where X is the number of spells cast this turn before this spell plus one.
+SVar:X:Count$ThisTurnCast_Card/Plus.1
+Oracle:Put a +1/+1 counter on each of up to X target creatures, where X is the number of spells cast this turn before this spell plus one. (So if this is the second spell you've cast this turn, you may target two creatures.)

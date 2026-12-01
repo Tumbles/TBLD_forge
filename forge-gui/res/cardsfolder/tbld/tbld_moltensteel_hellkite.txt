@@ -1,0 +1,7 @@
+Name:Moltensteel Hellkite
+ManaCost:4 RP RP
+Types:Artifact Creature Phyrexian Dragon
+PT:4/3
+K:Flying
+A:AB$ Pump | Cost$ 1 RP | Defined$ Self | NumAtt$ +3 | SpellDescription$ This gets +3/+0 this turn.
+Oracle:(H/R can be paid with either R or 2 life.)\nFlying\n1H/R: This gets +3/+0 this turn.

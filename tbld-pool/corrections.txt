@@ -43,3 +43,7 @@ Kanokai the Deep Blood | cost=1B
 Makindi Chieftain | text=Landfall - Whenever a land enters under your control, creatures you control get +1/+0 and gain first strike this turn.
 Mighty Beetle | type=Flash Creature - Insect
 Lantern-Lit Marsh | text=(T: Add B or R.)\nWhen this enters, put a stun counter on a land you control.\nDiscard this: Look at target player’s hand.
+Mina and Denn Wildborn | text=You may play an additional land on each of your turns.\nRG, Return a land you control to its owner’s hand: Target creature gains trample this turn.
+Moldering Corpus | text=(T: Add B or G.)\nWhen this enters, put a stun counter on a land you control. (If a permanent with a stun counter would become untapped, remove one from it instead.)\nDiscard this: Look at target player’s hand.
+Pernicious One | text=At your upkeep, discard a card at random. If you can’t, tap this and lose 1 life.
+Purge the Profane | text=Target player discards a card.\nGain 1 life.\nRebound (If you cast this from your hand, exile it as it resolves. At your next upkeep, you may cast this from exile without paying its mana cost.)

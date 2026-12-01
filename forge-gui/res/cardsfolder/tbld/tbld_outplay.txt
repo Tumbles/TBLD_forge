@@ -1,0 +1,8 @@
+Name:Outplay
+ManaCost:1 U U
+Types:Flash Sorcery
+K:Entwine:3
+A:SP$ Charm | Choices$ DBCopy,DBCounter
+SVar:DBCopy:DB$ CopySpellAbility | ValidTgts$ Card | TargetType$ Spell | TgtPrompt$ Select target spell | MayChooseTarget$ True | SpellDescription$ Copy target spell. (Copies of nonsorcery spells become tokens as they resolve.)
+SVar:DBCounter:DB$ Counter | TargetType$ Spell | ValidTgts$ Card | TgtPrompt$ Select target spell | SpellDescription$ Counter target spell.
+Oracle:Choose one —\n• Copy target spell. (Copies of nonsorcery spells become tokens as they resolve.)\n• Counter target spell.\nEntwine 3 (Choose both if you pay the entwine cost.)

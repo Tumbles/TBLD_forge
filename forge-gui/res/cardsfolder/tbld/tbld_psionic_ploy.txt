@@ -1,0 +1,8 @@
+Name:Psionic Ploy
+ManaCost:U
+Types:Sorcery
+A:SP$ Charm | Choices$ DBSurveil,DBMill
+SVar:DBSurveil:DB$ Surveil | Defined$ You | Amount$ 1 | SubAbility$ DBDraw | SpellDescription$ Surveil 1. (Look at the top card of your library. You may put that card into your graveyard.)
+SVar:DBMill:DB$ Mill | Defined$ Player.Opponent | NumCards$ 2 | SubAbility$ DBDraw | SpellDescription$ Each opponent mills two cards.
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 1 | SpellDescription$ Draw a card.
+Oracle:Choose one —\n• Surveil 1. (Look at the top card of your library. You may put that card into your graveyard.)\n• Each opponent mills two cards.\nDraw a card.

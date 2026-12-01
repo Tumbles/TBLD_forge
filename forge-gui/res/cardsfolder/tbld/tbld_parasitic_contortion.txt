@@ -1,0 +1,8 @@
+Name:Parasitic Contortion
+ManaCost:4 B
+Types:Enchantment
+T:Mode$ LifeLost | ValidPlayer$ Player.Opponent | TriggerZones$ Battlefield | Execute$ TrigGain | TriggerDescription$ Whenever an opponent loses life, you gain that much life.
+SVar:TrigGain:DB$ GainLife | Defined$ You | LifeAmount$ X
+SVar:X:TriggerCount$LifeAmount
+A:AB$ Draw | Cost$ B PayLife<2> | NumCards$ 1 | SpellDescription$ Draw a card.
+Oracle:Whenever an opponent loses life, you gain that much life.\nB, Pay 2 life: Draw a card.

@@ -1,0 +1,10 @@
+Name:Penetrator Tank
+ManaCost:3
+Types:Artifact Vehicle
+PT:3/3
+S:Mode$ CantBlockBy | ValidAttacker$ Creature.Self | ValidBlocker$ Creature.powerLE2 | Description$ Indomitable (This can’t be blocked by creatures with power 2 or less.)
+T:Mode$ Attacks | ValidCard$ Card.Self | Execute$ TrigCounters | TriggerDescription$ Whenever this attacks, put two +1/+1 counters on it.
+SVar:TrigCounters:DB$ PutCounter | Defined$ Self | CounterType$ P1P1 | CounterNum$ 2
+K:Crew:2
+SVar:HasAttackEffect:TRUE
+Oracle:Indomitable (This can’t be blocked by creatures with power 2 or less.)\nWhenever this attacks, put two +1/+1 counters on it.\nCrew 2 (Tap any number of creatures you control with total power 2 or greater: This becomes an artifact creature this turn.)

@@ -1,0 +1,12 @@
+Name:Nightveil Aristocrat
+ManaCost:2 B B
+Types:Flash Creature Vampire Noble
+PT:2/2
+K:Flying
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Creature.Other | TriggerZones$ Battlefield | Execute$ TrigCharm | TriggerDescription$ Whenever another creature dies, choose one —
+SVar:TrigCharm:DB$ Charm | Choices$ DBSurveil,DBDrain
+SVar:DBSurveil:DB$ Surveil | Defined$ You | Amount$ 1 | SpellDescription$ Surveil 1.
+SVar:DBDrain:DB$ LoseLife | Defined$ Player.Opponent | LifeAmount$ 1 | SubAbility$ DBGain | SpellDescription$ Each opponent loses 1 life and you gain 1 life.
+SVar:DBGain:DB$ GainLife | Defined$ You | LifeAmount$ 1
+K:Transmute:B B
+Oracle:Flying\nWhenever another creature dies, choose one —\n• Surveil 1.\n• Each opponent loses 1 life and you gain 1 life.\nTransmute BB (BB, Discard this card: Search your library for a card with the same mana value as this card, reveal it, and put it into your hand, then shuffle. Transmute only as a sorcery.)

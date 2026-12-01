@@ -1,0 +1,7 @@
+Name:Putrid Crony
+ManaCost:B
+Types:Creature Zombie
+PT:1/2
+K:Deathtouch
+K:TypeCycling:Zombie:3
+Oracle:Deathtouch\nZombiecycling 3 (3, Discard this: Search your library for a Zombie card, reveal it, and put it into your hand.)

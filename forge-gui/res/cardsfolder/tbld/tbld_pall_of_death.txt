@@ -1,0 +1,10 @@
+Name:Pall of Death
+ManaCost:4 B
+Types:Enchantment
+T:Mode$ Cycled | ValidCard$ Card | TriggerZones$ Battlefield | Execute$ TrigMill | TriggerDescription$ Whenever a player cycles a card, each player mills two cards, then each creature you don’t control gets -1/-1 this turn for each land card milled this way.
+SVar:TrigMill:DB$ Mill | Defined$ Player | NumCards$ 2 | RememberMilled$ True | SubAbility$ DBPump
+SVar:DBPump:DB$ PumpAll | ValidCards$ Creature.YouDontCtrl | NumAtt$ -X | NumDef$ -X | SubAbility$ DBCleanup
+SVar:X:Remembered$Valid Land
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+K:Cycling:3
+Oracle:Whenever a player cycles a card, each player mills two cards, then each creature you don’t control gets -1/-1 this turn for each land card milled this way.\nCycling 3 (3, Discard this: Draw a card.)
