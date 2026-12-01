@@ -14,7 +14,7 @@ const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
 fs.mkdirSync(path.join(here, "out"), { recursive: true });
 
 const browser = await chromium.launch();
-const context = await browser.newContext({ viewport: { width: 1400, height: 1000 } });
+const context = await browser.newContext({ viewport: { width: 1400, height: 1000 }, reducedMotion: "reduce" });
 const page = await context.newPage();
 const errors = [];
 page.on("pageerror", e => errors.push("page error: " + e.message));

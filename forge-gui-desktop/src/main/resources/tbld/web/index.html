@@ -332,6 +332,7 @@
   #log div { padding: 2px 0; border-bottom: 1px solid rgba(255, 255, 255, .04); }
 
   /* Lines from each stack item to its targets, numbered at both ends */
+  #fx { position: fixed; inset: 0; pointer-events: none; z-index: 39; }
   #arrows { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 40; overflow: visible; }
   #arrows path { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; opacity: .9;
     filter: drop-shadow(0 0 4px rgba(63, 210, 192, .8)); }
@@ -1037,6 +1038,7 @@ function handle(msg) {
     clearButtons();
     document.getElementById("status").textContent = "Starting a new game...";
     cardCache.clear();
+    fxCounts = null;
     renderDecision();
     sendPrefs();
     return;
@@ -1147,7 +1149,168 @@ document.addEventListener("keyup", e => { if (e.key === " " && !isTyping(e)) e.p
 
 // ------------------------------------------------------------------ board
 
+/*
+ * Card animations (Brett, 2026-12-01): short and plain, so the board is easy to follow, never in the way of play.
+ * Before each redraw the place of every card on the board and on the stack is noted by id; after it, each card that
+ * moved slides from its old place to its new one (FLIP), a card that tapped or untapped turns, a new card comes from
+ * its player's library or hand, and a card that left the board fades where it went (or, unseen, toward the hand or
+ * library that got it). Nothing waits for an animation: clicks work at once, and a redraw mid-animation starts the
+ * next one from where the card is.
+ */
+const FX_MOVE_MS = 300, FX_TAP_MS = 200, FX_FADE_MS = 260, FX_EASE = "cubic-bezier(.2, .7, .3, 1)";
+const fxReduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+let fxCounts = null;            // each player's hand and library count at the last redraw, by player id
+const fxFlying = new Map();     // copies flying into the stack, by card id
+function fxLayer() {
+  let l = document.getElementById("fx");
+  if (!l) { l = el("div"); l.id = "fx"; document.body.append(l); }
+  return l;
+}
+/** The board's cards and stack items by key: a card by its id, an ability on the stack by "s" and its stack id. */
+function fxTracked() {
+  const m = new Map();
+  for (const c of document.querySelectorAll("#half-opp .card[data-id], #half-me .card[data-id], #stack .stack-item.spell > .card[data-id]")) {
+    if (c.classList.contains("back") && c.closest(".handbacks")) continue;
+    if (!m.has(c.dataset.id)) m.set(c.dataset.id, c);
+  }
+  for (const s of document.querySelectorAll("#stack .stack-item")) m.set("s" + s.dataset.stack, s);
+  return m;
+}
+function fxSnapshot() {
+  if (fxReduced) return null;
+  const snap = new Map();
+  for (const [k, n] of fxTracked()) {
+    const fly = fxFlying.get(k);
+    const r = (fly || n).getBoundingClientRect();
+    const f = n.classList.contains("card") ? n.querySelector(":scope > .face") : null;
+    const cs = f ? getComputedStyle(f) : null;
+    snap.set(k, { n, r, half: n.closest(".half")?.id, tapped: n.classList.contains("tapped"),
+      ch: getComputedStyle(n).getPropertyValue("--ch"), face: cs && { transform: cs.transform, left: cs.left } });
+  }
+  return snap;
+}
+function fxCountsNow() {
+  const m = new Map();
+  for (const p of (state && state.players) || []) m.set(String(p.id), { hand: Array.isArray(p.hand) ? p.hand.length : p.hand, library: p.library });
+  return m;
+}
+function fxHalfOf(pid) { return document.querySelector('.half[data-player="' + pid + '"]'); }
+function fxAnchor(half, what) {
+  if (!half) return null;
+  const n = what === "hand" ? (half.querySelector(".handbacks") || half.querySelector(".hand")) : half.querySelector(".pbar .counts > span:nth-child(2)");
+  return n ? n.getBoundingClientRect() : null;
+}
+/** A copy of {@code n} fixed at {@code r} on the animation layer, sized as it was. */
+function fxCopy(n, r, ch) {
+  const c = n.cloneNode(true);
+  c.removeAttribute("data-id");
+  c.style.cssText = "position:fixed;margin:0;left:" + r.left + "px;top:" + r.top + "px;width:" + r.width + "px;height:" + r.height + "px;pointer-events:none;";
+  if (ch) c.style.setProperty("--ch", ch);
+  fxLayer().append(c);
+  return c;
+}
+function fxFrom(r, to) {
+  const s = r.height / (to.height || 1);
+  return "translate(" + (r.left - to.left) + "px, " + (r.top - to.top) + "px) scale(" + s + ")";
+}
+function fxAnimate(before) {
+  const prevCounts = fxCounts;
+  fxCounts = fxCountsNow();
+  if (!before) return;
+  const after = fxTracked();
+  // A new game, a reconnect or a mulligan redraws much at once: then only the moves are animated
+  const quiet = !before.size || !prevCounts;
+  const grew = (pid, what) => prevCounts && prevCounts.has(pid) && fxCounts.has(pid) && fxCounts.get(pid)[what] > prevCounts.get(pid)[what];
+  const shrank = (pid, what) => prevCounts && prevCounts.has(pid) && fxCounts.has(pid) && fxCounts.get(pid)[what] < prevCounts.get(pid)[what];
+  for (const c of fxFlying.values()) c.remove();
+  fxFlying.clear();
+
+  for (const [k, n] of after) {
+    const old = before.get(k);
+    const to = n.getBoundingClientRect();
+    if (!to.width) continue;
+    const isItem = n.classList.contains("stack-item");
+    if (!old) {
+      if (quiet) continue;
+      if (isItem) {
+        n.animate([{ opacity: 0, transform: "translateY(-8px)" }, { opacity: 1, transform: "none" }], { duration: FX_FADE_MS, easing: FX_EASE });
+        continue;
+      }
+      // A new card: from its player's library (a draw), from their hand when it shrank (a card they didn't show), else it appears
+      const half = n.closest(".half");
+      const inStack = !!n.closest("#stack");
+      const pid = String(half ? half.dataset.player : (state.stack.find(s => s.source && String(s.source.card) === k) || {}).controller);
+      const ph = fxHalfOf(pid);
+      let from = null;
+      if (n.closest(".hand") && shrank(pid, "library")) from = fxAnchor(ph, "library");
+      else if (!n.closest(".hand") && shrank(pid, "hand")) from = fxAnchor(ph, "hand");
+      if (from) {
+        const r = { left: from.left + from.width / 2 - to.width / 4, top: from.top + from.height / 2 - to.height / 4, width: to.width / 2, height: to.height / 2 };
+        fxMove(k, n, r, to, inStack, getComputedStyle(n).getPropertyValue("--ch"));
+      } else {
+        n.animate([{ opacity: 0, transform: "scale(.8)" }, { opacity: 1, transform: "none" }], { duration: FX_FADE_MS, easing: FX_EASE });
+      }
+      continue;
+    }
+    const moved = Math.abs(old.r.left - to.left) > 1 || Math.abs(old.r.top - to.top) > 1 || Math.abs(old.r.height - to.height) > 1;
+    if (moved && !isItem) {
+      fxMove(k, n, old.r, to, !!n.closest("#stack"), getComputedStyle(n).getPropertyValue("--ch"));
+    } else if (moved) {
+      n.animate([{ transform: "translate(" + (old.r.left - to.left) + "px, " + (old.r.top - to.top) + "px)" }, { transform: "none" }], { duration: FX_MOVE_MS, easing: FX_EASE });
+    }
+    // Tapping and untapping turn the card
+    if (!isItem && old.face && old.tapped !== n.classList.contains("tapped") && n !== old.n) {
+      const f = n.querySelector(":scope > .face");
+      if (f) {
+        const cs = getComputedStyle(f);
+        f.animate([{ transform: old.face.transform, left: old.face.left }, { transform: cs.transform, left: cs.left }], { duration: FX_TAP_MS, easing: "ease-out" });
+      }
+    }
+  }
+
+  // Cards that left the board and the stack, and abilities that left the stack
+  if (quiet) return;
+  for (const [k, old] of before) {
+    if (after.has(k) || !old.r.width) continue;
+    const isItem = old.n.classList.contains("stack-item");
+    const ghost = fxCopy(old.n, old.r, old.ch);
+    let frames = [{ opacity: 1 }, { opacity: 0, transform: "scale(.85)" }];
+    if (!isItem) {
+      const pid = old.half ? document.getElementById(old.half).dataset.player : null;
+      const ph = pid !== null ? fxHalfOf(pid) : null;
+      const dest = grew(pid, "hand") ? fxAnchor(ph, "hand") : grew(pid, "library") ? fxAnchor(ph, "library") : null;
+      if (dest) {
+        const dx = dest.left + dest.width / 2 - (old.r.left + old.r.width / 2), dy = dest.top + dest.height / 2 - (old.r.top + old.r.height / 2);
+        frames = [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translate(" + dx + "px, " + dy + "px) scale(.4)" }];
+      }
+    }
+    const a = ghost.animate(frames, { duration: isItem ? FX_FADE_MS : FX_MOVE_MS, easing: FX_EASE, fill: "forwards" });
+    a.onfinish = a.oncancel = () => ghost.remove();
+  }
+}
+/**
+ * Slides card {@code n} from rectangle {@code r} to where it is now. A card going onto the stack flies as a copy on the animation
+ * layer, since the stack's scrolling panel would cut it off; any other card flies itself, raised above its neighbours.
+ */
+function fxMove(k, n, r, to, inStack, ch) {
+  const frames = [{ transform: fxFrom(r, to), transformOrigin: "0 0" }, { transform: "none", transformOrigin: "0 0" }];
+  if (inStack) {
+    const c = fxCopy(n, to, ch);
+    n.style.visibility = "hidden";
+    fxFlying.set(k, c);
+    const a = c.animate(frames, { duration: FX_MOVE_MS, easing: FX_EASE });
+    a.onfinish = () => { n.style.visibility = ""; c.remove(); if (fxFlying.get(k) === c) fxFlying.delete(k); };
+    a.oncancel = () => { n.style.visibility = ""; };
+    return;
+  }
+  n.getAnimations().forEach(x => x.cancel());
+  n.style.zIndex = "30";
+  const a = n.animate(frames, { duration: FX_MOVE_MS, easing: FX_EASE });
+  a.onfinish = a.oncancel = () => { n.style.zIndex = ""; };
+}
+
 function render() {
+  const fxBefore = fxSnapshot();
   if (online && !matchResult) notice("");
   document.getElementById("lobby").style.display = "none";
   document.getElementById("game").style.display = "grid";
@@ -1182,7 +1345,7 @@ function render() {
   hideStalePreview();
   renderLog();
   syncViewer();
-  requestAnimationFrame(() => { fitAll(); drawArrows(); });
+  requestAnimationFrame(() => { fitAll(); fxAnimate(fxBefore); drawArrows(); });
 }
 
 const isLand = c => /\bLand\b/.test(c.type || "");
