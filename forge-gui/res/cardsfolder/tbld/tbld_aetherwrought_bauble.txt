@@ -1,0 +1,6 @@
+Name:Aetherwrought Bauble
+ManaCost:1
+Types:Artifact
+A:AB$ Draw | Cost$ T Sac<1/CARDNAME> | Defined$ You | NumCards$ 1 | SubAbility$ DBEnergy | SpellDescription$ You draw a card and get E (an energy counter).
+SVar:DBEnergy:DB$ PutCounter | Defined$ You | CounterType$ ENERGY | CounterNum$ 1
+Oracle:T, Sacrifice this: You draw a card and get E (an energy counter).

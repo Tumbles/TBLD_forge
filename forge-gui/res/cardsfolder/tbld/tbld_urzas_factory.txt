@@ -1,0 +1,7 @@
+Name:Urzas Factory
+ManaCost:no cost
+Types:Land
+A:AB$ Mana | Cost$ T | Produced$ C | SpellDescription$ Add C.
+A:AB$ Token | Cost$ 7 T | TokenScript$ tbld_c_2_2_a_assembly_worker_pump | TokenOwner$ You | SpellDescription$ Create a 2/2 colorless Assembly-Worker artifact creature token with "1, T: Another target Assembly-Worker gets +1/+1 this turn."
+DeckHas:Type$Artifact|Assembly-Worker & Ability$Token
+Oracle:T: Add C.\n7, T: Create a 2/2 colorless Assembly-Worker artifact creature token with “1, T: Another target Assembly-Worker gets +1/+1 this turn.”

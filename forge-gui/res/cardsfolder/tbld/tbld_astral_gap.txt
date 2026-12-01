@@ -1,0 +1,6 @@
+Name:Astral Gap
+ManaCost:U
+Types:Enchantment
+S:Mode$ CantAttack | ValidCard$ Creature | Target$ You | Description$ Creatures can't attack you.
+A:AB$ ChangeZone | Cost$ 3 | Defined$ Self | Origin$ Battlefield | Destination$ Exile | Activator$ Player | SpellDescription$ Exile this. Any player may activate this ability.
+Oracle:Creatures can’t attack you.\n3: Exile this. Any player may activate this ability.

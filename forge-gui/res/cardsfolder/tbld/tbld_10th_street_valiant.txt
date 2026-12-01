@@ -1,0 +1,8 @@
+Name:10th Street Valiant
+ManaCost:W
+Types:Creature Elf Soldier
+PT:2/1
+A:AB$ Charm | Cost$ Sac<1/CARDNAME> | Choices$ DBCounter,DBPump
+SVar:DBCounter:DB$ Counter | TargetType$ Spell,Activated,Triggered | ValidTgts$ Card,Emblem | TargetValidTargeting$ Creature.YouCtrl | TgtPrompt$ Select target spell or ability that targets a creature you control | UnlessCost$ 1 | UnlessPayer$ TargetedController | SpellDescription$ Counter target spell or ability that targets a creature you control unless its controller pays 1.
+SVar:DBPump:DB$ PumpAll | ValidCards$ Knight.YouCtrl,Soldier.YouCtrl | NumAtt$ +1 | NumDef$ +1 | SpellDescription$ Knights and Soldiers you control get +1/+1 this turn.
+Oracle:Sacrifice this: Choose one —\n• Counter target spell or ability that targets a creature you control unless its controller pays 1.\n• Knights and Soldiers you control get +1/+1 this turn.

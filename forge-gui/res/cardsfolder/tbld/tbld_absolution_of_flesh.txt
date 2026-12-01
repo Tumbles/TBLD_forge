@@ -1,0 +1,6 @@
+Name:Absolution of Flesh
+ManaCost:1 WP
+Types:Sorcery
+A:SP$ ChangeZoneAll | ValidTgts$ Player | TgtPrompt$ Select target player | ChangeType$ Card | Origin$ Graveyard | Destination$ Exile | SubAbility$ DBDraw | SpellDescription$ Exile target player's graveyard. Draw a card.
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 1
+Oracle:(H/W can be paid with either W or 2 life.)\nExile target player’s graveyard.\nDraw a card.

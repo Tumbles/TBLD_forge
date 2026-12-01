@@ -1,0 +1,9 @@
+Name:Molten Slagheap
+ManaCost:no cost
+Types:Land
+A:AB$ Mana | Cost$ T | Produced$ C | SpellDescription$ Add C.
+A:AB$ PutCounter | Cost$ 1 T | CounterType$ STORAGE | CounterNum$ 1 | SpellDescription$ Put a storage counter on this.
+A:AB$ Mana | Cost$ T SubCounter<X/STORAGE> | Produced$ Combo B R | Amount$ X | SpellDescription$ Add X mana in any combination of B and/or R.
+SVar:X:Count$xPaid
+K:Cycling:2
+Oracle:T: Add C.\n1, T: Put a storage counter on this.\nT, Remove X storage counters from this: Add X mana in any combination of B and/or R.\nCycling 2

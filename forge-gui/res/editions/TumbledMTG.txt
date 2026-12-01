@@ -1761,6 +1761,51 @@ Type=Custom_Set
 1794 R Timefeaster
 1795 R Zhur-Taa Gore Swine
 1796 R Zonot Guildmage
+1797 U Molten Slagheap
+1798 R Planar Nexus
+1799 U Shimmer Myr
+1800 C Surrak Dragonclaw
+1801 U Urzas Factory
+1802 R 10th Street Valiant
+1803 R Absolution
+1804 R Absolution of Flesh
+1805 R Adrenaline Rush
+1806 R Aether Catalyst
+1807 R Aether Jewel
+1808 R Aetherwrought Bauble
+1809 R Ancient Cinerarium
+1810 R Annointer Exarch
+1811 R Arid Barrens
+1812 R Astral Gap
+1813 R Atlantean Sentinel
+1814 R Berserkers Plate
+1815 R Biomantic Lab
+1816 R Blightwater Ferryman
+1817 R Blood Pit
+1818 R Bloodshot Desperada
+1819 R Bloodthorn Templar
+1820 R Boon of Feathers
+1821 R Boon of Protection
+1822 R Fatal Surge
+1823 R Infernal Feast
+1824 R Kwitz the Red Rector
+1825 R Ligura Godstream Ancient
+1826 R Mortiloth
+1827 R Sanctuary Guildmage
+1828 R Scholarly Tutor
+1829 R Scornful Rejection
+1830 R Seeking Specter
+1831 R Sen Fist of the Five Suns
+1832 R Skew
+1833 R Skid Row
+1834 R Sophists Perch
+1835 R Sylvan Spite
+1836 R Telepathic Overload
+1837 R Territory Dispute
+1838 R Thanes Consort
+1839 R Tidecrest Maiden
+1840 R Vraska Assassin Unseen
+1841 R Wild Territory
 F1 L Forest
 F2 L Forest
 F3 L Forest

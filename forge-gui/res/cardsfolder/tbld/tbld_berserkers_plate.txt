@@ -1,0 +1,7 @@
+Name:Berserkers Plate
+ManaCost:2
+Types:Artifact Equipment
+S:Mode$ Continuous | Affected$ Card.EquippedBy | AddPower$ 5 | AddToughness$ 2 | Description$ Equipped creature gets +5/+2 and doesn't untap during its controller's untap step.
+R:Event$ Untap | ValidCard$ Card.EquippedBy | ValidStepTurnToController$ You | Layer$ CantHappen | ActiveZones$ Battlefield
+K:Equip:2
+Oracle:Equipped creature gets +5/+2 and doesn't untap during its controller's untap step.\nEquip 2 (2: Attach to target creature you control. Can't be activated at flash speed.)

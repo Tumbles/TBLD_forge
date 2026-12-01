@@ -1,0 +1,6 @@
+Name:Fatal Surge
+ManaCost:1 B B R R
+Types:Flash Sorcery
+S:Mode$ AlternativeCost | ValidSA$ Spell.Self | EffectZone$ All | Cost$ ExileFromHand<1/Card.Black+Other/black card> ExileFromHand<1/Card.Red+Other/red card> | Description$ You may exile a black card and a red card from your hand rather than pay this spell's mana cost.
+A:SP$ DealDamage | ValidTgts$ Any | NumDmg$ 5 | TargetMin$ 1 | TargetMax$ 5 | DividedAsYouChoose$ 5 | TgtPrompt$ Select any number of targets | SpellDescription$ This deals 5 damage divided among any number of targets.
+Oracle:You may exile a black card and a red card from your hand rather than pay this spell's mana cost.\nThis deals 5 damage divided among any number of targets.

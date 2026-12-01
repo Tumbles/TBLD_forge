@@ -1,0 +1,7 @@
+Name:Skid Row
+ManaCost:no cost
+Types:Land
+A:AB$ Mana | Cost$ T | Produced$ C | Amount$ 2 | SubAbility$ DBCounter | SpellDescription$ Add CC and put an unrest counter on this. Then if this has two or more unrest counters, sacrifice this.
+SVar:DBCounter:DB$ PutCounter | Defined$ Self | CounterType$ UNREST | CounterNum$ 1 | SubAbility$ DBSac
+SVar:DBSac:DB$ Sacrifice | Defined$ Self | ConditionDefined$ Self | ConditionPresent$ Card.Self+counters_GE2_UNREST | ConditionCompare$ GE1
+Oracle:T: Add CC and put an unrest counter on this. Then if this has two or more unrest counters, sacrifice this.

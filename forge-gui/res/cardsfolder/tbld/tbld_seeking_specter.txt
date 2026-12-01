@@ -1,0 +1,14 @@
+Name:Seeking Specter
+ManaCost:1 B B
+Types:Creature Spirit
+PT:1/3
+K:Flying
+T:Mode$ DamageDone | ValidSource$ Card.Self | ValidTarget$ Player | TriggerZones$ Battlefield | Execute$ TrigDiscard | TriggerDescription$ Whenever this deals damage to a player, that player discards a card and gets a dread counter. Then if that player has three or more dread counters, sacrifice this. When you do, that player mills thirteen cards. You may cast one of those cards without paying its mana cost.
+SVar:TrigDiscard:DB$ Discard | Defined$ TriggeredTarget | NumCards$ 1 | Mode$ TgtChoose | SubAbility$ DBCounter
+SVar:DBCounter:DB$ PutCounter | Defined$ TriggeredTarget | CounterType$ DREAD | CounterNum$ 1 | SubAbility$ DBSac
+SVar:DBSac:DB$ Sacrifice | Defined$ Self | ConditionDefined$ TriggeredTarget | ConditionPresent$ Player.counters_GE3_DREAD | ConditionCompare$ GE1 | RememberSacrificed$ True | SubAbility$ DBWhen
+SVar:DBWhen:DB$ ImmediateTrigger | ConditionDefined$ Remembered | ConditionPresent$ Card | ConditionCompare$ GE1 | RememberObjects$ TriggeredTarget | Execute$ DBMill | SubAbility$ DBCleanup | TriggerDescription$ When you do, that player mills thirteen cards. You may cast one of those cards without paying its mana cost.
+SVar:DBMill:DB$ Mill | Defined$ DelayTriggerRemembered | NumCards$ 13 | RememberMilled$ True | SubAbility$ DBPlay
+SVar:DBPlay:DB$ Play | Valid$ Card.IsRemembered | ValidZone$ Graveyard | WithoutManaCost$ True | Amount$ 1 | Optional$ True | ValidSA$ Spell | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:Flying\nWhenever this deals damage to a player, that player discards a card and gets a dread counter. Then if that player has three or more dread counters, sacrifice this. When you do, that player mills thirteen cards. You may cast one of those cards without paying its mana cost.

@@ -17807,7 +17807,7 @@ color=W
 
 [Shimmer Myr]
 cost=2
-type=Artifact Creature - Myr
+type=Flash Artifact Creature - Myr
 pt=2/2
 text=You may cast artifact spells at flash speed.\nWhenever you cast an artifact spell, you get E (an energy counter).
 rarity=Uncommon
@@ -20966,7 +20966,7 @@ color=R
 
 [Tidecrest Maiden]
 cost=UU
-type=Creature - Merfolk Wizard
+type=Flash Creature - Merfolk Wizard
 pt=2/2
 text=When this enters, you may tap another untapped Merfolk you control. If you do, return target tapped creature to its owner’s hand.
 rarity=Rare

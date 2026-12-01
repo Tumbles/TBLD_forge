@@ -1,0 +1,8 @@
+Name:Mortiloth
+ManaCost:5 B B G
+Types:Creature Elemental
+PT:5/4
+K:Delve
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Graveyard | ValidCard$ Creature | TriggerZones$ Battlefield | Execute$ TrigPump | TriggerDescription$ Whenever a creature card is put into a graveyard from anywhere, each other creature gets -1/-1 this turn.
+SVar:TrigPump:DB$ PumpAll | ValidCards$ Creature.Other | NumAtt$ -1 | NumDef$ -1
+Oracle:Delve (Each card you exile from your graveyard while casting this pays for 1.)\nWhenever a creature card is put into a graveyard from anywhere, each other creature gets -1/-1 this turn.

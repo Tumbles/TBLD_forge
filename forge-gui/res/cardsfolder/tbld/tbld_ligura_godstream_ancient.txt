@@ -1,0 +1,10 @@
+Name:Ligura Godstream Ancient
+ManaCost:2 U U
+Types:Legendary Flash Creature Dinosaur
+PT:0/5
+S:Mode$ Continuous | CharacteristicDefining$ True | SetPower$ X | Description$ This creature's power is equal to the number of Islands you control.
+SVar:X:Count$Valid Island.YouCtrl
+T:Mode$ DamageDoneOnce | ValidTarget$ Card.Self | TriggerZones$ Battlefield | Execute$ TrigSearch | TriggerDescription$ Enrage — Whenever this is dealt damage, search your library for an Island card, reveal it, and put it into your hand.
+SVar:TrigSearch:DB$ ChangeZone | Origin$ Library | Destination$ Hand | ChangeType$ Island | ChangeNum$ 1 | Reveal$ True
+A:AB$ ChangeZone | Cost$ U U | Defined$ Self | Origin$ Battlefield | Destination$ Library | LibraryPosition$ 0 | SpellDescription$ Put this on top of its owner's library.
+Oracle:This creature’s power is equal to the number of Islands you control.\nEnrage — Whenever this is dealt damage, search your library for an Island card, reveal it, and put it into your hand.\nUU: Put this on top of its owner’s library.

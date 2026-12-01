@@ -1,7 +1,10 @@
 # Cards whose abilities an automated in-game test plays (the VERIFIED lists of the card tests, collected in
 # forge.tbld.TbldVerified). "java tbld-pool/TbldPool.java verify" counts only these, and cards with no
 # abilities, as implemented. TbldCardPoolTest fails unless this list and the tests' lists are the same.
+10th Street Valiant
 Abbot of Keral Keep
+Absolution
+Absolution of Flesh
 Abyssal Leviathan
 Abzan Ascendancy
 Academy Loremaster
@@ -9,14 +12,18 @@ Academy Nuisance
 Active Eruptions
 Adaptive Blessing
 Adorned Pouncer
+Adrenaline Rush
 Aesqus Benthic Oracle
+Aether Catalyst
 Aether Hub
+Aether Jewel
 Aether Snap
 Aetherflux Conduit
 Aethergeode Miner
 Aetheric Amplifier
 Aetheric Generator
 Aethertorch Renegade
+Aetherwrought Bauble
 Aggressive Mining
 Aid from the Cowl
 Ajani Bane of Tyrants
@@ -35,9 +42,11 @@ Ambitions Cost
 Anafenza the Foremost
 Anax and Cymede
 Ancestral Mask
+Ancient Cinerarium
 Ancient Seal
 Angelic Exaltation
 Angelic Gift
+Annointer Exarch
 Annul
 Antimagic Flux
 Apex Altisaur
@@ -61,6 +70,7 @@ Arcbound Worker
 Archemages Academy
 Archweaver
 Arena Athlete
+Arid Barrens
 Armageddons Arrival
 Armistice Angel
 Armored Skaab
@@ -82,8 +92,10 @@ Assassin Squad Ambush
 Assault Strobe
 Astral Cornucopia
 Astral Eye
+Astral Gap
 Astral Slide
 Atlantean Reejery
+Atlantean Sentinel
 Atog
 Auger Spree
 Augur of Bolas
@@ -138,11 +150,13 @@ Beguiler of Wills
 Beholder of Arcane Lore
 Beneficent Ancestor
 Benthic Infiltrator
+Berserkers Plate
 Besieged Battlements
 Bestial Rancor
 Bile Charm
 Binding Mummy
 Binding Sanction
+Biomantic Lab
 Biovisionary
 Birthing Hulk
 Birthing Slime
@@ -156,6 +170,7 @@ Blaze
 Bleak Hold
 Blessed Fountain
 Blightning
+Blightwater Ferryman
 Blind Obedience
 Blinkmoth Well
 Blisterpod
@@ -163,12 +178,15 @@ Blood Aspirant
 Blood Cult Ritualist
 Blood Fountain
 Blood Pet
+Blood Pit
 Blood Scrivener
 Blood Spatter Analysis
 Bloodcrazed Paladin
 Bloodgift Demon
 Bloodletting Ritual
 Bloodshiv
+Bloodshot Desperada
+Bloodthorn Templar
 Bloodthrone Vampire
 Bloodtithe Harvester
 Blossoming Defense
@@ -184,6 +202,8 @@ Bone Miser
 Bone Shards
 Boneyard Wurm
 Boomerang
+Boon of Feathers
+Boon of Protection
 Borborygmos Enraged
 Boros Challenger
 Boros Garrison
@@ -520,6 +540,7 @@ Famished Paladin
 Fanatic of Mogis
 Fanatical Firebrand
 Farhaven Ranger
+Fatal Surge
 Fathom Feeder
 Faultgrinder
 Feed the Clan
@@ -781,6 +802,7 @@ Indestructibility
 Indoctrinate
 Indulgent Aristocrat
 Industry Charm
+Infernal Feast
 Infernal Tribute
 Infernal Tutor
 Infinite Obliteration
@@ -845,6 +867,7 @@ Kraul Whipcracker
 Krenko Tin Street Kingpin
 Kuldotha Rebirth
 Kuro the Unsought
+Kwitz the Red Rector
 Labast Empire Baron
 Lampads Touch
 Lantern of Insight
@@ -866,6 +889,7 @@ Lifelink
 Light of Promise
 Lightning Axe
 Lightning Helix
+Ligura Godstream Ancient
 Liliana Master of the Veil
 Lilianas Mastery
 Lilianas Steward
@@ -982,6 +1006,7 @@ Mob
 Moderation
 Mogg Conscript
 Mogg Tax Collector
+Molten Slagheap
 Moments Peace
 Monastery Siege
 Monstrify
@@ -997,6 +1022,7 @@ Moriok Scavenger
 Mortal Fate
 Mortals Ardor
 Mortify
+Mortiloth
 Mossborn Hydra
 Mossy Dell
 Mox Bismuth
@@ -1136,6 +1162,7 @@ Pitiless Carnage
 Pitiless Gorgon
 Pitiless Horde
 Plaguepiercer
+Planar Nexus
 Planar Outburst
 Plasma Bolt
 Platinum Angel
@@ -1294,6 +1321,7 @@ Salty Skerry
 Salvage Drone
 Salvage Slasher
 Salvage Titan
+Sanctuary Guildmage
 Sanctum Seeker
 Sandsteppe Citadel
 Sandstone Crag
@@ -1310,8 +1338,10 @@ Scattershot Archer
 Scenic Landscape
 Scheming Symmetry
 Scholar of the Ages
+Scholarly Tutor
 Scion of the Swarm
 Scorch
+Scornful Rejection
 Scorpion Turret
 Scrap Mastery
 Scrape By
@@ -1334,6 +1364,7 @@ Seed of Hope
 Seeker of Skybreak
 Seeker of Sunlight
 Seeker of the Way
+Seeking Specter
 Seething Crater
 Seething Song
 Seismic Spike
@@ -1341,6 +1372,7 @@ Seize the Spoils
 Selesnya Eulogist
 Selesnya Sanctuary
 Self-Assembler
+Sen Fist of the Five Suns
 Sentinel Totem
 Sentinels Eyes
 Serrated Scorpion
@@ -1355,6 +1387,7 @@ Shared Summons
 Sharuum the Hegemon
 Shattering Blow
 Sheoldred the Apocalypse
+Shimmer Myr
 Shipwreck Dowser
 Shoal Serpent
 Shocking Sharpshooter
@@ -1383,6 +1416,8 @@ Skaab Ruinator
 Skarrg Goliath
 Skarrgan Firebird
 Skarrgan Pit-Skulk
+Skew
+Skid Row
 Skilled Sangromancer
 Skinbrand Goblin
 Skinrender
@@ -1421,6 +1456,7 @@ Song of the Dryads
 Song of the Worldsoul
 Songs of the Damned
 Sootwing Phoenix
+Sophists Perch
 Soul Dowsing
 Soul of Eternity
 Souldrinker
@@ -1514,6 +1550,7 @@ Sunblade Angel
 Sundial of the Infinite
 Suppression Field
 Surgical Expulsion
+Surrak Dragonclaw
 Surtland Elementalist
 Surtland Flinger
 Survey the Wreckage
@@ -1524,6 +1561,7 @@ Swiftblade Vindicator
 Sylvan Anthem
 Sylvan Ranger
 Sylvan Scrying
+Sylvan Spite
 Syndic of Tithes
 Synethvalia
 Syphon Life
@@ -1539,6 +1577,7 @@ Tarnished Citadel
 Tattered Apparition
 Taunting Elf
 Teesh Fair Mousemaiden
+Telepathic Overload
 Tempest Harvester
 Temple Bell
 Temporal Contortion
@@ -1546,9 +1585,11 @@ Terisiares Devastation
 Terminal Agony
 Terramystica
 Terrifying Visage
+Territory Dispute
 Terror Tide
 Tethmos High Priest
 Thalia Elite Cathar
+Thanes Consort
 Thassas Rebuff
 Thatcher Revolt
 The Archive of Kariro
@@ -1577,6 +1618,7 @@ Thriving Rats
 Thrumming Core
 Thundering Charge
 Tibalt Sadistic Reprobate
+Tidecrest Maiden
 Tilling Treefolk
 Timberprong
 Time Dilation
@@ -1651,6 +1693,7 @@ Unyielding Formation
 Urabrask Heretic Praetor
 Urban Planning
 Urtet Remnant of Memnarch
+Urzas Factory
 Usurp
 Utter End
 Valor of the Worthy
@@ -1697,6 +1740,7 @@ Vona Butcher of Magan
 Voracious Null
 Voracious Vermin
 Vorinclex Voice of Hunger
+Vraska Assassin Unseen
 Wail of War
 Wake the Reflections
 Waking Nightmares
@@ -1720,6 +1764,7 @@ Whirlportal Mage
 Whirlwind
 Whisper Blood Liturgist
 Wide Open Range
+Wild Territory
 Wild Wasteland
 Wildfire
 Wildheart Invoker

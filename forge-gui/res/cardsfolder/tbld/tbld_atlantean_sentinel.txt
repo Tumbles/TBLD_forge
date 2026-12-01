@@ -1,0 +1,8 @@
+Name:Atlantean Sentinel
+ManaCost:U
+Types:Flash Creature Merfolk Soldier
+PT:2/2
+K:Defender
+A:AB$ Effect | Cost$ tapXType<1/Creature.Other> | StaticAbilities$ STAttack | RememberObjects$ Self | SpellDescription$ This can attack as if it doesn't have defender this turn.
+SVar:STAttack:Mode$ CanAttackDefender | ValidCard$ Card.IsRemembered | Description$ This can attack as if it doesn't have defender this turn.
+Oracle:Defender\nTap another untapped creature you control: This can attack as if it doesn't have defender this turn.

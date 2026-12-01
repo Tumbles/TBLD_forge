@@ -1,0 +1,11 @@
+Name:Blightwater Ferryman
+ManaCost:1 U
+Types:Creature Zombie Rogue
+PT:1/2
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ This enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigMill | TriggerDescription$ When this enters, mill a card. Then if there is a creature card in your graveyard, draw a card.
+SVar:TrigMill:DB$ Mill | Defined$ You | NumCards$ 1 | SubAbility$ DBDraw
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 1 | ConditionCheckSVar$ X | ConditionSVarCompare$ GE1
+SVar:X:Count$ValidGraveyard Creature.YouOwn
+Oracle:This enters tapped.\nWhen this enters, mill a card. Then if there is a creature card in your graveyard, draw a card.

@@ -1,0 +1,7 @@
+Name:Tidecrest Maiden
+ManaCost:U U
+Types:Flash Creature Merfolk Wizard
+PT:2/2
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigBounce | TriggerDescription$ When this enters, you may tap another untapped Merfolk you control. If you do, return target tapped creature to its owner's hand.
+SVar:TrigBounce:AB$ ChangeZone | Cost$ tapXType<1/Merfolk.Other> | ValidTgts$ Creature.tapped | TgtPrompt$ Select target tapped creature | Origin$ Battlefield | Destination$ Hand | OptionalDecider$ You
+Oracle:When this enters, you may tap another untapped Merfolk you control. If you do, return target tapped creature to its owner’s hand.

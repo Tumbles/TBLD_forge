@@ -1,0 +1,8 @@
+Name:Sanctuary Guildmage
+ManaCost:GW GW
+Types:Creature Elf Shaman
+PT:2/2
+A:AB$ Token | Cost$ 4 G T | TokenAmount$ 1 | TokenScript$ tbld_g_3_2_centaur | TokenOwner$ You | SubAbility$ DBPopulate | SpellDescription$ Create a 3/2 green Centaur token. Then you may tap three creatures. If you do, populate.
+SVar:DBPopulate:DB$ CopyPermanent | Populate$ True | UnlessCost$ tapXType<3/Creature> | UnlessPayer$ You | UnlessSwitched$ True
+A:AB$ Regenerate | Cost$ W T | ValidTgts$ Creature | TgtPrompt$ Select target creature | SpellDescription$ Regenerate target creature.
+Oracle:4G, T: Create a 3/2 green Centaur token. Then you may tap three creatures. If you do, populate. (Create a token that’s a copy of a creature token you control.)\nW, T: Regenerate target creature.

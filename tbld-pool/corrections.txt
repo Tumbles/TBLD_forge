@@ -34,3 +34,5 @@ Arrowleaf Ranger | text=Reach (This can block creatures with flying.)\nReturn tw
 Curse-Mad Hulk | text=This spell can’t be countered.\nHaste\nExile two cards from your graveyard: Regenerate this. (The next time this creature would be destroyed this turn, it isn’t. Instead tap it, remove all damage from it, and remove it from combat.)
 Rootwater Drowner | text=You may tap three untapped Merfolk you control rather than pay this spell’s mana cost.\nWhen this enters, counter target creature spell.
 Rootwater Drowner | type=Flash Creature - Merfolk
+Shimmer Myr | type=Flash Artifact Creature - Myr
+Tidecrest Maiden | type=Flash Creature - Merfolk Wizard

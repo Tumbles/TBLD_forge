@@ -1,0 +1,6 @@
+Name:Assembly-Worker Token
+ManaCost:no cost
+Types:Artifact Creature Assembly-Worker
+PT:2/2
+A:AB$ Pump | Cost$ 1 T | ValidTgts$ Assembly-Worker.Other | TgtPrompt$ Select another target Assembly-Worker | NumAtt$ +1 | NumDef$ +1 | SpellDescription$ Another target Assembly-Worker gets +1/+1 this turn.
+Oracle:1, T: Another target Assembly-Worker gets +1/+1 this turn.

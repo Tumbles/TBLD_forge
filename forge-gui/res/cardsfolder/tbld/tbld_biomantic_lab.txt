@@ -1,0 +1,7 @@
+Name:Biomantic Lab
+ManaCost:no cost
+Types:Land
+A:AB$ Mana | Cost$ T | Produced$ C | SpellDescription$ Add C.
+A:AB$ PutCounter | Cost$ 2 T Sac<1/CARDNAME> | ValidTgts$ Creature | TgtPrompt$ Select target creature | CounterType$ P1P1 | CounterNum$ 2 | SorcerySpeed$ True | CheckSVar$ X | SVarCompare$ GE3 | SpellDescription$ Put two +1/+1 counters on target creature. Activate only if you control three or more artifacts. Can't be activated at flash speed.
+SVar:X:Count$Valid Artifact.YouCtrl
+Oracle:T: Add C.\nMetalcraft — 2, T, Sacrifice this: Put two +1/+1 counters on target creature. Activate only if you control three or more artifacts. Can’t be activated at flash speed.

@@ -1,0 +1,5 @@
+Name:Skew
+ManaCost:R R
+Types:Flash Sorcery
+A:SP$ ChangeTargets | TargetType$ Spell,Activated,Triggered | ValidTgts$ Card,Emblem | TgtPrompt$ Select target spell or ability | SpellDescription$ Choose new targets for target spell or ability.
+Oracle:Choose new targets for target spell or ability.

@@ -1,0 +1,10 @@
+Name:Sophists Perch
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ This enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigPay | TriggerDescription$ When this enters, you may pay 2UU. When you do, if this is in play, create a 4/3 blue Sphinx token with flying and ward 3.
+SVar:TrigPay:DB$ ImmediateTrigger | UnlessCost$ 2 U U | UnlessPayer$ You | UnlessSwitched$ True | Execute$ DBToken | ConditionDefined$ Self | ConditionPresent$ Card.Self+inZoneBattlefield | TriggerDescription$ When you do, if this is in play, create a 4/3 blue Sphinx token with flying and ward 3.
+SVar:DBToken:DB$ Token | TokenScript$ tbld_u_4_3_sphinx_flying_ward3 | TokenOwner$ You
+A:AB$ Mana | Cost$ T | Produced$ U | SpellDescription$ Add U.
+Oracle:This enters tapped.\nWhen this enters, you may pay 2UU. When you do, if this is in play, create a 4/3 blue Sphinx token with flying and ward 3.\nT: Add U.

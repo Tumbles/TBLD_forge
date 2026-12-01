@@ -1,0 +1,9 @@
+Name:Absolution
+ManaCost:2 W W
+Types:Enchantment
+K:Hexproof
+T:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ You | TriggerZones$ Battlefield | IsPresent$ Permanent.YouCtrl+Other | PresentCompare$ EQ0 | CheckSVar$ X | SVarCompare$ EQ0 | Execute$ TrigWin | TriggerDescription$ At your upkeep, if you control no permanents other than this and have no cards in hand, you win the game.
+SVar:TrigWin:DB$ WinsGame | Defined$ You
+SVar:X:Count$ValidHand Card.YouOwn
+A:AB$ GainLife | Cost$ 1 W Sac<1/Permanent> | LifeAmount$ 2 | SorcerySpeed$ True | SpellDescription$ Gain 2 life. Can't be activated at flash speed.
+Oracle:Hexproof\nAt your upkeep, if you control no permanents other than this and have no cards in hand, you win the game.\n1W, Sacrifice a permanent: Gain 2 life. Can’t be activated at flash speed.

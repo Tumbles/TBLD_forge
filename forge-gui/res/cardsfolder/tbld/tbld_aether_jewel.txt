@@ -1,0 +1,8 @@
+Name:Aether Jewel
+ManaCost:0
+Types:Artifact
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigEnergy | TriggerDescription$ When this enters, you get EE (an energy counter).
+SVar:TrigEnergy:DB$ PutCounter | Defined$ You | CounterType$ ENERGY | CounterNum$ 2
+A:AB$ Mana | Cost$ T PayEnergy<3> | Produced$ Any | SpellDescription$ Add one mana of any color.
+A:AB$ ChangeZone | Cost$ 4 T | Defined$ Self | Origin$ Battlefield | Destination$ Hand | SpellDescription$ Return this to your hand.
+Oracle:When this enters, you get EE (an energy counter).\nT, Pay EEE: Add one mana of any color.\n4, T: Return this to your hand.

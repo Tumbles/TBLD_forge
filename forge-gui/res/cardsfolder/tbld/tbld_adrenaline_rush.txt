@@ -1,0 +1,7 @@
+Name:Adrenaline Rush
+ManaCost:R
+Types:Flash Sorcery
+A:SP$ Pump | ValidTgts$ Creature.YouCtrl | TgtPrompt$ Select target creature you control | NumAtt$ +2 | NumDef$ +1 | KW$ Trample | SubAbility$ DBMana | SpellDescription$ Target creature you control gets +2/+1 and gains trample this turn.
+SVar:DBMana:DB$ Mana | Produced$ R | Amount$ 2 | ConditionDefined$ Self | ConditionPresent$ Card.wasCastFromExile | ConditionCompare$ GE1 | SpellDescription$ If this was cast from exile, add RR.
+K:Madness:R
+Oracle:Target creature you control gets +2/+1 and gains trample this turn.\nMadness R (If you discard this card, discard it into exile. When you do, cast it for its madness cost or put it into your graveyard.)\nIf this was cast from exile, add RR.

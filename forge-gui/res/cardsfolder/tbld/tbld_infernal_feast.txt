@@ -1,0 +1,9 @@
+Name:Infernal Feast
+ManaCost:9 B B
+Types:Sorcery
+S:Mode$ ReduceCost | ValidCard$ Card.Self | Type$ Spell | Amount$ X | EffectZone$ All | Description$ This costs 1 less for each non-Demon creature in play.
+SVar:X:Count$Valid Creature.nonDemon
+A:SP$ Token | TokenAmount$ 1 | TokenScript$ b_5_5_demon_flying | TokenOwner$ You | SubAbility$ DBDestroy | SpellDescription$ Create a 5/5 black Demon token with flying.
+SVar:DBDestroy:DB$ DestroyAll | ValidCards$ Creature.nonDemon | SpellDescription$ Destroy all non-Demon creatures.
+K:Flashback:11 B B
+Oracle:This costs 1 less for each non-Demon creature in play.\nCreate a 5/5 black Demon token with flying.\nDestroy all non-Demon creatures.\nFlashback 11BB (You may cast this card from your graveyard for its flashback cost. Then exile it.)

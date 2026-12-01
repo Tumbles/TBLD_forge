@@ -1,0 +1,10 @@
+Name:Telepathic Overload
+ManaCost:7 U
+Types:Flash Sorcery
+K:Delve
+A:SP$ TargetOnly | ValidTgts$ Player | TgtPrompt$ Select target player | SubAbility$ DBShuffle | StackDescription$ None | SpellDescription$ Shuffle each card from your graveyard into your library. Target player mills that many cards.
+SVar:DBShuffle:DB$ ChangeZoneAll | ChangeType$ Card.YouOwn | Origin$ Graveyard | Destination$ Library | Shuffle$ True | RememberChanged$ True | SubAbility$ DBMill
+SVar:DBMill:DB$ Mill | Defined$ ParentTarget | NumCards$ Y | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+SVar:Y:Remembered$Amount
+Oracle:Delve (Each card you exile from your graveyard while casting this pays for 1.)\nShuffle each card from your graveyard into your library. Target player mills that many cards. (They put that many cards from the top of their library into their graveyard.)

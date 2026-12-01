@@ -1,0 +1,8 @@
+Name:Sphinx Token
+ManaCost:no cost
+Colors:blue
+Types:Creature Sphinx
+PT:4/3
+K:Flying
+K:Ward:3
+Oracle:Flying, ward 3

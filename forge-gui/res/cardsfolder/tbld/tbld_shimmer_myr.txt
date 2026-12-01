@@ -1,0 +1,8 @@
+Name:Shimmer Myr
+ManaCost:2
+Types:Flash Artifact Creature Myr
+PT:2/2
+S:Mode$ CastWithFlash | ValidCard$ Artifact | ValidSA$ Spell | Caster$ You | Description$ You may cast artifact spells at flash speed.
+T:Mode$ SpellCast | ValidCard$ Artifact | ValidActivatingPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigEnergy | TriggerDescription$ Whenever you cast an artifact spell, you get E (an energy counter).
+SVar:TrigEnergy:DB$ PutCounter | Defined$ You | CounterType$ ENERGY | CounterNum$ 1
+Oracle:You may cast artifact spells at flash speed.\nWhenever you cast an artifact spell, you get E (an energy counter).

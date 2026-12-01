@@ -1,0 +1,5 @@
+Name:Sylvan Spite
+ManaCost:B B
+Types:Flash Sorcery
+A:SP$ Destroy | ValidTgts$ Creature.nonCentaur+nonElf+nonNymph+nonSatyr+nonTreefolk+nonShaman+nonUnicorn | TgtPrompt$ Select target non-Centaur, non-Elf, non-Nymph, non-Satyr, non-Treefolk, non-Shaman, non-Unicorn creature | SpellDescription$ Destroy target non-Centaur, non-Elf, non-Nymph, non-Satyr, non-Treefolk, non-Shaman, non-Unicorn creature.
+Oracle:Destroy target non-Centaur, non-Elf, non-Nymph, non-Satyr, non-Treefolk, non-Shaman, non-Unicorn creature.

@@ -1,0 +1,11 @@
+Name:Kwitz the Red Rector
+ManaCost:1 R
+Types:Legendary Creature Human Cleric
+PT:2/1
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Card.Cleric+YouCtrl | TriggerZones$ Battlefield | Execute$ TrigDmg | TriggerDescription$ Whenever a Cleric you control dies, this deals 1 damage to any target.
+SVar:TrigDmg:DB$ DealDamage | ValidTgts$ Any | NumDmg$ 1
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Creature.Other+YouCtrl | TriggerZones$ Battlefield | OptionalDecider$ You | Execute$ TrigHaste | TriggerDescription$ Whenever another creature enters under your control, you may have it gain haste this turn. If you do, return it to your hand at the next end step.
+SVar:TrigHaste:DB$ Pump | Defined$ TriggeredCard | KW$ Haste | SubAbility$ DBDelayed
+SVar:DBDelayed:DB$ DelayedTrigger | Mode$ Phase | Phase$ End of Turn | RememberObjects$ TriggeredCardLKICopy | Execute$ DBReturn | TriggerDescription$ Return it to your hand at the next end step.
+SVar:DBReturn:DB$ ChangeZone | Defined$ DelayTriggerRememberedLKI | Origin$ Battlefield | Destination$ Hand
+Oracle:Whenever a Cleric you control dies, this deals 1 damage to any target.\nWhenever another creature enters under your control, you may have it gain haste this turn. If you do, return it to your hand at the next end step.

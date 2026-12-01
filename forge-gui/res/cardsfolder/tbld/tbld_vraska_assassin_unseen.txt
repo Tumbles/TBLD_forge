@@ -1,0 +1,10 @@
+Name:Vraska Assassin Unseen
+ManaCost:2 B G
+Types:Legendary Creature Gorgon Rogue
+PT:2/2
+K:Deathtouch
+T:Mode$ DamageDone | ValidSource$ Card.Self | ValidTarget$ Player | TriggerZones$ Battlefield | Execute$ TrigLife | TriggerDescription$ Whenever this deals damage to a player, their life total becomes 1.
+SVar:TrigLife:DB$ SetLife | Defined$ TriggeredTarget | LifeAmount$ 1
+T:Mode$ DamageDone | ValidSource$ Creature.Other+YouCtrl+withDeathtouch | ValidTarget$ Player | TriggerZones$ Battlefield | Execute$ TrigLose | TriggerDescription$ Whenever another creature with deathtouch you control deals damage to a player, that player loses 1 life.
+SVar:TrigLose:DB$ LoseLife | Defined$ TriggeredTarget | LifeAmount$ 1
+Oracle:Deathtouch\nWhenever this deals damage to a player, their life total becomes 1.\nWhenever another creature with deathtouch you control deals damage to a player, that player loses 1 life.
