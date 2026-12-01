@@ -136,27 +136,29 @@ check(await count('#half-me .landstack .stackcount') === 0, "a stack of fewer th
 send({ t: "state", state: makeState() });
 await settle(300);
 const stackIds = await page.locator('#half-me .landstack .card').evaluateAll(xs => xs.map(x => x.dataset.id));
-check(JSON.stringify(stackIds) === '["4","5","1","2","3"]', "tapped lands are at the back of the stack");
+check(JSON.stringify(stackIds) === '["5","4","3","2","1"]', "tapped lands are under the untapped ones, and the leftmost untapped land is on top");
 // two clicks on the same spot tap two lands: after the first, the next untapped land is under the pointer
-const topBox = await page.locator('#half-me .card[data-id="3"] .face').boundingBox();
+const topBox = await page.locator('#half-me .card[data-id="1"] .face').boundingBox();
+const leftBefore = (await page.locator('#half-me .card[data-id="1"]').boundingBox()).x;
 const spot = { x: topBox.x + topBox.width / 2, y: topBox.y + topBox.height / 2 };
 const oneMoreTapped = makeState();
-oneMoreTapped.players[0].battlefield.find(c => c.id === 3).tapped = true;
+oneMoreTapped.players[0].battlefield.find(c => c.id === 1).tapped = true;
 send({ t: "state", state: oneMoreTapped });
 await settle(300);
 check(await count('#half-me [data-row="back"] .landstack') === 1, "tapping a land keeps it in its stack");
 const under = await page.evaluate(({ x, y }) => { const c = document.elementFromPoint(x, y); return c && c.closest(".card") ? c.closest(".card").dataset.id : null; }, spot);
 check(under === "2", "after the top land is tapped, the next untapped one is in the same spot (" + under + ")");
+check(Math.abs((await page.locator('#half-me .card[data-id="1"]').boundingBox()).x - leftBefore) < 1, "a land turns where it lies when tapped");
 send({ t: "state", state: makeState() });
 await settle(300);
 const tappedBox = await page.locator('#half-me .card[data-id="4"] .face').boundingBox();
 check(tappedBox && tappedBox.width > tappedBox.height, "a tapped card is turned sideways");
-// the front tapped land (5) and the top untapped one (3) share their left and bottom edges: an L
-const frontTapped = await page.locator('#half-me .card[data-id="5"] .face').boundingBox();
-const topUntapped = await page.locator('#half-me .card[data-id="3"] .face').boundingBox();
+// tapped lands lie along the bottom of the stack, each at its own place, further right than the untapped ones before it
+const frontTapped = await page.locator('#half-me .card[data-id="4"] .face').boundingBox();
+const topUntapped = await page.locator('#half-me .card[data-id="1"] .face').boundingBox();
 check(frontTapped && topUntapped && Math.abs((frontTapped.y + frontTapped.height) - (topUntapped.y + topUntapped.height)) < 1.5
-  && Math.abs(frontTapped.x - topUntapped.x) < 1.5 && frontTapped.y > topUntapped.y + 10,
-  "tapped lands lie along the bottom of their stack from the top untapped land, forming an L with it");
+  && Math.abs(frontTapped.x - (topUntapped.x + 3 * 13)) < 1.5 && frontTapped.y > topUntapped.y + 10,
+  "tapped lands lie along the bottom of their stack, each in its own place");
 // a lone tapped land, a tapped stack and a tapped artifact stand on one baseline (the bottom of the back row)
 const baseline = makeState();
 baseline.players[0].battlefield.push(card(90, "Forest", "Basic Land - Forest", { tapped: true }), card(91, "Bone Saw 2", "Artifact - Equipment", { tapped: true }));
