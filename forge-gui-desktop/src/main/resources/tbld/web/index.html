@@ -1228,6 +1228,17 @@ function fxFrom(r, to) {
   const s = r.height / (to.height || 1);
   return "translate(" + (r.left - to.left) + "px, " + (r.top - to.top) + "px) scale(" + s + ")";
 }
+/**
+ * Plays animation {@code frames} on board element {@code n}, added to its own CSS transform (an attacker's lift), so the
+ * animation ends exactly where the card rests. It is remembered with where it ends, so a redraw that leaves the card
+ * where it is lets it run on instead of starting again.
+ */
+function fxPlay(n, frames, opts, to) {
+  const a = n.animate(frames, { ...opts, id: "fx", composite: "add" });
+  n._fx = { frames, opts, to: to && { left: to.left, top: to.top, height: to.height } };
+  return a;
+}
+const fxSame = (a, b) => a && b && Math.abs(a.left - b.left) < 1 && Math.abs(a.top - b.top) < 1 && Math.abs(a.height - b.height) < 1;
 function fxAnimate(before) {
   const prevCounts = fxCounts;
   fxCounts = fxCountsNow();
@@ -1240,15 +1251,31 @@ function fxAnimate(before) {
   for (const c of fxFlying.values()) c.remove();
   fxFlying.clear();
 
+  // Running animations are stopped before measuring, so each card's resting place is measured, not where it is mid-flight
+  const running = new Map();
+  for (const n of after.values()) for (const a of n.getAnimations()) {
+    if (a.id !== "fx") continue;
+    running.set(n, a.currentTime);
+    a.cancel();
+  }
   for (const [k, n] of after) {
     const old = before.get(k);
     const to = n.getBoundingClientRect();
     if (!to.width) continue;
+    if (old && old.n === n && running.has(n) && n._fx && fxSame(n._fx.to, to)) {
+      // Same card, same resting place: its animation carries on from where it was
+      const a = fxPlay(n, n._fx.frames, n._fx.opts, to);
+      a.currentTime = running.get(n);
+      if (n._fx.raise) n.style.zIndex = "30";
+      n.classList.add("fx-moving");
+      a.onfinish = a.oncancel = () => { n.style.zIndex = ""; n.classList.remove("fx-moving"); };
+      continue;
+    }
     const isItem = n.classList.contains("stack-item");
     if (!old) {
       if (quiet) continue;
       if (isItem) {
-        n.animate([{ opacity: 0, transform: "translateY(-8px)" }, { opacity: 1, transform: "none" }], { duration: FX_FADE_MS, easing: FX_EASE });
+        fxPlay(n, [{ opacity: 0, transform: "translateY(-8px)" }, { opacity: 1, transform: "none" }], { duration: FX_FADE_MS, easing: FX_EASE }, to);
         continue;
       }
       // A new card: from its player's library (a draw), from their hand when it shrank (a card they didn't show), else it appears
@@ -1263,7 +1290,7 @@ function fxAnimate(before) {
         const r = { left: from.left + from.width / 2 - to.width / 4, top: from.top + from.height / 2 - to.height / 4, width: to.width / 2, height: to.height / 2 };
         fxMove(k, n, r, to, inStack, getComputedStyle(n).getPropertyValue("--ch"));
       } else {
-        n.animate([{ opacity: 0, transform: "scale(.8)" }, { opacity: 1, transform: "none" }], { duration: FX_FADE_MS, easing: FX_EASE });
+        fxPlay(n, [{ opacity: 0, transform: "scale(.8)" }, { opacity: 1, transform: "none" }], { duration: FX_FADE_MS, easing: FX_EASE }, to);
       }
       continue;
     }
@@ -1271,7 +1298,7 @@ function fxAnimate(before) {
     if (moved && !isItem) {
       fxMove(k, n, old.r, to, !!n.closest("#stack"), getComputedStyle(n).getPropertyValue("--ch"), old.zone !== fxZone(n));
     } else if (moved) {
-      n.animate([{ transform: "translate(" + (old.r.left - to.left) + "px, " + (old.r.top - to.top) + "px)" }, { transform: "none" }], { duration: FX_MOVE_MS, easing: FX_EASE });
+      fxPlay(n, [{ transform: "translate(" + (old.r.left - to.left) + "px, " + (old.r.top - to.top) + "px)" }, { transform: "none" }], { duration: FX_MOVE_MS, easing: FX_EASE }, to);
     }
     // Tapping and untapping turn the card
     if (!isItem && old.face && old.tapped !== n.classList.contains("tapped") && n !== old.n) {
@@ -1318,12 +1345,12 @@ function fxMove(k, n, r, to, inStack, ch, raise = true) {
     a.oncancel = () => { n.style.visibility = ""; };
     return;
   }
-  n.getAnimations().forEach(x => x.cancel());
   // A card sliding within its row or stack (a land tapped to the back of its stack) stays at its new depth and can't be
   // clicked on the way, so quick clicks land on the card that is now under the pointer
   if (raise) n.style.zIndex = "30";
   n.classList.add("fx-moving");
-  const a = n.animate(frames, { duration: FX_MOVE_MS, easing: FX_EASE });
+  const a = fxPlay(n, frames, { duration: FX_MOVE_MS, easing: FX_EASE }, to);
+  n._fx.raise = raise;
   a.onfinish = a.oncancel = () => { n.style.zIndex = ""; n.classList.remove("fx-moving"); };
 }
 
