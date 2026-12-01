@@ -78,6 +78,32 @@ final class ExileMarks {
             return null;
         }
         final Card with = card.getGame().findById(card.getExiledWith().getId());
-        return with != null && with.isInPlay() && !with.isEmblem() ? with : null;
+        return with != null && with.isInPlay() && !with.isEmblem() && refersToExiledCards(with) ? with : null;
+    }
+
+    /**
+     * Whether the permanent's own text points back at the cards it exiled ("exiled with", "the exiled card": Lazav's, a Hostage
+     * Taker's). The engine records an exiler for every exile, so a permanent whose text never mentions them (Rosy Oldwood's
+     * trigger made the opponent exile from hand) has no link worth showing (Brett, 2026-12-01).
+     */
+    static boolean refersToExiledCards(final Card host) {
+        for (final String v : host.getSVars().values()) {
+            if (v.contains("ExiledWith")) {
+                return true;
+            }
+        }
+        final java.util.List<forge.game.CardTraitBase> traits = new java.util.ArrayList<>();
+        traits.addAll(host.getSpellAbilities());
+        traits.addAll(host.getTriggers());
+        traits.addAll(host.getStaticAbilities());
+        traits.addAll(host.getReplacementEffects());
+        for (final forge.game.CardTraitBase t : traits) {
+            for (final String v : t.getMapParams().values()) {
+                if (v.contains("ExiledWith")) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 }

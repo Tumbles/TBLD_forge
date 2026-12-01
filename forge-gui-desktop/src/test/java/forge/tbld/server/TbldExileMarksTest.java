@@ -120,4 +120,15 @@ public class TbldExileMarksTest extends TbldCardTest {
         AssertJUnit.assertNull("linked to the emblem", ExileMarks.host(exile.get(0)));
         AssertJUnit.assertEquals("marked: " + ExileMarks.of(exile.get(0)), 0, ExileMarks.of(exile.get(0)).size());
     }
+
+    /** Rosy Oldwood's exile has nothing to do with Rosy afterwards, so the exiled card isn't shown linked to her (Brett, 2026-12-01). */
+    @Test
+    public void aCardExiledByAPermanentThatNeverRefersToItIsNotLinked() {
+        newGame();
+        final Card rosy = addCardToZone("Rosy Oldwood", me, ZoneType.Battlefield);
+        final Card victim = addCardToZone("Woolly Thoctar", opp, ZoneType.Exile);
+        victim.setExiledWith(rosy);
+        AssertJUnit.assertNull("linked to a permanent whose text never mentions the card", ExileMarks.host(victim));
+        AssertJUnit.assertEquals(0, ExileMarks.of(victim).size());
+    }
 }
