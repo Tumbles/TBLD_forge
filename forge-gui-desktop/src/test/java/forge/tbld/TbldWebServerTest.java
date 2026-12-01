@@ -34,6 +34,8 @@ public class TbldWebServerTest extends AITest {
                     HttpResponse.BodyHandlers.ofString());
             AssertJUnit.assertEquals(200, page.statusCode());
             AssertJUnit.assertTrue(page.body().contains("TBLD"));
+            // The client is never cached, so a normal reload gets the latest one
+            AssertJUnit.assertTrue(page.headers().firstValue("Cache-Control").orElse("").contains("no-cache"));
 
             bot1 = new TbldBot(http, port, 1, false, 0);
             bot1.setAutoPass(true);

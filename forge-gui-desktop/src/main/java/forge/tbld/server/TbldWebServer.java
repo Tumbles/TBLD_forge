@@ -675,9 +675,8 @@ public final class TbldWebServer {
             if (body != null) {
                 resp.headers().set(HttpHeaderNames.CONTENT_TYPE, contentType);
             }
-            if (cache) {
-                resp.headers().set(HttpHeaderNames.CACHE_CONTROL, "max-age=3600");
-            }
+            // Pictures may be cached; the client and everything else is always fetched again
+            resp.headers().set(HttpHeaderNames.CACHE_CONTROL, cache ? "max-age=3600" : "no-cache, no-store, must-revalidate");
             resp.headers().setInt(HttpHeaderNames.CONTENT_LENGTH, resp.content().readableBytes());
             ctx.writeAndFlush(resp).addListener(ChannelFutureListener.CLOSE);
         }
