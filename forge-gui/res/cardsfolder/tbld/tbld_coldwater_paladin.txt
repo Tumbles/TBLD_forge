@@ -2,7 +2,8 @@ Name:Coldwater Paladin
 ManaCost:G
 Types:Creature Merfolk Knight
 PT:1/1
-K:CARDNAME can't attack or block alone.
+K:CARDNAME can only attack alone.
+K:CARDNAME can only block alone.
 T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Land.YouCtrl | TriggerZones$ Battlefield | Execute$ TrigPutCounter | TriggerDescription$ Landfall - Whenever a land enters under your control, put a +1/+1 counter on CARDNAME.
 SVar:TrigPutCounter:DB$ PutCounter | Defined$ Self | CounterType$ P1P1 | CounterNum$ 1
 SVar:BuffedBy:Land

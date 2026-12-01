@@ -188,11 +188,25 @@ public class TbldDeckCards13Test extends TbldCardTest {
         current(o).setSickness(false);
         final Combat alone = new Combat(me);
         alone.addAttacker(current(p), opp);
-        AssertJUnit.assertFalse("cannot attack alone", CombatUtil.validateAttackers(alone));
+        AssertJUnit.assertTrue("may attack alone", CombatUtil.validateAttackers(alone));
         final Combat together = new Combat(me);
         together.addAttacker(current(p), opp);
         together.addAttacker(current(o), opp);
-        AssertJUnit.assertTrue("may attack with another", CombatUtil.validateAttackers(together));
+        AssertJUnit.assertFalse("cannot attack with another", CombatUtil.validateAttackers(together));
+        // blocking: alone only
+        final Card a1 = creature("Woolly Thoctar", opp);
+        final Card a2 = creature("Woolly Thoctar", opp);
+        final Card b2 = creature("Arbor Elf", me);
+        final Combat one = new Combat(opp);
+        one.addAttacker(current(a1), me);
+        one.addBlocker(current(a1), current(p));
+        AssertJUnit.assertNull("may block alone", CombatUtil.validateBlocks(one, me));
+        final Combat two = new Combat(opp);
+        two.addAttacker(current(a1), me);
+        two.addAttacker(current(a2), me);
+        two.addBlocker(current(a1), current(p));
+        two.addBlocker(current(a2), current(b2));
+        AssertJUnit.assertNotNull("cannot block with another blocker", CombatUtil.validateBlocks(two, me));
         // landfall
         AssertJUnit.assertEquals(1, current(p).getNetPower());
         enter("Forest", me);

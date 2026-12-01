@@ -766,6 +766,8 @@ public class CombatUtil {
             boolean cantBlockAlone = blocker.hasKeyword("CARDNAME can't attack or block alone.") || blocker.hasKeyword("CARDNAME can't block alone.");
             if (blockers.size() < 2 && cantBlockAlone) {
                 return TextUtil.concatWithSpace(blocker.toString(), "can't block alone.");
+            } else if (blockers.size() > 1 && blocker.hasKeyword("CARDNAME can only block alone.")) {
+                return TextUtil.concatWithSpace(blocker.toString(), "can only block alone.");
             } else if (blockers.size() < 3 && blocker.hasKeyword("CARDNAME can't block unless at least two other creatures block.")) {
                 return TextUtil.concatWithSpace(blocker.toString(), "can't block unless at least two other creatures block.");
             } else if (blocker.hasKeyword("CARDNAME can't block unless a creature with greater power also blocks.")) {

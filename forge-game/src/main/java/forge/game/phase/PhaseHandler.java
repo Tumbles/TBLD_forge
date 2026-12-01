@@ -823,6 +823,8 @@ public class PhaseHandler implements IHasForgeLog {
                     boolean cantBlockAlone = c.hasKeyword("CARDNAME can't attack or block alone.") || c.hasKeyword("CARDNAME can't block alone.");
                     if (remainingBlockers.size() < 2 && cantBlockAlone) {
                         removeBlocker = true;
+                    } else if (remainingBlockers.size() > 1 && c.hasKeyword("CARDNAME can only block alone.")) {
+                        removeBlocker = true;
                     } else if (remainingBlockers.size() < 3 && c.hasKeyword("CARDNAME can't block unless at least two other creatures block.")) {
                         removeBlocker = true;
                     } else if (c.hasKeyword("CARDNAME can't block unless a creature with greater power also blocks.")) {
