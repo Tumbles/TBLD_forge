@@ -1,0 +1,10 @@
+Name:Whiplash
+ManaCost:B R
+Types:Sorcery
+A:SP$ ChooseCard | Defined$ You | Choices$ Creature | Amount$ 1 | MinAmount$ 0 | SubAbility$ DBEffect | SpellDescription$ You may choose a creature. Whenever you draw a card this turn, this deals 1 damage to that creature. Discard your hand, then draw two cards.
+SVar:DBEffect:DB$ Effect | Triggers$ TrigDraw | RememberObjects$ ChosenCard | SubAbility$ DBDiscard
+SVar:TrigDraw:Mode$ Drawn | ValidCard$ Card.YouCtrl | Execute$ DBDmg | TriggerZones$ Command | TriggerDescription$ Whenever you draw a card this turn, CARDNAME deals 1 damage to that creature.
+SVar:DBDmg:DB$ DealDamage | Defined$ Remembered | NumDmg$ 1
+SVar:DBDiscard:DB$ Discard | Defined$ You | Mode$ Hand | SubAbility$ DBDraw2
+SVar:DBDraw2:DB$ Draw | Defined$ You | NumCards$ 2
+Oracle:You may choose a creature. Whenever you draw a card this turn, this deals 1 damage to that creature.\nDiscard your hand, then draw two cards.

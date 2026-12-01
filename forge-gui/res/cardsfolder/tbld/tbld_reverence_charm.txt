@@ -1,0 +1,11 @@
+Name:Reverence Charm
+ManaCost:W B
+Types:Flash Sorcery Charm
+A:SP$ Charm | Choices$ DBDraw,DBDestroy,DBPump
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 3 | SubAbility$ DBOppDraw | SpellDescription$ Draw three cards. Each opponent draws two cards.
+SVar:DBOppDraw:DB$ Draw | Defined$ Player.Opponent | NumCards$ 2
+SVar:DBDestroy:DB$ Destroy | ValidTgts$ Creature | TgtPrompt$ Select target creature | SubAbility$ DBLose | SpellDescription$ Destroy target creature and lose life equal to its toughness.
+SVar:DBLose:DB$ LoseLife | Defined$ You | LifeAmount$ X
+SVar:X:Targeted$CardToughness
+SVar:DBPump:DB$ Pump | ValidTgts$ Creature | TgtPrompt$ Select target creature | NumAtt$ +2 | NumDef$ +2 | KW$ Lifelink | SpellDescription$ Target creature gets +2/+2 and gains lifelink this turn.
+Oracle:Choose one —\n• Draw three cards. Each opponent draws two cards.\n• Destroy target creature and lose life equal to its toughness.\n• Target creature gets +2/+2 and gains lifelink this turn.

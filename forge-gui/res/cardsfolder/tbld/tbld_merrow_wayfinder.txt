@@ -1,0 +1,9 @@
+Name:Merrow Wayfinder
+ManaCost:U U
+Types:Creature Merfolk Scout
+PT:2/2
+T:Mode$ AttackersDeclared | AttackingPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigPump | TriggerDescription$ Whenever you attack, another target Merfolk can't be blocked this turn.
+SVar:TrigPump:DB$ Effect | ValidTgts$ Merfolk.Other | TgtPrompt$ Select another target Merfolk | RememberObjects$ Targeted | ExileOnMoved$ Battlefield | StaticAbilities$ Unblockable | StackDescription$ {c:Targeted} can't be blocked this turn.
+SVar:Unblockable:Mode$ CantBlockBy | ValidAttacker$ Card.IsRemembered | Description$ This creature can't be blocked this turn.
+K:TypeCycling:Merfolk:2
+Oracle:Whenever you attack, another target Merfolk can’t be blocked this turn.\nMerfolkcycling 2 (2, Discard this card: Search your library for a Merfolk card, reveal it, and put it into your hand, then shuffle.)

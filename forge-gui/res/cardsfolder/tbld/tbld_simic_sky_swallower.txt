@@ -1,0 +1,11 @@
+Name:Simic Sky Swallower
+ManaCost:5 G U
+Types:Creature Leviathan
+PT:6/6
+K:Flying
+K:Trample
+K:Hexproof
+A:AB$ PutCounter | Cost$ 3 G U | Defined$ Self | Adapt$ 4 | CounterType$ P1P1 | CounterNum$ 4 | SpellDescription$ Adapt 4.
+T:Mode$ CounterAddedOnce | ValidCard$ Card.Self | CounterType$ P1P1 | IsPresent$ Card.Self+withHexproof | TriggerZones$ Battlefield | Execute$ TrigLose | TriggerDescription$ Whenever one or more +1/+1 counters are put on CARDNAME, if it has hexproof, it loses hexproof.
+SVar:TrigLose:DB$ Animate | Defined$ Self | RemoveKeywords$ Hexproof | Duration$ Permanent
+Oracle:Flying, trample, hexproof\n3GU: Adapt 4. (If this creature has no +1/+1 counters on it, put four +1/+1 counters on it.)\nWhenever one or more +1/+1 counters are put on this, if it has hexproof, it loses hexproof.

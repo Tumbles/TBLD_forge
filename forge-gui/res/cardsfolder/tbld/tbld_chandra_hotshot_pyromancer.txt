@@ -1,0 +1,13 @@
+Name:Chandra Hotshot Pyromancer
+ManaCost:2 R R
+Types:Legendary Creature Human Wizard
+PT:2/2
+T:Mode$ SpellCastOrCopy | ValidCard$ Sorcery | ValidActivatingPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigExile | TriggerDescription$ Magecraft - Whenever you cast or copy a sorcery spell, exile the top card of your library. You may play it this turn.
+SVar:TrigExile:DB$ Dig | Defined$ You | DigNum$ 1 | ChangeNum$ All | DestinationZone$ Exile | RememberChanged$ True | SubAbility$ DBEffect
+SVar:DBEffect:DB$ Effect | RememberObjects$ Remembered | StaticAbilities$ STPlay | Duration$ EndOfTurn | ForgetOnMoved$ Exile | SubAbility$ DBCleanup
+SVar:STPlay:Mode$ Continuous | Affected$ Card.IsRemembered | MayPlay$ True | AffectedZone$ Exile | Description$ You may play it this turn.
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+R:Event$ DamageDone | ActiveZones$ Battlefield | ValidSource$ Card.Red+Sorcery+YouCtrl | ReplaceWith$ DmgPlus | Description$ If a red sorcery spell you control would deal damage to a permanent or player, it deals that much damage plus 1 to that permanent or player instead.
+SVar:DmgPlus:DB$ ReplaceEffect | VarName$ DamageAmount | VarValue$ X
+SVar:X:ReplaceCount$DamageAmount/Plus.1
+Oracle:Magecraft - Whenever you cast or copy a sorcery spell, exile the top card of your library. You may play it this turn.\nIf a red sorcery spell you control would deal damage to a permanent or player, it deals that much damage plus 1 to that permanent or player instead.

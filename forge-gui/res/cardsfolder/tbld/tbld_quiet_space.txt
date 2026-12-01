@@ -1,0 +1,7 @@
+Name:Quiet Space
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ LandTapped | Description$ CARDNAME enters tapped if there is a land card in your graveyard.
+SVar:LandTapped:DB$ Tap | Defined$ Self | ETB$ True | ConditionPresent$ Land.YouOwn | ConditionZone$ Graveyard | ConditionCompare$ GE1
+A:AB$ ChangeZone | Cost$ T Sac<1/CARDNAME> | Origin$ Library | Destination$ Battlefield | ChangeType$ Forest,Plains | ChangeNum$ 1 | CantBeCountered$ True | SpellDescription$ Search your library for a Forest or Plains card and put it into play. This ability can't be countered.
+Oracle:This enters tapped if there is a land card in your graveyard.\nT, Sacrifice this: Search your library for a Forest or Plains card and put it into play. This ability can’t be countered.

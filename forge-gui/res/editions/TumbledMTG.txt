@@ -1561,6 +1561,58 @@ Type=Custom_Set
 1592 R Kozilek Cosmic Distortion
 1593 R Spawn of Emrakul
 1594 U Ulamogs Crusher
+1595 U Morphic Pool
+1596 C Nimble Larcenist
+1597 U Opulent Palace
+1598 U Pillar of the Paruns
+1599 C Platinum Angel
+1600 C Pristine Talisman
+1601 C Putrefy
+1602 U Simic Sky Swallower
+1603 U Swathcutter Giant
+1604 U The Trickster-Gods Heist
+1605 U Theater of Horrors
+1606 R Chandra Hotshot Pyromancer
+1607 R Clan Hunting Grounds
+1608 R Cleansing Dawn
+1609 R Cryptic Lich
+1610 R Desecrate
+1611 R Dewy Bramble
+1612 R Edge of Vesuva
+1613 R Elvish Heartmender
+1614 R Grazing Musksnuffler
+1615 R Haunted Cave
+1616 R Indelible Hydra
+1617 R Indoctrinate
+1618 R Inquisitive Sprite
+1619 R Invasive Therapy
+1620 R Jarad Undercity Lich
+1621 R Judgement Charm
+1622 R Kirishiki of the Gloom
+1623 R Luminescent Stand
+1624 R Lyxchoas Quetzalcoatl
+1625 R Marching Returned
+1626 R Merrow Wayfinder
+1627 R Misappropriation
+1628 R Nimble Amalgam
+1629 R Oceanic Trench
+1630 R Pelagic Peddler
+1631 R Pernicious Hoodlum
+1632 R Pit Spinner
+1633 R Primitive Den
+1634 R Psychic Heist
+1635 R Pulverizer Exarch
+1636 R Quiet Space
+1637 R Radioactive Decay
+1638 R Reverence Charm
+1639 R Rickety Tracks
+1640 R Sandstone Crag
+1641 R Smokey Badland
+1642 R Spoiled Pasture
+1643 R Touch of the Horned God
+1644 R Vivien Arkbow Summoner
+1645 R Wash Ashore
+1646 R Whiplash
 F1 L Forest
 F2 L Forest
 F3 L Forest

@@ -1,0 +1,8 @@
+Name:Cleansing Dawn
+ManaCost:5 W W
+Types:Sorcery
+S:Mode$ ReduceCost | ValidCard$ Card.Self | Type$ Spell | Amount$ 5 | EffectZone$ All | CheckSVar$ L | SVarCompare$ LE7 | Description$ Hour of Need — As long as you have 7 or less life, CARDNAME costs {5} less to cast.
+SVar:L:Count$YourLifeTotal
+R:Event$ Counter | ValidCard$ Card.Self | Layer$ CantHappen | ActiveZones$ Stack | Description$ This spell can't be countered.
+A:SP$ DestroyAll | ValidCards$ Creature | SpellDescription$ Destroy all creatures.
+Oracle:Hour of Need — As long as you have 7 or less life, this costs 5 less.\nThis spell can't be countered.\nDestroy all creatures.

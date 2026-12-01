@@ -1,0 +1,9 @@
+Name:Kirishiki of the Gloom
+ManaCost:2 B
+Types:Legendary Creature Vampire Rogue
+PT:2/1
+K:Ninjutsu:B
+K:Lifelink
+T:Mode$ DamageDone | ValidSource$ Card.Self | ValidTarget$ Player | TriggerZones$ Battlefield | Execute$ TrigCounter | TriggerDescription$ Whenever CARDNAME deals damage to a player, put a +1/+1 counter on CARDNAME.
+SVar:TrigCounter:DB$ PutCounter | Defined$ Self | CounterType$ P1P1 | CounterNum$ 1
+Oracle:Ninjutsu B (B, Return an unblocked attacker you control to hand: Put this into play from your hand tapped and attacking.)\nLifelink\nWhenever this deals damage to a player, put a +1/+1 counter on this.

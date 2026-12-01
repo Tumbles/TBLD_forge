@@ -1,0 +1,8 @@
+Name:Radioactive Decay
+ManaCost:1 R
+Types:Sorcery
+K:AlternateAdditionalCost:Discard<1/Card>:Sac<1/Permanent>
+A:SP$ Charm | Choices$ DBArt,DBNon
+SVar:DBArt:DB$ DamageAll | NumDmg$ 2 | ValidCards$ Creature.Artifact | ValidDescription$ each artifact creature. | SpellDescription$ CARDNAME deals 2 damage to each artifact creature.
+SVar:DBNon:DB$ DamageAll | NumDmg$ 2 | ValidCards$ Creature.nonArtifact | ValidDescription$ each nonartifact creature. | SpellDescription$ CARDNAME deals 2 damage to each nonartifact creature.
+Oracle:As an additional cost to cast this, discard a card or sacrifice a permanent.\nChoose one —\n• This deals 2 damage to each artifact creature.\n• This deals 2 damage to each nonartifact creature.

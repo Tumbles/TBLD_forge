@@ -1,0 +1,7 @@
+Name:Psychic Heist
+ManaCost:U U B B
+Types:Sorcery
+A:SP$ GainControl | ValidTgts$ Creature | TgtPrompt$ Select target creature | SubAbility$ DBCounters | SpellDescription$ Gain control of target creature. Put two time counters on it. It gains vanishing.
+SVar:DBCounters:DB$ PutCounter | Defined$ Targeted | CounterType$ TIME | CounterNum$ 2 | SubAbility$ DBVanish
+SVar:DBVanish:DB$ Pump | Defined$ Targeted | KW$ Vanishing | Duration$ Permanent
+Oracle:Gain control of target creature. Put two time counters on it. It gains vanishing. (At your upkeep, remove a time counter from it. When the last is removed, sacrifice it.)

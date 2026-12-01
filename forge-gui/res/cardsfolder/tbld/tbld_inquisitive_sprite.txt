@@ -1,0 +1,8 @@
+Name:Inquisitive Sprite
+ManaCost:U
+Types:Creature Faerie Scout
+PT:1/1
+K:Flying
+T:Mode$ Attacks | ValidCard$ Card.Self | TriggerZones$ Battlefield | Execute$ TrigScan | TriggerDescription$ Whenever CARDNAME attacks, scan.
+SVar:TrigScan:DB$ Dig | Defined$ You | DigNum$ 2 | ChangeNum$ 1 | DestinationZone$ Exile | DestinationZone2$ Library | LibraryPosition2$ 0
+Oracle:Flying\nWhenever this attacks, scan. (Look at the top two cards of your library and exile one of them.)

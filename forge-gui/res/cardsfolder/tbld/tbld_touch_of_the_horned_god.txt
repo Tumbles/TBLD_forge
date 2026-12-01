@@ -1,0 +1,5 @@
+Name:Touch of the Horned God
+ManaCost:B
+Types:Flash Sorcery
+A:SP$ Pump | ValidTgts$ Creature | TgtPrompt$ Select target creature | NumAtt$ +3 | NumDef$ -2 | SpellDescription$ Target creature gets +3/-2 this turn.
+Oracle:Target creature gets +3/-2 this turn.

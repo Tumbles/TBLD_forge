@@ -1,0 +1,15 @@
+Name:Oceanic Trench
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ CARDNAME enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+K:etbCounter:TIME:4
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigSearch | TriggerDescription$ When CARDNAME enters, search your library for a card and exile it face down.
+SVar:TrigSearch:DB$ ChangeZone | Origin$ Library | Destination$ Exile | ChangeType$ Card | ChangeNum$ 1 | ExileFaceDown$ True | RememberChanged$ True | Mandatory$ True
+T:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ You | TriggerZones$ Battlefield | IsPresent$ Card.Self+counters_GE1_TIME | Execute$ TrigRemove | TriggerDescription$ At the beginning of your upkeep, if CARDNAME has a time counter, remove one from it. When the last is removed, put the exiled card into your hand.
+SVar:TrigRemove:DB$ RemoveCounter | Defined$ Self | CounterType$ TIME | CounterNum$ 1 | SubAbility$ DBReturn
+SVar:DBReturn:DB$ ChangeZone | Defined$ Remembered | Origin$ Exile | Destination$ Hand | ConditionCheckSVar$ T | ConditionSVarCompare$ EQ0 | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True | ConditionCheckSVar$ T | ConditionSVarCompare$ EQ0
+SVar:T:Count$CardCounters.TIME
+A:AB$ Mana | Cost$ T | Produced$ Combo U R | SpellDescription$ Add {U} or {R}.
+Oracle:This enters tapped with four time counters.\nWhen this enters, search your library for a card and exile it face down.\nAt your upkeep, if this has a time counter, remove one from this. When the last is removed, put the exiled card into your hand.\nT: Add U or R.

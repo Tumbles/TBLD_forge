@@ -1,0 +1,13 @@
+Name:Judgement Charm
+ManaCost:U W B
+Types:Flash Sorcery Charm
+A:SP$ Charm | Choices$ DBDestroy,DBDraw,DBDiscard
+SVar:DBDestroy:DB$ Destroy | ValidTgts$ Creature.attacking | TgtPrompt$ Select target attacking creature | SubAbility$ DBScry | SpellDescription$ Destroy target attacking creature. Its controller may scry 3.
+SVar:DBScry:DB$ Scry | ScryNum$ 3 | Defined$ TargetedController | Optional$ True
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 3 | SubAbility$ DBChoose | SpellDescription$ Draw three cards, then shuffle two cards from your hand into your library. Create a Treasure token.
+SVar:DBChoose:DB$ ChooseCard | Defined$ You | Choices$ Card.YouOwn | ChoiceZone$ Hand | Amount$ 2 | Mandatory$ True | SubAbility$ DBShuffle
+SVar:DBShuffle:DB$ ChangeZone | Defined$ ChosenCard | Origin$ Hand | Destination$ Library | Shuffle$ True | SubAbility$ DBTreasure
+SVar:DBTreasure:DB$ Token | TokenScript$ c_a_treasure_sac | TokenOwner$ You | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearChosenCard$ True
+SVar:DBDiscard:DB$ Discard | ValidTgts$ Player | TgtPrompt$ Select target player | NumCards$ 2 | Mode$ TgtChoose | SpellDescription$ Target player discards two cards.
+Oracle:Choose one —\n• Destroy target attacking creature. Its controller may scry 3.\n• Draw three cards, then shuffle two cards from your hand into your library. Create a Treasure token.\n• Target player discards two cards.

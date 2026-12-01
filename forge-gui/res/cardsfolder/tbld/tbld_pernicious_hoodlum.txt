@@ -1,0 +1,7 @@
+Name:Pernicious Hoodlum
+ManaCost:G
+Types:Creature Shapeshifter
+PT:1/1
+K:Changeling
+A:AB$ Destroy | Cost$ G Sac<1/CARDNAME> | ValidTgts$ Artifact,Enchantment | TgtPrompt$ Select target artifact or enchantment | SorcerySpeed$ True | SpellDescription$ Destroy target artifact or enchantment. Can't be activated at flash speed.
+Oracle:Changeling (This is every creature type at all times.)\nG, Sacrifice this: Destroy target artifact or enchantment. Can’t be activated at flash speed.

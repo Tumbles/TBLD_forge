@@ -1,0 +1,12 @@
+Name:Jarad Undercity Lich
+ManaCost:3 BG BG BG BG
+Types:Legendary Creature Zombie Elf Wizard
+PT:7/4
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigMill | TriggerDescription$ When CARDNAME enters, mill seven cards.
+SVar:TrigMill:DB$ Mill | Defined$ You | NumCards$ 7
+T:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigRandom | TriggerDescription$ At the beginning of your upkeep, choose a card at random in your graveyard. If it's a nonsorcery card, put it into play. Otherwise, put it into your hand.
+SVar:TrigRandom:DB$ ChooseCard | Defined$ You | Choices$ Card.YouOwn | ChoiceZone$ Graveyard | AtRandom$ True | Amount$ 1 | SubAbility$ DBPlay
+SVar:DBPlay:DB$ ChangeZone | Defined$ ChosenCard | Origin$ Graveyard | Destination$ Battlefield | ConditionDefined$ ChosenCard | ConditionPresent$ Card.nonSorcery | ConditionCompare$ GE1 | SubAbility$ DBHand
+SVar:DBHand:DB$ ChangeZone | Defined$ ChosenCard | Origin$ Graveyard | Destination$ Hand | ConditionDefined$ ChosenCard | ConditionPresent$ Card.Sorcery | ConditionCompare$ GE1 | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearChosenCard$ True
+Oracle:When this enters, mill seven cards.\nAt your upkeep, choose a card at random in your graveyard. If it’s a nonsorcery card, put it into play. Otherwise, put it into your hand.

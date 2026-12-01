@@ -1,0 +1,6 @@
+Name:Marching Returned
+ManaCost:B B
+Types:Sorcery
+A:SP$ Token | TokenAmount$ 2 | TokenScript$ b_2_2_zombie_decayed | TokenOwner$ You | SpellDescription$ Create two 2/2 black Zombie tokens with decayed.
+K:Escape:B B ExileFromGrave<2/Card.Other/other card>
+Oracle:Create two 2/2 black Zombie tokens with decayed.\nEscape—BB, Exile two other cards from your graveyard. (You may cast this from your graveyard for its escape cost.)

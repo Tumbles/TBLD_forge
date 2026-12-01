@@ -5426,7 +5426,7 @@ tags=RAMP ELF
 cost=1G
 type=Creature - Elf Shaman
 pt=1/1
-text=When this dies, shuffle any number of creature cards from your graveyard into your library, then draw a card.\nElfcycling 2 (2, Discard this: Search your library for an Elf card, reveal it, and put it into your hand.)
+text=When this dies, shuffle any number of other creature cards from your graveyard into your library, then draw a card.\nElfcycling 2 (2, Discard this: Search your library for an Elf card, reveal it, and put it into your hand.)
 rarity=Rare
 color=G
 tags=ELF
@@ -8131,7 +8131,7 @@ tags=ZOMBIE
 cost=3G
 type=Enchantment Creature - Fungus Elemental
 pt=2/2
-text=When this enters, germinate twice. (To germinate, put a +1/+1 counter on a creature you control or create a 1/1 green Saproling token.)\nEvoke GG (You may cast this for its evoke cost. If you do, sacrifice it when it enters.)
+text=When this leaves play, create a number of 1/1 green Saproling tokens equal to this creature’s toughness.\nEvoke GG (You may cast this for its evoke cost. If you do, sacrifice it when it enters.)
 rarity=Rare
 color=G
 tags=CHANGED NEW PLUSCOUNTER FUNGUS
@@ -14242,7 +14242,7 @@ tags=ADDED NEW ENERGY
 
 [Pelagic Peddler]
 cost=1B
-type=Creature - Merfolk
+type=Creature - Merfolk Rogue
 pt=2/1
 text=When this enters or dies, reveal the top card of your library. Any opponent may pay 2 life. If a player does, exile it. Otherwise, put it into your hand.
 rarity=Rare
@@ -20761,7 +20761,7 @@ color=MUB
 [Theater of Horrors]
 cost=1BR
 type=Enchantment
-text=At your upkeep, exile the top card of your library.\nDuring your turn, if an opponent lost life this turn, you may play cards exiled with Theater of Horrors.\n2R: This deals 1 damage to target opponent.
+text=At your upkeep, exile the top card of your library.\nDuring your turn, if an opponent lost life this turn, you may play cards exiled with this.\n2R: This deals 1 damage to target opponent.
 rarity=Uncommon
 color=MBR
 

@@ -1,0 +1,11 @@
+Name:Nimble Amalgam
+ManaCost:2 U R
+Types:Creature Zombie Rogue
+PT:0/5
+K:Haste
+T:Mode$ DamageDone | ValidSource$ Card.Self | ValidTarget$ Player | TriggerZones$ Battlefield | Execute$ TrigDraw | TriggerDescription$ Whenever CARDNAME deals damage to a player, draw a card.
+SVar:TrigDraw:DB$ Draw | Defined$ You | NumCards$ 1
+A:AB$ Effect | Cost$ Discard<1/Card> | RememberObjects$ Self | ExileOnMoved$ Battlefield | StaticAbilities$ Unblockable | StackDescription$ {c:Self} can't be blocked this turn. | SpellDescription$ CARDNAME can't be blocked this turn.
+SVar:Unblockable:Mode$ CantBlockBy | ValidAttacker$ Card.IsRemembered | Description$ This creature can't be blocked this turn.
+A:AB$ Pump | Cost$ 0 | Defined$ Self | NumAtt$ +2 | NumDef$ -2 | SpellDescription$ CARDNAME gets +2/-2 this turn.
+Oracle:Haste\nWhenever this deals damage to a player, draw a card.\nDiscard a card: This can't be blocked this turn.\n0: This gets +2/-2 this turn.

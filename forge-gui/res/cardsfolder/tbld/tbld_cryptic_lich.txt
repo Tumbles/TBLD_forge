@@ -1,0 +1,10 @@
+Name:Cryptic Lich
+ManaCost:1 U U
+Types:Flash Creature Zombie Wizard
+PT:3/3
+K:Exploit
+T:Mode$ Exploited | ValidCard$ Creature | ValidSource$ Card.Self | TriggerZones$ Battlefield | Execute$ TrigCharm | TriggerDescription$ When CARDNAME exploits a creature, choose one —
+SVar:TrigCharm:DB$ Charm | Choices$ DBCounter,DBReturn
+SVar:DBCounter:DB$ Counter | TargetType$ Spell | ValidTgts$ Card.nonCreature | TgtPrompt$ Select target noncreature spell | SpellDescription$ Counter target noncreature spell.
+SVar:DBReturn:DB$ ChangeZone | ValidTgts$ Sorcery.YouOwn | TgtZone$ Graveyard | TgtPrompt$ Select target sorcery card in your graveyard | Origin$ Graveyard | Destination$ Hand | SpellDescription$ Return target sorcery card from your graveyard to your hand.
+Oracle:Exploit (When this enters, you may sacrifice a creature.)\nWhen this exploits a creature, choose one —\n• Counter target noncreature spell.\n• Return target sorcery card from your graveyard to your hand.

@@ -1,0 +1,14 @@
+Name:Pulverizer Exarch
+ManaCost:3 R R
+Types:Flash Creature Phyrexian Cleric
+PT:3/1
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigCharm | TriggerDescription$ When CARDNAME enters, choose one -
+SVar:TrigCharm:DB$ Charm | Choices$ DBSac,DBDamage
+SVar:DBSac:DB$ Sacrifice | Defined$ You | SacValid$ Permanent | SubAbility$ DBExile | SpellDescription$ Sacrifice a permanent. Exile the top two cards of your library. Until the end of your next turn, you may play those cards.
+SVar:DBExile:DB$ Dig | Defined$ You | DigNum$ 2 | ChangeNum$ All | DestinationZone$ Exile | RememberChanged$ True | SubAbility$ DBEffect
+SVar:DBEffect:DB$ Effect | RememberObjects$ Remembered | StaticAbilities$ STPlay | Duration$ UntilTheEndOfYourNextTurn | ForgetOnMoved$ Exile | SubAbility$ DBCleanup
+SVar:STPlay:Mode$ Continuous | Affected$ Card.IsRemembered | MayPlay$ True | AffectedZone$ Exile | Description$ You may play those cards until the end of your next turn.
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+SVar:DBDamage:DB$ DealDamage | Defined$ Player.Opponent | NumDmg$ 3 | SubAbility$ DBSacOpp | SpellDescription$ This deals 3 damage to each opponent. Each opponent sacrifices a permanent.
+SVar:DBSacOpp:DB$ Sacrifice | Defined$ Player.Opponent | SacValid$ Permanent
+Oracle:When this enters, choose one -\n• Sacrifice a permanent. Exile the top two cards of your library. Until the end of your next turn, you may play those cards.\n• This deals 3 damage to each opponent. Each opponent sacrifices a permanent.

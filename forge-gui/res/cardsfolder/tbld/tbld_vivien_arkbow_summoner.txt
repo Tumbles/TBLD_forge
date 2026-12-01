@@ -1,0 +1,9 @@
+Name:Vivien Arkbow Summoner
+ManaCost:X X G
+Types:Legendary Creature Human Scout
+PT:1/1
+K:Reach
+K:etbCounter:P1P1:X
+SVar:X:Count$xPaid
+A:AB$ ChangeZone | Cost$ X G G SubCounter<1/P1P1> | Origin$ Library | Destination$ Battlefield | ChangeType$ Creature.cmcLEX | ChangeNum$ 1 | SpellDescription$ Search your library for a creature card with mana value X or less and put it into play.
+Oracle:Reach\nThis enters with X +1/+1 counters.\nXGG, Remove a +1/+1 counter from this: Search your library for a creature card with mana value X or less and put it into play.

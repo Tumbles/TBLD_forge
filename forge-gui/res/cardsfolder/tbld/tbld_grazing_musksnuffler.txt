@@ -1,0 +1,9 @@
+Name:Grazing Musksnuffler
+ManaCost:3 G
+Types:Enchantment Creature Fungus Elemental
+PT:2/2
+K:Evoke:G G
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Any | ValidCard$ Card.Self | TriggerZones$ Battlefield | Execute$ TrigTokens | TriggerDescription$ When CARDNAME leaves play, create a number of 1/1 green Saproling tokens equal to this creature's toughness.
+SVar:TrigTokens:DB$ Token | TokenAmount$ X | TokenScript$ g_1_1_saproling | TokenOwner$ You
+SVar:X:TriggeredCard$CardToughness
+Oracle:When this leaves play, create a number of 1/1 green Saproling tokens equal to this creature’s toughness.\nEvoke GG (You may cast this for its evoke cost. If you do, sacrifice it when it enters.)

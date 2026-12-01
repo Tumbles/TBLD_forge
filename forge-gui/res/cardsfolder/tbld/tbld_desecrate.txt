@@ -1,0 +1,5 @@
+Name:Desecrate
+ManaCost:2 B B
+Types:Sorcery
+A:SP$ ChangeZone | Origin$ Graveyard | Destination$ Battlefield | TgtZone$ Graveyard | ValidTgts$ Card.OppOwn+nonSorcery+Green,Card.OppOwn+nonSorcery+White | TargetMin$ 0 | TargetMax$ 2 | GainControl$ True | TgtPrompt$ Select up to two target green and/or white nonsorcery cards in an opponent's graveyard | SpellDescription$ Put up to two target green and/or white nonsorcery cards from an opponent's graveyard into play under your control.
+Oracle:Put up to two target green and/or white nonsorcery cards from an opponent’s graveyard into play under your control.

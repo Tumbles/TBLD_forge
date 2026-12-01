@@ -1,0 +1,6 @@
+Name:Dewy Bramble
+ManaCost:no cost
+Types:Land
+A:AB$ Mana | Cost$ T | Produced$ C | SpellDescription$ Add {C}.
+A:AB$ Mana | Cost$ 2 T | Produced$ G W U | SpellDescription$ Add {G}{W}{U}.
+Oracle:T: Add C.\n2, T: Add GWU.

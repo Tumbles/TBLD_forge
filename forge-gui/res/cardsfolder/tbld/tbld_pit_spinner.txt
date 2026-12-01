@@ -1,0 +1,10 @@
+Name:Pit Spinner
+ManaCost:2 G
+Types:Flash Creature Spider
+PT:2/2
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigCharm | TriggerDescription$ When CARDNAME enters, choose one -
+SVar:TrigCharm:DB$ Charm | Choices$ DBMill,DBTop
+SVar:DBMill:DB$ Mill | Defined$ You | NumCards$ 3 | SubAbility$ DBReturn | SpellDescription$ Mill three cards, then return a land card from your graveyard to your hand.
+SVar:DBReturn:DB$ ChangeZone | Origin$ Graveyard | Destination$ Hand | ChangeType$ Land.YouOwn | ChangeNum$ 1 | Hidden$ True
+SVar:DBTop:DB$ ChangeZone | ValidTgts$ Card.YouOwn | TgtZone$ Graveyard | TgtPrompt$ Select target card in your graveyard | Origin$ Graveyard | Destination$ Library | LibraryPosition$ 0 | SpellDescription$ Put target card from your graveyard on top of your library.
+Oracle:When this enters, choose one -\n• Mill three cards, then return a land card from your graveyard to your hand.\n• Put target card from your graveyard on top of your library.

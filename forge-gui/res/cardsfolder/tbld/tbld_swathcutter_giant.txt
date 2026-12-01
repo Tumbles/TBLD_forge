@@ -1,0 +1,12 @@
+Name:Swathcutter Giant
+ManaCost:3 R W
+Types:Creature Giant Soldier
+PT:5/5
+K:Vigilance
+K:Trample
+T:Mode$ Attacks | ValidCard$ Card.Self | Execute$ TrigDamage | TriggerZones$ Battlefield | TriggerDescription$ Battalion - Whenever CARDNAME attacks, it deals 1 damage to each creature defending player controls. If at least two other creatures are attacking, this deals 2 damage instead.
+SVar:TrigDamage:DB$ DamageAll | ValidCards$ Creature.ControlledBy TriggeredDefendingPlayer | NumDmg$ X | ValidDescription$ each creature defending player controls.
+SVar:X:Count$Compare Y GE2.2.1
+SVar:Y:Count$Valid Creature.attacking+Other
+SVar:HasAttackEffect:TRUE
+Oracle:Vigilance, trample\nBattalion - Whenever this attacks, it deals 1 damage to each creature defending player controls. If at least two other creatures are attacking, this deals 2 damage instead.

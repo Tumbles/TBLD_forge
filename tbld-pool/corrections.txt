@@ -12,3 +12,7 @@ Slipwhorl | type=Flash Enchantment Creature - Elemental
 Slipwhorl | text=When this enters, return target permanent to its owner’s hand.\nThis can’t be blocked.\nEvoke UU (You may cast this for its evoke cost. If you do, sacrifice it when it enters.)
 Heinous Offering | cost=2B
 Unsettling Embrace | cost=1GG
+Grazing Musksnuffler | text=When this leaves play, create a number of 1/1 green Saproling tokens equal to this creature’s toughness.\nEvoke GG (You may cast this for its evoke cost. If you do, sacrifice it when it enters.)
+Theater of Horrors | text=At your upkeep, exile the top card of your library.\nDuring your turn, if an opponent lost life this turn, you may play cards exiled with this.\n2R: This deals 1 damage to target opponent.
+Pelagic Peddler | type=Creature - Merfolk Rogue
+Elvish Heartmender | text=When this dies, shuffle any number of other creature cards from your graveyard into your library, then draw a card.\nElfcycling 2 (2, Discard this: Search your library for an Elf card, reveal it, and put it into your hand.)

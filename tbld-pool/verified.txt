@@ -226,6 +226,7 @@ Centaur Battlemaster
 Ceremonial Boneyard
 Chain of Lightning
 Chamber of Secrets
+Chandra Hotshot Pyromancer
 Charcoal Diamond
 Charging Badger
 Chart a Course
@@ -238,6 +239,8 @@ Churned Waves
 Circular Logic
 Citadel Siege
 Citywatch Sphinx
+Clan Hunting Grounds
+Cleansing Dawn
 Cleaver Skaab
 Cleaving Reaper
 Clever Lumimancer
@@ -287,6 +290,7 @@ Crumbling Necropolis
 Crush of Wurms
 Crush to Bits
 Cryptborn Horror
+Cryptic Lich
 Cryptolith Rite
 Crystal Vein
 Culling Drone
@@ -340,6 +344,7 @@ Den of Thraxes
 Dense Aquascape
 Deprive
 Depth Defiler
+Desecrate
 Desert Cache
 Desolation Twin
 Despark
@@ -347,6 +352,7 @@ Despoiler of Souls
 Devil-Dagger Belligerent
 Devious Cover-Up
 Devour the Weak
+Dewy Bramble
 Diabolic Intent
 Diabolic Revelation
 Diabolic Tutor
@@ -407,6 +413,7 @@ Echo of Eons
 Echoing Decay
 Echoing Deeps
 Ecstatic Electromancer
+Edge of Vesuva
 Eel Umbra
 Eidolon of Blossoms
 Eladamris Call
@@ -424,6 +431,7 @@ Elite Guardmage
 Elves of Deep Shadow
 Elvish Branchbender
 Elvish Exemplar
+Elvish Heartmender
 Elvish Vanguard
 Elvish Visionary
 Emberform Changeling
@@ -625,6 +633,7 @@ Grasp of Fate
 Grave Scrabbler
 Gravitic Punch
 Gray Merchant of Asphodel
+Grazing Musksnuffler
 Greenbelt Rampager
 Greenweald Advocate
 Greenweaver Druid
@@ -648,6 +657,7 @@ Harpoon Sniper
 Harsh Mentor
 Harvest Season
 Haughty Obstruction
+Haunted Cave
 Haunted Dead
 Haunted Tomb
 Havoc Demon
@@ -709,7 +719,9 @@ Impervious Greatwurm
 In Oketras Name
 Inception
 Increasing Devotion
+Indelible Hydra
 Indestructibility
+Indoctrinate
 Indulgent Aristocrat
 Industry Charm
 Infernal Tribute
@@ -720,12 +732,14 @@ Ingot Chewer
 Ink-Eyes Servant of Oni
 Innocent Blood
 Inquisitive Mermaid
+Inquisitive Sprite
 Insolent Neonate
 Inspiration from Beyond
 Inspiring Cleric
 Interrogate
 Interrupt
 Invalidate
+Invasive Therapy
 Irencrag Feat
 Iron Myr
 Ironscale Hydra
@@ -734,6 +748,7 @@ Isochron Scepter
 Isperias Skywatch
 Izzet Boilerworks
 Jace Prodigious Telepath
+Jarad Undercity Lich
 Jaspera Sentinel
 Jealous Changeling
 Jeskai Ascendancy
@@ -741,6 +756,7 @@ Jeskai Shrinekeeper
 Jin-Gitaxias Progress Tyrant
 Jolted Awake
 Judge of Currents
+Judgement Charm
 Jump
 Jungle Basin
 Jungle Shrine
@@ -758,6 +774,7 @@ Karoo
 Kavu Climber
 Kiki-Jiki Mirror Breaker
 Kiln Fiend
+Kirishiki of the Gloom
 Knight of Nettlerun
 Knight of New Benalia
 Knight of Old Benalia
@@ -801,10 +818,12 @@ Love Lost
 Loxodon Militant
 Lucid Dreams
 Lullmage Mentor
+Luminescent Stand
 Lunar Charm
 Lunar Force
 Lurid Vision
 Lys Alana Huntmaster
+Lyxchoas Quetzalcoatl
 Macabre Waltz
 Mage-Eater Spider
 Magic Missile
@@ -833,6 +852,7 @@ Mandibular Kite
 Manifold Key
 Marauding Blight-Priest
 March of Progress
+Marching Returned
 Mardu Scout
 Mardu Shadowspear
 Marine Bank
@@ -861,6 +881,7 @@ Merfolk Looter
 Merfolk Mistbinder
 Merfolk Trickster
 Merrow Commerce
+Merrow Wayfinder
 Mesa Enchantress
 Metallic Rebuke
 Meteor Golem
@@ -875,6 +896,7 @@ Minotaur Skullcleaver
 Minotaur Younghorn
 Miracle Growth
 Mirror March
+Misappropriation
 Miscalculation
 Mist Intruder
 Mizzium Mortars
@@ -894,6 +916,7 @@ Moonglove Winnower
 Moonrise Envoy
 Moonsnare Specialist
 Moriok Scavenger
+Morphic Pool
 Mortals Ardor
 Mortify
 Mossborn Hydra
@@ -934,6 +957,8 @@ Nevermore
 New Perspectives
 Nezumi Ronin
 Nim Lasher
+Nimble Amalgam
+Nimble Larcenist
 Ninja of the Deep Hours
 Nishoba Brawler
 Nissa Revane Animist
@@ -955,11 +980,13 @@ Nyxborn Triton
 Oathsworn Vampire
 Obeka Brute Chronologist
 Occlude
+Oceanic Trench
 Ochran Assassin
 Ojutai Exemplars
 Okiba-Gang Shinobi
 On the Trail
 Open Grave
+Opulent Palace
 Oran-Rief Ooze
 Ordeal of Erebos
 Ordeal of Heliod
@@ -988,11 +1015,13 @@ Parasitic Sprouts
 Pardic Dragon
 Part the Waterveil
 Peema Aether-Seer
+Pelagic Peddler
 Pelios Managorger
 Perilous Myr
 Perilous Predicament
 Perilous Vault
 Perish Song
+Pernicious Hoodlum
 Perpetual Timepiece
 Persistent Petitioners
 Pestermite
@@ -1005,10 +1034,12 @@ Phyrexian Negator
 Pickpocket
 Pieces of the Puzzle
 Piper of the Swarm
+Pit Spinner
 Pitiless Carnage
 Pitiless Horde
 Planar Outburst
 Plasma Bolt
+Platinum Angel
 Play with Fire
 Plea for Guidance
 Plunge into Darkness
@@ -1025,18 +1056,23 @@ Prey Upon
 Priest of the Blood Rite
 Primal Prayers
 Primeval Hydra
+Primitive Den
 Prismatic Lens
+Pristine Talisman
 Profound Journey
 Prolific Necromancer
 Prophesied Calamity
 Prophet of Distortion
 Prophetic Flamespeaker
 Prosperous Thief
+Psychic Heist
 Psychic Surgery
 Psychobstruct
 Pulse Tracker
+Pulverizer Exarch
 Purelight Cleric
 Purloin
+Putrefy
 Putrid Goblin
 Putrid Leech
 Pyretic Charge
@@ -1045,10 +1081,12 @@ Qarsi Sadist
 Quakestep Behemoth
 Quasiduplicate
 Queens Agent
+Quiet Space
 Quilled Sliver
 Qumulox
 Radiant Flames
 Radical Idea
+Radioactive Decay
 Rafiq of the Many
 Raging Redcap
 Raiders Spoils
@@ -1093,7 +1131,9 @@ Retraction Helix
 Return Upon the Tide
 Return to Nature
 Revenge of the Rats
+Reverence Charm
 Rewind
+Rickety Tracks
 Riddle Gate Gargoyle
 Riddlespeaker
 Rift Bolt
@@ -1137,6 +1177,7 @@ Salvage Drone
 Salvage Slasher
 Salvage Titan
 Sanctum Seeker
+Sandstone Crag
 Sandstone Sentinel
 Satyr Hoplite
 Satyr Rambler
@@ -1208,6 +1249,7 @@ Sign in Blood
 Silent Skimmer
 Silver Myr
 Silverclad Ferocidons
+Simic Sky Swallower
 Sinister Edict
 Sisters of Stone Death
 Skaab Ruinator
@@ -1238,6 +1280,7 @@ Sludge Crawler
 Smallpox
 Smokescreen
 Smokestack
+Smokey Badland
 Smothering Abomination
 Sol Talisman
 Solar Charm
@@ -1276,6 +1319,7 @@ Spiral into Madness
 Spite Charm
 Spitebellows
 Splendid Reclamation
+Spoiled Pasture
 Spoils of the Vault
 Spooky Villa
 Spore Frog
@@ -1343,6 +1387,7 @@ Surgical Expulsion
 Surtland Elementalist
 Surtland Flinger
 Survey the Wreckage
+Swathcutter Giant
 Swift Warden
 Swiftblade Vindicator
 Sylvan Anthem
@@ -1379,6 +1424,8 @@ The Birth of Meletis
 The Creation of Avacyn
 The Last Ride
 The Rack
+The Trickster-Gods Heist
+Theater of Horrors
 Thespians Stage
 Thirst for Knowledge
 Thirst for Meaning
@@ -1417,6 +1464,7 @@ Torment of Hailfire
 Torment of Scarabs
 Tormented Hero
 Total War
+Touch of the Horned God
 Touch of the Void
 Tower Gargoyle
 Tower of Fortunes
@@ -1495,6 +1543,7 @@ Vile Manifestation
 Vindictive Changeling
 Viridian Acolyte
 Vito Thorn of the Dusk Rose
+Vivien Arkbow Summoner
 Vodalian Mindsinger
 Void Attendant
 Void Snare
@@ -1515,12 +1564,14 @@ Warren Pilferers
 Warren Soultrader
 Warriors Lesson
 Wary Cliffrover
+Wash Ashore
 Waterlogged Tomb
 Wavecrash Triton
 Wealthy Prelate
 Weaver of Harmony
 Welcome to the Fold
 Werefox Bodyguard
+Whiplash
 Whirlwind
 Whisper Blood Liturgist
 Wide Open Range

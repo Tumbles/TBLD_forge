@@ -1,0 +1,11 @@
+Name:Pelagic Peddler
+ManaCost:1 B
+Types:Creature Merfolk Rogue
+PT:2/1
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigReveal | TriggerDescription$ When CARDNAME enters or dies, reveal the top card of your library. Any opponent may pay 2 life. If a player does, exile it. Otherwise, put it into your hand.
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Card.Self | Execute$ TrigReveal | Secondary$ True | TriggerDescription$ When CARDNAME enters or dies, reveal the top card of your library. Any opponent may pay 2 life. If a player does, exile it. Otherwise, put it into your hand.
+SVar:TrigReveal:DB$ PeekAndReveal | Defined$ You | PeekAmount$ 1 | RememberRevealed$ True | SubAbility$ DBPay
+SVar:DBPay:DB$ ChangeZone | Defined$ Remembered | Origin$ Library | Destination$ Exile | UnlessCost$ PayLife<2> | UnlessPayer$ Player.Opponent | UnlessSwitched$ True | SubAbility$ DBHand
+SVar:DBHand:DB$ ChangeZone | Defined$ Remembered | Origin$ Library | Destination$ Hand | ConditionDefined$ Remembered | ConditionPresent$ Card.inZoneLibrary | ConditionCompare$ GE1 | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:When this enters or dies, reveal the top card of your library. Any opponent may pay 2 life. If a player does, exile it. Otherwise, put it into your hand.
