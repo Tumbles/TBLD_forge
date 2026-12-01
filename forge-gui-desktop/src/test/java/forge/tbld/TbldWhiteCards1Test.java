@@ -1587,9 +1587,16 @@ public class TbldWhiteCards1Test extends TbldCardTest {
         plains(3);
         addCardToZone("Dazzling Angel", me, ZoneType.Library);
         choices(me).confirm = true;
-        choices(me).prefer = called("Dazzling Angel");
+        // the library is shuffled after the search, so the top card is random: check what the search offers
+        final List<String> seen = new java.util.ArrayList<>();
+        choices(me).prefer = e -> {
+            if (e instanceof Card) {
+                seen.add(((Card) e).getName());
+            }
+            return false;
+        };
         cast(hand("Forerunner of the Legion", me));
-        AssertJUnit.assertEquals("only a Vampire", "Woolly Thoctar", top(me).getName());
+        AssertJUnit.assertFalse("only a Vampire is offered " + seen, seen.contains("Dazzling Angel"));
 
         // Whenever another Vampire enters under your control, target creature gets +1/+1 this turn
         newGame();
