@@ -1,0 +1,6 @@
+Name:Praetors Crony
+ManaCost:1P
+Types:Flash Artifact Creature Phyrexian Myr
+PT:1/1
+K:Vigilance
+Oracle:(H can be paid with either 1 or 2 life.)\nVigilance

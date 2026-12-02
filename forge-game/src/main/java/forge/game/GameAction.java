@@ -2203,6 +2203,7 @@ public class GameAction {
 
         final Map<AbilityKey, Object> runParams = AbilityKey.mapFromCard(c);
         runParams.put(AbilityKey.Causer, activator);
+        runParams.put(AbilityKey.Cause, sa);
         if (params != null) {
             runParams.putAll(params);
         }

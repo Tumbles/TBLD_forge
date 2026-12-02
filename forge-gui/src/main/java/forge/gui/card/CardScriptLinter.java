@@ -586,7 +586,7 @@ public final class CardScriptLinter {
      * repeated letter ('WW') would silently collapse into one shard.
      */
     static boolean isManaToken(String tok) {
-        if (tok.matches("\\d+")) {
+        if (tok.matches("\\d+") || tok.equals("1P")) { // 1P: TBLD generic Phyrexian mana (H)
             return true;
         }
         if (!tok.matches("[WUBRGCSXP2/]+") || ManaCostShard.parseNonGeneric(tok) == null) {

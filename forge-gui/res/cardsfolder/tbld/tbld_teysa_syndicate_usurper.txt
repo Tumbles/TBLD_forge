@@ -1,0 +1,17 @@
+Name:Teysa Syndicate Usurper
+ManaCost:2 WB WB WB
+Types:Legendary Creature Human Advisor
+PT:2/2
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Creature.Other+!token | TriggerZones$ Battlefield | Execute$ TrigCharm | TriggerDescription$ Whenever another nontoken creature dies, exile it and choose one —
+SVar:TrigCharm:DB$ Charm | Choices$ DBExileReturn,DBExileTokens
+SVar:DBExileReturn:DB$ ChangeZone | Defined$ TriggeredNewCardLKICopy | Origin$ Graveyard | Destination$ Exile | RememberChanged$ True | SubAbility$ DBDelay | SpellDescription$ At the next end step, return that card to its owner's hand.
+SVar:DBDelay:DB$ DelayedTrigger | Mode$ Phase | Phase$ End of Turn | RememberObjects$ Remembered | ConditionDefined$ Remembered | ConditionPresent$ Card | ConditionCompare$ GE1 | Execute$ TrigReturn | SubAbility$ DBCleanup | TriggerDescription$ At the next end step, return that card to its owner's hand.
+SVar:TrigReturn:DB$ ChangeZone | Defined$ DelayTriggerRemembered | Origin$ Exile | Destination$ Hand
+SVar:DBExileTokens:DB$ ChangeZone | Defined$ TriggeredNewCardLKICopy | Origin$ Graveyard | Destination$ Exile | SubAbility$ DBTreasure | SpellDescription$ Create a Treasure token and a 1/1 white Spirit token with flying.
+SVar:DBTreasure:DB$ Token | TokenScript$ c_a_treasure_sac | SubAbility$ DBSpirit
+SVar:DBSpirit:DB$ Token | TokenScript$ w_1_1_spirit_flying
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+A:AB$ ChangeZone | Cost$ Sac<2/Spirit> | Defined$ Self | Origin$ Battlefield | Destination$ Exile | Optional$ True | RememberChanged$ True | SubAbility$ DBBlinkDelay | SpellDescription$ You may exile this. If you do, return this to play under your control at the next end step.
+SVar:DBBlinkDelay:DB$ DelayedTrigger | Mode$ Phase | Phase$ End of Turn | RememberObjects$ Remembered | ConditionDefined$ Remembered | ConditionPresent$ Card | ConditionCompare$ GE1 | Execute$ TrigBlinkReturn | SubAbility$ DBCleanup | TriggerDescription$ Return this to play under your control at the next end step.
+SVar:TrigBlinkReturn:DB$ ChangeZone | Defined$ DelayTriggerRemembered | Origin$ Exile | Destination$ Battlefield | GainControl$ True
+Oracle:Whenever another nontoken creature dies, exile it and choose one —\n• At the next end step, return that card to its owner’s hand.\n• Create a Treasure token and a 1/1 white Spirit token with flying.\nSacrifice two Spirits: You may exile this. If you do, return this to play under your control at the next end step.

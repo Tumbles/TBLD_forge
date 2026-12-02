@@ -1,0 +1,9 @@
+Name:Kinsey Heart Wide Open
+ManaCost:2 G W
+Types:Legendary Enchantment Creature Satyr
+PT:3/1
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self,Enchantment.Other+YouCtrl | TriggerZones$ Battlefield | Execute$ TrigTreasure | TriggerDescription$ Constellation — Whenever this or another enchantment enters under your control, create a Treasure token.
+SVar:TrigTreasure:DB$ Token | TokenScript$ c_a_treasure_sac
+A:AB$ ChangeZone | Cost$ T Sac<X/Treasure> | Origin$ Library | Destination$ Battlefield | ChangeType$ Enchantment.cmcEQX | ChangeNum$ 1 | SpellDescription$ Search your library for an Enchantment card with mana value X and put it into play.
+SVar:X:Count$xPaid
+Oracle:Constellation — Whenever this or another enchantment enters under your control, create a Treasure token.\nT, Sacrifice X Treasures: Search your library for an Enchantment card with mana value X and put it into play.

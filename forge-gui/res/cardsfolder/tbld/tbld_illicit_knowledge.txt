@@ -1,0 +1,9 @@
+Name:Illicit Knowledge
+ManaCost:1 B
+Types:Sorcery
+A:SP$ ChooseCard | Defined$ You | Choices$ Card | ChoiceZone$ Graveyard | Mandatory$ True | ChoiceTitle$ Choose a card in a graveyard | SubAbility$ DBSearch | SpellDescription$ Choose a card in a graveyard. Search target player's library for a card with the same name as that card and exile it. You may play that card for as long as it remains exiled, and spend mana of any type to do so.
+SVar:DBSearch:DB$ ChangeZone | ValidTgts$ Player | TgtPrompt$ Select target player | Origin$ Library | Destination$ Exile | ChangeType$ Card.sharesNameWith ChosenCard | ChangeNum$ 1 | Chooser$ You | RememberChanged$ True | SubAbility$ DBEffect
+SVar:DBEffect:DB$ Effect | StaticAbilities$ STPlay | RememberObjects$ Remembered | ForgetOnMoved$ Exile | Duration$ Permanent | ConditionDefined$ Remembered | ConditionPresent$ Card | ConditionCompare$ GE1 | SubAbility$ DBCleanup
+SVar:STPlay:Mode$ Continuous | MayPlay$ True | MayPlayIgnoreType$ True | Affected$ Card.IsRemembered | AffectedZone$ Exile | EffectZone$ Command | Description$ You may play that card for as long as it remains exiled, and spend mana of any type to do so.
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True | ClearChosenCard$ True
+Oracle:Choose a card in a graveyard. Search target player’s library for a card with the same name as that card and exile it. You may play that card for as long as it remains exiled, and spend mana of any type to do so.

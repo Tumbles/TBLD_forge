@@ -1,0 +1,23 @@
+Name:Stinging Floater
+ManaCost:2 U
+Types:Creature Jellyfish
+PT:1/1
+K:Experience
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigDraw | TriggerDescription$ When this enters, draw a card.
+SVar:TrigDraw:DB$ Draw | Defined$ You | NumCards$ 1
+T:Mode$ Always | IsPresent$ Card.Self+counters_GE3_P1P1 | TriggerZones$ Battlefield | Execute$ TrigRemoveAll | TriggerDescription$ When this has three or more +1/+1 counters, remove them all and transform this.
+SVar:TrigRemoveAll:DB$ RemoveCounter | Defined$ Self | CounterType$ P1P1 | CounterNum$ All | SubAbility$ DBTransform
+SVar:DBTransform:DB$ SetState | Defined$ Self | Mode$ Transform
+AlternateMode:DoubleFaced
+Oracle:Experience (Whenever this attacks, if it has less than three +1/+1 counters, put a +1/+1 counter on it.)\nWhen this enters, draw a card.\nWhen this has three or more +1/+1 counters, remove them all and transform this.
+
+ALTERNATE
+
+Name:Tentacled Kraken
+ManaCost:no cost
+Colors:blue
+Types:Creature Leviathan
+PT:4/5
+T:Mode$ Transformed | ValidCard$ Card.Self | Execute$ TrigBounce | TriggerDescription$ When this transforms into Tentacled Kraken, return all other nonland, non-Leviathan permanents without +1/+1 counters on them to their owner's hand.
+SVar:TrigBounce:DB$ ChangeZoneAll | ChangeType$ Permanent.Other+nonLand+nonLeviathan+counters_EQ0_P1P1 | Origin$ Battlefield | Destination$ Hand
+Oracle:When this transforms into Tentacled Kraken, return all other nonland, non-Leviathan permanents without +1/+1 counters on them to their owner's hand.

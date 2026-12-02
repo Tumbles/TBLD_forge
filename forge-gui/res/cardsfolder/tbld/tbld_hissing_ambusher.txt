@@ -1,0 +1,25 @@
+Name:Hissing Ambusher
+ManaCost:1 G
+Types:Flash Creature Snake
+PT:1/1
+K:Deathtouch
+K:Experience
+T:Mode$ Always | IsPresent$ Card.Self+counters_GE3_P1P1 | TriggerZones$ Battlefield | Execute$ TrigRemoveAll | TriggerDescription$ When this has three or more +1/+1 counters, remove them all and transform this.
+SVar:TrigRemoveAll:DB$ RemoveCounter | Defined$ Self | CounterType$ P1P1 | CounterNum$ All | SubAbility$ DBTransform
+SVar:DBTransform:DB$ SetState | Defined$ Self | Mode$ Transform
+AlternateMode:DoubleFaced
+Oracle:Deathtouch\nExperience (Whenever this attacks, if it has less than three +1/+1 counters, put a +1/+1 counter on it.)\nWhen this has three or more +1/+1 counters, remove them all and transform this.
+
+ALTERNATE
+
+Name:Hissing Caretaker
+ManaCost:no cost
+Colors:green
+Types:Creature Snake
+PT:3/4
+K:Vigilance
+K:Deathtouch
+T:Mode$ Transformed | ValidCard$ Card.Self | Execute$ TrigUntap | TriggerDescription$ When this transforms into Hissing Caretaker, untap it.
+SVar:TrigUntap:DB$ Untap | Defined$ Self
+A:AB$ Regenerate | Cost$ 2 G | Defined$ Self | SpellDescription$ Regenerate this.
+Oracle:Vigilance, deathtouch\nWhen this transforms into Hissing Caretaker, untap it.\n2G: Regenerate this. (The next time this would be destroyed this turn, remove all damage from it instead.)

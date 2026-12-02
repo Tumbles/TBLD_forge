@@ -2518,3 +2518,39 @@ Settle_Rest
 Struggle_Survive
 Unity_Strength
 Wind_Rain
+Arcane Whorl
+Budding Chick
+Clachan Unity
+Domri Rade Wild Anarch
+Dueling Zone
+Elvish Nightblade
+Exava Witch of the Stage
+Feisty Runt
+Gentle Dustmouse
+Happy Paddler
+Hissing Ambusher
+Illicit Knowledge
+Kinsey Heart Wide Open
+Leyline Whomper
+Luxury Suite
+Morphic Pool
+Mox Crystal
+Negumas Creativity
+Nibbling Whelp
+Phyrexian Bauble
+Phyrexian Factory
+Praetors Crony
+Rejuvenating Springs
+Rock On
+Root Charm
+Sea of Clouds
+Shared Nightmare
+Slinking Spectre
+Spectator Seating
+Spire Garden
+Stinging Floater
+Teysa Syndicate Usurper
+Training Center
+Twisted Myr
+Undergrowth Stadium
+Vault of Champions

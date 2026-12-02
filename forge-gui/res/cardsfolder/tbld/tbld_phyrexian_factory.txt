@@ -1,0 +1,7 @@
+Name:Phyrexian Factory
+ManaCost:no cost
+Types:Land
+K:Toxic:2
+A:AB$ Mana | Cost$ T | Produced$ C | SpellDescription$ Add {C}.
+A:AB$ Animate | Cost$ 1P 1P | Defined$ Self | Power$ 2 | Toughness$ 2 | Types$ Artifact,Creature,Phyrexian | SpellDescription$ This becomes a 2/2 Phyrexian artifact creature in addition to its other types this turn.
+Oracle:Toxic 2 (Players dealt combat damage by this also get two poison counters.)\nT: Add C.\nHH: This becomes a 2/2 Phyrexian artifact creature in addition to its other types this turn. (H can be paid with either 1 or 2 life.)

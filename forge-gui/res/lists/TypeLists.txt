@@ -124,6 +124,7 @@ Eternal:Eternals
 Excalbian:Excalbians
 Eye:Eyes
 Faerie:Faeries
+Fan:Fans
 Ferengi:Ferengi
 Ferret:Ferrets
 Fish:Fish

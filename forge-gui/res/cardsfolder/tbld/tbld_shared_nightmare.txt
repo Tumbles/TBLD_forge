@@ -1,0 +1,10 @@
+Name:Shared Nightmare
+ManaCost:B
+Types:Sorcery
+T:Mode$ SpellCast | ValidCard$ Card.Self | Execute$ TrigRepeat | TriggerDescription$ When you cast this, each opponent may pay 5 life. Each player that does so copies this spell.
+SVar:TrigRepeat:DB$ RepeatEach | RepeatPlayers$ Opponent | RepeatSubAbility$ DBCopy
+SVar:DBCopy:DB$ CopySpellAbility | Defined$ TriggeredSpellAbility | Controller$ Remembered | UnlessCost$ PayLife<5> | UnlessPayer$ Remembered | UnlessSwitched$ True
+A:SP$ ChooseCard | Defined$ You | Choices$ Creature | ChoiceZone$ Graveyard | Mandatory$ True | ChoiceTitle$ Choose a creature card in a graveyard to copy | SubAbility$ DBCopyCard | SpellDescription$ Create a token that's a copy of a creature card in a graveyard.
+SVar:DBCopyCard:DB$ CopyPermanent | Defined$ ChosenCard | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearChosenCard$ True
+Oracle:When you cast this, each opponent may pay 5 life. Each player that does so copies this spell.\nCreate a token that's a copy of a creature card in a graveyard.

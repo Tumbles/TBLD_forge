@@ -1,0 +1,11 @@
+Name:Dueling Zone
+ManaCost:1 R
+Types:Enchantment
+T:Mode$ SpellCast | ValidActivatingPlayer$ Player.Active | ActivatorThisTurnCast$ EQ1 | TriggerZones$ Battlefield | Execute$ TrigCopy | TriggerDescription$ Whenever a player casts a spell for the first time during their turn, they copy that spell.
+SVar:TrigCopy:DB$ CopySpellAbility | Defined$ TriggeredSpellAbility | Controller$ TriggeredActivator | MayChooseTarget$ True
+R:Event$ Draw | ActiveZones$ Battlefield | ValidPlayer$ Player.Active+drewNoCardThisTurn | Optional$ True | ReplaceWith$ DBExile | Description$ The first time a player would draw a card during their turn, they may exile the top two cards of their library instead. If they do, they may play them this turn. Otherwise, they draw a card.
+SVar:DBExile:DB$ Dig | Defined$ ReplacedPlayer | DigNum$ 2 | ChangeNum$ All | DestinationZone$ Exile | RememberChanged$ True | SubAbility$ DBEffect
+SVar:DBEffect:DB$ Effect | EffectOwner$ ReplacedPlayer | StaticAbilities$ STPlay | RememberObjects$ Remembered | ForgetOnMoved$ Exile | SubAbility$ DBCleanup
+SVar:STPlay:Mode$ Continuous | MayPlay$ True | Affected$ Card.IsRemembered | AffectedZone$ Exile | EffectZone$ Command | Description$ You may play them this turn.
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:Whenever a player casts a spell for the first time during their turn, they copy that spell.\nThe first time a player would draw a card during their turn, they may exile the top two cards of their library instead. If they do, they may play them this turn. Otherwise, they draw a card.

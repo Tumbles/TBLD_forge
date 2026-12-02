@@ -1,0 +1,6 @@
+Name:Arcane Whorl
+ManaCost:2 U U U
+Types:Flash Sorcery
+K:Replicate:2 U
+A:SP$ CopySpellAbility | ValidTgts$ Card.withoutReplicate | TgtZone$ Stack | TargetType$ Spell | TgtPrompt$ Select target spell without replicate | Amount$ 2 | MayChooseTarget$ True | SpellDescription$ Copy target spell without replicate twice.
+Oracle:Replicate 2U (When you cast this, copy it for each time you paid its replicate cost.)\nCopy target spell without replicate twice. (Copies of nonsorcery spells become tokens as they resolve.)

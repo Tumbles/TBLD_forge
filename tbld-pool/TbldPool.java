@@ -680,7 +680,7 @@ public class TbldPool {
             } else if (m.group(3) != null) {
                 out.add(m.group(3));
             } else if (m.group(4).equals("H")) {
-                return null; // generic Phyrexian mana: no such shard in Forge
+                out.add("1P"); // generic Phyrexian mana (ManaCostShard.GENERIC_P)
             } else {
                 out.add(m.group(4));
             }

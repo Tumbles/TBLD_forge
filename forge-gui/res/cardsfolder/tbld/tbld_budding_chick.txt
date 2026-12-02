@@ -1,0 +1,22 @@
+Name:Budding Chick
+ManaCost:G G
+Types:Flash Creature Plant Dinosaur
+PT:0/1
+K:Experience
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigCounter | TriggerDescription$ When this enters, put a +1/+1 counter on target creature.
+SVar:TrigCounter:DB$ PutCounter | ValidTgts$ Creature | TgtPrompt$ Select target creature | CounterType$ P1P1 | CounterNum$ 1
+T:Mode$ Always | IsPresent$ Card.Self+counters_GE3_P1P1 | TriggerZones$ Battlefield | Execute$ TrigRemoveAll | TriggerDescription$ When this has three or more +1/+1 counters, remove them all and transform this.
+SVar:TrigRemoveAll:DB$ RemoveCounter | Defined$ Self | CounterType$ P1P1 | CounterNum$ All | SubAbility$ DBTransform
+SVar:DBTransform:DB$ SetState | Defined$ Self | Mode$ Transform
+AlternateMode:DoubleFaced
+Oracle:Experience (Whenever this attacks, if it has less than three +1/+1 counters, put a +1/+1 counter on it.)\nWhen this enters, put a +1/+1 counter on target creature.\nWhen this has three or more +1/+1 counters, remove them all and transform this.
+
+ALTERNATE
+
+Name:Blooming Titan
+ManaCost:no cost
+Colors:green
+Types:Creature Dinosaur Plant
+PT:2/6
+S:Mode$ UntapOtherPlayer | ValidCard$ Creature.YouCtrl,Land.YouCtrl | Description$ Untap all creatures and lands you control during each other player's untap step.
+Oracle:Untap all creatures and lands you control during each other player's untap step.

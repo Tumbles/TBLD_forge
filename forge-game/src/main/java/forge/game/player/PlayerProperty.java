@@ -438,6 +438,11 @@ public class PlayerProperty {
             if (CardUtil.getThisTurnCast(property.substring("castSpellThisTurn_".length()) + "+YouCtrl", source, spellAbility, player).isEmpty()) {
                 return false;
             }
+        } else if (property.equals("drewNoCardThisTurn")) {
+            // TBLD: Dueling Zone, "the first time a player would draw a card during their turn"
+            if (player.getNumDrawnThisTurn() > 0) {
+                return false;
+            }
         } else if (property.equals("wasDealtDamageThisTurn")) {
             // TBLD: Kalameets Gaze, "any target that was dealt damage this turn"
             if (player.getAssignedDamage() == 0) {

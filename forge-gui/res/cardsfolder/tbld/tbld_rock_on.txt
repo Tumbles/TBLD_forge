@@ -1,0 +1,8 @@
+Name:Rock On
+ManaCost:BG
+Types:Flash Sorcery
+A:SP$ ChangeZone | Origin$ Graveyard | Destination$ Hand | ValidTgts$ Creature.YouOwn | TgtPrompt$ Select target creature card in your graveyard | RememberChanged$ True | SubAbility$ DBHype | SpellDescription$ Return target creature card from your graveyard to your hand. If a legendary card is returned this way, build hype.
+SVar:DBHype:DB$ Token | TokenScript$ tbld_r_3_2_fan | TokenTapped$ True | ImprintTokens$ True | ConditionDefined$ Remembered | ConditionPresent$ Card.Legendary | ConditionCompare$ GE1 | SubAbility$ DBStun
+SVar:DBStun:DB$ PutCounter | Defined$ Imprinted | CounterType$ STUN | CounterNum$ 2 | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True | ClearImprinted$ True
+Oracle:Return target creature card from your graveyard to your hand. If a legendary card is returned this way, build hype. (Create a tapped 3/2 red Fan token. Put two stun counters on it. If it would become untapped, remove one instead.)

@@ -1,0 +1,11 @@
+Name:Leyline Whomper
+ManaCost:2 R G
+Types:Creature Elemental
+PT:0/4
+S:Mode$ UnspentMana | ValidPlayer$ You | ManaType$ Red | Description$ You don't lose unspent red and green mana as steps and phases end.
+S:Mode$ UnspentMana | ValidPlayer$ You | ManaType$ Green | Secondary$ True
+S:Mode$ Continuous | EffectZone$ All | CharacteristicDefining$ True | Affected$ Card.Self | SetPower$ X | Description$ This creature's power is equal to the amount of red and green mana in your mana pool.
+SVar:X:Count$ManaPool:red/Plus.Y
+SVar:Y:Count$ManaPool:green
+A:AB$ Regenerate | Cost$ Sac<3/Land> | Defined$ Self | SpellDescription$ Regenerate this.
+Oracle:You don't lose unspent red and green mana as steps and phases end.\nThis creature's power is equal to the amount of red and green mana in your mana pool.\nSacrifice three lands: Regenerate this. (The next time this would be destroyed this turn, remove all damage from it instead.)

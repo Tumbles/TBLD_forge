@@ -1,0 +1,7 @@
+Name:Twisted Myr
+ManaCost:3 1P 1P
+Types:Artifact Creature Phyrexian Myr
+PT:3/1
+A:AB$ ChangeZone | Cost$ X 1P 1P | Origin$ Graveyard | Destination$ Battlefield | ValidTgts$ Artifact.Creature+YouOwn+cmcEQX | TgtPrompt$ Select target artifact creature card with mana value X in your graveyard | SorcerySpeed$ True | WithCountersType$ FINALITY | WithCountersAmount$ 1 | SpellDescription$ Return target artifact creature card with mana value X from your graveyard to play with a finality counter. Can't be activated at flash speed.
+SVar:X:Count$xPaid
+Oracle:(H can be paid with either 1 or 2 life.)\nXHH: Return target artifact creature card with mana value X from your graveyard to play with a finality counter. Can’t be activated at flash speed. (If it would die, exile it instead.)

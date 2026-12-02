@@ -1,0 +1,11 @@
+Name:Root Charm
+ManaCost:G
+Types:Flash Sorcery Charm
+A:SP$ Charm | Choices$ DBCantCounter,DBLands,DBShrink
+SVar:DBCantCounter:DB$ Effect | ValidTgts$ Creature | TgtZone$ Stack | TargetType$ Spell | TgtPrompt$ Select target creature spell | ReplacementEffects$ AntiMagic | RememberObjects$ TargetedSource | ForgetOnMoved$ Stack | SpellDescription$ Target creature spell can't be countered.
+SVar:AntiMagic:Event$ Counter | ValidCard$ Card.IsRemembered | ValidSA$ Spell | Layer$ CantHappen | Description$ This spell can't be countered.
+SVar:DBLands:DB$ DelayedTrigger | Mode$ Destroyed | ValidCard$ Land.YouCtrl | ValidCauser$ Player.Opponent | ValidCause$ Spell | ThisTurn$ True | Execute$ TrigDraw | SpellDescription$ The next time one or more lands you control are destroyed by a spell an opponent controls this turn, draw three cards.
+SVar:TrigDraw:DB$ Draw | Defined$ You | NumCards$ 3
+SVar:DBShrink:DB$ Pump | ValidTgts$ Creature.withFlying | TgtPrompt$ Select target creature with flying | NumAtt$ -3 | NumDef$ -3 | IsCurse$ True | SubAbility$ DBDebuff | SpellDescription$ Target creature with flying gets -3/-3 and loses flying this turn.
+SVar:DBDebuff:DB$ Debuff | Defined$ Targeted | Keywords$ Flying
+Oracle:Choose one —\n• Target creature spell can’t be countered.\n• The next time one or more lands you control are destroyed by a spell an opponent controls this turn, draw three cards.\n• Target creature with flying gets -3/-3 and loses flying this turn.

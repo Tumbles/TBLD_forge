@@ -1,0 +1,8 @@
+Name:Phyrexian Bauble
+ManaCost:1P
+Types:Artifact
+A:AB$ Draw | Cost$ 1P T Sac<1/CARDNAME> | NumCards$ 1 | SubAbility$ DBSac | SpellDescription$ Draw a card. Then you may sacrifice an artifact, creature, or land. If you do, each player gets a poison counter.
+SVar:DBSac:DB$ Sacrifice | Defined$ You | SacValid$ Artifact,Creature,Land | SacMessage$ artifact, creature, or land | Optional$ True | RememberSacrificed$ True | SubAbility$ DBPoison
+SVar:DBPoison:DB$ Poison | Defined$ Player | Num$ 1 | ConditionDefined$ Remembered | ConditionPresent$ Card | ConditionCompare$ GE1 | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:(H can be paid with either 1 or 2 life.)\nH, T, Sacrifice this: Draw a card. Then you may sacrifice an artifact, creature, or land. If you do, each player gets a poison counter.

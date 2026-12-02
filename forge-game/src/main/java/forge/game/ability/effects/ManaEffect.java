@@ -42,8 +42,19 @@ public class ManaEffect extends SpellAbilityEffect {
         final Card host = sa.getHostCard();
         final Game game = host.getGame();
         final AbilityManaPart abMana = sa.getManaPart();
-        final List<Player> tgtPlayers = getDefinedPlayersOrTargeted(sa);
+        List<Player> tgtPlayers = getDefinedPlayersOrTargeted(sa);
         final Player activator = sa.getActivatingPlayer();
+
+        // TBLD "A player of your choice adds ...": the activator chooses the player as the mana ability resolves
+        // (no stack). The activator is offered first, so the AI's default choice is itself.
+        if (sa.hasParam("PlayerOfYourChoice")) {
+            final forge.game.player.PlayerCollection players = new forge.game.player.PlayerCollection();
+            players.add(activator);
+            players.addAll(game.getPlayers());
+            final Player chosen = activator.getController().chooseSingleEntityForEffect(players, sa,
+                    "Choose the player who adds the mana", null);
+            tgtPlayers = java.util.Collections.singletonList(chosen == null ? activator : chosen);
+        }
 
         // Spells are not undoable
         sa.setUndoable(sa.isAbility() && sa.isUndoable() && tgtPlayers.size() < 2 && !sa.hasParam("ActivationLimit"));

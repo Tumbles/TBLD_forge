@@ -80,6 +80,8 @@ public enum ManaCostShard {
     URP(ManaAtom.BLUE | ManaAtom.RED | ManaAtom.OR_2_LIFE, "U/R/P"),
     WBP(ManaAtom.WHITE | ManaAtom.BLACK | ManaAtom.OR_2_LIFE, "W/B/P"),
     WUP(ManaAtom.WHITE | ManaAtom.BLUE | ManaAtom.OR_2_LIFE, "W/U/P"),
+    // TBLD generic Phyrexian mana ("H"): one mana of any type or 2 life; scripts write it "1P"
+    GENERIC_P(ManaAtom.GENERIC | ManaAtom.OR_2_LIFE, "1/P"),
 
     X(ManaAtom.IS_X, "X"),
 

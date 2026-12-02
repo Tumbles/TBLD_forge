@@ -1,0 +1,6 @@
+Name:Fan Token
+ManaCost:no cost
+Colors:red
+Types:Creature Fan
+PT:3/2
+Oracle:

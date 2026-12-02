@@ -1,0 +1,12 @@
+Name:Exava Witch of the Stage
+ManaCost:1 BR BR
+Types:Legendary Creature Human Cleric
+PT:2/1
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigSac | TriggerDescription$ When this enters, sacrifice a nonlegendary creature. When you do, this deals damage equal to the sacrificed creature's power to any target.
+SVar:TrigSac:DB$ Sacrifice | Defined$ You | SacValid$ Creature.nonLegendary | SacMessage$ nonlegendary creature | RememberSacrificed$ True | SubAbility$ DBImmediate
+SVar:DBImmediate:DB$ ImmediateTrigger | ConditionDefined$ Remembered | ConditionPresent$ Card | ConditionCompare$ GE1 | RememberObjects$ Remembered | Execute$ TrigDamage | SubAbility$ DBCleanup | TriggerDescription$ When you do, this deals damage equal to the sacrificed creature's power to any target.
+SVar:TrigDamage:DB$ DealDamage | ValidTgts$ Any | NumDmg$ X
+SVar:X:TriggerRemembered$CardPower
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+K:Encore:2 BR BR
+Oracle:When this enters, sacrifice a nonlegendary creature. When you do, this deals damage equal to the sacrificed creature's power to any target.\nEncore 2B/RB/R (2B/RB/R, Exile this from your graveyard: For each opponent, create a token copy with haste that attacks them this turn if able. Sacrifice them at the next end step. Can't be activated at flash speed.)

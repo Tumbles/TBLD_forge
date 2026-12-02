@@ -1,0 +1,14 @@
+Name:Domri Rade Wild Anarch
+ManaCost:1 RG RG RG
+Types:Legendary Creature Human Berserker
+PT:2/1
+K:Riot
+R:Event$ AddCounter | ActiveZones$ Battlefield | ValidCard$ Card.Self | ValidCounterType$ P1P1 | ReplaceWith$ AddOneMoreCounters | Description$ If one or more +1/+1 counters would be put on this, put that many counters plus one on this instead.
+SVar:AddOneMoreCounters:DB$ ReplaceCounter | ValidCounterType$ P1P1 | ChooseCounter$ True | Amount$ X
+SVar:X:ReplaceCount$CounterNum/Plus.1
+T:Mode$ Attacks | ValidCard$ Card.Self | TriggerZones$ Battlefield | Execute$ TrigRandom | TriggerDescription$ Whenever this attacks, another creature you control fights a creature target player controls chosen at random.
+SVar:TrigRandom:DB$ ChooseCard | ValidTgts$ Player | TgtPrompt$ Select target player | Defined$ You | Choices$ Creature.TargetedPlayerCtrl | AtRandom$ True | RememberChosen$ True | SubAbility$ DBMine
+SVar:DBMine:DB$ ChooseCard | Defined$ You | Choices$ Creature.YouCtrl+Other | Mandatory$ True | ChoiceTitle$ Choose another creature you control to fight | ConditionDefined$ Remembered | ConditionPresent$ Card | ConditionCompare$ GE1 | RememberChosen$ True | SubAbility$ DBFight
+SVar:DBFight:DB$ Fight | Defined$ Remembered | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True | ClearChosenCard$ True
+Oracle:Riot (This enters with your choice of a +1/+1 counter or haste.)\nIf one or more +1/+1 counters would be put on this, put that many counters plus one on this instead.\nWhenever this attacks, another creature you control fights a creature target player controls chosen at random.

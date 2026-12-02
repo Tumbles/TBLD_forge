@@ -57,6 +57,10 @@ public class TriggerDestroyed extends Trigger {
         if (!matchesValidParam("ValidCauser", runParams.get(AbilityKey.Causer))) {
             return false;
         }
+        // TBLD: ValidCause checks the destroying spell or ability (Root Charm: "destroyed by a spell an opponent controls")
+        if (hasParam("ValidCause") && !matchesValidParam("ValidCause", runParams.get(AbilityKey.Cause))) {
+            return false;
+        }
         if (!matchesValidParam("ValidCard", runParams.get(AbilityKey.Card))) {
             return false;
         }

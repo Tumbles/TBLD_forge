@@ -1,0 +1,10 @@
+Name:Elvish Nightblade
+ManaCost:1 G
+Types:Creature Elf Rogue
+PT:2/1
+K:Deathtouch
+K:Shift:B
+T:Mode$ TurnFaceUp | ValidCard$ Card.Self | TriggerZones$ Battlefield | Execute$ TrigUntap | TriggerDescription$ When this is turned face up, untap and regenerate it.
+SVar:TrigUntap:DB$ Untap | Defined$ Self | SubAbility$ DBRegen
+SVar:DBRegen:DB$ Regenerate | Defined$ Self
+Oracle:Deathtouch\nShift B\nWhen this is turned face up, untap and regenerate it. (The next time it would be destroyed this turn, instead remove all damage from it, tap it, and remove it from combat.)

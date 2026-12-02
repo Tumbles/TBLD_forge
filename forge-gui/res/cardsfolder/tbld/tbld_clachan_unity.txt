@@ -1,0 +1,8 @@
+Name:Clachan Unity
+ManaCost:GW GW
+Types:Sorcery
+A:SP$ Pump | ValidTgts$ Creature.YouCtrl | TgtPrompt$ Select target creature you control | NumAtt$ +0 | NumDef$ +0 | SubAbility$ DBPutAll | SpellDescription$ Choose target creature you control. For each +1/+1 counter it has, put a +1/+1 counter on each other creature you control.
+SVar:DBPutAll:DB$ PutCounterAll | ValidCards$ Creature.YouCtrl+NotDefinedTargeted | CounterType$ P1P1 | CounterNum$ X
+SVar:X:Targeted$CardCounters.P1P1
+K:Reinforce:X:X GW GW
+Oracle:Choose target creature you control. For each +1/+1 counter it has, put a +1/+1 counter on each other creature you control.\nReinforce X—XG/WG/W (XG/WG/W, Discard this: Put X +1/+1 counters on target creature.)

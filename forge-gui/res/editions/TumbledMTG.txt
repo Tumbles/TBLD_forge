@@ -2523,6 +2523,42 @@ Type=Custom_Set
 2559 R Sedraxis Bone Heap
 2560 U Unhallowed Chantry
 2561 R Vectis Stele
+2562 R Arcane Whorl
+2563 R Clachan Unity
+2564 R Domri Rade Wild Anarch
+2565 R Dueling Zone
+2566 R Elvish Nightblade
+2567 R Exava Witch of the Stage
+2568 R Illicit Knowledge
+2569 R Kinsey Heart Wide Open
+2570 R Leyline Whomper
+2571 U Luxury Suite
+2572 U Morphic Pool
+2573 R Mox Crystal
+2574 R Negumas Creativity
+2575 R Phyrexian Bauble
+2576 R Phyrexian Factory
+2577 R Praetors Crony
+2578 U Rejuvenating Springs
+2579 R Rock On
+2580 R Root Charm
+2581 U Sea of Clouds
+2582 R Shared Nightmare
+2583 U Spectator Seating
+2584 U Spire Garden
+2585 R Teysa Syndicate Usurper
+2586 U Training Center
+2587 R Twisted Myr
+2588 U Undergrowth Stadium
+2589 U Vault of Champions
+2590 R Budding Chick
+2591 R Feisty Runt
+2592 R Gentle Dustmouse
+2593 R Happy Paddler
+2594 R Hissing Ambusher
+2595 R Nibbling Whelp
+2596 R Slinking Spectre
+2597 R Stinging Floater
 F1 L Forest
 F2 L Forest
 F3 L Forest

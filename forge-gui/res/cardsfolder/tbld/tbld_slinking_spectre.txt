@@ -1,0 +1,26 @@
+Name:Slinking Spectre
+ManaCost:B
+Types:Creature Spirit
+PT:1/1
+K:Skulk
+K:Experience
+R:Event$ DamageDone | ActiveZones$ Battlefield | ValidSource$ Card.Self | ValidTarget$ Player | Prevent$ True | Description$ Prevent all damage this would deal to players.
+T:Mode$ Always | IsPresent$ Card.Self+counters_GE3_P1P1 | TriggerZones$ Battlefield | Execute$ TrigRemoveAll | TriggerDescription$ When this has three or more +1/+1 counters, remove them all and transform this.
+SVar:TrigRemoveAll:DB$ RemoveCounter | Defined$ Self | CounterType$ P1P1 | CounterNum$ All | SubAbility$ DBTransform
+SVar:DBTransform:DB$ SetState | Defined$ Self | Mode$ Transform
+AlternateMode:DoubleFaced
+Oracle:Skulk (This can’t be blocked by creatures with greater power.)\nExperience (Whenever this attacks, if it has less than three +1/+1 counters, put a +1/+1 counter on it.)\nPrevent all damage this would deal to players.\nWhen this has three or more +1/+1 counters, remove them all and transform this.
+
+ALTERNATE
+
+Name:Brazen Poltergeist
+ManaCost:no cost
+Colors:black
+Types:Creature Spirit
+PT:1/7
+K:Menace
+R:Event$ DamageDone | ActiveZones$ Battlefield | ValidSource$ Card.Self | ValidTarget$ Player | ReplaceWith$ DBDiscard | Description$ If this would deal damage to a player, that player discards a card instead.
+SVar:DBDiscard:DB$ Discard | Defined$ ReplacedTarget | NumCards$ 1 | Mode$ TgtChoose
+T:Mode$ Discarded | ValidPlayer$ Opponent | TriggerZones$ Battlefield | Execute$ TrigLose | TriggerDescription$ Whenever an opponent discards a card, they lose 3 life.
+SVar:TrigLose:DB$ LoseLife | Defined$ TriggeredCardController | LifeAmount$ 3
+Oracle:Menace\nIf this would deal damage to a player, that player discards a card instead.\nWhenever an opponent discards a card, they lose 3 life.

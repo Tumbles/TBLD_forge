@@ -1,0 +1,24 @@
+Name:Nibbling Whelp
+ManaCost:R
+Types:Creature Dinosaur
+PT:0/1
+K:Experience
+K:CARDNAME can't attack alone.
+T:Mode$ Always | IsPresent$ Card.Self+counters_GE3_P1P1 | TriggerZones$ Battlefield | Execute$ TrigRemoveAll | TriggerDescription$ When this has three or more +1/+1 counters, remove them all and transform this.
+SVar:TrigRemoveAll:DB$ RemoveCounter | Defined$ Self | CounterType$ P1P1 | CounterNum$ All | SubAbility$ DBTransform
+SVar:DBTransform:DB$ SetState | Defined$ Self | Mode$ Transform
+AlternateMode:DoubleFaced
+Oracle:Experience (Whenever this attacks, if it has less than three +1/+1 counters, put a +1/+1 counter on it.)\nThis can't attack alone.\nWhen this has three or more +1/+1 counters, remove them all and transform this.
+
+ALTERNATE
+
+Name:Earthshaker Hulk
+ManaCost:no cost
+Colors:red
+Types:Creature Dinosaur
+PT:6/5
+K:Trample
+T:Mode$ Transformed | ValidCard$ Card.Self | Execute$ TrigEffect | TriggerDescription$ When this transforms into Earthshaker Hulk, creatures without flying can't block this turn.
+SVar:TrigEffect:DB$ Effect | StaticAbilities$ STCantBlock
+SVar:STCantBlock:Mode$ CantBlock | ValidCard$ Creature.withoutFlying | Description$ Creatures without flying can't block this turn.
+Oracle:Trample\nWhen this transforms into Earthshaker Hulk, creatures without flying can't block this turn.
