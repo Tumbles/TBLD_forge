@@ -1193,6 +1193,12 @@ public class PhaseHandler implements IHasForgeLog {
                 game.fireEvent(new GameEventPlayerPriority(PlayerView.get(playerTurn), phase, PlayerView.get(getPriorityPlayer())));
                 game.stashGameState();
 
+                // Priority has passed to someone else (even one who then auto-passes): nothing before this can be undone
+                if (!game.getUndoManager().isOwner(pPlayerPriority)) {
+                    game.getUndoManager().barrier("Opponent received priority");
+                    game.getStack().clearUndoStack();
+                }
+
                 chosenSa = pPlayerPriority.getController().chooseSpellAbilityToPlay();
 
                 if (chosenSa == null) {
