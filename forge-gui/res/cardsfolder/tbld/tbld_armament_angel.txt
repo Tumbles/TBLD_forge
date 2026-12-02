@@ -1,0 +1,16 @@
+Name:Armament Angel
+ManaCost:3 W W
+Types:Creature Angel
+PT:2/2
+K:Flying
+K:Double Strike
+AlternateMode:Adventure
+Oracle:Flying, double strike
+
+ALTERNATE
+
+Name:Divine Gift
+ManaCost:W
+Types:Sorcery Adventure
+A:SP$ ChangeZone | Origin$ Library | Destination$ Hand | ChangeType$ Equipment | ChangeNum$ 1 | SpellDescription$ Search your library for an Equipment card, reveal it, and put it into your hand. (Then exile this. You may cast the creature later from exile.)
+Oracle:Search your library for an Equipment card, reveal it, and put it into your hand. (Then exile this. You may cast the creature later from exile.)

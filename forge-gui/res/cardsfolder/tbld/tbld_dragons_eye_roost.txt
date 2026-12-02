@@ -1,0 +1,18 @@
+Name:Dragons Eye Roost
+ManaCost:no cost
+Types:Land
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigNoUntap | TriggerDescription$ When this enters, it doesn't untap during your next untap step.
+SVar:TrigNoUntap:DB$ Effect | ReplacementEffects$ DontUntap | RememberObjects$ Self | ExileOnMoved$ Battlefield | Duration$ UntilTheEndOfYourNextUntap
+SVar:DontUntap:Event$ Untap | ValidCard$ Card.IsRemembered | ValidStepTurnToController$ Player.Activator | Layer$ CantHappen | Description$ EFFECTSOURCE doesn't untap during your next untap step.
+A:AB$ Mana | Cost$ T | Produced$ U | SpellDescription$ Add U.
+AlternateMode:Modal
+Oracle:When this enters, it doesn't untap during your next untap step.\nT: Add U.
+
+ALTERNATE
+
+Name:Contradict
+ManaCost:3 U U
+Types:Flash Sorcery
+A:SP$ Counter | TargetType$ Spell | TgtPrompt$ Select target spell | ValidTgts$ Card | SubAbility$ DBDraw | SpellDescription$ Counter target spell. Draw a card.
+SVar:DBDraw:DB$ Draw
+Oracle:Counter target spell.\nDraw a card.

@@ -1,0 +1,20 @@
+Name:Sleepy Township
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ CARDNAME enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+A:AB$ Mana | Cost$ T | Produced$ R | SpellDescription$ Add R.
+A:AB$ Mana | Cost$ 1 T | Produced$ Any | SpellDescription$ Add one mana of any color.
+AlternateMode:Modal
+Oracle:This enters tapped.\nT: Add R.\n1, T: Add one mana of any color.
+
+ALTERNATE
+
+Name:Impulsive Action
+ManaCost:R
+Types:Flash Sorcery
+A:SP$ DigUntil | Valid$ Card.nonLand | ValidDescription$ nonland | FoundDestination$ Exile | RevealedDestination$ Exile | RememberFound$ True | SubAbility$ DBEffect | SpellDescription$ Exile cards from the top of your library until you exile a nonland card. This turn, you may cast those cards. (You still need to pay their costs.)
+SVar:DBEffect:DB$ Effect | StaticAbilities$ MayCast | RememberObjects$ Remembered | ForgetOnMoved$ Exile | Duration$ EndOfTurn | SubAbility$ DBCleanup
+SVar:MayCast:Mode$ Continuous | MayPlay$ True | Affected$ Card.IsRemembered | AffectedZone$ Exile | Description$ This turn, you may cast those cards.
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:Exile cards from the top of your library until you exile a nonland card. This turn, you may cast those cards. (You still need to pay their costs.)

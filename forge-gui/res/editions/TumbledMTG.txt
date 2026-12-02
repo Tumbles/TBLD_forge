@@ -2434,6 +2434,42 @@ Type=Custom_Set
 2470 U Wipe Away
 2471 R Hack the Planet
 2472 R Kozileks Seeker
+2473 R Abandoned Mansion
+2474 R Alchemists Workshop
+2475 R Amped Canine
+2476 R Armament Angel
+2477 R Blightsqueaker
+2478 R Crumbling Coast
+2479 R Crumbling Contour
+2480 R Crumbling Copse
+2481 R Crumbling Quag
+2482 R Crumbling Scarp
+2483 R Depleted Weald
+2484 R Desert Aerie
+2485 U Dragons Eye Roost
+2486 U Fastwater Brook
+2487 C Fire // Ice
+2488 R Forgotten Scrapyard
+2489 C Giant Killer
+2490 C Hypnotic Sprite
+2491 R Imperial Scalelord
+2492 R Inkfathom Angler
+2493 U Kheru Temple
+2494 R Melting Timberlands
+2495 C Merchant of the Vale
+2496 R Moon of the Day
+2497 C Ondu Knotmaster
+2498 R Questing Druid
+2499 R Ritual Site
+2500 R Screamreach Crevasse
+2501 R Seasong Muse
+2502 R Servant of Vraska
+2503 U Shepherd of the Flock
+2504 R Sleepy Township
+2505 R Sophisticated Study
+2506 R Trounce // Trace
+2507 U Warrant // Warden
+2508 U Woodland Abode
 F1 L Forest
 F2 L Forest
 F3 L Forest

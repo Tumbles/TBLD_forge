@@ -1,0 +1,19 @@
+Name:Depleted Weald
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ CARDNAME enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigScan | TriggerDescription$ When this enters, scan. (Look at the top two cards of your library and exile one of them.)
+SVar:TrigScan:DB$ Dig | DigNum$ 2 | ChangeNum$ 1 | DestinationZone$ Exile | DestinationZone2$ Library | LibraryPosition2$ 0
+A:AB$ Mana | Cost$ T | Produced$ G | SpellDescription$ Add G.
+AlternateMode:Modal
+Oracle:This enters tapped.\nWhen this enters, scan. (Look at the top two cards of your library and exile one of them.)\nT: Add G.
+
+ALTERNATE
+
+Name:Hardy Renewal
+ManaCost:2 G G
+Types:Sorcery
+A:SP$ ChangeZone | Origin$ Graveyard | Destination$ Hand | ValidTgts$ Card | TgtZone$ Graveyard | TargetMin$ 0 | TargetMax$ 2 | TgtPrompt$ Select up to two target cards in graveyards | SubAbility$ DBExile | SpellDescription$ Return up to two target cards in graveyards to their owner's hand. Exile this.
+SVar:DBExile:DB$ ChangeZone | Origin$ Stack | Destination$ Exile
+Oracle:Return up to two target cards in graveyards to their owner’s hand.\nExile this.

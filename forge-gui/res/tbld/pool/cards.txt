@@ -345,7 +345,7 @@ color=C
 
 [Alchemists Workshop]
 type=Land // Sorcery
-text=This enters tapped.\nT: Add G.\n1G, T: Return this to its owner’s hand.\n---\nAs an additional cost to cast this, sacrifice a creature.\nSearch your library for two creature cards with mana value equal to one less than the the sacrificed creature's mana value and put them into play.
+text=As this enters, you may pay 3 life. If you don’t, it enters tapped.\nT: Add G.\n1G, T: Return this to its owner’s hand.\n---\nAs an additional cost to cast this, sacrifice a creature.\nSearch your library for two creature cards with mana value equal to one less than the the sacrificed creature's mana value and put them into play.
 rarity=Rare
 color=G
 tags=CHANGED NEW UTILITY SACOUTLET
@@ -1710,7 +1710,7 @@ color=MBR
 
 [Blightsqueaker]
 cost=B // 1B
-type=Creature - Rat Shaman // Flash Sorcery - Adventure
+type=Creature - Rat Shaman // Sorcery - Adventure
 pt=1/1
 text=Whenever this attacks, defending player loses 1 life and you gain 1 life.\n---\nTarget creature gets -2/-2 this turn.\nLose 2 life. (Then exile this. You may cast the creature later from exile.)
 rarity=Rare

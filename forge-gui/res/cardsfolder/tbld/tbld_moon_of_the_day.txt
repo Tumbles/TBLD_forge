@@ -1,0 +1,18 @@
+Name:Moon of the Day
+ManaCost:6 W
+Types:Creature Spirit Bird
+PT:4/3
+K:Flying
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Graveyard | ValidCard$ Card.Self | Execute$ TrigBranch | TriggerDescription$ When this card is put into your graveyard from anywhere, if you discarded it, exile it. Otherwise, return it to your hand.
+SVar:TrigBranch:DB$ ChangeZone | Defined$ TriggeredCardLKICopy | Origin$ Graveyard | Destination$ Exile | ConditionDefined$ TriggeredCardLKICopy | ConditionPresent$ Card.DiscardedThisTurn | ConditionCompare$ GE1 | SubAbility$ DBReturn
+SVar:DBReturn:DB$ ChangeZone | Defined$ TriggeredCardLKICopy | Origin$ Graveyard | Destination$ Hand | ConditionDefined$ TriggeredCardLKICopy | ConditionPresent$ Card.DiscardedThisTurn | ConditionCompare$ EQ0
+AlternateMode:Adventure
+Oracle:Flying\nWhen this card is put into your graveyard from anywhere, if you discarded it, exile it. Otherwise, return it to your hand.
+
+ALTERNATE
+
+Name:Feathersow
+ManaCost:2 W
+Types:Sorcery Adventure
+A:SP$ ChangeZone | Origin$ Library | Destination$ Hand | ChangeType$ Plains | ChangeNum$ 2 | SpellDescription$ Search your library for two Plains cards, reveal them, and put them into your hand. (Then exile this. You may cast the creature later from exile.)
+Oracle:Search your library for two Plains cards, reveal them, and put them into your hand.

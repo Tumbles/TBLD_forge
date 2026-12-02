@@ -1,0 +1,14 @@
+Name:Trounce
+ManaCost:U U
+Types:Flash Sorcery
+A:SP$ Counter | TargetType$ Spell | TgtPrompt$ Select target nonflash spell | ValidTgts$ Card.nonFlash | SpellDescription$ Counter target nonflash spell.
+AlternateMode:Split
+Oracle:Counter target nonflash spell.
+
+ALTERNATE
+
+Name:Trace
+ManaCost:R R
+Types:Flash Sorcery
+A:SP$ CopySpellAbility | ValidTgts$ Sorcery.YouCtrl | TargetType$ Spell | TgtPrompt$ Select target sorcery spell you control | SpellDescription$ Copy target sorcery spell you control.
+Oracle:Copy target sorcery spell you control.

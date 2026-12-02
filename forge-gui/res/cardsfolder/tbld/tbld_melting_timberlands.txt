@@ -1,0 +1,18 @@
+Name:Melting Timberlands
+ManaCost:no cost
+Types:Land
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigNoUntap | TriggerDescription$ When this enters, it doesn't untap during your next untap step.
+SVar:TrigNoUntap:DB$ Effect | ReplacementEffects$ DontUntap | RememberObjects$ Self | ExileOnMoved$ Battlefield | Duration$ UntilTheEndOfYourNextUntap
+SVar:DontUntap:Event$ Untap | ValidCard$ Card.IsRemembered | ValidStepTurnToController$ Player.Activator | Layer$ CantHappen | Description$ EFFECTSOURCE doesn't untap during your next untap step.
+A:AB$ Mana | Cost$ T | Produced$ G | SpellDescription$ Add G.
+AlternateMode:Modal
+Oracle:When this enters, it doesn't untap during your next untap step.\nT: Add G.
+
+ALTERNATE
+
+Name:Gather for the Feast
+ManaCost:3 G G
+Types:Sorcery
+A:SP$ ChangeZone | Origin$ Library | Destination$ Battlefield | ChangeType$ Land.hasABasicLandType | ChangeTypeDesc$ basic-typed land | ChangeNum$ 3 | Tapped$ True | SubAbility$ DBFood | SpellDescription$ Search your library for up to three basic-typed land cards and put them into play tapped. Create a Food token.
+SVar:DBFood:DB$ Token | TokenAmount$ 1 | TokenScript$ c_a_food_sac | TokenOwner$ You
+Oracle:Search your library for up to three basic-typed land cards and put them into play tapped.\nCreate a Food token. (It’s an artifact with “2, T, Sacrifice this: Gain 3 life.”)

@@ -1,0 +1,18 @@
+Name:Sophisticated Study
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ CARDNAME enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigScan | TriggerDescription$ When this enters, scan. (Look at the top two cards of your library and exile one of them.)
+SVar:TrigScan:DB$ Dig | DigNum$ 2 | ChangeNum$ 1 | DestinationZone$ Exile | DestinationZone2$ Library | LibraryPosition2$ 0
+A:AB$ Mana | Cost$ T | Produced$ U | SpellDescription$ Add U.
+AlternateMode:Modal
+Oracle:This enters tapped.\nWhen this enters, scan. (Look at the top two cards of your library and exile one of them.)\nT: Add U.
+
+ALTERNATE
+
+Name:Flummox
+ManaCost:1 U
+Types:Flash Sorcery
+A:SP$ Counter | TargetType$ Spell | TgtPrompt$ Select target spell | ValidTgts$ Card | UnlessCost$ 1 | UnlessPayer$ TargetedController | SpellDescription$ Counter target spell unless its controller pays 1.
+Oracle:Counter target spell unless its controller pays 1.

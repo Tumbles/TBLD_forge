@@ -1,0 +1,16 @@
+Name:Questing Druid
+ManaCost:4 G G
+Types:Creature Orc Shaman
+PT:4/4
+K:Vigilance
+A:AB$ Mana | Cost$ T | Produced$ G | Amount$ 2 | SpellDescription$ Add GG.
+AlternateMode:Adventure
+Oracle:Vigilance\nT: Add GG.
+
+ALTERNATE
+
+Name:Spirit Journey
+ManaCost:G
+Types:Sorcery Adventure
+A:SP$ Dig | DigNum$ 3 | Reveal$ True | ChangeNum$ 1 | ChangeValid$ Creature,Land | RestRandomOrder$ True | DestinationZone2$ Library | LibraryPosition2$ -1 | SpellDescription$ Reveal the top three cards of your library. Put a creature or land card from among them into your hand. Put the rest on the bottom of your library in a random order. (Then exile this. You may cast the creature later from exile.)
+Oracle:Reveal the top three cards of your library. Put a creature or land card from among them into your hand. Put the rest on the bottom of your library in a random order.

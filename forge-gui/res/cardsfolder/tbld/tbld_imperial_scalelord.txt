@@ -1,0 +1,20 @@
+Name:Imperial Scalelord
+ManaCost:3 R R R
+Types:Creature Dragon
+PT:5/4
+K:Flying
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigExile | TriggerDescription$ When this enters, exile the top two cards of your library. Until the end of your next turn, you may play those cards.
+SVar:TrigExile:DB$ Dig | DigNum$ 2 | ChangeNum$ All | DestinationZone$ Exile | RememberChanged$ True | SubAbility$ DBEffect
+SVar:DBEffect:DB$ Effect | StaticAbilities$ MayPlay | RememberObjects$ Remembered | ForgetOnMoved$ Exile | Duration$ UntilTheEndOfYourNextTurn | SubAbility$ DBCleanup
+SVar:MayPlay:Mode$ Continuous | MayPlay$ True | Affected$ Card.IsRemembered | AffectedZone$ Exile | Description$ Until the end of your next turn, you may play those cards.
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+AlternateMode:Adventure
+Oracle:Flying\nWhen this enters, exile the top two cards of your library. Until the end of your next turn, you may play those cards.
+
+ALTERNATE
+
+Name:Roasting Breath
+ManaCost:2 R
+Types:Sorcery Adventure
+A:SP$ DealDamage | ValidTgts$ Creature.withoutFlying | TgtPrompt$ Select target creature without flying | NumDmg$ 5 | SpellDescription$ This deals 5 damage to target creature without flying. (Then exile this card. You may cast the creature later from exile.)
+Oracle:This deals 5 damage to target creature without flying. (Then exile this card. You may cast the creature later from exile.)

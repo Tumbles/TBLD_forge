@@ -1,0 +1,19 @@
+Name:Kheru Temple
+ManaCost:no cost
+Types:Land
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigNoUntap | TriggerDescription$ When this enters, it doesn't untap during your next untap step.
+SVar:TrigNoUntap:DB$ Effect | ReplacementEffects$ DontUntap | RememberObjects$ Self | ExileOnMoved$ Battlefield | Duration$ UntilTheEndOfYourNextUntap
+SVar:DontUntap:Event$ Untap | ValidCard$ Card.IsRemembered | ValidStepTurnToController$ Player.Activator | Layer$ CantHappen | Description$ EFFECTSOURCE doesn't untap during your next untap step.
+A:AB$ Mana | Cost$ T | Produced$ B | SpellDescription$ Add B.
+AlternateMode:Modal
+Oracle:When this enters, it doesn't untap during your next untap step.\nT: Add B.
+
+ALTERNATE
+
+Name:Damnable Pact
+ManaCost:X B B
+Types:Flash Sorcery
+A:SP$ Draw | NumCards$ X | ValidTgts$ Player | SubAbility$ DBLoseLife | SpellDescription$ Target player draws X cards and loses X life.
+SVar:DBLoseLife:DB$ LoseLife | LifeAmount$ X | Defined$ Targeted
+SVar:X:Count$xPaid
+Oracle:Target player draws X cards and loses X life.

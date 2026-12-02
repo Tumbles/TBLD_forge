@@ -1,0 +1,18 @@
+Name:Ritual Site
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ CARDNAME enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigScan | TriggerDescription$ When this enters, scan. (Look at the top two cards of your library and exile one of them.)
+SVar:TrigScan:DB$ Dig | DigNum$ 2 | ChangeNum$ 1 | DestinationZone$ Exile | DestinationZone2$ Library | LibraryPosition2$ 0
+A:AB$ Mana | Cost$ T | Produced$ R | SpellDescription$ Add R.
+AlternateMode:Modal
+Oracle:This enters tapped.\nWhen this enters, scan. (Look at the top two cards of your library and exile one of them.)\nT: Add R.
+
+ALTERNATE
+
+Name:Mana Rite
+ManaCost:R
+Types:Flash Sorcery
+A:SP$ Mana | Produced$ R | Amount$ 2 | SpellDescription$ Add RR.
+Oracle:Add RR.

@@ -1,0 +1,17 @@
+Name:Seasong Muse
+ManaCost:U
+Types:Creature Merfolk Wizard
+PT:1/2
+T:Mode$ Taps | ValidCard$ Card.Self | Execute$ TrigScry | TriggerDescription$ Whenever this becomes tapped, scry 2.
+SVar:TrigScry:DB$ Scry | ScryNum$ 2
+AlternateMode:Adventure
+Oracle:Whenever this becomes tapped, scry 2.
+
+ALTERNATE
+
+Name:Song of Tides
+ManaCost:U
+Types:Flash Sorcery Adventure
+A:SP$ Draw | NumCards$ 3 | SubAbility$ DBPut | SpellDescription$ Draw three cards, then put three cards from your hand on top of your library. (Then exile this. You may cast the creature later from exile.)
+SVar:DBPut:DB$ ChangeZone | Origin$ Hand | Destination$ Library | ChangeNum$ 3 | Mandatory$ True | Reorder$ True
+Oracle:Draw three cards, then put three cards from your hand on top of your library. (Then exile this. You may cast the creature later from exile.)

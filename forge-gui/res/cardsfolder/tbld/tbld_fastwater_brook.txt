@@ -1,0 +1,19 @@
+Name:Fastwater Brook
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ CARDNAME enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+A:AB$ Mana | Cost$ T | Produced$ U | SpellDescription$ Add U.
+A:AB$ Mana | Cost$ 1 T | Produced$ Any | SpellDescription$ Add one mana of any color.
+AlternateMode:Modal
+Oracle:This enters tapped.\nT: Add U.\n1, T: Add one mana of any color.
+
+ALTERNATE
+
+Name:Quicken
+ManaCost:U
+Types:Flash Sorcery
+A:SP$ Effect | StaticAbilities$ QuickenStA | ForgetOnCast$ Sorcery.YouCtrl,Enchantment.YouCtrl | SubAbility$ DBDraw | SpellDescription$ The next sorcery or enchantment spell you cast this turn may be cast at flash speed. Draw a card.
+SVar:DBDraw:DB$ Draw
+SVar:QuickenStA:Mode$ CastWithFlash | ValidCard$ Sorcery,Enchantment | ValidSA$ Spell | Caster$ You
+Oracle:The next sorcery or enchantment spell you cast this turn may be cast at flash speed.\nDraw a card.

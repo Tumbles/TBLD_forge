@@ -1,0 +1,18 @@
+Name:Alchemists Workshop
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplaceWith$ DBTap | ReplacementResult$ Updated | Description$ As CARDNAME enters, you may pay 3 life. If you don't, it enters tapped.
+SVar:DBTap:DB$ Tap | ETB$ True | Defined$ Self | UnlessCost$ PayLife<3> | UnlessPayer$ You | StackDescription$ enters tapped.
+A:AB$ Mana | Cost$ T | Produced$ G | SpellDescription$ Add G.
+A:AB$ ChangeZone | Cost$ 1 G T | Defined$ Self | Origin$ Battlefield | Destination$ Hand | SpellDescription$ Return this to its owner's hand.
+AlternateMode:Modal
+Oracle:As this enters, you may pay 3 life. If you don’t, it enters tapped.\nT: Add G.\n1G, T: Return this to its owner’s hand.
+
+ALTERNATE
+
+Name:Unthinkable Experiment
+ManaCost:2 G
+Types:Sorcery
+A:SP$ ChangeZone | Cost$ 2 G Sac<1/Creature> | Origin$ Library | Destination$ Battlefield | ChangeType$ Creature.cmcEQX | ChangeNum$ 2 | SpellDescription$ Search your library for two creature cards with mana value equal to one less than the sacrificed creature's mana value and put them into play.
+SVar:X:Sacrificed$CardManaCost/Minus.1
+Oracle:As an additional cost to cast this, sacrifice a creature.\nSearch your library for two creature cards with mana value equal to one less than the the sacrificed creature's mana value and put them into play.

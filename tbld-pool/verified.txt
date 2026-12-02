@@ -2,6 +2,7 @@
 # forge.tbld.TbldVerified). "java tbld-pool/TbldPool.java verify" counts only these, and cards with no
 # abilities, as implemented. TbldCardPoolTest fails unless this list and the tests' lists are the same.
 10th Street Valiant
+Abandoned Mansion
 Abbot of Keral Keep
 Absolution
 Absolution of Flesh
@@ -37,6 +38,7 @@ Akroan Conscriptor
 Akroan Crusader
 Akroan Skyguard
 Alchemists Vial
+Alchemists Workshop
 All That Glitters
 Alloy Myr
 Alms of the Vein
@@ -45,6 +47,7 @@ Alpha Myr
 Altar of Compleation
 Altar of the Brood
 Ambitions Cost
+Amped Canine
 Anafenza the Foremost
 Anax and Cymede
 Ancestral Mask
@@ -84,6 +87,7 @@ Arena Athlete
 Arid Barrens
 Arizoa Tender
 Armageddons Arrival
+Armament Angel
 Armistice Angel
 Armored Skaab
 Army of the Damned
@@ -189,6 +193,7 @@ Blaze
 Bleak Hold
 Blessed Fountain
 Blightning
+Blightsqueaker
 Blightwater Ferryman
 Blind Obedience
 Blinkmoth Well
@@ -388,7 +393,12 @@ Crop Watcher
 Cruel Celebrant
 Cruel Reality
 Crumble Away
+Crumbling Coast
+Crumbling Contour
+Crumbling Copse
 Crumbling Necropolis
+Crumbling Quag
+Crumbling Scarp
 Crush of Wurms
 Crush to Bits
 Crushing Assault
@@ -465,9 +475,11 @@ Demonfire Breach
 Den of Thraxes
 Denmother Beast
 Dense Aquascape
+Depleted Weald
 Deprive
 Depth Defiler
 Desecrate
+Desert Aerie
 Desert Cache
 Deserted Fairground
 Desolation Twin
@@ -514,6 +526,7 @@ Double Cleave
 Double Tap
 Drag to the Bottom
 Dragonlords Servant
+Dragons Eye Roost
 Dragonsguard Elite
 Drakestown Forgotten
 Dramatic Entrance
@@ -642,6 +655,7 @@ Famished Paladin
 Fanatic of Mogis
 Fanatical Firebrand
 Farhaven Ranger
+Fastwater Brook
 Fatal Surge
 Fathom Feeder
 Faultgrinder
@@ -661,6 +675,7 @@ Fiery Fusillade
 Fiery Temper
 Fire Diamond
 Fire Giants Fury
+Fire_Ice
 Firebolt
 Firedrinker Satyr
 Firemane Avenger
@@ -698,6 +713,7 @@ Forerunner of the Legion
 Forger of Glory
 Forgotten Creation
 Forgotten Sands
+Forgotten Scrapyard
 Forked Bolt
 Formidable Chimera
 Fortifying Draught
@@ -758,6 +774,7 @@ Ghoulcallers Bell
 Ghoulraiser
 Ghoultree
 Giant Growth
+Giant Killer
 Gift of Immortality
 Gift of Orzhova
 Gilded Goblet
@@ -925,6 +942,7 @@ Hussar Patrol
 Hydra Chick
 Hydras Growth
 Hypersonic Dragon
+Hypnotic Sprite
 Ice Barren Harvester
 Ice Float
 Icy Cave
@@ -939,6 +957,7 @@ Illusionary Armor
 Ilsun Keep Bonedragon
 Impact Tremors
 Imperial Coliseum
+Imperial Scalelord
 Impervious Greatwurm
 In Oketras Name
 Inception
@@ -960,6 +979,7 @@ Infinite Obliteration
 Ingenuity Charm
 Ingot Chewer
 Ink-Eyes Servant of Oni
+Inkfathom Angler
 Innocent Blood
 Inquisitive Mermaid
 Inquisitive Sprite
@@ -1014,6 +1034,7 @@ Karn Solemn Voyager
 Karoo
 Kavu Climber
 Key of Quests
+Kheru Temple
 Kiki-Jiki Mirror Breaker
 Kiln Fiend
 Kings Guard
@@ -1170,12 +1191,14 @@ Maximize Velocity
 Meaty Hog
 Meeting of Minds
 Megrim
+Melting Timberlands
 Memnite
 Memorialize
 Memoricide
 Memory Erosion
 Memory Lapse
 Memorys Journey
+Merchant of the Vale
 Merfolk Looter
 Merfolk Mistbinder
 Merfolk Trickster
@@ -1228,6 +1251,7 @@ Monstrify
 Monstrous Onslaught
 Monstrous Vortex
 Monumental Tragedy
+Moon of the Day
 Moon-Blessed Cleric
 Moonglove Winnower
 Moonlit Dunes
@@ -1332,6 +1356,7 @@ Ojutai Exemplars
 Okiba-Gang Shinobi
 Omega Myr
 On the Trail
+Ondu Knotmaster
 Oobo Traveler
 Oona Mother of all Fae
 Open Grave
@@ -1482,6 +1507,7 @@ Quasiduplicate
 Queen of the Hive
 Queens Agent
 Quell the Fierce
+Questing Druid
 Quiet Reprieve
 Quiet Space
 Quilled Sliver
@@ -1568,6 +1594,7 @@ Ring of Wanderings
 Rise and Shine
 Rise to Glory
 Rising Empress
+Ritual Site
 River Herald Scout
 River Heralds Boon
 River Mimeole
@@ -1663,6 +1690,7 @@ Scrape By
 Scrappy Calf
 Scrappy Myr
 Scrappy Punk
+Screamreach Crevasse
 Scroll Thief
 Scrounge
 Scumshop Goon
@@ -1679,6 +1707,7 @@ Searing Spear
 Searing Touch
 Seaside Beacon
 Seaside Citadel
+Seasong Muse
 Seed Mystic
 Seed of Hope
 Seeker of Skybreak
@@ -1699,6 +1728,7 @@ Sentinel Totem
 Sentinels Eyes
 Serrated Scorpion
 Servant of the Conduit
+Servant of Vraska
 Servo Exhibition
 Setessan Oathsworn
 Settle the Wreckage
@@ -1711,6 +1741,7 @@ Sharuum the Hegemon
 Shattering Blow
 Shell Up
 Sheoldred the Apocalypse
+Shepherd of the Flock
 Shimmer Myr
 Shipwreck Dowser
 Shoal Serpent
@@ -1768,6 +1799,7 @@ Slatedigger Spider
 Slathering Grave-Troll
 Slaughterhorn
 Sleep of the Dead
+Sleepy Township
 Sleuthing Woodsman
 Slice and Dice
 Slime Molding
@@ -1798,6 +1830,7 @@ Song of the Dryads
 Song of the Worldsoul
 Songs of the Damned
 Sootwing Phoenix
+Sophisticated Study
 Sophists Perch
 Soul Dowsing
 Soul of Eternity
@@ -2047,6 +2080,7 @@ Triton Meddler
 Triton Shorestalker
 Tropic Channel
 Trostani Voice of Selesnya
+Trounce_Trace
 Trove Warden
 Truefire Captain
 Trumpeting Herd
@@ -2149,6 +2183,7 @@ Wanton Combustion
 War-Wing Siren
 Warhorn Blast
 Warleaders Helix
+Warrant_Warden
 Warren Pilferers
 Warren Soultrader
 Warriors Lesson
@@ -2196,6 +2231,7 @@ Withering Woods
 Withstand Death
 Wits End
 Wojek Halberdiers
+Woodland Abode
 Woodwraith Strangler
 Woopip Sage
 Woopip Scrounger

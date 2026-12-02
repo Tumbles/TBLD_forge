@@ -1,0 +1,18 @@
+Name:Blightsqueaker
+ManaCost:B
+Types:Creature Rat Shaman
+PT:1/1
+T:Mode$ Attacks | ValidCard$ Card.Self | Execute$ TrigDrain | TriggerDescription$ Whenever this attacks, defending player loses 1 life and you gain 1 life.
+SVar:TrigDrain:DB$ LoseLife | Defined$ TriggeredDefendingPlayer | LifeAmount$ 1 | SubAbility$ DBGain
+SVar:DBGain:DB$ GainLife | Defined$ You | LifeAmount$ 1
+AlternateMode:Adventure
+Oracle:Whenever this attacks, defending player loses 1 life and you gain 1 life.
+
+ALTERNATE
+
+Name:Shrill Curse
+ManaCost:1 B
+Types:Sorcery Adventure
+A:SP$ Pump | ValidTgts$ Creature | TgtPrompt$ Select target creature | NumAtt$ -2 | NumDef$ -2 | SubAbility$ DBLose | SpellDescription$ Target creature gets -2/-2 this turn. Lose 2 life. (Then exile this. You may cast the creature later from exile.)
+SVar:DBLose:DB$ LoseLife | Defined$ You | LifeAmount$ 2
+Oracle:Target creature gets -2/-2 this turn.\nLose 2 life. (Then exile this. You may cast the creature later from exile.)

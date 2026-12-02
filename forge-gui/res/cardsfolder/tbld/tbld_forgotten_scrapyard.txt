@@ -1,0 +1,17 @@
+Name:Forgotten Scrapyard
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ CARDNAME enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+A:AB$ Mana | Cost$ T | Produced$ B | SpellDescription$ Add B.
+A:AB$ Mana | Cost$ 1 T | Produced$ Any | SpellDescription$ Add one mana of any color.
+AlternateMode:Modal
+Oracle:This enters tapped.\nT: Add B.\n1, T: Add one mana of any color.
+
+ALTERNATE
+
+Name:Trawl for Trash
+ManaCost:1 B
+Types:Sorcery
+A:SP$ ChangeZone | Origin$ Library | Destination$ Library | LibraryPosition$ 0 | ChangeType$ Card | ChangeNum$ 1 | Mandatory$ True | Shuffle$ False | SpellDescription$ Search your library for a card and put it on top.
+Oracle:Search your library or a card and put it on top.

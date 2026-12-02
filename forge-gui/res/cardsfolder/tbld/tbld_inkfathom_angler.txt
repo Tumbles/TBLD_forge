@@ -1,0 +1,16 @@
+Name:Inkfathom Angler
+ManaCost:1 B
+Types:Creature Merfolk
+PT:0/1
+T:Mode$ AttackerUnblocked | ValidCard$ Card.Self | Execute$ TrigPump | TriggerDescription$ Frenzy 3 (Whenever this attacks and isn't blocked, it gets +3/+0 this turn.)
+SVar:TrigPump:DB$ Pump | Defined$ Self | NumAtt$ +3
+AlternateMode:Adventure
+Oracle:Frenzy 3 (Whenever this attacks and isn't blocked, it gets +3/+0 this turn.)
+
+ALTERNATE
+
+Name:Abyssal Light
+ManaCost:B
+Types:Sorcery Adventure
+A:SP$ Discard | ValidTgts$ Opponent | TgtPrompt$ Select target opponent | Mode$ RevealYouChoose | RevealNumber$ 3 | NumCards$ 1 | SpellDescription$ Target opponent reveals three cards from their hand and discards one of them of your choice. (Then exile this. You may cast the creature later from exile.)
+Oracle:Target opponent reveals three cards from their hand and discards one of them of your choice.

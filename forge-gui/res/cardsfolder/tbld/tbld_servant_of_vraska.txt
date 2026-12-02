@@ -1,0 +1,16 @@
+Name:Servant of Vraska
+ManaCost:B
+Types:Creature Gorgon Rogue
+PT:1/1
+K:Deathtouch
+AlternateMode:Adventure
+Oracle:Deathtouch
+
+ALTERNATE
+
+Name:Stony Glare
+ManaCost:B
+Types:Flash Sorcery Adventure
+A:SP$ Destroy | ValidTgts$ Creature.wasDealtDamageThisTurn | TgtPrompt$ Select target creature that was dealt damage this turn | SubAbility$ DBTreasure | SpellDescription$ Destroy target creature that was dealt damage this turn. Create a Treasure token. (Then exile this. You may cast the creature later from exile.)
+SVar:DBTreasure:DB$ Token | TokenAmount$ 1 | TokenScript$ c_a_treasure_sac | TokenOwner$ You
+Oracle:Destroy target creature that was dealt damage this turn. Create a Treasure token.
