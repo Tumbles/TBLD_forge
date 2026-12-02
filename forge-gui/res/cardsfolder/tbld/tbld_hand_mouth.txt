@@ -1,0 +1,17 @@
+Name:Hand
+ManaCost:2 B
+Types:Flash Sorcery
+A:SP$ Destroy | ValidTgts$ Creature | TgtPrompt$ Select target creature | SpellDescription$ Destroy target creature.
+AlternateMode:Split
+Oracle:Destroy target creature.
+
+ALTERNATE
+
+Name:Mouth
+ManaCost:B
+Types:Sorcery
+K:Aftermath
+A:SP$ ChangeZone | ValidTgts$ Card | TgtZone$ Graveyard | TgtPrompt$ Select target card in a graveyard | Origin$ Graveyard | Destination$ Exile | RememberChanged$ True | SubAbility$ DBFood | SpellDescription$ Exile target card from a graveyard. If it's a creature card, create a Food token.
+SVar:DBFood:DB$ Token | TokenAmount$ 1 | TokenScript$ c_a_food_sac | TokenOwner$ You | ConditionDefined$ Remembered | ConditionPresent$ Card.Creature | ConditionCompare$ GE1 | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:Aftermath (Cast this spell only from your graveyard, then exile it.)\nExile target card from a graveyard. If it’s a creature card, create a Food token.

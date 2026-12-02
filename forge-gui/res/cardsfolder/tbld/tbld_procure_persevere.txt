@@ -1,0 +1,15 @@
+Name:Procure
+ManaCost:R
+Types:Flash Sorcery
+A:SP$ TargetOnly | ValidTgts$ Equipment | TgtPrompt$ Select target Equipment | IsCurse$ True | SubAbility$ DBAttach | StackDescription$ None | SpellDescription$ Attach target Equipment to target creature. (Control of the Equipment doesn't change.)
+SVar:DBAttach:DB$ Attach | Object$ ParentTarget | ValidTgts$ Creature | TgtPrompt$ Select target creature
+AlternateMode:Split
+Oracle:Attach target Equipment to target creature. (Control of the Equipment doesn't change.)
+
+ALTERNATE
+
+Name:Persevere
+ManaCost:2 W
+Types:Flash Sorcery
+A:SP$ PumpAll | ValidCards$ Permanent.YouCtrl | KW$ Indestructible | SpellDescription$ Permanents you control gain indestructible this turn.
+Oracle:Permanents you control gain indestructible this turn.

@@ -1,0 +1,14 @@
+Name:Wind
+ManaCost:4 W W
+Types:Sorcery
+A:SP$ ChangeZoneAll | ChangeType$ Creature | Origin$ Battlefield | Destination$ Library | LibraryPosition$ -1 | RandomOrder$ True | SpellDescription$ Put all creatures on the bottom of their owner's library in a random order.
+AlternateMode:Split
+Oracle:Put all creatures on the bottom of their owner's library in a random order.
+
+ALTERNATE
+
+Name:Rain
+ManaCost:3 R
+Types:Flash Sorcery
+A:SP$ Destroy | ValidTgts$ Land | TgtPrompt$ Select target land | SpellDescription$ Destroy target land.
+Oracle:Destroy target land.

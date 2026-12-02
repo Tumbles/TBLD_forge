@@ -1,0 +1,18 @@
+Name:Give
+ManaCost:2 G
+Types:Sorcery
+K:Fuse
+A:SP$ PutCounter | ValidTgts$ Creature | TgtPrompt$ Select target creature | CounterType$ P1P1 | CounterNum$ 3 | SpellDescription$ Put three +1/+1 counters on target creature.
+AlternateMode:Split
+Oracle:Put three +1/+1 counters on target creature.\nFuse (You may cast one or both halves of this card from your hand.)
+
+ALTERNATE
+
+Name:Take
+ManaCost:U
+Types:Sorcery
+A:SP$ RemoveCounter | Choices$ Creature.YouCtrl | ChoiceOptional$ True | CounterType$ P1P1 | CounterNum$ Any | RememberAmount$ True | SubAbility$ DBDraw | StackDescription$ Remove any number of +1/+1 counters from among creatures you control. | SpellDescription$ Remove any number of +1/+1 counters from among creatures you control. Draw that many cards.
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ X | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+SVar:X:Count$RememberedNumber
+Oracle:Remove any number of +1/+1 counters from among creatures you control. Draw that many cards.\nFuse (You may cast one or both halves of this card from your hand.)

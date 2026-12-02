@@ -2071,7 +2071,7 @@ color=MGW
 
 [Bounty_Barren]
 cost=3G // 3U
-type=Sorcery // Sorcery
+type=Flash Sorcery // Flash Sorcery
 text=Untap all creatures and lands you control.\n---\nTap all lands your opponents control.
 rarity=Rare
 color=HGU
@@ -3299,7 +3299,7 @@ color=C
 tags=ADDED NEW ENERGY
 
 [Cook_Perfection]
-cost=1R // 1R
+cost=1R // R
 type=Flash Sorcery // Sorcery
 text=This turn, if a sorcery spell you control would deal damage, it deals that much damage plus 2 instead.\n---\nAftermath (Cast this spell only from your graveyard, then exile it.)\nAn opponent of your choice with exactly 1 life loses the game.
 rarity=Rare
@@ -4780,7 +4780,7 @@ color=R
 [Down_Dirty]
 cost=2BB // G
 type=Sorcery // Sorcery
-text=Target player discards two cards at random.\n---\nReturn a card chosen at random from your graveyard to your hand.
+text=Target player discards two cards at random.\n---\nReturn a card chosen at random from your graveyard to your hand.\n---\nFuse (You may cast one or both halves of this card from your hand.)
 rarity=Uncommon
 color=HBG
 tags=SPLIT
@@ -9469,7 +9469,7 @@ color=B
 tags=SACOUTLET
 
 [Invert_Exchange]
-cost=U/R // 2UR
+cost=U/R // UUR
 type=Flash Sorcery // Sorcery
 text=Switch the power and toughness of each of up to two target creatures this turn.\n---\nExchange control of two target creatures.
 rarity=Uncommon
@@ -16196,7 +16196,7 @@ tags=SPIRIT
 
 [Render_Dust]
 cost=3U // R
-type=Flash Sorcery // Sorcery
+type=Sorcery // Sorcery
 text=Target player draws four cards, then discards two cards.\n---\nAftermath (Cast this spell only from your graveyard. Then exile it.)\nCreate a Treasure token.
 rarity=Rare
 color=HUR
@@ -17704,7 +17704,7 @@ tags=WIPE
 [Settle_Rest]
 cost=2G // 3UUU
 type=Sorcery // Flash Sorcery
-text=Aftermath (Cast this spell only from your graveyard. Then exile it.)\nTarget player draws two cards.
+text=Search your library for a land card and put it into play.\n---\nAftermath (Cast this spell only from your graveyard. Then exile it.)\nTarget player draws two cards.
 rarity=Rare
 color=HGU
 tags=RAMP TRON SPLIT

@@ -1,0 +1,19 @@
+Name:Clubs
+ManaCost:2 G
+Types:Sorcery
+A:SP$ Pump | ValidTgts$ Creature.YouCtrl | TgtPrompt$ Select target creature you control | NumAtt$ +2 | NumDef$ +2 | SubAbility$ DBFight | StackDescription$ Target creature you control gets +2/+2 this turn. | SpellDescription$ Target creature you control gets +2/+2 this turn. It fights target creature you don't control.
+SVar:DBFight:DB$ Fight | Defined$ ParentTarget | ValidTgts$ Creature.YouDontCtrl | TgtPrompt$ Select target creature you don't control | SubAbility$ DBTreasure | StackDescription$ It fights target creature you don't control.
+SVar:DBTreasure:DB$ Token | TokenAmount$ 1 | TokenScript$ c_a_treasure_sac | TokenOwner$ You | SpellDescription$ Create a Treasure token.
+AlternateMode:Split
+Oracle:Target creature you control gets +2/+2 this turn. It fights target creature you don’t control.\nCreate a Treasure token.
+
+ALTERNATE
+
+Name:Spades
+ManaCost:1 B
+Types:Sorcery
+A:SP$ ChangeZone | Origin$ Graveyard | Destination$ Battlefield | GainControl$ True | TgtZone$ Graveyard | ValidTgts$ Creature | TgtPrompt$ Select target creature card in a graveyard | RememberChanged$ True | SubAbility$ DBLose | SpellDescription$ Put target creature card from a graveyard into play under your control. Lose life equal to its mana value.
+SVar:DBLose:DB$ LoseLife | Defined$ You | LifeAmount$ X | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+SVar:X:Remembered$CardManaCost
+Oracle:Put target creature card from a graveyard into play under your control. Lose life equal to its mana value.

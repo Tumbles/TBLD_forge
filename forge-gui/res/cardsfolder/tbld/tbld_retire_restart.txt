@@ -1,0 +1,15 @@
+Name:Retire
+ManaCost:1 B
+Types:Sorcery
+A:SP$ Destroy | ValidTgts$ Creature | TgtPrompt$ Select target creature | ConditionDefined$ Targeted | ConditionPresent$ Card.!modified | ConditionCompare$ GE1 | SpellDescription$ Destroy target creature if it isn't modified. (Counters, Auras you control, and equipment are modifications.)
+AlternateMode:Split
+Oracle:Destroy target creature if it isn't modified. (Equipment, Auras with the same controller, and counters are modifications.)
+
+ALTERNATE
+
+Name:Restart
+ManaCost:5 U U
+Types:Sorcery
+A:SP$ ChangeZoneAll | ValidTgts$ Player | TgtPrompt$ Select target player | ChangeType$ Card | Origin$ Graveyard | Destination$ Library | Shuffle$ True | SubAbility$ DBExtraTurn | SpellDescription$ Target player shuffles their graveyard into their library, then takes an extra turn after this one.
+SVar:DBExtraTurn:DB$ AddTurn | Defined$ Targeted | NumTurns$ 1
+Oracle:Target player shuffles their graveyard into their library, then takes an extra turn after this one.

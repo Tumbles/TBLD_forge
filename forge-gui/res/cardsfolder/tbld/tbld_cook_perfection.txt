@@ -1,0 +1,20 @@
+Name:Cook
+ManaCost:1 R
+Types:Flash Sorcery
+A:SP$ Effect | ReplacementEffects$ CookDamage | SpellDescription$ This turn, if a sorcery spell you control would deal damage, it deals that much damage plus 2 instead.
+SVar:CookDamage:Event$ DamageDone | ValidSource$ Sorcery.YouCtrl | ReplaceWith$ DmgPlus | Description$ If a sorcery spell you control would deal damage, it deals that much damage plus 2 instead.
+SVar:DmgPlus:DB$ ReplaceEffect | VarName$ DamageAmount | VarValue$ X
+SVar:X:ReplaceCount$DamageAmount/Plus.2
+AlternateMode:Split
+Oracle:This turn, if a sorcery spell you control would deal damage, it deals that much damage plus 2 instead.
+
+ALTERNATE
+
+Name:Perfection
+ManaCost:R
+Types:Sorcery
+K:Aftermath
+A:SP$ ChoosePlayer | Defined$ You | Choices$ Player.Opponent+lifeEQ1 | SubAbility$ DBLose | SpellDescription$ An opponent of your choice with exactly 1 life loses the game.
+SVar:DBLose:DB$ LosesGame | Defined$ ChosenPlayer | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearChosenPlayer$ True
+Oracle:Aftermath (Cast this spell only from your graveyard, then exile it.)\nAn opponent of your choice with exactly 1 life loses the game.

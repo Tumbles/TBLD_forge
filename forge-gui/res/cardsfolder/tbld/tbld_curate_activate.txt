@@ -1,0 +1,17 @@
+Name:Curate
+ManaCost:1 U
+Types:Flash Sorcery
+A:SP$ Surveil | Amount$ 2 | SubAbility$ DBDraw | SpellDescription$ Surveil 2, then draw a card.
+SVar:DBDraw:DB$ Draw
+AlternateMode:Split
+Oracle:Surveil 2, then draw a card.
+
+ALTERNATE
+
+Name:Activate
+ManaCost:3 R
+Types:Sorcery
+A:SP$ ChangeZone | Origin$ Graveyard | Destination$ Battlefield | TgtZone$ Graveyard | ValidTgts$ Creature.Artifact+YouOwn | TgtPrompt$ Select target artifact creature card in your graveyard | RememberChanged$ True | SubAbility$ DBHaste | SpellDescription$ Return target artifact creature card from your graveyard to play. It gains haste this turn.
+SVar:DBHaste:DB$ Pump | Defined$ Remembered | KW$ Haste | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:Return target artifact creature card from your graveyard to play. It gains haste this turn.

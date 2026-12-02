@@ -1,0 +1,15 @@
+Name:Music
+ManaCost:2 G
+Types:Flash Sorcery
+A:SP$ Fog | SubAbility$ DBGain | SpellDescription$ Prevent all combat damage that would be dealt this turn.
+SVar:DBGain:DB$ GainLife | Defined$ You | LifeAmount$ 3 | SpellDescription$ Gain 3 life.
+AlternateMode:Split
+Oracle:Prevent all combat damage that would be dealt this turn.\nGain 3 life.
+
+ALTERNATE
+
+Name:Muzzle
+ManaCost:1 U
+Types:Flash Sorcery
+A:SP$ Counter | TargetType$ Spell.Sorcery,Activated,Triggered | ValidTgts$ Card,Emblem | TgtPrompt$ Select target ability or sorcery spell | SpellDescription$ Counter target ability or sorcery spell.
+Oracle:Counter target ability or sorcery spell.

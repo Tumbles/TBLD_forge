@@ -1,0 +1,19 @@
+Name:Unity
+ManaCost:2 W
+Types:Flash Sorcery
+K:Fuse
+A:SP$ Token | TokenAmount$ 1 | TokenScript$ tbld_w_1_2_bird_flying | TokenOwner$ You | SubAbility$ DBPopulate | SpellDescription$ Create a 1/2 white Bird creature token with flying.
+SVar:DBPopulate:DB$ CopyPermanent | Populate$ True | SpellDescription$ Populate.
+AlternateMode:Split
+Oracle:Create a 1/2 white Bird creature token with flying.\nPopulate.\nFuse (You may cast one or both halves of this card from your hand.)
+
+ALTERNATE
+
+Name:Strength
+ManaCost:1 G
+Types:Flash Sorcery
+A:SP$ ChooseCard | Defined$ You | Choices$ Creature.YouCtrl | Mandatory$ True | SubAbility$ DBPump | SpellDescription$ Choose a creature you control. It gets +1/+1 this turn for each creature you control.
+SVar:DBPump:DB$ Pump | Defined$ ChosenCard | NumAtt$ +X | NumDef$ +X | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearChosenCard$ True
+SVar:X:Count$Valid Creature.YouCtrl
+Oracle:Choose a creature you control. It gets +1/+1 this turn for each creature you control.\nFuse (You may cast one or both halves of this card from your hand.)

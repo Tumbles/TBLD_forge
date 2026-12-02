@@ -1,0 +1,15 @@
+Name:Debug
+ManaCost:3 U
+Types:Sorcery
+A:SP$ GainControl | ValidTgts$ Artifact.nonCreature | TgtPrompt$ Select target noncreature artifact | SpellDescription$ Gain control of target noncreature artifact.
+AlternateMode:Split
+Oracle:Gain control of target noncreature artifact.
+
+ALTERNATE
+
+Name:Unplug
+ManaCost:B
+Types:Sorcery
+A:SP$ ChangeZone | ValidTgts$ Artifact.Creature | TgtPrompt$ Select target artifact creature | Origin$ Battlefield | Destination$ Exile | SubAbility$ DBUpload | SpellDescription$ Exile target artifact creature. Upload the top card of your library.
+SVar:DBUpload:DB$ Upload | FromLibrary$ 1
+Oracle:Exile target artifact creature.\nUpload the top card of your library. (Exile it. Pay 2 during your turn to download an uploaded card into your hand.)

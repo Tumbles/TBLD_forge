@@ -2465,3 +2465,30 @@ The Road Ahead
 Timberwatch Captain
 Vastwood Archdruid
 Watering Hole
+Bounty_Barren
+Claim_Fame
+Clubs_Spades
+Consign_Oblivion
+Cook_Perfection
+Curate_Activate
+Debug_Unplug
+Dive_Bottom
+Down_Dirty
+Dusk_Dawn
+Exterminate_Castigate
+Give_Take
+Hand_Mouth
+Instruct_Ignore
+Invert_Exchange
+Live Fast_Die Young
+Might_Magic
+Music_Muzzle
+Procure_Persevere
+Rabblerouse_Rubbleraise
+Rebuff_Relapse
+Render_Dust
+Retire_Restart
+Settle_Rest
+Struggle_Survive
+Unity_Strength
+Wind_Rain

@@ -1,0 +1,17 @@
+Name:Dive
+ManaCost:U
+Types:Flash Sorcery
+A:SP$ Pump | ValidTgts$ Creature | TgtPrompt$ Select target creature | NumDef$ +1 | KW$ Hexproof | SpellDescription$ Target creature gets +0/+1 and gains hexproof this turn.
+AlternateMode:Split
+Oracle:Target creature gets +0/+1 and gains hexproof this turn.
+
+ALTERNATE
+
+Name:Bottom
+ManaCost:U
+Types:Sorcery
+K:Aftermath
+A:SP$ Pump | ValidTgts$ Creature | TgtPrompt$ Select target creature | NumAtt$ +1 | SubAbility$ DBUnblockable | StackDescription$ Target creature gets +1/+0 this turn. | SpellDescription$ Target creature gets +1/+0 and can't be blocked this turn.
+SVar:DBUnblockable:DB$ Effect | RememberObjects$ ParentTarget | ExileOnMoved$ Battlefield | StaticAbilities$ Unblockable | StackDescription$ {c:ParentTarget} can't be blocked this turn.
+SVar:Unblockable:Mode$ CantBlockBy | ValidAttacker$ Card.IsRemembered | Description$ This creature can't be blocked this turn.
+Oracle:Aftermath (Cast this spell only from your graveyard, then exile it.)\nTarget creature gets +1/+0 and can’t be blocked this turn.

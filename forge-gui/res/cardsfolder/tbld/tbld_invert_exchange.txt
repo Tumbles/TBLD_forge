@@ -1,0 +1,14 @@
+Name:Invert
+ManaCost:UR
+Types:Flash Sorcery
+A:SP$ Pump | ValidTgts$ Creature | TargetMin$ 0 | TargetMax$ 2 | TgtPrompt$ Select up to two target creatures | KW$ HIDDEN CARDNAME's power and toughness are switched | SpellDescription$ Switch the power and toughness of each of up to two target creatures this turn.
+AlternateMode:Split
+Oracle:Switch the power and toughness of each of up to two target creatures this turn.
+
+ALTERNATE
+
+Name:Exchange
+ManaCost:U U R
+Types:Sorcery
+A:SP$ ExchangeControl | ValidTgts$ Creature | TgtPrompt$ Select two target creatures | TargetMin$ 2 | TargetMax$ 2 | SpellDescription$ Exchange control of two target creatures.
+Oracle:Exchange control of two target creatures.

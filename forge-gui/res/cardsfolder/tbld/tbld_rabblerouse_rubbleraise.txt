@@ -1,0 +1,16 @@
+Name:Rabblerouse
+ManaCost:RG
+Types:Sorcery
+A:SP$ Token | TokenAmount$ 1 | TokenScript$ tbld_r_1_1_goblin_alone | TokenOwner$ You | SubAbility$ DBHaste | SpellDescription$ Create a 1/1 red Goblin token that can't attack or block alone.
+SVar:DBHaste:DB$ PumpAll | ValidCards$ Creature.YouCtrl | KW$ Haste | SpellDescription$ Creatures you control gain haste this turn.
+AlternateMode:Split
+Oracle:Create a 1/1 red Goblin token that can't attack or block alone.\nCreatures you control gain haste this turn.
+
+ALTERNATE
+
+Name:Rubbleraise
+ManaCost:2 R G
+Types:Sorcery
+A:SP$ Destroy | ValidTgts$ Land | TgtPrompt$ Select target land | SubAbility$ DBReturn | SpellDescription$ Destroy target land.
+SVar:DBReturn:DB$ ChangeZone | Origin$ Graveyard | Destination$ Hand | TgtZone$ Graveyard | ValidTgts$ Card.nonSorcery+YouOwn | TgtPrompt$ Select up to one target nonsorcery card in your graveyard | TargetMin$ 0 | TargetMax$ 1 | SpellDescription$ Return up to one target nonsorcery card from your graveyard to your hand.
+Oracle:Destroy target land.\nReturn up to one target nonsorcery card from your graveyard to your hand.

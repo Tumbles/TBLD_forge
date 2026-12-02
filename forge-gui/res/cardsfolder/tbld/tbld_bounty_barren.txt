@@ -1,0 +1,14 @@
+Name:Bounty
+ManaCost:3 G
+Types:Flash Sorcery
+A:SP$ UntapAll | ValidCards$ Creature.YouCtrl,Land.YouCtrl | SpellDescription$ Untap all creatures and lands you control.
+AlternateMode:Split
+Oracle:Untap all creatures and lands you control.
+
+ALTERNATE
+
+Name:Barren
+ManaCost:3 U
+Types:Flash Sorcery
+A:SP$ TapAll | ValidCards$ Land.OppCtrl | SpellDescription$ Tap all lands your opponents control.
+Oracle:Tap all lands your opponents control.

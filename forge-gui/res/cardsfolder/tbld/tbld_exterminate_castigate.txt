@@ -1,0 +1,14 @@
+Name:Exterminate
+ManaCost:WB
+Types:Sorcery
+A:SP$ Sacrifice | Defined$ Player.Opponent | SacValid$ Creature.cmcEQ1 | Amount$ 1 | SpellDescription$ Each opponent sacrifices a creature with mana value 1.
+AlternateMode:Split
+Oracle:Each opponent sacrifices a creature with mana value 1.
+
+ALTERNATE
+
+Name:Castigate
+ManaCost:W B
+Types:Sorcery
+A:SP$ Discard | ValidTgts$ Opponent | TgtPrompt$ Select target opponent | NumCards$ 1 | Mode$ RevealYouChoose | SpellDescription$ Target opponent reveals their hand and discards a card from it of your choice.
+Oracle:Target opponent reveals their hand and discards a card from it of your choice.

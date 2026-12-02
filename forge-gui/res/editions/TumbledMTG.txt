@@ -2470,6 +2470,33 @@ Type=Custom_Set
 2506 R Trounce // Trace
 2507 U Warrant // Warden
 2508 U Woodland Abode
+2509 R Bounty // Barren
+2510 C Claim // Fame
+2511 R Clubs // Spades
+2512 C Consign // Oblivion
+2513 R Cook // Perfection
+2514 R Curate // Activate
+2515 R Debug // Unplug
+2516 R Dive // Bottom
+2517 U Down // Dirty
+2518 C Dusk // Dawn
+2519 U Exterminate // Castigate
+2520 U Give // Take
+2521 R Hand // Mouth
+2522 R Instruct // Ignore
+2523 U Invert // Exchange
+2524 U Live Fast // Die Young
+2525 R Might // Magic
+2526 R Music // Muzzle
+2527 R Procure // Persevere
+2528 R Rabblerouse // Rubbleraise
+2529 R Rebuff // Relapse
+2530 R Render // Dust
+2531 R Retire // Restart
+2532 R Settle // Rest
+2533 U Struggle // Survive
+2534 R Unity // Strength
+2535 R Wind // Rain
 F1 L Forest
 F2 L Forest
 F3 L Forest

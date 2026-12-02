@@ -1,0 +1,16 @@
+Name:Instruct
+ManaCost:B
+Types:Sorcery
+A:SP$ ChangeZone | Origin$ Library | Destination$ Library | LibraryPosition$ 0 | ChangeType$ Card | ChangeNum$ 1 | Mandatory$ True | SubAbility$ DBLose | SpellDescription$ Search your library for a card and put it on top. Lose 5 life.
+SVar:DBLose:DB$ LoseLife | Defined$ You | LifeAmount$ 5
+AlternateMode:Split
+Oracle:Search your library for a card and put it on top. Lose 5 life.
+
+ALTERNATE
+
+Name:Ignore
+ManaCost:1 W
+Types:Sorcery
+A:SP$ Effect | ValidTgts$ Player | TgtPrompt$ Select target player | RememberObjects$ Targeted | StaticAbilities$ STCantCast | Duration$ UntilYourNextTurn | StackDescription$ Target player can't cast spells until your next turn. | SpellDescription$ Target player can't cast spells until your next turn.
+SVar:STCantCast:Mode$ CantBeCast | ValidCard$ Card | Caster$ Player.IsRemembered | Description$ Target player can't cast spells until your next turn.
+Oracle:Target player can’t cast spells until your next turn.

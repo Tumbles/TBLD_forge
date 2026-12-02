@@ -1,0 +1,16 @@
+Name:Rebuff
+ManaCost:W
+Types:Flash Sorcery
+A:SP$ ChangeZone | ValidTgts$ Permanent.cmcEQ1 | TgtPrompt$ Select target permanent with mana value 1 | Origin$ Battlefield | Destination$ Exile | SpellDescription$ Exile target permanent with mana value 1.
+AlternateMode:Split
+Oracle:Exile target permanent with mana value 1.
+
+ALTERNATE
+
+Name:Relapse
+ManaCost:3 U
+Types:Flash Sorcery
+A:SP$ ChangeZone | Origin$ Graveyard | Destination$ Library | TgtZone$ Graveyard | ValidTgts$ Card.YouOwn | TgtPrompt$ Select up to four target cards in your graveyard | TargetMin$ 0 | TargetMax$ 4 | Shuffle$ True | SubAbility$ DBDraw | SpellDescription$ Shuffle up to four target cards from your graveyard into your library.
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 2 | SubAbility$ DBExile | SpellDescription$ Draw two cards.
+SVar:DBExile:DB$ ChangeZone | Defined$ Self | Origin$ Stack | Destination$ Exile | SpellDescription$ Exile this.
+Oracle:Shuffle up to four target cards from your graveyard into your library.\nDraw two cards.\nExile this.

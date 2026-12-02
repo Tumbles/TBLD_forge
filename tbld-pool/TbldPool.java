@@ -699,7 +699,14 @@ public class TbldPool {
     static List<Face> expectedFaces(final Entry e, final Map<String, Entry> tokens) {
         final String[] types = e.get("type").split(" // ");
         final String[] costs = e.get("cost").isEmpty() ? new String[] {""} : e.get("cost").split("\\s*//\\s*");
-        final String[] texts = e.multiFace() ? e.get("text").split("\n---\n|\n---$", -1) : new String[] {e.get("text")};
+        String[] splitTexts = e.multiFace() ? e.get("text").split("\n---\n|\n---$", -1) : new String[] {e.get("text")};
+        // A fuse line closes the card's text; each half's script carries it (Forge's own scripts do)
+        String fuse = null;
+        if (types.length == 2 && splitTexts.length == 3 && splitTexts[2].strip().startsWith("Fuse")) {
+            fuse = splitTexts[2].strip();
+            splitTexts = new String[] {splitTexts[0], splitTexts[1]};
+        }
+        final String[] texts = splitTexts;
         final Entry back = e.get("back").isEmpty() ? null : tokens.get(e.get("back"));
         int n = Math.max(types.length, texts.length);
         if (back != null) {
@@ -728,7 +735,10 @@ public class TbldPool {
                 pt = e.get("pt").split(" // ")[i];
             }
             final String cost = i < costs.length ? forgeCost(costs[i]) : null;
-            final String text = i < texts.length ? texts[i].strip() : null;
+            String text = i < texts.length ? texts[i].strip() : null;
+            if (text != null && fuse != null) {
+                text = text + "\n" + fuse;
+            }
             faces.add(new Face(names[i], cost, type == null ? null : forgeType(type), pt, text == null ? null : escape(text)));
         }
         return faces;

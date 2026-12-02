@@ -1,0 +1,15 @@
+Name:Down
+ManaCost:2 B B
+Types:Sorcery
+K:Fuse
+A:SP$ Discard | ValidTgts$ Player | TgtPrompt$ Select target player | NumCards$ 2 | Mode$ Random | SpellDescription$ Target player discards two cards at random.
+AlternateMode:Split
+Oracle:Target player discards two cards at random.\nFuse (You may cast one or both halves of this card from your hand.)
+
+ALTERNATE
+
+Name:Dirty
+ManaCost:G
+Types:Sorcery
+A:SP$ ChangeZone | Origin$ Graveyard | Destination$ Hand | Hidden$ True | AtRandom$ True | ChangeType$ Card.YouOwn | ChangeNum$ 1 | SpellDescription$ Return a card chosen at random from your graveyard to your hand.
+Oracle:Return a card chosen at random from your graveyard to your hand.\nFuse (You may cast one or both halves of this card from your hand.)
