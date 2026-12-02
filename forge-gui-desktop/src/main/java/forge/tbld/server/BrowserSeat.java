@@ -1056,6 +1056,26 @@ public final class BrowserSeat implements IRemote {
         return arr;
     }
 
+    /**
+     * Whether the viewer sees the source of a stack item. An ability's source was public when the ability went on the stack
+     * (a permanent, or a card revealed by activating or triggering from a hand), even if it has since gone to a hidden zone
+     * (Rosy Oldwood's end-step trigger, with Rosy back in her owner's hand). Only a face-down card stays hidden.
+     */
+    static boolean stackSourceVisible(final CardView source, final PlayerView viewer) {
+        return viewer == null || !source.isFaceDown() || source.canBeShownTo(viewer);
+    }
+
+    /** The source of a stack item: its face for every player who may see it, which learns nothing about a hidden zone. */
+    private JsonObject stackSourceRef(final CardView cv) {
+        if (!stackSourceVisible(cv, player) || cv.canBeShownTo(player)) {
+            return cardRef(cv);
+        }
+        final JsonObject j = new JsonObject();
+        j.addProperty("card", cv.getId());
+        addFace(j, cv);
+        return j;
+    }
+
     /** A card named in a call or a stack item: its id, and its face if this player may see it. */
     private JsonObject cardRef(final CardView cv) {
         final JsonObject j = new JsonObject();
@@ -1557,7 +1577,7 @@ public final class BrowserSeat implements IRemote {
                     s.addProperty("controller", si.getActivatingPlayer().getId());
                 }
                 if (si.getSourceCard() != null) {
-                    s.add("source", cardRef(si.getSourceCard()));
+                    s.add("source", stackSourceRef(si.getSourceCard()));
                 }
                 // Target names for the text, and ids so the client can draw a line to each target. A spell's
                 // later targets ("and another target creature", as on Stand Together) are on its sub-abilities.

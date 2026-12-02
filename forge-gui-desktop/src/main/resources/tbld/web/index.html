@@ -247,10 +247,10 @@
   .attach-group > .card:last-child { z-index: 1; }
   /* A stack's width and each card's place (--i) are set by landStack() */
   .landstack { position: relative; flex: none; height: var(--ch); }
-  .landstack > .card { position: absolute; top: 0; left: calc(var(--i) * 13px); }
-  /* Tapped lands lie along the bottom of the stack, under the untapped ones, so the stack forms an L.
-     Only the turned card itself takes clicks, not the empty corner above it. */
-  .landstack > .card.tapped { pointer-events: none; left: calc(var(--tap-x) + var(--i) * 13px); }
+  .landstack > .card { position: absolute; top: 0; left: var(--x); }
+  /* Untapped lands stand upright in a column at the left; tapped ones lie sideways along the bottom, behind the
+     column, so the stack reads as an L. Only the turned card itself takes clicks. */
+  .landstack > .card.tapped { pointer-events: none; }
   .landstack > .card.tapped > .face { pointer-events: auto; transform: translateY(calc(var(--ch) * .142)) rotate(90deg); }
   .landstack > .card.tapped > .badges { inset: 28.4% 0 0; }
   .landstack > .card.tapped > .tags { top: calc(28.4% + 4px); }
@@ -342,18 +342,10 @@
   /* Lines from each blocker to the attacker it blocks */
   #arrows path.block { stroke: var(--block); stroke-width: 3; filter: drop-shadow(0 0 4px rgba(108, 182, 255, .8)); }
   #arrows circle.block { fill: var(--block); stroke: #07121e; stroke-width: 1.5; filter: drop-shadow(0 0 4px rgba(108, 182, 255, .8)); }
-  #playtest { flex: none; display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--muted); padding: 8px 12px;
-    border: 1px dashed #6b5a2e; background: rgba(242, 193, 78, .04); }
-  #playtest .pt-head { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: #b59a52; }
-  #playtest .set-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
-  #playtest label { cursor: pointer; display: flex; align-items: center; gap: 6px; white-space: nowrap; min-width: 0; flex: 1; }
-  #playtest select { flex: 1; min-width: 0; font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line);
-    border-radius: 6px; padding: 3px 4px; cursor: pointer; }
-  #playtest .btn { padding: 4px 12px; font-size: 12px; }
   #settings { flex: none; display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: var(--muted); }
   #settings .set-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
   #settings label { cursor: pointer; display: flex; align-items: center; gap: 6px; white-space: nowrap; min-width: 0; }
-  #autopass-label, #deck-label { flex: 1; }
+  #autopass-label { flex: 1; }
   #settings select { flex: 1; min-width: 0; font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line);
     border-radius: 6px; padding: 3px 4px; cursor: pointer; }
   #settings .btn { padding: 4px 12px; font-size: 12px; }
@@ -538,14 +530,6 @@
       </div>
       <div class="set-row" id="yields"></div>
       <div class="set-row" id="concede-row" style="display: none"><button class="btn" id="concede" title="Lose this game now">Concede game</button> <button class="btn" id="concede-match" title="Forfeit the whole match">Concede match</button></div>
-    </div>
-    <div class="panel" id="playtest" title="Temporary controls for playtesting; not part of the finished client">
-      <div class="pt-head">Playtest only</div>
-      <div class="set-row">
-        <label id="deck-label" title="The deck this seat plays. Choosing another one starts a new game.">Deck
-          <select id="deck"></select></label>
-        <button class="btn" id="restart">Restart</button>
-      </div>
     </div>
   </aside>
 </div>
@@ -885,11 +869,9 @@ function hidePreview() { previewFor = null; previewNode = null; document.getElem
 // ------------------------------------------------------------------ connection
 
 function connect() {
-  // The deck this seat last chose, so the server keeps it after it restarts
-  const deck = localStorage.getItem(deckKey);
   ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + (onlineMatch
     ? "/ws?match=" + encodeURIComponent(onlineMatch) + "&token=" + encodeURIComponent(onlineToken)
-    : "/ws?seat=" + seat + (deck ? "&deck=" + encodeURIComponent(deck) : "")));
+    : "/ws?seat=" + seat));
   ws.onmessage = ev => handle(JSON.parse(ev.data));
   ws.onclose = () => {
     if (stayClosed) return;
@@ -915,25 +897,6 @@ const stackKey = "tbld.autoStack.seat" + seat;
 const stackBox = document.getElementById("autostack");
 stackBox.checked = localStorage.getItem(stackKey) !== "false";
 stackBox.onchange = () => { localStorage.setItem(stackKey, String(stackBox.checked)); sendPrefs(); };
-// The deck this seat plays: the server lists the test decks and says which one is in use. Choosing
-// another starts a new game; the choice is remembered per seat in this browser.
-const deckKey = "tbld.deck.seat" + seat;
-const deckBox = document.getElementById("deck");
-function showDecks(decks, current) {
-  if (Array.isArray(decks)) {
-    deckBox.replaceChildren(...decks.map(d => { const o = document.createElement("option"); o.value = d.id; o.textContent = d.label; return o; }));
-  }
-  deckBox.value = current || "";
-  deckBox.dataset.current = deckBox.value;
-  if (current) localStorage.setItem(deckKey, current);
-}
-deckBox.onchange = () => {
-  const label = deckBox.selectedOptions[0] ? deckBox.selectedOptions[0].textContent : deckBox.value;
-  if (!window.confirm("Abandon this game and start a new one with " + label + "?")) { deckBox.value = deckBox.dataset.current || ""; return; }
-  deckBox.dataset.current = deckBox.value;
-  localStorage.setItem(deckKey, deckBox.value);
-  send({ t: "deck", id: deckBox.value });
-};
 // Yield all is the game's own state (End Turn turns it on too), shown from each snapshot
 const yieldBox = document.getElementById("yieldall");
 yieldBox.onchange = () => act("yieldAll", yieldBox.checked ? 1 : 0);
@@ -1017,7 +980,6 @@ function handle(msg) {
       if (!state && !msg.ready) notice("Waiting for your opponent to connect...");
     } else {
       document.getElementById("status").textContent = "Seat " + msg.seat + ". Waiting for the other player...";
-      showDecks(msg.decks, msg.deck);
     }
     sendPrefs();
     return;
@@ -1627,22 +1589,26 @@ function landStack(group) {
   const ids = group.map(c => c.id).sort((a, b) => a - b).join(",");
   let st = landStackCache.get(ids);
   if (!st) { st = el("div", "landstack"); landStackCache.set(ids, st); }
-  // Every land keeps its own place in the stack whether it is tapped or not (Brett, 2026-12-01): the first one at the left,
-  // each later one 13px further right, so tapping or untapping a land turns it where it lies and nothing else moves. The
-  // front land is the leftmost untapped one, on top; the others peek out to its right, and tapped lands lie sideways along
-  // the bottom, under the untapped ones. The width (room for the last land tapped) never changes, so the row doesn't shift.
-  const n = group.length, t = group.filter(c => c.tapped).length;
-  st.style.width = `calc(${n - 1} * 13px + var(--ch))`;
-  st.style.setProperty("--tap-x", "0px");
+  // An L (Brett, 2026-12-02): the untapped lands stand upright in a column at the left, each later one 13px further right
+  // so the others peek out beside the front one; the tapped lands lie sideways behind them, bottoms aligned, sticking out to the right and likewise
+  // 13px apart. The front land is the leftmost untapped one.
+  const n = group.length, t = group.filter(c => c.tapped).length, u = n - t;
   const byRank = [...group].sort((a, b) => bfSeen.get(a.id) - bfSeen.get(b.id));
-  const rank = new Map(byRank.map((c, i) => [c.id, i]));
-  // Painted back to front: tapped lands, then untapped ones from the right, so the leftmost untapped land is on top
-  const order = [...byRank.filter(c => c.tapped).reverse(), ...byRank.filter(c => !c.tapped).reverse()];
+  const upright = byRank.filter(c => !c.tapped), lying = byRank.filter(c => c.tapped);
+  // The tapped ones lie behind the upright ones, bottoms aligned, half of each sticking out to the right of the column
+  const colRight = `(${u - 1} * 13px + var(--ch) * .716)`;
+  const lyingX = u > 0 ? `${colRight} - var(--ch) * .5` : "0px";
+  st.style.width = u === 0 ? `calc(${t - 1} * 13px + var(--ch))` : t === 0 ? `calc(${colRight})` : `calc(${colRight} + ${t - 1} * 13px + var(--ch) * .5)`;
+  const x = new Map();
+  upright.forEach((c, i) => x.set(c.id, `${i * 13}px`));
+  lying.forEach((c, i) => x.set(c.id, `calc(${lyingX} + ${i * 13}px)`));
+  // Painted back to front, so the leftmost land of each kind is on top
+  const order = [...lying.reverse(), ...upright.reverse()];
   const nodes = order.map((c, i) => {
-    const x = cardEl(c, "bf");
-    x.style.setProperty("--i", rank.get(c.id));
-    x.classList.toggle("stack-under", i < n - 1);
-    return x;
+    const e = cardEl(c, "bf");
+    e.style.setProperty("--x", x.get(c.id));
+    e.classList.toggle("stack-under", i < n - 1);
+    return e;
   });
   // Only a stack of 4 or more shows its count, under the stack: the untapped ones, and with tapped ones in the stack the
   // total in brackets ("3 (5)"), so the number can't be mistaken for mana that is available (Brett, 2026-11-28)
@@ -1920,7 +1886,7 @@ function renderDecision() {
     const won = [...(state.log || [])].reverse().find(l => / has won /.test(l));
     document.getElementById("prompt").textContent = online
       ? (matchResult ? resultText(matchResult) : "The game is over.")
-      : (won ? won.replace(/\.?\s*$/, ".") : "The game is over.") + " Restart to play again.";
+      : (won ? won.replace(/\.?\s*$/, ".") : "The game is over.");
   }
   const note = document.getElementById("dnote");
   note.textContent = dialogQueue.length ? "Answer the question in the popup" + (dialogQueue.length > 1 ? " (" + dialogQueue.length + " waiting)" : "") + "." : "";
@@ -2711,9 +2677,6 @@ for (const id of ["decision", "stack", "half-me", "half-opp"]) {
   if (e) arrowObserver.observe(e);
 }
 
-document.getElementById("restart").onclick = () => {
-  if (window.confirm("Abandon this game and start a new one?")) send({ t: "restart" });
-};
 // ------------------------------------------------------------------ online matches
 
 /** A message over the page, with an optional link (action is a URL) or button (action is a function). Empty text hides it. */
@@ -2894,7 +2857,6 @@ document.getElementById("concede-match").onclick = () => {
 };
 
 if (onlineMatch) {
-  document.getElementById("playtest").style.display = "none";
   document.getElementById("concede-row").style.display = "";
   document.getElementById("lobby").innerHTML = "<h2>TBLD match</h2><p>Connecting...</p>";
   if (!onlineToken) notice("This link has no seat token. Open the match from the site.");

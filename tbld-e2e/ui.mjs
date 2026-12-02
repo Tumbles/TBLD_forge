@@ -137,9 +137,16 @@ send({ t: "state", state: makeState() });
 await settle(300);
 const stackIds = await page.locator('#half-me .landstack .card').evaluateAll(xs => xs.map(x => x.dataset.id));
 check(JSON.stringify(stackIds) === '["5","4","3","2","1"]', "tapped lands are under the untapped ones, and the leftmost untapped land is on top");
+// the stack is an L: upright lands in front on the left, tapped ones behind them with their bottoms level, sticking out to the right
+const lUp = await page.locator('#half-me .card[data-id="1"] .face').boundingBox();
+const lTap = await page.locator('#half-me .card[data-id="5"] .face').boundingBox();
+const lUpMax = await page.locator('#half-me .card[data-id="3"] .face').boundingBox();
+check(Math.abs((lTap.y + lTap.height) - (lUp.y + lUp.height)) < 2 && lTap.x + lTap.width > lUpMax.x + lUpMax.width + 8 && lTap.x > lUp.x,
+  "tapped lands lie behind the upright ones, bottoms level, sticking out to the right");
+await page.screenshot({ path: path.join(here, "out/ui-land-L.png") });
 // two clicks on the same spot tap two lands: after the first, the next untapped land is under the pointer
 const topBox = await page.locator('#half-me .card[data-id="1"] .face').boundingBox();
-const leftBefore = (await page.locator('#half-me .card[data-id="1"]').boundingBox()).x;
+
 const spot = { x: topBox.x + topBox.width / 2, y: topBox.y + topBox.height / 2 };
 const oneMoreTapped = makeState();
 oneMoreTapped.players[0].battlefield.find(c => c.id === 1).tapped = true;
@@ -148,17 +155,10 @@ await settle(300);
 check(await count('#half-me [data-row="back"] .landstack') === 1, "tapping a land keeps it in its stack");
 const under = await page.evaluate(({ x, y }) => { const c = document.elementFromPoint(x, y); return c && c.closest(".card") ? c.closest(".card").dataset.id : null; }, spot);
 check(under === "2", "after the top land is tapped, the next untapped one is in the same spot (" + under + ")");
-check(Math.abs((await page.locator('#half-me .card[data-id="1"]').boundingBox()).x - leftBefore) < 1, "a land turns where it lies when tapped");
 send({ t: "state", state: makeState() });
 await settle(300);
 const tappedBox = await page.locator('#half-me .card[data-id="4"] .face').boundingBox();
 check(tappedBox && tappedBox.width > tappedBox.height, "a tapped card is turned sideways");
-// tapped lands lie along the bottom of the stack, each at its own place, further right than the untapped ones before it
-const frontTapped = await page.locator('#half-me .card[data-id="4"] .face').boundingBox();
-const topUntapped = await page.locator('#half-me .card[data-id="1"] .face').boundingBox();
-check(frontTapped && topUntapped && Math.abs((frontTapped.y + frontTapped.height) - (topUntapped.y + topUntapped.height)) < 1.5
-  && Math.abs(frontTapped.x - (topUntapped.x + 3 * 13)) < 1.5 && frontTapped.y > topUntapped.y + 10,
-  "tapped lands lie along the bottom of their stack, each in its own place");
 // a lone tapped land, a tapped stack and a tapped artifact stand on one baseline (the bottom of the back row)
 const baseline = makeState();
 baseline.players[0].battlefield.push(card(90, "Forest", "Basic Land - Forest", { tapped: true }), card(91, "Bone Saw 2", "Artifact - Equipment", { tapped: true }));
@@ -841,18 +841,6 @@ check(await page.evaluate(() => localStorage.getItem("tbld.autoStack.seat1")) ==
 await page.click("#autostack-label");
 pref = await waitFor(() => lastPref().autoStack === true && lastPref(), "auto stack back on");
 check(!!pref, "turning it back on sends it");
-// the deck picker: the server's decks and the one in use; choosing another asks first, then tells the server
-send({ t: "hello", seat: 1, deck: "red", decks: [{ id: "red", label: "Red goblins and burn" }, { id: "ub-control", label: "Blue-black counterspells" }] });
-await settle();
-check(await page.locator("#deck").inputValue() === "red" && (await count("#deck option")) === 2, "the deck picker lists the server's decks and shows the one in use");
-page.once("dialog", d => d.dismiss());
-await page.selectOption("#deck", "ub-control");
-await settle();
-check(await page.locator("#deck").inputValue() === "red" && !received.find(m => m.t === "deck"), "declining the new game keeps the deck");
-page.once("dialog", d => d.accept());
-await page.selectOption("#deck", "ub-control");
-check(!!(await waitFor(() => received.find(m => m.t === "deck" && m.id === "ub-control"), "a deck choice")), "choosing a deck tells the server");
-check(await page.evaluate(() => localStorage.getItem("tbld.deck.seat1")) === "ub-control", "the chosen deck is remembered for the next connection");
 send({ t: "state", state: makeState() });
 await settle();
 const apBox = await page.locator("#autopass-label").boundingBox();
@@ -872,9 +860,7 @@ n = received.length;
 await page.click("#yield-label");
 check(!!(await waitFor(() => received.slice(n).find(m => m.t === "act" && m.m === "yieldAll" && m.id === 1), "yield all on")), "switching Yield all on tells the game");
 await page.locator("#settings").screenshot({ path: path.join(here, "out/ui-settings.png") });
-check(await count("#settings #deck") === 0 && (await count("#settings #restart")) === 0 && (await count("#playtest #deck")) === 1 && (await count("#playtest #restart")) === 1,
-  "the deck picker and Restart are in their own playtest panel, apart from the settings");
-check(await page.locator("#playtest").evaluate(e => e.scrollWidth <= e.clientWidth + 1), "the playtest panel fits the side panel");
+check(await count("#deck") === 0 && await count("#restart") === 0 && await count("#playtest") === 0, "the playtest deck picker and Restart are gone from the client");
 send({ t: "state", state: makeState() });
 await settle();
 
