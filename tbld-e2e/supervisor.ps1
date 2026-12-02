@@ -1,4 +1,4 @@
-﻿# Supervisor for the TBLD game servers: 8095 (site matches, with the secret) and 8091 (playtest table).
+# Supervisor for the TBLD game servers: 8095 (site matches, with the secret) and 8091 (playtest table),\n# plus the site's Postgres (5432) and the site itself (3000), so a reboot brings the whole stack back.
 # Run it once:  powershell -ExecutionPolicy Bypass -File tbld-e2e\supervisor.ps1
 # That registers a per-user scheduled task that starts the supervisor at every logon, and starts it now.
 #
@@ -84,6 +84,37 @@ function Test-PlaytestBusy {
   [bool](Get-NetTCPConnection -LocalPort 8091 -State Established -ErrorAction SilentlyContinue)
 }
 
+
+# Postgres and the site (dev server). Started when their port is closed, restarted when they stop answering.
+$webDir = Join-Path $repo '..\tumbledmtg\apps\web'
+$aux = @(
+  @{ Name = 'postgres 5432'; Port = 5432; Limit = 12; Proc = $null; Fails = 0; Needs = $null },
+  @{ Name = 'site 3000'; Port = 3000; Limit = 36; Proc = $null; Fails = 0; Needs = 5432 }
+)
+function Start-Aux($a) {
+  if ($a.Port -eq 5432) {
+    $a.Proc = Start-Process -WindowStyle Hidden -PassThru -WorkingDirectory 'C:\Users\Tumbles\tools\pg' -FilePath 'node' -ArgumentList 'run.mjs'
+  } else {
+    $a.Proc = Start-Process -WindowStyle Hidden -PassThru -WorkingDirectory $webDir -FilePath 'cmd.exe' `
+      -ArgumentList '/c', 'corepack pnpm dev > dev.out.log 2> dev.err.log'
+  }
+  $a.Fails = 0
+  Write-Log "started $($a.Name), pid $($a.Proc.Id)"
+}
+function Test-Aux($a) {
+  if ($a.Needs -and -not (Test-PortOpen $a.Needs)) { return }
+  if (Test-PortOpen $a.Port) { $a.Fails = 0; return }
+  $a.Fails++
+  if ($null -eq $a.Proc -or $a.Proc.HasExited) {
+    if ($a.Fails -ge 2) { Start-Aux $a }
+  } elseif ($a.Fails -ge $a.Limit) {
+    Write-Log "$($a.Name) not answering; killing and restarting"
+    & taskkill /T /F /PID $a.Proc.Id | Out-Null
+    Stop-Port $a.Port
+    Start-Sleep -Seconds 3
+    Start-Aux $a
+  }
+}
 Write-Log 'supervisor started'
 # Servers started by hand are replaced: only children of the supervisor are watched
 foreach ($s in $servers) { Stop-Port $s.Port }
@@ -113,6 +144,7 @@ while ($true) {
       }
     }
   }
+  foreach ($a in $aux) { try { Test-Aux $a } catch { Write-Log "$($a.Name) check failed: $_" } }
   if (Test-Path -LiteralPath $newJar) {
     # Wait until the jar has been copied completely
     try { $f = [IO.File]::Open($newJar, 'Open', 'Read', 'None'); $f.Close() } catch { continue }
