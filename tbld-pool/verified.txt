@@ -848,6 +848,7 @@ Guild Globe
 Gurgling Mill
 Gutsy Muskrat
 Gym Leader
+Hack the Planet
 Hall of Tagsin
 Hammer of MatSelesnya
 Hang

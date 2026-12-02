@@ -2432,6 +2432,7 @@ Type=Custom_Set
 2468 R Homunculus Blade
 2469 R Ivory Pillar
 2470 U Wipe Away
+2471 R Hack the Planet
 F1 L Forest
 F2 L Forest
 F3 L Forest

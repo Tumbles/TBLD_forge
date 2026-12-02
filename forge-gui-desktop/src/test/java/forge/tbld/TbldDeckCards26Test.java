@@ -24,7 +24,7 @@ public class TbldDeckCards26Test extends TbldCardTest {
     /** The cards whose abilities this test plays. */
     public static final List<String> VERIFIED = List.of(
             "Beggars Ace", "Boiling Storm", "Charmed Domain", "Cheery Leprechaun", "Gamblers Bauble", "Glowing Sunrise",
-            "Heavy Rain", "Lucky Tomcat", "Rashida the Discerning", "Steam Augury", "Stickup", "Swindlers Wile", "Tall Tales",
+            "Hack the Planet", "Heavy Rain", "Lucky Tomcat", "Rashida the Discerning", "Steam Augury", "Stickup", "Swindlers Wile", "Tall Tales",
             "Weather Elemental", "Wishing Well of Whimsy");
 
     private static int luck(final Player p) {
@@ -445,6 +445,64 @@ public class TbldDeckCards26Test extends TbldCardTest {
         final Card m2 = creature("Woolly Thoctar", me);
         enter("Heavy Rain", me);
         AssertJUnit.assertEquals("without the Elemental: once", 1, p1p1(m2));
+    }
+
+    private List<Card> uploadedBy(final Player p) {
+        final List<Card> out = new ArrayList<>();
+        for (final Card c : game.getCardsIn(ZoneType.Exile)) {
+            if (c.isUploaded() && c.getOwner().equals(p)) {
+                out.add(c);
+            }
+        }
+        return out;
+    }
+
+    @Test
+    public void testHackThePlanet() {
+        newGame();
+        final Card hack = addCardToZone("Hack the Planet", me, ZoneType.Hand);
+        AssertJUnit.assertTrue("an Enchantment, not a Sorcery", hack.getType().isEnchantment() && !hack.getType().isSorcery());
+        final Card ritual = grave("Positronic Ritual", me);
+        final Card elf = grave("Arbor Elf", me);
+        final Card theirs = grave("Arbor Elf", opp);
+        enter("Hack the Planet", me);
+        AssertJUnit.assertTrue("my graveyard is uploaded", in(ritual, ZoneType.Exile) && current(ritual).isUploaded());
+        AssertJUnit.assertTrue(in(elf, ZoneType.Exile) && current(elf).isUploaded());
+        AssertJUnit.assertTrue("theirs is not", in(theirs, ZoneType.Graveyard));
+
+        // uploaded sorcery cards can be cast from exile; other cards cannot
+        lands("Mountain", 1, me);
+        final SpellAbility base = current(ritual).getFirstSpellAbility();
+        base.setActivatingPlayer(me);
+        final SpellAbility sa = forge.game.GameActionUtil.getAlternativeCosts(base, me, false).stream()
+                .filter(a -> a.getMayPlay() != null).findFirst().orElse(null);
+        AssertJUnit.assertNotNull("the sorcery can be cast from exile", sa);
+        cast(me, sa, x -> { });
+        AssertJUnit.assertTrue("it resolved", in(ritual, ZoneType.Graveyard));
+        AssertJUnit.assertTrue(current(elf).getAllPossibleAbilities(me, true).stream().noneMatch(a -> a.getMayPlay() != null));
+
+        // at my end step, five uploaded cards go to the graveyard; two remain, so I do not lose
+        newGame();
+        for (int i = 0; i < 7; i++) {
+            grave("Arbor Elf", me);
+        }
+        enter("Hack the Planet", me);
+        AssertJUnit.assertEquals(7, uploadedBy(me).size());
+        playUntil(me, PhaseType.END_OF_TURN);
+        AssertJUnit.assertEquals("five went to the graveyard", 5, me.getCardsIn(ZoneType.Graveyard).size());
+        AssertJUnit.assertEquals(2, uploadedBy(me).size());
+        AssertJUnit.assertFalse("I still own an uploaded card", me.hasLost());
+
+        // with five or fewer, none is left: I lose the game
+        newGame();
+        for (int i = 0; i < 5; i++) {
+            grave("Arbor Elf", me);
+        }
+        enter("Hack the Planet", me);
+        AssertJUnit.assertEquals(5, uploadedBy(me).size());
+        playUntil(me, PhaseType.END_OF_TURN);
+        AssertJUnit.assertEquals(0, uploadedBy(me).size());
+        AssertJUnit.assertTrue("no uploaded card: I lose the game", me.hasLost());
     }
 
     // ---------------------------------------------------------------- piles

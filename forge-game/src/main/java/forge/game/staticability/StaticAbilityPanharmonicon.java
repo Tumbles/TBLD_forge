@@ -117,6 +117,10 @@ public class StaticAbilityPanharmonicon {
             if (!stAb.matchesValidParam("ValidCause", moved)) {
                 return false;
             }
+            // "an ability of it": only the entering card's own triggers
+            if (stAb.hasParam("CauseIsHost") && (moved == null || moved.getId() != trigger.getHostCard().getId())) {
+                return false;
+            }
             if (!stAb.matchesValidParam("Origin", runParams.get(AbilityKey.Origin))) {
                 return false;
             }

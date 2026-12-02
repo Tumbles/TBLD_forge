@@ -8324,7 +8324,7 @@ tags=POKEMON
 
 [Hack the Planet]
 cost=2BR
-type=Sorcery
+type=Enchantment
 text=When this enters, upload your graveyard. (To upload a card, exile it. Pay 2 during your turn to download an uploaded card into your hand.)\nYou may cast uploaded sorcery cards you own from exile.\nAt your end step, put five uploaded cards you own into your graveyard. Then if you don’t own an uploaded card, you lose the game.
 rarity=Rare
 color=MBR

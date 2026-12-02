@@ -36,3 +36,4 @@ Primordial Embrace | entwined, the creature it sacrifices is read without the +1
 Smugglers Passage | "T: Add 1." adds a generic-mana symbol, which can't be produced; Brett to say whether it means C
 Tithe Drinker | "Whenever you extort" isn't an event the engine has (extort is a built-in trigger)
 Vessel Drone | "you may put two cards an opponent owns from exile into their graveyard" is ambiguous when fewer than two are exiled (same as the Crumbling lands)
+Kozileks Seeker | Brett's ruling 2026-12-02: not scripted (casting a face-down card "from play" can't be tested); picture exists but isn't interpreted
