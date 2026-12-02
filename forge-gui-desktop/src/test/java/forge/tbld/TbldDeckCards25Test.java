@@ -25,7 +25,7 @@ public class TbldDeckCards25Test extends TbldCardTest {
     public static final List<String> VERIFIED = List.of(
             "Angel of Finality", "Bar the Way", "Bramblewood Elves", "Capture Soul", "Combat Reflexes", "Conclaves Call",
             "Dead Weight", "Deepwood Scout", "Diviner en-Kor", "Dustpaw Trader", "Flurry of Fists", "Hail of Daggers",
-            "Harbinger of the Perfect", "Jadelight Voyager", "Keeper of Antiquities", "Last of Us", "Massive Growth Spurt",
+            "Harbinger of the Perfect", "Jadelight Voyager", "Keeper of Antiquities", "Kozileks Seeker", "Last of Us", "Massive Growth Spurt",
             "Metamorphic Alteration", "Minotaur Savant", "One on One", "Pilgrims Ward", "Ponyback Brigade", "Protean Mauler",
             "Ral Zarek Explosive Intellect", "Sanctums Light", "Slickshot Lockpicker", "The Road Ahead",
             "Timberwatch Captain", "Vastwood Archdruid", "Watering Hole");
@@ -588,6 +588,41 @@ public class TbldDeckCards25Test extends TbldCardTest {
         AssertJUnit.assertEquals(1, d.getNetPower());
         AssertJUnit.assertEquals(2, d.getNetToughness());
         AssertJUnit.assertTrue(d.getColor().isColorless());
+    }
+
+    @Test
+    public void kozileksSeeker() {
+        newGame();
+        library(me, "Ornithopter", "Arbor Elf");
+        final Card seeker = creature("Kozileks Seeker", me);
+        AssertJUnit.assertTrue(current(seeker).hasKeyword("Shift:5"));
+        // a card that is not a colorless creature card is only put into play face down
+        choices(me).prefer = x -> named(x, "Arbor Elf");
+        damage(current(seeker), opp, 5, false);
+        final List<Card> downs = me.getCardsIn(ZoneType.Battlefield).stream().filter(Card::isFaceDown).toList();
+        AssertJUnit.assertEquals(1, downs.size());
+        final Card elf = downs.get(0);
+        AssertJUnit.assertEquals(1, elf.getNetPower());
+        AssertJUnit.assertEquals(2, elf.getNetToughness());
+        AssertJUnit.assertEquals("Arbor Elf", elf.getState(forge.card.CardStateName.Original).getName());
+        AssertJUnit.assertTrue("a green creature card can't be cast from play",
+                elf.getAllPossibleAbilities(me, false).stream().noneMatch(a -> a.getMayPlay() != null));
+
+        // a colorless creature card can be cast from play while it is face down: it is put on the stack, face up
+        choices(me).prefer = x -> named(x, "Ornithopter");
+        damage(current(seeker), opp, 5, false);
+        final Card orn = me.getCardsIn(ZoneType.Battlefield).stream()
+                .filter(c -> c.isFaceDown() && c.getState(forge.card.CardStateName.Original).getName().equals("Ornithopter"))
+                .findFirst().orElseThrow(() -> new AssertionError("no face-down Ornithopter"));
+        final SpellAbility sa = orn.getAllPossibleAbilities(me, false).stream().filter(a -> a.getMayPlay() != null)
+                .findFirst().orElseThrow(() -> new AssertionError("can't cast the face-down Ornithopter from play"));
+        sa.setActivatingPlayer(me);
+        cast(me, sa, x -> { });
+        final long faceUp = me.getCardsIn(ZoneType.Battlefield).stream().filter(c -> named(c, "Ornithopter") && !c.isFaceDown()).count();
+        AssertJUnit.assertEquals("cast face up", 1, faceUp);
+        AssertJUnit.assertTrue("the face-down card is gone",
+                me.getCardsIn(ZoneType.Battlefield).stream().noneMatch(c -> c.isFaceDown()
+                        && c.getState(forge.card.CardStateName.Original).getName().equals("Ornithopter")));
     }
 
     @Test

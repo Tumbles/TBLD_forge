@@ -1812,6 +1812,12 @@ public class CardProperty {
                 return false;
             }
             return card.getCastSA().isSneak();
+        } else if (property.equals("faceDownColorlessCreatureCard")) {
+            // the card it is (its front face), not the face-down 1/2 creature it is now
+            final CardState original = card.getOriginalState(forge.card.CardStateName.Original);
+            if (!original.getType().isCreature() || !original.getColor().isColorless()) {
+                return false;
+            }
         } else if (property.equals("uploaded")) {
             if (!card.isUploaded()) {
                 return false;

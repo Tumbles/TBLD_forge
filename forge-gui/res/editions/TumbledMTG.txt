@@ -2433,6 +2433,7 @@ Type=Custom_Set
 2469 R Ivory Pillar
 2470 U Wipe Away
 2471 R Hack the Planet
+2472 R Kozileks Seeker
 F1 L Forest
 F2 L Forest
 F3 L Forest

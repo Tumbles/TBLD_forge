@@ -7569,7 +7569,7 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
             consumer.accept(sa);
         }
 
-        if (isFaceDown() && isInZone(ZoneType.Exile)) {
+        if (isFaceDown() && (isInZone(ZoneType.Exile) || isInPlay())) {
             for (final SpellAbility sa : oState.getSpellAbilities()) {
                 abilities.addAll(GameActionUtil.getAlternativeCosts(sa, player, false));
             }

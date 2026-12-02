@@ -1,0 +1,11 @@
+Name:Kozileks Seeker
+ManaCost:7
+Types:Creature Eldrazi
+PT:5/4
+T:Mode$ DamageDone | ValidSource$ Card.Self | ValidTarget$ Player | Execute$ TrigSearch | TriggerZones$ Battlefield | TriggerDescription$ Whenever this deals damage to a player, search your library for a card and put it into play face down as a 1/2 creature. If it’s a colorless creature card, you may cast it from play for as long as it’s face down.
+SVar:TrigSearch:DB$ ChangeZone | Origin$ Library | Destination$ Battlefield | ChangeType$ Card | ChangeNum$ 1 | FaceDown$ True | FaceDownPower$ 1 | FaceDownToughness$ 2 | RememberChanged$ True | SubAbility$ DBEffect
+SVar:DBEffect:DB$ Effect | RememberObjects$ Remembered | StaticAbilities$ STMayCast | ForgetOnMoved$ Battlefield | ConditionDefined$ Remembered | ConditionPresent$ Card.faceDownColorlessCreatureCard | ConditionCompare$ GE1 | SubAbility$ DBCleanup
+SVar:STMayCast:Mode$ Continuous | Affected$ Card.IsRemembered+faceDown | AffectedZone$ Battlefield | MayPlay$ True | Description$ You may cast it from play for as long as it’s face down.
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+K:Shift:5
+Oracle:Whenever this deals damage to a player, search your library for a card and put it into play face down as a 1/2 creature. If it’s a colorless creature card, you may cast it from play for as long as it’s face down.\nShift 5 (You may cast this face down as a 1/2 creature for 2. Turn it face up any time for its shift cost if it isn’t summoning sick.)
