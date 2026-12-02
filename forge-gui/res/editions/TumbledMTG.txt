@@ -2559,6 +2559,7 @@ Type=Custom_Set
 2595 R Nibbling Whelp
 2596 R Slinking Spectre
 2597 R Stinging Floater
+2598 R Sycophants Graft
 F1 L Forest
 F2 L Forest
 F3 L Forest

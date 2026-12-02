@@ -1,0 +1,10 @@
+Name:Sycophants Graft
+ManaCost:3 1P
+Types:Artifact Equipment
+S:Mode$ Continuous | Affected$ Creature.EquippedBy | AddPower$ 3 | Description$ Equipped creature gets +3/+0.
+T:Mode$ Unattached | ValidAttachment$ Card.Self | ValidObject$ Permanent | Execute$ TrigSac | TriggerDescription$ Whenever this becomes unattached from a permanent, its controller sacrifices it. Then if this is in play, draw a card.
+SVar:TrigSac:DB$ SacrificeAll | Defined$ TriggeredObjectLKICopy | SubAbility$ DBDraw
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 1 | ConditionCheckSVar$ InPlay | ConditionSVarCompare$ GE1
+K:Equip:1P
+SVar:InPlay:Count$Valid Card.Self
+Oracle:(H can be paid with either B or 2 life.)\nEquipped creature gets +3/+0.\nWhenever this becomes unattached from a permanent, its controller sacrifices it. Then if this is in play, draw a card.\nEquip H

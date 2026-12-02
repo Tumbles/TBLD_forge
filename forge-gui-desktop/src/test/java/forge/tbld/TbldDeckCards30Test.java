@@ -31,7 +31,7 @@ public class TbldDeckCards30Test extends TbldCardTest {
             "Morphic Pool", "Mox Crystal", "Negumas Creativity", "Nibbling Whelp", "Phyrexian Bauble",
             "Phyrexian Factory", "Praetors Crony", "Rejuvenating Springs", "Rock On", "Root Charm", "Sea of Clouds",
             "Shared Nightmare", "Slinking Spectre", "Spectator Seating", "Spire Garden", "Stinging Floater",
-            "Teysa Syndicate Usurper", "Training Center", "Twisted Myr", "Undergrowth Stadium", "Vault of Champions");
+            "Sycophants Graft", "Teysa Syndicate Usurper", "Training Center", "Twisted Myr", "Undergrowth Stadium", "Vault of Champions");
 
     // ---------------------------------------------------------------- helpers
 
@@ -662,6 +662,29 @@ public class TbldDeckCards30Test extends TbldCardTest {
         playUntil(opp, PhaseType.DRAW);
         AssertJUnit.assertEquals(hand2 + 1, count(opp, ZoneType.Hand));
         AssertJUnit.assertEquals(exile, count(opp, ZoneType.Exile));
+    }
+
+    @Test
+    public void sycophantsGraft() {
+        newGame();
+        final Card a = creature("Memnite", me);
+        final Card b = creature("Arbor Elf", me);
+        final Card g = enter("Sycophants Graft", me);
+        lands("Swamp", 2, me);
+        activate(g, "Equip", current(a));
+        AssertJUnit.assertEquals(current(a), current(g).getAttachedTo());
+        AssertJUnit.assertEquals("+3/+0", 401, pt(current(a)));
+        final int hand = count(me, ZoneType.Hand);
+        activate(g, "Equip", current(b));
+        AssertJUnit.assertTrue("unattached: Memnite sacrificed", in(a, ZoneType.Graveyard));
+        AssertJUnit.assertEquals("still in play: draw", hand + 1, count(me, ZoneType.Hand));
+        AssertJUnit.assertEquals(401, pt(current(b)));
+        AssertJUnit.assertEquals("equip H paid with one Swamp each", 2, tapped(me));
+        game.getAction().destroy(current(g), null, false, null);
+        resolve();
+        AssertJUnit.assertTrue("the Graft left: Arbor Elf sacrificed", in(b, ZoneType.Graveyard));
+        AssertJUnit.assertEquals("not in play: no draw", hand + 1, count(me, ZoneType.Hand));
+        AssertJUnit.assertEquals(4, hand("Sycophants Graft", me).getCMC());
     }
 
     // ---------------------------------------------------------------- Experience double-faced cards

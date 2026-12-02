@@ -20258,9 +20258,9 @@ color=G
 tags=ADDED NEW SACOUTLET
 
 [Sycophants Graft]
-cost=3H/B
+cost=3H
 type=Artifact - Equipment
-text=(H/B can be paid with either B or 2 life.)\nEquipped creature gets +3/+0.\nWhenever this becomes unattached from a permanent, its controller sacrifices it. Then if this is in play, draw a card.\nEquip H/B
+text=(H can be paid with either B or 2 life.)\nEquipped creature gets +3/+0.\nWhenever this becomes unattached from a permanent, its controller sacrifices it. Then if this is in play, draw a card.\nEquip H
 rarity=Rare
 color=C
 tags=SACOUTLET
