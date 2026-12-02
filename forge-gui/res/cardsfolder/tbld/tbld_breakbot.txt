@@ -1,0 +1,10 @@
+Name:Breakbot
+ManaCost:R W
+Types:Artifact Creature Construct
+PT:2/1
+K:Haste
+T:Mode$ SpellCast | ValidActivatingPlayer$ You | ActivatorThisTurnCast$ EQ2 | TriggerZones$ Battlefield | Execute$ TrigCounter | TriggerDescription$ Whenever you amp it up, put a +1/+1 counter on this. It gains first strike this turn. (You amp it up when you cast your second spell in a turn.)
+T:Mode$ AttackersDeclared | AttackingPlayer$ You | ValidAttackers$ Creature | ValidAttackersAmount$ GE3 | TriggerZones$ Battlefield | Execute$ TrigCounter | Secondary$ True | TriggerDescription$ Whenever you amp it up, put a +1/+1 counter on this. It gains first strike this turn. (You amp it up when you attack with three or more creatures.)
+SVar:TrigCounter:DB$ PutCounter | Defined$ Self | CounterType$ P1P1 | CounterNum$ 1 | SubAbility$ DBPump
+SVar:DBPump:DB$ Pump | Defined$ Self | KW$ First Strike
+Oracle:Haste\nWhenever you amp it up, put a +1/+1 counter on this. It gains first strike this turn. (You amp it up when you cast your second spell in a turn and/or when you attack with three or more creatures.)

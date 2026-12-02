@@ -22,6 +22,7 @@ public enum AlternativeCost {
     Overload,
     Prowl,
     Reflex, // TBLD
+    Crescendo, // TBLD
     Plotted,
     Sneak,
     Spectacle,

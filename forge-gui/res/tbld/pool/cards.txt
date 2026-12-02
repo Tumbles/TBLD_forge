@@ -773,7 +773,7 @@ tags=CHANGED NEW
 cost=1U
 type=Creature - Human
 pt=0/3
-text=At the beginning of combat on your turn, if you're lucid, create a 1/1 blue Elemental token with flying. (You're lucid as long as an effect caused you to look at a card from your library or reveal a card from anywhere this turn.)
+text=At your beginning of combat step, if you're lucid, create a 1/1 blue Elemental token with flying. (You're lucid as long as an effect caused you to look at a card from your library or reveal a card from anywhere this turn.)
 rarity=Rare
 color=U
 
@@ -3709,7 +3709,7 @@ tags=ADDED NEW
 [Curse of Malware]
 cost=1R
 type=Enchantment - Aura Curse
-text=Enchant player\nAt enchanted player’s upkeep, choose X. Roll a d6 X times or until you roll a 1, whichever comes first. If each roll was 2 or higher, remove all virus counters from this. This deals twice that much damage to enchanted player.\n4-6 | Put a virus counter on this.\n2-3 | Remove a virus counter from this.\n1 | This deals X damage to you.
+text=Enchant player\nAt enchanted player’s upkeep, choose a number X. Roll a d6 X times or until you roll a 1, whichever comes first. If each roll was 2 or higher, remove all virus counters from this. This deals twice that much damage to enchanted player.\n4-6 | Put a virus counter on this.\n2-3 | Remove a virus counter from this.\n1 | This deals X damage to you.
 rarity=Rare
 color=R
 tags=CHANGED NEW LUCK
@@ -8831,7 +8831,7 @@ color=G
 [Homunculus Blade]
 cost=3
 type=Artifact - Equipment
-text=Equipped creature gets +1/+1.\nWhenever equipped creature deals combat damage to a player, bifurcate it. (If it isn’t a token, sacrifice it. If you do, create two tapped Homunculus tokens that are copies of it.)\nEquip 1 (1: Attach to target creature you control. Can’t be activated at flash speed.)
+text=Equipped creature gets +1/+1.\nWhenever equipped creature deals combat damage to a player, bifurcate it. (If it isn’t a token, sacrifice it. If you do, create two tapped Homunculus tokens that are copies of it.)\nEquip 1 (1: Attach to target creature you control. Can’t equip at flash speed.)
 rarity=Rare
 color=C
 tags=SACOUTLET

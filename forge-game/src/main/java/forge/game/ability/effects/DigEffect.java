@@ -237,6 +237,9 @@ public class DigEffect extends SpellAbilityEffect {
                     }
                 }
 
+                if (srcZone == ZoneType.Library && !sa.hasParam("NoLooking")) {
+                    forge.game.tbld.TbldLucid.lookedAtLibrary(chooser, p);
+                }
                 rest.addAll(top);
                 CardCollection valid = top;
                 if (totalCMC) {

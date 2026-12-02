@@ -2422,6 +2422,16 @@ Type=Custom_Set
 2458 R Tall Tales
 2459 R Weather Elemental
 2460 R Wishing Well of Whimsy
+2461 R Anulling Authority
+2462 R Arizoa Tender
+2463 R Breakbot
+2464 R Curse of Malware
+2465 R Darkened Learner
+2466 R Emphatic Beat
+2467 U Flying Crane Technique
+2468 R Homunculus Blade
+2469 R Ivory Pillar
+2470 U Wipe Away
 F1 L Forest
 F2 L Forest
 F3 L Forest

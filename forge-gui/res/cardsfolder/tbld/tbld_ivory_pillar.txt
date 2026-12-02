@@ -1,0 +1,12 @@
+Name:Ivory Pillar
+ManaCost:no cost
+Types:Land
+K:ETBReplacement:Other:DBCounter
+SVar:DBCounter:DB$ PutCounter | Defined$ Self | ETB$ True | CounterTypes$ ChosenFromList | TypeList$ WHITE,BLUE,BLACK,RED,GREEN | CounterNum$ 1 | SpellDescription$ This enters with your choice of a white counter, a blue counter, a black counter, a red counter, or a green counter.
+S:Mode$ Continuous | Affected$ Card.Self+counters_GE1_WHITE | SetColor$ White | Description$ This becomes the color of its color counter.
+S:Mode$ Continuous | Affected$ Card.Self+counters_GE1_BLUE | SetColor$ Blue
+S:Mode$ Continuous | Affected$ Card.Self+counters_GE1_BLACK | SetColor$ Black
+S:Mode$ Continuous | Affected$ Card.Self+counters_GE1_RED | SetColor$ Red
+S:Mode$ Continuous | Affected$ Card.Self+counters_GE1_GREEN | SetColor$ Green
+A:AB$ ManaReflected | Cost$ T | ColorOrType$ Color | Valid$ Permanent.YouCtrl | ReflectProperty$ Is | RestrictValid$ CantCastCreatureSpells | SpellDescription$ Add one mana of any color among permanents you control. This mana can't be spent to cast a creature spell.
+Oracle:This enters with your choice of a white counter, a blue counter, a black counter, a red counter, or a green counter. (This becomes that color.)\nT: Add one mana of any color among permanents you control. This mana can’t be spent to cast a creature spell.

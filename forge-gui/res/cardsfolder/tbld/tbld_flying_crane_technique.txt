@@ -1,0 +1,8 @@
+Name:Flying Crane Technique
+ManaCost:2 R W U
+Types:Flash Sorcery
+K:Crescendo:0
+A:SP$ Draw | Defined$ You | NumCards$ 2 | SubAbility$ DBUntap | SpellDescription$ Draw two cards, then untap all creatures you control. They gain flying and double strike this turn.
+SVar:DBUntap:DB$ UntapAll | ValidCards$ Creature.YouCtrl | SubAbility$ DBPumpAll
+SVar:DBPumpAll:DB$ PumpAll | ValidCards$ Creature.YouCtrl | KW$ Flying & Double Strike
+Oracle:Crescendo 0 (You may cast this for 0 if three or more other spells were cast this turn.)\nDraw two cards, then untap all creatures you control. They gain flying and double strike this turn.

@@ -1119,6 +1119,7 @@ public class ChangeZoneEffect extends SpellAbilityEffect {
 
                     // should only count the number of searching player's own library
                     decider.incLibrarySearched();
+                    forge.game.tbld.TbldLucid.lookedAtLibrary(decider, player);
 
                     handleCastWhileSearching(fetchList, decider);
                 }

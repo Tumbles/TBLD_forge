@@ -1,0 +1,7 @@
+Name:Emphatic Beat
+ManaCost:1 R
+Types:Enchantment
+T:Mode$ SpellCast | ValidActivatingPlayer$ You | ActivatorThisTurnCast$ EQ2 | TriggerZones$ Battlefield | Execute$ TrigPumpAll | TriggerDescription$ Whenever you amp it up, creatures you control get +1/+0 and gain trample this turn. (You amp it up when you cast your second spell in a turn.)
+T:Mode$ AttackersDeclared | AttackingPlayer$ You | ValidAttackers$ Creature | ValidAttackersAmount$ GE3 | TriggerZones$ Battlefield | Execute$ TrigPumpAll | Secondary$ True | TriggerDescription$ Whenever you amp it up, creatures you control get +1/+0 and gain trample this turn. (You amp it up when you attack with three or more creatures.)
+SVar:TrigPumpAll:DB$ PumpAll | ValidCards$ Creature.YouCtrl | NumAtt$ +1 | KW$ Trample
+Oracle:Whenever you amp it up, creatures you control get +1/+0 and gain trample this turn. (You amp it up when you cast your second spell in a turn and/or when you attack with three or more creatures.)

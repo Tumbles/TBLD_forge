@@ -2830,6 +2830,20 @@ public class CardFactoryUtil {
             newSA.setAlternativeCost(AlternativeCost.Reflex);
             newSA.setIntrinsic(intrinsic);
             inst.addSpellAbility(newSA);
+        } else if (keyword.startsWith("Crescendo")) {
+            // TBLD: an alternative cost usable once three or more other spells were cast this turn
+            final String[] k = keyword.split(":");
+            final Cost crescendoCost = new Cost(k[1], false);
+            final SpellAbility newSA = card.getFirstSpellAbility().copyWithDefinedCost(crescendoCost);
+            newSA.setDescription("Crescendo " + crescendoCost.toSimpleString() + " (" + inst.getReminderText() + ")");
+            newSA.setStackDescription(card.getName() + " (Crescendo)");
+            // the spell being cast is not counted yet when this is checked
+            newSA.getRestrictions().setSvarToCheck("Count$ThisTurnCast_Card");
+            newSA.getRestrictions().setSvarOperator("GE");
+            newSA.getRestrictions().setSvarOperand("3");
+            newSA.setAlternativeCost(AlternativeCost.Crescendo);
+            newSA.setIntrinsic(intrinsic);
+            inst.addSpellAbility(newSA);
         } else if (keyword.startsWith("Shift") && inst instanceof KeywordWithCost withCost) {
             // TBLD: cast face down as a 1/2 for 2; turn face up for the shift cost any time it isn't summoning sick
             inst.addSpellAbility(abilityCastFaceDownShift(card, intrinsic));

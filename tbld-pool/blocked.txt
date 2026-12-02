@@ -12,10 +12,8 @@ Cast Through Time | Giving rebound to the first sorcery from hand each turn need
 Higure the Still Wind | Searching a card into exile face down and using ninjutsu from there needs custom work
 Nix | Needs a check of mana spent against mana value
 Watertrap Weaver | "Pay 1U any number of times, when you do" needs custom work
-Wipe Away | Crescendo (TBLD keyword, not in the engine yet)
 Tainted Pact | Exiling until two cards share a name or you stop needs custom work
 Thieving Sprite | Revealing X cards, exiling one until it leaves and casting it needs custom work
-Flying Crane Technique | Crescendo (TBLD keyword, not in the engine yet)
 Gorger Wurm | Devour X plus X more counters needs custom work
 Shadow Guildmage | Brett's data: cost "U/UB/B" (probably U/B U/B)
 Happy Paddler | Experience (TBLD keyword, not in the engine yet)
@@ -23,7 +21,6 @@ Twisted Myr | Cost "3HH" and "XHH": generic Phyrexian mana (H) has no Forge equi
 Budding Chick | Experience (TBLD keyword, not in the engine yet)
 Phyrexian Factory | Activation cost HH: generic Phyrexian mana (H) has no Forge equivalent
 Steelarm Outfitter | "Attach any number of Equipment you control to another target creature" (choosing any number of Equipment) is not scripted; Arm itself now exists (token tbld_c_a_weapon_equip2)
-Curse of Malware | "choose a number X, roll a d6 X times or until you roll a 1" with a per-roll table and virus counters: not scripted yet (luck counters now exist)
 Complex Sprawl | Upload (TBLD mechanic, not in the engine yet)
 Nibbling Whelp | Experience (TBLD mechanic, not in the engine yet)
 Assimilator Slime | gaining another card's colors, creature types and abilities (copy-like effect) is not supported yet

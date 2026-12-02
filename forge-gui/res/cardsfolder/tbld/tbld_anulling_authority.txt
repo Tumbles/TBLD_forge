@@ -1,0 +1,7 @@
+Name:Anulling Authority
+ManaCost:X U
+Types:Flash Sorcery
+K:Harness
+A:SP$ Counter | TargetType$ Spell | ValidTgts$ Card.nonCreature | TgtPrompt$ Select target noncreature spell | UnlessCost$ X | SpellDescription$ Counter target noncreature spell unless its controller pays X.
+SVar:X:Count$xPaid
+Oracle:Harness (You may tap a creature you control as you cast this. If you do, reduce this spell’s cost by that creature’s power.)\nCounter target noncreature spell unless its controller pays X.

@@ -2249,6 +2249,10 @@ public class AbilityUtils implements IHasForgeParams {
         if (sq[0].equals("Metalcraft")) {
             return doXMath(calculateAmount(c, sq[player.hasMetalcraft() ? 1 : 2], ctb), expr, c, ctb);
         }
+        // TBLD: Count$Lucid.<if lucid>.<if not>
+        if (sq[0].equals("Lucid")) {
+            return doXMath(calculateAmount(c, sq[player.isLucid() ? 1 : 2], ctb), expr, c, ctb);
+        }
         if (sq[0].equals("Delirium")) {
             return doXMath(calculateAmount(c, sq[player.hasDelirium() ? 1 : 2], ctb), expr, c, ctb);
         }

@@ -55,6 +55,7 @@ Angelic Gift
 Annointer Exarch
 Annul
 Antimagic Flux
+Anulling Authority
 Apex Altisaur
 Apex of Power
 Apocalypse
@@ -81,6 +82,7 @@ Archweaver
 Ardent Ritual
 Arena Athlete
 Arid Barrens
+Arizoa Tender
 Armageddons Arrival
 Armistice Angel
 Armored Skaab
@@ -235,6 +237,7 @@ Brainstone
 Brass Hart
 Brass Overseer
 Brass Squire
+Breakbot
 Breakthrough
 Breath of Fury
 Breathetaker Wraith
@@ -399,6 +402,7 @@ Cult Revelroom
 Cultivate
 Curiosity Charm
 Curious Inquiry
+Curse of Malware
 Curse of Shaken Faith
 Curse of Tithes
 Curse-Blood Morrigan
@@ -414,6 +418,7 @@ Daggerdrome Imp
 Dakra Sea Seer
 Dark Deal
 Dark-Dweller Oracle
+Darkened Learner
 Darksteel Forge
 Darksteel Ingot
 Darksteel Juggernaut
@@ -580,6 +585,7 @@ Embernut Orchard
 Emergent Sequence
 Emmara Advocate for Peace
 Empathetic Changeling
+Emphatic Beat
 Empty Hamlet
 Emrakul Unfathomable Will
 Enchanters Bauble
@@ -680,6 +686,7 @@ Fling
 Flitting Sentry
 Flourishing Fox
 Flux Channeler
+Flying Crane Technique
 Focus Charm
 Followed Footsteps
 Foraging Oozeling
@@ -893,6 +900,7 @@ Hogtie
 Hollowed Confessor
 Holy Strength
 Homesteader Tarantula
+Homunculus Blade
 Homunculus Horde
 Honeypot Spider
 Honored Hydra
@@ -972,6 +980,7 @@ Isochron Scepter
 Isperia Judge Supreme
 Isperias Skywatch
 Istaus Favor
+Ivory Pillar
 Izzet Boilerworks
 Jace Prodigious Telepath
 Jannia Irontide
@@ -2172,6 +2181,7 @@ Windreaver
 Windswept Canyon
 Wings of Thalmyda
 Winter Charm
+Wipe Away
 Wirewood Cache
 Wirewood Herald
 Wish

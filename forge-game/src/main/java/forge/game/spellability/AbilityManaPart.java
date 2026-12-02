@@ -442,6 +442,11 @@ public class AbilityManaPart implements java.io.Serializable {
                 }
             }
 
+            // TBLD: "This mana can't be spent to cast a creature spell."
+            if (restriction.equals("CantCastCreatureSpells")) {
+                return !sa.isSpell() || !sa.getHostCard().isCreature();
+            }
+
             if (restriction.equals("CantCastNonArtifactSpells")) {
                 return !sa.isSpell() || sa.getHostCard().isArtifact();
             }

@@ -2249,6 +2249,9 @@ public class GameAction {
         final ZoneType zone = cards.getFirst().getZone().getZoneType();
         final Player owner = cards.getFirst().getOwner();
         for (final Player p : to) {
+            if (zone == ZoneType.Library) {
+                forge.game.tbld.TbldLucid.lookedAtLibrary(p, owner);
+            }
             p.getController().reveal(cards, zone, owner, messagePrefix, addSuffix);
         }
     }
@@ -2274,6 +2277,9 @@ public class GameAction {
         reveal(cards, zt, cardOwner, dontRevealToOwner, messagePrefix, true);
     }
     public void reveal(CardCollectionView cards, ZoneType zt, Player cardOwner, boolean dontRevealToOwner, String messagePrefix, boolean msgAddSuffix) {
+        if (!cards.isEmpty()) {
+            forge.game.tbld.TbldLucid.revealed(cardOwner);
+        }
         for (Player p : game.getPlayers()) {
             if (dontRevealToOwner && cardOwner == p) {
                 continue;
@@ -2680,6 +2686,9 @@ public class GameAction {
         for (final Map.Entry<Player, Integer> e : actualPlayers.entrySet()) {
             final Player p = e.getKey();
             final CardCollection topN = new CardCollection(p.getCardsIn(ZoneType.Library, e.getValue()));
+            if (!topN.isEmpty()) {
+                forge.game.tbld.TbldLucid.lookedAtLibrary(p, p);
+            }
             ImmutablePair<CardCollection, CardCollection> decision = p.getController().arrangeForScry(topN);
             decisions.put(p, decision);
             int numToTop = decision.getLeft() == null ? 0 : decision.getLeft().size();

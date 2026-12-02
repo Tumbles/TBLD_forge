@@ -426,6 +426,9 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         if (cost.getTotalMana().countX() != 1 || sa.hasParam("XColor") || sa.hasParam("Announce") || sa.isCopied()) {
             return false;
         }
+        if (sa.isSpell() && sa.getHostCard().hasKeyword(forge.game.keyword.Keyword.HARNESS)) {
+            return false; // TBLD Harness lowers the cost by a creature's power, so X is announced first
+        }
         for (final CostPart part : cost.getCostParts()) {
             if (!(part instanceof CostPartMana) && "X".equals(part.getAmount())) {
                 return false;

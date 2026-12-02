@@ -109,6 +109,7 @@ public class Player extends GameEntity implements Comparable<Player> {
     private List<Card> spellsCastSinceBeginningOfLastTurn = Lists.newArrayList();
     private int investigatedThisTurn;
     private int scryThisTurn;
+    private boolean lucid; // TBLD: looked at a card from their library or revealed a card this turn
     private int surveilThisTurn;
     private int dilemmasFacedThisTurn;
     private int committedCrimeThisTurn;
@@ -1094,12 +1095,20 @@ public class Player extends GameEntity implements Comparable<Player> {
         return true;
     }
 
+    public final boolean isLucid() {
+        return lucid;
+    }
+    public final void setLucid(final boolean lucid) {
+        this.lucid = lucid;
+    }
+
     public void surveil(int num, SpellAbility cause, Map<AbilityKey, Object> params) {
         num += StaticAbilitySurveilNum.surveilNumMod(this);
 
         final CardCollection topN = getTopXCardsFromLibrary(num);
 
         if (!topN.isEmpty()) {
+            forge.game.tbld.TbldLucid.lookedAtLibrary(this, this);
             final Pair<CardCollection, CardCollection> lists = getController().arrangeForSurveil(topN);
             final CardCollection toTop = lists.getLeft();
             final CardCollection toGrave = lists.getRight();
@@ -2594,6 +2603,7 @@ public class Player extends GameEntity implements Comparable<Player> {
         setTappedLandForManaThisTurn(false);
         investigatedThisTurn = 0;
         scryThisTurn = 0;
+        lucid = false;
         surveilThisTurn = 0;
         dilemmasFacedThisTurn = 0;
         resetDiscardedThisTurn();

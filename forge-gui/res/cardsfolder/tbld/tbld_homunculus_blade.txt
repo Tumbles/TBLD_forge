@@ -1,0 +1,10 @@
+Name:Homunculus Blade
+ManaCost:3
+Types:Artifact Equipment
+S:Mode$ Continuous | Affected$ Creature.EquippedBy | AddPower$ 1 | AddToughness$ 1 | Description$ Equipped creature gets +1/+1.
+T:Mode$ DamageDone | ValidSource$ Creature.EquippedBy | ValidTarget$ Player | CombatDamage$ True | TriggerZones$ Battlefield | Execute$ TrigSac | TriggerDescription$ Whenever equipped creature deals combat damage to a player, bifurcate it. (If it isn't a token, sacrifice it. If you do, create two tapped Homunculus tokens that are copies of it.)
+SVar:TrigSac:DB$ SacrificeAll | Defined$ TriggeredSource | RememberSacrificed$ True | ConditionDefined$ TriggeredSource | ConditionPresent$ Card.!token | SubAbility$ DBCopy
+SVar:DBCopy:DB$ CopyPermanent | Defined$ Remembered | NumCopies$ 2 | TokenTapped$ True | AddTypes$ Homunculus | ConditionDefined$ Remembered | ConditionPresent$ Card | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+K:Equip:1
+Oracle:Equipped creature gets +1/+1.\nWhenever equipped creature deals combat damage to a player, bifurcate it. (If it isn’t a token, sacrifice it. If you do, create two tapped Homunculus tokens that are copies of it.)\nEquip 1 (1: Attach to target creature you control. Can’t equip at flash speed.)

@@ -286,6 +286,9 @@ public class CostAdjustment {
             if (host.hasKeyword(Keyword.IMPROVISE)) {
                 adjustCostByConvokeOrImprovise(cost, sa, activator, true, false, test);
             }
+            if (host.hasKeyword(Keyword.HARNESS)) {
+                adjustCostByHarness(cost, sa, activator, test);
+            }
         }
 
         if (sa.hasParam("TapCreaturesForMana")) {
@@ -324,6 +327,38 @@ public class CostAdjustment {
         int requestedAmount = genericLeft;
         // TODO: Nice to have. Ask the player how much mana you are hoping someone will pay.
         return assistant.getController().helpPayForAssistSpell(cost, sa, genericLeft, requestedAmount);
+    }
+
+    /**
+     * TBLD Harness: "You may tap a creature you control as you cast this. If you do, reduce this spell's cost by that
+     * creature's power." In a test (cost preview, castability) the greatest power counts, without asking.
+     */
+    private static void adjustCostByHarness(ManaCostBeingPaid cost, final SpellAbility sa, final Player payer, boolean test) {
+        final CardCollectionView untapped = CardLists.filter(payer.getCardsIn(ZoneType.Battlefield),
+                CardPredicates.CAN_TAP, CardPredicates.CREATURES);
+        if (untapped.isEmpty()) {
+            return;
+        }
+        if (test) {
+            int best = 0;
+            for (final Card c : untapped) {
+                best = Math.max(best, c.getNetPower());
+            }
+            cost.decreaseGenericMana(best);
+            return;
+        }
+        final Card c = payer.getController().chooseSingleEntityForEffect(untapped, sa,
+                "Harness: tap a creature to reduce the cost by its power?", true, null);
+        if (c == null) {
+            return;
+        }
+        sa.addTappedForConvoke(c);
+        cost.decreaseGenericMana(Math.max(0, c.getNetPower()));
+        if (c.tap(sa, payer)) {
+            final Map<AbilityKey, Object> runParams = AbilityKey.newMap();
+            runParams.put(AbilityKey.Cards, new CardCollection(c));
+            payer.getGame().getTriggerHandler().runTrigger(TriggerType.TapAll, runParams, false);
+        }
     }
 
     private static void adjustCostByWaterbend(ManaCostBeingPaid cost, SpellAbility sa, Player payer, boolean test) {

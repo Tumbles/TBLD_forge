@@ -76,6 +76,9 @@ public class PeekAndRevealEffect extends SpellAbilityEffect {
             CardCollectionView revealableCards = CardLists.getValidCards(peekCards, revealValid, peekingPlayer, source, sa);
             boolean doReveal = !sa.hasParam("NoReveal") && !revealableCards.isEmpty();
             if (!noPeek) {
+                if (srcZone == ZoneType.Library && !peekCards.isEmpty()) {
+                    forge.game.tbld.TbldLucid.lookedAtLibrary(peekingPlayer, zoneToPeek);
+                }
                 peekingPlayer.getController().reveal(peekCards, srcZone, zoneToPeek,
                         source.getTranslatedName() + " - " +
                                 Localizer.getInstance().getMessage("lblLookingCardFrom"));
