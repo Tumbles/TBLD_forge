@@ -1,0 +1,6 @@
+Name:Lucky Egg
+ManaCost:1
+Types:Artifact Equipment
+S:Mode$ Panharmonicon | ValidCard$ Creature.EquippedBy | Description$ If a triggered ability of equipped creature would trigger, copy that ability.
+K:Equip:2
+Oracle:If a triggered ability of equipped creature would trigger, copy that ability.\nEquip 2

@@ -1,0 +1,21 @@
+Name:Distant Kingdom
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplaceWith$ DBTap | ReplacementResult$ Updated | Description$ As CARDNAME enters, you may pay 3 life. If you don't, it enters tapped.
+SVar:DBTap:DB$ Tap | ETB$ True | Defined$ Self | UnlessCost$ PayLife<3> | UnlessPayer$ You | StackDescription$ enters tapped.
+A:AB$ Mana | Cost$ T | Produced$ W | SpellDescription$ Add W.
+A:AB$ ChangeZone | Cost$ 1 W T | Defined$ Self | Origin$ Battlefield | Destination$ Hand | SpellDescription$ Return this to its owner's hand.
+AlternateMode:Modal
+Oracle:As this enters, you may pay 3 life. If you don’t, it enters tapped.\nT: Add W.\n1W, T: Return this to its owner's hand.
+
+ALTERNATE
+
+Name:Fated Sovereign
+ManaCost:3 W
+Types:Creature Human Noble Knight
+PT:2/2
+K:Vigilance
+K:Renown:2
+T:Mode$ BecomeRenowned | ValidCard$ Card.Self | TriggerZones$ Battlefield | Execute$ TrigMonarch | TriggerDescription$ When this becomes renowned, you become the monarch.
+SVar:TrigMonarch:DB$ BecomeMonarch
+Oracle:Vigilance\nRenown 2 (When this deals combat damage to a player, if it isn't renowned, put two +1/+1 counters on it and it becomes renowned.)\nWhen this becomes renowned, you become the monarch.

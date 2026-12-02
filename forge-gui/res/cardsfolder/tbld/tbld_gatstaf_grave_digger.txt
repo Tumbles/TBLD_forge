@@ -1,0 +1,20 @@
+Name:Gatstaf Grave Digger
+ManaCost:1 G
+Types:Creature Human Rogue Werewolf
+PT:2/1
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Creature.Other | TriggerZones$ Battlefield | Execute$ TrigMill | TriggerDescription$ Whenever another creature dies, mill two cards. (Put the top two cards of your library into your graveyard.)
+SVar:TrigMill:DB$ Mill | Defined$ You | NumCards$ 2
+K:Daybound
+AlternateMode:DoubleFaced
+Oracle:Whenever another creature dies, mill two cards. (Put the top two cards of your library into your graveyard.)\nDaybound (If a player casts no spells during their own turn, it becomes night next turn.)
+
+ALTERNATE
+
+Name:Corpseyard Howler
+ManaCost:no cost
+Colors:green
+Types:Creature Werewolf
+PT:3/2
+A:AB$ PumpAll | Cost$ 1 G ExileFromGrave<1/Creature> | ValidCards$ Creature.YouCtrl | NumAtt$ +1 | NumDef$ +1 | SpellDescription$ Creatures you control get +1/+1 this turn.
+K:Nightbound
+Oracle:1G, Exile a creature card from your graveyard: Creatures you control get +1/+1 this turn.\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)

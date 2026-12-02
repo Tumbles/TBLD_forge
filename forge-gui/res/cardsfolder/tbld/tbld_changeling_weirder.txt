@@ -1,0 +1,10 @@
+Name:Changeling Weirder
+ManaCost:4
+Types:Creature Shapeshifter
+PT:2/2
+K:Changeling
+K:ETBReplacement:Other:ChooseCT
+SVar:ChooseCT:DB$ ChooseType | Type$ Creature | AILogic$ MostProminentInComputerDeck | SpellDescription$ As this enters, choose a creature type.
+S:Mode$ Continuous | Affected$ Creature.YouCtrl+ChosenType,Creature.YouOwn+ChosenType | AffectedZone$ Battlefield,Hand,Graveyard,Exile,Library,Stack,Command | AddKeyword$ Changeling | Description$ Creatures you control of the chosen type and creature cards of the chosen type you own in any zone have changeling.
+S:Mode$ Continuous | Affected$ Creature.Other+YouCtrl | AddPower$ 1 | AddToughness$ 1 | Description$ Other creatures you control get +1/+1.
+Oracle:Changeling (This is every creature type at all times.)\nAs this enters, choose a creature type.\nCreatures you control of the chosen type and creature cards of the chosen type you own in any zone have changeling.\nOther creatures you control get +1/+1.

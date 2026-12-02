@@ -2497,6 +2497,32 @@ Type=Custom_Set
 2533 U Struggle // Survive
 2534 R Unity // Strength
 2535 R Wind // Rain
+2536 R A Renegade Transcends Flesh
+2537 R Aetherspec Goggles
+2538 R Beyond Journeys End
+2539 U Bloodline Keeper
+2540 R Changeling Weirder
+2541 C Chaplain of Alms
+2542 R Dakra Isles
+2543 C Deathbonnet Sprout
+2544 R Depths of Tizerus
+2545 R Distant Kingdom
+2546 R Eos Fiefdom
+2547 R Flash of Steel
+2548 R Gatstaf Grave Digger
+2549 S Heir of Falkenrath
+2550 R Hellkites Pass
+2551 R Joshi Seeks a Vision
+2552 U Kessig Forgemaster
+2553 U Lantern Bearer
+2554 R Lucky Egg
+2555 C Lunarch Veteran
+2556 R Qasali Vista
+2557 U Reckless Waif
+2558 R Rite of Thawing
+2559 R Sedraxis Bone Heap
+2560 U Unhallowed Chantry
+2561 R Vectis Stele
 F1 L Forest
 F2 L Forest
 F3 L Forest

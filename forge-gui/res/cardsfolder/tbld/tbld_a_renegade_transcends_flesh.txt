@@ -1,0 +1,8 @@
+Name:A Renegade Transcends Flesh
+ManaCost:R G
+Types:Enchantment Saga
+K:Chapter:3:DBPutCounter,DBPutCounter,DBMana
+SVar:DBPutCounter:DB$ PutCounter | ValidTgts$ Creature | TargetMin$ 0 | TargetMax$ 1 | TgtPrompt$ Select up to one target creature | CounterType$ P1P1 | CounterNum$ 1 | SpellDescription$ Put a +1/+1 counter on up to one target creature.
+SVar:DBMana:DB$ Mana | Produced$ Combo R G | Amount$ X | SpellDescription$ Add X mana in any combination of R and G, where X is the greatest power among modified creatures you control. (Counters, Auras you control, and equipment are modifications.)
+SVar:X:Count$Valid Creature.YouCtrl+modified$GreatestCardPower
+Oracle:(As this enters and after your draw step, add a lore counter. Sacrifice after III.)\n---\nPut a +1/+1 counter on up to one target creature.\n---\nAdd X mana in any combination of R and G, where X is the greatest power among modified creatures you control. (Counters, Auras you control, and equipment are modifications.)

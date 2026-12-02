@@ -1,0 +1,9 @@
+Name:Beyond Journeys End
+ManaCost:1 W U
+Types:Enchantment Saga
+K:Chapter:3:DBExile,DBMill,DBReturn
+SVar:DBExile:DB$ ChangeZone | ValidTgts$ Creature.powerGE5 | TargetMin$ 0 | TargetMax$ 1 | TgtPrompt$ Select up to one target creature with power 5 or greater | Origin$ Battlefield | Destination$ Exile | SpellDescription$ Exile up to one target creature with power 5 or greater.
+SVar:DBMill:DB$ Mill | Defined$ You | NumCards$ 3 | SubAbility$ DBGain | SpellDescription$ Mill three cards and gain 3 life.
+SVar:DBGain:DB$ GainLife | Defined$ You | LifeAmount$ 3
+SVar:DBReturn:DB$ ChangeZone | ValidTgts$ Sorcery.YouOwn,Card.Legendary+YouOwn | TgtZone$ Graveyard | TgtPrompt$ Select up to two target sorcery and/or legendary cards from your graveyard | TargetMin$ 0 | TargetMax$ 2 | Origin$ Graveyard | Destination$ Hand | SpellDescription$ Return up to two target sorcery and/or legendary cards from your graveyard to your hand.
+Oracle:(As this enters and after your draw step, add a lore counter. Sacrifice after III.)\n---\nExile up to one target creature with power 5 or greater.\n---\nMill three cards and gain 3 life.\n---\nReturn up to two target sorcery and/or legendary cards from your graveyard to your hand.

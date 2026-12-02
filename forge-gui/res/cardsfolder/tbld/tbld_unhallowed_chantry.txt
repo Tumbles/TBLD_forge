@@ -1,0 +1,20 @@
+Name:Unhallowed Chantry
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplaceWith$ DBTap | ReplacementResult$ Updated | Description$ As CARDNAME enters, you may pay 3 life. If you don't, it enters tapped.
+SVar:DBTap:DB$ Tap | ETB$ True | Defined$ Self | UnlessCost$ PayLife<3> | UnlessPayer$ You | StackDescription$ enters tapped.
+A:AB$ Mana | Cost$ T | Produced$ B | SpellDescription$ Add B.
+A:AB$ ChangeZone | Cost$ 1 B T | Defined$ Self | Origin$ Battlefield | Destination$ Hand | SpellDescription$ Return this to its owner's hand.
+AlternateMode:Modal
+Oracle:As this enters, you may pay 3 life. If you don’t, it enters tapped.\nT: Add B.\n1B, T: Return this to its owner's hand.
+
+ALTERNATE
+
+Name:Harvester of Souls
+ManaCost:4 B B
+Types:Creature Demon
+PT:5/5
+K:Deathtouch
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Creature.Other+!token | TriggerZones$ Battlefield | Execute$ TrigDraw | TriggerDescription$ Whenever another nontoken creature dies, draw a card.
+SVar:TrigDraw:DB$ Draw | Defined$ You | NumCards$ 1
+Oracle:Deathtouch\nWhenever another nontoken creature dies, draw a card.

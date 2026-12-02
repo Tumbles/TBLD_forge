@@ -1,0 +1,21 @@
+Name:Bloodline Keeper
+ManaCost:2 B B
+Types:Creature Vampire Noble
+PT:3/3
+K:Flying
+A:AB$ Token | Cost$ T | TokenOwner$ You | TokenScript$ b_2_2_vampire_flying | SpellDescription$ Create a 2/2 black Vampire token with flying.
+A:AB$ SetState | Cost$ B | Defined$ Self | IsPresent$ Card.Vampire+YouCtrl | PresentCompare$ GE5 | Mode$ Transform | SpellDescription$ Transform this. Activate only if you control five or more Vampires.
+AlternateMode:DoubleFaced
+Oracle:Flying\nT: Create a 2/2 black Vampire token with flying.\nB: Transform this. Activate only if you control five or more Vampires.
+
+ALTERNATE
+
+Name:Lord of Lineage
+ManaCost:no cost
+Colors:black
+Types:Creature Vampire Noble
+PT:5/5
+K:Flying
+S:Mode$ Continuous | Affected$ Creature.Vampire+Other+YouCtrl | AddPower$ 2 | AddToughness$ 2 | Description$ Other Vampires you control get +2/+2.
+A:AB$ Token | Cost$ T | TokenOwner$ You | TokenScript$ b_2_2_vampire_flying | SpellDescription$ Create a 2/2 black Vampire token with flying.
+Oracle:Flying\nOther Vampires you control get +2/+2.\nT: Create a 2/2 black Vampire token with flying.

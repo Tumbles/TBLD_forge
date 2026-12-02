@@ -1,0 +1,22 @@
+Name:Sedraxis Bone Heap
+ManaCost:no cost
+Types:Land
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigNoUntap | TriggerDescription$ When this enters, it doesn't untap during your next untap step.
+SVar:TrigNoUntap:DB$ Effect | ReplacementEffects$ DontUntap | RememberObjects$ Self | ExileOnMoved$ Battlefield | Duration$ UntilTheEndOfYourNextUntap
+SVar:DontUntap:Event$ Untap | ValidCard$ Card.IsRemembered | ValidStepTurnToController$ Player.Activator | Layer$ CantHappen | Description$ EFFECTSOURCE doesn't untap during your next untap step.
+A:AB$ Mana | Cost$ T | Produced$ B | SpellDescription$ Add B.
+AlternateMode:Modal
+Oracle:When this enters, it doesn't untap during your next untap step.\nT: Add B.
+
+ALTERNATE
+
+Name:Screaming Amalgam
+ManaCost:3 B
+Types:Creature Zombie Golem
+PT:3/1
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigToken | TriggerDescription$ When this enters, create a 2/2 black Zombie token with decayed.
+SVar:TrigToken:DB$ Token | TokenAmount$ 1 | TokenScript$ b_2_2_zombie_decayed | TokenOwner$ You
+T:Mode$ DamageDone | ValidSource$ Card.Self | ValidTarget$ Player | TriggerZones$ Battlefield | Execute$ TrigDiscard | TriggerDescription$ Whenever this deals damage to a player, they discard a card.
+SVar:TrigDiscard:DB$ Discard | Defined$ TriggeredTarget | NumCards$ 1 | Mode$ TgtChoose
+A:AB$ Regenerate | Cost$ B Sac<1/Creature> | Defined$ Self | SpellDescription$ Regenerate this.
+Oracle:When this enters, create a 2/2 black Zombie token with decayed.\nWhenever this deals damage to a player, they discard a card.\nB, Sacrifice a creature: Regenerate this.

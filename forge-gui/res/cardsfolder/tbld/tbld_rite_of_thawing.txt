@@ -1,0 +1,11 @@
+Name:Rite of Thawing
+ManaCost:3 R
+Types:Enchantment Saga
+K:Chapter:3:DBPowerstone,DBPowerstone,DBExile
+SVar:DBPowerstone:DB$ Token | TokenAmount$ 1 | TokenScript$ c_a_powerstone | TokenTapped$ True | TokenOwner$ You | SpellDescription$ Create a tapped Powerstone token. (It’s an artifact with “T: Add C. This mana can’t be spent to cast a nonartifact spell.”)
+SVar:DBExile:DB$ Dig | Defined$ You | DigNum$ X | ChangeNum$ All | DestinationZone$ Exile | RememberChanged$ True | SubAbility$ DBEffect | SpellDescription$ For each artifact you control, exile the top card of your library. You may play cards exiled this way this turn.
+SVar:DBEffect:DB$ Effect | StaticAbilities$ StaticMayPlay | Duration$ EndOfTurn | RememberObjects$ Remembered | ForgetOnMoved$ Exile | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+SVar:StaticMayPlay:Mode$ Continuous | Affected$ Card.IsRemembered | AffectedZone$ Exile | MayPlay$ True | Description$ You may play cards exiled this way this turn.
+SVar:X:Count$Valid Artifact.YouCtrl
+Oracle:(As this enters and after your draw step, add a lore counter. Sacrifice after III.)\n---\nCreate a tapped Powerstone token. (It’s an artifact with “T: Add C. This mana can’t be spent to cast a nonartifact spell.”)\n---\nFor each artifact you control, exile the top card of your library. You may play cards exiled this way this turn.

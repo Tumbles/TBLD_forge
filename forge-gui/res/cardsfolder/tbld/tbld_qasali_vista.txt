@@ -1,0 +1,21 @@
+Name:Qasali Vista
+ManaCost:no cost
+Types:Land
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigNoUntap | TriggerDescription$ When this enters, it doesn't untap during your next untap step.
+SVar:TrigNoUntap:DB$ Effect | ReplacementEffects$ DontUntap | RememberObjects$ Self | ExileOnMoved$ Battlefield | Duration$ UntilTheEndOfYourNextUntap
+SVar:DontUntap:Event$ Untap | ValidCard$ Card.IsRemembered | ValidStepTurnToController$ Player.Activator | Layer$ CantHappen | Description$ EFFECTSOURCE doesn't untap during your next untap step.
+A:AB$ Mana | Cost$ T | Produced$ G | SpellDescription$ Add G.
+AlternateMode:Modal
+Oracle:When this enters, it doesn't untap during your next untap step.\nT: Add G.
+
+ALTERNATE
+
+Name:Nacatl Prowler
+ManaCost:2 G
+Types:Creature Cat Warrior
+PT:1/1
+K:Hexproof
+T:Mode$ Attacks | ValidCard$ Card.Self | Execute$ TrigUntap | TriggerDescription$ Whenever this attacks, untap up to one target creature defending player controls. It blocks this creature this turn if able.
+SVar:TrigUntap:DB$ Untap | ValidTgts$ Creature.DefenderCtrl | TgtPrompt$ Select up to one target creature defending player controls | TargetMin$ 0 | TargetMax$ 1 | SubAbility$ DBMustBlock
+SVar:DBMustBlock:DB$ MustBlock | Defined$ Targeted | DefinedAttacker$ TriggeredAttackerLKICopy | Duration$ UntilEndOfTurn
+Oracle:Hexproof\nWhenever this attacks, untap up to one target creature defending player controls. It blocks this creature this turn if able.

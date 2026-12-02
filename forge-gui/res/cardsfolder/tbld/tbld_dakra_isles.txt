@@ -1,0 +1,12 @@
+Name:Dakra Isles
+ManaCost:no cost
+Types:Enchantment Land
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigAnimate | TriggerDescription$ When this enters, it becomes a nonland Aura with enchant land. Attach it to an Island or sacrifice it.
+SVar:TrigAnimate:DB$ Animate | Defined$ Self | RemoveCardTypes$ True | Types$ Enchantment,Aura | Keywords$ Enchant:Land | Duration$ Permanent | SubAbility$ DBChoose
+SVar:DBChoose:DB$ ChooseCard | Defined$ You | Choices$ Island.YouCtrl | ChoiceZone$ Battlefield | AILogic$ Random | SubAbility$ DBAttach
+SVar:DBAttach:DB$ Attach | Object$ Self | Defined$ ChosenCard | ConditionDefined$ ChosenCard | ConditionPresent$ Card | ConditionCompare$ GE1 | SubAbility$ DBSac
+SVar:DBSac:DB$ Sacrifice | Defined$ Self | ConditionDefined$ ChosenCard | ConditionPresent$ Card | ConditionCompare$ EQ0 | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearChosenCard$ True
+S:Mode$ Continuous | AffectedDefined$ Enchanted | AddAbility$ ABMana | Description$ Enchanted land has "T: Add UU."
+SVar:ABMana:AB$ Mana | Cost$ T | Produced$ U | Amount$ 2 | SpellDescription$ Add UU.
+Oracle:When this enters, it becomes a nonland Aura with enchant land. Attach it to an Island or sacrifice it.\nEnchanted land has “T: Add UU.”

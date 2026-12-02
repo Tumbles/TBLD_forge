@@ -1568,7 +1568,7 @@ tags=ADDED NEW
 [Beyond Journeys End]
 cost=1WU
 type=Enchantment - Saga
-text=(As this enters and after your draw step, add a lore counter. Sacrifice after III.)\n---\nDestroy up to one target creature with power 5 or greater.\n---\nMill three cards and gain 3 life.\n---\nReturn up to two target sorcery cards from your graveyard to your hand.
+text=(As this enters and after your draw step, add a lore counter. Sacrifice after III.)\n---\nExile up to one target creature with power 5 or greater.\n---\nMill three cards and gain 3 life.\n---\nReturn up to two target sorcery and/or legendary cards from your graveyard to your hand.
 rarity=Rare
 color=MWU
 tags=ADDED NEW WEEB
@@ -4337,7 +4337,7 @@ tags=ADDED NEW ELDRAZI
 
 [Depths of Tizerus]
 type=Enchantment Land
-text=When this enters, you may have it become a nonland Aura with enchant land, then attach it to a Swamp.\nEnchanted land has “T: Add BB.”
+text=When this enters, it becomes a nonland Aura with enchant land. Attach it to a Swamp or sacrifice it.\nEnchanted land has “T: Add BB.”
 rarity=Rare
 color=B
 
@@ -4593,7 +4593,7 @@ rarity=Common
 color=B
 
 [Distant Kingdom]
-type=Land // Creature - Human Knight Noble
+type=Land // Creature - Human Noble Knight
 text=As this enters, you may pay 3 life. If you don’t, it enters tapped.\nT: Add W.\n1W, T: Return this to its owner's hand.\n---\nVigilance\nRenown 2 (When this deals combat damage to a player, if it isn't renowned, put two +1/+1 counters on it and it becomes renowned.)\nWhen this becomes renowned, you become the monarch.
 rarity=Rare
 color=W
@@ -21782,7 +21782,7 @@ tags=RAMP
 
 [Unhallowed Chantry]
 type=Land // Creature - Demon
-text=This enters tapped.\nT: Add B.\n1B, T: Return this to its owner's hand.\n---\nDeathtouch\nWhenever another nontoken creature dies, draw a card.
+text=As this enters, you may pay 3 life. If you don’t, it enters tapped.\nT: Add B.\n1B, T: Return this to its owner's hand.\n---\nDeathtouch\nWhenever another nontoken creature dies, draw a card.
 rarity=Uncommon
 color=B
 tags=UTILITY

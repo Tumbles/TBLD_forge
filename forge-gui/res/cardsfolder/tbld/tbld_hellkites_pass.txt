@@ -1,0 +1,21 @@
+Name:Hellkites Pass
+ManaCost:no cost
+Types:Land
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigNoUntap | TriggerDescription$ When this enters, it doesn't untap during your next untap step.
+SVar:TrigNoUntap:DB$ Effect | ReplacementEffects$ DontUntap | RememberObjects$ Self | ExileOnMoved$ Battlefield | Duration$ UntilTheEndOfYourNextUntap
+SVar:DontUntap:Event$ Untap | ValidCard$ Card.IsRemembered | ValidStepTurnToController$ Player.Activator | Layer$ CantHappen | Description$ EFFECTSOURCE doesn't untap during your next untap step.
+A:AB$ Mana | Cost$ T | Produced$ R | SpellDescription$ Add R.
+AlternateMode:Modal
+Oracle:When this enters, it doesn't untap during your next untap step.\nT: Add R.
+
+ALTERNATE
+
+Name:Vicious Overlord
+ManaCost:3 R R
+Types:Creature Dragon
+PT:5/5
+K:Flying
+K:Trample
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigSac | TriggerDescription$ When this enters, each player sacrifices two lands.
+SVar:TrigSac:DB$ Sacrifice | Defined$ Player | SacValid$ Land | Amount$ 2
+Oracle:Flying, trample\nWhen this enters, each player sacrifices two lands.

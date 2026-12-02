@@ -1,0 +1,17 @@
+Name:Heir of Falkenrath
+ManaCost:1 B
+Types:Creature Vampire Noble
+PT:2/1
+A:AB$ SetState | Cost$ Discard<1/Card> | Defined$ Self | Mode$ Transform | ActivationLimit$ 1 | SpellDescription$ Transform this. Activate only once each turn.
+AlternateMode:DoubleFaced
+Oracle:Discard a card: Transform this. Activate only once each turn.
+
+ALTERNATE
+
+Name:Heir to the Night
+ManaCost:no cost
+Colors:black
+Types:Creature Vampire Berserker
+PT:3/2
+K:Flying
+Oracle:Flying

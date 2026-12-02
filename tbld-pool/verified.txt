@@ -2,6 +2,7 @@
 # forge.tbld.TbldVerified). "java tbld-pool/TbldPool.java verify" counts only these, and cards with no
 # abilities, as implemented. TbldCardPoolTest fails unless this list and the tests' lists are the same.
 10th Street Valiant
+A Renegade Transcends Flesh
 Abandoned Mansion
 Abbot of Keral Keep
 Absolution
@@ -27,6 +28,7 @@ Aetherflux Engineer
 Aethergeode Miner
 Aetheric Amplifier
 Aetheric Generator
+Aetherspec Goggles
 Aethertorch Renegade
 Aetherwrought Bauble
 Ageless Prince
@@ -176,6 +178,7 @@ Benthic Infiltrator
 Berserkers Plate
 Besieged Battlements
 Bestial Rancor
+Beyond Journeys End
 Bile Charm
 Binding Mummy
 Binding Sanction
@@ -208,6 +211,7 @@ Blood Spatter Analysis
 Bloodcrazed Paladin
 Bloodgift Demon
 Bloodletting Ritual
+Bloodline Keeper
 Bloodshiv
 Bloodshot Desperada
 Bloodthorn Templar
@@ -306,6 +310,8 @@ Ceremonial Boneyard
 Chain of Lightning
 Chamber of Secrets
 Chandra Hotshot Pyromancer
+Changeling Weirder
+Chaplain of Alms
 Charcoal Diamond
 Charging Badger
 Charmed Domain
@@ -425,6 +431,7 @@ Cyclops Superconductor
 Cytoplastic Splice
 Dack Greatest Thief in the Multiverse
 Daggerdrome Imp
+Dakra Isles
 Dakra Sea Seer
 Dark Deal
 Dark-Dweller Oracle
@@ -455,6 +462,7 @@ Death Frenzy
 Death of a Champion
 Death-Hood Cobra
 Deathblow
+Deathbonnet Sprout
 Deathless Behemoth
 Debt to the Kami
 Deceiver Exarch
@@ -478,6 +486,7 @@ Dense Aquascape
 Depleted Weald
 Deprive
 Depth Defiler
+Depths of Tizerus
 Desecrate
 Desert Aerie
 Desert Cache
@@ -506,6 +515,7 @@ Disdainful Stroke
 Disfigure
 Disposal Mummy
 Dispossess
+Distant Kingdom
 Distant Melody
 Distortion Barrier
 Divest
@@ -611,6 +621,7 @@ Enlist an Underdog
 Enter the Unknown
 Entomber Exarch
 Entropic Changeling
+Eos Fiefdom
 Epic Confrontation
 Epic Experiment
 Erase
@@ -691,6 +702,7 @@ Flame Wave
 Flamekin Brawler
 Flamewake Phoenix
 Flaring Pain
+Flash of Steel
 Flayer Drone
 Flayer Husk
 Flayer of the Hatebound
@@ -749,6 +761,7 @@ Gamblers Bauble
 Garrison Guildmage
 Garruk Savage Hunter
 Garruks Command
+Gatstaf Grave Digger
 Gaze of Adamaro
 Gelatinous Genesis
 Gelatinous Hydra
@@ -894,7 +907,9 @@ Heavy Rain
 Hedron Archive
 Hedron Field
 Heinous Offering
+Heir of Falkenrath
 Heir of the Wilds
+Hellkites Pass
 Hellspark Elemental
 Herald of Kozilek
 Herald of the Lost Clans
@@ -1013,6 +1028,7 @@ Jeskai Shrinekeeper
 Jetsam Trove
 Jin-Gitaxias Progress Tyrant
 Jolted Awake
+Joshi Seeks a Vision
 Judge of Currents
 Judgement Charm
 Judicious Refutation
@@ -1033,6 +1049,7 @@ Karlov of the Ghost Council
 Karn Solemn Voyager
 Karoo
 Kavu Climber
+Kessig Forgemaster
 Key of Quests
 Kheru Temple
 Kiki-Jiki Mirror Breaker
@@ -1062,6 +1079,7 @@ Labast Empire Baron
 Laboratory Aperture
 Laboratory Guildmage
 Lampads Touch
+Lantern Bearer
 Lantern of Insight
 Lantern-Lit Marsh
 Lathnu Hellion
@@ -1107,12 +1125,14 @@ Lotus Garden
 Love Lost
 Loxodon Militant
 Lucid Dreams
+Lucky Egg
 Lucky Tomcat
 Lullmage Mentor
 Luminescent Stand
 Lunar Charm
 Lunar Force
 Lunar Transformer
+Lunarch Veteran
 Lurid Vision
 Lush Boskage
 Lux Cannon
@@ -1502,6 +1522,7 @@ Pyre of Heroes
 Pyretic Charge
 Pyrodominate
 Qarsi Sadist
+Qasali Vista
 Quakestep Behemoth
 Quasiduplicate
 Queen of the Hive
@@ -1557,6 +1578,7 @@ Reckless Abandon
 Reckless Bushwhacker
 Reckless Impulse
 Reckless Lancer
+Reckless Waif
 Recoil
 Redress Fate
 Reflective Bauble
@@ -1594,6 +1616,7 @@ Ring of Wanderings
 Rise and Shine
 Rise to Glory
 Rising Empress
+Rite of Thawing
 Ritual Site
 River Herald Scout
 River Heralds Boon
@@ -1708,6 +1731,7 @@ Searing Touch
 Seaside Beacon
 Seaside Citadel
 Seasong Muse
+Sedraxis Bone Heap
 Seed Mystic
 Seed of Hope
 Seeker of Skybreak
@@ -2106,6 +2130,7 @@ Underworld Connections
 Underworld Rage-Hound
 Unexpected Fangs
 Unexpected Windfall
+Unhallowed Chantry
 Unholy Corruption
 Unmake
 Unnatural Moonrise
@@ -2133,6 +2158,7 @@ Vampire of the Dire Moon
 Vampires Kiss
 Vassal Soul
 Vastwood Awakening
+Vectis Stele
 Vengeful Reaper
 Venomthrope
 Verdant Falls

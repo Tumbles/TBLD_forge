@@ -1,0 +1,25 @@
+Name:Kessig Forgemaster
+ManaCost:1 R
+Types:Creature Human Shaman Werewolf
+PT:2/1
+T:Mode$ AttackerBlockedByCreature | ValidCard$ Card.Self | ValidBlocker$ Creature | TriggerZones$ Battlefield | Execute$ TrigDmgBlocker | TriggerDescription$ Whenever this blocks or becomes blocked by a creature, this deals 1 damage to that creature.
+T:Mode$ AttackerBlockedByCreature | ValidCard$ Creature | ValidBlocker$ Card.Self | TriggerZones$ Battlefield | Execute$ TrigDmgAttacker | Secondary$ True | TriggerDescription$ Whenever this blocks or becomes blocked by a creature, this deals 1 damage to that creature.
+SVar:TrigDmgBlocker:DB$ DealDamage | Defined$ TriggeredBlocker | NumDmg$ 1
+SVar:TrigDmgAttacker:DB$ DealDamage | Defined$ TriggeredAttacker | NumDmg$ 1
+K:Daybound
+AlternateMode:DoubleFaced
+Oracle:Whenever this blocks or becomes blocked by a creature, this deals 1 damage to that creature.\nDaybound (If a player casts no spells during their own turn, it becomes night next turn.)
+
+ALTERNATE
+
+Name:Flameheart Werewolf
+ManaCost:no cost
+Colors:red
+Types:Creature Werewolf
+PT:4/2
+T:Mode$ AttackerBlockedByCreature | ValidCard$ Card.Self | ValidBlocker$ Creature | TriggerZones$ Battlefield | Execute$ TrigDmgBlocker | TriggerDescription$ Whenever this blocks or becomes blocked by a creature, this deals 2 damage to that creature.
+T:Mode$ AttackerBlockedByCreature | ValidCard$ Creature | ValidBlocker$ Card.Self | TriggerZones$ Battlefield | Execute$ TrigDmgAttacker | Secondary$ True | TriggerDescription$ Whenever this blocks or becomes blocked by a creature, this deals 2 damage to that creature.
+SVar:TrigDmgBlocker:DB$ DealDamage | Defined$ TriggeredBlocker | NumDmg$ 2
+SVar:TrigDmgAttacker:DB$ DealDamage | Defined$ TriggeredAttacker | NumDmg$ 2
+K:Nightbound
+Oracle:Whenever this blocks or becomes blocked by a creature, this deals 2 damage to that creature.\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)

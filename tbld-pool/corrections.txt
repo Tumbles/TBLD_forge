@@ -91,3 +91,7 @@ Settle_Rest | text=Search your library for a land card and put it into play.\n--
 Down_Dirty | text=Target player discards two cards at random.\n---\nReturn a card chosen at random from your graveyard to your hand.\n---\nFuse (You may cast one or both halves of this card from your hand.)
 Bounty_Barren | type=Flash Sorcery // Flash Sorcery
 Render_Dust | type=Sorcery // Sorcery
+Beyond Journeys End | text=(As this enters and after your draw step, add a lore counter. Sacrifice after III.)\n---\nExile up to one target creature with power 5 or greater.\n---\nMill three cards and gain 3 life.\n---\nReturn up to two target sorcery and/or legendary cards from your graveyard to your hand.
+Depths of Tizerus | text=When this enters, it becomes a nonland Aura with enchant land. Attach it to a Swamp or sacrifice it.\nEnchanted land has “T: Add BB.”
+Unhallowed Chantry | text=As this enters, you may pay 3 life. If you don’t, it enters tapped.\nT: Add B.\n1B, T: Return this to its owner's hand.\n---\nDeathtouch\nWhenever another nontoken creature dies, draw a card.
+Distant Kingdom | type=Land // Creature - Human Noble Knight

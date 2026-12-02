@@ -1,0 +1,11 @@
+Name:Aetherspec Goggles
+ManaCost:2
+Types:Artifact
+K:ETBReplacement:Other:ChooseName
+SVar:ChooseName:DB$ NameCard | Defined$ You | AILogic$ MostProminentInComputerDeck | SpellDescription$ As this enters, choose a card name.
+S:Mode$ CantBeActivated | ValidCard$ Card.NamedCard | ValidSA$ Activated.nonManaAbility | IsPresent$ Card.Self+untapped | Description$ As long as this is untapped, activated abilities of sources with the chosen name can't be activated unless they're mana abilities.
+A:AB$ ChangeZone | Cost$ 2 T | Defined$ Self | Origin$ Battlefield | Destination$ Exile | SorcerySpeed$ True | RememberChanged$ True | SubAbility$ DBReturn | SpellDescription$ Exile this, then return it to play tapped. Can't be activated at flash speed.
+SVar:DBReturn:DB$ ChangeZone | Defined$ Remembered | Origin$ Exile | Destination$ Battlefield | Tapped$ True | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+K:Cycling:2
+Oracle:As this enters, choose a card name.\nAs long as this is untapped, activated abilities of sources with the chosen name can't be activated unless they're mana abilities.\n2, T: Exile this, then return it to play tapped. Can't be activated at flash speed.\nCycling 2 (2, Discard this: Draw a card.)

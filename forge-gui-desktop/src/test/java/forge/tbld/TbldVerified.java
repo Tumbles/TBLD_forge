@@ -59,7 +59,8 @@ public final class TbldVerified {
             TbldDeckCards20Test.VERIFIED,
             TbldDeckCards21Test.VERIFIED,
             TbldDeckCards22Test.VERIFIED, TbldDeckCards23Test.VERIFIED,
-            TbldDeckCards24Test.VERIFIED, TbldDeckCards25Test.VERIFIED, TbldDeckCards26Test.VERIFIED, TbldDeckCards27Test.VERIFIED, TbldDeckCards27bTest.VERIFIED, TbldDeckCards28Test.VERIFIED);
+            TbldDeckCards24Test.VERIFIED, TbldDeckCards25Test.VERIFIED, TbldDeckCards26Test.VERIFIED, TbldDeckCards27Test.VERIFIED, TbldDeckCards27bTest.VERIFIED, TbldDeckCards28Test.VERIFIED,
+            TbldDeckCards29Test.VERIFIED);
 
     public static Set<String> all() {
         final Set<String> out = new TreeSet<>();

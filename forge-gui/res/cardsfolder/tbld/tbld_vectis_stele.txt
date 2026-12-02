@@ -1,0 +1,24 @@
+Name:Vectis Stele
+ManaCost:no cost
+Types:Land
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigNoUntap | TriggerDescription$ When this enters, it doesn't untap during your next untap step.
+SVar:TrigNoUntap:DB$ Effect | ReplacementEffects$ DontUntap | RememberObjects$ Self | ExileOnMoved$ Battlefield | Duration$ UntilTheEndOfYourNextUntap
+SVar:DontUntap:Event$ Untap | ValidCard$ Card.IsRemembered | ValidStepTurnToController$ Player.Activator | Layer$ CantHappen | Description$ EFFECTSOURCE doesn't untap during your next untap step.
+A:AB$ Mana | Cost$ T | Produced$ U | SpellDescription$ Add U.
+AlternateMode:Modal
+Oracle:When this enters, it doesn't untap during your next untap step.\nT: Add U.
+
+ALTERNATE
+
+Name:Shrewd Sphinx
+ManaCost:4 U
+Types:Artifact Creature Sphinx
+PT:4/2
+K:CARDNAME can't be countered.
+K:Flying
+T:Mode$ Phase | Phase$ End of Turn | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigLoot | TriggerDescription$ At your end step, draw a card, then discard a card.
+SVar:TrigLoot:DB$ Draw | Defined$ You | NumCards$ 1 | SubAbility$ DBDiscard
+SVar:DBDiscard:DB$ Discard | Defined$ You | NumCards$ 1 | Mode$ TgtChoose
+A:AB$ Counter | Cost$ Discard<1/Card.cmcEQX/card with mana value X> | Announce$ X | TargetType$ Spell | TgtPrompt$ Select target spell with mana value X | ValidTgts$ Card.cmcEQX | SpellDescription$ Counter target spell with mana value X.
+SVar:X:Count$xPaid
+Oracle:This spell can't be countered.\nFlying\nAt your end step, draw a card, then discard a card.\nDiscard a card with mana value X: Counter target spell with mana value X.
