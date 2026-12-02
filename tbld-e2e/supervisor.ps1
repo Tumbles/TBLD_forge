@@ -12,6 +12,7 @@
 # Log: C:\Users\Tumbles\tools\tbld-online\supervisor.log
 param([switch]$Run)
 $ErrorActionPreference = 'Stop'
+trap { try { Add-Content -LiteralPath 'C:\Users\Tumbles\tools\tbld-online\supervisor.log' -Value (('{0:s} supervisor error: {1} at line {2}' -f (Get-Date), $_, $_.InvocationInfo.ScriptLineNumber)) } catch {}; continue }
 $repo = Split-Path -Parent $PSScriptRoot
 $dir = 'C:\Users\Tumbles\tools\tbld-online'
 $drop = Join-Path $dir 'drop'
