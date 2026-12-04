@@ -1032,7 +1032,7 @@ public class CardProperty {
             if (!card.isUntapped()) {
                 return false;
             }
-        } else if (property.startsWith("faceDown")) {
+        } else if (property.startsWith("faceDown") && !property.equals("faceDownColorlessCreatureCard")) {
             if (!card.isFaceDown()) {
                 return false;
             }

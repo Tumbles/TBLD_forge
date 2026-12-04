@@ -91,7 +91,7 @@ public final class GameActionUtil {
         Card source = sa.getHostCard();
         final Game game = source.getGame();
 
-        if (sa.isSpell() && source.isInPlay()) {
+        if (sa.isSpell() && source.isInPlay() && !source.isFaceDown()) { // TBLD Kozileks Seeker: a face-down permanent may be cast from play
             return alternatives;
         }
 

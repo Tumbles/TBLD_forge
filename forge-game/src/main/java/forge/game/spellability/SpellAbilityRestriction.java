@@ -210,7 +210,9 @@ public class SpellAbilityRestriction extends SpellAbilityVariables implements IH
                 }
             }
             // Not a Spell, or on Battlefield, return false
-            if (!sa.isSpell() || (cardZone != null && ZoneType.Battlefield.equals(cardZone.getZoneType()))
+            // TBLD Kozileks Seeker: a face-down permanent that may be cast from play
+            final boolean faceDownMayCast = c.isFaceDown() && sa.getMayPlay() != null;
+            if (!sa.isSpell() || (cardZone != null && ZoneType.Battlefield.equals(cardZone.getZoneType()) && !faceDownMayCast)
                     || (this.getZone() != null && !this.getZone().equals(ZoneType.Hand))) {
                 return false;
             }
