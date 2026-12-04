@@ -1,0 +1,16 @@
+Name:Encroach Upon Reality
+ManaCost:X R R G
+Types:Sorcery
+K:Emerge:X R G
+A:SP$ Dig | DigNum$ Y | ChangeNum$ All | DestinationZone$ Exile | RememberChanged$ True | SubAbility$ DBPut | StackDescription$ SpellDescription | SpellDescription$ Exile three times X cards from the top of your library. Put a creature card from among them into play and shuffle the rest into your library. If that creature is colorless, it gains haste. At the next end step, exile it. For as long as it remains exiled, you may cast it.
+SVar:DBPut:DB$ ChangeZone | Origin$ Exile | Destination$ Battlefield | ChangeType$ Creature.IsRemembered | ChangeNum$ 1 | Hidden$ True | Mandatory$ True | Imprint$ True | SubAbility$ DBShuffle
+SVar:DBShuffle:DB$ ChangeZoneAll | ChangeType$ Card.IsRemembered+!IsImprinted | Origin$ Exile | Destination$ Library | Shuffle$ True | SubAbility$ DBHaste
+SVar:DBHaste:DB$ Pump | Defined$ Imprinted | KW$ Haste | Duration$ Permanent | ConditionDefined$ Imprinted | ConditionPresent$ Card.Colorless | SubAbility$ DBDelay
+SVar:DBDelay:DB$ DelayedTrigger | Mode$ Phase | Phase$ End of Turn | RememberObjects$ Imprinted | ConditionDefined$ Imprinted | ConditionPresent$ Card | Execute$ TrigExile | SubAbility$ DBCleanup | TriggerDescription$ At the next end step, exile it. For as long as it remains exiled, you may cast it.
+SVar:TrigExile:DB$ ChangeZone | Defined$ DelayTriggerRemembered | Origin$ Battlefield | Destination$ Exile | RememberChanged$ True | SubAbility$ DBEffect
+SVar:DBEffect:DB$ Effect | RememberObjects$ Remembered | StaticAbilities$ STPlay | ForgetOnMoved$ Exile | Duration$ Permanent | ConditionDefined$ Remembered | ConditionPresent$ Card | SubAbility$ DBCleanup
+SVar:STPlay:Mode$ Continuous | MayPlay$ True | Affected$ Card.IsRemembered | AffectedZone$ Exile | Description$ For as long as it remains exiled, you may cast it.
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True | ClearImprinted$ True
+SVar:X:Count$xPaid
+SVar:Y:SVar$X/Times.3
+Oracle:Emerge XRG (You may cast this spell by sacrificing a creature and paying the emerge cost reduced by that creature’s mana value.)\nExile three times X cards from the top of your library. Put a creature card from among them into play and shuffle the rest into your library. If that creature is colorless, it gains haste. At the next end step, exile it. For as long as it remains exiled, you may cast it.

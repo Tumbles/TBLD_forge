@@ -391,6 +391,7 @@ Zubera:Zuberas
 [SpellTypes]
 Adventure
 Arcane
+Charm
 Chorus
 Lesson
 Omen

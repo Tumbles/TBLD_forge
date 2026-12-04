@@ -1,0 +1,12 @@
+Name:The Morkrut Light
+ManaCost:1 W W
+Types:Legendary Creature Spirit
+PT:2/1
+K:Flying
+S:Mode$ RaiseCost | ValidCard$ Card.nonCreature | Type$ Spell | Activator$ Opponent | Amount$ 1 | Description$ Noncreature spells your opponents cast cost 1 more.
+A:AB$ Token | Cost$ 0 | Activator$ Player.Opponent | ActivationLimit$ 1 | TokenScript$ tbld_c_e_clue_scan | TokenOwner$ CardController | SubAbility$ DBIgnore | SpellDescription$ Any opponent may have you investigate to ignore this effect this turn. (To investigate, create a colorless Clue enchantment token with “2, Sacrifice this: Scan, then draw a card.”)
+SVar:DBIgnore:DB$ Effect | Name$ Morkrut Light Ignored | StaticAbilities$ STIgnore | Duration$ EndOfTurn
+SVar:STIgnore:Mode$ ReduceCost | ValidCard$ Card.nonCreature | Type$ Spell | Activator$ You | Amount$ 1 | EffectZone$ Command | Description$ You ignore The Morkrut Light's cost increase this turn.
+T:Mode$ Sacrificed | ValidCard$ Clue.YouCtrl | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigCounter | TriggerDescription$ Whenever you sacrifice a Clue, counter target spell unless its controller pays 1.
+SVar:TrigCounter:DB$ Counter | TargetType$ Spell | ValidTgts$ Card | TgtPrompt$ Select target spell | UnlessCost$ 1 | UnlessPayer$ TargetedController
+Oracle:Flying\nNoncreature spells your opponents cast cost 1 more. Any opponent may have you investigate to ignore this effect this turn. (To investigate, create a colorless Clue enchantment token with “2, Sacrifice this: Scan, then draw a card.”)\nWhenever you sacrifice a Clue, counter target spell unless its controller pays 1.

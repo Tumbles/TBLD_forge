@@ -1,0 +1,12 @@
+Name:Corpse Enlistment
+ManaCost:2B 2B 2B 2B
+Types:Sorcery
+A:SP$ Pump | ValidTgts$ Creature.YouOwn | TgtZone$ Graveyard | TargetMin$ 0 | TargetMax$ MaxTgts | TgtPrompt$ Select any number of target creature cards in your graveyard | SubAbility$ DBPlay | StackDescription$ SpellDescription | SpellDescription$ Choose any number of target creature cards in your graveyard. Put one into play, one into your hand, and the rest on top of your library in any order.
+SVar:DBPlay:DB$ ChooseCard | Defined$ You | Choices$ Card.targetedBy+inZoneGraveyard | ChoiceZone$ Graveyard | Mandatory$ True | ChoiceTitle$ Choose a card to put into play | SubAbility$ DBBattlefield
+SVar:DBBattlefield:DB$ ChangeZone | Defined$ ChosenCard | Origin$ Graveyard | Destination$ Battlefield | SubAbility$ DBHandChoice
+SVar:DBHandChoice:DB$ ChooseCard | Defined$ You | Choices$ Card.targetedBy+inZoneGraveyard | ChoiceZone$ Graveyard | Mandatory$ True | ChoiceTitle$ Choose a card to put into your hand | SubAbility$ DBHand
+SVar:DBHand:DB$ ChangeZone | Defined$ ChosenCard | Origin$ Graveyard | Destination$ Hand | SubAbility$ DBRest
+SVar:DBRest:DB$ ChangeZone | Defined$ Targeted | Origin$ Graveyard | Destination$ Library | LibraryPosition$ 0 | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearChosenCard$ True
+SVar:MaxTgts:Count$ValidGraveyard Creature.YouOwn
+Oracle:Choose any number of target creature cards in your graveyard. Put one into play, one into your hand, and the rest on top of your library in any order.

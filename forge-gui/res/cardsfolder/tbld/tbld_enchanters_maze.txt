@@ -1,0 +1,13 @@
+Name:Enchanters Maze
+ManaCost:2 W W
+Types:Enchantment
+K:ETBReplacement:Other:DBChoice
+SVar:DBChoice:DB$ GenericChoice | Defined$ You | Choices$ DBColor,DBColorless | AILogic$ Random | SpellDescription$ As this enters, choose a color or choose colorless.
+SVar:DBColor:DB$ ChooseColor | Defined$ You | SubAbility$ DBNotColorless | SpellDescription$ Choose a color
+SVar:DBNotColorless:DB$ StoreSVar | SVar$ Colorless | Type$ Number | Expression$ 0
+SVar:DBColorless:DB$ StoreSVar | SVar$ Colorless | Type$ Number | Expression$ 1 | SpellDescription$ Choose colorless
+SVar:Colorless:Number$0
+S:Mode$ CantAttackUnless | ValidCard$ Creature.ChosenColor | Target$ You | Cost$ X | CheckSVar$ Colorless | SVarCompare$ EQ0 | Description$ Creatures of the chosen color can’t attack you unless their controller pays X for each attacker.
+S:Mode$ CantAttackUnless | ValidCard$ Creature.Colorless | Target$ You | Cost$ X | CheckSVar$ Colorless | SVarCompare$ EQ1 | Description$ If colorless was chosen, colorless creatures can’t attack you unless their controller pays X for each attacker. X is the number of enchantments you control.
+SVar:X:Count$Valid Enchantment.YouCtrl
+Oracle:As this enters, choose a color or choose colorless.\nCreatures of the chosen color can’t attack you unless their controller pays X for each attacker. If colorless was chosen, colorless creatures can’t attack you unless their controller pays X for each attacker. X is the number of enchantments you control.

@@ -1,0 +1,7 @@
+Name:Shimmering Strip
+ManaCost:no cost
+Types:Land
+K:Vanishing:3
+A:AB$ Mana | Cost$ T | Produced$ Any | SorcerySpeed$ True | SpellDescription$ Add one mana of any color. Can’t be activated at flash speed.
+A:AB$ Upload | Cost$ T | FromLibrary$ 1 | SorcerySpeed$ True | SpellDescription$ Upload the top card of your library. Can’t be activated at flash speed.
+Oracle:Vanishing 3 (This enters with three time counters. At your upkeep, remove one. When the last is removed, sacrifice this.)\nT: Can’t be activated at flash speed. Choose one —\n• Add one mana of any color.\n• Upload the top card of your library.

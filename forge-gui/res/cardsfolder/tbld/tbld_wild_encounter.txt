@@ -1,0 +1,10 @@
+Name:Wild Encounter
+ManaCost:3 R R
+Types:Flash Sorcery
+A:SP$ ChangeZone | Origin$ Hand | Destination$ Battlefield | ChangeType$ Creature | ChangeNum$ 1 | Hidden$ True | RememberChanged$ True | SubAbility$ DBPump | StackDescription$ SpellDescription | SpellDescription$ You may put a creature card from your hand into play. It gains haste. Sacrifice it at the next end step. Whenever an ability of that permanent is activated this turn, you may copy that ability.
+SVar:DBPump:DB$ Pump | Defined$ Remembered | KW$ Haste | Duration$ Permanent | AtEOT$ Sacrifice | SubAbility$ DBEffect
+SVar:DBEffect:DB$ Effect | RememberObjects$ Remembered | Triggers$ TrigActivated | ConditionDefined$ Remembered | ConditionPresent$ Card | ConditionCompare$ GE1 | SubAbility$ DBCleanup
+SVar:TrigActivated:Mode$ AbilityCast | ValidCard$ Card.IsRemembered | ValidSA$ Activated | TriggerZones$ Command | OptionalDecider$ You | Execute$ TrigCopy | TriggerDescription$ Whenever an ability of that permanent is activated this turn, you may copy that ability.
+SVar:TrigCopy:DB$ CopySpellAbility | Defined$ TriggeredSpellAbility
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:You may put a creature card from your hand into play. It gains haste. Sacrifice it at the next end step. Whenever an ability of that permanent is activated this turn, you may copy that ability.

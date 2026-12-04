@@ -1,0 +1,17 @@
+Name:Plucky Weed
+ManaCost:2 G
+Types:Creature Plant
+PT:1/1
+K:Experience
+S:Mode$ Continuous | Affected$ Card.Self | AddPower$ X | AddToughness$ X | Description$ This gets +1/+1 for each +1/+1 counter on other creatures you control.
+SVar:X:Count$Valid Creature.Other+YouCtrl$CardCounters.P1P1
+AlternateMode:Adventure
+Oracle:Experience (Whenever this attacks, if it has less than three +1/+1 counters, put a +1/+1 counter on it.)\nThis gets +1/+1 for each +1/+1 counter on other creatures you control.
+
+ALTERNATE
+
+Name:Call for Family
+ManaCost:1 W
+Types:Sorcery Adventure
+A:SP$ ChangeZone | Origin$ Library | Destination$ Hand | ChangeType$ Card.Plant | ChangeNum$ 1 | SpellDescription$ Search your library for a Plant card, reveal it, and put it into your hand. (Then exile this. You may cast the creature later from exile.)
+Oracle:Search your library for a Plant card, reveal it, and put it into your hand. (Then exile this. You may cast the creature later from exile.)

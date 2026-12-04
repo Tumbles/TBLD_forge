@@ -1,0 +1,14 @@
+Name:Sword of Skinchanging
+ManaCost:G
+Types:Artifact Equipment
+S:Mode$ Continuous | Affected$ Creature.EquippedBy | AddPower$ 2 | AddToughness$ 2 | Description$ Equipped creature gets +2/+2.
+T:Mode$ DamageDone | ValidSource$ Creature.EquippedBy | ValidTarget$ Player | CombatDamage$ True | TriggerZones$ Battlefield | Execute$ TrigReveal | TriggerDescription$ Whenever equipped creature deals combat damage to a player, reveal the top ten cards of your library. You may sacrifice equipped creature, put a revealed creature card with mana value less than the damage dealt this way into play tapped, then attach this to it. Put the remaining revealed cards on the bottom of your library in a random order.
+SVar:TrigReveal:DB$ PeekAndReveal | PeekAmount$ 10 | RememberRevealed$ True | SubAbility$ DBSac
+SVar:DBSac:DB$ Sacrifice | Defined$ You | SacValid$ Creature.EquippedBy | SacMessage$ equipped creature | Optional$ True | RememberSacrificed$ True | SubAbility$ DBPut
+SVar:DBPut:DB$ ChangeZone | Origin$ Library | Destination$ Battlefield | ChangeType$ Creature.IsRemembered+cmcLTDmg | ChangeNum$ 1 | Hidden$ True | Mandatory$ True | Tapped$ True | Imprint$ True | ConditionDefined$ Remembered | ConditionPresent$ Card.!inZoneLibrary | ConditionCompare$ GE1 | SubAbility$ DBAttach
+SVar:DBAttach:DB$ Attach | Object$ Self | Defined$ Imprinted | ConditionDefined$ Imprinted | ConditionPresent$ Card | ConditionCompare$ GE1 | SubAbility$ DBBottom
+SVar:DBBottom:DB$ ChangeZoneAll | ChangeType$ Card.IsRemembered | Origin$ Library | Destination$ Library | LibraryPosition$ -1 | RandomOrder$ True | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True | ClearImprinted$ True
+SVar:Dmg:TriggerCount$DamageAmount
+K:Equip:3
+Oracle:Equipped creature gets +2/+2.\nWhenever equipped creature deals combat damage to a player, reveal the top ten cards of your library. You may sacrifice equipped creature, put a revealed creature card with mana value less than the damage dealt this way into play tapped, then attach this to it. Put the remaining revealed cards on the bottom of your library in a random order.\nEquip 3

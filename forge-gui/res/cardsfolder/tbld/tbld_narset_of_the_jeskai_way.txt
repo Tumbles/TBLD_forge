@@ -1,0 +1,15 @@
+Name:Narset of the Jeskai Way
+ManaCost:2 U R W
+Types:Legendary Creature Human Monk
+PT:1/1
+K:First Strike
+K:Hexproof
+K:Prowess
+K:Prowess
+T:Mode$ Attacks | ValidCard$ Card.Self | Execute$ TrigPeek | TriggerDescription$ Whenever this attacks, reveal the top X cards of your library, where X is this creature’s power. You may cast a noncreature spell with mana value X or less from among them without paying its mana cost. Put the rest on the bottom of your library in a random order.
+SVar:TrigPeek:DB$ PeekAndReveal | PeekAmount$ X | RememberRevealed$ True | SubAbility$ DBPlay
+SVar:DBPlay:DB$ Play | Defined$ Remembered | Valid$ Card.nonCreature+cmcLEX | ValidSA$ Spell | ValidZone$ Library | WithoutManaCost$ True | Optional$ True | ForgetPlayed$ True | SubAbility$ DBBottom
+SVar:DBBottom:DB$ ChangeZoneAll | ChangeType$ Card.IsRemembered | Origin$ Library | Destination$ Library | LibraryPosition$ -1 | RandomOrder$ True | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+SVar:X:Count$CardPower
+Oracle:First strike, hexproof, prowess, prowess\nWhenever this attacks, reveal the top X cards of your library, where X is this creature’s power. You may cast a noncreature spell with mana value X or less from among them without paying its mana cost. Put the rest on the bottom of your library in a random order.

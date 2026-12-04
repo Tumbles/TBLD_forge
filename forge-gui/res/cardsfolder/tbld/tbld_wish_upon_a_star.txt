@@ -1,0 +1,9 @@
+Name:Wish Upon a Star
+ManaCost:2 R W
+Types:Sorcery
+A:SP$ Shuffle | Defined$ You | ConditionDefined$ Self | ConditionPresent$ Card.wasCastFromYourHandByYou | ConditionCompare$ GE1 | SubAbility$ DBDig | StackDescription$ SpellDescription | SpellDescription$ If this was cast from your hand, shuffle. Exile cards from the top of your library until you exile a nonland card. That card becomes plotted.
+SVar:DBDig:DB$ DigUntil | Valid$ Card.nonLand | ValidDescription$ nonland | FoundDestination$ Exile | RevealedDestination$ Exile | RememberFound$ True | SubAbility$ DBPlot
+SVar:DBPlot:DB$ AlterAttribute | Defined$ Remembered | Attributes$ Plotted | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+K:Plot:4 R W
+Oracle:If this was cast from your hand, shuffle.\nExile cards from the top of your library until you exile a nonland card. That card becomes plotted.\nPlot 4RW (Pay 4RW and exile this from your hand. Cast it as a nonflash spell on a later turn without paying its mana cost. Can’t plot at flash speed.)

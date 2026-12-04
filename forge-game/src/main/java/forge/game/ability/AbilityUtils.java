@@ -2289,6 +2289,10 @@ public class AbilityUtils implements IHasForgeParams {
         if (sq[0].equals("YourStartingLife")) {
             return doXMath(player.getStartingLife(), expr, c, ctb);
         }
+        // TBLD Upload: the number of cards the player downloaded this turn (E-Commerce)
+        if (sq[0].equals("YouDownloadedThisTurn")) {
+            return doXMath(player.getNumDownloadedThisTurn(), expr, c, ctb);
+        }
         if (sq[0].equals("YourStartingLibrarySize")) {
             return doXMath(player.getStartingLibrarySize(), expr, c, ctb);
         }

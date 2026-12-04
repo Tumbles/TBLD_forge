@@ -81,6 +81,9 @@ public class ChooseNumberEffect extends SpellAbilityEffect {
                     }
                     if (choices.isEmpty()) continue;
                     chosen = p.getController().chooseNumber(sa, title, choices, null);
+                } else if (sa.hasParam("MaxIsChooserPermanents")) {
+                    // TBLD Wheel of Destiny: "up to the number of permanents they control"
+                    chosen = p.getController().chooseNumber(sa, title, min, p.getCardsIn(forge.game.zone.ZoneType.Battlefield).size());
                 } else {
                     chosen = p.getController().chooseNumber(sa, title, min, max);
                 }

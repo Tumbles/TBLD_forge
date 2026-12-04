@@ -1,0 +1,10 @@
+Name:Unload
+ManaCost:1 R
+Types:Sorcery
+A:SP$ Effect | Triggers$ TrigCast | SVars$ TrigCopy,N | SetChosenNumber$ N | SpellDescription$ The next time you cast a sorcery spell with exactly one target this turn, if it targets an opponent or a permanent you don’t control, copy it. If this was cast from exile, copy it an additional time.
+SVar:N:Count$wasCastFromExile.2.1
+SVar:TrigCast:Mode$ SpellCast | ValidCard$ Sorcery | ValidActivatingPlayer$ You | IsSingleTarget$ True | OneOff$ True | TriggerZones$ Command | Execute$ TrigCopy | TriggerDescription$ The next time you cast a sorcery spell with exactly one target this turn, if it targets an opponent or a permanent you don’t control, copy it.
+SVar:TrigCopy:DB$ CopySpellAbility | Defined$ TriggeredSpellAbility | Amount$ Copies | ConditionDefined$ TriggeredSpellAbilityTargets | ConditionPresent$ Player.Opponent,Permanent.YouDontCtrl | ConditionCompare$ GE1
+SVar:Copies:Count$ChosenNumber
+K:Foretell:2 R
+Oracle:The next time you cast a sorcery spell with exactly one target this turn, if it targets an opponent or a permanent you don’t control, copy it. If this was cast from exile, copy it an additional time.\nForetell 2R (During your turn, you may pay 2 and exile this from your hand face down. Cast it on a later turn for its foretell cost.)

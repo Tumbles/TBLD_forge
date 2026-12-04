@@ -33,3 +33,4 @@ Bad Moon Rising | Back face Coven of the Pale Dusk has no picture
 ??? | No picture
 Mox Lazotep | No picture
 Swarmhost Drone | No picture
+Chromejunky | "This has all abilities of the card exiled by it": Forge can't give a card another card's keywords, static abilities and replacement effects

@@ -31,6 +31,10 @@ public class ChangeTargetsAi extends SpellAbilityAi {
         final SpellAbility topSa = game.getStack().isEmpty() ? null
                 : ComputerUtilAbility.getTopSpellAbilityOnStack(game, sa);
 
+        if (sa.isTrigger() && sa.hasParam("ChangeSingleTargetValid")) {
+            // TBLD (Araragi): a mandatory redirect of one target, decided by the trigger itself
+            return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
+        }
         if ("Self".equals(sa.getParam("DefinedMagnet"))) {
             return doSpellMagnet(sa, topSa, ai);
         }
@@ -78,7 +82,7 @@ public class ChangeTargetsAi extends SpellAbilityAi {
             // don't try targeting it if we can't legally target the host card with it in the first place
             return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
         }
-        if (!sa.canTarget(topSa)) {
+        if (sa.usesTargeting() && !sa.canTarget(topSa)) {
             // don't try retargeting a spell that the current card can't legally retarget (e.g. Muck Drubb + Lightning Bolt to the face)
             return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
         }

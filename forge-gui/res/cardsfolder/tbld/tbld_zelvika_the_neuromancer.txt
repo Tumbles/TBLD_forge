@@ -1,0 +1,8 @@
+Name:Zelvika the Neuromancer
+ManaCost:W U B
+Types:Legendary Creature Human Wizard
+PT:4/2
+T:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigUpload | TriggerDescription$ At your upkeep, each opponent uploads the top card of their library. (To upload a card, exile it. Pay 2 during your turn to download an uploaded card you own into your hand.)
+SVar:TrigUpload:DB$ Upload | DefinedPlayer$ Opponent | FromLibrary$ 1
+S:Mode$ Continuous | Affected$ Card.uploaded+OppOwn | AffectedZone$ Exile | MayPlay$ True | MayPlayIgnoreType$ True | Condition$ PlayerTurn | Description$ During your turn, you may play uploaded cards your opponents own and spend mana of any type to do so.
+Oracle:At your upkeep, each opponent uploads the top card of their library. (To upload a card, exile it. Pay 2 during your turn to download an uploaded card you own into your hand.)\nDuring your turn, you may play uploaded cards your opponents own and spend mana of any type to do so.

@@ -1,0 +1,11 @@
+Name:Embodiment of Valor
+ManaCost:2 W
+Types:Creature Avatar
+PT:*/3
+K:Flying
+K:Vigilance
+S:Mode$ Continuous | EffectZone$ All | CharacteristicDefining$ True | SetPower$ X | Description$ This creature’s power is equal to the number of exiled cards you own.
+SVar:X:Count$ValidExile Card.YouOwn
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigExile | TriggerDescription$ When this enters, exile each other permanent you control until this leaves play.
+SVar:TrigExile:DB$ ChangeZoneAll | ChangeType$ Permanent.Other+YouCtrl | Origin$ Battlefield | Destination$ Exile | Duration$ UntilHostLeavesPlay
+Oracle:Flying, vigilance\nThis creature’s power is equal to the number of exiled cards you own.\nWhen this enters, exile each other permanent you control until this leaves play.

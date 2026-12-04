@@ -1,0 +1,9 @@
+Name:Knack Charm
+ManaCost:UR
+Types:Flash Sorcery Charm
+A:SP$ Charm | Choices$ DBSearch,DBFlashback,DBExtra
+SVar:DBSearch:DB$ ChangeZone | Origin$ Library | Destination$ Hand | ChangeType$ Card.Charm | ChangeNum$ 1 | SpellDescription$ Search your library for a Charm card, reveal it, and put it into your hand.
+SVar:DBFlashback:DB$ Pump | ValidTgts$ Card.Charm+YouOwn | TgtZone$ Graveyard | TgtPrompt$ Select target Charm card in your graveyard | KW$ Flashback | PumpZone$ Graveyard | SpellDescription$ Target Charm card in your graveyard gains flashback this turn.
+SVar:DBExtra:DB$ Effect | Name$ Knack Charm Extra Mode | SVars$ TbldExtraCharmMode | SpellDescription$ The next time you cast a Charm spell this turn, you may choose an additional mode for it.
+SVar:TbldExtraCharmMode:True
+Oracle:Choose one -\n• Search your library for a Charm card, reveal it, and put it into your hand.\n• Target Charm card in your graveyard gains flashback this turn.\n• The next time you cast a Charm spell this turn, you may choose an additional mode for it.

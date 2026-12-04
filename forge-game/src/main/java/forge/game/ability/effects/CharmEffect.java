@@ -242,6 +242,17 @@ public class CharmEffect extends SpellAbilityEffect {
         int num = AbilityUtils.calculateAmount(source, sa.getParamOrDefault("CharmNum", "1"), sa);
         final int min = sa.hasParam("MinCharmNum") ? AbilityUtils.calculateAmount(source, sa.getParam("MinCharmNum"), sa) : num;
 
+        // TBLD Knack Charm: "The next time you cast a Charm spell this turn, you may choose an additional mode for it."
+        if (sa.isSpell() && source.getType().hasSubtype("Charm")) {
+            for (final Card eff : activator.getCardsIn(forge.game.zone.ZoneType.Command)) {
+                if (eff.hasSVar("TbldExtraCharmMode")) {
+                    num += 1;
+                    activator.getGame().getAction().exile(eff, null, null);
+                    break;
+                }
+            }
+        }
+
         if (!canRepeat) {
             // not enough choices
             if (min > choices.size()) {

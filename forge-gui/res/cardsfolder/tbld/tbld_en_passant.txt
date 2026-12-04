@@ -1,0 +1,11 @@
+Name:En Passant
+ManaCost:1 U
+Types:Flash Sorcery
+A:SP$ PutCounter | Defined$ You | CounterType$ ENERGY | CounterNum$ 1 | SubAbility$ ChooseX | StackDescription$ SpellDescription | SpellDescription$ Choose target spell. You get E (an energy counter), then you may pay any amount of E. Counter that spell unless its controller pays 1 for each E paid this way. If that spell is countered this way, upload the top card of your library. (Exile it. Pay 2 during your turn to download an uploaded card into your hand.)
+SVar:ChooseX:DB$ ChooseNumber | Max$ Count$YourCountersEnergy | ListTitle$ amount of energy to pay | SubAbility$ Pay | StackDescription$ None
+SVar:Pay:DB$ Nothing | UnlessCost$ Mandatory PayEnergy<X> | UnlessPayer$ You | UnlessSwitched$ True | SubAbility$ DBCounter | StackDescription$ None
+SVar:DBCounter:DB$ Counter | TargetType$ Spell | ValidTgts$ Card | TgtPrompt$ Select target spell | UnlessCost$ X | UnlessPayer$ TargetedController | RememberCountered$ True | SubAbility$ DBUpload
+SVar:DBUpload:DB$ Upload | FromLibrary$ 1 | ConditionDefined$ Remembered | ConditionPresent$ Card | ConditionCompare$ GE1 | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+SVar:X:Count$ChosenNumber
+Oracle:Choose target spell. You get E (an energy counter), then you may pay any amount of E. Counter that spell unless its controller pays 1 for each E paid this way. If that spell is countered this way, upload the top card of your library. (Exile it. Pay 2 during your turn to download an uploaded card into your hand.)

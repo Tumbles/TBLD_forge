@@ -78,8 +78,14 @@ public class ChangeTargetsEffect extends SpellAbilityEffect {
                 while (changingTgtSI != null) {
                     SpellAbility changedSa = changingTgtSI.getSpellAbility();
                     if (changedSa.usesTargeting()) {
-                        for (GameObject it : changedSa.getTargets())
+                        for (GameObject it : changedSa.getTargets()) {
+                            // TBLD: "change one of those targets" (only targets matching ChangeSingleTargetValid$)
+                            if (sa.hasParam("ChangeSingleTargetValid") && !it.isValid(sa.getParam("ChangeSingleTargetValid").split(","),
+                                    sa.getActivatingPlayer(), sa.getHostCard(), sa)) {
+                                continue;
+                            }
                             allTargets.add(ImmutablePair.of(changingTgtSI, it));
+                        }
                     }
                     changingTgtSI = changingTgtSI.getSubInstance();
                 }

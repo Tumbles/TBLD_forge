@@ -1,0 +1,6 @@
+Name:Pilot Token
+ManaCost:no cost
+Types:Creature Pilot
+PT:1/1
+S:Mode$ Continuous | Affected$ Card.Self+!attacking+!blocking | AddPower$ 1 | Description$ This gets +1/+0 as long as it’s not attacking or blocking.
+Oracle:This gets +1/+0 as long as it’s not attacking or blocking.

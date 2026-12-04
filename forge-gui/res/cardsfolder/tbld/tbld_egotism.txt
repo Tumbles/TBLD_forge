@@ -1,0 +1,13 @@
+Name:Egotism
+ManaCost:3 B B
+Types:Enchantment Creature Elemental
+PT:1/5
+K:Evoke:B ExileFromHand<1/Card.nonLand+Other/nonland card>
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigCharm | TriggerDescription$ When this enters, ABILITY
+SVar:TrigCharm:DB$ Charm | Choices$ DBReveal,DBCounters
+SVar:DBReveal:DB$ RevealHand | ValidTgts$ Player | TgtPrompt$ Select target player | SubAbility$ DBPlay | SpellDescription$ Target player reveals their hand. You may cast a spell from it and spend mana of any type to do so. Otherwise, that player discards a card of your choice.
+SVar:DBPlay:DB$ Play | Valid$ Card.TargetedPlayerOwn | ValidZone$ Hand | ValidSA$ Spell | Optional$ True | ManaConversion$ AnyType->AnyType | RememberPlayed$ True | SubAbility$ DBDiscard
+SVar:DBDiscard:DB$ Discard | Defined$ TargetedPlayer | NumCards$ 1 | Mode$ RevealYouChoose | ConditionDefined$ Remembered | ConditionPresent$ Card | ConditionCompare$ EQ0 | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+SVar:DBCounters:DB$ PutCounter | ValidTgts$ Creature | TgtPrompt$ Select target creature | CounterTypes$ P1P1,Lifelink | CounterNum$ 1 | SpellDescription$ Put a +1/+1 counter and a lifelink counter on target creature.
+Oracle:When this enters, choose one —\n• Target player reveals their hand. You may cast a spell from it and spend mana of any type to do so. Otherwise, that player discards a card of your choice.\n• Put a +1/+1 counter and a lifelink counter on target creature.\nEvoke—B, Exile a nonland card from your hand.

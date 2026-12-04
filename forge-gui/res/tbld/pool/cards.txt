@@ -5478,7 +5478,7 @@ tags=CHANGED NEW
 cost=2W
 type=Creature - Avatar
 pt=*/3
-text=Flying, vigilance\nThis creature’s power is equal to the number of exiled cards you own.\nWhen this enters, exile each other permanent you control until this leaves play. Lands returning to play this way don’t cause abilities to trigger.
+text=Flying, vigilance\nThis creature’s power is equal to the number of exiled cards you own.\nWhen this enters, exile each other permanent you control until this leaves play.
 rarity=Rare
 color=W
 tags=CHANGED NEW
@@ -17266,7 +17266,7 @@ color=C
 [Scoundrels Wager]
 cost=2UR
 type=Flash Sorcery
-text=Look at the top four cards of your library and choose one of them. Your opponents vote to choose either call or fold. If call is chosen, exile the chosen card. You may cast it without paying its mana cost. If fold is chosen, put each card that wasn’t chosen into your hand and create a Treasure token. Put the remaining cards into your graveyard. (Voting starts with the player to your left. You break ties.)
+text=Look at the top four cards of your library and choose one of them. Your opponents vote to choose either fold or call. If fold is chosen, put each card that wasn’t chosen into your hand and create a Treasure token. If call is chosen, exile the chosen card. You may cast it without paying its mana cost. Put the remaining cards into your graveyard.
 rarity=Rare
 color=MUR
 tags=ADDED NEW RAMP
@@ -18735,7 +18735,7 @@ color=R
 
 [Spark Summoning]
 cost=2/R2/R2/R2/R
-type=Sorcery
+type=Enchantment
 text=At your beginning of combat step, roll a d6. Create half that many Spark tokens, rounded up. (They’re 3/1 red Elementals with trample, haste, and “At the end step, sacrifice this.”)
 rarity=Rare
 color=RC

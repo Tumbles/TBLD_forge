@@ -1,0 +1,10 @@
+Name:Enemies to Lovers Arc
+ManaCost:U
+Types:Flash Enchantment Aura
+K:Enchant:Creature.YouDontCtrl:creature you don’t control
+SVar:AttachAILogic:Curse
+R:Event$ Destroy | ActiveZones$ Battlefield | ValidCard$ Creature.EnchantedBy | ReplaceWith$ DBControl | Description$ If enchanted creature would be destroyed, gain control of it instead. If you do, untap it and remove all damage from it.
+SVar:DBControl:DB$ GainControl | Defined$ ReplacedCard | NewController$ You | SubAbility$ DBUntap
+SVar:DBUntap:DB$ Untap | Defined$ ReplacedCard | SubAbility$ DBHeal
+SVar:DBHeal:DB$ HealDamage | Defined$ ReplacedCard
+Oracle:Enchant creature you don’t control\nIf enchanted creature would be destroyed, gain control of it instead. If you do, untap it and remove all damage from it. (Then put this into its owner’s graveyard.)

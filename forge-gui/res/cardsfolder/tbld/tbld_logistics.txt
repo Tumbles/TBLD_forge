@@ -1,0 +1,16 @@
+Name:Logistics
+ManaCost:1 U
+Types:Flash Sorcery
+A:SP$ Charm | CharmNum$ X | CanRepeatModes$ True | Choices$ DBMove,DBAttach,DBReturn,DBLoot
+SVar:X:Count$Valid Creature.YouCtrl
+SVar:DBMove:DB$ ChooseCard | Defined$ You | Choices$ Permanent.YouCtrl+HasCounters | ChoiceTitle$ Choose a permanent to move counters from | RememberChosen$ True | SubAbility$ DBMoveDest | SpellDescription$ Move any number of counters from a permanent you control onto another permanent you control.
+SVar:DBMoveDest:DB$ ChooseCard | Defined$ You | Choices$ Permanent.YouCtrl+!IsRemembered | ChoiceTitle$ Choose a permanent to move the counters onto | ConditionDefined$ Remembered | ConditionPresent$ Card | SubAbility$ DBMoveCounters
+SVar:DBMoveCounters:DB$ MoveCounter | ValidSource$ Card.IsRemembered | Defined$ ChosenCard | CounterType$ All | CounterNum$ Any | ConditionDefined$ Remembered | ConditionPresent$ Card | SubAbility$ DBCleanup
+SVar:DBAttach:DB$ ChooseCard | Defined$ You | Choices$ Aura.YouCtrl | ChoiceTitle$ Choose an Aura you control | RememberChosen$ True | SubAbility$ DBAttachMove | SpellDescription$ Attach an aura you control (to something else).
+SVar:DBAttachMove:DB$ Attach | Object$ Remembered | Move$ True | Choices$ Permanent | ConditionDefined$ Remembered | ConditionPresent$ Card | SubAbility$ DBCleanup
+SVar:DBReturn:DB$ ChooseCard | Defined$ You | Choices$ Permanent.YouCtrl | MinAmount$ 0 | Amount$ 2 | ChoiceTitle$ Choose up to two permanents you control | RememberChosen$ True | SubAbility$ DBBounce | SpellDescription$ Return up to two permanents you control to their owner's hand.
+SVar:DBBounce:DB$ ChangeZone | Defined$ Remembered | Origin$ Battlefield | Destination$ Hand | SubAbility$ DBCleanup
+SVar:DBLoot:DB$ Draw | Defined$ You | NumCards$ 1 | SubAbility$ DBDiscard | SpellDescription$ Draw a card, then discard a card.
+SVar:DBDiscard:DB$ Discard | Defined$ You | NumCards$ 1 | Mode$ TgtChoose
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True | ClearChosenCard$ True
+Oracle:Choose X, where X is the number of creatures you control. You may choose the same mode more than once.\n• Move any number of counters from a permanent you control onto another permanent you control.\n• Attach an aura you control (to something else).\n• Return up to two permanents you control to their owner’s hand.\n• Draw a card, then discard a card.

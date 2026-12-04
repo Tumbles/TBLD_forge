@@ -1,0 +1,9 @@
+Name:E-Commerce
+ManaCost:W U
+Types:Enchantment
+T:Mode$ SpellCast | ValidActivatingPlayer$ You | ActivatorThisTurnCast$ EQ1 | OpponentTurn$ True | NoResolvingCheck$ True | TriggerZones$ Battlefield | Execute$ TrigUpload | TriggerDescription$ Whenever you cast your first spell during each opponent’s turn, upload the top card of your library. (Exile it. Pay 2 during your turn to download an uploaded card into your hand.)
+SVar:TrigUpload:DB$ Upload | FromLibrary$ 1
+T:Mode$ Downloaded | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigTreasure | TriggerDescription$ Whenever you download an uploaded card, create X Treasure tokens, where X is the number of cards you downloaded this turn minus one.
+SVar:TrigTreasure:DB$ Token | TokenScript$ c_a_treasure_sac | TokenAmount$ X
+SVar:X:Count$YouDownloadedThisTurn/Minus.1
+Oracle:Whenever you cast your first spell during each opponent’s turn, upload the top card of your library. (Exile it. Pay 2 during your turn to download an uploaded card into your hand.)\nWhenever you download an uploaded card, create X Treasure tokens, where X is the number of cards you downloaded this turn minus one.

@@ -1,0 +1,11 @@
+Name:Out the Airlock
+ManaCost:X B B
+Types:Sorcery
+A:SP$ Repeat | ValidTgts$ Player | TgtPrompt$ Select target player | XMin$ 1 | RepeatSubAbility$ DBSac | MaxRepeat$ Count | RepeatCheckSVar$ Total | RepeatSVarCompare$ LTX | SubAbility$ DBCleanup | StackDescription$ SpellDescription | SpellDescription$ X can’t be zero. Target player sacrifices a nontoken creature with the lowest mana value among creatures they control. They repeat this process until the total mana value of creatures sacrificed this way is X or greater.
+SVar:DBSac:DB$ Sacrifice | Defined$ TargetedPlayer | SacValid$ Creature.!token+cmcEQLow | SacMessage$ nontoken creature with the lowest mana value | RememberSacrificed$ True
+SVar:Low:Count$Valid Creature.!token+TargetedPlayerCtrl$LeastCardManaCost
+SVar:Count:Count$Valid Creature.!token+TargetedPlayerCtrl
+SVar:Total:Remembered$CardManaCost
+SVar:X:Count$xPaid
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:X can’t be zero.\nTarget player sacrifices a nontoken creature with the lowest mana value among creatures they control. They repeat this process until the total mana value of creatures sacrificed this way is X or greater.

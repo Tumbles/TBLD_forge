@@ -1,0 +1,9 @@
+Name:Mayael Young Anima
+ManaCost:R G W
+Types:Legendary Creature Elf Shaman
+PT:2/3
+S:Mode$ Continuous | Affected$ Creature.Other+YouCtrl+powerGE5 | AddKeyword$ Hexproof | Description$ Other creatures you control with power 5 or greater have hexproof.
+A:AB$ ChangeZone | Cost$ T | Origin$ Hand | Destination$ Exile | ChangeType$ Creature | ChangeNum$ 1 | Hidden$ True | Mandatory$ True | RememberChanged$ True | SorcerySpeed$ True | SubAbility$ DBPlot | SpellDescription$ Exile a creature card from your hand. It becomes plotted. Can’t be activated at flash speed. (You may cast it as a nonflash spell on a later turn without paying its mana cost.)
+SVar:DBPlot:DB$ AlterAttribute | Defined$ Remembered | Attributes$ Plotted | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+Oracle:Other creatures you control with power 5 or greater have hexproof.\nT: Exile a creature card from your hand. It becomes plotted. Can’t be activated at flash speed. (You may cast it as a nonflash spell on a later turn without paying its mana cost.)

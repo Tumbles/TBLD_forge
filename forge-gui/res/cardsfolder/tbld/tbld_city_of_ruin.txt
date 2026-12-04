@@ -1,0 +1,12 @@
+Name:City of Ruin
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ This enters tapped.
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigSac | TriggerDescription$ When this enters, sacrifice two lands. If those lands were untapped, untap this.
+SVar:TrigSac:DB$ Sacrifice | Defined$ You | SacValid$ Land | Amount$ 2 | RememberSacrificed$ True | SubAbility$ DBUntap
+SVar:DBUntap:DB$ Untap | Defined$ Self | ConditionCheckSVar$ Untapped | ConditionSVarCompare$ EQ2 | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+A:AB$ Mana | Cost$ T | Produced$ C | Amount$ 5 | SpellDescription$ Add CCCCC.
+Oracle:This enters tapped.\nWhen this enters, sacrifice two lands. If those lands were untapped, untap this.\nT: Add CCCCC.
+SVar:Untapped:RememberedLKI$Valid Card.untapped

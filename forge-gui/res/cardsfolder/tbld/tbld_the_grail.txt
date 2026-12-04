@@ -1,0 +1,10 @@
+Name:The Grail
+ManaCost:4
+Types:Legendary Artifact Enchantment
+S:Mode$ ReduceCost | ValidCard$ Card.Self | Type$ Spell | Amount$ 3 | EffectZone$ All | CheckSVar$ Deck | SVarCompare$ GE120 | Description$ This costs 3 less if your deck contained at least 120 cards at the start of the game.
+SVar:Deck:Count$YourStartingLibrarySize
+A:AB$ ChangeZone | Cost$ T Exile<1/CARDNAME> | Origin$ Sideboard | Destination$ Hand | ChangeType$ Card.YouOwn+!namedThe Grail | ChangeNum$ 1 | Hidden$ True | Mandatory$ True | SorcerySpeed$ True | SpellDescription$ Put a card from your sideboard that isn’t named The Grail into your hand. Can’t be activated at flash speed.
+T:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ You | TriggerZones$ Battlefield | CheckSVar$ Grails | SVarCompare$ GE3 | Execute$ TrigWin | TriggerDescription$ At your upkeep, if you own three exiled cards named The Grail, you win the game.
+SVar:TrigWin:DB$ WinsGame | Defined$ You | ConditionCheckSVar$ Grails | ConditionSVarCompare$ GE3
+SVar:Grails:Count$ValidExile Card.namedThe Grail+YouOwn
+Oracle:This costs 3 less  if your deck contained at least 120 cards at the start of the game.\nT, Exile this: Put a card from your sideboard that isn’t named The Grail into your hand. Can’t be activated at flash speed.\nAt your upkeep, if you own three exiled cards named The Grail, you win the game.

@@ -65,6 +65,17 @@ public class VoteEffect extends SpellAbilityEffect {
         } else if (sa.hasParam("VoteCard")) {
             ZoneType zone = sa.hasParam("Zone") ? ZoneType.smartValueOf(sa.getParam("Zone")) : ZoneType.Battlefield;
             voteType.addAll(CardLists.getValidCards(game.getCardsIn(zone), sa.getParam("VoteCard"), activator, host, sa));
+        } else if (sa.hasParam("VoteNumber")) {
+            // TBLD: "vote to choose a number" (0 up to VoteNumber$)
+            final int max = AbilityUtils.calculateAmount(host, sa.getParam("VoteNumber"), sa);
+            // VoteNumberExcept$: a number already chosen ("then they vote to choose another number")
+            final Integer except = sa.hasParam("VoteNumberExcept")
+                    ? AbilityUtils.calculateAmount(host, sa.getParam("VoteNumberExcept"), sa) : null;
+            for (int i = 0; i <= max; i++) {
+                if (except == null || except != i) {
+                    voteType.add(i);
+                }
+            }
         } else if (sa.hasParam("VotePlayer")) {
             String param = other ? "Player" : sa.getParam("VotePlayer");
             voteType.addAll(AbilityUtils.getDefinedPlayers(host, param, sa));
@@ -158,6 +169,14 @@ public class VoteEffect extends SpellAbilityEffect {
                     if (pick != null) {
                         mostVotes = Lists.newArrayList(pick);
                         game.fireEvent(new GameEventRandomLog(breaker + " breaks the tie: " + pick));
+                    }
+                }
+                if (sa.hasParam("StoreVoteResult") && !mostVotes.isEmpty()) {
+                    // TBLD: the chosen option (a number) is kept on the card as an SVar for later parts
+                    final String stored = "Number$" + mostVotes.get(0);
+                    host.setSVar(sa.getParam("StoreVoteResult"), stored);
+                    for (SpellAbility s = sa.getRootAbility(); s != null; s = s.getSubAbility()) {
+                        s.setSVar(sa.getParam("StoreVoteResult"), stored);
                     }
                 }
                 if (sa.hasAdditionalAbility("VoteTiedAbility") && mostVotes.size() > 1) {

@@ -1,0 +1,9 @@
+Name:Spark Summoning
+ManaCost:2R 2R 2R 2R
+Types:Enchantment
+T:Mode$ Phase | Phase$ BeginCombat | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigRoll | TriggerDescription$ At your beginning of combat step, roll a d6. Create half that many Spark tokens, rounded up. (They’re 3/1 red Elementals with trample, haste, and “At the end step, sacrifice this.”)
+SVar:TrigRoll:DB$ RollDice | Sides$ 6 | ResultSVar$ Result | SubAbility$ DBToken
+SVar:DBToken:DB$ Token | TokenScript$ spark_elemental | TokenAmount$ Y
+SVar:Result:Number$0
+SVar:Y:SVar$Result/HalfUp
+Oracle:At your beginning of combat step, roll a d6. Create half that many Spark tokens, rounded up. (They’re 3/1 red Elementals with trample, haste, and “At the end step, sacrifice this.”)

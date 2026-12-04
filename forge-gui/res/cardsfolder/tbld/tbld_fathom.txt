@@ -1,0 +1,8 @@
+Name:Fathom
+ManaCost:2 U
+Types:Sorcery
+S:Mode$ ReduceCost | ValidCard$ Card.Self | Type$ Spell | Amount$ 2 | EffectZone$ All | CheckSVar$ Deck | SVarCompare$ GE200 | Description$ This costs 2 less if your deck contained at least 200 cards at the start of the game.
+SVar:Deck:Count$YourStartingLibrarySize
+A:SP$ Draw | NumCards$ 4 | SubAbility$ DBShuffle | SpellDescription$ Draw four cards, then shuffle three cards from your hand into your library.
+SVar:DBShuffle:DB$ ChangeZone | Origin$ Hand | Destination$ Library | ChangeType$ Card | ChangeNum$ 3 | Mandatory$ True | Shuffle$ True | Chooser$ You | Hidden$ True
+Oracle:This costs 2 less if your deck contained at least 200 cards at the start of the game.\nDraw four cards, then shuffle three cards from your hand into your library.

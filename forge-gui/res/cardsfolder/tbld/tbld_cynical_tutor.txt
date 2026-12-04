@@ -1,0 +1,10 @@
+Name:Cynical Tutor
+ManaCost:1 B
+Types:Sorcery
+A:SP$ Vote | Defined$ Opponent | TieBreaker$ You | VoteNumber$ 20 | StoreVoteResult$ NumA | VoteMessage$ for a number | SubAbility$ DBVote2 | StackDescription$ SpellDescription | SpellDescription$ Your opponents vote to choose a number, then they vote to choose another number. Search your library for a card that doesn’t have mana value equal to either of the chosen numbers, reveal it, and put it into your hand.
+SVar:DBVote2:DB$ Vote | Defined$ Opponent | TieBreaker$ You | VoteNumber$ 20 | VoteNumberExcept$ NumA | StoreVoteResult$ NumB | VoteMessage$ for another number | SubAbility$ DBSearch
+SVar:DBSearch:DB$ ChangeZone | Origin$ Library | Destination$ Hand | ChangeType$ Card.cmcNENumA+cmcNENumB | ChangeNum$ 1 | Mandatory$ True
+SVar:NumA:Number$-1
+SVar:NumB:Number$-1
+K:Plot:1 B
+Oracle:Your opponents vote to choose a number, then they vote to choose another number. Search your library for a card that doesn’t have mana value equal to either of the chosen numbers, reveal it, and put it into your hand.\nPlot 1B (You may pay 1B and exile this from your hand. Cast it as a nonflash card on a later turn without paying its mana cost. Can’t plot at flash speed.)

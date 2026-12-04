@@ -1,0 +1,9 @@
+Name:Climactic Escalation
+ManaCost:X X R R
+Types:Sorcery
+A:SP$ ChangeZone | Origin$ Graveyard | Destination$ Exile | ValidTgts$ Sorcery.cmcLEX | TgtZone$ Graveyard | TgtPrompt$ Select target sorcery card with mana value X or less in a graveyard | RememberChanged$ True | SubAbility$ DBRepeat | SpellDescription$ Exile target sorcery card with mana value X or less from a graveyard. Copy it X times. You may cast the copies without paying their mana costs.
+SVar:DBRepeat:DB$ Repeat | RepeatSubAbility$ DBPlay | MaxRepeat$ X | RepeatCheckSVar$ X | RepeatSVarCompare$ GE1 | SubAbility$ DBCleanup
+SVar:DBPlay:DB$ Play | Defined$ Remembered | ValidZone$ Exile | ValidSA$ Spell | CopyCard$ True | WithoutManaCost$ True | Optional$ True
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+SVar:X:Count$xPaid
+Oracle:Exile target sorcery card with mana value X or less from a graveyard. Copy it X times. You may cast the copies without paying their mana costs.

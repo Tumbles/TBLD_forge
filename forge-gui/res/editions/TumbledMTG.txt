@@ -2560,6 +2560,47 @@ Type=Custom_Set
 2596 R Slinking Spectre
 2597 R Stinging Floater
 2598 R Sycophants Graft
+2599 R Araragi Half-Blood Martyr
+2600 R City of Ruin
+2601 R Climactic Escalation
+2602 R Commanders Palace
+2603 R Corpse Enlistment
+2604 R Cynical Tutor
+2605 R E-Commerce
+2606 R Egotism
+2607 R Embodiment of Valor
+2608 R En Passant
+2609 R Enchanters Maze
+2610 R Encroach Upon Reality
+2611 R Enemies to Lovers Arc
+2612 R Fathom
+2613 R Full Speed Ahead
+2614 R Jesse Digital Outlaw
+2615 R Judgement
+2616 R Knack Charm
+2617 R Logistics
+2618 R Marrow Charm
+2619 R Mayael Young Anima
+2620 R Mecha Vengeant
+2621 R Mizzium Slugger
+2622 R Mun Wirewood Tactician
+2623 R Narset of the Jeskai Way
+2624 R Oseidan Surfsoother
+2625 R Out the Airlock
+2626 R Plucky Weed
+2627 R Riverside Park
+2628 R Scoundrels Wager
+2629 R Shimmering Strip
+2630 R Sojourn
+2631 R Spark Summoning
+2632 R Sword of Skinchanging
+2633 R The Grail
+2634 R The Morkrut Light
+2635 R Unload
+2636 R Wheel of Destiny
+2637 R Wild Encounter
+2638 R Wish Upon a Star
+2639 R Zelvika the Neuromancer
 F1 L Forest
 F2 L Forest
 F3 L Forest

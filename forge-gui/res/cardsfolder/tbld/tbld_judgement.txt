@@ -1,0 +1,6 @@
+Name:Judgement
+ManaCost:W W
+Types:Sorcery
+A:SP$ Vote | Defined$ Opponent | TieBreaker$ You | VoteCard$ Permanent.nonLand+YouDontCtrl | VoteMessage$ for a nonland permanent you don't control | VoteSubAbility$ DBExile | StackDescription$ SpellDescription | SpellDescription$ Your opponents choose a nonland permanent you don't control. Exile the chosen permanent. (Voting starts with the player to your left. You break ties.)
+SVar:DBExile:DB$ ChangeZone | Defined$ Remembered | Origin$ Battlefield | Destination$ Exile
+Oracle:Your opponents choose a nonland permanent you don't control. Exile the chosen permanent. (Voting starts with the player to your left. You break ties.)

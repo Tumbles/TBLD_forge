@@ -71,7 +71,15 @@ public class ReplaceManaEffect extends SpellAbilityEffect {
                 // convert in case Color Word used
                 color = MagicColor.toShortString(color);
             }
-            if (sa.hasParam("ReplaceOnly")) {
+            if ("NotCommanderColorID".equals(sa.getParam("ReplaceOnly"))) {
+                // TBLD Commanders Palace: colors outside the controller's commander color identity (all, without a commander)
+                final ColorSet identity = card.getController() == null ? null : card.getController().getCommanderColorID();
+                for (byte c : MagicColor.WUBRG) {
+                    if (identity == null || !identity.hasAnyColor(c)) {
+                        replaced = replaced.replace(MagicColor.toShortString(c), color);
+                    }
+                }
+            } else if (sa.hasParam("ReplaceOnly")) {
                 replaced = replaced.replace(sa.getParam("ReplaceOnly"), color);
             } else {
                 for (byte c : MagicColor.WUBRG) {

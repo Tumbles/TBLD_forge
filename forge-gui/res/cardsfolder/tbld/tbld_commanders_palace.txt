@@ -1,0 +1,7 @@
+Name:Commanders Palace
+ManaCost:no cost
+Types:Land
+R:Event$ ProduceMana | ActiveZones$ Battlefield | ValidCard$ Card.Self | ReplaceWith$ ProduceC | Description$ If you would add mana of any color that is not a part of your commander’s color identity, add C instead.
+SVar:ProduceC:DB$ ReplaceMana | ReplaceColor$ C | ReplaceOnly$ NotCommanderColorID
+A:AB$ Mana | Cost$ T | Produced$ Any | SpellDescription$ Add one mana of any color.
+Oracle:If you would add mana of any color that is not a part of your commander’s color identity, add C instead.\nT: Add one mana of any color.

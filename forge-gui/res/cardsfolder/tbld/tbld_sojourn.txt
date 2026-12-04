@@ -1,0 +1,13 @@
+Name:Sojourn
+ManaCost:1 W
+Types:Flash Sorcery
+A:SP$ ChangeZone | ValidTgts$ Creature | TgtPrompt$ Select target creature | Origin$ Battlefield | Destination$ Exile | RememberChanged$ True | SubAbility$ DBEffect | SpellDescription$ Exile target creature. As long as it's exiled, at its owner's upkeep, they put a +1/+1 counter on it. Then, they may put the card into play without removing the counters. It gains haste that turn.
+SVar:DBEffect:DB$ Effect | RememberObjects$ Remembered | Triggers$ TrigUpkeep | ForgetOnMoved$ Exile | Duration$ Permanent | EffectOwner$ RememberedOwner | ConditionDefined$ Remembered | ConditionPresent$ Card | ConditionCompare$ GE1 | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+SVar:TrigUpkeep:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ You | TriggerZones$ Command | IsPresent$ Card.IsRemembered | PresentZone$ Exile | Execute$ TrigCounter | TriggerDescription$ As long as the exiled card is exiled, at its owner's upkeep, they put a +1/+1 counter on it. Then, they may put the card into play without removing the counters. It gains haste that turn.
+SVar:TrigCounter:DB$ PutCounter | Defined$ Remembered | CounterType$ P1P1 | CounterNum$ 1 | SubAbility$ DBReturn
+SVar:DBReturn:DB$ ChangeZone | Defined$ Remembered | Origin$ Exile | Destination$ Battlefield | Optional$ True | WithCountersType$ P1P1 | WithCountersAmount$ N | RememberChanged$ True | SubAbility$ DBHaste
+SVar:N:Remembered$CardCounters.P1P1
+SVar:DBHaste:DB$ Pump | Defined$ Remembered | KW$ Haste | ConditionDefined$ Remembered | ConditionPresent$ Card.inZoneBattlefield | ConditionCompare$ GE1 | SubAbility$ DBDone
+SVar:DBDone:DB$ ChangeZone | Defined$ Self | Origin$ Command | Destination$ Exile | ConditionDefined$ Remembered | ConditionPresent$ Card.inZoneBattlefield | ConditionCompare$ GE1
+Oracle:Exile target creature. As long as it's exiled, at its owner's upkeep, they put a +1/+1 counter on it. Then, they may put the card into play without removing the counters. It gains haste that turn.

@@ -1,0 +1,13 @@
+Name:Full Speed Ahead
+ManaCost:2 R
+Types:Sorcery
+A:SP$ PutCounter | Defined$ You | CounterType$ ENERGY | CounterNum$ 4 | SubAbility$ ChooseX | StackDescription$ SpellDescription | SpellDescription$ You get EEEE (four energy counters). You may pay any amount of E. For every four E paid this way, after this main phase, there is an additional combat phase. At each combat step this turn, untap all creatures that attacked this turn.
+SVar:ChooseX:DB$ ChooseNumber | Max$ Count$YourCountersEnergy | ListTitle$ amount of energy to pay | SubAbility$ Pay | StackDescription$ None
+SVar:Pay:DB$ Nothing | UnlessCost$ Mandatory PayEnergy<X> | UnlessPayer$ You | UnlessSwitched$ True | SubAbility$ DBPhase | StackDescription$ None
+SVar:DBPhase:DB$ AddPhase | ExtraPhase$ Combat | NumPhases$ Combats | ConditionCheckSVar$ Combats | ConditionSVarCompare$ GE1 | SubAbility$ DBEffect
+SVar:DBEffect:DB$ Effect | Triggers$ TrigCombat
+SVar:TrigCombat:Mode$ Phase | Phase$ BeginCombat | TriggerZones$ Command | Execute$ TrigUntap | TriggerDescription$ At each combat step this turn, untap all creatures that attacked this turn.
+SVar:TrigUntap:DB$ UntapAll | ValidCards$ Creature.attackedThisTurn
+SVar:X:Count$ChosenNumber
+SVar:Combats:Count$ChosenNumber/DivideEvenlyDown.4
+Oracle:You get EEEE (four energy counters). You may pay any amount of E. For every four E paid this way, after this main phase, there is an additional combat phase. At each combat step this turn, untap all creatures that attacked this turn.

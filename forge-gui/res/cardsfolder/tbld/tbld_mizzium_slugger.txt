@@ -1,0 +1,12 @@
+Name:Mizzium Slugger
+ManaCost:U U R R
+Types:Artifact Creature Construct
+PT:4/5
+T:Mode$ SpellCast | ValidCard$ Sorcery.wasCastFromHand | ValidActivatingPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigCounter | TriggerDescription$ Whenever you cast a sorcery spell from your hand, counter it. Then, exile cards from the top of your library until you exile a sorcery card with mana value equal to 1 plus the mana value of that spell. You may cast a sorcery card from among them without paying its mana cost. Shuffle the rest of the exiled cards into your library.
+SVar:TrigCounter:DB$ Counter | Defined$ TriggeredSpellAbility | SubAbility$ DBDig
+SVar:DBDig:DB$ DigUntil | Valid$ Sorcery.cmcEQY | ValidDescription$ sorcery card with the right mana value | FoundDestination$ Exile | RevealedDestination$ Exile | RememberFound$ True | RememberRevealed$ True | SubAbility$ DBPlay
+SVar:DBPlay:DB$ Play | Valid$ Sorcery.IsRemembered | ValidZone$ Exile | ValidSA$ Spell | WithoutManaCost$ True | Optional$ True | ForgetPlayed$ True | SubAbility$ DBShuffle
+SVar:DBShuffle:DB$ ChangeZoneAll | ChangeType$ Card.IsRemembered | Origin$ Exile | Destination$ Library | Shuffle$ True | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+SVar:Y:TriggeredCard$CardManaCost/Plus.1
+Oracle:Whenever you cast a sorcery spell from your hand, counter it. Then, exile cards from the top of your library until you exile a sorcery card with mana value equal to 1 plus the mana value of that spell. You may cast a sorcery card from among them without paying its mana cost. Shuffle the rest of the exiled cards into your library.

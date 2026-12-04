@@ -1,0 +1,19 @@
+Name:Mecha Vengeant
+ManaCost:8
+Types:Artifact Vehicle
+PT:7/5
+K:Haste
+K:Double Strike
+K:Trample
+K:Hexproof:Card.cmcLE3:mana value 3 or less
+K:Crew:1
+AlternateMode:Adventure
+Oracle:Haste, double strike, trample\nHexproof from mana value 3 or less\nCrew 1 (Tap any number of creatures you control with total power 1 or greater: This becomes an artifact creature this turn.)
+
+ALTERNATE
+
+Name:Get in the Robot!
+ManaCost:2 U
+Types:Sorcery Adventure
+A:SP$ Token | TokenScript$ tbld_c_1_1_pilot_pump | SpellDescription$ Create a 1/1 colorless Pilot token with “This gets +1/+0 as long as it’s not attacking or blocking.”
+Oracle:Create a 1/1 colorless Pilot token with “This gets +1/+0 as long as it’s not attacking or blocking.”

@@ -1,0 +1,11 @@
+Name:Oseidan Surfsoother
+ManaCost:2 U U
+Types:Creature Human Cleric
+PT:1/2
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigVote | TriggerDescription$ When this enters, your opponents vote to choose a player. The chosen player takes an extra turn after this one. If you weren’t chosen, a tapped Island you control becomes a 20/20 blue Shark creature. It’s still a land.
+SVar:TrigVote:DB$ Vote | Defined$ Opponent | TieBreaker$ You | VotePlayer$ Player | VoteSubAbility$ DBTurn | SubAbility$ DBCleanup
+SVar:DBTurn:DB$ AddTurn | Defined$ Remembered | NumTurns$ 1 | SubAbility$ DBShark
+SVar:DBShark:DB$ ChooseCard | Defined$ You | Choices$ Island.tapped+YouCtrl | Mandatory$ True | ChoiceTitle$ Choose a tapped Island you control | ConditionDefined$ Remembered | ConditionPresent$ Player.You | ConditionCompare$ EQ0 | SubAbility$ DBAnimate
+SVar:DBAnimate:DB$ Animate | Defined$ ChosenCard | Power$ 20 | Toughness$ 20 | Types$ Creature,Shark | Colors$ Blue | OverwriteColors$ True | Duration$ Permanent | ConditionDefined$ Remembered | ConditionPresent$ Player.You | ConditionCompare$ EQ0
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True | ClearChosenCard$ True
+Oracle:When this enters, your opponents vote to choose a player. The chosen player takes an extra turn after this one. If you weren’t chosen, a tapped Island you control becomes a 20/20 blue Shark creature. It’s still a land.

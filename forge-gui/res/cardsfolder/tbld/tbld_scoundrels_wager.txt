@@ -1,0 +1,13 @@
+Name:Scoundrels Wager
+ManaCost:2 U R
+Types:Flash Sorcery
+A:SP$ PeekAndReveal | PeekAmount$ 4 | NoReveal$ True | RememberPeeked$ True | SubAbility$ DBChoose | StackDescription$ SpellDescription | SpellDescription$ Look at the top four cards of your library and choose one of them. Your opponents vote to choose either fold or call. If fold is chosen, put each card that wasn’t chosen into your hand and create a Treasure token. If call is chosen, exile the chosen card. You may cast it without paying its mana cost. Put the remaining cards into your graveyard.
+SVar:DBChoose:DB$ ChooseCard | Defined$ You | Choices$ Card.IsRemembered | ChoiceZone$ Library | Mandatory$ True | ChoiceTitle$ Choose one of the top four cards | SubAbility$ DBVote
+SVar:DBVote:DB$ Vote | Defined$ Opponent | TieBreaker$ You | Choices$ DBFold,DBCall | SubAbility$ DBRest
+SVar:DBFold:DB$ ChangeZoneAll | ChangeType$ Card.IsRemembered+!ChosenCard | Origin$ Library | Destination$ Hand | SubAbility$ DBTreasure | SpellDescription$ Fold
+SVar:DBTreasure:DB$ Token | TokenScript$ c_a_treasure_sac
+SVar:DBCall:DB$ ChangeZone | Defined$ ChosenCard | Origin$ Library | Destination$ Exile | Imprint$ True | SubAbility$ DBPlay | SpellDescription$ Call
+SVar:DBPlay:DB$ Play | Defined$ Imprinted | ValidZone$ Exile | ValidSA$ Spell | WithoutManaCost$ True | Optional$ True
+SVar:DBRest:DB$ ChangeZoneAll | ChangeType$ Card.IsRemembered | Origin$ Library | Destination$ Graveyard | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True | ClearImprinted$ True | ClearChosenCard$ True
+Oracle:Look at the top four cards of your library and choose one of them. Your opponents vote to choose either fold or call. If fold is chosen, put each card that wasn’t chosen into your hand and create a Treasure token. If call is chosen, exile the chosen card. You may cast it without paying its mana cost. Put the remaining cards into your graveyard.

@@ -1,0 +1,8 @@
+Name:Araragi Half-Blood Martyr
+ManaCost:1 W
+Types:Legendary Creature Human Vampire
+PT:1/1
+A:AB$ Regenerate | Cost$ 1 Discard<1/Card> | SpellDescription$ Regenerate this.
+T:Mode$ BecomesTargetOnce | ValidTarget$ Creature.Other+YouCtrl+inZoneBattlefield | ValidSource$ SpellAbility.OppCtrl | TriggerZones$ Battlefield | Execute$ TrigChange | TriggerDescription$ Whenever one or more other creatures you control becomes the target of a spell or ability an opponent controls, change one of those targets to this.
+SVar:TrigChange:DB$ ChangeTargets | Defined$ TriggeredSourceSA | DefinedMagnet$ Self | ChangeSingleTarget$ True | ChangeSingleTargetValid$ Creature.Other+YouCtrl
+Oracle:1, Discard a card: Regenerate this.\nWhenever one or more other creatures you control becomes the target of a spell or ability an opponent controls, change one of those targets to this.

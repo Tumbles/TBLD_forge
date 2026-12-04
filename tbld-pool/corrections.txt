@@ -101,3 +101,6 @@ Gentle Dustmouse | text=Experience (Whenever this attacks, if it has less than t
 Hissing Ambusher | text=Deathtouch\nExperience (Whenever this attacks, if it has less than three +1/+1 counters, put a +1/+1 counter on it.)\nWhen this has three or more +1/+1 counters, remove them all and transform this.\n---\nVigilance, deathtouch\nWhen this transforms into Hissing Caretaker, untap it.\n2G: Regenerate this. (The next time this would be destroyed this turn, remove all damage from it instead.)
 Sycophants Graft | cost=3H
 Sycophants Graft | text=(H can be paid with either B or 2 life.)\nEquipped creature gets +3/+0.\nWhenever this becomes unattached from a permanent, its controller sacrifices it. Then if this is in play, draw a card.\nEquip H
+Embodiment of Valor | text=Flying, vigilance\nThis creature’s power is equal to the number of exiled cards you own.\nWhen this enters, exile each other permanent you control until this leaves play.
+Scoundrels Wager | text=Look at the top four cards of your library and choose one of them. Your opponents vote to choose either fold or call. If fold is chosen, put each card that wasn’t chosen into your hand and create a Treasure token. If call is chosen, exile the chosen card. You may cast it without paying its mana cost. Put the remaining cards into your graveyard.
+Spark Summoning | type=Enchantment

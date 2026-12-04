@@ -1,0 +1,12 @@
+Name:Marrow Charm
+ManaCost:W
+Types:Flash Sorcery Charm
+A:SP$ Charm | Choices$ DBPrevent,DBExileEntering,DBDestroy
+SVar:DBPrevent:DB$ Effect | ValidTgts$ Card | TargetType$ Spell.Sorcery | TgtZone$ Stack | TgtPrompt$ Select target sorcery spell | RememberObjects$ TargetedSource | ReplacementEffects$ RPrevent | SpellDescription$ Prevent all damage target sorcery spell would deal this turn.
+SVar:RPrevent:Event$ DamageDone | ValidSource$ Card.IsRemembered | Prevent$ True | ActiveZones$ Command | Description$ Prevent all damage the targeted sorcery spell would deal this turn.
+SVar:DBExileEntering:DB$ Effect | ReplacementEffects$ RExile | SpellDescription$ The next time one or more nontoken creatures that weren’t cast would enter this turn, exile them instead.
+SVar:RExile:Event$ Moved | ActiveZones$ Command | Destination$ Battlefield | ValidCard$ Creature.!token+!wasCast | ReplaceWith$ DBExile | Description$ The next time one or more nontoken creatures that weren’t cast would enter this turn, exile them instead.
+SVar:DBExile:DB$ ChangeZone | Defined$ ReplacedCard | Origin$ All | Destination$ Exile | SubAbility$ DBDone
+SVar:DBDone:DB$ ChangeZone | Defined$ Self | Origin$ Command | Destination$ Exile | AtEOT$ None
+SVar:DBDestroy:DB$ DestroyAll | ValidTgts$ Permanent | TgtPrompt$ Select target permanent | ValidCards$ Aura.AttachedTo Targeted,Equipment.AttachedTo Targeted | SpellDescription$ Destroy all auras and equipment attached to target permanent.
+Oracle:Choose one —\n• Prevent all damage target sorcery spell would deal this turn.\n• The next time one or more nontoken creatures that weren’t cast would enter this turn, exile them instead.\n• Destroy all auras and equipment attached to target permanent.

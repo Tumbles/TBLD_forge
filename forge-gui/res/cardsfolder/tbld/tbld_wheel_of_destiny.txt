@@ -1,0 +1,9 @@
+Name:Wheel of Destiny
+ManaCost:2 R
+Types:Sorcery
+A:SP$ ChooseNumber | Defined$ Player | Secretly$ True | MaxIsChooserPermanents$ True | Highest$ DBSac | NotLowest$ DBDiscard | StackDescription$ SpellDescription | SpellDescription$ Each player secretly chooses a number 0 or greater, up to the number of permanents they control. Then all players reveal those numbers simultaneously. Each player who chose the highest number sacrifices that many permanents. Each player except for the player who chose the lowest number discards their hand, then draws seven cards.
+SVar:DBSac:DB$ Sacrifice | Defined$ Remembered | SacValid$ Permanent | Amount$ N
+SVar:N:Count$ChosenNumber
+SVar:DBDiscard:DB$ Discard | Defined$ Remembered | Mode$ Hand | SubAbility$ DBDraw
+SVar:DBDraw:DB$ Draw | Defined$ Remembered | NumCards$ 7
+Oracle:Each player secretly chooses a number 0 or greater, up to the number of permanents they control. Then all players reveal those numbers simultaneously. Each player who chose the highest number sacrifices that many permanents. Each player except for the player who chose the lowest number discards their hand, then draws seven cards.
