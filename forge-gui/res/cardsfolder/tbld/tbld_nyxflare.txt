@@ -1,0 +1,5 @@
+Name:Nyxflare
+ManaCost:1 R
+Types:Flash Sorcery
+A:SP$ Mana | Produced$ W U B R G | RestrictValid$ CantPayGenericCosts | SpellDescription$ Add WUBRG to your mana pool. This mana can't be used to pay generic mana costs.
+Oracle:Add WUBRG to your mana pool. This mana can't be used to pay generic mana costs. (If a spell costs 2RG, this mana can pay for RG but not for 2.)

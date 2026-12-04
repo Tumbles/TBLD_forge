@@ -2596,3 +2596,33 @@ Wheel of Destiny
 Wild Encounter
 Wish Upon a Star
 Zelvika the Neuromancer
+Ancestral Communion
+Assimilator Slime
+Bludgeon
+Cast Through Time
+Chromejunky
+Complex Sprawl
+Curse of Uncertainty
+Eater of Virtue
+Elvish Eulogist
+Gorger Wurm
+Grand Library of Paliano
+Higure the Still Wind
+Indebted Spirit
+Nahiri Furious Lithomancer
+Nix
+Nyxflare
+Pillar of the Paruns
+Primordial Embrace
+Shadow Guildmage
+Sifara Sunborn
+Smugglers Passage
+Steelarm Outfitter
+Stomping Slabs
+Tainted Pact
+Thieving Sprite
+Tithe Drinker
+Vessel Drone
+Warpspeed
+Watertrap Weaver
+Zada Hedron Grinder

@@ -1,0 +1,9 @@
+Name:Vessel Drone
+ManaCost:1 G
+Types:Creature Eldrazi
+PT:3/1
+K:Devoid
+K:Ingest
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Card.Self | Execute$ TrigSpawn | TriggerDescription$ When this dies, you may put two cards an opponent owns from exile into their graveyard. When you do, create a 1/1 colorless Eldrazi Spawn token with "Sacrifice this: Add C."
+SVar:TrigSpawn:DB$ Token | UnlessCost$ ExiledMoveToGrave<2/Card.OppOwn/cards an opponent owns> | UnlessPayer$ You | UnlessSwitched$ True | TokenScript$ tbld_c_1_1_eldrazi_spawn_sac | TokenOwner$ You
+Oracle:Devoid (This card has no color.)\nIngest (Whenever this deals combat damage to a player, exile the top two cards of their library.)\nWhen this dies, you may put two cards an opponent owns from exile into their graveyard. When you do, create a 1/1 colorless Eldrazi Spawn token with “Sacrifice this: Add C.”

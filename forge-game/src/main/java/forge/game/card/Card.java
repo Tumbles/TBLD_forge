@@ -229,6 +229,7 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
 
     private boolean foretold;
     private boolean uploaded;
+    private boolean ninjutsuFromExile;
     private boolean journeyed;
     private SpellAbility downloadAbility;
     private boolean foretoldCostByEffect;
@@ -6764,6 +6765,14 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
         this.foretold = foretold;
     }
 
+    /** TBLD (Higure the Still Wind): while this card is exiled, its owner may activate its ninjutsu abilities as if it were in their hand. */
+    public final boolean isNinjutsuFromExile() {
+        return ninjutsuFromExile && isInZone(ZoneType.Exile);
+    }
+    public final void setNinjutsuFromExile(final boolean b) {
+        this.ninjutsuFromExile = b;
+    }
+
     /** TBLD: an uploaded card is in exile, and its owner may pay 2 during their turn to download it into their hand. */
     public final boolean isUploaded() {
         return uploaded && isInZone(ZoneType.Exile);
@@ -7606,6 +7615,14 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
 
         if (isUploaded()) {
             abilities.add(getDownloadAbility());
+        }
+        if (isNinjutsuFromExile() && isFaceDown()) {
+            // TBLD Higure: the face-down card's ninjutsu abilities, usable from exile
+            for (final SpellAbility sa : oState.getSpellAbilities()) {
+                if (sa.isNinjutsu() && sa.hasParam("TbldFromExile")) {
+                    abilities.add(sa);
+                }
+            }
         }
 
         if (isInPlay() && !isPhasedOut() && player.canCastSorcery()) {

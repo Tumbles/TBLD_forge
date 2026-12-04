@@ -1,0 +1,12 @@
+Name:Thieving Sprite
+ManaCost:2 B
+Types:Creature Faerie Rogue
+PT:1/1
+K:Flying
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigReveal | TriggerDescription$ When this enters, target opponent reveals X cards from their hand, where X is the number of Faeries you control. Exile one of them until this leaves play.
+SVar:TrigReveal:DB$ Reveal | ValidTgts$ Opponent | TgtPrompt$ Select target opponent | NumCards$ X | RememberRevealed$ True | SubAbility$ DBExile
+SVar:DBExile:DB$ ChangeZone | Origin$ Hand | Destination$ Exile | DefinedPlayer$ Targeted | Chooser$ You | ChangeType$ Card.IsRemembered | ChangeNum$ 1 | Hidden$ True | Mandatory$ True | IsCurse$ True | Duration$ UntilHostLeavesPlay | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+S:Mode$ Continuous | MayPlay$ True | MayPlayIgnoreType$ True | Affected$ Card.ExiledWithSource+nonLand | AffectedZone$ Exile | Description$ You may cast the card exiled by this and spend mana of any type to do so.
+SVar:X:Count$Valid Faerie.YouCtrl
+Oracle:Flying\nWhen this enters, target opponent reveals X cards from their hand, where X is the number of Faeries you control. Exile one of them until this leaves play.\nYou may cast the card exiled by this and spend mana of any type to do so.

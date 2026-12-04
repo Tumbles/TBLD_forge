@@ -381,6 +381,7 @@ public class CardCopyService {
 
         newCopy.setForetold(copyFrom.isForetold());
         newCopy.setUploaded(copyFrom.isUploaded());
+        newCopy.setNinjutsuFromExile(copyFrom.isNinjutsuFromExile());
         newCopy.setForetoldCostByEffect(copyFrom.isForetoldCostByEffect());
 
         newCopy.setPlotted(copyFrom.isPlotted());

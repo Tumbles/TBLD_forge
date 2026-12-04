@@ -266,6 +266,9 @@ public class MagicStack /* extends MyObservable */ implements Iterable<SpellAbil
             }
         }
 
+        // TBLD Curse of Uncertainty: the enchanted player's targets are chosen at random
+        forge.game.tbld.TbldRandomTargets.apply(sp);
+
         if (!sp.isCopied() && !hasLegalTargeting(sp)) {
             abortIllegalAddition(sp, source);
             return;

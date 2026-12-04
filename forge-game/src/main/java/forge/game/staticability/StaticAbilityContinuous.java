@@ -313,6 +313,18 @@ public final class StaticAbilityContinuous {
                 }
             }
 
+            if (params.containsKey("GainsAllAbilitiesOf")) {
+                // TBLD (Chromejunky, Assimilator Slime): every ability of another card, keywords included
+                if (addKeywords == null) {
+                    addKeywords = Lists.newArrayList();
+                }
+                for (Card c : cardsGainedFrom("GainsAllAbilitiesOf", params, hostCard, stAb, game)) {
+                    for (KeywordInterface kw : c.getKeywords()) {
+                        addKeywords.add(kw.getOriginal());
+                    }
+                }
+            }
+
             if (params.containsKey("GainsStickerAbilitiesOf") || params.containsKey("GainsStickerAbilitiesOfDefined")) {
                 CardCollection sources = cardsGainedFrom(params.containsKey("GainsStickerAbilitiesOfDefined")
                         ? "GainsStickerAbilitiesOfDefined" : "GainsStickerAbilitiesOf", params, hostCard, stAb, game);
@@ -402,6 +414,15 @@ public final class StaticAbilityContinuous {
                         return true;
                     }
                     if (input.equals("ChosenType2") && !hostCard.hasChosenType2()) {
+                        return true;
+                    }
+                    if (input.equals("RememberedCreatureTypes")) {
+                        // TBLD (Assimilator Slime): the creature types of every remembered card
+                        for (Object o : hostCard.getRemembered()) {
+                            if (o instanceof Card rc) {
+                                newTypes.addAll(rc.getType().getCreatureTypes());
+                            }
+                        }
                         return true;
                     }
                     if (input.equals("ImprintedCreatureType")) {
@@ -850,6 +871,38 @@ public final class StaticAbilityContinuous {
                     }
                 }
 
+                boolean gainedAll = false;
+                if (params.containsKey("GainsAllAbilitiesOf")) {
+                    // TBLD: the traits that aren't keywords (keywords are added above)
+                    for (Card c : cardsGainedFrom("GainsAllAbilitiesOf", params, hostCard, stAb, game)) {
+                        for (SpellAbility sa : c.getSpellAbilities()) {
+                            if (sa.isActivatedAbility() && sa.getKeyword() == null) {
+                                SpellAbility newSA = sa.copy(affectedCard, sa.getActivatingPlayer(), false, true);
+                                newSA.setOriginalAbility(sa);
+                                newSA.setGrantorStatic(stAb);
+                                newSA.setIntrinsic(false);
+                                addedAbilities.add(newSA);
+                            }
+                        }
+                        for (final Trigger trig : c.getTriggers()) {
+                            if (trig.getKeyword() == null) {
+                                addedTrigger.add(affectedCard.addTriggerForStaticAbility(trig, stAb));
+                            }
+                        }
+                        for (final ReplacementEffect re : c.getReplacementEffects()) {
+                            if (re.getKeyword() == null) {
+                                addedReplacementEffects.add(affectedCard.getReplacementEffectForStaticAbilityByText(re, stAb));
+                            }
+                        }
+                        for (final StaticAbility st : c.getStaticAbilities()) {
+                            if (st.getKeyword() == null) {
+                                addedStaticAbility.add(affectedCard.getStaticAbilityForStaticAbilityByText(st, stAb));
+                            }
+                        }
+                    }
+                    gainedAll = true;
+                }
+
                 // add Replacement effects
                 if (addReplacements != null) {
                     for (String rep : addReplacements) {
@@ -890,7 +943,7 @@ public final class StaticAbilityContinuous {
                     }
                 }
 
-                if (!addedAbilities.isEmpty() || !addedTrigger.isEmpty() || addReplacements != null || addStatics != null
+                if (!addedAbilities.isEmpty() || !addedTrigger.isEmpty() || addReplacements != null || addStatics != null || gainedAll
                     || removeAbilities != null) {
                     affectedCard.addChangedCardTraits(
                         addedAbilities, addedTrigger, addedReplacementEffects, addedStaticAbility, removeAbilities, se.getTimestamp(), stAb.getId(), false
@@ -977,6 +1030,15 @@ public final class StaticAbilityContinuous {
             if (hostCard.hasChosenColor()) {
                 addColors = ColorSet.fromNames(hostCard.getChosenColors());
             }
+        } else if (colors.equals("RememberedColors")) {
+            // TBLD (Assimilator Slime): the colors of every remembered card
+            int mask = 0;
+            for (Object o : hostCard.getRemembered()) {
+                if (o instanceof Card rc) {
+                    mask |= rc.getColor().getColor();
+                }
+            }
+            addColors = mask == 0 ? null : ColorSet.fromMask(mask);
         } else if (colors.equals("All")) {
             addColors = ColorSet.WUBRG;
         } else {

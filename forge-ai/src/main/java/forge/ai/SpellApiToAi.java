@@ -63,6 +63,7 @@ public enum SpellApiToAi {
             .put(ApiType.Clash, ClashAi.class)
             .put(ApiType.ClassLevelUp, ClassLevelUpAi.class)
             .put(ApiType.Cleanup, AlwaysPlayAi.class)
+            .put(ApiType.Extorted, AlwaysPlayAi.class)
             .put(ApiType.Cloak, CloakAi.class)
             .put(ApiType.Clone, CloneAi.class)
             .put(ApiType.CompanionChoose, ChooseCompanionAi.class)

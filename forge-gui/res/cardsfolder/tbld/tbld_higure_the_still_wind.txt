@@ -1,0 +1,10 @@
+Name:Higure the Still Wind
+ManaCost:3 U U
+Types:Legendary Creature Human Rogue
+PT:3/4
+K:Ninjutsu:2 U
+T:Mode$ DamageDone | ValidSource$ Card.Self | ValidTarget$ Player | OptionalDecider$ You | Execute$ TrigSearch | TriggerZones$ Battlefield | TriggerDescription$ Whenever this deals damage to a player, you may search your library for a card and exile it face-down. For as long as it remains exiled you may activate ninjutsu abilities of that card as if it's in your hand.
+SVar:TrigSearch:DB$ ChangeZone | Origin$ Library | Destination$ Exile | ChangeType$ Card | ChangeNum$ 1 | ExileFaceDown$ True | TbldNinjutsuFromExile$ True
+A:AB$ Effect | Cost$ 2 | ValidTgts$ Creature.Rogue | TgtPrompt$ Select target Rogue | RememberObjects$ Targeted | ExileOnMoved$ Battlefield | StaticAbilities$ Unblockable | StackDescription$ {c:Targeted} can't be blocked this turn. | SpellDescription$ Target Rogue can't be blocked this turn.
+SVar:Unblockable:Mode$ CantBlockBy | ValidAttacker$ Card.IsRemembered | Description$ This creature can't be blocked this turn.
+Oracle:Ninjutsu 2U\nWhenever this deals damage to a player, you may search your library for a card and exile it face-down. For as long as it remains exiled you may activate ninjutsu abilities of that card as if it’s in your hand.\n2: Target Rogue can’t be blocked this turn.

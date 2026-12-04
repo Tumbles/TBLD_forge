@@ -1,0 +1,8 @@
+Name:Cast Through Time
+ManaCost:2 U U U
+Types:Enchantment
+T:Mode$ SpellCast | ValidCard$ Sorcery.wasCastFromYourHandByYou | ValidActivatingPlayer$ You | CheckSVar$ X | SVarCompare$ EQ1 | TriggerZones$ Battlefield | Execute$ TrigRebound | Static$ True | TriggerDescription$ The first sorcery spell you cast from your hand each turn gains rebound. (Exile the spell as it resolves. At your next upkeep, you may cast that card from exile without paying its mana cost.)
+SVar:TrigRebound:DB$ Effect | RememberObjects$ TriggeredCard | StaticAbilities$ STRebound
+SVar:STRebound:Mode$ Continuous | Affected$ Card.IsRemembered | AffectedZone$ Stack | AddKeyword$ Rebound | Description$ That spell has rebound.
+SVar:X:Count$ThisTurnCast_Sorcery.wasCastFromYourHandByYou
+Oracle:The first sorcery spell you cast from your hand each turn gains rebound. (Exile the spell as it resolves. At your next upkeep, you may cast that card from exile without paying its mana cost.)

@@ -1,0 +1,9 @@
+Name:Smugglers Passage
+ManaCost:no cost
+Types:Land
+A:AB$ Mana | Cost$ T | Produced$ C | SpellDescription$ Add C.
+A:AB$ Effect | Cost$ 3 T Sac<1/CARDNAME> | ValidTgts$ Creature.powerLE2 | TgtPrompt$ Select target creature with power 2 or less | RememberObjects$ Targeted | ExileOnMoved$ Battlefield | StaticAbilities$ Unblockable | Triggers$ TrigDamage | SpellDescription$ Target creature with power 2 or less can't be blocked this turn. The next time it deals combat damage to a player this turn, draw two cards.
+SVar:Unblockable:Mode$ CantBlockBy | ValidAttacker$ Card.IsRemembered | Description$ This creature can't be blocked this turn.
+SVar:TrigDamage:Mode$ DamageDone | ValidSource$ Card.IsRemembered | ValidTarget$ Player | CombatDamage$ True | OneOff$ True | Execute$ TrigDraw | TriggerDescription$ The next time it deals combat damage to a player this turn, draw two cards.
+SVar:TrigDraw:DB$ Draw | Defined$ You | NumCards$ 2
+Oracle:T: Add 1.\n3, T, Sacrifice this: Target creature with power 2 or less can’t be blocked this turn. The next time it deals combat damage to a player this turn, draw two cards.

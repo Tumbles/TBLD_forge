@@ -1,36 +1,6 @@
 # Cards that can't be scripted yet: "Name | reason". The pool tool shows them as blocked and leaves them out of
 # its to-do lists. Remove a line once the reason is gone (the mechanic exists, or Brett fixed the card).
-Stomping Slabs | Needs a custom script: reveal seven in random order, draw otherwise, the card goes to the bottom
-Zada Hedron Grinder | Brett's data: type line "Legendary Creature - Goblin 4"
-Indebted Spirit | Brett's data: type "Enhantment"
-Eater of Virtue | Brett's data: type "Legnedary"
-Bludgeon | Brett's data: type "sorcery" in lower case
-Elvish Eulogist | Shift (TBLD face-down mechanic, not in the engine yet)
-Warpspeed | Upload (TBLD mechanic, not in the engine yet)
-Ancestral Communion | Needs a custom draw replacement ("if you would draw one or more cards, draw three instead")
-Cast Through Time | Giving rebound to the first sorcery from hand each turn needs testing in the engine
-Higure the Still Wind | Searching a card into exile face down and using ninjutsu from there needs custom work
-Nix | Needs a check of mana spent against mana value
-Watertrap Weaver | "Pay 1U any number of times, when you do" needs custom work
-Tainted Pact | Exiling until two cards share a name or you stop needs custom work
-Thieving Sprite | Revealing X cards, exiling one until it leaves and casting it needs custom work
-Gorger Wurm | Devour X plus X more counters needs custom work
-Shadow Guildmage | Brett's data: cost "U/UB/B" (probably U/B U/B)
-Steelarm Outfitter | "Attach any number of Equipment you control to another target creature" (choosing any number of Equipment) is not scripted; Arm itself now exists (token tbld_c_a_weapon_equip2)
-Complex Sprawl | Upload (TBLD mechanic, not in the engine yet)
-Assimilator Slime | gaining another card's colors, creature types and abilities (copy-like effect) is not supported yet
-Sifara Sunborn | "face down creature spell" needs Shift/face-down casting, which the engine lacks; it can't be confirmed working yet
-Nahiri Furious Lithomancer | Activating an Equipment's equip ability from a trigger (like Spirited, not in the engine yet)
-Grand Library of Paliano | Modified voting (TBLD mechanic, not in the engine yet)
-Curse of Uncertainty | targets chosen at random (not in the engine)
-Pillar of the Paruns | "or to activate an emblem's ability" mana restriction not expressible; untestable
-Nyxflare | its mana can't be used to pay generic mana costs, and Forge's mana restrictions can't say that
-Primordial Embrace | entwined, the creature it sacrifices is read without the +1/+1 counter its first mode put on it (draws 6, not 7); the engine's last-known power lags counters put in the same resolution
-Smugglers Passage | "T: Add 1." adds a generic-mana symbol, which can't be produced; Brett to say whether it means C
-Tithe Drinker | "Whenever you extort" isn't an event the engine has (extort is a built-in trigger)
-Vessel Drone | "you may put two cards an opponent owns from exile into their graveyard" is ambiguous when fewer than two are exiled (same as the Crumbling lands)
 Bad Moon Rising | Back face Coven of the Pale Dusk has no picture
 ??? | No picture
 Mox Lazotep | No picture
 Swarmhost Drone | No picture
-Chromejunky | "This has all abilities of the card exiled by it": Forge can't give a card another card's keywords, static abilities and replacement effects

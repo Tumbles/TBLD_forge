@@ -1,0 +1,9 @@
+Name:Stomping Slabs
+ManaCost:1 R
+Types:Sorcery
+A:SP$ Dig | DigNum$ 7 | Reveal$ True | RememberRevealed$ True | ChangeNum$ 0 | DestinationZone2$ Library | LibraryPosition2$ -1 | RestRandomOrder$ True | SubAbility$ DBDamage | SpellDescription$ Reveal the top seven cards of your library, then put those cards on the bottom of your library in a random order. If a card named Stomping Slabs was revealed this way, this deals 7 damage to any target. Otherwise, draw a card.
+SVar:DBDamage:DB$ DealDamage | NumDmg$ 7 | ValidTgts$ Any | ConditionDefined$ Remembered | ConditionPresent$ Card.namedStomping Slabs | ConditionCompare$ GE1 | SubAbility$ DBDraw
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 1 | ConditionDefined$ Remembered | ConditionPresent$ Card.namedStomping Slabs | ConditionCompare$ EQ0 | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True | SubAbility$ DBBottom
+SVar:DBBottom:DB$ ChangeZone | Defined$ Self | Origin$ Stack | Destination$ Library | LibraryPosition$ -1
+Oracle:Reveal the top seven cards of your library, then put those cards on the bottom of your library in a random order. If a card named Stomping Slabs was revealed this way, this deals 7 damage to any target. Otherwise, draw a card.\nPut this on the bottom of your library.

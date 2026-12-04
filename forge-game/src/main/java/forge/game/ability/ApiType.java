@@ -210,6 +210,7 @@ public enum ApiType {
     Upload (UploadEffect.class),
     Download (DownloadEffect.class),
     Journey (JourneyEffect.class),
+    Extorted (ExtortedEffect.class),
     Unattach (UnattachEffect.class),
     UnlockDoor (UnlockDoorEffect.class),
     Untap (UntapEffect.class),

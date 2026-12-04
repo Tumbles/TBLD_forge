@@ -1,0 +1,12 @@
+Name:Tainted Pact
+ManaCost:1 B
+Types:Flash Sorcery
+A:SP$ Repeat | RepeatSubAbility$ DBRepeat | MaxRepeat$ LibSize | RepeatCheckSVar$ Pair | RepeatSVarCompare$ EQ0 | RepeatOptional$ True | SubAbility$ DBHand | StackDescription$ SpellDescription | SpellDescription$ Exile cards from the top of your library until you exile two nonbasic cards with the same name or you choose to stop. If you choose to stop, put one of the exiled cards into your hand.
+SVar:DBRepeat:DB$ Bookkeeping | RememberObjects$ Imprinted | SubAbility$ DBForget
+SVar:DBForget:DB$ Cleanup | ClearImprinted$ True | SubAbility$ DBExile
+SVar:DBExile:DB$ Dig | Defined$ You | DigNum$ 1 | ChangeNum$ All | DestinationZone$ Exile | Imprint$ True
+SVar:DBHand:DB$ ChangeZone | Origin$ Exile | Destination$ Hand | ChangeType$ Card.IsRemembered,Card.IsImprinted | ChangeNum$ 1 | Hidden$ True | Mandatory$ True | ConditionCheckSVar$ Pair | ConditionSVarCompare$ EQ0 | ConditionPresent$ Card.YouOwn | ConditionZone$ Library | ConditionCompare$ GE1 | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True | ClearImprinted$ True
+SVar:Pair:Imprinted$Valid Card.nonBasic+sharesNameWith Remembered
+SVar:LibSize:Count$ValidLibrary Card.YouOwn
+Oracle:Exile cards from the top of your library until you exile two nonbasic cards with the same name or you choose to stop. If you choose to stop, put one of the exiled cards into your hand.

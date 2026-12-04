@@ -181,8 +181,17 @@ public class SacrificeEffect extends SpellAbilityEffect {
                         }
                     }
                 } else {
+                    // TBLD (Primordial Embrace): CurrentLKI$ True remembers the sacrificed permanents as they are now,
+                    // with counters an earlier part of the same spell put on them (the battlefield's last state is
+                    // taken before the spell resolves)
+                    final Map<Card, Card> current = new java.util.HashMap<>();
+                    if (sa.hasParam("CurrentLKI")) {
+                        for (Card c : choosenToSacrifice) {
+                            current.put(c, CardCopyService.getLKICopy(c));
+                        }
+                    }
                     for (Card sac : game.getAction().sacrifice(choosenToSacrifice, sa, true, params)) {
-                        Card lKICopy = zoneMovements.getLastStateBattlefield().get(sac);
+                        Card lKICopy = current.containsKey(sac) ? current.get(sac) : zoneMovements.getLastStateBattlefield().get(sac);
                         if (sa.isKeyword(Keyword.DEVOUR)) {
                             host.addDevoured(lKICopy);
                             final Map<AbilityKey, Object> runParams = AbilityKey.newMap();

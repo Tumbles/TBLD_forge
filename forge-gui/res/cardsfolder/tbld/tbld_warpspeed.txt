@@ -1,0 +1,10 @@
+Name:Warpspeed
+ManaCost:2 G
+Types:Flash Sorcery
+A:SP$ DigUntil | UntilEach$ Land,Card.nonLand | RememberRevealed$ True | NoMoveRevealed$ True | SubAbility$ DBChoose | SpellDescription$ Reveal cards from the top of your library until you reveal both a land card and a nonland card. Upload two cards revealed this way, and put the rest on the bottom of your library in a random order. Then you may put an uploaded land card you own into play.
+SVar:DBChoose:DB$ ChooseCard | Defined$ You | Choices$ Card.IsRemembered | ChoiceZone$ Library | Amount$ 2 | Mandatory$ True | ChoiceTitle$ Choose two revealed cards to upload | SubAbility$ DBUpload
+SVar:DBUpload:DB$ Upload | Defined$ ChosenCard | Origin$ Library | SubAbility$ DBBottom
+SVar:DBBottom:DB$ ChangeZoneAll | ChangeType$ Card.IsRemembered | Origin$ Library | Destination$ Library | LibraryPosition$ -1 | RandomOrder$ True | SubAbility$ DBPut
+SVar:DBPut:DB$ ChangeZone | Origin$ Exile | Destination$ Battlefield | ChangeType$ Land.uploaded+YouOwn | ChangeNum$ 1 | Hidden$ True | Optional$ True | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True | ClearChosenCard$ True
+Oracle:Reveal cards from the top of your library until you reveal both a land card and a nonland card. Upload two cards revealed this way, and put the rest on the bottom of your library in a random order. Then you may put an uploaded land card you own into play. (Exile them. Pay 2 during your turn to download an uploaded card into your hand.)

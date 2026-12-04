@@ -1,0 +1,9 @@
+Name:Tithe Drinker
+ManaCost:W B
+Types:Creature Vampire Noble
+PT:2/1
+K:Lifelink
+K:Extort
+T:Mode$ Extorted | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigBlood | TriggerDescription$ Whenever you extort, create a Blood token.
+SVar:TrigBlood:DB$ Token | TokenScript$ c_a_blood_draw | TokenOwner$ You
+Oracle:Lifelink\nExtort (Whenever you cast a spell, you may pay W/B. If you do, each opponent loses 1 life and you gain 1 life.)\nWhenever you extort, create a Blood token. (It’s an artifact with “1, T, Discard a card, Sacrifice this: Draw a card.”)

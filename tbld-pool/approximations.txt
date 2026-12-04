@@ -14,3 +14,4 @@ Tocatli Honor Guard | Missing its second ability: creatures don't lose haste (fo
 Augury Raven | Foretell costs U, as its picture says; the card XML says 1U.
 Deep-Sea Kraken | No hexproof, as its picture says; the card XML gives it hexproof.
 Eldrazi Skyspawner | Makes its Spawn token when it enters, as its picture says; the card XML says when you cast it.
+Smugglers Passage | "T: Add 1." adds C (Brett, 2026-12-03).

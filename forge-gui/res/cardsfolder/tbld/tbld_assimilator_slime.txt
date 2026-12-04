@@ -1,0 +1,8 @@
+Name:Assimilator Slime
+ManaCost:B
+Types:Creature Ooze
+PT:1/1
+A:AB$ ChangeZone | Cost$ 2 B | Origin$ Graveyard | Destination$ Exile | ValidTgts$ Creature | TgtPrompt$ Select target creature card in a graveyard | SorcerySpeed$ True | RememberChanged$ True | SubAbility$ DBCounter | SpellDescription$ Exile target creature card from a graveyard and put a +1/+1 counter on this. This gains the colors, creature types, and abilities of that card in addition to its other types and colors. Can't be activated at flash speed.
+SVar:DBCounter:DB$ PutCounter | Defined$ Self | CounterType$ P1P1 | CounterNum$ 1
+S:Mode$ Continuous | Affected$ Card.Self | AddColor$ RememberedColors | AddType$ RememberedCreatureTypes | GainsAllAbilitiesOf$ Card.IsRemembered | GainsAbilitiesOfZones$ Exile | Secondary$ True | Description$ This has the colors, creature types and abilities of the cards exiled with its ability.
+Oracle:2B: Exile target creature card from a graveyard and put a +1/+1 counter on this. This gains the colors, creature types, and abilities of that card in addition to its other types and colors. Can't be activated at flash speed.

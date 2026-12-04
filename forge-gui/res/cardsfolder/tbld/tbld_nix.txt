@@ -1,0 +1,8 @@
+Name:Nix
+ManaCost:U
+Types:Flash Sorcery
+A:SP$ Charm | Choices$ DBNoMana,DBLessMana
+SVar:DBNoMana:DB$ Counter | TargetType$ Spell | ValidTgts$ Card | TgtPrompt$ Select target spell | ConditionDefined$ Targeted | ConditionPresent$ Spell.ManaSpent EQ0 | SpellDescription$ Counter target spell if no mana was spent to cast it.
+SVar:DBLessMana:DB$ Counter | TargetType$ Spell | ValidTgts$ Card | TgtPrompt$ Select target spell | ConditionDefined$ Targeted | ConditionPresent$ Spell.ManaSpent LTX | SpellDescription$ Counter target spell if the amount of mana spent to cast it is less than that spell's mana value.
+SVar:X:Targeted$CardManaCost
+Oracle:Choose one -\n• Counter target spell if no mana was spent to cast it.\n• Counter target spell if the amount of mana spent to cast it is less than that spells mana value.

@@ -19,7 +19,7 @@ import forge.util.Localizer;
 
 public class ActivateAbilityEffect extends SpellAbilityEffect {
     public static final String[] OPTIONAL_PARAMS = {
-        "Defined", "ManaAbility", "Type", "Spirited",
+        "Defined", "ManaAbility", "Type", "Spirited", "Equip",
     };
 
     @Override
@@ -39,6 +39,10 @@ public class ActivateAbilityEffect extends SpellAbilityEffect {
 
     @Override
     public void resolve(SpellAbility sa) {
+        if (sa.hasParam("Equip")) {
+            resolveEquip(sa);
+            return;
+        }
         if (sa.hasParam("Spirited")) {
             resolveSpirited(sa);
             return;
@@ -114,6 +118,44 @@ public class ActivateAbilityEffect extends SpellAbilityEffect {
             }
         }
         p.getGame().getStack().add(copy);
+    }
+
+    /**
+     * TBLD (Nahiri Furious Lithomancer): the activating player may activate one of the equip abilities of the
+     * Equipment named by {@code Defined}, paying its cost, at any time (Brett, 2026-12-03: not only when equip
+     * could be activated normally).
+     */
+    private void resolveEquip(final SpellAbility sa) {
+        final Player p = sa.getActivatingPlayer();
+        for (final Card c : getDefinedCardsOrTargeted(sa)) {
+            final Card host = p.getGame().getCardState(c);
+            if (host == null || !host.isInPlay()) {
+                continue;
+            }
+            final List<SpellAbility> equips = Lists.newArrayList();
+            for (final SpellAbility ab : host.getSpellAbilities()) {
+                if (ab.isEquip()) {
+                    equips.add(ab);
+                }
+            }
+            if (equips.isEmpty()) {
+                continue;
+            }
+            final SpellAbility chosen = p.getController().chooseSingleSpellForEffect(equips, sa,
+                    "Choose an equip ability of " + host.getName() + " to activate", ImmutableMap.of());
+            if (chosen == null) {
+                continue;
+            }
+            final SpellAbility copy = chosen.copy(host, p, false);
+            copy.setRestrictions(new forge.game.spellability.SpellAbilityRestriction()); // any time: no sorcery-speed limit
+            copy.setActivatingPlayer(p);
+            if (!p.getController().isAI()) {
+                p.getController().playSaFromPlayEffect(copy);
+            } else if (!copy.usesTargeting() || p.getController().chooseTargetsFor(copy)) {
+                // the AI plays an ability only once its targets are chosen
+                p.getController().playChosenSpellAbility(copy);
+            }
+        }
     }
 
     private static boolean hasTargetingSub(final SpellAbility sa) {

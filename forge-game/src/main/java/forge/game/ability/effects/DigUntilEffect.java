@@ -127,6 +127,7 @@ public class DigUntilEffect extends SpellAbilityEffect {
             type = sa.getParam("Valid").split(",");
         }
 
+        final String[] untilEach = sa.hasParam("UntilEach") ? sa.getParam("UntilEach").split(",") : null;
         final boolean remember = sa.hasParam("RememberFound");
         final boolean imprint = sa.hasParam("ImprintFound");
 
@@ -174,6 +175,23 @@ public class DigUntilEffect extends SpellAbilityEffect {
                 if (restCMC != null) {
                     restCMC -= c.getCMC();
                     if (restCMC <= 0) {
+                        break;
+                    }
+                } else if (untilEach != null) {
+                    // TBLD (Warpspeed): reveal until a card of each listed type has been revealed
+                    for (final String each : untilEach) {
+                        if (found.stream().noneMatch(f -> f.isValid(each, sa.getActivatingPlayer(), host, sa))
+                                && c.isValid(each, sa.getActivatingPlayer(), host, sa)) {
+                            found.add(c);
+                            if (remember) {
+                                host.addRemembered(c);
+                            }
+                            break;
+                        }
+                    }
+                    final CardCollection soFar = found;
+                    if (java.util.Arrays.stream(untilEach).allMatch(each -> soFar.stream()
+                            .anyMatch(f -> f.isValid(each, sa.getActivatingPlayer(), host, sa)))) {
                         break;
                     }
                 } else if (c.isValid(type, sa.getActivatingPlayer(), host, sa)) {

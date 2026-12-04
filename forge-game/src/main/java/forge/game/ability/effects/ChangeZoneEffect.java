@@ -697,6 +697,9 @@ public class ChangeZoneEffect extends SpellAbilityEffect {
                 if (sa.hasParam("FaceDown")) {
                     gameCard.turnFaceDown(true);
                     CardFactoryUtil.setFaceDownState(gameCard, sa);
+                } else if (sa.hasParam("TbldFromExile") && gameCard.isFaceDown()) {
+                    // TBLD (Higure the Still Wind): a card put into play from face-down exile enters face up
+                    gameCard.forceTurnFaceUp();
                 }
 
                 movedCard = game.getAction().moveTo(gameCard.getController().getZone(destination), gameCard, sa, moveParams);
@@ -1534,6 +1537,10 @@ public class ChangeZoneEffect extends SpellAbilityEffect {
                     game.getTriggerHandler().runTrigger(TriggerType.Championed, runParams, false);
                 }
 
+                if (sa.hasParam("TbldNinjutsuFromExile") && movedCard.isInZone(ZoneType.Exile)) {
+                    // TBLD Higure: its owner may activate its ninjutsu abilities while it remains exiled
+                    movedCard.setNinjutsuFromExile(true);
+                }
                 if (remember) {
                     source.addRemembered(movedCard);
                     // addRememberedFromCardState ?

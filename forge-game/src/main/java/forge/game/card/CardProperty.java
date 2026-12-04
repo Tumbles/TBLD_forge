@@ -1818,6 +1818,16 @@ public class CardProperty {
             if (!original.getType().isCreature() || !original.getColor().isColorless()) {
                 return false;
             }
+        } else if (property.equals("indomitable")) {
+            // TBLD: indomitable ("can't be blocked by creatures with power 2 or less") is a static ability, not a keyword
+            if (card.getStaticAbilities().stream().noneMatch(st -> st.checkMode(forge.game.staticability.StaticAbilityMode.CantBlockBy)
+                    && st.getParamOrDefault("Description", "").startsWith("Indomitable"))) {
+                return false;
+            }
+        } else if (property.equals("ninjutsuFromExile")) {
+            if (!card.isNinjutsuFromExile()) {
+                return false;
+            }
         } else if (property.equals("uploaded")) {
             if (!card.isUploaded()) {
                 return false;

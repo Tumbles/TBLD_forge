@@ -447,6 +447,14 @@ public class AbilityManaPart implements java.io.Serializable {
                 return !sa.isSpell() || !sa.getHostCard().isCreature();
             }
 
+            // TBLD (Pillar of the Paruns): "or to activate an emblem's ability"
+            if (restriction.equals("EmblemAbility")) {
+                if (!sa.isSpell() && sa.getHostCard() != null && sa.getHostCard().isEmblem()) {
+                    return true;
+                }
+                continue;
+            }
+
             if (restriction.equals("CantCastNonArtifactSpells")) {
                 return !sa.isSpell() || sa.getHostCard().isArtifact();
             }

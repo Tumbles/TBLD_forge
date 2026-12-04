@@ -1,0 +1,8 @@
+Name:Chromejunky
+ManaCost:1 W
+Types:Artifact Creature Human
+PT:2/2
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigExile | TriggerDescription$ When this enters, exile target nonland artifact until this leaves play.
+SVar:TrigExile:DB$ ChangeZone | ValidTgts$ Artifact.nonLand | TgtPrompt$ Select target nonland artifact | Origin$ Battlefield | Destination$ Exile | Duration$ UntilHostLeavesPlay
+S:Mode$ Continuous | Affected$ Card.Self | GainsAllAbilitiesOf$ Card.ExiledWithSource | GainsAbilitiesOfZones$ Exile | Description$ This has all abilities of the card exiled by it. (Creatures cannot be attached to other permanents.)
+Oracle:When this enters, exile target nonland artifact until this leaves play.\nThis has all abilities of the card exiled by it. (Creatures cannot be attached to other permanents.)

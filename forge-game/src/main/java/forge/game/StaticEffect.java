@@ -267,12 +267,12 @@ public class StaticEffect {
                 // remove keywords
                 boolean abilitiesChanged = false;
                 if (hasParam("AddKeyword") || hasParam("RemoveKeyword")
-                        || hasParam("ShareRememberedKeywords") || hasParam("RemoveAllAbilities") || hasParam("RemoveNonManaAbilities")) {
+                        || hasParam("ShareRememberedKeywords") || hasParam("GainsAllAbilitiesOf") || hasParam("RemoveAllAbilities") || hasParam("RemoveNonManaAbilities")) {
                     abilitiesChanged |= affectedCard.removeChangedCardKeywords(getTimestamp(), ability.getId(), false);
                 }
 
                 // remove abilities
-                if (hasParam("AddAbility") || hasParam("GainsAbilitiesOf")
+                if (hasParam("AddAbility") || hasParam("GainsAbilitiesOf") || hasParam("GainsAllAbilitiesOf")
                         || hasParam("GainsAbilitiesOfDefined") || hasParam("GainsTriggerAbsOf")
                         || hasParam("AddTrigger") || hasParam("AddStaticAbility")
                         || hasParam("AddReplacementEffect") || hasParam("RemoveAllAbilities") || hasParam("RemoveNonManaAbilities")

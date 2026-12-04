@@ -95,6 +95,7 @@ public enum TriggerType {
     Forage(TriggerForage.class),
     Foretell(TriggerForetell.class),
     Downloaded(TriggerDownloaded.class),
+    Extorted(TriggerExtorted.class),
     FullyUnlock(TriggerFullyUnlock.class),
     GiveGift(TriggerGiveGift.class),
     Immediate(TriggerImmediate.class),

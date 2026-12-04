@@ -1082,6 +1082,8 @@ public class CardFactoryUtil {
             AbilitySub gainLifeSA = (AbilitySub) AbilityFactory.getAbility(gainLifeStr, card);
             loseLifeSA.setSVar("AFLifeLost", "Number$0");
             loseLifeSA.setSubAbility(gainLifeSA);
+            // TBLD: "whenever you extort" (Tithe Drinker) triggers once the extort cost was paid
+            gainLifeSA.setSubAbility((AbilitySub) AbilityFactory.getAbility("DB$ Extorted", card));
             loseLifeSA.setIntrinsic(intrinsic);
 
             final Trigger parsedTrigger = TriggerHandler.parseTrigger(extortTrigger, card, intrinsic);
@@ -3267,6 +3269,17 @@ public class CardFactoryUtil {
                     "| SpellDescription$ (" + inst.getReminderText() + ")";
 
             SpellAbility sa = AbilityFactory.getAbility(effect, card);
+            sa.setIntrinsic(intrinsic);
+            inst.addSpellAbility(sa);
+
+            // TBLD (Higure the Still Wind): the same ninjutsu from exile, for a card Higure exiled
+            effect = "AB$ ChangeZone | Cost$ " + manacost +
+                    " Return<1/Creature.attacking+unblocked/unblocked attacker> " +
+                    "| PrecostDesc$ " + desc + " | CostDesc$ " + ManaCostParser.parse(manacost) +
+                    "| ActivationZone$ Exile | Origin$ Exile | IsPresent$ Card.Self+ninjutsuFromExile | PresentZone$ Exile" +
+                    "| Destination$ Battlefield | Defined$ Self | Secondary$ True | TbldFromExile$ True " +
+                    "| SpellDescription$ (" + inst.getReminderText() + ")";
+            sa = AbilityFactory.getAbility(effect, card);
             sa.setIntrinsic(intrinsic);
             inst.addSpellAbility(sa);
 

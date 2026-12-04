@@ -1,0 +1,11 @@
+Name:Shadow Guildmage
+ManaCost:UB UB
+Types:Creature Human Wizard
+PT:2/2
+A:AB$ Effect | Cost$ 3 U T | ValidTgts$ Creature.YouCtrl | TgtPrompt$ Select target creature you control | RememberObjects$ Targeted | Triggers$ TrigAttack | SpellDescription$ When target creature you control attacks this turn, create a tapped and attacking token that's a copy of it.
+SVar:TrigAttack:Mode$ Attacks | ValidCard$ Card.IsRemembered | OneOff$ True | Execute$ TrigCopy | TriggerDescription$ When the chosen creature attacks this turn, create a tapped and attacking token that's a copy of it.
+SVar:TrigCopy:DB$ CopyPermanent | Defined$ TriggeredAttackerLKICopy | TokenTapped$ True | TokenAttacking$ True
+A:AB$ PeekAndReveal | Cost$ B T | ValidTgts$ Opponent | TgtPrompt$ Select target opponent | Defined$ Targeted | PeekAmount$ 1 | NoPeek$ True | SubAbility$ DBMill | SpellDescription$ Target opponent reveals the top card of their library. You may have them mill three cards.
+SVar:DBMill:DB$ ImmediateTrigger | OptionalDecider$ You | RememberObjects$ Targeted | Execute$ DBDoMill | TriggerDescription$ You may have them mill three cards.
+SVar:DBDoMill:DB$ Mill | Defined$ DelayTriggerRemembered | NumCards$ 3
+Oracle:3U, T: When target creature you control attacks this turn, create a tapped and attacking token that’s a copy of it.\nB, T: Target opponent reveals the top card of their library. You may have them mill three cards.

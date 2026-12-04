@@ -2601,6 +2601,36 @@ Type=Custom_Set
 2637 R Wild Encounter
 2638 R Wish Upon a Star
 2639 R Zelvika the Neuromancer
+2640 R Ancestral Communion
+2641 R Bludgeon
+2642 U Cast Through Time
+2643 R Complex Sprawl
+2644 U Eater of Virtue
+2645 U Elvish Eulogist
+2646 U Gorger Wurm
+2647 R Grand Library of Paliano
+2648 U Higure the Still Wind
+2649 C Indebted Spirit
+2650 U Nix
+2651 R Nyxflare
+2652 U Pillar of the Paruns
+2653 R Shadow Guildmage
+2654 R Sifara Sunborn
+2655 R Smugglers Passage
+2656 R Steelarm Outfitter
+2657 U Stomping Slabs
+2658 U Tainted Pact
+2659 U Thieving Sprite
+2660 U Tithe Drinker
+2661 R Vessel Drone
+2662 R Warpspeed
+2663 U Watertrap Weaver
+2664 C Zada Hedron Grinder
+2665 R Assimilator Slime
+2666 R Chromejunky
+2667 R Curse of Uncertainty
+2668 R Nahiri Furious Lithomancer
+2669 R Primordial Embrace
 F1 L Forest
 F2 L Forest
 F3 L Forest

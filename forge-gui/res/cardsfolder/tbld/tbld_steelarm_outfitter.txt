@@ -1,0 +1,9 @@
+Name:Steelarm Outfitter
+ManaCost:W W
+Types:Creature Dwarf Artificer
+PT:2/2
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigCharm | TriggerDescription$ When this enters, choose one —
+SVar:TrigCharm:DB$ Charm | Choices$ DBAttach,DBArm
+SVar:DBAttach:DB$ Attach | ValidTgts$ Creature.Other | TgtPrompt$ Select another target creature | Object$ Valid Equipment.YouCtrl | Optional$ True | SpellDescription$ Attach any number of Equipment you control to another target creature.
+SVar:DBArm:DB$ Token | ValidTgts$ Creature.Other | TgtPrompt$ Select another target creature | TokenScript$ tbld_c_a_weapon_equip2 | TokenOwner$ You | AttachedTo$ Targeted | SpellDescription$ Arm another target creature. (Create an Equipment token attached to it with equip 2 and "Equipped creature gets +1/+1.")
+Oracle:When this enters, choose one —\n• Attach any number of Equipment you control to another target creature.\n• Arm another target creature. (Create an Equipment token attached to it with equip 2 and “Equipped creature gets +1/+1.”)

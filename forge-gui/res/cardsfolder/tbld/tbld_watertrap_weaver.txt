@@ -1,0 +1,17 @@
+Name:Watertrap Weaver
+ManaCost:U
+Types:Creature Merfolk Wizard
+PT:1/1
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigReset | TriggerDescription$ When this enters, you may pay 1U any number of times. When you do, put that many +1/+1 counters on this, then tap that many target permanents and put a stun counter on each one.
+SVar:TrigReset:DB$ StoreSVar | SVar$ Times | Type$ Number | Expression$ 0 | SubAbility$ DBRepeat
+SVar:DBRepeat:DB$ Repeat | RepeatSubAbility$ DBPay | RepeatCheckSVar$ Paid | RepeatSVarCompare$ EQ1 | MaxRepeat$ 99 | SubAbility$ DBWhen
+SVar:DBPay:DB$ StoreSVar | SVar$ Paid | Type$ Number | Expression$ 0 | SubAbility$ DBTry
+SVar:DBTry:DB$ StoreSVar | SVar$ Paid | Type$ Number | Expression$ 1 | UnlessCost$ 1 U | UnlessPayer$ You | UnlessSwitched$ True | SubAbility$ DBAdd
+SVar:DBAdd:DB$ StoreSVar | SVar$ Times | Type$ CountSVar | Expression$ Times/Plus.Paid
+SVar:DBWhen:DB$ ImmediateTrigger | ConditionCheckSVar$ Times | ConditionSVarCompare$ GE1 | Execute$ TrigCounters | TriggerDescription$ Put that many +1/+1 counters on this, then tap that many target permanents and put a stun counter on each one.
+SVar:TrigCounters:DB$ PutCounter | Defined$ Self | CounterType$ P1P1 | CounterNum$ Times | SubAbility$ DBTap
+SVar:DBTap:DB$ Tap | ValidTgts$ Permanent | TgtPrompt$ Select target permanents | TargetMin$ Times | TargetMax$ Times | SubAbility$ DBStun
+SVar:DBStun:DB$ PutCounter | Defined$ Targeted | CounterType$ STUN | CounterNum$ 1
+SVar:Times:Number$0
+SVar:Paid:Number$0
+Oracle:When this enters, you may pay 1U any number of times. When you do, put that many +1/+1 counters on this, then tap that many target permanents and put a stun counter on each one. (If a permanent with a stun counter would become untapped, remove one from it instead.)

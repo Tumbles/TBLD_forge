@@ -1,0 +1,6 @@
+Name:Ancestral Communion
+ManaCost:4 U U U
+Types:Enchantment
+R:Event$ DrawCards | ActiveZones$ Battlefield | ValidPlayer$ You | ReplaceWith$ DrawThree | Description$ If you would draw one or more cards, draw three cards instead.
+SVar:DrawThree:DB$ Draw | Defined$ You | NumCards$ 3
+Oracle:If you would draw one or more cards, draw three cards instead.

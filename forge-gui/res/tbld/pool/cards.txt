@@ -1911,7 +1911,7 @@ tags=ADDED NEW
 
 [Bludgeon]
 cost=1R
-type=sorcery
+type=Sorcery
 text=Target creature you control gets +2/+0 and gains trample this turn. It fights up to one target creature you don’t control.
 rarity=Rare
 color=R
@@ -3122,7 +3122,7 @@ rarity=Rare
 color=U
 
 [Complex Sprawl]
-type=Land // Flash Sorcery
+type=Land // Sorcery
 text=This enters tapped.\nT: Add W.\n1, T: Add one mana of any color.\n---\nLook at the top four cards of your library and upload one of them. Put the rest on the bottom of your library in a random order. (Exile it. Pay 2 during your turn to download an uploaded card into your hand.)
 rarity=Rare
 color=W
@@ -5172,7 +5172,7 @@ tags=CHANGED NEW RAMP
 
 [Eater of Virtue]
 cost=1
-type=Legnedary Artifact - Equipment
+type=Legendary Artifact - Equipment
 text=Whenever equipped creature dies, exile it.\nEquipped creature gets +2/+0.\nAs long as a card exiled with this has flying, equipped creature has flying. The same is true for first strike, double strike, deathtouch, haste, hexproof, indestructible, lifelink, menace, reach, trample, vigilance, prowess, and indomitable.\nEquip 1
 rarity=Uncommon
 color=C
@@ -9226,7 +9226,7 @@ color=R
 
 [Indebted Spirit]
 cost=W
-type=Enhantment Creature - Spirit
+type=Enchantment Creature - Spirit
 pt=1/1
 text=Bestow 2W (If you cast this for its bestow cost, it’s an Aura spell with enchant creature. It becomes a creature again if it’s not attached to a creature.)\nAfterlife 1 (When this dies, create a 1/1 white Spirit token with flying.)\nEnchanted creature gets +1/+1 and has afterlife 1.
 rarity=Common
@@ -17724,7 +17724,7 @@ rarity=Rare
 color=B
 
 [Shadow Guildmage]
-cost=U/UB/B
+cost=U/BU/B
 type=Creature - Human Wizard
 pt=2/2
 text=3U, T: When target creature you control attacks this turn, create a tapped and attacking token that’s a copy of it.\nB, T: Target opponent reveals the top card of their library. You may have them mill three cards.
@@ -19210,7 +19210,7 @@ color=MUR
 [Steelarm Outfitter]
 cost=WW
 type=Creature - Dwarf Artificer
-pt=2/1
+pt=2/2
 text=When this enters, choose one —\n• Attach any number of Equipment you control to another target creature.\n• Arm another target creature. (Create an Equipment token attached to it with equip 2 and “Equipped creature gets +1/+1.”)
 rarity=Rare
 color=W
@@ -23138,7 +23138,7 @@ tags=PLUSCOUNTER ANGEL
 
 [Zada Hedron Grinder]
 cost=3R
-type=Legendary Creature - Goblin 4
+type=Legendary Creature - Goblin
 pt=3/3
 text=Whenever you cast a sorcery spell that targets only this, copy it for each other creature you control that the spell could target. Each copy targets a different one of those creatures.
 rarity=Common

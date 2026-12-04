@@ -1,0 +1,6 @@
+Name:Bludgeon
+ManaCost:1 R
+Types:Sorcery
+A:SP$ Pump | ValidTgts$ Creature.YouCtrl | TgtPrompt$ Select target creature you control | NumAtt$ +2 | KW$ Trample | SubAbility$ DBFight | SpellDescription$ Target creature you control gets +2/+0 and gains trample this turn. It fights up to one target creature you don't control.
+SVar:DBFight:DB$ Fight | Defined$ ParentTarget | ValidTgts$ Creature.YouDontCtrl | TgtPrompt$ Select up to one target creature you don't control | TargetMin$ 0 | TargetMax$ 1
+Oracle:Target creature you control gets +2/+0 and gains trample this turn. It fights up to one target creature you don’t control.

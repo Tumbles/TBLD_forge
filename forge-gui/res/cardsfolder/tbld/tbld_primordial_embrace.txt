@@ -1,0 +1,11 @@
+Name:Primordial Embrace
+ManaCost:1 G
+Types:Sorcery
+K:Entwine:2 G
+A:SP$ Charm | Choices$ DBCounters,DBSacrifice
+SVar:DBCounters:DB$ PutCounterAll | ValidCards$ Creature.YouCtrl | CounterType$ P1P1 | CounterNum$ 1 | SpellDescription$ Put a +1/+1 counter on each creature you control.
+SVar:DBSacrifice:DB$ Sacrifice | Defined$ You | SacValid$ Creature | SacMessage$ creature | RememberSacrificed$ True | CurrentLKI$ True | SubAbility$ DBDraw | SpellDescription$ Sacrifice a creature, then draw cards equal to its power.
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ X | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+SVar:X:RememberedLKI$CardPower
+Oracle:Choose one —\n• Put a +1/+1 counter on each creature you control.\n• Sacrifice a creature, then draw cards equal to its power.\nEntwine 2G (Choose both if you pay the entwine cost.)

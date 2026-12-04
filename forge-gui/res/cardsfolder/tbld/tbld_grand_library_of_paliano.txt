@@ -1,0 +1,8 @@
+Name:Grand Library of Paliano
+ManaCost:no cost
+Types:Legendary Land
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigVote | TriggerDescription$ When this enters, your opponents vote to choose a player. The chosen player draws a card. (Voting starts with the player to your left. You break ties.)
+SVar:TrigVote:DB$ Vote | Defined$ Opponent | VotePlayer$ Player | TieBreaker$ You | VoteSubAbility$ DBDraw
+SVar:DBDraw:DB$ Draw | Defined$ Remembered | NumCards$ 1
+A:AB$ Mana | Cost$ T | Produced$ Any | PlayerOfYourChoice$ True | SpellDescription$ Choose a player. That player adds one mana of any color of their choice.
+Oracle:When this enters, your opponents vote to choose a player. The chosen player draws a card. (Voting starts with the player to your left. You break ties.)\nT: Choose a player. That player adds one mana of any color of their choice.
