@@ -444,6 +444,15 @@ function review(args) {
         discard(patch, b.id); save(patch);
         return send(res, 200, { ok: true });
       }
+      if (req.method === "POST" && (u.pathname === "/api/stage" || u.pathname === "/api/launch")) {
+        const cmd = u.pathname.slice(5), run = (c, a, cwd) => { const r = spawnSync(c, a, { cwd, encoding: "utf8", maxBuffer: 64e6, windowsHide: true }); return (r.stdout ?? "") + (r.stderr ?? ""); };
+        const out = [run(process.execPath, [path.join(HERE, "patch.mjs"), cmd], ROOT)];
+        if (cmd === "launch" && /launched\./.test(out[0])) { // the standing rule: finished work is committed and pushed
+          out.push("\n--- commit and push ---\n" + run("git", ["add", "forge-gui/res/tbld", "tbld-pool"], ROOT) + run("git", ["commit", "-m", "Card patch launched from the review page"], ROOT) + run("git", ["push"], ROOT));
+        }
+        const text = out.join("").replace(/\x1b\[[0-9;]*m/g, "");
+        return send(res, 200, { output: text, needsReading: (/NEEDS TRANSCRIPTION \((\d+)\)/.exec(text) ?? [])[1] ?? 0 });
+      }
       send(res, 404, "not found", "text/plain");
     } catch (e) { send(res, 500, { error: e.message }); }
   });

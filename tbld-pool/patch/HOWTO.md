@@ -9,11 +9,11 @@ You change the pool with pictures only. You never edit the card XML. Claude keep
    - a card to remove: a text file (any name ending in .txt) with one card name per line. Or just tell Claude "remove Card Name".
    Drop can be filled from anywhere Dropbox runs. Claude empties it when it picks the files up.
 
-2. STAGE (tell Claude: "stage the drop")
-   Claude reads each picture, finds out whether the card is new, an edit of a card already in the pool (even if you renamed it) or a removal, and adds it to the PENDING PATCH. Nothing in the game changes yet, with one exception: pictures that change only the art (the card's text is the same) and new basic land arts need no review and are applied right away, the same minute.
+2. STAGE (on the review page, press "Stage the drop")
+   The page runs the staging: it reads each picture (a picture of a card with text that has never been read needs Claude first: the page says so, and you ask Claude to "read the new pictures"),  finds out whether the card is new, an edit of a card already in the pool (even if you renamed it) or a removal, and adds it to the PENDING PATCH. Nothing in the game changes yet, with one exception: pictures that change only the art (the card's text is the same) and new basic land arts need no review and are applied right away, the same minute.
 
-3. REVIEW (tell Claude: "show me the patch")
-   Only changes to a card's text, new cards and removals wait here. A page opens at http://localhost:8765/ with one block per change: the picture (now and proposed), the old text and the proposed text with the changed words marked, and an Approve box.
+3. REVIEW (the page at http://localhost:8765/; if it is not running, ask Claude to open it)
+   Only changes to a card's text, new cards and removals wait here. The page has one block per change: the picture (now and proposed), the old text and the proposed text with the changed words marked, and an Approve box.
    - Tick Approve for what is right. "Approve all shown" ticks everything in view.
    - A misread word? Click "Edit the proposed text", fix it, tick Approve again.
    - Claude matched it to the wrong card, or called an edit a new card? Type the right card's name in "Matched to" and press Set (empty = a new card).
@@ -21,8 +21,8 @@ You change the pool with pictures only. You never edit the card XML. Claude keep
    - Items marked NEEDS CLAUDE (double-faced, split and adventure cards, tokens, emblems) are not handled by the page yet; Claude does those with you.
    - What you leave unticked stays in the pending patch for the next one.
 
-4. LAUNCH (tell Claude: "launch the patch")
-   Everything approved is applied at once: the card XML, the pictures, the game's pool, the site's card list. Claude then tells you what changed and which cards now need their abilities rewritten (a card whose text changed keeps its old script until it is scripted again; that is a separate job, on request).
+4. LAUNCH (on the review page, press "Launch approved changes"; it asks you to confirm)
+   Everything ticked is applied at once, then committed and pushed: the card XML, the pictures, the game's pool, the site's card list. The page shows what happened. Ask Claude afterwards for anything that needs a game restart or which cards now need their abilities rewritten (a card whose text changed keeps its old script until it is scripted again; that is a separate job, on request).
    A launched patch is kept in "Archive\patch-N", with the XML as it was before, so it can be rolled back.
 
 WHERE THINGS ARE

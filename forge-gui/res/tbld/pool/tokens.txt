@@ -879,7 +879,7 @@ color=W
 related=Captains Claws
 
 [Lanterns Lift]
-type=Enchantment - Aura
+type=Token Enchantment
 text=Enchant creature\nEnchanted creature gets +1/+1 and has flying.\nIf this would be put into a graveyard from anywhere, exile it instead.
 color=U
 related=Lantern Bearer
