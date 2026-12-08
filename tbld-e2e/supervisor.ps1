@@ -1,14 +1,12 @@
-# Supervisor for the TBLD game servers: 8095 (site matches, with the secret) and 8091 (playtest table),\n# plus the site's Postgres (5432) and the site itself (3000), so a reboot brings the whole stack back.
+# Supervisor for the TBLD playtest game server on this PC (port 8091), so a reboot brings it back.
 # Run it once:  powershell -ExecutionPolicy Bypass -File tbld-e2e\supervisor.ps1
 # That registers a per-user scheduled task that starts the supervisor at every logon, and starts it now.
 #
 # What it does
-#  - Keeps both servers running (restarts a crashed one), hidden, from the jar C:\Users\Tumbles\tools\tbld-online\tbld-server.jar.
-#  - Deploy = copy a new jar to C:\Users\Tumbles\tools\tbld-online\drop\tbld-server.new.jar. When the site server has no
-#    match in progress (/internal/health) and nobody is connected to 8091, the old jar becomes tbld-server.previous.jar,
-#    the new one takes its place and both servers restart.
-#  - GAME_SERVER_SECRET is read from the site's apps\web\.env here, at run time, held in memory and in the 8095
-#    process's environment only. It is never written to a file or a log.
+#  - Keeps the server running (restarts a crashed one), hidden, from the jar C:\Users\Tumbles\tools\tbld-online\tbld-server.jar.
+#  - Deploy = copy a new jar to C:\Users\Tumbles\tools\tbld-online\drop\tbld-server.new.jar. When nobody is connected to 8091,
+#    the old jar becomes tbld-server.previous.jar, the new one takes its place and the server restarts.
+#    (The live site runs its own game server on the VPS; this one is only the playtest table.)
 # Log: C:\Users\Tumbles\tools\tbld-online\supervisor.log
 param([switch]$Run)
 $ErrorActionPreference = 'Stop'
@@ -18,7 +16,6 @@ $dir = 'C:\Users\Tumbles\tools\tbld-online'
 $drop = Join-Path $dir 'drop'
 $jar = Join-Path $dir 'tbld-server.jar'
 $java = 'C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot\bin\java.exe'
-$envFile = Join-Path $repo '..\tumbledmtg\apps\web\.env'
 $taskName = 'TBLD game server supervisor'
 $log = Join-Path $dir 'supervisor.log'
 
@@ -40,12 +37,7 @@ if (-not $Run) {
 $mutex = New-Object System.Threading.Mutex($false, 'Global\TbldGameServerSupervisor')
 if (-not $mutex.WaitOne(0)) { return }
 
-$line = Get-Content -LiteralPath $envFile | Where-Object { $_ -match '^\s*GAME_SERVER_SECRET\s*=' } | Select-Object -First 1
-if (-not $line) { Write-Log 'GAME_SERVER_SECRET not found in the site .env; stopping'; throw 'no secret' }
-$secret = ($line -replace '^\s*GAME_SERVER_SECRET\s*=\s*', '').Trim().Trim('"').Trim("'")
-
 $servers = @(
-  @{ Name = 'site 8095'; Port = 8095; Secret = $true; Proc = $null },
   @{ Name = 'playtest 8091'; Port = 8091; Secret = $false; Proc = $null }
 )
 
@@ -73,49 +65,10 @@ function Stop-Port($port) {
   }
 }
 
-# Matches in progress on the site server, or -1 when it doesn't answer
-function Get-ActiveMatches {
-  try {
-    $r = Invoke-RestMethod -Uri 'http://localhost:8095/internal/health' -Headers @{ Authorization = "Bearer $secret" } -TimeoutSec 5
-    return [int]$r.matches
-  } catch { return -1 }
-}
-
 function Test-PlaytestBusy {
   [bool](Get-NetTCPConnection -LocalPort 8091 -State Established -ErrorAction SilentlyContinue)
 }
 
-
-# Postgres and the site (dev server). Started when their port is closed, restarted when they stop answering.
-$webDir = Join-Path $repo '..\tumbledmtg\apps\web'
-$aux = @(
-  @{ Name = 'postgres 5432'; Port = 5432; Limit = 12; Proc = $null; Fails = 0; Needs = $null },
-  @{ Name = 'site 3000'; Port = 3000; Limit = 36; Proc = $null; Fails = 0; Needs = 5432 }
-)
-function Start-Aux($a) {
-  if ($a.Port -eq 5432) {
-    $a.Proc = Start-Process -WindowStyle Hidden -PassThru -WorkingDirectory 'C:\Users\Tumbles\tools\pg' -FilePath 'node' -ArgumentList 'run.mjs'
-  } else {
-    $a.Proc = Start-Process -WindowStyle Hidden -PassThru -WorkingDirectory $webDir -FilePath 'cmd.exe' `
-      -ArgumentList '/c', 'corepack pnpm dev > dev.out.log 2> dev.err.log'
-  }
-  $a.Fails = 0
-  Write-Log "started $($a.Name), pid $($a.Proc.Id)"
-}
-function Test-Aux($a) {
-  if ($a.Needs -and -not (Test-PortOpen $a.Needs)) { return }
-  if (Test-PortOpen $a.Port) { $a.Fails = 0; return }
-  $a.Fails++
-  if ($null -eq $a.Proc -or $a.Proc.HasExited) {
-    if ($a.Fails -ge 2) { Start-Aux $a }
-  } elseif ($a.Fails -ge $a.Limit) {
-    Write-Log "$($a.Name) not answering; killing and restarting"
-    & taskkill /T /F /PID $a.Proc.Id | Out-Null
-    Stop-Port $a.Port
-    Start-Sleep -Seconds 3
-    Start-Aux $a
-  }
-}
 Write-Log 'supervisor started'
 # Servers started by hand are replaced: only children of the supervisor are watched
 foreach ($s in $servers) { Stop-Port $s.Port }
@@ -145,12 +98,11 @@ while ($true) {
       }
     }
   }
-  foreach ($a in $aux) { try { Test-Aux $a } catch { Write-Log "$($a.Name) check failed: $_" } }
   if (Test-Path -LiteralPath $newJar) {
     # Wait until the jar has been copied completely
     try { $f = [IO.File]::Open($newJar, 'Open', 'Read', 'None'); $f.Close() } catch { continue }
-    if ((Get-ActiveMatches) -ne 0 -or (Test-PlaytestBusy)) { continue }
-    Write-Log 'new jar in the drop folder and no match in progress; swapping'
+    if (Test-PlaytestBusy) { continue }
+    Write-Log 'new jar in the drop folder and nobody on the playtest table; swapping'
     foreach ($s in $servers) { Stop-Port $s.Port; if (-not $s.Proc.HasExited) { Stop-Process -Id $s.Proc.Id -Force -ErrorAction SilentlyContinue } }
     Start-Sleep -Seconds 3
     Copy-Item -LiteralPath $jar -Destination (Join-Path $dir 'tbld-server.previous.jar') -Force

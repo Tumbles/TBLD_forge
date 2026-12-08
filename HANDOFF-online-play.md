@@ -26,6 +26,10 @@ Tests: `TbldOnlineMatchTest` (internal API, secret, unknown cards, idempotent cr
 
 End to end on Brett's PC, with the site's own contract code (`apps/web/src/lib/game-server.ts`, run with tsx and the site's `.env`) against the server on 8095: the site's `createMatch` got 400 with `unknownCards: ["Test Bear"]` for a fixture deck and 201 (then 200) for real TBLD decks; two Chromium pages opened the site's `matchClientUrl` with its `seatToken`s, the token left the address bar, both boards and 5:00 clocks showed, the Concede game button ended the match and both pages said "Match over" (also after a reload). The site's events endpoint answered the server's events with 404 (it didn't know that match), and the server stopped sending. This found one bug, fixed: Java's HttpClient asks for HTTP/2 with `Upgrade: h2c`, and the Next.js dev server never answered, so events never arrived; the server now uses HTTP/1.1.
 
+## Where online play runs (2026-12-08)
+
+Only on the live site's VPS (`game` service in the site repo's `deploy/docker-compose.yml`). The 8095 server, the PC's Postgres and the PC's copy of the site were removed; the PC keeps the 8091 playtest table (`tbld-e2e/supervisor.ps1`). The sections below on port 8095, `localhost:3000` and the `TestOne`/`TestTwo` accounts are history. Run the drivers against the live site with `SITE_URL`, `PW1` and `PW2` (`online-setup-live.mjs`).
+
 ## Local setup on Brett's PC (2026-11-29)
 
 - The real game server runs on **port 8095**, in place of the site's stand-in (`pnpm game:mock`), so the site's `GAME_SERVER_URL=http://localhost:8095` now reaches it. It runs a snapshot jar, `C:\Users\Tumbles\tools\tbld-online\tbld-server.jar` (the 8091 jar-with-dependencies updated with `jar uf` from each module's `target/classes`), from `TBLD_forge\forge-gui`, with `GAME_SERVER_SECRET` from the site's `.env` in its environment and `-Dtbld.playtest=false`. Logs: `server.out.log` and `server.err.log` beside the jar. A copy, so rebuilding the repo isn't blocked by it.
@@ -41,9 +45,9 @@ Run on Brett's PC with the real pool: the site on :3000, this server on :8095, t
 - Nothing needed fixing on the server or the site. The stalls seen were the bot's: a targeted trigger (Crackling Cyclops: "target Giant") or an Aura (Blanchwood Armor) after the bot picked the opponent; a person picks a creature or cancels.
 - Not checked: Firefox (Brett's browser; only Chromium is installed for Playwright), sideboarding and a reconnect in the middle of a game on the real pool (reconnect was checked with the earlier fixture decks).
 
-## Deploying (2026-12-01)
+## Deploying the playtest table (2026-12-01)
 
-Use `tbld-e2e/supervisor.ps1` (see CLAUDE.md, "Deploying the game servers"): copy the new jar to `C:UsersTumbles	ools	bld-onlinedrop	bld-server.new.jar` and nothing else. It supersedes the manual restart steps above.
+Use `tbld-e2e/supervisor.ps1` (see CLAUDE.md, "Game servers"): copy the new jar to `C:\Users\Tumbles\tools\tbld-online\drop\tbld-server.new.jar` and nothing else.
 
 ## Not done
 

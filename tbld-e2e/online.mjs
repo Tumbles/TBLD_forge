@@ -10,8 +10,11 @@ import fs from "node:fs";
 import { chromium } from "playwright";
 import { makeSeat, step } from "./online-bot.mjs";
 
-const BASE = process.env.SITE_URL || "http://localhost:3000";
-const USERS = {
+const BASE = process.env.SITE_URL || "https://185.249.96.54.sslip.io";
+const USERS = process.env.PW1 ? {
+  one: { username: "LiveTestOne", email: "livetest1@tumbledmtg.invalid", password: process.env.PW1 },
+  two: { username: "LiveTestTwo", email: "livetest2@tumbledmtg.invalid", password: process.env.PW2 },
+} : {
   one: { username: "TestOne", email: "testone@example.com", password: "TestOne-play-2026" },
   two: { username: "TestTwo", email: "testtwo@example.com", password: "TestTwo-play-2026" },
 };
