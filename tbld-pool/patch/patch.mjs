@@ -21,7 +21,7 @@ import net from "node:net";
 import crypto from "node:crypto";
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { transcribe, loadKey, saveKey, MODEL } from "./transcribe.mjs";
+import { transcribe, backend, saveKey, startSignIn, findClaude, MODEL } from "./transcribe.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..", "..");
@@ -289,11 +289,11 @@ async function stage(args = []) {
   }
   // pictures that need reading are read through the Claude API when a key is saved (transcribe.mjs)
   const toRead = fs.readdirSync(C.inbox).filter((f) => IMG.test(f) && !exists(path.join(C.inbox, f + ".json")) && !BASIC.test(f.replace(/^TBLD /i, "").replace(IMG, ""))).sort();
-  if (toRead.length && !loadKey()) console.log("NEEDS KEY: " + toRead.length + " picture(s) need reading, and no Anthropic API key is saved yet.");
+  if (toRead.length && !backend()) console.log("NEEDS KEY: " + toRead.length + " picture(s) need reading, and Claude Code is not signed in (and no Anthropic API key is saved).");
   else for (const f of toRead) {
     const img = path.join(C.inbox, f);
     try { fs.writeFileSync(img + ".json", JSON.stringify(await transcribe(img), null, 1)); say.push(`${f}: read by Claude`); }
-    catch (e) { say.push(`${f}: could not be read (${e.message}); press Stage the drop again to retry`); if (/key|credit/.test(e.message)) break; }
+    catch (e) { say.push(`${f}: could not be read (${e.message}); press Stage the drop again to retry`); if (/key|credit|limit|signed in/.test(e.message)) break; }
   }
   const waiting = [], mf = manifest();
   for (const f of fs.readdirSync(C.inbox).filter((f) => IMG.test(f)).sort()) {
@@ -429,7 +429,8 @@ function review(args) {
         if (!file || !exists(file)) return send(res, 404, "no picture", "text/plain");
         return send(res, 200, fs.readFileSync(file), /\.png$/i.test(file) ? "image/png" : "image/jpeg");
       }
-      if (req.method === "GET" && u.pathname === "/api/key") return send(res, 200, { set: !!loadKey(), model: MODEL });
+      if (req.method === "GET" && u.pathname === "/api/key") return send(res, 200, { set: !!backend(), via: backend(), hasClaude: !!findClaude(), model: MODEL });
+      if (req.method === "POST" && u.pathname === "/api/signin") { try { startSignIn(); return send(res, 200, { ok: true }); } catch (e) { return send(res, 400, { error: e.message }); } }
       if (req.method === "POST" && u.pathname === "/api/key") {
         const b = await body(req);
         try { await saveKey(b.key); return send(res, 200, { set: true }); } catch (e) { return send(res, 400, { error: e.message }); }
@@ -460,18 +461,12 @@ function review(args) {
       }
       if (req.method === "POST" && (u.pathname === "/api/stage" || u.pathname === "/api/launch")) {
         const cmd = u.pathname.slice(5), run = (c, a, cwd) => { const r = spawnSync(c, a, { cwd, encoding: "utf8", maxBuffer: 64e6, windowsHide: true }); return (r.stdout ?? "") + (r.stderr ?? ""); };
-        const out = [run(process.execPath, [path.join(HERE, "patch.mjs"), cmd], ROOT)];
+        const out = [run(process.execPath, [path.join(HERE, "patch.mjs"), cmd, ...(cmd === "launch" ? ["--skip-site"] : [])], ROOT)];
         if (cmd === "launch" && /launched\./.test(out[0])) { // the standing rule: finished work is committed and pushed
           out.push("\n--- commit and push ---\n" + run("git", ["add", "forge-gui/res/tbld", "tbld-pool"], ROOT) + run("git", ["commit", "-m", "Card patch launched from the review page"], ROOT) + run("git", ["push"], ROOT));
         }
-        if (cmd === "launch" && /launched\./.test(out[0])) { // check that the local site really shows the result
-          try {
-            const rec = /Record: (\S+)/.exec(out[0]); const md = rec ? read(path.join(ROOT, rec[1])) : "";
-            const added = [...md.matchAll(/^- add\s+(.+)$/gm)].map((m) => m[1].trim()), gone = [...md.matchAll(/^- remove\s+(.+)$/gm)].map((m) => m[1].trim());
-            const site = (await (await fetch("http://localhost:3000/cards.json", { signal: AbortSignal.timeout(20000) })).json()).cards.map((c) => c.name.toLowerCase());
-            const bad = [...added.filter((n) => !site.includes(n.toLowerCase())).map((n) => n + " is missing"), ...gone.filter((n) => site.includes(n.toLowerCase())).map((n) => n + " is still listed")];
-            out.push("\n--- local site (localhost:3000) ---\n" + (bad.length ? "NOT UP TO DATE: " + bad.join("; ") : "Shows the new card list (" + added.length + " added, " + gone.length + " removed). Refresh the browser page (Ctrl+F5) to see it.") + "\nThe live site (tumbledmtg.com) is a separate copy and is NOT changed by this; it needs its own deploy.\n");
-          } catch (e) { out.push("\n--- local site ---\nCould not check localhost:3000 (" + e.message + "). Is the site's dev server running?\n"); }
+        if (cmd === "launch" && /launched./.test(out[0])) { // the website is the only copy: update it and check it
+          out.push("\n--- website ---\n" + run(process.execPath, [path.join(HERE, "patch.mjs"), "publish", "--latest-renames"], ROOT));
         }
         const text = out.join("").replace(/\x1b\[[0-9;]*m/g, "");
         return send(res, 200, { output: text, needsKey: /NEEDS KEY/.test(text), needsReading: (/NEEDS TRANSCRIPTION \((\d+)\)/.exec(text) ?? [])[1] ?? 0 });
@@ -700,6 +695,14 @@ async function siteImport(done, dir) {
   if (!(await portOpen(5432))) return "skipped: Postgres isn't running on port 5432 (start it, then run: node tbld-pool/patch/patch.mjs site)";
   return runSite(done, dir, web);
 }
+/** Writes the site's card list (data/cards.json) from the pool, without touching any database. */
+function exportSiteCards() {
+  const C = cfg(), web = path.join(C.site || path.resolve(ROOT, "..", "tumbledmtg"), "apps", "web");
+  const vf = path.join(C.pending, "verify-list.txt");
+  fs.writeFileSync(vf, run(C.java, ["tbld-pool/TbldPool.java", "verify", "--list", ""], { cwd: ROOT }).stdout);
+  const ex = run("corepack", ["pnpm", "cards:export", "--forge", '"' + ROOT + '"', "--out", "../../data/cards.json", "--verify-output", '"' + vf + '"'], { cwd: web, shell: true });
+  if (ex.code !== 0) throw new Error("the card list export failed:\n" + ex.out.slice(-1200));
+}
 function runSite(done, dir, web) {
   const C = cfg();
   const renames = Object.fromEntries(done.filter((i) => i.kind === "edit" && i.oldName !== i.name).map((i) => [i.oldName, i.name]));
@@ -749,6 +752,15 @@ switch (cmd) {
   }
   case "status": status(); break;
   case "review": review(rest); break;
+  case "publish": {
+    const { publishSite } = await import("./publish-site.mjs");
+    let renames = {};
+    if (rest.includes("--latest-renames")) { const A = cfg().archive; const d = fs.readdirSync(A).filter((n) => /^patch-\d+$/.test(n)).sort().pop(); const f = d && path.join(A, d, "site-renames.json"); if (f && exists(f)) renames = JSON.parse(read(f)); }
+    exportSiteCards();
+    await publishSite(console.log, { renames });
+    console.log("The website is updated.");
+    break;
+  }
   case "launch": await launch(rest); break;
   case "site": { const C = cfg(); console.log(runSite([], null, path.join(C.site || path.resolve(ROOT, "..", "tumbledmtg"), "apps", "web"))); break; }
   default: console.log(read(fileURLToPath(import.meta.url)).split("*/")[0].replace(/^[#/ *]+/gm, "").trim());

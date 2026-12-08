@@ -1,7 +1,6 @@
 HOW CARD CHANGES WORK (for Brett)
 
-OPEN THE APP: double-click "Card Patches" on the desktop. The first time, the page asks for an Anthropic API key (create one at
-console.anthropic.com/settings/keys and add a few dollars of credit). It is saved only on this PC, outside the project.
+OPEN THE APP: double-click "Card Patches" on the desktop. The first time, a yellow box asks you to press "Sign in with Claude" (a browser page opens; sign in with your Claude account). Pictures are then read with your Claude plan, no API key and no extra bill. Pictures in the Drop folder are picked up as soon as the page opens.
 
 You change the pool with pictures only. You never edit the card XML. Claude keeps the XML, the game's pool and the site in step.
 
@@ -13,7 +12,7 @@ You change the pool with pictures only. You never edit the card XML. Claude keep
    Drop can be filled from anywhere Dropbox runs. Claude empties it when it picks the files up.
 
 2. STAGE (on the review page, press "Stage the drop")
-   The page runs the staging: it reads each picture (Claude reads each new card picture through the API, a few cents per picture, no chat needed), finds out whether the card is new, an edit of a card already in the pool (even if you renamed it) or a removal, and adds it to the PENDING PATCH. Nothing in the game changes yet, with one exception: pictures that change only the art (the card's text is the same) and new basic land arts need no review and are applied right away, the same minute.
+   The page runs the staging: it reads each picture (Claude reads each new card picture through your plan, no chat needed), finds out whether the card is new, an edit of a card already in the pool (even if you renamed it) or a removal, and adds it to the PENDING PATCH. Nothing in the game changes yet, with one exception: pictures that change only the art (the card's text is the same) and new basic land arts need no review and are applied right away, the same minute.
 
 3. REVIEW (the page at http://localhost:8765/; open it with the "Card Patches" shortcut on the desktop)
    Only changes to a card's text, new cards and removals wait here. The page has one block per change: the picture (now and proposed), the old text and the proposed text with the changed words marked, and an Approve box.
@@ -25,7 +24,7 @@ You change the pool with pictures only. You never edit the card XML. Claude keep
    - What you leave unticked stays in the pending patch for the next one.
 
 4. LAUNCH (on the review page, press "Launch approved changes"; it asks you to confirm)
-   Everything ticked is applied at once, then committed and pushed: the card XML, the pictures, the game's pool, the site's card list. The page shows what happened. Ask Claude afterwards for anything that needs a game restart or which cards now need their abilities rewritten (a card whose text changed keeps its old script until it is scripted again; that is a separate job, on request).
+   Everything ticked goes onto the website: the new cards, changed text and pictures, and removals. The page shows the website's answer, and says plainly if it did not update. Ask Claude afterwards for anything that needs a game restart or which cards now need their abilities rewritten (a card whose text changed keeps its old script until it is scripted again; that is a separate job, on request).
    A launched patch is kept in "Archive\patch-N", with the XML as it was before, so it can be rolled back.
 
 WHERE THINGS ARE

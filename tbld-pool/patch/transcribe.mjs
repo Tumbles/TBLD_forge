@@ -10,11 +10,46 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { spawn, spawnSync } from "node:child_process";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const MODEL = process.env.TBLD_MODEL || "claude-opus-5-5";
 const BASE = (process.env.ANTHROPIC_BASE_URL || "https://api.anthropic.com").replace(/\/$/, "");
 const KEY_FILE = process.env.TBLD_KEY_FILE || path.join(process.env.APPDATA || path.join(os.homedir(), ".config"), "TumbledMTG", "anthropic-key.txt");
+
+/** Claude Code on this PC, signed in with Brett's plan: reading pictures through it uses his subscription, not API credit. */
+export function findClaude() {
+  const home = os.homedir();
+  for (const c of [process.env.CLAUDE_BIN, path.join(home, ".local", "bin", "claude.exe"), path.join(home, ".local", "bin", "claude"), path.join(process.env.APPDATA || "", "npm", "claude.cmd")]) if (c && fs.existsSync(c)) return c;
+  const r = spawnSync(process.platform === "win32" ? "where" : "which", ["claude"], { encoding: "utf8", windowsHide: true });
+  return r.status === 0 ? r.stdout.split(/\r?\n/)[0].trim() || null : null;
+}
+/** True when Claude Code is installed and signed in to a Claude plan (checked once a minute at most). */
+let signed = { at: 0, v: false };
+export function cliSignedIn() {
+  const c = findClaude();
+  if (!c) return false;
+  if (Date.now() - signed.at < 30e3) return signed.v;
+  const r = spawnSync(c, ["auth", "status"], { encoding: "utf8", windowsHide: true, timeout: 20e3 });
+  let v = false; try { v = !!JSON.parse(r.stdout).loggedIn; } catch {}
+  signed = { at: Date.now(), v };
+  return v;
+}
+/** Opens the browser sign-in of Claude Code (started by a click on the review page). */
+export function startSignIn() { const c = findClaude(); if (!c) throw new Error("Claude Code is not installed on this PC"); spawn(c, ["auth", "login"], { detached: true, stdio: "ignore", windowsHide: true }).unref(); signed.at = 0; }
+/** The reader in use: the subscription through Claude Code when it is installed, else an API key. */
+export function backend() { return process.env.TBLD_BACKEND === "api" ? (loadKey() ? "api" : null) : cliSignedIn() ? "cli" : loadKey() ? "api" : null; }
+
+function viaCli(file) {
+  const out = spawnSync(findClaude(), ["-p", "--model", process.env.TBLD_CLI_MODEL || "sonnet", "--tools", "Read", "--allowedTools", "Read", "--add-dir", path.dirname(file),
+    "--no-session-persistence", "--output-format", "json", "--json-schema", JSON.stringify(SCHEMA), "--append-system-prompt", instructions()],
+    { input: `Read the card picture at ${file} with the Read tool and transcribe it.`, encoding: "utf8", maxBuffer: 1 << 26, windowsHide: true, timeout: 5 * 60e3, cwd: path.dirname(file) });
+  if (out.error) throw new Error("Claude Code did not run (" + out.error.message + ")");
+  let j; try { j = JSON.parse(out.stdout); } catch { throw new Error("Claude Code gave no answer" + (out.stderr ? ": " + out.stderr.trim().slice(0, 200) : "")); }
+  if (j.is_error) throw new Error(/limit|usage/i.test(j.result ?? "") ? "the Claude plan's usage limit is reached; try again later" : /log ?in|auth/i.test(j.result ?? "") ? "Claude Code is not signed in" : String(j.result).slice(0, 200));
+  if (j.structured_output) return j.structured_output;
+  try { return JSON.parse(String(j.result).replace(/^```(?:json)?\s*|```\s*$/g, "")); } catch { throw new Error("Claude's answer was not readable as JSON"); }
+}
 
 export function loadKey() {
   if (process.env.ANTHROPIC_API_KEY?.trim()) return process.env.ANTHROPIC_API_KEY.trim();
@@ -64,6 +99,7 @@ async function call(key, body, withFallback) {
 
 /** Reads one picture; returns the transcription object. Throws with a plain message on failure. */
 export async function transcribe(file, key = loadKey()) {
+  if (backend() === "cli") return viaCli(file);
   if (!key) throw new Error("no API key");
   const media = /\.png$/i.test(file) ? "image/png" : "image/jpeg";
   const body = {

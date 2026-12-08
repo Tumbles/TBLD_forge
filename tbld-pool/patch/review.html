@@ -63,20 +63,32 @@
   <pre id="out" style="display:none;width:100%;max-height:260px;overflow:auto;background:#0e1013;border:1px solid #343a46;border-radius:6px;padding:8px;margin:0;font-size:12px;white-space:pre-wrap"></pre>
 </header>
 <div id="keybox" style="display:none;background:#3b2f12;border-bottom:1px solid #6b5416;padding:10px 16px">
-  <b>One thing to set up:</b> paste your Anthropic API key so the app can read new card pictures itself.
-  It is saved only on this PC, never in the project. Get one at <a href="https://console.anthropic.com/settings/keys" target="_blank" style="color:#93c5fd">console.anthropic.com/settings/keys</a> (Create key; add a few dollars of credit under Billing).
+  <b>One thing to set up:</b> sign in once so the app can read new card pictures with your Claude plan (no extra bill).
+  <div style="margin-top:6px"><button id="signin">Sign in with Claude</button> <span id="signmsg"></span></div>
+  <details style="margin-top:8px"><summary>No Claude Code on this PC, or prefer an API key (billed separately)?</summary>
   <div style="margin-top:6px;display:flex;gap:8px"><input id="keyin" type="password" placeholder="sk-ant-..." style="flex:1;max-width:520px;background:#12141a;color:inherit;border:1px solid #343a46;border-radius:5px;padding:5px 7px" autocomplete="off"><button id="keysave">Save key</button></div>
-  <div id="keymsg" style="margin-top:4px"></div>
+  <div id="keymsg" style="margin-top:4px"></div></details>
 </div>
 <main id="list"></main>
 <datalist id="names"></datalist>
 <script>
+let staged = false;
+async function autoStage() { // pictures in the Drop folder are picked up when the page opens, no button needed
+  if (staged || document.getElementById("keybox").style.display !== "none") return;
+  staged = true; await runAction("stage", document.getElementById("stage"), true);
+}
 async function checkKey() {
   const d = await (await fetch("/api/key")).json();
   document.getElementById("keybox").style.display = d.set ? "none" : "block";
 }
 document.addEventListener("DOMContentLoaded", () => {
-  checkKey();
+  checkKey().then(() => autoStage());
+  document.getElementById("signin").onclick = async () => {
+    const m = document.getElementById("signmsg");
+    const r = await fetch("/api/signin", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    m.textContent = r.ok ? "A sign-in page opened in your browser. When you have signed in, this box goes away by itself." : (await r.json()).error;
+    const t = setInterval(async () => { await checkKey(); if (document.getElementById("keybox").style.display === "none") { clearInterval(t); autoStage(); } }, 4000);
+  };
   document.getElementById("keysave").onclick = async () => {
     const m = document.getElementById("keymsg"); m.textContent = "Checking the key…";
     const r = await fetch("/api/key", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: document.getElementById("keyin").value }) });
@@ -84,24 +96,21 @@ document.addEventListener("DOMContentLoaded", () => {
     if (r.ok) { document.getElementById("keyin").value = ""; m.textContent = ""; checkKey(); } else m.textContent = d.error;
   };
 });
-async function runAction(kind, btn) {
+async function runAction(kind, btn, quiet) {
   const out = document.getElementById("out");
   if (kind === "launch") {
     const n = state.items.filter((i) => i.approved).length;
     if (!n) return alert("Nothing is ticked, so there is nothing to launch.");
-    if (!confirm("Launch " + n + " approved change" + (n === 1 ? "" : "s") + " now? This changes the card XML, the game's pool and the site's card list.")) return;
+    if (!confirm("Launch " + n + " approved change" + (n === 1 ? "" : "s") + " now? This updates the cards on the website.")) return;
   }
   btn.disabled = true; const label = btn.textContent; btn.textContent = "Working…";
   out.style.display = "block"; out.textContent = "Running, this can take a minute…";
   try {
     const r = await fetch("/api/" + kind, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
     const d = await r.json();
-    out.textContent = (d.needsKey ? "!! Paste your Anthropic API key in the yellow box at the top, then press Stage the drop again.
-
-" : Number(d.needsReading) ? "!! " + d.needsReading + " picture(s) could not be read (see below); press Stage the drop again to retry.
-
-" : "") + (d.output || d.error || "");
+    out.textContent = (d.needsKey ? "!! Sign in with the yellow box at the top, then press Stage the drop again.\n\n" : Number(d.needsReading) ? "!! " + d.needsReading + " picture(s) could not be read (see below); press Stage the drop again to retry.\n\n" : "") + (d.output || d.error || "");
     await load(); checkKey();
+    if (quiet && !/NEEDS|read by|could not|Patch [0-9]+: [1-9]|removal|unchanged|applying/.test(out.textContent)) out.style.display = "none";
   } catch (e) { out.textContent = "Failed: " + e.message; }
   btn.disabled = false; btn.textContent = label;
 }

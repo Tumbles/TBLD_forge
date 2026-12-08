@@ -1,0 +1,93 @@
+/**
+ * Publishes the current card pool to the live website: new pictures, the card list, the site's card versions, and the
+ * game server's copy of the pool. Run as `node tbld-pool/patch/patch.mjs publish` (the review page's Launch does it).
+ * Needs the SSH key ~/.ssh/tumbledmtg (deploy@185.249.96.54) and the site's repository next to TBLD_forge.
+ */
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import net from "node:net";
+import { spawn, spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const FORGE = path.resolve(HERE, "..", "..");
+const SITE_REPO = path.resolve(FORGE, "..", "tumbledmtg");
+const WEB = path.join(SITE_REPO, "apps", "web");
+const HOST = "deploy@185.249.96.54";
+const KEY = path.join(os.homedir(), ".ssh", "tumbledmtg");
+const SSH = ["-i", KEY, "-o", "IdentitiesOnly=yes", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15"];
+const REMOTE = "/opt/tumbledmtg/deploy";
+export const LIVE_URL = "https://185.249.96.54.sslip.io";
+
+const ssh = (cmd) => {
+  const r = spawnSync("ssh", [...SSH, HOST, cmd], { encoding: "utf8", maxBuffer: 64e6, windowsHide: true });
+  if (r.status !== 0) throw new Error(`ssh failed: ${(r.stderr || r.stdout || "").trim().slice(0, 400)}`);
+  return (r.stdout ?? "").trim();
+};
+const run = (cmd, args, opts = {}) => new Promise((res, rej) => {
+  const sh = process.platform === "win32" && cmd === "npx";
+  const p = spawn(cmd, sh ? args.map((a) => (/\s/.test(a) ? `"${a}"` : a)) : args, { windowsHide: true, shell: sh, ...opts });
+  let out = ""; p.stdout?.on("data", (d) => (out += d)); p.stderr?.on("data", (d) => (out += d));
+  p.on("error", rej); p.on("close", (c) => (c === 0 ? res(out) : rej(new Error(`${cmd} exited ${c}\n${out.slice(-800)}`))));
+});
+const freePort = () => new Promise((res) => { const s = net.createServer().listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => res(p)); }); });
+
+/** Brings the live website up to date. Calls log(line) as it goes; throws if it could not. */
+export async function publishSite(log = () => {}, { renames = {} } = {}) {
+  if (!fs.existsSync(KEY)) throw new Error(`SSH key not found at ${KEY}`);
+  const cardsJson = path.join(SITE_REPO, "data", "cards.json");
+  const picsDir = path.join(WEB, "pictures");
+  if (!fs.existsSync(cardsJson)) throw new Error("data/cards.json is missing; the card list export has not run");
+
+  log("Connecting to the website's server...");
+  ssh("test -d " + REMOTE);
+
+  const have = new Set(ssh(`ls ${REMOTE}/pictures`).split(/\r?\n/).filter(Boolean));
+  const missing = fs.readdirSync(picsDir).filter((f) => !have.has(f));
+  if (missing.length) {
+    log(`Sending ${missing.length} new picture(s)...`);
+    const list = path.join(os.tmpdir(), `tbld-pics-${Date.now()}.txt`);
+    fs.writeFileSync(list, missing.join("\n"));
+    try {
+      await new Promise((res, rej) => {
+        const tar = spawn("tar", ["-C", picsDir, "-cf", "-", "-T", list], { windowsHide: true, cwd: os.tmpdir() });
+        const rem = spawn("ssh", [...SSH, HOST, `tar -C ${REMOTE}/pictures -xf -`], { windowsHide: true });
+        let err = ""; rem.stderr.on("data", (d) => (err += d)); tar.stderr.on("data", (d) => (err += d));
+        tar.stdout.pipe(rem.stdin); tar.on("error", rej);
+        rem.on("close", (c) => (c === 0 ? res() : rej(new Error("picture upload failed: " + err.slice(0, 300)))));
+      });
+    } finally { fs.rmSync(list, { force: true }); }
+  }
+
+  log("Updating the website's card versions...");
+  const pw = ssh(`grep ^POSTGRES_PASSWORD= ${REMOTE}/.env | cut -d= -f2-`);
+  if (!pw) throw new Error("could not read the database password on the server");
+  const port = await freePort();
+  const tunnel = spawn("ssh", [...SSH, "-N", "-L", `${port}:localhost:5432`, HOST], { windowsHide: true, stdio: "ignore" });
+  try {
+    await new Promise((r) => setTimeout(r, 3000));
+    const rf = path.join(os.tmpdir(), `tbld-renames-${Date.now()}.json`); fs.writeFileSync(rf, JSON.stringify(renames));
+    const out = await run("npx", ["tsx", "--env-file-if-exists=.env", "scripts/import-cards.ts", "--cards", cardsJson, ...(Object.keys(renames).length ? ["--renames", rf] : []), "--pictures", path.join(FORGE, "forge-gui", "res", "tbld", "pics")], {
+      cwd: WEB, env: { ...process.env, DATABASE_URL: `postgres://tumbledmtg:${encodeURIComponent(pw)}@localhost:${port}/tumbledmtg`, PICTURES_DIR: picsDir },
+    });
+    log(out.trim().split(/\r?\n/).pop());
+  } finally { tunnel.kill(); }
+
+  log("Sending the card list...");
+  ssh(`cp -n ${REMOTE}/data/cards.json ${REMOTE}/data/cards.json.bak-$(date +%Y%m%d) || true`);
+  const r = spawnSync("scp", [...SSH, cardsJson, `${HOST}:${REMOTE}/data/cards.json.new`], { encoding: "utf8", windowsHide: true });
+  if (r.status !== 0) throw new Error("card list upload failed: " + (r.stderr ?? "").slice(0, 300));
+  ssh(`mv ${REMOTE}/data/cards.json.new ${REMOTE}/data/cards.json`);
+
+  log("Updating the game server's card pool...");
+  try { ssh("cd /opt/tbld-forge && git pull --ff-only -q"); } catch (e) { log("The game server's pool was not updated: " + e.message); }
+  return missing.length;
+}
+
+/** Fetches the website's card list and returns what is missing or still listed. */
+export async function checkLive(added, removed) {
+  const j = await (await fetch(LIVE_URL + "/cards.json", { signal: AbortSignal.timeout(30000) })).json();
+  const names = new Set(j.cards.map((c) => c.name.toLowerCase()));
+  return [...added.filter((n) => !names.has(n.toLowerCase())).map((n) => n + " is missing"), ...removed.filter((n) => names.has(n.toLowerCase())).map((n) => n + " is still listed")];
+}
