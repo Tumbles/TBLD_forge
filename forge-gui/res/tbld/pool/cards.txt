@@ -129,6 +129,14 @@ text=Choose one —\n• Target player reveals their hand and discards a creatur
 rarity=Rare
 color=B
 
+[Adjudicate]
+cost=2UUU
+type=Flash Sorcery
+text=Draw three cards.\nAddendum — If you cast this during your main phase, instead look at the top seven cards of your library. Put two of them into your hand and the rest on the bottom of your library in a random order.
+rarity=Rare
+color=U
+tags=NEW
+
 [Adorned Pouncer]
 cost=1W
 type=Creature - Cat
@@ -460,7 +468,7 @@ color=G
 [Ancestral Whispers]
 cost=4U
 type=Sorcery
-text=Target player draws three cards.\nSuspend 5-U (Rather than cast this from your hand, you may pay U and exile it with five time counters. At your upkeep, remove a time counter. When the last is removed, cast it without paying its mana cost.)
+text=If this was cast from exile, scry 3.\nDraw three cards.\nSuspend 5—U (Rather than cast this from your hand, you may pay U and exile it with five time counters. At your upkeep, remove a time counter. When the last is removed, cast it without paying its mana cost.)
 rarity=Rare
 color=U
 tags=CHANGED NEW
@@ -954,8 +962,8 @@ tags=CHANGED NEW RAMP XCOST
 
 [Astral Eye]
 cost=UU
-type=Flash Sorcery
-text=Look at the top three cards of your library. Put one of them into your hand and the rest on the bottom of your library in a random order.\nAddendum — If you cast this during your main phase, look at the top six cards of your library instead.
+type=Sorcery
+text=Look at the top five cards of your library. Put one of them into your hand, one on top of your library, and the rest on the bottom of your library in a random order.
 rarity=Rare
 color=U
 tags=CHANGED NEW
@@ -2764,7 +2772,7 @@ color=U
 cost=1G
 type=Flash Creature - Faerie
 pt=1/3
-text=When this dies, choose one —\n• Roll a d6 twice. Create a number of Treasure tokens equal to the lower result.\n• Draw a card. You get a luck counters. (Before you flip a coin or roll a die, you may pay a luck counter to choose the result.)
+text=When this dies, choose one —\n• Roll a d6 twice. Create a number of Treasure tokens equal to the lower result.\n• Draw a card. You get a luck counter. (Before you flip a coin or roll a die, you may pay a luck counter to choose the result.)
 rarity=Rare
 color=G
 tags=ADDED NEW LUCK RAMP FAERIE
@@ -3538,6 +3546,14 @@ text=Whenever this or another creature you control dies, each opponent loses 1 l
 rarity=Common
 color=MWB
 tags=VAMPIRE
+
+[Cruel Entertainment]
+cost=2B
+type=Sorcery
+text=Choose target player and another target player. The first player controls the second player during the second player’s next turn, and the second player controls the first player during the first player’s next turn.
+rarity=Uncommon
+color=B
+tags=NEW
 
 [Cruel Reality]
 cost=5BB
@@ -4639,14 +4655,6 @@ type=Sorcery
 text=Target player reveals their hand and discards an artifact or creature card of your choice.
 rarity=Common
 color=B
-
-[Divination]
-cost=2U
-type=Sorcery
-text=Target player draws two cards.\nAt the next end step, untap a permanent.
-rarity=Uncommon
-color=U
-tags=ADDED NEW
 
 [Divine Aid]
 cost=W
@@ -8306,9 +8314,9 @@ tags=CHANGED NEW
 
 [Gutsy Muskrat]
 cost=G
-type=Creature - Beast Soldier
+type=Creature - Beast Samurai
 pt=0/2
-text=Vigilance\nHeroic — Whenever you cast a spell that targets this, put a +1/+1 counter on this.
+text=Bushido 1 (Whenever this blocks or becomes blocked, it gets +1/+1 this turn.)\nHeroic — Whenever you cast a spell that targets this, put a +1/+1 counter on this.
 rarity=Rare
 color=G
 tags=ADDED NEW PLUSCOUNTER
@@ -11319,7 +11327,7 @@ tags=CHANGED NEW RAMP
 cost=1G
 type=Creature - Human Wizard
 pt=2/2
-text=At each player’s upkeep, if that player controls fewer creatures than each other player, they reveal cards from the top of their library until they reveal a creature card. They put that card into play and the rest into their graveyard.
+text=At each player’s upkeep, if that player controls fewer creatures than each other player, they reveal cards from the top of their library until they reveal a creature card. If a creature card was revealed this way, they put it into play and the rest of the revealed cards into their graveyard. Otherwise, they shuffle.
 rarity=Rare
 color=G
 tags=ADDED NEW
@@ -15146,13 +15154,6 @@ rarity=Rare
 color=C
 tags=CHANGED NEW UTILITY
 
-[Precognitive Perception]
-cost=3UU
-type=Flash Sorcery
-text=Draw three cards.\nAddendum - If you cast this during your main phase, instead scry 3, then draw three cards.
-rarity=Common
-color=U
-
 [Predator Dragon]
 cost=1RRR
 type=Creature - Dragon
@@ -15961,7 +15962,7 @@ color=MGU
 [Read the Stars]
 cost=W
 type=Enchantment
-text=At your upkeep, look at the top three cards of your library, then put them back in any order.\nCycling 1 (1, Discard this: Draw a card.)
+text=At your upkeep, look at the top three cards of your library, then put them back in any order.\n1W, Sacrifice this: Look at the top five cards of your library, then put them back in any order.
 rarity=Rare
 color=W
 tags=CHANGED NEW
@@ -16072,7 +16073,7 @@ color=R
 [Reckless Lancer]
 cost=1R
 type=Creature - Human Knight
-pt=2/3
+pt=2/2
 text=Haste\nWhenever this becomes blocked by one or more creatures, flip a coin. If you win the flip, this gets +2/+0 and gains first strike this turn.
 rarity=Rare
 color=R
@@ -16861,6 +16862,14 @@ rarity=Common
 color=W
 tags=ZOMBIE
 
+[Sacred Excavation]
+cost=3U
+type=Sorcery
+text=Return up to four target cards with cycling from your graveyard to your hand.
+rarity=Uncommon
+color=U
+tags=NEW
+
 [Sacred Standing Stones]
 type=Land - Mountain Plains
 text=(T: Add R or W.)\nWhen this enters, put a stun counter on a land you control.\nDiscard this: Look at target player’s hand.
@@ -17534,6 +17543,14 @@ text=Flying\nWhenever this deals damage to a player, that player discards a card
 rarity=Rare
 color=B
 tags=SPIRIT
+
+[Seers Divination]
+cost=2U
+type=Sorcery
+text=Target player draws two cards.\nAt the next end step, untap a permanent.
+rarity=Uncommon
+color=U
+tags=ADDED NEW
 
 [Seers Parlor]
 type=Land - Island Swamp

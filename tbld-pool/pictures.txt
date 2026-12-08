@@ -12,6 +12,7 @@ TBLD Active Eruptions.jpg	CUSTOM/TBLD Active Eruptions.png	bcb9f51ca22717e7/jpeg
 TBLD Adaptability Unit.jpg	CUSTOM/TBLD Adaptability Unit.png	7b4530c32b1fd041/jpeg90-375
 TBLD Adaptive Blessing.jpg	CUSTOM/TBLD Adaptive Blessing.png	bad60d2c894ddf5d/jpeg90-375
 TBLD Addled Thoughts.jpg	CUSTOM/TBLD Addled Thoughts.png	54e8c16d8db74331/jpeg90-375
+TBLD Adjudicate.jpg	Pictures/TBLD Adjudicate.png	535d0a3c28903050/jpeg90-375
 TBLD Adorned Pouncer Token.jpg	CUSTOM/TBLD Adorned Pouncer Token.png	a5d4f6bfa89ec5f9/jpeg90-375
 TBLD Adorned Pouncer.jpg	CUSTOM/TBLD Adorned Pouncer.png	b646204f97977c76/jpeg90-375
 TBLD Adrenaline Rush.jpg	CUSTOM/TBLD Adrenaline Rush.png	de1ef4514b2a4578/jpeg90-375
@@ -48,7 +49,7 @@ TBLD Ambitions Cost.jpg	CUSTOM/TBLD Ambitions Cost.png	0bd2fe8f6945cfb6/jpeg90-3
 TBLD Anafenza the Foremost.jpg	CUSTOM/TBLD Anafenza the Foremost.png	5006a1a64a809130/jpeg90-375
 TBLD Anax and Cymede.jpg	CUSTOM/TBLD Anax and Cymede.png	9d3430c8efbfb6ec/jpeg90-375
 TBLD Ancestral Mask.jpg	CUSTOM/TBLD Ancestral Mask.png	4934559c6ff92e0c/jpeg90-375
-TBLD Ancestral Whispers.jpg	Next Patch/TBLD Ancestral Whispers.png	9a729c3c0a4497fd/jpeg90-375
+TBLD Ancestral Whispers.jpg	Pictures/TBLD Ancestral Whispers.png	9a729c3c0a4497fd/jpeg90-375
 TBLD Ancient Seal.jpg	CUSTOM/TBLD Ancient Seal.png	a7caff72689e7f27/jpeg90-375
 TBLD Angel of Finality.jpg	CUSTOM/TBLD Angel of Finality.png	7cc54ec61099a7be/jpeg90-375
 TBLD Angel.jpg	CUSTOM/TBLD Angel.png	4d4ba6c8b48eebe5/jpeg90-375
@@ -112,7 +113,7 @@ TBLD Assault Strobe.jpg	CUSTOM/TBLD Assault Strobe.png	bc1a292223502eb6/jpeg90-3
 TBLD Assembly-Worker.jpg	CUSTOM/TBLD Assembly-Worker.png	7e27a5f34caaf0f3/jpeg90-375
 TBLD Assimilator Slime.jpg	CUSTOM/TBLD Assimilator Slime.png	b754579362a84223/jpeg90-375
 TBLD Astral Cornucopia.jpg	CUSTOM/TBLD Astral Cornucopia.png	60398bcbe8a46a40/jpeg90-375
-TBLD Astral Eye.jpg	Next Patch/TBLD Astral Eye.png	23cb7569ed434549/jpeg90-375
+TBLD Astral Eye.jpg	Pictures/TBLD Astral Eye.png	23cb7569ed434549/jpeg90-375
 TBLD Astral Slide.jpg	CUSTOM/TBLD Astral Slide.png	9db54e43cd5737c1/jpeg90-375
 TBLD Atlantean Reejery.jpg	CUSTOM/TBLD Atlantean Reejery.png	0e9653a02e781e67/jpeg90-375
 TBLD Atlantean Sentinel.jpg	CUSTOM/TBLD Atlantean Sentinel.png	863c4b455f380a8e/jpeg90-375
@@ -337,7 +338,7 @@ TBLD Chaplain of Alms.jpg	CUSTOM/TBLD Chaplain of Alms.png	3327d62731eafc81/jpeg
 TBLD Charcoal Diamond.jpg	CUSTOM/TBLD Charcoal Diamond.png	d6725f1a40b6ab43/jpeg90-375
 TBLD Charging Badger.jpg	CUSTOM/TBLD Charging Badger.png	9c0306a0d8145f59/jpeg90-375
 TBLD Chart a Course.jpg	CUSTOM/TBLD Chart a Course.png	667012d763b99dd5/jpeg90-375
-TBLD Cheery Leprechaun.jpg	Next Patch/TBLD Cheery Leprechaun.png	af60de72be18bb48/jpeg90-375
+TBLD Cheery Leprechaun.jpg	Pictures/TBLD Cheery Leprechaun.png	af60de72be18bb48/jpeg90-375
 TBLD Chimeric Mass.jpg	CUSTOM/TBLD Chimeric Mass.png	889f14f45b8a62fc/jpeg90-375
 TBLD Chittering Vermin.jpg	CUSTOM/TBLD Chittering Vermin.png	c6ded4132cb73ccd/jpeg90-375
 TBLD Chorus Summoner.jpg	CUSTOM/TBLD Chorus Summoner.png	f7603e810552fd7e/jpeg90-375
@@ -449,6 +450,7 @@ TBLD Creeping Renaissance.jpg	CUSTOM/TBLD Creeping Renaissance.png	64033ea5f10b7
 TBLD Creepy Decor.jpg	CUSTOM/TBLD Creepy Decor.png	832099c96ea766b5/jpeg90-375
 TBLD Crop Watcher.jpg	CUSTOM/TBLD Crop Watcher.png	36f2f685534ceedc/jpeg90-375
 TBLD Cruel Celebrant.jpg	CUSTOM/TBLD Cruel Celebrant.png	7d18fbd722c12672/jpeg90-375
+TBLD Cruel Entertainment.jpg	Pictures/TBLD Cruel Entertainment.png	f031dc7daad22b3c/jpeg90-375
 TBLD Cruel Reality.jpg	CUSTOM/TBLD Cruel Reality.png	cca6d57cbc276545/jpeg90-375
 TBLD Crumble Away.jpg	CUSTOM/TBLD Crumble Away.png	9d23cff49997d89a/jpeg90-375
 TBLD Crumbling Coast.jpg	CUSTOM/TBLD Crumbling Coast.png	0a1ffb7ccf85912b/jpeg90-375
@@ -591,7 +593,6 @@ TBLD Distortion Barrier.jpg	CUSTOM/TBLD Distortion Barrier.png	d4681dd7a2e2c755/
 TBLD District Explorers.jpg	CUSTOM/TBLD District Explorers.png	88cffd2d70f1863d/jpeg90-375
 TBLD Dive_Bottom.jpg	CUSTOM/TBLD Dive_Bottom.png	8afe2f7c695bcc52/jpeg90-375
 TBLD Divest.jpg	CUSTOM/TBLD Divest.png	09e170de9d5bde5f/jpeg90-375
-TBLD Divination.jpg	CUSTOM/TBLD Divination.png	c429d6b01cf87d4d/jpeg90-375
 TBLD Divine Aid.jpg	CUSTOM/TBLD Divine Aid.png	2f35ccbfa5ae5158/jpeg90-375
 TBLD Divine Gambit.jpg	CUSTOM/TBLD Divine Gambit.png	b34cfcf764b70100/jpeg90-375
 TBLD Diviner en-Kor.jpg	CUSTOM/TBLD Diviner en-Kor.png	12329023fd3100c2/jpeg90-375
@@ -1118,7 +1119,7 @@ TBLD Gruul Turf.jpg	CUSTOM/TBLD Gruul Turf.png	3c2563f1de58302a/jpeg90-375
 TBLD Guild Globe.jpg	CUSTOM/TBLD Guild Globe.png	c9597bd98cde8464/jpeg90-375
 TBLD Gully Encampment.jpg	CUSTOM/TBLD Gully Encampment.png	eacd3279497d6474/jpeg90-375
 TBLD Gurgling Mill.jpg	CUSTOM/TBLD Gurgling Mill.png	8d61e76ee3ed75cc/jpeg90-375
-TBLD Gutsy Muskrat.jpg	Next Patch/TBLD Gutsy Muskrat.png	18d0c8347d478da3/jpeg90-375
+TBLD Gutsy Muskrat.jpg	Pictures/TBLD Gutsy Muskrat.png	18d0c8347d478da3/jpeg90-375
 TBLD Gym Leader.jpg	CUSTOM/TBLD Gym Leader.png	7f1490d2652bd53d/jpeg90-375
 TBLD Hack the Planet.jpg	CUSTOM/TBLD Hack the Planet.png	c9e06bc7750fa757/jpeg90-375
 TBLD Hail of Daggers.jpg	CUSTOM/TBLD Hail of Daggers.png	3a50671000042615/jpeg90-375
@@ -1516,7 +1517,7 @@ TBLD Magus of the Dawn.jpg	CUSTOM/TBLD Magus of the Dawn.png	ded28fb70518e050/jp
 TBLD Magus of the Disk.jpg	CUSTOM/TBLD Magus of the Disk.png	e4c6727427fc6f69/jpeg90-375
 TBLD Magus of the Helm.jpg	CUSTOM/TBLD Magus of the Helm.png	b980720c383e9bdf/jpeg90-375
 TBLD Magus of the Library.jpg	CUSTOM/TBLD Magus of the Library.png	f28392c67dd76c72/jpeg90-375
-TBLD Magus of the Oath.jpg	Next Patch/TBLD Magus of the Oath.png	c05d4070711fdfb6/jpeg90-375
+TBLD Magus of the Oath.jpg	Pictures/TBLD Magus of the Oath.png	c05d4070711fdfb6/jpeg90-375
 TBLD Magus of the Stacks.jpg	CUSTOM/TBLD Magus of the Stacks.png	732c582cec2230ed/jpeg90-375
 TBLD Magus of the Tabernacle.jpg	CUSTOM/TBLD Magus of the Tabernacle.png	ed0b0434d25b73c8/jpeg90-375
 TBLD Magus of the Vineyard.jpg	CUSTOM/TBLD Magus of the Vineyard.png	b5322e9da0b07fe6/jpeg90-375
@@ -2068,7 +2069,6 @@ TBLD Practiced Embalmer.jpg	CUSTOM/TBLD Practiced Embalmer.png	9fe380d9d410f28b/
 TBLD Praetors Crony.jpg	CUSTOM/TBLD Praetors Crony.png	32b85caf42013af5/jpeg90-375
 TBLD Prairie Lodge.jpg	CUSTOM/TBLD Prairie Lodge.png	f82af7294bf88040/jpeg90-375
 TBLD Precarious Mineshaft.jpg	CUSTOM/TBLD Precarious Mineshaft.png	35b28b1a53a7bcba/jpeg90-375
-TBLD Precognitive Perception.jpg	CUSTOM/TBLD Precognitive Perception.png	092362c3f8e204fc/jpeg90-375
 TBLD Predator Dragon.jpg	CUSTOM/TBLD Predator Dragon.png	e07f9d29a1b5e44c/jpeg90-375
 TBLD Predators Instinct.jpg	CUSTOM/TBLD Predators Instinct.png	a232bc8eb22c9ea4/jpeg90-375
 TBLD Premonition.jpg	CUSTOM/TBLD Premonition.png	1a46c72fff6a112f/jpeg90-375
@@ -2168,7 +2168,7 @@ TBLD Ravine Passage.jpg	CUSTOM/TBLD Ravine Passage.png	d116c6a7b1f4d7c5/jpeg90-3
 TBLD Raze.jpg	CUSTOM/TBLD Raze.png	ac44ad12826b14d0/jpeg90-375
 TBLD Razorfin Hunter.jpg	CUSTOM/TBLD Razorfin Hunter.png	b4322c344c771313/jpeg90-375
 TBLD Re-Spec.jpg	CUSTOM/TBLD Re-Spec.png	104d97ae9e8d83ec/jpeg90-375
-TBLD Read the Stars.jpg	Next Patch/TBLD Read the Stars.png	1ed8bb72f4bdd6a5/jpeg90-375
+TBLD Read the Stars.jpg	Pictures/TBLD Read the Stars.png	1ed8bb72f4bdd6a5/jpeg90-375
 TBLD Reality Scramble.jpg	CUSTOM/TBLD Reality Scramble.png	8ece3af30f586ce0/jpeg90-375
 TBLD Reap and Sow.jpg	CUSTOM/TBLD Reap and Sow.png	aa9a497f2d45ada0/jpeg90-375
 TBLD Reaper from the Abyss.jpg	CUSTOM/TBLD Reaper from the Abyss.png	5e876128425141ef/jpeg90-375
@@ -2182,7 +2182,7 @@ TBLD Rebuff_Relapse.jpg	CUSTOM/TBLD Rebuff_Relapse.png	b60a15184c226c64/jpeg90-3
 TBLD Reckless Abandon.jpg	CUSTOM/TBLD Reckless Abandon.png	388c28777877aee8/jpeg90-375
 TBLD Reckless Bushwhacker.jpg	CUSTOM/TBLD Reckless Bushwhacker.png	310174e1f0625d5a/jpeg90-375
 TBLD Reckless Impulse.jpg	CUSTOM/TBLD Reckless Impulse.png	c64dabd01add0149/jpeg90-375
-TBLD Reckless Lancer.jpg	Next Patch/TBLD Reckless Lancer.png	c31bd1a433081170/jpeg90-375
+TBLD Reckless Lancer.jpg	Pictures/TBLD Reckless Lancer.png	c31bd1a433081170/jpeg90-375
 TBLD Reckless Waif.jpg	CUSTOM/TBLD Reckless Waif.png	17ad7a295f26eeb2/jpeg90-375
 TBLD Recoil.jpg	CUSTOM/TBLD Recoil.png	ebbc5c4dacf257c1/jpeg90-375
 TBLD Recursive Firebird.jpg	CUSTOM/TBLD Recursive Firebird.png	7c5c3c90e4ed7e9a/jpeg90-375
@@ -2275,6 +2275,7 @@ TBLD Rushwood Ancient.jpg	CUSTOM/TBLD Rushwood Ancient.png	b2efeb4686f93f91/jpeg
 TBLD Ruthless Impact.jpg	CUSTOM/TBLD Ruthless Impact.png	e1f1ea0e7671e844/jpeg90-375
 TBLD Sacred Cat Token.jpg	CUSTOM/TBLD Sacred Cat Token.png	a9e1c584c9a45b16/jpeg90-375
 TBLD Sacred Cat.jpg	CUSTOM/TBLD Sacred Cat.png	350b498da077e96c/jpeg90-375
+TBLD Sacred Excavation.jpg	Pictures/TBLD Sacred Excavation.png	4002468e71d9519f/jpeg90-375
 TBLD Sacred Standing Stones.jpg	CUSTOM/TBLD Sacred Standing Stones.png	631621bd2f944d63/jpeg90-375
 TBLD Sacred Wolf.jpg	CUSTOM/TBLD Sacred Wolf.png	cbb69dad88a16c13/jpeg90-375
 TBLD Sad King Gilly.jpg	CUSTOM/TBLD Sad King Gilly.png	f8d5a4bf65a626b3/jpeg90-375
@@ -2365,6 +2366,7 @@ TBLD Seeker of Skybreak.jpg	CUSTOM/TBLD Seeker of Skybreak.png	bdc1943d911ff2a7/
 TBLD Seeker of Sunlight.jpg	CUSTOM/TBLD Seeker of Sunlight.png	f5330018b41f94a0/jpeg90-375
 TBLD Seeker of the Way.jpg	CUSTOM/TBLD Seeker of the Way.png	3d89b7d4a384a61e/jpeg90-375
 TBLD Seeking Specter.jpg	CUSTOM/TBLD Seeking Specter.png	1807a187f9f41ab0/jpeg90-375
+TBLD Seers Divination.jpg	Pictures/TBLD Seers Divination.png	eb0ecf24277a26f6/jpeg90-375
 TBLD Seething Crater.jpg	CUSTOM/TBLD Seething Crater.png	485501e4cbed95af/jpeg90-375
 TBLD Seething Song.jpg	CUSTOM/TBLD Seething Song.png	86f023541d1f352a/jpeg90-375
 TBLD Seismic Spike.jpg	CUSTOM/TBLD Seismic Spike.png	9c7e8be564daa25c/jpeg90-375
