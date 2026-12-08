@@ -1,5 +1,8 @@
 HOW CARD CHANGES WORK (for Brett)
 
+OPEN THE APP: double-click "Card Patches" on the desktop. The first time, the page asks for an Anthropic API key (create one at
+console.anthropic.com/settings/keys and add a few dollars of credit). It is saved only on this PC, outside the project.
+
 You change the pool with pictures only. You never edit the card XML. Claude keeps the XML, the game's pool and the site in step.
 
 1. DROP
@@ -10,9 +13,9 @@ You change the pool with pictures only. You never edit the card XML. Claude keep
    Drop can be filled from anywhere Dropbox runs. Claude empties it when it picks the files up.
 
 2. STAGE (on the review page, press "Stage the drop")
-   The page runs the staging: it reads each picture (a picture of a card with text that has never been read needs Claude first: the page says so, and you ask Claude to "read the new pictures"),  finds out whether the card is new, an edit of a card already in the pool (even if you renamed it) or a removal, and adds it to the PENDING PATCH. Nothing in the game changes yet, with one exception: pictures that change only the art (the card's text is the same) and new basic land arts need no review and are applied right away, the same minute.
+   The page runs the staging: it reads each picture (Claude reads each new card picture through the API, a few cents per picture, no chat needed), finds out whether the card is new, an edit of a card already in the pool (even if you renamed it) or a removal, and adds it to the PENDING PATCH. Nothing in the game changes yet, with one exception: pictures that change only the art (the card's text is the same) and new basic land arts need no review and are applied right away, the same minute.
 
-3. REVIEW (the page at http://localhost:8765/; if it is not running, ask Claude to open it)
+3. REVIEW (the page at http://localhost:8765/; open it with the "Card Patches" shortcut on the desktop)
    Only changes to a card's text, new cards and removals wait here. The page has one block per change: the picture (now and proposed), the old text and the proposed text with the changed words marked, and an Approve box.
    - Tick Approve for what is right. "Approve all shown" ticks everything in view.
    - A misread word? Click "Edit the proposed text", fix it, tick Approve again.

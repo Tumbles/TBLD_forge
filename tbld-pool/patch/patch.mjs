@@ -21,6 +21,7 @@ import net from "node:net";
 import crypto from "node:crypto";
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { transcribe, loadKey, saveKey, MODEL } from "./transcribe.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..", "..");
@@ -286,6 +287,14 @@ async function stage(args = []) {
       try { moveFile(p, path.join(C.inbox, f)); fs.rmSync(path.join(C.inbox, f + ".json"), { force: true }); } catch (e) { say.push(`could not move ${f} (${e.code}); run stage again`); }
     }
   }
+  // pictures that need reading are read through the Claude API when a key is saved (transcribe.mjs)
+  const toRead = fs.readdirSync(C.inbox).filter((f) => IMG.test(f) && !exists(path.join(C.inbox, f + ".json")) && !BASIC.test(f.replace(/^TBLD /i, "").replace(IMG, ""))).sort();
+  if (toRead.length && !loadKey()) console.log("NEEDS KEY: " + toRead.length + " picture(s) need reading, and no Anthropic API key is saved yet.");
+  else for (const f of toRead) {
+    const img = path.join(C.inbox, f);
+    try { fs.writeFileSync(img + ".json", JSON.stringify(await transcribe(img), null, 1)); say.push(`${f}: read by Claude`); }
+    catch (e) { say.push(`${f}: could not be read (${e.message}); press Stage the drop again to retry`); if (/key|credit/.test(e.message)) break; }
+  }
   const waiting = [], mf = manifest();
   for (const f of fs.readdirSync(C.inbox).filter((f) => IMG.test(f)).sort()) {
     const img = path.join(C.inbox, f), tj = img + ".json";
@@ -420,6 +429,11 @@ function review(args) {
         if (!file || !exists(file)) return send(res, 404, "no picture", "text/plain");
         return send(res, 200, fs.readFileSync(file), /\.png$/i.test(file) ? "image/png" : "image/jpeg");
       }
+      if (req.method === "GET" && u.pathname === "/api/key") return send(res, 200, { set: !!loadKey(), model: MODEL });
+      if (req.method === "POST" && u.pathname === "/api/key") {
+        const b = await body(req);
+        try { await saveKey(b.key); return send(res, 200, { set: true }); } catch (e) { return send(res, 400, { error: e.message }); }
+      }
       if (req.method === "POST" && u.pathname === "/api/item") {
         const b = await body(req), patch = loadPatch(), db = loadCards();
         const it = patch.items.find((i) => i.id === b.id);
@@ -451,7 +465,7 @@ function review(args) {
           out.push("\n--- commit and push ---\n" + run("git", ["add", "forge-gui/res/tbld", "tbld-pool"], ROOT) + run("git", ["commit", "-m", "Card patch launched from the review page"], ROOT) + run("git", ["push"], ROOT));
         }
         const text = out.join("").replace(/\x1b\[[0-9;]*m/g, "");
-        return send(res, 200, { output: text, needsReading: (/NEEDS TRANSCRIPTION \((\d+)\)/.exec(text) ?? [])[1] ?? 0 });
+        return send(res, 200, { output: text, needsKey: /NEEDS KEY/.test(text), needsReading: (/NEEDS TRANSCRIPTION \((\d+)\)/.exec(text) ?? [])[1] ?? 0 });
       }
       send(res, 404, "not found", "text/plain");
     } catch (e) { send(res, 500, { error: e.message }); }
