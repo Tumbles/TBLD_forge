@@ -48,7 +48,7 @@ In the repo: `tbld-pool/patch/` (`patch.mjs`, `review.html`, `TRANSCRIBE.md`, `H
 **"Show me the patch"**: `review` hidden, link. Nothing else.
 
 **"Launch the patch"**: `launch --dry-run` first when unsure, then `launch`. Read its output: items it could not apply stay pending with a note; the import's "Scripts that no longer match the pool" list and `check` output are the script follow-ups; the Follow-ups list names touched cards that have a script, a verifying test or a place in a test deck. Then:
-1. If pictures changed, restart the game servers that cache the picture list (8091 and 8095; see `local-setup` memory) and the site if it serves pictures.
+1. If pictures changed, restart the game servers that cache the picture list (the playtest table on 8091 here, the `game` service on the VPS) and the site if it serves pictures.
 2. Commit and push what changed in the repo (`forge-gui/res/tbld/pool/*.txt`, `forge-gui/res/tbld/pics/`, `tbld-pool/pictures.txt`, `tbld-pool/corrections.txt`, the edition, `tbld-pool/patches/patch-NNN.md`), as the standing rule says.
 3. Tell Brett what launched, what is left pending, and which cards now need scripting or tests. **A changed card's old script stays and no longer matches its pool text, so `TbldPool check` (and `TbldCardPoolTest` in CI) fails until it is rewritten; a removed card's script and its verifying test, and test decks that hold a removed or changed card, need hand work.** The launch does not touch scripts, tests or `verified.txt`; deciding whether to hold the push, demote stale scripts or script at once is the caller's call (it was left open on purpose: scripting is "separate and on request").
 

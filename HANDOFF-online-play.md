@@ -28,12 +28,7 @@ End to end on Brett's PC, with the site's own contract code (`apps/web/src/lib/g
 
 ## Where online play runs (2026-12-08)
 
-Only on the live site's VPS (`game` service in the site repo's `deploy/docker-compose.yml`). The 8095 server, the PC's Postgres and the PC's copy of the site were removed; the PC keeps the 8091 playtest table (`tbld-e2e/supervisor.ps1`). The sections below on port 8095, `localhost:3000` and the `TestOne`/`TestTwo` accounts are history. Run the drivers against the live site with `SITE_URL`, `PW1` and `PW2` (`online-setup-live.mjs`).
-
-## Local setup on Brett's PC (2026-11-29)
-
-- The real game server runs on **port 8095**, in place of the site's stand-in (`pnpm game:mock`), so the site's `GAME_SERVER_URL=http://localhost:8095` now reaches it. It runs a snapshot jar, `C:\Users\Tumbles\tools\tbld-online\tbld-server.jar` (the 8091 jar-with-dependencies updated with `jar uf` from each module's `target/classes`), from `TBLD_forge\forge-gui`, with `GAME_SERVER_SECRET` from the site's `.env` in its environment and `-Dtbld.playtest=false`. Logs: `server.out.log` and `server.err.log` beside the jar. A copy, so rebuilding the repo isn't blocked by it.
-- When 8091 is next restarted with a new build, start it with `GAME_SERVER_SECRET` set and `-Dtbld.playtest=true` to have both the playtest table and online play on one port; then the site can point at 8091 and the 8095 snapshot can be stopped.
+Only on the live site's VPS (`game` service in the site repo's `deploy/docker-compose.yml`). The 8095 server, the PC's Postgres and the PC's copy of the site were removed; the PC keeps the 8091 playtest table (`tbld-e2e/supervisor.ps1`). Older sections below are history. Run the drivers against the live site with `SITE_URL`, `PW1` and `PW2` (`online-setup-live.mjs`).
 
 ## Full matches from the site's play menu (2026-11-29)
 
