@@ -464,6 +464,15 @@ function review(args) {
         if (cmd === "launch" && /launched\./.test(out[0])) { // the standing rule: finished work is committed and pushed
           out.push("\n--- commit and push ---\n" + run("git", ["add", "forge-gui/res/tbld", "tbld-pool"], ROOT) + run("git", ["commit", "-m", "Card patch launched from the review page"], ROOT) + run("git", ["push"], ROOT));
         }
+        if (cmd === "launch" && /launched\./.test(out[0])) { // check that the local site really shows the result
+          try {
+            const rec = /Record: (\S+)/.exec(out[0]); const md = rec ? read(path.join(ROOT, rec[1])) : "";
+            const added = [...md.matchAll(/^- add\s+(.+)$/gm)].map((m) => m[1].trim()), gone = [...md.matchAll(/^- remove\s+(.+)$/gm)].map((m) => m[1].trim());
+            const site = (await (await fetch("http://localhost:3000/cards.json", { signal: AbortSignal.timeout(20000) })).json()).cards.map((c) => c.name.toLowerCase());
+            const bad = [...added.filter((n) => !site.includes(n.toLowerCase())).map((n) => n + " is missing"), ...gone.filter((n) => site.includes(n.toLowerCase())).map((n) => n + " is still listed")];
+            out.push("\n--- local site (localhost:3000) ---\n" + (bad.length ? "NOT UP TO DATE: " + bad.join("; ") : "Shows the new card list (" + added.length + " added, " + gone.length + " removed). Refresh the browser page (Ctrl+F5) to see it.") + "\nThe live site (tumbledmtg.com) is a separate copy and is NOT changed by this; it needs its own deploy.\n");
+          } catch (e) { out.push("\n--- local site ---\nCould not check localhost:3000 (" + e.message + "). Is the site's dev server running?\n"); }
+        }
         const text = out.join("").replace(/\x1b\[[0-9;]*m/g, "");
         return send(res, 200, { output: text, needsKey: /NEEDS KEY/.test(text), needsReading: (/NEEDS TRANSCRIPTION \((\d+)\)/.exec(text) ?? [])[1] ?? 0 });
       }
