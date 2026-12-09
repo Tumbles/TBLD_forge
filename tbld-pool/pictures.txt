@@ -154,7 +154,7 @@ TBLD Azors Elocutors.jpg	CUSTOM/TBLD Azors Elocutors.png	c13a47f66304e597/jpeg90
 TBLD Back in Action.jpg	CUSTOM/TBLD Back in Action.png	75ed255629f9a49d/jpeg90-375
 TBLD Back to Roots.jpg	CUSTOM/TBLD Back to Roots.png	9d384241e969f940/jpeg90-375
 TBLD Backstab.jpg	CUSTOM/TBLD Backstab.png	cbe2e162aed2d30f/jpeg90-375
-TBLD Backwood Cottage.jpg	Next Patch - Backup/TBLD Backwood Cottage.png	93bde8d79dfc1cbf/jpeg90-375
+TBLD Backwood Cottage.jpg	Pictures/TBLD Backwood Cottage.png	e1fff1319e2bfb7b/jpeg90-375
 TBLD Backyard Resurrection.jpg	CUSTOM/TBLD Backyard Resurrection.png	17d4f90ffca20a16/jpeg90-375
 TBLD Bad Moon Rising.jpg	CUSTOM/TBLD Bad Moon Rising.png	68ee42b91364dd5a/jpeg90-375
 TBLD Balga Sen Maneater.jpg	CUSTOM/TBLD Balga Sen Maneater.png	bcfc12d0418eb5dc/jpeg90-375
@@ -201,7 +201,7 @@ TBLD Belle the Tinker.jpg	Next Patch - Backup/TBLD Belle the Tinker.png	9146e57b
 TBLD Beneficent Ancestor.jpg	Next Patch - Backup/TBLD Beneficent Ancestor.png	685095dd8eda45bf/jpeg90-375
 TBLD Benthic Infiltrator.jpg	CUSTOM/TBLD Benthic Infiltrator.png	c4cd8d05179d9e63/jpeg90-375
 TBLD Berserkers Plate.jpg	Next Patch - Backup/TBLD Berserkers Plate.png	611127909234272d/jpeg90-375
-TBLD Besieged Battlements.jpg	Next Patch - Backup/TBLD Besieged Battlements.png	6d0022ff794814b4/jpeg90-375
+TBLD Besieged Battlements.jpg	Pictures/TBLD Besieged Battlements.png	9428d001c860c420/jpeg90-375
 TBLD Bestial Rancor.jpg	Next Patch - Backup/TBLD Bestial Rancor.png	3468484c8e6500b9/jpeg90-375
 TBLD Bestial Uprising.jpg	Next Patch - Backup/TBLD Bestial Uprising.png	3c6744a69dfe51f0/jpeg90-375
 TBLD Beyond Journeys End.jpg	CUSTOM/TBLD Beyond Journeys End.png	39b88dfa3ad4e77a/jpeg90-375
@@ -291,7 +291,7 @@ TBLD Breakbot.jpg	CUSTOM/TBLD Breakbot.png	858cf44ed6e76242/jpeg90-375
 TBLD Breakthrough.jpg	CUSTOM/TBLD Breakthrough.png	06c3b6e5c6d886bb/jpeg90-375
 TBLD Breath of Fury.jpg	Next Patch - Backup/TBLD Breath of Fury.png	c8e3d64b2259e369/jpeg90-375
 TBLD Breathetaker Wraith.jpg	CUSTOM/TBLD Breathetaker Wraith.png	9ef7954ca9917a1e/jpeg90-375
-TBLD Briar Scarp.jpg	Next Patch - Backup/TBLD Briar Scarp.png	16f483d100d22f1a/jpeg90-375
+TBLD Briar Scarp.jpg	Pictures/TBLD Briar Scarp.png	ee873d71105bc85b/jpeg90-375
 TBLD Bridge Brute.jpg	CUSTOM/TBLD Bridge Brute.png	b1a3900c617ba34a/jpeg90-375
 TBLD Bridle the Insolent.jpg	CUSTOM/TBLD Bridle the Insolent.png	94fd50b5ec465e08/jpeg90-375
 TBLD Brightening.jpg	Next Patch - Backup/TBLD Brightening.png	9f8cc9c8fc8097b2/jpeg90-375
@@ -340,7 +340,7 @@ TBLD Capture Soul.jpg	Next Patch - Backup/TBLD Capture Soul.png	059b07fbb9b365b3
 TBLD Carapace Forger.jpg	CUSTOM/TBLD Carapace Forger.png	3c3d66d7b6775eb2/jpeg90-375
 TBLD Careening Mine Cart.jpg	Next Patch - Backup/TBLD Careening Mine Cart.png	d8dce0a83e6d35ac/jpeg90-375
 TBLD Carnarium Guildmage.jpg	CUSTOM/TBLD Carnarium Guildmage.png	c596d8000bc0e814/jpeg90-375
-TBLD Carnivorous Coppice.jpg	Next Patch - Backup/TBLD Carnivorous Coppice.png	e52da0c6ccef8e23/jpeg90-375
+TBLD Carnivorous Coppice.jpg	Pictures/TBLD Carnivorous Coppice.png	c5de37b125bd175d/jpeg90-375
 TBLD Carrion Feeder.jpg	CUSTOM/TBLD Carrion Feeder.png	1be193c19b869c39/jpeg90-375
 TBLD Cast Through Time.jpg	CUSTOM/TBLD Cast Through Time.png	fc9c785a11b18106/jpeg90-375
 TBLD Casualties of War.jpg	CUSTOM/TBLD Casualties of War.png	6b87e7a839cdbe6a/jpeg90-375
@@ -384,7 +384,7 @@ TBLD Citadel Siege.jpg	CUSTOM/TBLD Citadel Siege.png	265ca9f136a15472/jpeg90-375
 TBLD City of Ruin.jpg	Next Patch - Backup/TBLD City of Ruin.png	e2159bd506d22e59/jpeg90-375
 TBLD Citys Blessing.jpg	CUSTOM/TBLD Citys Blessing.png	b4c073c83d6250cb/jpeg90-375
 TBLD Citywatch Sphinx.jpg	Next Patch - Backup/TBLD Citywatch Sphinx.png	5f91c9e22bff640f/jpeg90-375
-TBLD Civic Spires.jpg	Next Patch - Backup/TBLD Civic Spires.png	6fd9ea8cad62374a/jpeg90-375
+TBLD Civic Spires.jpg	Pictures/TBLD Civic Spires.png	08a1b197531f9be3/jpeg90-375
 TBLD Clachan Unity.jpg	CUSTOM/TBLD Clachan Unity.png	bd6b470b17dc51e3/jpeg90-375
 TBLD Clacking Scarecrow.jpg	CUSTOM/TBLD Clacking Scarecrow.png	d55c8ed5324a94e9/jpeg90-375
 TBLD Claim_Fame.jpg	CUSTOM/TBLD Claim_Fame.png	7ac02fb803af2a3a/jpeg90-375
@@ -1740,7 +1740,7 @@ TBLD Mizzium Mortars.jpg	CUSTOM/TBLD Mizzium Mortars.png	f7ab8326c4b73cbb/jpeg90
 TBLD Mizzium Slugger.jpg	CUSTOM/TBLD Mizzium Slugger.png	0ea3fafb683a6816/jpeg90-375
 TBLD Mnemonic Betrayal.jpg	Next Patch - Backup/TBLD Mnemonic Betrayal.png	2777455b66656cd6/jpeg90-375
 TBLD Mnemonic Deluge.jpg	CUSTOM/TBLD Mnemonic Deluge.png	214bf895fc41469e/jpeg90-375
-TBLD Moat of Thorns.jpg	Next Patch - Backup/TBLD Moat of Thorns.png	c12eaec97ad82256/jpeg90-375
+TBLD Moat of Thorns.jpg	Pictures/TBLD Moat of Thorns.png	41fd2e41637cf8b8/jpeg90-375
 TBLD Mob.jpg	CUSTOM/TBLD Mob.png	9c508f1be8d527e9/jpeg90-375
 TBLD Moderation.jpg	CUSTOM/TBLD Moderation.png	2de7e482f84b2a2c/jpeg90-375
 TBLD Mogg Conscript.jpg	CUSTOM/TBLD Mogg Conscript.png	ad7dd05f8296fe44/jpeg90-375
@@ -2176,7 +2176,7 @@ TBLD Pondpad Basin.jpg	Next Patch - Backup/TBLD Pondpad Basin.png	c8a4250e729ef1
 TBLD Pondsong Troubadour.jpg	CUSTOM/TBLD Pondsong Troubadour.png	c8e26823070d62b6/jpeg90-375
 TBLD Ponyback Brigade.jpg	CUSTOM/TBLD Ponyback Brigade.png	a18e3832d54b3ef8/jpeg90-375
 TBLD Porcelain Legionnaire.jpg	CUSTOM/TBLD Porcelain Legionnaire.png	56c5668ba2bd536b/jpeg90-375
-TBLD Porous Aquifer.jpg	Next Patch - Backup/TBLD Porous Aquifer.png	276cfaf73effa000/jpeg90-375
+TBLD Porous Aquifer.jpg	Pictures/TBLD Porous Aquifer.png	b9beebbd2cef5578/jpeg90-375
 TBLD Positronic Ritual.jpg	CUSTOM/TBLD Positronic Ritual.png	47a29d0e33e95bc5/jpeg90-375
 TBLD Positronic Tower.jpg	Next Patch - Backup/TBLD Positronic Tower.png	9a6f8b0da7077ee4/jpeg90-375
 TBLD Pounce.jpg	CUSTOM/TBLD Pounce.png	e9a6f1c2d24bd586/jpeg90-375
@@ -2422,7 +2422,7 @@ TBLD Sailfin Merfolk.jpg	CUSTOM/TBLD Sailfin Merfolk.png	8402f94ce08982fc/jpeg90
 TBLD Sailor of Means.jpg	CUSTOM/TBLD Sailor of Means.png	5acb2c38d04fdb2f/jpeg90-375
 TBLD Sakura-Tribe Scout.jpg	CUSTOM/TBLD Sakura-Tribe Scout.png	22c3ca04f1eb7eb4/jpeg90-375
 TBLD Salt Charm.jpg	CUSTOM/TBLD Salt Charm.png	7b70cf865f50a6ce/jpeg90-375
-TBLD Salt Mire.jpg	Next Patch - Backup/TBLD Salt Mire.png	fc4682e608b770eb/jpeg90-375
+TBLD Salt Mire.jpg	Pictures/TBLD Salt Mire.png	7517271c9ae0ce7f/jpeg90-375
 TBLD Saltcrusted Steppe.jpg	Next Patch - Backup/TBLD Saltcrusted Steppe.png	ce74bf992ff6a710/jpeg90-375
 TBLD Salty Skerry.jpg	CUSTOM/TBLD Salty Skerry.png	a30dabfbd8862bd6/jpeg90-375
 TBLD Salvage Drone.jpg	CUSTOM/TBLD Salvage Drone.png	31545252bc143481/jpeg90-375
@@ -2632,7 +2632,7 @@ TBLD Smelt Soul.jpg	Next Patch - Backup/TBLD Smelt Soul.png	0156cddeb613df58/jpe
 TBLD Smite the Insolent.jpg	Next Patch - Backup/TBLD Smite the Insolent.png	95e5acd2a197a363/jpeg90-375
 TBLD Smokescreen.jpg	CUSTOM/TBLD Smokescreen.png	03453c7550362685/jpeg90-375
 TBLD Smokestack.jpg	CUSTOM/TBLD Smokestack.png	e92200062c596794/jpeg90-375
-TBLD Smokey Badland.jpg	Next Patch - Backup/TBLD Smokey Badland.png	277ee48c7af46992/jpeg90-375
+TBLD Smokey Badland.jpg	Pictures/TBLD Smokey Badland.png	2877ba374c18ab13/jpeg90-375
 TBLD Smothering Abomination.jpg	CUSTOM/TBLD Smothering Abomination.png	055f7edf206e5978/jpeg90-375
 TBLD Smugglers Passage.jpg	CUSTOM/TBLD Smugglers Passage.png	e6a1cbb1f8f156d5/jpeg90-375
 TBLD Snapjaw Polyp.jpg	CUSTOM/TBLD Snapjaw Polyp.png	16d39bb41e1a913e/jpeg90-375
@@ -3139,7 +3139,7 @@ TBLD Unnatural Moonrise.jpg	CUSTOM/TBLD Unnatural Moonrise.png	02f91741e7335020/
 TBLD Unnatural Predation.jpg	Next Patch - Backup/TBLD Unnatural Predation.png	eb37e392666eb514/jpeg90-375
 TBLD Unpiphany.jpg	CUSTOM/TBLD Unpiphany.png	2d5a0a2fc3849f48/jpeg90-375
 TBLD Unsettling Embrace.jpg	CUSTOM/TBLD Unsettling Embrace.png	70872b2f6cbd4d61/jpeg90-375
-TBLD Unstable Geyser.jpg	Next Patch - Backup/TBLD Unstable Geyser.png	a91dad00f62ed942/jpeg90-375
+TBLD Unstable Geyser.jpg	Pictures/TBLD Unstable Geyser.png	462f24db3e43d3d7/jpeg90-375
 TBLD Unstable Obelisk.jpg	Next Patch - Backup/TBLD Unstable Obelisk.png	84ab2e00cd6e3e51/jpeg90-375
 TBLD Unsummon.jpg	CUSTOM/TBLD Unsummon.png	5ce2a0694e171a3a/jpeg90-375
 TBLD Unthinkable Experiment.jpg	CUSTOM/TBLD Unthinkable Experiment.png	e15d250dfafb5451/jpeg90-375

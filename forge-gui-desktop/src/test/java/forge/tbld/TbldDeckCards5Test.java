@@ -775,6 +775,8 @@ public class TbldDeckCards5Test extends TbldCardTest {
         AssertJUnit.assertEquals("+2/+2 this turn", 303, pt(current(elf)));
         AssertJUnit.assertTrue(produces(land).contains("R") && produces(land).contains("W"));
         untapAll(me);
+        AssertJUnit.assertTrue("can't be activated at flash speed",
+                ability(current(land), "Put a +1/+1").getRestrictions().isSorcerySpeed());
         activate(land, "Put a +1/+1", elf);
         AssertJUnit.assertEquals(1, p1p1(current(elf)));
         AssertJUnit.assertTrue("sacrificed", in(land, ZoneType.Graveyard));

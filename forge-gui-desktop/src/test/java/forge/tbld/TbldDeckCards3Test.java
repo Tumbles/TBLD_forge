@@ -1266,6 +1266,8 @@ public class TbldDeckCards3Test extends TbldCardTest {
         final Card elf = creature("Arbor Elf", me);
         final Card scarp = enter("Briar Scarp", me);
         current(scarp).setTapped(false);
+        AssertJUnit.assertTrue("can't be activated at flash speed",
+                ability(current(scarp), "Put a +1/+1 counter").getRestrictions().isSorcerySpeed());
         activate(scarp, "Put a +1/+1 counter", elf);
         AssertJUnit.assertEquals(1, p1p1(current(elf)));
         AssertJUnit.assertTrue("sacrificed", in(scarp, ZoneType.Graveyard));

@@ -385,6 +385,8 @@ public class TbldDeckCards8Test extends TbldCardTest {
         AssertJUnit.assertEquals(1, pool(me, forge.card.MagicColor.BLACK) + pool(me, forge.card.MagicColor.RED));
         me.getManaPool().clearPool(false);
         untapAll(me);
+        AssertJUnit.assertTrue("can't be activated at flash speed",
+                ability(current(b), "+1/+1 counter").getRestrictions().isSorcerySpeed());
         activate(b, "+1/+1 counter", elf);
         AssertJUnit.assertEquals("a counter", 1, p1p1(current(elf)));
         AssertJUnit.assertTrue("sacrificed", in(b, ZoneType.Graveyard));

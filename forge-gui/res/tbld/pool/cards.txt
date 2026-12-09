@@ -1215,7 +1215,7 @@ color=B
 
 [Backwood Cottage]
 type=Land
-text=This enters tapped.\nWhen this enters, target creature gets +2/+2 this turn.\nT: Add G or W.\nT, Sacrifice this: Put a +1/+1 counter on target creature.
+text=This enters tapped.\nWhen this enters, target creature gets +2/+2 this turn.\nT: Add G or W.\nT, Sacrifice this: Put a +1/+1 counter on target creature. Can't be activated at flash speed.
 rarity=Rare
 color=MWG
 tags=CHANGED NEW PLUSCOUNTER
@@ -1557,7 +1557,7 @@ tags=WEEB
 
 [Besieged Battlements]
 type=Land
-text=This enters tapped.\nWhen this enters, target creature gets +2/+2 this turn.\nT: Add R or W.\nT, Sacrifice this: Put a +1/+1 counter on target creature.
+text=This enters tapped.\nWhen this enters, target creature gets +2/+2 this turn.\nT: Add R or W.\nT, Sacrifice this: Put a +1/+1 counter on target creature. Can't be activated at flash speed.
 rarity=Rare
 color=MWR
 tags=CHANGED NEW PLUSCOUNTER
@@ -2202,7 +2202,7 @@ tags=COUNTERSPELL SACOUTLET SPIRIT
 
 [Briar Scarp]
 type=Land
-text=This enters tapped.\nWhen this enters, target creature gets +2/+2 this turn.\nT: Add R or G.\nT, Sacrifice this: Put a +1/+1 counter on target creature.
+text=This enters tapped.\nWhen this enters, target creature gets +2/+2 this turn.\nT: Add R or G.\nT, Sacrifice this: Put a +1/+1 counter on target creature. Can't be activated at flash speed.
 rarity=Rare
 color=MRG
 tags=CHANGED NEW PLUSCOUNTER
@@ -2592,7 +2592,7 @@ tags=SACOUTLET
 
 [Carnivorous Coppice]
 type=Land
-text=This enters tapped.\nWhen this enters, target creature gets +2/+2 this turn.\nT: Add B or G.\nT, Sacrifice this: Put a +1/+1 counter on target creature.
+text=This enters tapped.\nWhen this enters, target creature gets +2/+2 this turn.\nT: Add B or G.\nT, Sacrifice this: Put a +1/+1 counter on target creature. Can't be activated at flash speed.
 rarity=Rare
 color=MBG
 tags=CHANGED NEW PLUSCOUNTER
@@ -2905,7 +2905,7 @@ tags=CHANGED NEW
 
 [Civic Spires]
 type=Land
-text=This enters tapped.\nWhen this enters, target creature gets +2/+2 this turn.\nT: Add W or U.\nT, Sacrifice this: Put a +1/+1 counter on target creature.
+text=This enters tapped.\nWhen this enters, target creature gets +2/+2 this turn.\nT: Add W or U.\nT, Sacrifice this: Put a +1/+1 counter on target creature. Can't be activated at flash speed.
 rarity=Rare
 color=MWU
 tags=CHANGED NEW PLUSCOUNTER
@@ -12343,7 +12343,7 @@ color=U
 
 [Moat of Thorns]
 type=Land
-text=This enters tapped.\nWhen this enters, target creature gets +2/+2 this turn.\nT: Add G or U.\nT, Sacrifice this: Put a +1/+1 counter on target creature.
+text=This enters tapped.\nWhen this enters, target creature gets +2/+2 this turn.\nT: Add G or U.\nT, Sacrifice this: Put a +1/+1 counter on target creature. Can't be activated at flash speed.
 rarity=Rare
 color=MUG
 tags=CHANGED NEW PLUSCOUNTER
@@ -15157,7 +15157,7 @@ color=C
 
 [Porous Aquifer]
 type=Land
-text=This enters tapped.\nWhen this enters, target creature gets +2/+2 this turn.\nT: Add U or B.\nT, Sacrifice this: Put a +1/+1 counter on target creature.
+text=This enters tapped.\nWhen this enters, target creature gets +2/+2 this turn.\nT: Add U or B.\nT, Sacrifice this: Put a +1/+1 counter on target creature. Can't be activated at flash speed.
 rarity=Rare
 color=MUB
 tags=CHANGED NEW PLUSCOUNTER
@@ -17061,7 +17061,7 @@ tags=COUNTERSPELL
 
 [Salt Mire]
 type=Land
-text=This enters tapped.\nWhen this enters, target creature gets +2/+2 this turn.\nT: Add W or B.\nT, Sacrifice this: Put a +1/+1 counter on target creature.
+text=This enters tapped.\nWhen this enters, target creature gets +2/+2 this turn.\nT: Add W or B.\nT, Sacrifice this: Put a +1/+1 counter on target creature. Can't be activated at flash speed.
 rarity=Rare
 color=MWB
 tags=CHANGED NEW PLUSCOUNTER
@@ -18640,7 +18640,7 @@ color=C
 
 [Smokey Badland]
 type=Land
-text=This enters tapped.\nWhen this enters, target creature gets +2/+2 this turn.\nT: Add B or R.\nT, Sacrifice this: Put a +1/+1 counter on target creature.
+text=This enters tapped.\nWhen this enters, target creature gets +2/+2 this turn.\nT: Add B or R.\nT, Sacrifice this: Put a +1/+1 counter on target creature. Can't be activated at flash speed.
 rarity=Rare
 color=MBR
 tags=CHANGED NEW PLUSCOUNTER
@@ -21994,7 +21994,7 @@ tags=CHANGED FUNGUS NEW PLUSCOUNTER
 
 [Unstable Geyser]
 type=Land
-text=This enters tapped.\nWhen this enters, target creature gets +2/+2 this turn.\nT: Add U or R.\nT, Sacrifice this: Put a +1/+1 counter on target creature.
+text=This enters tapped.\nWhen this enters, target creature gets +2/+2 this turn.\nT: Add U or R.\nT, Sacrifice this: Put a +1/+1 counter on target creature. Can't be activated at flash speed.
 rarity=Rare
 color=MUR
 tags=CHANGED NEW PLUSCOUNTER

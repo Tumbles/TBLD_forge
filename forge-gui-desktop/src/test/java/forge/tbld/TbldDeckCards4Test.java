@@ -1160,6 +1160,8 @@ public class TbldDeckCards4Test extends TbldCardTest {
         playUntil(me, PhaseType.UPKEEP);
         AssertJUnit.assertEquals("until end of turn", 101, pt(current(elf)));
         untapAll(me);
+        AssertJUnit.assertTrue("can't be activated at flash speed",
+                ability(current(moat), "+1/+1 counter").getRestrictions().isSorcerySpeed());
         activate(moat, "+1/+1 counter", elf);
         AssertJUnit.assertTrue("sacrificed", in(moat, ZoneType.Graveyard));
         AssertJUnit.assertEquals(1, p1p1(current(elf)));

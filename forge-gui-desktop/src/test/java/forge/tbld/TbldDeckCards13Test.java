@@ -616,6 +616,8 @@ public class TbldDeckCards13Test extends TbldCardTest {
         final Card l2 = lands("Civic Spires", 1, me).get(0);
         AssertJUnit.assertTrue(produces(l2), produces(l2).contains("Combo W U"));
         final Card e2 = creature("Arbor Elf", me);
+        AssertJUnit.assertTrue("can't be activated at flash speed",
+                ability(current(l2), "Put a +1/+1 counter").getRestrictions().isSorcerySpeed());
         activate(l2, "Put a +1/+1 counter", e2);
         AssertJUnit.assertEquals(1, p1p1(current(e2)));
         AssertJUnit.assertTrue("sacrificed", in(l2, ZoneType.Graveyard));

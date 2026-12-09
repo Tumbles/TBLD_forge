@@ -312,6 +312,8 @@ public class TbldDeckCards2Test extends TbldCardTest {
         AssertJUnit.assertEquals("+2/+2", 806, pt(current(t)));
         AssertJUnit.assertTrue(produces(m).contains("Combo " + a + " " + b));
         current(m).setTapped(false);
+        AssertJUnit.assertTrue("can't be activated at flash speed",
+                ability(current(m), "+1/+1 counter").getRestrictions().isSorcerySpeed());
         activate(m, "+1/+1 counter", t);
         AssertJUnit.assertEquals(1, p1p1(current(t)));
         AssertJUnit.assertTrue(in(m, ZoneType.Graveyard));
