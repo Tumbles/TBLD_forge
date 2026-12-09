@@ -393,8 +393,9 @@ function fromImage(file, t, db, hash, mf) {
     return { ...item, kind: "edit", oldName: hitOld.name, old: pick(hitOld), new: { ...nw, rarity: hitOld.rarity } };
   }
   if (close.length) flags.push(`The name is close to ${close.map((c) => `"${c}"`).join(", ")}. If this is an edit of one of them, put its name in "Matched to".`);
-  if (t.gear) {
-    if (nw.rarity && nw.rarity !== t.gear) flags.push(t.star ? `The name has an asterisk (Uncommon) but the gear says ${t.gear}. Using ${t.gear}.` : `The transcriber said ${nw.rarity}; the gear on the picture says ${t.gear}. Using ${t.gear}.`);
+  if (t.star) nw.rarity = "Uncommon"; // an asterisk in the title is exact; the pixel read of the gear is wrong on a few frames (gold, saga, artifact)
+  else if (t.gear) {
+    if (nw.rarity && nw.rarity !== t.gear) flags.push(`The transcriber said ${nw.rarity}; the gear on the picture says ${t.gear}. Using ${t.gear}.`);
     nw.rarity = t.gear;
   }
   if (!nw.rarity) { nw.rarity = "Rare"; flags.push('Rarity not read: set to "Rare". Check it.'); }

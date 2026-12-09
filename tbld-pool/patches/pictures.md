@@ -54,3 +54,12 @@ Follow-ups:
 - Precognitive Perception: script out of date (not in the pool)
 - Read the Stars: script out of date (Oracle should be "At your upkeep, look at the top three cards of your library, then put them back in any order...)
 - Reckless Lancer: script out of date (PT should be "2/2" (is "2/3"))
+
+## 20261209-074153
+- new art   Mountain16
+- new art   Mountain46
+- new art   Mountain51
+- new art   Mountain55
+- new art   Open Grave
+
+Website: published to tumbledmtg.com and checked
