@@ -963,7 +963,7 @@ async function launch(args) {
 }
 
 /**
- * Tags and search colors only (Brett's tag sweep, 2026-12-09): changes is [{name, add:[TAG], remove:[TAG], rename:[OLD,NEW], color:["B","G"]}].
+ * Tags and search colors only (Brett's tag sweep, 2026-12-09): changes is [{name, add:[TAG], remove:[TAG], rename:[OLD,NEW], color:["B","G"], rarity:"Uncommon"}].
  * The same guard as a launch: only these cards may change on the website. Tags are written uppercase, sorted, as the pool keeps them.
  * `node patch.mjs meta <changes.json> [--dry-run]`.
  */
@@ -985,7 +985,12 @@ async function meta(args) {
       const ls = ["W", "U", "B", "R", "G"].filter((c) => ch.color.includes(c)), nc = ls.length > 1 ? (ls.length === 5 ? "H" : "M") + ls.join("") : ls.join("");
       if ((e.f.color ?? "") !== nc) { colorNote = ` color ${e.f.color ?? ""} -> ${nc}`; e.f.color = nc; }
     }
-    if (now !== was || colorNote) { e.f.tags = now; names.push(e.name); lines.push(`${e.name}: ${was || "(none)"} -> ${now || "(none)"}${colorNote}`); }
+    let rarNote = "";
+    if (ch.rarity) {
+      if (!["Common", "Uncommon", "Rare"].includes(ch.rarity)) die(`"${ch.name}": rarity must be Common, Uncommon or Rare.`);
+      if (e.f.rarity !== ch.rarity) { rarNote = ` rarity ${e.f.rarity} -> ${ch.rarity}`; e.f.rarity = ch.rarity; }
+    }
+    if (now !== was || colorNote || rarNote) { e.f.tags = now; names.push(e.name); lines.push(`${e.name}: ${was || "(none)"} -> ${now || "(none)"}${colorNote}${rarNote}`); }
   }
   lines.forEach((l) => console.log("  " + l));
   console.log(`${names.length} card(s) change.`);
