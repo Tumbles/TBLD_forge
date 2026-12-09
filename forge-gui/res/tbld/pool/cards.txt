@@ -4356,10 +4356,10 @@ back=Hardy Renewal
 [Deprive]
 cost=UU
 type=Flash Sorcery
-text=As an additional cost to cast this, return a land you control to its owner’s hand.\nCounter target spell. If you do, exile it rather than putting it into a graveyard.
+text=As an additional cost to cast this, return a land you control to its owner's hand.\\nCounter target spell. If you do, exile it instead of putting it into a graveyard.
 rarity=Uncommon
 color=U
-tags=CHANGED NEW COUNTERSPELL
+tags=CHANGED COUNTERSPELL NEW
 
 [Depth Defiler]
 cost=3UU
@@ -4568,10 +4568,10 @@ tags=COUNTERSPELL
 [Disconnect]
 cost=1UU
 type=Flash Sorcery
-text=Counter target spell. If you do, put it on the bottom of its owner’s library instead of a graveyard.\nDraw two cards, then discard two cards.
+text=Counter target spell. If you do, exile it instead of putting it into a graveyard.\nDraw two cards, then discard two cards.
 rarity=Rare
 color=U
-tags=ADDED NEW COUNTERSPELL
+tags=ADDED COUNTERSPELL NEW
 
 [Discordant Piper]
 cost=1B
@@ -5582,6 +5582,14 @@ text=Choose target spell. You get E (an energy counter), then you may pay any am
 rarity=Rare
 color=U
 tags=ADDED NEW ENERGY COUNTERSPELL
+
+[Encase in Ice]
+cost=1U
+type=Flash Enchantment - Aura
+text=Enchant red or green creature\\nWhen this enters, tap enchanted creature.\\nEnchanted creature doesn't untap during its controller's untap step.
+rarity=Uncommon
+color=U
+tags=ADDED NEW
 
 [Enchanters Bauble]
 cost=1
@@ -8450,6 +8458,14 @@ rarity=Rare
 color=B
 tags=ADDED NEW REANIMATE WEEB
 
+[Harmless Offering]
+cost=1R
+type=Sorcery
+text=Target opponent gains control of target permanent you control.
+rarity=Rare
+color=R
+tags=ADDED NEW
+
 [Harmony Charm]
 cost=WGU
 type=Flash Sorcery - Charm
@@ -10890,6 +10906,14 @@ rarity=Uncommon
 color=B
 tags=ADDED NEW ENERGY SPLIT
 
+[Live Long and Prosper]
+cost=5WU
+type=Sorcery
+text=This spell can't be countered.\\nDouble your life total. Draw cards equal to the number of cards in your hand. You have no maximum hand size until your next turn.
+rarity=Rare
+color=MWU
+tags=ADDED NEW
+
 [Llanowar Pathmaker]
 cost=1G
 type=Creature - Elf Scout
@@ -11573,9 +11597,10 @@ tags=GOBLIN
 cost=2R
 type=Creature - Human Warrior
 pt=2/3
-text=Spirited (When this enters, you may activate one of its activated abilities without paying its cost.)\nRaid — 2RR: This deals 2 damage to any target if you attacked this turn.
+text=Spirited (When this enters, you may activate one of its activated abilities without paying its cost.)\\nRaid — 2RR: This deals 2 damage to any target if you attacked this turn.
 rarity=Uncommon
 color=R
+tags=CHANGED NEW
 
 [Mardu Scout]
 cost=RR
@@ -13548,10 +13573,10 @@ tags=ADDED NEW
 [Nippy Breeze]
 cost=U
 type=Flash Sorcery
-text=Counter target red or green spell unless its controller pays 1.\nDraw a card.
+text=Counter target red or green spell unless its controller pays 1.\\nDraw a card.
 rarity=Rare
 color=U
-tags=ADDED NEW COUNTERSPELL
+tags=ADDED COUNTERSPELL NEW
 
 [Nishoba Brawler]
 cost=1G
@@ -16287,6 +16312,14 @@ text=Kicker 1U\nReturn target permanent to its owner’s hand. If this was kicke
 rarity=Uncommon
 color=U
 
+[Resistance Is Futile]
+cost=1B
+type=Sorcery
+text=Choose one —\n• Destroy target nonartifact creature.\n• Return target artifact creature card with mana value 3 or less from your graveyard to play.
+rarity=Uncommon
+color=B
+tags=ADDED NEW
+
 [Resolute Archangel]
 cost=4WWW
 type=Creature - Angel
@@ -16853,6 +16886,14 @@ type=Enchantment
 text=Each player can't cast more than one spell each turn.
 rarity=Common
 color=W
+
+[Rules of Acquisition]
+cost=3UU
+type=Sorcery
+text=Choose one —\n• Gain control of target nonland permanent an opponent controls. That opponent draws three cards.\n• Target opponent gains control of target nonland permanent you control. If they do, you draw three cards.
+rarity=Rare
+color=U
+tags=ADDED NEW
 
 [Rumblethrag]
 cost=5GG

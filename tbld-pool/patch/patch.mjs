@@ -599,7 +599,7 @@ function lastRun() { try { return JSON.parse(read(lastRunFile())); } catch { ret
 function jobView() {
   if (!job) return { running: false, none: true };
   const text = job.out.replace(/[[0-9;]*m/g, "");
-  return { cmd: job.cmd, running: job.running, seconds: Math.round(((job.ended ?? Date.now()) - job.started) / 1000), quietSeconds: Math.round((Date.now() - job.last) / 1000),
+  return { cmd: job.cmd, code: job.code, running: job.running, seconds: Math.round(((job.ended ?? Date.now()) - job.started) / 1000), quietSeconds: Math.round((Date.now() - job.last) / 1000),
     output: text, needsKey: /NEEDS KEY/.test(text), needsReading: (/NEEDS TRANSCRIPTION \((\d+)\)/.exec(text) ?? [])[1] ?? 0 };
 }
 

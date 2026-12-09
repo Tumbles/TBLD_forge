@@ -5,4 +5,4 @@ PT:2/3
 K:Spirited
 A:AB$ DealDamage | Cost$ 2 R R | PrecostDesc$ Raid — | ValidTgts$ Any | NumDmg$ 2 | ConditionCheckSVar$ RaidTest | ConditionSVarCompare$ GE1 | SpellDescription$ This deals 2 damage to any target if you attacked this turn.
 SVar:RaidTest:Count$AttackersDeclared
-Oracle:Spirited (When this enters, you may activate one of its activated abilities without paying its cost.)\nRaid — 2RR: This deals 2 damage to any target if you attacked this turn.
+Oracle:Spirited (When this enters, you may activate one of its activated abilities without paying its cost.)\\nRaid — 2RR: This deals 2 damage to any target if you attacked this turn.

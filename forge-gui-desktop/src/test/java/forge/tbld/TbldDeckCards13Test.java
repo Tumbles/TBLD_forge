@@ -882,11 +882,9 @@ public class TbldDeckCards13Test extends TbldCardTest {
         hand("Arbor Elf", me);
         final Card dc = hand("Disconnect", me);
         AssertJUnit.assertTrue(current(dc).hasFlashSupertype());
-        final int libOpp = count(opp, ZoneType.Library);
         cast(me, dc.getFirstSpellAbility(), targeting(game.getStack().peekAbility()));
         AssertJUnit.assertTrue("not in the graveyard", !in(theirs.getHostCard(), ZoneType.Graveyard));
-        AssertJUnit.assertEquals("on the bottom of its owner's library", libOpp + 1, count(opp, ZoneType.Library));
-        AssertJUnit.assertEquals("Ornithopter", opp.getZone(ZoneType.Library).get(libOpp).getName());
+        AssertJUnit.assertTrue("exiled instead", in(theirs.getHostCard(), ZoneType.Exile));
         AssertJUnit.assertEquals("drew two, discarded two", 1, count(me, ZoneType.Hand));
         AssertJUnit.assertEquals("Disconnect and the two discards", 3, count(me, ZoneType.Graveyard));
         AssertJUnit.assertEquals(3, tapped(me));

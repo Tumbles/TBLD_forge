@@ -1,7 +1,7 @@
 Name:Disconnect
 ManaCost:1 U U
 Types:Flash Sorcery
-A:SP$ Counter | TargetType$ Spell | ValidTgts$ Card | TgtPrompt$ Select target spell | Destination$ BottomOfLibrary | SubAbility$ DBDraw | SpellDescription$ Counter target spell. If you do, put it on the bottom of its owner's library instead of a graveyard. Draw two cards, then discard two cards.
+A:SP$ Counter | TargetType$ Spell | ValidTgts$ Card | TgtPrompt$ Select target spell | Destination$ Exile | SubAbility$ DBDraw | SpellDescription$ Counter target spell. If you do, exile it instead of putting it into a graveyard. Draw two cards, then discard two cards.
 SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 2 | SubAbility$ DBDiscard
 SVar:DBDiscard:DB$ Discard | Defined$ You | NumCards$ 2 | Mode$ TgtChoose
-Oracle:Counter target spell. If you do, put it on the bottom of its owner’s library instead of a graveyard.\nDraw two cards, then discard two cards.
+Oracle:Counter target spell. If you do, exile it instead of putting it into a graveyard.\nDraw two cards, then discard two cards.
