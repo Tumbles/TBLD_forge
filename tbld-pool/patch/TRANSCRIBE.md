@@ -25,7 +25,7 @@ Run this on Sonnet (a Sonnet subagent, or the session itself when it already is 
 
 ## Fields
 
-- `kind`: `"card"` for an ordinary single-faced card. `"multiface"` for a split, adventure or double-faced card (two halves or two faces in one picture), `"token"`, `"emblem"`, or `"unreadable"`. For anything other than `"card"` only `kind` and `notes` (one sentence saying what it is) are needed.
+- `kind`: `"card"` for an ordinary single-faced card. `"multiface"` for a card with two halves or faces in one picture (see "Two-faced pictures" below), `"token"`, `"emblem"`, or `"unreadable"`. For anything other than `"card"` and `"multiface"` only `kind` and `notes` (one sentence saying what it is) are needed. For `"card"`, `layout` is `""` and `faces` is `[]`.
 - `name`: the title at the top, as printed, except that a `*` next to the name is not part of it. Leave it out of `name` and set `rarity` to `"Uncommon"`. The gear next to the type line is just the set symbol: do not flag or mention it.
 - `cost`: the mana cost in Brett's notation, **no braces, no spaces**: `2R`, `XUU`, `1W/B` (a hybrid symbol is `W/B`; two of them are `W/BW/B`), `2/W`, `H/U`. Empty string for lands and other cards with no cost.
 - `type`: the whole type line, with a plain hyphen between types and subtypes: `Legendary Creature - Goblin Warrior`, `Flash Sorcery`, `Basic Land - Swamp`.
@@ -42,3 +42,7 @@ Before writing the file, reread the picture's text once more against your transc
 ## Not needed
 
 Basic lands whose file name is a basic land plus a number (`TBLD Swamp78.png`) are staged without a transcription. Token and emblem pictures are staged as "needs Claude" and are handled by hand.
+
+## Two-faced pictures
+
+When the picture shows two halves (split card, aftermath card, fuse card, adventure card) set `"kind": "multiface"`, `"layout"` to `"split"` (two halves side by side or stacked, both castable from hand), `"aftermath"` (the second half says Aftermath and is cast from the graveyard), `"fuse"` (a split card with a Fuse line) or `"adventure"` (a creature card with a small adventure spell box), and give both halves in `faces`, **first the main half** (a split card's left or upper half; an aftermath card's upper half; an adventure card's creature) then the other. Each face has `name`, `cost`, `type`, `pt` and `text`, written exactly as the fields above describe (an aftermath face's text includes its Aftermath reminder line; a fuse line goes on the last line of the second face's text). Look at each half's own mana cost: it is a small symbol at the corner of the half's title bar, or at the bottom of a rotated half; read it from the whole picture, and never leave a half's `cost` empty unless it truly has none (a rotated half's cost is a small round symbol at the bottom of its title strip, beside the name). Use `"double-faced"` for a card whose two faces are two separate pictures (a transforming or modal double-faced card); then `faces` may be empty. `rarity` and `confidence` as above (the set symbol of an aftermath card is on the top half's type line).

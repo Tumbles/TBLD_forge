@@ -106,9 +106,12 @@ function cmcOf(cost) {
   }
   return n;
 }
-const newColor = (oldColor, cost) => {
-  const ls = colorLetters(cost);
-  return (oldColor ?? "").replace(/[WUBRGM]/g, "") + (ls.length > 1 ? "M" : "") + ls;
+/** The color field for a cost. A split or aftermath card ("A // B") is H plus the colors of both halves (M for a fuse card), an adventure card has its creature's colors only. */
+const newColor = (oldColor, cost, type = "", text = "") => {
+  const adventure = /Adventure/.test(String(type).split(" // ")[1] ?? ""), split = String(cost).includes("//") && !adventure;
+  const ls = colorLetters(adventure ? String(cost).split("//")[0] : cost);
+  const lead = ls.length < 2 ? "" : split ? (/\bFuse\b/.test(text) ? "M" : "H") : ls.length === 5 ? "H" : "M";
+  return (oldColor ?? "").replace(/[WUBRGMH]/g, "") + lead + ls;
 };
 const tablerow = (type) => (/Land/.test(type) ? 0 : /Creature/.test(type) ? 2 : /Instant|Sorcery/.test(type) ? 3 : 1);
 
@@ -200,7 +203,7 @@ function applyToPool(cards, tokens, it) {
     const n = it.new;
     cards.set(lc(it.name), { name: it.name, f: {
       cost: (n.cost ?? "").trim(), type: normType(n.type ?? ""), pt: (n.pt ?? "").trim(), text: normText(n.text ?? ""), rarity: (n.rarity || "Rare").trim(),
-      color: it.basic ? BASIC_COLOR[/^[A-Za-z]+/.exec(it.name)[0].toLowerCase()] : newColor("", n.cost), tags: it.basic ? "" : "NEW",
+      color: it.basic ? BASIC_COLOR[/^[A-Za-z]+/.exec(it.name)[0].toLowerCase()] : newColor("", n.cost, n.type, n.text), tags: it.basic ? "" : "NEW",
     } });
     if (!it.basic) { const e = cards.get(lc(it.name)); autoTag(e, true); e.f.tags = markNewChanged(e.f.tags, null, null); }
     return;
@@ -218,7 +221,7 @@ function applyToPool(cards, tokens, it) {
   const before = { cost: cur.f.cost ?? "", type: cur.f.type ?? "", pt: cur.f.pt ?? "", text: cur.f.text ?? "" };
   for (const f of EDIT_FIELDS) {
     if (norm[f](it.new[f]) === norm[f](cur.f[f] ?? "")) continue;
-    if (f === "cost" && colorLetters(cur.f.color) === colorLetters(cur.f.cost)) cur.f.color = newColor(cur.f.color, it.new.cost);
+    if (f === "cost" && colorLetters(cur.f.color) === colorLetters(cur.f.cost)) cur.f.color = newColor(cur.f.color, it.new.cost, it.new.type, it.new.text);
     cur.f[f] = f === "type" ? normType(it.new.type ?? "") : f === "text" ? normText(it.new.text ?? "") : (it.new[f] ?? "").trim();
   }
   if (changedFields(it).length) { autoTag(cur, false); cur.f.tags = markNewChanged(cur.f.tags, before, { cost: cur.f.cost ?? "", type: cur.f.type ?? "", pt: cur.f.pt ?? "", text: cur.f.text ?? "" }); }
@@ -351,6 +354,23 @@ function gearRarity(img) {
   return v === "Common" || v === "Uncommon" || v === "Rare" ? v : "";
 }
 
+/**
+ * A split, aftermath, fuse or adventure card is one picture and one entry in the pool (as for Consign // Oblivion):
+ * cost "A // B", type "A // B", text "A's text\n---\nB's text", named "A_B" (an adventure card is named for its creature).
+ * The transcriber gives the two faces separately; this turns them into the one card the rest of the pipeline works on.
+ * Double-faced cards (two pictures, the back face in tokens.txt) are still handled by Claude.
+ */
+const COMBINED_LAYOUTS = ["split", "aftermath", "fuse", "adventure"];
+function combineFaces(t) {
+  if (!t || t.kind !== "multiface" || !COMBINED_LAYOUTS.includes(t.layout) || !Array.isArray(t.faces) || t.faces.length !== 2) return t;
+  const [a, b] = t.faces, f = (x, k) => (x?.[k] ?? "").trim();
+  return { ...t, kind: "card", multi: true,
+    name: t.layout === "adventure" ? f(a, "name") : `${f(a, "name")}_${f(b, "name")}`,
+    cost: f(a, "cost") || f(b, "cost") ? `${f(a, "cost")} // ${f(b, "cost")}` : "",
+    type: `${f(a, "type")} // ${f(b, "type")}`, pt: f(a, "pt") || f(b, "pt"),
+    text: `${f(a, "text")}\n---\n${f(b, "text")}` };
+}
+
 /** Builds an item from a dropped picture and its transcription (null for a basic land, which needs none). */
 function fromImage(file, t, db, hash, mf) {
   if (t && typeof t.name === "string" && t.name.includes("*")) { // an asterisk in the printed title marks an uncommon; the stored name never has it
@@ -377,8 +397,14 @@ function fromImage(file, t, db, hash, mf) {
   else if (t.notes) flags.push(t.notes);
   const nw = { cost: (t.cost ?? "").trim(), type: normType(t.type ?? ""), pt: (t.pt ?? "").trim(), text: normText(t.text ?? ""), rarity: (t.rarity ?? "").trim() };
   if (!nw.type) flags.push("No type line was read.");
+  if (t.multi && hit && nw.cost.includes("//")) { // a half's small cost symbol is the part the transcriber misses most: keep the pool's cost for a half it left blank
+    const was = hit.cost.split("//").map((x) => x.trim()), got = nw.cost.split("//").map((x) => x.trim());
+    const fixed = got.map((c, i) => c || was[i] || "");
+    if (fixed.join(" // ") !== got.join(" // ")) { flags.push(`The mana cost of half ${got.findIndex((c, i) => !c && was[i]) + 1} was not read from the picture; kept the pool's "${was.filter((w, i) => !got[i]).join(", ")}". Check it on the picture.`); nw.cost = fixed.join(" // "); }
+  }
   if (hit) {
-    if (isMulti(hit)) return other("This card has several faces (split, adventure or double-faced); the pipeline doesn't handle those yet. Ask Claude.");
+    if (isMulti(hit) && (!t.multi || hit.layout)) return other("This card has a second picture or a back face (double-faced); the pipeline doesn't handle those yet. Ask Claude.");
+    if (t.multi && !isMulti(hit)) flags.push("The pool has this card as a single-faced card, but the picture has two halves. Check that it is the right card.");
     const old = pick(hit);
     for (const f of EDIT_FIELDS) if (norm[f](nw[f]) === norm[f](old[f])) nw[f] = old[f]; // formatting-only differences are not edits
     nw.rarity = old.rarity;
@@ -453,6 +479,7 @@ async function stage(args = []) {
     if (exists(tj)) {
       try { t = JSON.parse(read(tj)); } catch (e) { say.push(`${f}.json is not valid JSON (${e.message})`); waiting.push(img); continue; }
     } else if (!basic) { waiting.push(img); continue; }
+    t = combineFaces(t);
     if (t && t.kind === "card") t.gear = gearRarity(img); // the set symbol's colour, read from the pixels, beats what the transcriber thought
     const hash = sha16(img), item = fromImage(f, t, db, hash, mf);
     if (item.kind === "edit" && item.name === item.oldName && !changedFields(item).length && mf.get(`tbld ${item.oldName}.jpg`.toLowerCase())?.hash === hash) {
@@ -710,7 +737,7 @@ function setTag(b, t, value, eol) {
 
 function newBlock(it, eol) {
   const n = it.new, enc = (s) => encode(s).replace(/\n/g, eol);
-  const color = it.basic ? BASIC_COLOR[/^[A-Za-z]+/.exec(it.name)[0].toLowerCase()] : newColor("", n.cost);
+  const color = it.basic ? BASIC_COLOR[/^[A-Za-z]+/.exec(it.name)[0].toLowerCase()] : newColor("", n.cost, n.type, n.text);
   return [
     "<card>",
     `\t<name>TBLD ${encode(it.name)}</name>`,
@@ -751,7 +778,7 @@ function applyItem(xml, it, eol, db) {
   for (const f of EDIT_FIELDS.filter((f) => norm[f](it.new[f]) !== norm[f](cur[f]))) {
     b = setTag(b, f === "cost" ? "manacost" : f, it.new[f], eol);
     if (f === "cost") { // keep colour and mana value in step, unless Brett set them by hand
-      if (colorLetters(tag(b, "color")) === colorLetters(cur.cost)) b = setTag(b, "color", newColor(tag(b, "color"), it.new.cost), eol);
+      if (colorLetters(tag(b, "color")) === colorLetters(cur.cost)) b = setTag(b, "color", newColor(tag(b, "color"), it.new.cost, it.new.type, it.new.text), eol);
       if (tag(b, "cmc").trim() === String(cmcOf(cur.cost))) b = setTag(b, "cmc", String(cmcOf(it.new.cost)), eol);
     }
   }

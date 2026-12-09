@@ -20,7 +20,7 @@ You change the pool with pictures only. You never edit the card XML. Claude keep
    - A misread word? Click "Edit the proposed text", fix it, tick Approve again.
    - Claude matched it to the wrong card, or called an edit a new card? Type the right card's name in "Matched to" and press Set (empty = a new card).
    - Discard throws a change away (for a picture, the staged copy is gone; drop it again if you change your mind).
-   - Items marked NEEDS CLAUDE (double-faced, split and adventure cards, tokens, emblems) are not handled by the page yet; Claude does those with you.
+   - Items marked NEEDS CLAUDE (double-faced cards, tokens, emblems; split, aftermath and adventure cards are handled) are not handled by the page yet; Claude does those with you.
    - What you leave unticked stays in the pending patch for the next one.
 
 4. LAUNCH (on the review page, press "Launch approved changes"; it asks you to confirm)
