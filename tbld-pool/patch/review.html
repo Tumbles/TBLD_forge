@@ -63,10 +63,7 @@
   <span class="count" id="count"></span>
   <div class="chips" id="chips"></div>
   <span class="spacer"></span>
-  <input id="rmname" list="names" placeholder="Remove a card: type its name" style="width:230px;background:#12141a;color:inherit;border:1px solid #343a46;border-radius:5px;padding:5px 7px" autocomplete="off">
-  <button id="rm" title="Marks the card for removal; Launch then takes it off the website">Remove a card</button>
-  <input id="tgname" list="names" placeholder="Edit tags: type a card's name" style="width:210px;background:#12141a;color:inherit;border:1px solid #343a46;border-radius:5px;padding:5px 7px" autocomplete="off">
-  <button id="tg" title="Opens the card's tags below; a change goes out on Launch">Edit tags</button>
+  <span style="display:inline-flex;gap:6px;align-items:center;white-space:nowrap"><label for="rmname" class="subtle">Card name:</label><input id="rmname" list="names" placeholder="type a card's name, then pick an action" style="width:260px;background:#12141a;color:inherit;border:1px solid #343a46;border-radius:5px;padding:5px 7px" autocomplete="off"><button id="rm" title="Marks this card for removal; Launch then takes it off the website">Remove this card</button><button id="tg" title="Opens this card's tags below; a change goes out on Launch">Edit its tags</button></span>
   <button id="all">Approve all shown</button>
   <button id="stage" title="Picks up everything in the Drop folder">Stage the drop</button>
   <button id="launch" title="Applies every ticked item">Launch approved changes</button>
@@ -344,16 +341,17 @@ async function openTags(name) {
   if (el && (r.top < 90 || r.bottom > innerHeight)) window.scrollTo({ top: Math.max(0, scrollY + r.top - 110) }); // only when it is off screen
   document.getElementById("ta-" + shown.id)?.focus({ preventScroll: true });
 }
-document.getElementById("tg").onclick = async () => { const el = document.getElementById("tgname"), name = el.value.trim(); if (!name) return; await openTags(name); el.value = ""; };
+document.getElementById("tg").onclick = async () => { const el = document.getElementById("rmname"), name = el.value.trim(); if (!name) { needName(el); return; } await openTags(name); el.value = ""; };
 let armed = null;
 async function discard(id) {
   const b = document.getElementById("d-" + id);
   if (armed !== id) { armed = id; b.textContent = "Really discard?"; setTimeout(() => { if (armed === id) { armed = null; b.textContent = "Discard"; } }, 3000); return; }
   if (await post("/api/discard", { id })) { state.items = state.items.filter((i) => i.id !== id); armed = null; render(); }
 }
+function needName(el) { el.focus(); el.style.borderColor = "#ef4444"; el.placeholder = "Type a card name here first"; alert("Type the card's name in the Card name box first."); setTimeout(() => { el.style.borderColor = ""; }, 2500); }
 document.getElementById("rm").onclick = async () => {
   const el = document.getElementById("rmname"), name = el.value.trim();
-  if (!name) { el.focus(); el.placeholder = "Type the card's name first"; return; }
+  if (!name) { needName(el); return; }
   if (await post("/api/remove", { name })) {
     el.value = ""; filter = "all"; await load();
     const it = state.items.find((i) => i.kind === "remove" && i.oldName.toLowerCase() === name.replace(/^TBLD\s+/i, "").toLowerCase()), box = it && document.getElementById("it-" + it.id);
