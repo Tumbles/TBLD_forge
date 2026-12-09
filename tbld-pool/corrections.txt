@@ -57,7 +57,6 @@ Enemies to Lovers Arc | type=Flash Enchantment - Aura
 Forgotten Sands | text=(T: Add W or B.)\nWhen this enters, put a stun counter on a land you control. (If a permanent with a stun counter would become untapped, remove one from it instead.)\nDiscard this: Look at target player’s hand.
 Clacking Scarecrow | text=Lands entering play don't cause abilities to trigger.\nLand cards can't enter play from graveyards.\nThis has first strike as long as a land entered play under your control this turn.
 Court Huntsman | text=When this enters, choose one -\n• Create two 1/1 white Dog tokens with "This can't attack unless you control a nontoken creature."\n• Create a 1/2 white Bird token with flying.
-Settled Precipice | text=(T: Add R or W.)\nWhen this enters, target opponent may draw a card. If they do, they exile a card from their hand at the next end step.\nDiscard this: Scry 2.
 Shrouded Square | text=(T: Add W or B.)\nWhen this enters, target opponent may draw a card. If they do, they exile a card from their hand at the next end step.\nDiscard this: Scry 2.
 Seers Parlor | text=(T: Add U or B.)\nWhen this enters, target opponent may draw a card. If they do, they exile a card from their hand at the next end step.\nDiscard this: Scry 2.
 Seaside Beacon | text=(T: Add U or R.)\nWhen this enters, put a stun counter on a land you control.\nDiscard this: Look at target player’s hand.

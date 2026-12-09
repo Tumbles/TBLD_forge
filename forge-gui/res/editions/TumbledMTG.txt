@@ -25,10 +25,10 @@ Type=Custom_Set
 18 C Basilisk Collar
 19 C Battle Hymn
 20 C Battlewise Hoplite
-21 C Bazaar Trademage
-22 C Beguiler of Wills
+21 U Bazaar Trademage
+22 U Beguiler of Wills
 23 U Benthic Infiltrator
-24 C Blanchwood Armor
+24 U Blanchwood Armor
 25 C Blind Obedience
 26 C Bonders Enclave
 27 C Borborygmos Enraged
@@ -59,7 +59,7 @@ Type=Custom_Set
 52 C Darksteel Juggernaut
 53 C Darksteel Myr
 54 U Dawn to Dusk
-55 C Days Undoing
+55 U Days Undoing
 56 C Dazzling Angel
 57 U Dead Drop
 58 C Deepfathom Skulker
@@ -85,7 +85,7 @@ Type=Custom_Set
 78 C Electrosiphon
 79 C Elite Guardmage
 80 C Essence Capture
-81 C Eternal Taskmaster
+81 U Eternal Taskmaster
 82 C Exotic Orchard
 83 C Extract Brain
 84 C Fanatical Firebrand
@@ -171,7 +171,7 @@ Type=Custom_Set
 165 C Mandibular Kite
 166 C Manifold Key
 167 C March of Progress
-168 C Mardu Shadowspear
+168 U Mardu Shadowspear
 169 U Marrow Chomper
 170 C Merfolk Mistbinder
 171 C Metallic Rebuke
@@ -361,8 +361,8 @@ Type=Custom_Set
 356 C Zhur-Taa Ancient
 357 C Zhur-Taa Goblin
 358 C Zo-Zu the Punisher
-359 U Zuran Orb
-360 R Drag to the Bottom
+359 C Zuran Orb
+360 C Drag to the Bottom
 361 U Stifle
 362 R Twist of Fate
 363 C Abbot of Keral Keep
@@ -407,7 +407,7 @@ Type=Custom_Set
 402 C Fleshtaker
 403 U Followed Footsteps
 404 U Forerunner of Slaughter
-405 C Furious Spinesplitter
+405 U Furious Spinesplitter
 406 C Ghitu Lavarunner
 407 C Ghor-Clan Rampager
 408 C Ghost Ark
@@ -474,7 +474,7 @@ Type=Custom_Set
 470 U Banners Raised
 471 U Barbed Lightning
 472 U Bearer of the Heavens
-473 R Blaze
+473 U Blaze
 475 U Blood Aspirant
 476 U Bomber Corps
 477 C Breath of Fury
@@ -508,7 +508,7 @@ Type=Custom_Set
 505 C Goblin Arsonist
 506 U Goblin Banneret
 507 U Goblin Firebug
-508 R Goblin Fireslinger
+508 U Goblin Fireslinger
 509 C Goblin Matron
 510 U Goblin Rally
 511 U Goblin Spymaster
@@ -535,11 +535,11 @@ Type=Custom_Set
 533 U Minotaur Skullcleaver
 534 C Mirror March
 535 U Mudbutton Torchrunner
-536 R Mutiny
+536 U Mutiny
 537 U Nyxborn Rollicker
 538 U Ordeal of Purphoros
 539 U Outpost Siege
-540 C Pardic Dragon
+540 U Pardic Dragon
 542 U Prophetic Flamespeaker
 543 U Raging Redcap
 544 U Rain of Riches
@@ -603,9 +603,9 @@ Type=Custom_Set
 606 C Eidolon of Blossoms
 607 U Elemental Resonance
 608 C Elves of Deep Shadow
-609 C Elvish Branchbender
+609 U Elvish Branchbender
 611 U Elvish Vanguard
-612 C Elvish Visionary
+612 U Elvish Visionary
 613 U Emergent Sequence
 614 U Enter the Unknown
 615 U Epic Confrontation
@@ -637,7 +637,7 @@ Type=Custom_Set
 641 C Herald of the Pantheon
 642 U Hidden Herbalists
 643 U Impervious Greatwurm
-644 C Kalonian Tusker
+644 U Kalonian Tusker
 645 U Kavu Climber
 646 C Llanowar Stalker
 647 U Longtusk Cub
@@ -676,7 +676,7 @@ Type=Custom_Set
 682 U Skarrg Goliath
 683 C Skarrgan Pit-Skulk
 684 C Skyshroud Claim
-685 C Slaughterhorn
+685 U Slaughterhorn
 686 U Slime Molding
 687 U Sporecrown Thallid
 688 C Spring-Leaf Avenger
@@ -699,7 +699,7 @@ Type=Custom_Set
 705 U Veteran Explorer
 706 U Viridian Acolyte
 708 U Void Attendant
-709 C Vorinclex Voice of Hunger
+709 U Vorinclex Voice of Hunger
 711 U Warriors Lesson
 712 C Weaver of Harmony
 713 U Wildheart Invoker
@@ -736,7 +736,7 @@ Type=Custom_Set
 745 U Enlightened Ascetic
 747 U Fabled Hero
 748 U Fall of the Thran
-749 C Famished Paladin
+749 U Famished Paladin
 750 U Feeling of Dread
 751 U Forerunner of the Legion
 752 U Frantic Salvage
@@ -758,7 +758,7 @@ Type=Custom_Set
 769 U Masters Call
 770 U Mesa Enchantress
 771 U Ministrant of Obligation
-772 C Moon-Blessed Cleric
+772 U Moon-Blessed Cleric
 773 C Mortals Ardor
 774 U Nearheath Chaplain
 775 U Nevermore
@@ -781,7 +781,7 @@ Type=Custom_Set
 793 U Stonybrook Schoolmaster
 794 U Summary Judgment
 795 U Summon the School
-796 C Suppression Field
+796 U Suppression Field
 797 U Syndic of Tithes
 798 U Tethmos High Priest
 799 U The Birth of Meletis
@@ -806,7 +806,7 @@ Type=Custom_Set
 819 U Aqueous Form
 820 U Arcane Flight
 821 U Armored Skaab
-822 C Augur of Bolas
+822 U Augur of Bolas
 823 U Augury Raven
 824 C Baral Chief of Compliance
 825 U Battlefield Thaumaturge
@@ -848,13 +848,13 @@ Type=Custom_Set
 864 U Isperias Skywatch
 865 U Jin-Gitaxias Progress Tyrant
 866 U Jump
-867 C Logic Knot
+867 U Logic Knot
 868 U Lullmage Mentor
-869 C Mana Severance
+869 U Mana Severance
 870 C Mass Manipulation
 871 U Master of Predicaments
 872 U Maximize Altitude
-873 R Meeting of Minds
+873 U Meeting of Minds
 874 U Memory Erosion
 875 C Memory Lapse
 876 U Memorys Journey
@@ -904,7 +904,7 @@ Type=Custom_Set
 924 C Spellstutter Sprite
 925 U Sphinx of the Second Sun
 927 U Starlit Mantle
-928 R Steady Progress
+928 U Steady Progress
 929 U Stealth Mission
 930 C Stern Dismissal
 931 U Stitched Assistant
@@ -919,7 +919,7 @@ Type=Custom_Set
 941 U Tome Scour
 942 C Treasure Mage
 943 C Trinket Mage
-944 C Triskaidekaphile
+944 U Triskaidekaphile
 945 U Triton Fortune Hunter
 946 U Twiddle
 947 U Unsummon
@@ -945,7 +945,7 @@ Type=Custom_Set
 970 U Blood Pet
 971 C Blood Scrivener
 972 U Bloodcrazed Paladin
-973 C Bloodgift Demon
+973 U Bloodgift Demon
 974 U Bloodthrone Vampire
 975 U Bone Miser
 976 C Bump in the Night
@@ -994,7 +994,7 @@ Type=Custom_Set
 1020 U Go Blank
 1021 C Gonti Night Minister
 1022 U Grasp of Darkness
-1023 C Grave Scrabbler
+1023 U Grave Scrabbler
 1024 U Grip of Desolation
 1025 C Hooded Blightfang
 1026 C Infernal Tutor
@@ -1020,13 +1020,13 @@ Type=Custom_Set
 1046 U Ordeal of Erebos
 1047 U Orzhov Enforcer
 1048 C Painful Truths
-1049 C Palace Siege
+1049 U Palace Siege
 1050 U Pestilence
 1051 U Phyrexian Negator
 1052 U Piper of the Swarm
 1053 C Pitiless Horde
 1054 U Plunge into Darkness
-1055 C Poison the Cup
+1055 U Poison the Cup
 1056 U Priest of the Blood Rite
 1057 U Pulse Tracker
 1058 U Qarsi Sadist
@@ -1068,7 +1068,7 @@ Type=Custom_Set
 1096 C Tomb Tyrant
 1097 C Torment of Hailfire
 1098 U Torment of Scarabs
-1099 C Tormented Hero
+1099 U Tormented Hero
 1100 U Tragic Slip
 1101 U Typhoid Rats
 1102 C Ulcerate
@@ -1124,7 +1124,7 @@ Type=Custom_Set
 1153 U Darksteel Ingot
 1154 U Darksteel Reactor
 1155 U Death Frenzy
-1156 C Deathless Behemoth
+1156 U Deathless Behemoth
 1157 U Doom Foretold
 1158 U Dormant Volcano
 1159 U Double Cleave
@@ -1136,7 +1136,7 @@ Type=Custom_Set
 1165 C Elas il-Kor Sadistic Pilgrim
 1166 U Epic Experiment
 1167 U Everglades
-1168 C Faithful Mending
+1168 U Faithful Mending
 1169 U Fathom Feeder
 1170 U Field of Ruin
 1171 U Fire Diamond
@@ -1172,11 +1172,11 @@ Type=Custom_Set
 1204 C Isochron Scepter
 1205 U Jungle Basin
 1206 U Jungle Shrine
-1207 R Karlov of the Ghost Council
+1207 C Karlov of the Ghost Council
 1208 U Karoo
 1209 U Knowledge is Power
 1210 C Kraul Whipcracker
-1211 C Lazav Wearer of Faces
+1211 U Lazav Wearer of Faces
 1212 U Leaden Myr
 1213 U Lightning Helix
 1214 R Autumnal Veil
@@ -1501,7 +1501,7 @@ Type=Custom_Set
 1534 R Unwelcome Visitation
 1535 R Withering Wail
 1536 U Smokestack
-1537 U Nivix Cyclops
+1537 C Nivix Cyclops
 1538 U Silver Myr
 1539 U Skull Skaab
 1540 U Spellheart Chimera
@@ -1532,7 +1532,7 @@ Type=Custom_Set
 1565 R Moonrise Envoy
 1566 R Navigators Bauble
 1567 R Nessian Wilds
-1568 R Occlude
+1568 U Occlude
 1569 R Primeval Hydra
 1570 R Regal Comfort
 1571 R Savagery Charm
@@ -1609,7 +1609,7 @@ Type=Custom_Set
 1644 R Vivien Arkbow Summoner
 1645 R Wash Ashore
 1646 R Whiplash
-1647 C Thought Vessel
+1647 U Thought Vessel
 1648 U Memnite
 1649 R Abyssal Leviathan
 1650 R Boisterous Cohort
@@ -1904,7 +1904,7 @@ Type=Custom_Set
 1939 R Marsh Pixie
 1940 R Midnight Ride
 1941 R Mighty Beetle
-1942 U Mina and Denn Wildborn
+1942 C Mina and Denn Wildborn
 1943 U Mindcrank
 1944 R Mindscape
 1945 U Mistfire Disciple
@@ -2200,7 +2200,7 @@ Type=Custom_Set
 2237 R Aetherworks Reactor
 2238 R Coldwater Paladin
 2239 U Mnemonic Betrayal
-2240 C Sidisi Brood Tyrant
+2240 U Sidisi Brood Tyrant
 2241 C Thief of Sanity
 2242 C Thousand-Year Storm
 2243 C Vadrik Astral Archmage
@@ -2253,7 +2253,7 @@ Type=Custom_Set
 2291 R Ancestral Whispers
 2292 R Annihilator Pulse
 2293 R Circu the Lobotomist
-2294 U Contessa
+2294 R Contessa
 2295 R Esper Ascendancy
 2296 R Fiendish Blessing
 2297 R Goblin Blowhard
@@ -2284,7 +2284,7 @@ Type=Custom_Set
 2322 R Back in Action
 2323 R Bestial Uprising
 2324 R Butchers Due
-2325 U Called Shot
+2325 R Called Shot
 2326 U Carapace Forger
 2327 R Conrads Command
 2328 R Disinter
@@ -2471,7 +2471,7 @@ Type=Custom_Set
 2509 R Bounty // Barren
 2510 C Claim // Fame
 2511 R Clubs // Spades
-2512 C Consign // Oblivion
+2512 U Consign // Oblivion
 2513 R Cook // Perfection
 2514 R Curate // Activate
 2515 R Debug // Unplug

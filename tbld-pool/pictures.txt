@@ -69,7 +69,7 @@ TBLD Annihilator Pulse.jpg	CUSTOM/TBLD Annihilator Pulse.png	ce9707f32a8b6f4e/jp
 TBLD Annointer Exarch.jpg	CUSTOM/TBLD Annointer Exarch.png	033a4e05c9fd34b0/jpeg90-375
 TBLD Annul.jpg	Next Patch - Backup/TBLD Annul.png	38e2b64ad045742d/jpeg90-375
 TBLD Antimagic Flux.jpg	CUSTOM/TBLD Antimagic Flux.png	5335a797bf60058f/jpeg90-375
-TBLD Anulling Authority.jpg	Next Patch - Backup/TBLD Anulling Authority.png	ab84d5d851fb2d02/jpeg90-375
+TBLD Anulling Authority.jpg	Pictures/TBLD Anulling Authority.png	944b1712b47d700a/jpeg90-375
 TBLD Apex Altisaur.jpg	CUSTOM/TBLD Apex Altisaur.png	4fe94a6ce83f6eda/jpeg90-375
 TBLD Apex of Power.jpg	CUSTOM/TBLD Apex of Power.png	7615a7257edb8485/jpeg90-375
 TBLD Apocalypse.jpg	CUSTOM/TBLD Apocalypse.png	86b4412a523d7215/jpeg90-375
@@ -2525,7 +2525,7 @@ TBLD Servo.jpg	CUSTOM/TBLD Servo.png	36b5bab5d570bca8/jpeg90-375
 TBLD Setessan Oathsworn.jpg	CUSTOM/TBLD Setessan Oathsworn.png	1d6743cfae923fd1/jpeg90-375
 TBLD Settle the Wreckage.jpg	CUSTOM/TBLD Settle the Wreckage.png	e048f1ce7d9b262a/jpeg90-375
 TBLD Settle_Rest.jpg	CUSTOM/TBLD Settle_Rest.png	9ecbc4fd93dfdf0f/jpeg90-375
-TBLD Settled Precipice.jpg	Next Patch - Backup/TBLD Settled Precipice.png	3c952f30449b4817/jpeg90-375
+TBLD Settled Precipice.jpg	Pictures/TBLD Settled Precipice.png	c8f87fab48f23ef4/jpeg90-375
 TBLD Shades Craving.jpg	CUSTOM/TBLD Shades Craving.png	2931c233b1f78030/jpeg90-375
 TBLD Shadow Guildmage.jpg	CUSTOM/TBLD Shadow Guildmage.png	1ec48055103adb79/jpeg90-375
 TBLD Shadow Ritual.jpg	Next Patch - Backup/TBLD Shadow Ritual.png	6497c462f707ae93/jpeg90-375
