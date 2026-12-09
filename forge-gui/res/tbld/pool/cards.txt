@@ -8,7 +8,7 @@ pt=2/1
 text=Sacrifice this: Choose one —\n• Counter target spell or ability that targets a creature you control unless its controller pays 1.\n• Knights and Soldiers you control get +1/+1 this turn.
 rarity=Rare
 color=W
-tags=CHANGED NEW COUNTERSPELL
+tags=CHANGED COUNTERSPELL ELF NEW
 
 [???]
 cost=UB
@@ -113,7 +113,7 @@ pt=1/1
 text=Changeling (This is every creature type at all times.)\n4: This becomes a copy of target creature you control, except it’s an artifact in addition to its other types.
 rarity=Rar
 color=C
-tags=ADDED NEW MERFOLK ZOMBIE VAMPIRE GOBLIN ANGEL RAT ELF SPIRIT MYR DRAGON OOZE MINOTAUR PLANT FAERIE ELDRAZI FUNGUS DWARF
+tags=ADDED ANGEL CAT DRAGON DWARF ELDRAZI ELF FAERIE FUNGUS GOBLIN HYDRA MERFOLK MINOTAUR MYR NEW OOZE PLANT RAT SPIRIT VAMPIRE WEREWOLF ZOMBIE
 
 [Adaptive Blessing]
 cost=1GW
@@ -144,7 +144,7 @@ pt=1/1
 text=Double strike\nEternalize 3WW (3WW, Exile this from your graveyard: Create a token that’s a copy of this, except it’s a 4/4 black Zombie Cat. You can’t eternalize at flash speed.)
 rarity=Common
 color=W
-tags=ZOMBIE
+tags=CAT ZOMBIE
 
 [Adrenaline Rush]
 cost=R
@@ -169,7 +169,7 @@ type=Artifact
 text=When this enters, draw a card.\n1, T: Add U.\n4, T, Sacrifice this: Add UU.
 rarity=Rare
 color=U
-tags=CHANGED NEW
+tags=CHANGED NEW RAMP
 
 [Aether Hub]
 type=Land
@@ -298,7 +298,7 @@ pt=1/2
 text=Double strike\nWhenever this attacks, if your life total is lower than defending player's life total, gain 2 life and put a +1/+1 counter on this.
 rarity=Rare
 color=W
-tags=PLUSCOUNTER
+tags=CAT PLUSCOUNTER
 
 [Akki Rockspeaker]
 cost=R
@@ -307,7 +307,7 @@ pt=1/1
 text=Spirited (When this enters, you may activate one of its activated abilities without paying its cost.)\n1: Add R.
 rarity=Uncommon
 color=R
-tags=GOBLIN
+tags=GOBLIN RAMP
 
 [Akrasan Squire]
 cost=W
@@ -598,7 +598,7 @@ pt=1/1
 text=1, Discard a card: Regenerate this.\nWhenever one or more other creatures you control becomes the target of a spell or ability an opponent controls, change one of those targets to this.
 rarity=Rare
 color=W
-tags=WEEB
+tags=VAMPIRE WEEB
 
 [Arbiter of the Absolute]
 cost=1WU
@@ -616,7 +616,7 @@ pt=5/4
 text=As an additional cost to cast this, sacrifice a creature.\nFlying\nWhen this creature enters, draw a card and gain 2 life. Each opponent discards a card and loses 2 life.
 rarity=Common
 color=B
-tags=ADDED NEW
+tags=ADDED NEW SACOUTLET
 
 [Arbor Elf]
 cost=G
@@ -712,7 +712,7 @@ pt=0/0
 text=Affinity for artifacts (This costs 1 less for each artifact you control.)\nModular X (This enters with X +1/+1 counters on it. When it dies, you may put its +1/+1 counters on target artifact creature.)
 rarity=Rare
 color=C
-tags=PLUSCOUNTER XCOST
+tags=HYDRA PLUSCOUNTER XCOST
 
 [Arcbound Worker]
 cost=1
@@ -1017,7 +1017,7 @@ pt=3/2
 text=When this enters, you draw a card and get EEE (three energy counters).\nSacrifice a creature: You get E.\nPay nine E: Put target creature card from a graveyard into play under your control.
 rarity=Rare
 color=MBG
-tags=ADDED NEW REANIMATE SACOUTLET ENERGY
+tags=ADDED ELF ENERGY NEW REANIMATE SACOUTLET
 
 [Atzocan Archer]
 cost=2G
@@ -1067,6 +1067,7 @@ pt=2/1
 text=Prowess\nWhen this enters, search your library for an Aura card, reveal it, and put it into your hand.
 rarity=Rare
 color=W
+tags=CAT
 
 [Aurelia Inspiring Commander]
 cost=2R/WR/W
@@ -1075,7 +1076,7 @@ pt=4/3
 text=Flying, first strike\nMentor (Whenever this attacks, put a +1/+1 counter on target attacking creature with lesser power.)\nWhen this enters, put a +1/+1 counter on target creature you control with power 3 or less.\nCreatures you control with a +1/+1 counter that don’t have mentor gain mentor.
 rarity=Rare
 color=HRW
-tags=CHANGED NEW PLUSCOUNTER
+tags=ANGEL CHANGED NEW PLUSCOUNTER
 
 [Auriok Edgewright]
 cost=1W
@@ -1234,7 +1235,7 @@ pt=1/3
 text=This cant be blocked by more than one creature.\nWhenever this is dealt damage, put that many +1/+1 counters on it. (It must survive the damage to get the counters.)
 rarity=Rare
 color=G
-tags=PLUSCOUNTER
+tags=HYDRA PLUSCOUNTER
 
 [Banish to the Shadows]
 cost=1B
@@ -1256,6 +1257,7 @@ type=Sorcery
 text=This spell can't be countered.\nAs an additional cost this, sacrifice two creatures.\nDraw three cards.
 rarity=Uncommon
 color=B
+tags=SACOUTLET
 
 [Banners Raised]
 cost=R
@@ -1332,6 +1334,7 @@ pt=3/4
 text=When this enters, each opponent discards a card and you gain 3 life.
 rarity=Common
 color=MWB
+tags=SPIRIT
 
 [Basilica Guildmage]
 cost=W/BW/B
@@ -1531,7 +1534,7 @@ pt=2/1
 text=Flying\nWhen this leaves play, gain 3 life and draw a card.
 rarity=Rare
 color=W
-tags=CHANGED NEW
+tags=CHANGED NEW SPIRIT
 
 [Benthic Infiltrator]
 cost=1U
@@ -1645,7 +1648,7 @@ pt=3/3
 text=Vigilance, lifelink\nWhenever this attacks, you may return target creature card with mana value 3 or less from your graveyard to play.
 rarity=Uncommon
 color=W
-tags=VAMPIRE
+tags=REANIMATE VAMPIRE
 
 [Bitterwhelk]
 cost=2BB
@@ -1773,7 +1776,7 @@ pt=1/1
 text=Whenever you sacrifice a permanent, put a +1/+1 counter on this.\nR, T, Sacrifice a creature or enchantment: This deals 1 damage to target creature. It can't block this turn.
 rarity=Uncommon
 color=R
-tags=SACOUTLET
+tags=PLUSCOUNTER SACOUTLET
 
 [Blood Cult Ritualist]
 cost=B
@@ -1892,7 +1895,7 @@ pt=2/1
 text=Sacrifice a creature: This gets +2/+2 this turn.\n1B: Exile target creature card from a graveyard. Create a 2/2 black Zombie token with decayed. Activate only if an opponent has 10 or less life.
 rarity=Uncommon
 color=B
-tags=CHANGED NEW SACOUTLET VAMPIRE
+tags=CHANGED NEW SACOUTLET VAMPIRE ZOMBIE
 
 [Bloodtithe Harvester]
 cost=BR
@@ -1939,7 +1942,7 @@ type=Flash Sorcery
 text=When target creature dies this turn, return it to play. When you do, germinate. (Put a +1/+1 counter on a creature or create a 1/1 green Saproling creature token.)
 rarity=Rare
 color=B
-tags=PLUSCOUNTER FUNGUS
+tags=FUNGUS PLUSCOUNTER REANIMATE
 
 [Boiling Storm]
 cost=2R
@@ -2045,6 +2048,7 @@ type=Flash Sorcery
 text=Put a +1/+1 counter and a shield counter on target creature. (If it would be dealt damage or destroyed, remove a shield counter from it instead.)
 rarity=Rare
 color=HGW
+tags=PLUSCOUNTER
 
 [Borborygmos Enraged]
 cost=4RRGG
@@ -2340,7 +2344,7 @@ pt=0/0
 text=This enters with X +1/+1 counters.\nTap two untapped creatures you control: Put a +1+1 counter on this.\nWhen this dies, create a 1/1 green Saproling token for each +1/+1 counter this had.
 rarity=Rare
 color=MGW
-tags=PLUSCOUNTER PLANT FUNGUS XCOST
+tags=FUNGUS HYDRA PLANT PLUSCOUNTER XCOST
 
 [Burial Chamber]
 type=Land
@@ -2466,7 +2470,7 @@ pt=2/2
 text=Changeling (This is every creature type at all times.)\nWhen this enters, put any number of target creature cards from your graveyard on top of your library.\nWhen this dies, draw a card.
 rarity=Rare
 color=B
-tags=MERFOLK ZOMBIE VAMPIRE GOBLIN ANGEL RAT ELF SPIRIT MYR DRAGON OOZE MINOTAUR PLANT FAERIE ELDRAZI FUNGUS DWARF
+tags=ANGEL CAT DRAGON DWARF ELDRAZI ELF FAERIE FUNGUS GOBLIN HYDRA MERFOLK MINOTAUR MYR OOZE PLANT RAT SPIRIT VAMPIRE WEREWOLF ZOMBIE
 
 [Callous Bloodmage]
 cost=2B
@@ -2498,7 +2502,7 @@ type=Artifact
 text=X, T: Untap X target lands.
 rarity=Common
 color=C
-tags=RAMP
+tags=RAMP XCOST
 
 [Cannibals Supper]
 cost=1B
@@ -2725,7 +2729,7 @@ pt=2/2
 text=Changeling (This is every creature type at all times.)\nAs this enters, choose a creature type.\nCreatures you control of the chosen type and creature cards of the chosen type you own in any zone have changeling.\nOther creatures you control get +1/+1.
 rarity=Rare
 color=C
-tags=MERFOLK ZOMBIE VAMPIRE GOBLIN ANGEL RAT ELF SPIRIT MYR DRAGON OOZE MINOTAUR PLANT FAERIE ELDRAZI FUNGUS DWARF
+tags=ANGEL CAT DRAGON DWARF ELDRAZI ELF FAERIE FUNGUS GOBLIN HYDRA MERFOLK MINOTAUR MYR OOZE PLANT RAT SPIRIT VAMPIRE WEREWOLF ZOMBIE
 
 [Chaplain of Alms]
 cost=W
@@ -2826,6 +2830,7 @@ type=Artifact
 text=1, T, Sacrifice this: Draw a card, then add one mana of any color.
 rarity=Rare
 color=C
+tags=RAMP
 
 [Chromejunky]
 cost=1W
@@ -3006,6 +3011,7 @@ pt=2/2
 text=1R, Discard a land card: This deals 2 damage to any target.\nXG: Put X +1/+1 counters on target noncreature land. It becomes a 0/0 Elemental creature with haste in addition to its other types.
 rarity=Rare
 color=MRG
+tags=PLUSCOUNTER XCOST
 
 [Clubs_Spades]
 cost=2G // 1B
@@ -3208,7 +3214,7 @@ pt=2/2
 text=When this enters, you get EE (two energy counters).\nAt your beginning of combat step, you may pay E. If you do, another target creature gets +1/+0 and gains haste this turn.
 rarity=Common
 color=MRW
-tags=ADDED NEW ENERGY
+tags=ADDED ENERGY GOBLIN NEW
 
 [Confirm Suspicions]
 cost=3UU
@@ -3330,7 +3336,7 @@ pt=1/2
 text=Reach\nWhen this leaves play, create two Treasure tokens.\nEvoke 2G (You may cast this for its evoke cost. If you do, sacrifice it when it enters.)
 rarity=Rare
 color=G
-tags=ADDED NEW RAMP FUNGUS
+tags=ADDED NEW RAMP
 
 [Copperhorn Scout]
 cost=G
@@ -3575,21 +3581,21 @@ type=Land
 text=T: Add C.\nT, Pay 1 life: Add U.\nT, Put three cards an opponent owns from exile into their graveyard, Sacrifice this: Search your library for up to three Wastes cards and put them into play tapped. Can’t be activated at flash speed.
 rarity=Rare
 color=U
-tags=CHANGED NEW RAMP
+tags=CHANGED FETCH NEW RAMP
 
 [Crumbling Contour]
 type=Land
 text=T: Add C.\nT, Pay 1 life: Add W.\nT, Put three cards an opponent owns from exile into their graveyard, Sacrifice this: Search your library for up to three Wastes cards and put them into play tapped. Can’t be activated at flash speed.
 rarity=Rare
 color=W
-tags=CHANGED NEW RAMP
+tags=CHANGED FETCH NEW RAMP
 
 [Crumbling Copse]
 type=Land
 text=T: Add C.\nT, Pay 1 life: Add G.\nT, Put three cards an opponent owns from exile into their graveyard, Sacrifice this: Search your library for up to three Wastes cards and put them into play tapped. Can’t be activated at flash speed.
 rarity=Rare
 color=G
-tags=CHANGED NEW RAMP
+tags=CHANGED FETCH NEW RAMP
 
 [Crumbling Necropolis]
 type=Land
@@ -3602,14 +3608,14 @@ type=Land
 text=T: Add C.\nT, Pay 1 life: Add B.\nT, Put three cards an opponent owns from exile into their graveyard, Sacrifice this: Search your library for up to three Wastes cards and put them into play tapped. Can’t be activated at flash speed.
 rarity=Rare
 color=B
-tags=CHANGED NEW RAMP
+tags=CHANGED FETCH NEW RAMP
 
 [Crumbling Scarp]
 type=Land
 text=T: Add C.\nT, Pay 1 life: Add R.\nT, Put three cards an opponent owns from exile into their graveyard, Sacrifice this: Search your library for up to three Wastes cards and put them into play tapped. Can’t be activated at flash speed.
 rarity=Rare
 color=R
-tags=CHANGED NEW RAMP
+tags=CHANGED FETCH NEW RAMP
 
 [Crush of Wurms]
 cost=6GGG
@@ -3640,7 +3646,7 @@ pt=0/0
 text=Trample\nThis enters with X +1/+1 counters on it, where X is the amount of life lost by your opponents this turn.
 rarity=Uncommon
 color=HBR
-tags=CHANGED NEW
+tags=CHANGED NEW PLUSCOUNTER
 
 [Cryptic Lich]
 cost=1UU
@@ -3793,7 +3799,7 @@ pt=2/2
 text=When this enters, target opponent reveals their hand and uploads a card from it of your choice. (They exile it. They may pay 2 during their turn to download an uploaded card they own into their hand.)
 rarity=Rare
 color=HWB
-tags=PLUSCOUNTER WEEB
+tags=WEEB
 
 [Cyclonic Rift]
 cost=1U
@@ -4148,7 +4154,7 @@ pt=6/6
 text=Vigilance\nSacrifice two Eldrazi: Return this from your graveyard to your hand. Can't be activated at flash speed.
 rarity=Common
 color=C
-tags=ELDRAZI
+tags=ELDRAZI SACOUTLET
 
 [Debt to the Kami]
 cost=2B
@@ -4222,6 +4228,7 @@ type=Enchantment
 text=Whenever you cast a Merfolk spell, create a 1/1 blue Merfolk token with hexproof.
 rarity=Common
 color=U
+tags=MERFOLK
 
 [Deepwood Scout]
 cost=1G
@@ -4294,7 +4301,7 @@ pt=4/4
 text=Flying, haste\nSacrifice a creature: Tap this. Activate only if this is untapped. Any player may activate this ability.
 rarity=Uncommon
 color=R
-tags=CHANGED NEW DRAGON
+tags=CHANGED DRAGON NEW SACOUTLET
 
 [Demonfire Breach]
 cost=RR
@@ -4463,6 +4470,7 @@ type=Sorcery
 text=As an additional cost to cast this, sacrifice a creature.\nSearch your library for a card and put it into your hand.
 rarity=Common
 color=B
+tags=SACOUTLET
 
 [Diabolic Revelation]
 cost=X3BB
@@ -4582,7 +4590,7 @@ type=Flash Sorcery
 text=Return target creature card from your graveyard to play with a -1/-1 counter and a finality counter. (If it would die, exile it instead.)\nOverload 2WWBB (You may cast this spell for its overload cost. If you do, change “target” in its text to “each.”)
 rarity=Rare
 color=MWB
-tags=CHANGED NEW REANIMATE
+tags=CHANGED MINUSCOUNTER NEW REANIMATE
 
 [Disorderly Conduct]
 cost=2RG
@@ -4639,7 +4647,7 @@ pt=1/2
 text=Spirited (When this enters, you may activate one of its activated abilities without paying its cost.)\n3, T: You get EE (two energy counters).\nPay EEE, T: Search your library for a land card and upload it. (Exile it. Pay 2 during your turn to download an uploaded card into your hand.)
 rarity=Rare
 color=G
-tags=CHANGED NEW ENERGY TRON
+tags=CAT CHANGED ENERGY NEW TRON
 
 [Dive_Bottom]
 cost=U // U
@@ -4685,6 +4693,7 @@ pt=2/2
 text=Reflex 2W (You may cast this at flash speed for 2W.)\nWhen this enters, choose one —\n• Scry 3.\n• Target creature gains lifelink this turn.\n• Return a creature card in your graveyard that died this turn to play.
 rarity=Rare
 color=W
+tags=REANIMATE
 
 [Diviner of Calamity]
 cost=2BR
@@ -4701,6 +4710,7 @@ type=Artifact
 text=This enters tapped.\nT, Sacrifice this: Search your library for a basic-typed land card, reveal it, and put it into your hand.\n2, T, Sacrifice this: Draw two cards, then put a card from your hand on the bottom of your library.
 rarity=Rare
 color=C
+tags=RAMP
 
 [Djinn Illuminatus]
 cost=3U/RU/RU/R
@@ -4723,7 +4733,7 @@ type=Flash Sorcery - Charm
 text=Choose one —\n• Target creature gets -5/-5 this turn.\n• Destroy target artifact or enchantment.\n• Counter target sorcery spell.
 rarity=Rare
 color=MUBG
-tags=CHANGED NEW
+tags=CHANGED COUNTERSPELL NEW
 
 [Domri Rade Wild Anarch]
 cost=1R/GR/GR/G
@@ -4995,7 +5005,7 @@ pt=5/5
 text=Devoid (This card has no color.)\nWhen you cast this, create two 1/1 colorless Eldrazi Spawn tokens with “Sacrifice this: Add C.”\nSacrifice another Eldrazi: Tap target permanent.
 rarity=Uncommon
 color=U
-tags=ELDRAZI RAMP
+tags=ELDRAZI RAMP SACOUTLET
 
 [Drownyard Temple]
 type=Land
@@ -5083,7 +5093,7 @@ pt=2/1
 text=1W: Journey. Can’t be activated at flash speed. Activate only once each turn. (To journey, exile the top card of your library. Whenever a creature you control deals combat damage to a player, put a journeyed card into your hand.)
 rarity=Rare
 color=W
-tags=CHANGED NEW
+tags=CAT CHANGED NEW
 
 [Dustpit]
 type=Land
@@ -5176,7 +5186,7 @@ type=Flash Sorcery
 text=Draw a card, then choose one —\n• Create a Treasure token.\n• Roll a d6 twice. If you rolled at least one six, create three Treasure tokens.
 rarity=Rare
 color=R
-tags=CHANGED NEW RAMP
+tags=CHANGED LUCK NEW RAMP
 
 [Eater of Virtue]
 cost=1
@@ -5455,7 +5465,7 @@ pt=1/1
 text=Whenever another Elf enters the play under your control, put a +1/+1 counter on this.
 rarity=Uncommon
 color=G
-tags=RAMP ELF
+tags=ELF PLUSCOUNTER RAMP
 
 [Elvish Visionary]
 cost=1G
@@ -5473,7 +5483,7 @@ pt=1/3
 text=Changeling (This is every creature type at all times.)\nWhenever a creature you control becomes the target of a spell or ability an opponent controls, this deals 3 damage to that player.
 rarity=Rare
 color=R
-tags=MERFOLK ZOMBIE VAMPIRE GOBLIN ANGEL RAT ELF SPIRIT MYR DRAGON OOZE MINOTAUR PLANT FAERIE ELDRAZI FUNGUS DWARF
+tags=ANGEL CAT DRAGON DWARF ELDRAZI ELF FAERIE FUNGUS GOBLIN HYDRA MERFOLK MINOTAUR MYR OOZE PLANT RAT SPIRIT VAMPIRE WEREWOLF ZOMBIE
 
 [Embernut Orchard]
 type=Land - Mountain Forest
@@ -5515,7 +5525,7 @@ pt=1/1
 text=Changeling\nWard 1 (Whenever this becomes the target of a spell or ability an opponent controls, counter it unless that player pays 1.)\n1, T: Regenerate another target creature.
 rarity=Rare
 color=W
-tags=CHANGED NEW MERFOLK ZOMBIE VAMPIRE GOBLIN ANGEL RAT ELF SPIRIT MYR DRAGON OOZE MINOTAUR PLANT FAERIE ELDRAZI FUNGUS DWARF
+tags=ANGEL CAT CHANGED DRAGON DWARF ELDRAZI ELF FAERIE FUNGUS GOBLIN HYDRA MERFOLK MINOTAUR MYR NEW OOZE PLANT RAT SPIRIT VAMPIRE WEREWOLF ZOMBIE
 
 [Emphatic Beat]
 cost=1R
@@ -5611,7 +5621,7 @@ type=Flash Sorcery - Charm
 text=Choose one —\n• Destroy all creatures with power greater than target creature you control.\n• Return target creature card from your graveyard to play. Lose life equal to its mana value.\n• Put three +1/+1 counters on target creature.
 rarity=Rare
 color=MWBG
-tags=PLUSCOUNTER REANIMATE
+tags=PLUSCOUNTER REANIMATE WIPE
 
 [Enemies to Lovers Arc]
 cost=U
@@ -5628,6 +5638,7 @@ pt=1/2
 text=When this enters, exile up to one target enchantment.
 rarity=Uncommon
 color=W
+tags=CAT
 
 [Enlist an Underdog]
 cost=G
@@ -5660,7 +5671,7 @@ pt=1/1
 text=Changeling (This is every creature type at all times.)\nHaste\nSacrifice this: Add R.
 rarity=Rare
 color=R
-tags=RAMP MERFOLK ZOMBIE VAMPIRE GOBLIN ANGEL RAT ELF SPIRIT MYR DRAGON OOZE MINOTAUR PLANT FAERIE ELDRAZI FUNGUS DWARF
+tags=ANGEL CAT DRAGON DWARF ELDRAZI ELF FAERIE FUNGUS GOBLIN HYDRA MERFOLK MINOTAUR MYR OOZE PLANT RAMP RAT SPIRIT VAMPIRE WEREWOLF ZOMBIE
 
 [Eos Fiefdom]
 type=Land // Flash Creature - Angel
@@ -5779,7 +5790,7 @@ type=Sorcery
 text=Return up to two target creature cards from your graveyard to play. Each of them is a black Zombie in addition to its other colors and types. Put this on the bottom of its owner's library.
 rarity=Common
 color=B
-tags=REANIMATE
+tags=REANIMATE ZOMBIE
 
 [Everglades]
 type=Land
@@ -7285,6 +7296,7 @@ pt=2/1
 text=Whenever another creature dies, mill two cards. (Put the top two cards of your library into your graveyard.)\nDaybound (If a player casts no spells during their own turn, it becomes night next turn.)\n---\n1G, Exile a creature card from your graveyard: Creatures you control get +1/+1 this turn.\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)
 rarity=Rare
 color=G
+tags=WEREWOLF
 layout=double-faced
 back=Corpseyard Howler
 
@@ -7311,7 +7323,7 @@ pt=0/0
 text=This enters with X +1/+1 counters.\nWhen this dies, if it had two or more +1/+1 counters, create two tokens with no mana cost that are copies of this. Put a number of +1/+1 counters on each of them equal to half the number of +1/+1 counters that were on this, rounded down.
 rarity=Rare
 color=G
-tags=PLUSCOUNTER OOZE XCOST
+tags=HYDRA OOZE PLUSCOUNTER XCOST
 
 [Gelectrode]
 cost=1UR
@@ -7335,7 +7347,7 @@ pt=-1/2
 text=Experience (Whenever this attacks, if it has less than three +1/+1 counters, put a +1/+1 counter on it.)\nWhen this has three or more +1/+1 counters, remove them all and transform this.\n---\nFirst strike\nWhenever an opponent attacks with two or more creatures, untap this.
 rarity=Rare
 color=W
-tags=POKEMON PLUSCOUNTER
+tags=PLUSCOUNTER POKEMON RAT
 layout=double-faced
 back=Bristling Dunerunner
 
@@ -7525,7 +7537,7 @@ type=Enchantment - Aura
 text=Enchant creature\nWhen enchanted creature dies, return it to play under its owner’s control. At the next end step, return each aura card that was attached to that creature to play attached to it.
 rarity=Uncommon
 color=W
-tags=CHANGED NEW
+tags=CHANGED NEW REANIMATE
 
 [Gift of Orzhova]
 cost=1W/BW/B
@@ -7565,7 +7577,7 @@ type=Flash Sorcery
 text=Choose two —\n• Creatures your opponents control get -2/-0 this turn.\n• Create a 1/1 blue Merfolk token with hexproof. It explores.\n• Investigate twice.\n• Counter target noncreature spell. Its controller draws a card.
 rarity=Rare
 color=U
-tags=CHANGED NEW COUNTERSPELL MERFOLK
+tags=CHANGED COUNTERSPELL MERFOLK NEW PLUSCOUNTER
 
 [Gilt-Leaf Curator]
 cost=G
@@ -7721,6 +7733,7 @@ pt=5/3
 text=Flying\nWhenever this becomes the target of a spell or ability for the first time each turn, counter that spell or ability.\nEmbalm 5UU (5UU, Exile this from your graveyard: Create a token that’s a copy of it, except it’s a white Zombie Sphinx. You can’t embalm at flash speed.)
 rarity=Common
 color=U
+tags=COUNTERSPELL ZOMBIE
 
 [Gnarlback Rhino]
 cost=2GG
@@ -7811,7 +7824,7 @@ pt=1/1
 text=Boast — 1: Add RRR. Spend this mana only to cast Goblin spells or activate the abilities of Goblins. (Activate only if this attacked this turn and only once each turn.)
 rarity=Rare
 color=R
-tags=ADDED NEW GOBLIN
+tags=ADDED GOBLIN NEW RAMP
 
 [Goblin Charbelcher]
 cost=4
@@ -8026,7 +8039,7 @@ pt=2/1
 text=Changeling (This is every creature type at all times.)\nThis has hexproof as long as it's untapped.\nT: Add one mana of any color.
 rarity=Rare
 color=G
-tags=RAMP MERFOLK ZOMBIE VAMPIRE GOBLIN ANGEL RAT ELF SPIRIT MYR DRAGON OOZE MINOTAUR PLANT FAERIE ELDRAZI FUNGUS DWARF
+tags=ANGEL CAT DRAGON DWARF ELDRAZI ELF FAERIE FUNGUS GOBLIN HYDRA MERFOLK MINOTAUR MYR OOZE PLANT RAMP RAT SPIRIT VAMPIRE WEREWOLF ZOMBIE
 
 [Graceful Seraph]
 cost=1WW
@@ -8142,7 +8155,7 @@ pt=2/2
 text=When this leaves play, create a number of 1/1 green Saproling tokens equal to this creature’s toughness.\nEvoke GG (You may cast this for its evoke cost. If you do, sacrifice it when it enters.)
 rarity=Rare
 color=G
-tags=CHANGED NEW PLUSCOUNTER FUNGUS
+tags=CHANGED FUNGUS NEW
 
 [Greater Pit Fiend]
 cost=3BBB
@@ -8679,7 +8692,7 @@ pt=1/1
 text=Changeling (This is every creature type at all times.)\nSacrifice this: Counter target sorcery or enchantment spell unless its controller pays X, where X is this creature's power.
 rarity=Rare
 color=U
-tags=MERFOLK ZOMBIE VAMPIRE GOBLIN ANGEL RAT ELF SPIRIT MYR DRAGON OOZE MINOTAUR PLANT FAERIE ELDRAZI FUNGUS DWARF
+tags=ANGEL CAT COUNTERSPELL DRAGON DWARF ELDRAZI ELF FAERIE FUNGUS GOBLIN HYDRA MERFOLK MINOTAUR MYR OOZE PLANT RAT SPIRIT VAMPIRE WEREWOLF ZOMBIE
 
 [Hexplate Golem]
 cost=13
@@ -8842,7 +8855,6 @@ type=Artifact - Equipment
 text=Equipped creature gets +1/+1.\nWhenever equipped creature deals combat damage to a player, bifurcate it. (If it isn’t a token, sacrifice it. If you do, create two tapped Homunculus tokens that are copies of it.)\nEquip 1 (1: Attach to target creature you control. Can’t equip at flash speed.)
 rarity=Rare
 color=C
-tags=SACOUTLET
 
 [Homunculus Horde]
 cost=3U
@@ -8869,7 +8881,7 @@ pt=6/6
 text=Trample\nEmbalm 3G (3G, Exile this from your graveyard: Create a token that’s a copy of it, except it’s a white Zombie Snake Hydra. You can’t embalm at flash speed.)
 rarity=Common
 color=G
-tags=ZOMBIE
+tags=HYDRA ZOMBIE
 
 [Hooded Blightfang]
 cost=2B
@@ -9019,7 +9031,7 @@ pt=1/1
 text=At your upkeep and whenever a creature dealt damage by this creature this turn dies, put a +1/+1 counter on this.\nAs long as this has four or more +1/+1 counters, this has reach.\nHydracycling 2 (2, Discard this: Search your library for a Hydra card, reveal it, and put it into your hand.)
 rarity=Rare
 color=G
-tags=PLUSCOUNTER
+tags=HYDRA PLUSCOUNTER
 
 [Hydras Growth]
 cost=GG
@@ -9084,6 +9096,7 @@ type=Artifact
 text=T: Draw a card. Activate only if you created a token this turn.\n8, T, Sacrifice Idol of Oblivion: Create a 10/10 colorless Eldrazi token.
 rarity=Common
 color=C
+tags=ELDRAZI
 
 [Idyllic Tutor]
 cost=WW
@@ -9248,7 +9261,7 @@ pt=0/0
 text=This enters with X +1/+1 counters.\nRemove a +1/+1 counter from this: This gains hexproof this turn.
 rarity=Rare
 color=G
-tags=PLUSCOUNTER XCOST
+tags=HYDRA PLUSCOUNTER XCOST
 
 [Indestructibility]
 cost=2W
@@ -9303,6 +9316,7 @@ type=Enchantment
 text=Players can’t gain life.\nXR, Discard a creature card with mana value X: Create two tokens that are copies of the discarded card. They gain haste. At your next end step, sacrifice them. Can’t be activated at flash speed.
 rarity=Rare
 color=R
+tags=XCOST
 
 [Infernal Tribute]
 cost=BR
@@ -9516,7 +9530,7 @@ pt=5/5
 text=If a creature would deal combat damage to this, prevent that damage and put a +1/+1 counter on this.
 rarity=Common
 color=G
-tags=PLUSCOUNTER
+tags=HYDRA PLUSCOUNTER
 
 [Irreverent Revelers]
 cost=2R
@@ -10035,7 +10049,7 @@ pt=2/2
 text=Changeling (This is every creature type at all times.)\nWhen this enters, return another target creature to its owner's hand.
 rarity=Rare
 color=U
-tags=CHANGED NEW MERFOLK ZOMBIE VAMPIRE GOBLIN ANGEL RAT ELF SPIRIT MYR DRAGON OOZE MINOTAUR PLANT FAERIE ELDRAZI FUNGUS DWARF
+tags=ANGEL CAT CHANGED DRAGON DWARF ELDRAZI ELF FAERIE FUNGUS GOBLIN HYDRA MERFOLK MINOTAUR MYR NEW OOZE PLANT RAT SPIRIT VAMPIRE WEREWOLF ZOMBIE
 
 [Jeskai Ascendancy]
 cost=URW
@@ -10085,7 +10099,7 @@ pt=0/0
 text=Double strike\nThis enters with X +1/+1 counters.\nWhen this enters, it deals damage equal to its power divided as you choose among any number of targets.\nEvoke XRR
 rarity=Rare
 color=R
-tags=XCOST
+tags=PLUSCOUNTER XCOST
 
 [Jolted Awake]
 cost=W
@@ -10288,6 +10302,7 @@ pt=2/1
 text=Whenever this blocks or becomes blocked by a creature, this deals 1 damage to that creature.\nDaybound (If a player casts no spells during their own turn, it becomes night next turn.)\n---\nWhenever this blocks or becomes blocked by a creature, this deals 2 damage to that creature.\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)
 rarity=Uncommon
 color=R
+tags=WEREWOLF
 layout=double-faced
 back=Flameheart Werewolf
 
@@ -10356,7 +10371,7 @@ pt=2/1
 text=Ninjutsu B (B, Return an unblocked attacker you control to hand: Put this into play from your hand tapped and attacking.)\nLifelink\nWhenever this deals damage to a player, put a +1/+1 counter on this.
 rarity=Rare
 color=B
-tags=VAMPIRE
+tags=PLUSCOUNTER VAMPIRE
 
 [Kirishikis Command]
 cost=2BBBB
@@ -10364,7 +10379,7 @@ type=Flash Sorcery
 text=Choose two —\n• Create two 2/2 black Vampire tokens with flying, then each player sacrifices a creature.\n• Put two +1/+1 counters and a lifelink counter on a creature you control.\n• Target player discards two cards.\n• Choose a nonland card name. Search target player’s graveyard, hand, and library and exile each card with that name.
 rarity=Rare
 color=B
-tags=VAMPIRE SACOUTLET
+tags=PLUSCOUNTER SACOUTLET VAMPIRE
 
 [Kirishikis Handmaiden]
 cost=1B
@@ -10465,7 +10480,7 @@ pt=7/5
 text=This spell can’t be countered.\nWhen you cast this, create five 1/1 colorless Eldrazi Spawn tokens. They have “Sacrifice this: Add C.”\nMenace, Eradicator 1 (Whenever this attacks, defending player exiles a permanent they control.)\nSacrifice two nonlegendary Eldrazi: Exile target spell. Draw a card.
 rarity=Rare
 color=C
-tags=RAMP ELDRAZI COUNTERSPELL
+tags=COUNTERSPELL ELDRAZI RAMP SACOUTLET
 
 [Kozileks Seeker]
 cost=7
@@ -10474,6 +10489,7 @@ pt=5/4
 text=Whenever this deals damage to a player, search your library for a card and put it into play face down as a 1/2 creature. If it’s a colorless creature card, you may cast it from play for as long as it’s face down.\nShift 5 (You may cast this face down as a 1/2 creature for 2. Turn it face up any time for its shift cost if it isn’t summoning sick.)
 rarity=Rare
 color=C
+tags=ELDRAZI
 
 [Krark-Clan Stoker]
 cost=R
@@ -10482,7 +10498,7 @@ pt=1/1
 text=Haste\nGoblins you control have “T, Sacrifice an artifact: Add RR.”
 rarity=Uncommon
 color=R
-tags=CHANGED NEW GOBLIN SACOUTLET
+tags=CHANGED GOBLIN NEW RAMP SACOUTLET
 
 [Kraul Whipcracker]
 cost=BG
@@ -10671,7 +10687,7 @@ type=Land
 text=This enters tapped.\n1, T: Add UR.\nXUR, T, Sacrifice this: This deals 2 damage to each of X plus one targets. Can’t be activated at flash speed.
 rarity=Rare
 color=MUR
-tags=CHANGED NEW UTILITY
+tags=CHANGED NEW UTILITY XCOST
 
 [Leap Through Time]
 cost=XU
@@ -10679,7 +10695,7 @@ type=Flash Sorcery
 text=Delve (Each card you exile from your graveyard while casting this pays for 1.)\nSacrifice all but X permanents you control. Take an extra turn after this one.
 rarity=Rare
 color=U
-tags=CHANGED NEW XCOST
+tags=CHANGED NEW WIPE XCOST
 
 [Ledev Guardian]
 cost=2W
@@ -10730,6 +10746,7 @@ pt=2/2
 text=Players can't search libraries. Any player may pay 2 for that player to ignore this effect this turn.
 rarity=Common
 color=W
+tags=CAT
 
 [Lexmondus Fleshlord of Unx]
 cost=1UBR
@@ -10785,6 +10802,7 @@ type=Sorcery
 text=Convoke (Your creatures can help cast this. Each creature you tap while casting this pays for 1 or one mana of that creature’s color.)\nDestroy all artifacts and enchantments.
 rarity=Rare
 color=W
+tags=WIPE
 
 [Lightning Axe]
 cost=R
@@ -10924,7 +10942,7 @@ pt=2/2
 text=Whenever this deals damage to a player, you get EE (two energy counters).\nPay EEE: Put a +1/+1 counter on this. It gains trample this turn.
 rarity=Uncommon
 color=G
-tags=ADDED NEW ENERGY PLUSCOUNTER
+tags=ADDED CAT ENERGY NEW PLUSCOUNTER
 
 [Look Upon the Dark]
 cost=1B
@@ -11020,7 +11038,7 @@ pt=1/1
 text=First strike, experience\nWhenever this has three or more +1/+1 counters, remove them all, then roll a d6 three times —\n1 | Draw a card and gain 3 life.\n2-3 | This gets +3/+0 this turn.\n4-5 | Create three Treasure tokens.\n6 | Put a +1/+1 counter on each other creature you control. Roll again.
 rarity=Rare
 color=MRW
-tags=CHANGED NEW RAMP PLUSCOUNTER LUCK POKEMON
+tags=CAT CHANGED LUCK NEW PLUSCOUNTER POKEMON RAMP
 
 [Lullmage Mentor]
 cost=UU
@@ -11029,7 +11047,7 @@ pt=2/2
 text=Whenever a spell or ability you control counters a spell, create a 1/1 blue Merfolk creature token with hexproof.\nTap seven untapped Merfolk you control: Counter target spell.
 rarity=Uncommon
 color=U
-tags=MERFOLK
+tags=COUNTERSPELL MERFOLK
 
 [Luminescent Stand]
 type=Land
@@ -11241,7 +11259,7 @@ pt=0/0
 text=This enters with five +1/+1 counters.\nAt your upkeep, remove a +1/+1 counter from this.\nRemove a +1/+1 counter from this: Exile another target creature until this leaves play.
 rarity=Rare
 color=W
-tags=ADDED NEW PLUSCOUNTER DWARF
+tags=ADDED NEW PLUSCOUNTER
 
 [Magus of Silent Stone]
 cost=2W
@@ -11434,7 +11452,7 @@ type=Artifact
 text=1, T: Add one mana of any color.\n5, T, Sacrifice this: Add WUBRG.
 rarity=Uncommon
 color=C
-tags=CHANGED NEW
+tags=CHANGED NEW RAMP
 
 [Mana Flare]
 cost=2R
@@ -11567,6 +11585,7 @@ pt=2/1
 text=Vigilance\nW, Sacrifice this: Creatures entering play don't cause abilities to trigger this turn.
 rarity=Rare
 color=W
+tags=CAT
 
 [Mark of Clarity]
 cost=2W
@@ -11789,7 +11808,7 @@ pt=2/3
 text=Other creatures you control with power 5 or greater have hexproof.\nT: Exile a creature card from your hand. It becomes plotted. Can’t be activated at flash speed. (You may cast it as a nonflash spell on a later turn without paying its mana cost.)
 rarity=Rare
 color=MRGW
-tags=RAMP
+tags=ELF RAMP
 
 [Meaty Hog]
 cost=1G
@@ -12033,7 +12052,7 @@ pt=4/4
 text=You may play an additional land on each of your turns.\nRG, Return a land you control to its owner’s hand: Target creature gains trample this turn.
 rarity=Uncommon
 color=MRG
-tags=RAMP
+tags=ELF RAMP
 
 [Mind Funeral]
 cost=1UB
@@ -12132,7 +12151,7 @@ pt=2/3
 text=Frenzy 2 (Whenever this attacks and isn’t blocked, it gets +2/+0 this turn.)
 rarity=Rare
 color=R
-tags=ADDED NEW
+tags=ADDED MINOTAUR NEW
 
 [Minotaur Savant]
 cost=1R
@@ -12249,6 +12268,7 @@ pt=4/5
 text=Whenever you cast a sorcery spell from your hand, counter it. Then, exile cards from the top of your library until you exile a sorcery card with mana value equal to 1 plus the mana value of that spell. You may cast a sorcery card from among them without paying its mana cost. Shuffle the rest of the exiled cards into your library.
 rarity=Rare
 color=MUR
+tags=COUNTERSPELL
 
 [Mnemonic Betrayal]
 cost=1UB
@@ -12326,7 +12346,7 @@ tags=ADDED NEW
 type=Land - Swamp Forest
 text=(T: Add B or G.)\nWhen this enters, put a stun counter on a land you control. (If a permanent with a stun counter would become untapped, remove one from it instead.)\nDiscard this: Look at target player’s hand.
 rarity=Rare
-color=M
+color=MBG
 tags=ADDED NEW
 
 [Molten Slagheap]
@@ -12408,7 +12428,7 @@ pt=2/2
 text=When this enters, you may search your library for an enchantment card, reveal it, and put it on top.
 rarity=Common
 color=W
-tags=ADDED NEW
+tags=ADDED ELF NEW
 
 [Moonglove Winnower]
 cost=2BB
@@ -12486,7 +12506,6 @@ pt=5/4
 text=Delve (Each card you exile from your graveyard while casting this pays for 1.)\nWhenever a creature card is put into a graveyard from anywhere, each other creature gets -1/-1 this turn.
 rarity=Rare
 color=MBG
-tags=MINUSCOUNTER
 
 [Moss Diamond]
 cost=2
@@ -12503,7 +12522,7 @@ pt=0/0
 text=Trample\nThis enters with a +1/+1 counter.\nLandfall — Whenever a land you control enters, double the number of +1/+1 counters on this.
 rarity=Common
 color=G
-tags=ADDED NEW PLUSCOUNTER
+tags=ADDED HYDRA NEW PLUSCOUNTER
 
 [Mossy Dell]
 type=Land
@@ -12946,7 +12965,7 @@ type=Legendary Artifact
 text=As an additional cost to cast this, pay 3 life, sacrifice a nonland permanent, and discard a card.\nT: Add one mana of any color.
 rarity=Rare
 color=C
-tags=ADDED NEW RAMP
+tags=ADDED NEW RAMP SACOUTLET
 
 [Mox Pyrite]
 cost=0
@@ -13156,7 +13175,7 @@ pt=1/1
 text=Sacrifice this: Put a +1/+1 counter on target creature.
 rarity=Common
 color=C
-tags=MYR
+tags=MYR PLUSCOUNTER
 
 [Myr Servitor]
 cost=1
@@ -13192,7 +13211,7 @@ pt=1/1
 text=T: Put a +1/+1 counter on this. Can’t be activated at flash speed.\nWhenever this becomes tapped, you may sacrifice an artifact. If you do, put a +1/+1 counter on this.
 rarity=Rare
 color=C
-tags=CHANGED NEW PLUSCOUNTER MYR
+tags=CHANGED MYR NEW PLUSCOUNTER SACOUTLET
 
 [Mysterious Disappearance]
 cost=1W
@@ -13335,7 +13354,7 @@ type=Artifact
 text=When this enters, draw a card.\n1, T: Add B.\n4, T, Sacrifice this: Add BB.
 rarity=Rare
 color=B
-tags=CHANGED NEW
+tags=CHANGED NEW RAMP
 
 [Necropouncer]
 cost=4
@@ -13785,7 +13804,7 @@ pt=4/2
 text=Ninjutsu 3B (3B, Return an unblocked attacker you control to hand: Put this into play from your hand tapped and attacking.)\nWhenever this deals combat damage to a player, they discard two cards.
 rarity=Uncommon
 color=B
-tags=ADDED NEW
+tags=ADDED NEW RAT
 
 [Omega Myr]
 cost=2
@@ -13980,7 +13999,7 @@ type=Flash Sorcery
 text=You may sacrifice two Treasures rather than pay this spell's mana cost.\nCounter target nonartifact spell.\nDraw a card.\nCreate a Treasure token.
 rarity=Rare
 color=U
-tags=RAMP
+tags=COUNTERSPELL RAMP
 
 [Out of Air]
 cost=2UU
@@ -14134,7 +14153,7 @@ type=Artifact
 text=When this enters, draw a card.\n1, T: Add W.\n4, T, Sacrifice this: Add WW.
 rarity=Rare
 color=W
-tags=CHANGED NEW
+tags=CHANGED NEW RAMP
 
 [Pall of Death]
 cost=4B
@@ -14214,6 +14233,7 @@ type=Sorcery
 text=Return two lands you control to their owner's hand.\nTake an extra turn after this one.\nAwaken 6—6UU (If you cast this spell for 6UU, also put six +1/+1 counters on target land you control and it becomes a 0/0 Elemental creature with haste. It's still a land.)
 rarity=Uncommon
 color=U
+tags=PLUSCOUNTER
 
 [Patience Charm]
 cost=WU
@@ -14246,7 +14266,7 @@ pt=2/2
 text=When this enters, you get an amount of E (energy counters) equal to the greatest power among creatures you control.\nPay EEE: Target creature blocks this turn if able.
 rarity=Uncommon
 color=G
-tags=ADDED NEW ENERGY
+tags=ADDED ELF ENERGY NEW
 
 [Pelagic Peddler]
 cost=1B
@@ -14264,7 +14284,7 @@ pt=3/5
 text=Trample\n2G: Regenerate this.\nAs long as this dealt damage to a player this turn, if a land you control is tapped for mana, add an additional G.
 rarity=Rare
 color=G
-tags=RAMP
+tags=HYDRA RAMP
 
 [Penetrator Tank]
 cost=3
@@ -14298,6 +14318,7 @@ type=Artifact
 text=5, T, Exile this: Exile all nonland permanents.
 rarity=Common
 color=C
+tags=WIPE
 
 [Perish Song]
 cost=W
@@ -14305,7 +14326,7 @@ type=Enchantment
 text=Vanishing 3 (This enters with three time counters. At your upkeep, remove a time counter. When the last is removed, sacrifice it.)\nWhen you sacrifice this, if it had no time counters, destroy all creatures.
 rarity=Rare
 color=W
-tags=POKEMON PLUSCOUNTER WIPE
+tags=POKEMON WIPE
 
 [Pernicious Hoodlum]
 cost=G
@@ -14314,7 +14335,7 @@ pt=1/1
 text=Changeling (This is every creature type at all times.)\nG, Sacrifice this: Destroy target artifact or enchantment. Can’t be activated at flash speed.
 rarity=Rare
 color=G
-tags=MERFOLK ZOMBIE VAMPIRE GOBLIN ANGEL RAT ELF SPIRIT MYR DRAGON OOZE MINOTAUR PLANT FAERIE ELDRAZI FUNGUS DWARF
+tags=ANGEL CAT DRAGON DWARF ELDRAZI ELF FAERIE FUNGUS GOBLIN HYDRA MERFOLK MINOTAUR MYR OOZE PLANT RAT SPIRIT VAMPIRE WEREWOLF ZOMBIE
 
 [Pernicious One]
 cost=BB
@@ -14517,7 +14538,7 @@ pt=1/3
 text=Rats you control have menace.\n1B, T: Create a 1/1 black Rat token that can’t block.\n2BB, T, Sacrifice three Rats: Gain control of target creature.
 rarity=Uncommon
 color=B
-tags=RAT
+tags=RAT SACOUTLET
 
 [Pit Spinner]
 cost=2G
@@ -15016,7 +15037,7 @@ pt=1/1
 text=Experience (Whenever this attacks, if it has less than three +1/+1 counters, put a +1/+1 counter on it.)\nThis gets +1/+1 for each +1/+1 counter on other creatures you control.\n---\nSearch your library for a Plant card, reveal it, and put it into your hand. (Then exile this. You may cast the creature later from exile.)
 rarity=Rare
 color=G
-tags=CHANGED NEW PLUSCOUNTER POKEMON
+tags=CHANGED NEW PLANT PLUSCOUNTER POKEMON
 
 [Plunge into Darkness]
 cost=1B
@@ -15214,7 +15235,7 @@ pt=4/4
 text=Spectacle 2U (You may cast this spell for its spectacle cost rather than its mana cost if an opponent lost life this turn.)\nFlying, ward 3 (Whenever this becomes the target of a spell or ability an opponent controls, counter it unless they pay 3.)
 rarity=Rare
 color=U
-tags=ADDED NEW
+tags=ADDED CAT NEW
 
 [Priest of the Blood Rite]
 cost=2BB
@@ -15257,7 +15278,7 @@ pt=0/0
 text=This enters with three +1/+1 counters.\n2/G2/G2/G2/G: Double the number of +1/+1 counters on each creature you control. Can't be activated at flash speed.
 rarity=Rare
 color=GC
-tags=PLUSCOUNTER 2BRID
+tags=2BRID HYDRA PLUSCOUNTER
 
 [Primeval Tar Pit]
 type=Land
@@ -15303,7 +15324,7 @@ pt=3/1
 text=X: Add X mana of any one color. Activate only once each turn.
 rarity=Uncommon
 color=C
-tags=CHANGED NEW
+tags=CHANGED NEW RAMP XCOST
 
 [Pristine Talisman]
 cost=3
@@ -15387,7 +15408,7 @@ pt=1/1
 text=Trample, hexproof\nWhen this enters or is turned face up, you get EEEEE (five energy counters).\nPay E: Put a +1/+1 counter on target creature.\nShift 3GU (You may cast this face down as a 1/2 creature for 2. Turn it face up any time for its shift cost if it isn’t summoning sick.)
 rarity=Rare
 color=MGU
-tags=ADDED NEW PLUSCOUNTER ENERGY
+tags=ADDED ENERGY HYDRA NEW PLUSCOUNTER
 
 [Protean Raider]
 cost=1UR
@@ -15587,7 +15608,7 @@ type=Land // Creature - Cat Warrior
 text=When this enters, it doesn't untap during your next untap step.\nT: Add G.\n---\nHexproof\nWhenever this attacks, untap up to one target creature defending player controls. It blocks this creature this turn if able.
 rarity=Rare
 color=G
-tags=UTILITY
+tags=CAT UTILITY
 layout=double-faced
 back=Nacatl Prowler
 
@@ -16086,6 +16107,7 @@ pt=1/1
 text=Daybound (If a player casts no spells during their own turn, it becomes night next turn.)\n---\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)
 rarity=Uncommon
 color=R
+tags=WEREWOLF
 layout=double-faced
 back=Merciless Killer
 
@@ -16150,6 +16172,7 @@ type=Sorcery
 text=Return target artifact card from your graveyard to play.\nFlashback 6W (You may cast this from your graveyard for its flashback cost. Then exile it.)
 rarity=Uncommon
 color=W
+tags=REANIMATE
 
 [Regal Comfort]
 cost=W
@@ -16157,7 +16180,7 @@ type=Sorcery
 text=Draw a card.\nCreate a food token. If you control a Cat, create two food tokens instead.
 rarity=Rare
 color=W
-tags=CHANGED NEW
+tags=CAT CHANGED NEW
 
 [Regents Court]
 type=Land
@@ -16177,6 +16200,7 @@ type=Flash Sorcery
 text=Exile target opponent's graveyard. For each creature card exiled this way, create a 1/1 colorless Spirit token.
 rarity=Common
 color=W
+tags=SPIRIT
 
 [Reliquary Beholder]
 cost=5U
@@ -16224,7 +16248,7 @@ type=Flash Sorcery
 text=Return all attacking creatures to their owner’s hand. Scry 3.\nForetell 2U (During your turn, you may pay 2 and exile this from your hand face down. Cast it on a later turn for its foretell cost.)
 rarity=Rare
 color=U
-tags=CHANGED NEW
+tags=CHANGED NEW WIPE
 
 [Rescind]
 cost=2U
@@ -16341,7 +16365,7 @@ pt=2/2
 text=Flying\nWhen this enters, you get EEE (three energy counters).\nWhenever you attack, you may pay EE. When you do, target creature you control gains lifelink this turn.
 rarity=Common
 color=MWU
-tags=ADDED NEW ENERGY
+tags=ADDED ENERGY MYR NEW
 
 [Riddlespeaker]
 cost=2UU
@@ -16431,6 +16455,7 @@ type=Sorcery
 text=Target noncreature artifact you control becomes a 0/0 artifact creature. Put four +1/+1 counters on each artifact that became a creature this way.\nOverload 4UU (You may cast this for its overload cost. If you do, change its text by replacing all instances of "target" with "each".)
 rarity=Common
 color=U
+tags=PLUSCOUNTER
 
 [Rise to Glory]
 cost=2WB
@@ -16653,7 +16678,7 @@ pt=2/2
 text=Whenever another Rat you control attacks, you get E (an energy counter).\nPay EEE, Sacrifice a Rat that isn’t attacking or blocking: Choose one —\n• Put a -1/-1 counter on each creature your opponents control.\n• Target player loses 4 life.
 rarity=Rare
 color=B
-tags=CHANGED NEW RAT MINUSCOUNTER ENERGY
+tags=CHANGED ENERGY MINUSCOUNTER NEW RAT SACOUTLET
 
 [Rotted Dregs]
 type=Land
@@ -16860,7 +16885,7 @@ pt=1/1
 text=Lifelink\nEmbalm W (W, Exile this from your graveyard: Create a token that's a copy of it, except it's a white Zombie Cat. You can't embalm at flash speed.)
 rarity=Common
 color=W
-tags=ZOMBIE
+tags=CAT ZOMBIE
 
 [Sacred Excavation]
 cost=3U
@@ -17153,7 +17178,7 @@ pt=0/0
 text=Double strike\nThis enters with X +1/+1 counters.\n1R/G: Put a +1/+1 counter on this. Can't be activated at flash speed.
 rarity=Common
 color=MRG
-tags=PLUSCOUNTER XCOST
+tags=HYDRA PLUSCOUNTER XCOST
 
 [Savagery Charm]
 cost=RBG
@@ -17170,6 +17195,7 @@ pt=3/2
 text=Whenever you cycle a card, you may pay 2. When you do, this deals 2 damage to any target and you gain 2 life.
 rarity=Uncommon
 color=MRW
+tags=CAT
 
 [Sawtooth Wanderer]
 cost=1B
@@ -17212,7 +17238,7 @@ pt=1/2
 text=T: This deals 1 damage to each creature with flying.
 rarity=Common
 color=G
-tags=ELF
+tags=ELF WIPE
 
 [Scenic Landscape]
 type=Land
@@ -17264,6 +17290,7 @@ type=Sorcery
 text=Return all white creatures and all black creatures to their owners’ hands.
 rarity=Rare
 color=U
+tags=WIPE
 
 [Scorpion Turret]
 cost=2
@@ -17422,7 +17449,7 @@ type=Enchantment
 text=At each upkeep, you may exile target creature card from your graveyard. If you do, create a token that’s a copy of that card, except it’s a Spirit in addition to its other types. Exile it at the next end step.
 rarity=Common
 color=W
-tags=REANIMATE
+tags=REANIMATE SPIRIT
 
 [Search and Seizure]
 cost=UB
@@ -17580,7 +17607,7 @@ type=Sorcery
 text=Destroy target land. Add RR.
 rarity=Uncommon
 color=RC
-tags=2BRID
+tags=2BRID RAMP
 
 [Seize the Spoils]
 cost=2R
@@ -17667,7 +17694,7 @@ pt=3/3
 text=Whenever you cast a creature spell, draw a card.\nLeviathancycling 1 (1, Discard this: Search your library for a Leviathan card, reveal it, and put it into your hand.)
 rarity=Rare
 color=MGWU
-tags=CHANGED NEW
+tags=CHANGED MERFOLK NEW
 
 [Serrated Scorpion]
 cost=B
@@ -18010,7 +18037,7 @@ pt=2/2
 text=When this enters, create three 1/1 red Goblin tokens that can’t attack or block alone.\n1R, Sacrifice a Goblin: This deals 2 damage to any target.
 rarity=Uncommon
 color=R
-tags=ADDED NEW GOBLIN
+tags=ADDED GOBLIN NEW SACOUTLET
 
 [Sierra Lake]
 type=Land
@@ -18035,7 +18062,7 @@ pt=1/1
 text=Whenever another creature enters under your control, gain 1 life.\n2: Add one mana of any color.\nElfcycling 2
 rarity=Rare
 color=G
-tags=ELF
+tags=ELF RAMP
 
 [Sifter of Skulls]
 cost=3B
@@ -18347,6 +18374,7 @@ pt=2/2
 text=Sacrifice a creature, T: Search your library for a land card, reveal it, and put it into your hand.
 rarity=Rare
 color=G
+tags=SACOUTLET
 
 [Slathering Grave-Troll]
 cost=1B/GB/G
@@ -18389,7 +18417,7 @@ pt=2/2
 text=Whenever this enters, deals combat damage to a player, or transforms into Sleuthing Woodsman, investigate.\nDaybound (If a player casts no spells during their own turn, it becomes night next turn.)\n---\nWhenever you sacrifice a Clue, this fights up to one other target creature.\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)
 rarity=Rare
 color=G
-tags=CHANGED NEW
+tags=CHANGED NEW WEREWOLF
 layout=double-faced
 back=Gleeful Predator
 
@@ -18515,7 +18543,7 @@ type=Sorcery
 text=Target creature an opponent controls can’t block this turn. This deals 3 damage to its controller.
 rarity=Rare
 color=R
-tags=POKEMON PLUSCOUNTER
+tags=POKEMON
 
 [Smokestack]
 cost=4
@@ -18538,7 +18566,7 @@ pt=4/3
 text=Devoid (This card has no color.)\nFlying\nAt your upkeep, sacrifice a creature.\nWhenever you sacrifice a creature, draw a card.
 rarity=Common
 color=B
-tags=ELDRAZI
+tags=ELDRAZI SACOUTLET
 
 [Smugglers Passage]
 type=Land
@@ -18717,7 +18745,7 @@ type=Land
 text=T: Add C.\n4: This becomes a 3/3 creature with vigilance and all creature types. It’s still a land.
 rarity=Common
 color=C
-tags=ADDED NEW UTILITY MERFOLK ZOMBIE VAMPIRE GOBLIN ANGEL RAT ELF SPIRIT MYR DRAGON OOZE MINOTAUR PLANT FAERIE ELDRAZI FUNGUS DWARF
+tags=ADDED ANGEL CAT DRAGON DWARF ELDRAZI ELF FAERIE FUNGUS GOBLIN HYDRA MERFOLK MINOTAUR MYR NEW OOZE PLANT RAT SPIRIT UTILITY VAMPIRE WEREWOLF ZOMBIE
 
 [Soultether Golem]
 cost=1
@@ -18756,7 +18784,7 @@ type=Enchantment
 text=At your beginning of combat step, roll a d6. Create half that many Spark tokens, rounded up. (They’re 3/1 red Elementals with trample, haste, and “At the end step, sacrifice this.”)
 rarity=Rare
 color=RC
-tags=CHANGED NEW 2BRID
+tags=2BRID CHANGED LUCK NEW
 
 [Sparkling Bay]
 type=Land - Plains Island
@@ -19047,6 +19075,7 @@ pt=1/1
 text=Flying\nWhen this enters, create a Map token. (It’s an artifact with “1, T, Sacrifice this: Target creature you control explores. Can’t be activated at flash speed.”)
 rarity=Common
 color=U
+tags=PLUSCOUNTER
 
 [Squadron Hawk]
 cost=1W
@@ -19111,7 +19140,6 @@ type=Enchantment
 text=Whenever you attack, if defending player controls a blue or black creature, create a 3/3 green Beast token that’s tapped and attacking.
 rarity=Rare
 color=G
-tags=FUNGUS
 
 [Stampede Surfer]
 cost=3R/GR/G
@@ -19128,7 +19156,7 @@ type=Flash Sorcery
 text=Put two +1/+1 counters on target creature and two +1/+1 counters on another target creature.
 rarity=Uncommon
 color=G
-tags=ADDEDED NEW PLUSCOUNTER
+tags=ADDED NEW PLUSCOUNTER
 
 [Standardize]
 cost=3WW
@@ -19239,7 +19267,7 @@ type=Artifact
 text=When this enters, draw a card.\n1, T: Add R.\n4, T, Sacrifice this: Add RR.
 rarity=Rare
 color=R
-tags=CHANGED NEW
+tags=CHANGED NEW RAMP
 
 [Stellar Resonance]
 cost=U
@@ -19567,7 +19595,7 @@ pt=1/1
 text=Flying\nU, Sacrifice this: Counter target spell or ability that targets you or a creature you control.
 rarity=Rare
 color=U
-tags=SPIRIT
+tags=COUNTERSPELL SPIRIT
 
 [Submerged Tower]
 type=Artifact Land
@@ -20258,6 +20286,7 @@ pt=3/2
 text=Vigilance\nConstellation - Whenever an enchantment enters under your control, create a 2/1 white Cat Warrior token.
 rarity=Rare
 color=W
+tags=CAT
 
 [Swindlers Wile]
 cost=1UB
@@ -20280,7 +20309,6 @@ type=Artifact - Equipment
 text=(H can be paid with either B or 2 life.)\nEquipped creature gets +3/+0.\nWhenever this becomes unattached from a permanent, its controller sacrifices it. Then if this is in play, draw a card.\nEquip H
 rarity=Rare
 color=C
-tags=SACOUTLET
 
 [Sylvan Anthem]
 cost=GG
@@ -20457,7 +20485,7 @@ type=Artifact
 text=When this enters, draw a card.\n1, T: Add G.\n4, T, Sacrifice this: Add GG.
 rarity=Rare
 color=G
-tags=CHANGED NEW
+tags=CHANGED NEW RAMP
 
 [Tapping at the Window]
 cost=G
@@ -20488,7 +20516,7 @@ pt=2/2
 text=Flying\nXB: This gets +X/+X this turn.
 rarity=Uncommon
 color=B
-tags=SPIRIT
+tags=SPIRIT XCOST
 
 [Tatyova Steward of Tides]
 cost=GGU
@@ -20565,7 +20593,7 @@ pt=2/1
 text=When this enters, you get EE (two energy counters).\nT, Pay E: Draw a card, then discard a card.
 rarity=Common
 color=U
-tags=ADDED NEW ENERGY
+tags=ADDED ENERGY MERFOLK NEW
 
 [Temple Bell]
 cost=3
@@ -20648,7 +20676,7 @@ pt=2/3
 text=Heroic - Whenever you cast a spell that targets this, return target creature card with mana value 3 or less from your graveyard to play.
 rarity=Uncommon
 color=W
-tags=REANIMATE
+tags=CAT REANIMATE
 
 [Teysa Syndicate Usurper]
 cost=2W/BW/BW/B
@@ -20745,7 +20773,7 @@ pt=2/1
 text=Flying\nNoncreature spells your opponents cast cost 1 more. Any opponent may have you investigate to ignore this effect this turn. (To investigate, create a colorless Clue enchantment token with “2, Sacrifice this: Scan, then draw a card.”)\nWhenever you sacrifice a Clue, counter target spell unless its controller pays 1.
 rarity=Rare
 color=W
-tags=ADDED NEW COUNTERSPELL
+tags=ADDED COUNTERSPELL NEW SPIRIT
 
 [The Rack]
 cost=1
@@ -20923,7 +20951,7 @@ type=Flash Sorcery
 text=As an additional cost to cast this, discard a card.\nRoll a d6 —\n1 | Draw two cards, then discard a card.\n2-5 | Draw two cards.\n6 | Draw three cards.
 rarity=Uncommon
 color=R
-tags=CHANGED NEW
+tags=CHANGED LUCK NEW
 
 [Thrilling Finale]
 cost=4R
@@ -21006,6 +21034,7 @@ pt=4/5
 text=Convoke (Your creatures can help cast this. Each creature you tap while casting this pays for 1 or one mana of that creature’s color.)\nWhen this enters, return all nonland permanents you don’t control to their owners’ hands.
 rarity=Rare
 color=U
+tags=WIPE
 
 [Tigers Claw Apprentice]
 cost=RR
@@ -21031,7 +21060,6 @@ pt=4/2
 text=Lifelink\nWhen this enters, destroy target artifact or enchantment.\nEvoke GW (You may cast this spell for its evoke cost. If you do, it’s sacrificed when it enters.)
 rarity=Rare
 color=MGW
-tags=PLUSCOUNTER
 
 [Timberverge Bastion]
 type=Land - Forest Plains
@@ -21207,7 +21235,7 @@ pt=3/3
 text=Other Zombies you control get +1/+1.\n2B, T, Sacrifice a creature: Return a Zombie card at random from your graveyard to play. Activate only during your turn and only if there are at least three Zombie cards in your graveyard.
 rarity=Common
 color=B
-tags=ADDED NEW ZOMBIE
+tags=ADDED NEW SACOUTLET ZOMBIE
 
 [Tome Scour]
 cost=U
@@ -21552,6 +21580,7 @@ pt=3/4
 text=Vigilance\nLandfall — Whenever a land enters under your control, exile target nonsorcery card with mana value 3 or less from your graveyard.\nWhen this dies, put each card exiled with it into play under your control.
 rarity=Uncommon
 color=W
+tags=CAT
 
 [Truefire Captain]
 cost=RRWW
@@ -21629,7 +21658,7 @@ pt=3/1
 text=(H can be paid with either 1 or 2 life.)\nXHH: Return target artifact creature card with mana value X from your graveyard to play with a finality counter. Can’t be activated at flash speed. (If it would die, exile it instead.)
 rarity=Rare
 color=C
-tags=MYR
+tags=MYR REANIMATE XCOST
 
 [Typhoid Rats]
 cost=B
@@ -21712,7 +21741,7 @@ type=Enchantment - Aura
 text=Enchant land\nEnchanted land has “T: Add one mana of any color.”\n1, Sacrifice this: Add one mana of any color. Draw a card.
 rarity=Uncommon
 color=G
-tags=CHANGED NEW
+tags=CHANGED NEW RAMP
 
 [Uncanny Observer]
 cost=2W
@@ -21721,7 +21750,7 @@ pt=1/3
 text=Changeling (This is every creature type at all times.)\nWhen this enters, investigate.\nWhenever you sacrifice a Clue, create a 2/2 colorless Shapeshifter token with changeling.
 rarity=Rarity
 color=W
-tags=CHANGED NEW MERFOLK ZOMBIE VAMPIRE GOBLIN ANGEL RAT ELF SPIRIT MYR DRAGON OOZE MINOTAUR PLANT FAERIE ELDRAZI FUNGUS DWARF
+tags=ANGEL CAT CHANGED DRAGON DWARF ELDRAZI ELF FAERIE FUNGUS GOBLIN HYDRA MERFOLK MINOTAUR MYR NEW OOZE PLANT RAT SPIRIT VAMPIRE WEREWOLF ZOMBIE
 
 [Undead Butler]
 cost=1B
@@ -21739,7 +21768,7 @@ pt=2/1
 text=Menace\nAt each player’s upkeep, they sacrifice a creature. If they can’t, sacrifice this.\nWhenever a player sacrifices another creature, put a +1/+1 counter on this.
 rarity=Rare
 color=B
-tags=SACOUTLET
+tags=PLUSCOUNTER SACOUTLET
 
 [Undercity Guildmage]
 cost=B/GB/G
@@ -21812,7 +21841,7 @@ type=Sorcery
 text=Affinity for Swamps (This costs 1 less for each Swamp you control.)\nPut X -1/-1 counters on target creature.\nCreate a 2/2 black Zombie token with decayed. (It can’t block. When it attacks, sacrifice it at end of combat.)
 rarity=Rare
 color=B
-tags=ZOMBIE XCOST
+tags=MINUSCOUNTER XCOST ZOMBIE
 
 [Unity_Strength]
 cost=2W // 1G
@@ -21983,7 +22012,7 @@ pt=1/3
 text=Flying\nBoast — B: When another target creature dies this turn, return it to play under your control. (Activate only if this attacked this turn and only once each turn.)
 rarity=Rare
 color=B
-tags=ANGEL
+tags=ANGEL REANIMATE
 
 [Valor of the Worthy]
 cost=W
@@ -22041,6 +22070,7 @@ pt=2/2
 text=Flying\nWhen this enters, choose one —\n• If you control a Plains, gain 4 life.\n• If you control an Island, scry 4.
 rarity=Uncommon
 color=HWU
+tags=SPIRIT
 
 [Vastwood Archdruid]
 cost=GGG
@@ -22081,6 +22111,7 @@ pt=3/3
 text=Flying, deathtouch, haste\nForetell 1B (During your turn, you may pay 2 and exile this card from your hand face down. Cast it on a later turn for its foretell cost.)
 rarity=Uncommon
 color=B
+tags=ANGEL
 
 [Venomthrope]
 cost=1GU
@@ -22165,6 +22196,7 @@ pt=2/2
 text=This spell can't be countered.\nR/G: Target spell can't be countered.
 rarity=Common
 color=HRG
+tags=GOBLIN
 
 [Vial Courier]
 cost=R
@@ -22173,7 +22205,7 @@ pt=1/1
 text=Haste\nWhenever this attacks, create a Vial token. (It’s an artifact with “1, T, Sacrifice this and an artifact, creature, or land: Draw a card. Can’t be activated at flash speed.”)
 rarity=Rare
 color=R
-tags=ADDED NEW SACOUTLET
+tags=ADDED NEW
 
 [Viashino Fangtail]
 cost=RRR
@@ -22273,7 +22305,7 @@ pt=1/1
 text=Changeling (This is every creature type at all times.)\nSacrifice this: Put a -1/-1 counter on target creature.
 rarity=Rare
 color=B
-tags=MINUSCOUNTER MERFOLK ZOMBIE VAMPIRE GOBLIN ANGEL RAT ELF SPIRIT MYR DRAGON OOZE MINOTAUR PLANT FAERIE ELDRAZI FUNGUS DWARF
+tags=ANGEL CAT DRAGON DWARF ELDRAZI ELF FAERIE FUNGUS GOBLIN HYDRA MERFOLK MINOTAUR MINUSCOUNTER MYR OOZE PLANT RAT SPIRIT VAMPIRE WEREWOLF ZOMBIE
 
 [Viridian Acolyte]
 cost=G
@@ -22623,6 +22655,7 @@ type=Enchantment - Aura
 text=Enchant land\nWhen this enters, journey. (Exile the top card of your library. Whenever a creature you control deals combat damage to a player, put a journeyed card into your hand.)\nEnchanted land has “T: Add one mana of any color” and “1, T, Sacrifice this: Journey. Can't be activated at flash speed.”
 rarity=Rare
 color=G
+tags=RAMP
 
 [Waterlogged Tomb]
 type=Land
@@ -22774,6 +22807,7 @@ pt=1/1
 text=Sacrifice this: Draw a card.
 rarity=Rare
 color=U
+tags=SPIRIT
 
 [Wild Encounter]
 cost=3RR
@@ -23168,6 +23202,7 @@ type=Flash Sorcery - Charm
 text=Choose one —\n• Two target creatures without flying can’t block this turn.\n• Return two creature cards with mana value 1 from your graveyard to play.\n• Up to three target creatures each get +2/+0 this turn.
 rarity=Rare
 color=MRW
+tags=REANIMATE
 
 [Zealous Guardian]
 cost=W/U

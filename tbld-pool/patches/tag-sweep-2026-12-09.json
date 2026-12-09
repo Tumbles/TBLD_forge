@@ -1,0 +1,1248 @@
+[
+ {
+  "name": "Bloodthrone Vampire",
+  "add": [
+   "ZOMBIE"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Ever After",
+  "add": [
+   "ZOMBIE"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Glyph Keeper",
+  "add": [
+   "ZOMBIE",
+   "COUNTERSPELL"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Deeproot Waters",
+  "add": [
+   "MERFOLK"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Serpent Caller",
+  "add": [
+   "MERFOLK"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Tempest Harvester",
+  "add": [
+   "MERFOLK"
+  ],
+  "remove": []
+ },
+ {
+  "name": "10th Street Valiant",
+  "add": [
+   "ELF"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Attuned Necromancer",
+  "add": [
+   "ELF"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Mayael Young Anima",
+  "add": [
+   "ELF"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Mina and Denn Wildborn",
+  "add": [
+   "ELF"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Moon-Blessed Cleric",
+  "add": [
+   "ELF"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Peema Aether-Seer",
+  "add": [
+   "ELF"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Conduit Goblin",
+  "add": [
+   "GOBLIN"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Vexing Shusher",
+  "add": [
+   "GOBLIN"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Araragi Half-Blood Martyr",
+  "add": [
+   "VAMPIRE"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Idol of Oblivion",
+  "add": [
+   "ELDRAZI"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Kozileks Seeker",
+  "add": [
+   "ELDRAZI"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Basilica Bell-Haunt",
+  "add": [
+   "SPIRIT"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Beneficent Ancestor",
+  "add": [
+   "SPIRIT"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Release to Memory",
+  "add": [
+   "SPIRIT"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Seance",
+  "add": [
+   "SPIRIT"
+  ],
+  "remove": []
+ },
+ {
+  "name": "The Morkrut Light",
+  "add": [
+   "SPIRIT"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Vassal Soul",
+  "add": [
+   "SPIRIT"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Wide-Eyed Remnant",
+  "add": [
+   "SPIRIT"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Riddle Gate Gargoyle",
+  "add": [
+   "MYR"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Aurelia Inspiring Commander",
+  "add": [
+   "ANGEL"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Vengeful Reaper",
+  "add": [
+   "ANGEL"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Gentle Dustmouse",
+  "add": [
+   "RAT"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Okiba-Gang Shinobi",
+  "add": [
+   "RAT"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Copper-Gobbler",
+  "add": [],
+  "remove": [
+   "FUNGUS"
+  ]
+ },
+ {
+  "name": "Stalking Predators",
+  "add": [],
+  "remove": [
+   "FUNGUS"
+  ]
+ },
+ {
+  "name": "Minotaur Goreseeker",
+  "add": [
+   "MINOTAUR"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Plucky Weed",
+  "add": [
+   "PLANT"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Magus of Parallax",
+  "add": [],
+  "remove": [
+   "DWARF"
+  ]
+ },
+ {
+  "name": "Adaptability Unit",
+  "add": [
+   "CAT",
+   "HYDRA",
+   "WEREWOLF"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Adorned Pouncer",
+  "add": [
+   "CAT"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Ajani Bane of Tyrants",
+  "add": [
+   "CAT"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Auratouched Vagabond",
+  "add": [
+   "CAT"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Caller of Forgotten Faces",
+  "add": [
+   "CAT",
+   "HYDRA",
+   "WEREWOLF"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Changeling Weirder",
+  "add": [
+   "CAT",
+   "HYDRA",
+   "WEREWOLF"
+  ],
+  "remove": []
+ },
+ {
+  "name": "District Explorers",
+  "add": [
+   "CAT"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Dustpaw Trader",
+  "add": [
+   "CAT"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Emberform Changeling",
+  "add": [
+   "CAT",
+   "HYDRA",
+   "WEREWOLF"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Empathetic Changeling",
+  "add": [
+   "CAT",
+   "HYDRA",
+   "WEREWOLF"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Enlightened Ascetic",
+  "add": [
+   "CAT"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Entropic Changeling",
+  "add": [
+   "CAT",
+   "HYDRA",
+   "WEREWOLF"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Graceful Changeling",
+  "add": [
+   "CAT",
+   "HYDRA",
+   "WEREWOLF"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Hexmuddle Changeling",
+  "add": [
+   "CAT",
+   "HYDRA",
+   "WEREWOLF",
+   "COUNTERSPELL"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Jealous Changeling",
+  "add": [
+   "CAT",
+   "HYDRA",
+   "WEREWOLF"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Leonin Arbiter",
+  "add": [
+   "CAT"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Longtusk Cub",
+  "add": [
+   "CAT"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Lucky Tomcat",
+  "add": [
+   "CAT"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Marisis Lookout",
+  "add": [
+   "CAT"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Pernicious Hoodlum",
+  "add": [
+   "CAT",
+   "HYDRA",
+   "WEREWOLF"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Prideful Imperator",
+  "add": [
+   "CAT"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Qasali Vista",
+  "add": [
+   "CAT"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Regal Comfort",
+  "add": [
+   "CAT"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Sacred Cat",
+  "add": [
+   "CAT"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Savai Thundermane",
+  "add": [
+   "CAT"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Soulstone Sanctuary",
+  "add": [
+   "CAT",
+   "HYDRA",
+   "WEREWOLF"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Swiftclaw Commando",
+  "add": [
+   "CAT"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Tethmos High Priest",
+  "add": [
+   "CAT"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Trove Warden",
+  "add": [
+   "CAT"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Uncanny Observer",
+  "add": [
+   "CAT",
+   "HYDRA",
+   "WEREWOLF"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Vindictive Changeling",
+  "add": [
+   "CAT",
+   "HYDRA",
+   "WEREWOLF"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Arcbound Hydra",
+  "add": [
+   "HYDRA"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Balga Sen Maneater",
+  "add": [
+   "HYDRA"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Burgeoning Weedbeast",
+  "add": [
+   "HYDRA"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Gelatinous Hydra",
+  "add": [
+   "HYDRA"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Honored Hydra",
+  "add": [
+   "HYDRA"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Hydra Chick",
+  "add": [
+   "HYDRA"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Indelible Hydra",
+  "add": [
+   "HYDRA"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Ironscale Hydra",
+  "add": [
+   "HYDRA"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Mossborn Hydra",
+  "add": [
+   "HYDRA"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Pelios Managorger",
+  "add": [
+   "HYDRA"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Primeval Hydra",
+  "add": [
+   "HYDRA"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Protean Mauler",
+  "add": [
+   "HYDRA"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Savageborn Hydra",
+  "add": [
+   "HYDRA"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Gatstaf Grave Digger",
+  "add": [
+   "WEREWOLF"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Kessig Forgemaster",
+  "add": [
+   "WEREWOLF"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Reckless Waif",
+  "add": [
+   "WEREWOLF"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Sleuthing Woodsman",
+  "add": [
+   "WEREWOLF"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Blood Aspirant",
+  "add": [
+   "PLUSCOUNTER"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Boon of Protection",
+  "add": [
+   "PLUSCOUNTER"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Cloven Geomancer",
+  "add": [
+   "PLUSCOUNTER",
+   "XCOST"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Cryptborn Horror",
+  "add": [
+   "PLUSCOUNTER"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Cyber-Intelligence Operative",
+  "add": [],
+  "remove": [
+   "PLUSCOUNTER"
+  ]
+ },
+ {
+  "name": "Elvish Vanguard",
+  "add": [
+   "PLUSCOUNTER"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Gillys Command",
+  "add": [
+   "PLUSCOUNTER"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Grazing Musksnuffler",
+  "add": [],
+  "remove": [
+   "PLUSCOUNTER"
+  ]
+ },
+ {
+  "name": "Jolt Chaser",
+  "add": [
+   "PLUSCOUNTER"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Kirishiki of the Gloom",
+  "add": [
+   "PLUSCOUNTER"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Kirishikis Command",
+  "add": [
+   "PLUSCOUNTER"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Myr Scrapling",
+  "add": [
+   "PLUSCOUNTER"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Part the Waterveil",
+  "add": [
+   "PLUSCOUNTER"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Perish Song",
+  "add": [],
+  "remove": [
+   "PLUSCOUNTER"
+  ]
+ },
+ {
+  "name": "Rise and Shine",
+  "add": [
+   "PLUSCOUNTER"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Smokescreen",
+  "add": [],
+  "remove": [
+   "PLUSCOUNTER"
+  ]
+ },
+ {
+  "name": "Spyglass Siren",
+  "add": [
+   "PLUSCOUNTER"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Timberprong",
+  "add": [],
+  "remove": [
+   "PLUSCOUNTER"
+  ]
+ },
+ {
+  "name": "Undercity Fleshtaker",
+  "add": [
+   "PLUSCOUNTER"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Disinter",
+  "add": [
+   "MINUSCOUNTER"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Mortiloth",
+  "add": [],
+  "remove": [
+   "MINUSCOUNTER"
+  ]
+ },
+ {
+  "name": "Unholy Corruption",
+  "add": [
+   "MINUSCOUNTER"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Crumbling Coast",
+  "add": [
+   "FETCH"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Crumbling Contour",
+  "add": [
+   "FETCH"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Crumbling Copse",
+  "add": [
+   "FETCH"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Crumbling Quag",
+  "add": [
+   "FETCH"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Crumbling Scarp",
+  "add": [
+   "FETCH"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Easy Score",
+  "add": [
+   "LUCK"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Spark Summoning",
+  "add": [
+   "LUCK"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Thrill of Possibility",
+  "add": [
+   "LUCK"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Dominion Charm",
+  "add": [
+   "COUNTERSPELL"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Lullmage Mentor",
+  "add": [
+   "COUNTERSPELL"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Mizzium Slugger",
+  "add": [
+   "COUNTERSPELL"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Oust from the Vault",
+  "add": [
+   "COUNTERSPELL"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Stubborn Specter",
+  "add": [
+   "COUNTERSPELL"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Endurance Charm",
+  "add": [
+   "WIPE"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Light of Revelation",
+  "add": [
+   "WIPE"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Perilous Vault",
+  "add": [
+   "WIPE"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Tiderift Kraken",
+  "add": [
+   "WIPE"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Scornful Rejection",
+  "add": [
+   "WIPE"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Repulsion Wave",
+  "add": [
+   "WIPE"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Scattershot Archer",
+  "add": [
+   "WIPE"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Leap Through Time",
+  "add": [
+   "WIPE"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Bishop of Rebirth",
+  "add": [
+   "REANIMATE"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Diviner en-Kor",
+  "add": [
+   "REANIMATE"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Refurbish",
+  "add": [
+   "REANIMATE"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Twisted Myr",
+  "add": [
+   "REANIMATE",
+   "XCOST"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Zeal Charm",
+  "add": [
+   "REANIMATE"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Vainglorious Redeemer",
+  "add": [
+   "REANIMATE"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Bog Rebirth",
+  "add": [
+   "REANIMATE"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Gift of Immortality",
+  "add": [
+   "REANIMATE"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Arbiter of Woe",
+  "add": [
+   "SACOUTLET"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Bankrupt in Blood",
+  "add": [
+   "SACOUTLET"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Demanding Dragon",
+  "add": [
+   "SACOUTLET"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Deathless Behemoth",
+  "add": [
+   "SACOUTLET"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Diabolic Intent",
+  "add": [
+   "SACOUTLET"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Drowner of Hope",
+  "add": [
+   "SACOUTLET"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Piper of the Swarm",
+  "add": [
+   "SACOUTLET"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Rot-Tail Shaman",
+  "add": [
+   "SACOUTLET"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Siege-Gang Commander",
+  "add": [
+   "SACOUTLET"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Slatedigger Spider",
+  "add": [
+   "SACOUTLET"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Smothering Abomination",
+  "add": [
+   "SACOUTLET"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Tomb Tyrant",
+  "add": [
+   "SACOUTLET"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Kozilek Cosmic Distortion",
+  "add": [
+   "SACOUTLET"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Myr Winnower",
+  "add": [
+   "SACOUTLET"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Mox Lazotep",
+  "add": [
+   "SACOUTLET"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Homunculus Blade",
+  "add": [],
+  "remove": [
+   "SACOUTLET"
+  ]
+ },
+ {
+  "name": "Vial Courier",
+  "add": [],
+  "remove": [
+   "SACOUTLET"
+  ]
+ },
+ {
+  "name": "Sycophants Graft",
+  "add": [],
+  "remove": [
+   "SACOUTLET"
+  ]
+ },
+ {
+  "name": "Aether Catalyst",
+  "add": [
+   "RAMP"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Necrogen Catalyst",
+  "add": [
+   "RAMP"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Palesun Catalyst",
+  "add": [
+   "RAMP"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Steelslag Catalyst",
+  "add": [
+   "RAMP"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Tanglegrowth Catalyst",
+  "add": [
+   "RAMP"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Akki Rockspeaker",
+  "add": [
+   "RAMP"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Chromatic Bauble",
+  "add": [
+   "RAMP"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Goblin Blowhard",
+  "add": [
+   "RAMP"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Krark-Clan Stoker",
+  "add": [
+   "RAMP"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Mana Cylix",
+  "add": [
+   "RAMP"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Prismite",
+  "add": [
+   "RAMP",
+   "XCOST"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Seismic Spike",
+  "add": [
+   "RAMP"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Sifaras Pilgrim",
+  "add": [
+   "RAMP"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Unbridled Growth",
+  "add": [
+   "RAMP"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Watering Hole",
+  "add": [
+   "RAMP"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Divining Cards",
+  "add": [
+   "RAMP"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Candelabra of Tawnos",
+  "add": [
+   "XCOST"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Infernal Invasion",
+  "add": [
+   "XCOST"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Tattered Apparition",
+  "add": [
+   "XCOST"
+  ],
+  "remove": []
+ },
+ {
+  "name": "League Electro-Reactor",
+  "add": [
+   "XCOST"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Moldering Corpus",
+  "add": [],
+  "remove": [],
+  "color": [
+   "B",
+   "G"
+  ]
+ },
+ {
+  "name": "Stand Together",
+  "add": [],
+  "remove": [],
+  "rename": [
+   "ADDEDED",
+   "ADDED"
+  ]
+ }
+]

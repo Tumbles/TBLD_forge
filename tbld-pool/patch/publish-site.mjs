@@ -109,7 +109,7 @@ export function fetchLiveCards() {
  *  allow: the names of the cards this publish may change (the launched patch's cards, both names of a renamed card, and
  *  "Forest|TBLD Forest31.jpg" for one basic land picture). Any other change to the website's card list stops the publish
  *  before anything is sent, and the database import refuses it again on its own. */
-export async function publishSite(log = () => {}, { renames = {}, allow = [] } = {}) {
+export async function publishSite(log = () => {}, { renames = {}, allow = [], restart = true } = {}) {
   if (!fs.existsSync(KEY)) throw new Error(`SSH key not found at ${KEY}`);
   const cardsJson = path.join(SITE_REPO, "data", "cards.json");
   const picsDir = path.join(WEB, "pictures");
@@ -170,7 +170,7 @@ export async function publishSite(log = () => {}, { renames = {}, allow = [] } =
 
   log("Updating the game server's card pool...");
   try { ssh("cd /opt/tbld-forge && git pull --ff-only -q"); } catch (e) { log("The game server's pool was not updated: " + e.message); }
-  await restartGame(log);
+  if (restart) await restartGame(log); // a tags-only publish needs no restart: tags don't affect play
   return missing.length;
 }
 

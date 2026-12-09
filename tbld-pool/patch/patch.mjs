@@ -853,6 +853,57 @@ async function launch(args) {
   console.log(`\nPatch ${patch.id} launched.` + summary);
 }
 
+/**
+ * Tags and search colors only (Brett's tag sweep, 2026-12-09): changes is [{name, add:[TAG], remove:[TAG], rename:[OLD,NEW], color:["B","G"]}].
+ * The same guard as a launch: only these cards may change on the website. Tags are written uppercase, sorted, as the pool keeps them.
+ * `node patch.mjs meta <changes.json> [--dry-run]`.
+ */
+async function meta(args) {
+  const file = args.find((a) => !a.startsWith("--")); if (!file) die("meta needs a changes file.");
+  const changes = JSON.parse(read(file)), dry = args.includes("--dry-run");
+  const beforeCards = read(CARDS_POOL), cards = readPool(CARDS_POOL), tokens = readPool(TOKENS_POOL);
+  const lines = [], names = [];
+  for (const ch of changes) {
+    const e = cards.get(ch.name.toLowerCase());
+    if (!e) die(`"${ch.name}" is not in the card list.`);
+    const set = new Set((e.f.tags ?? "").split(/\s+/).filter(Boolean)), was = [...set].sort().join(" ");
+    for (const t of ch.remove ?? []) set.delete(t.toUpperCase());
+    if (ch.rename) { set.delete(ch.rename[0]); set.add(ch.rename[1]); }
+    for (const t of ch.add ?? []) set.add(t.toUpperCase());
+    const now = [...set].sort().join(" ");
+    let colorNote = "";
+    if (ch.color) {
+      const ls = ["W", "U", "B", "R", "G"].filter((c) => ch.color.includes(c)), nc = ls.length > 1 ? (ls.length === 5 ? "H" : "M") + ls.join("") : ls.join("");
+      if ((e.f.color ?? "") !== nc) { colorNote = ` color ${e.f.color ?? ""} -> ${nc}`; e.f.color = nc; }
+    }
+    if (now !== was || colorNote) { e.f.tags = now; names.push(e.name); lines.push(`${e.name}: ${was || "(none)"} -> ${now || "(none)"}${colorNote}`); }
+  }
+  lines.forEach((l) => console.log("  " + l));
+  console.log(`${names.length} card(s) change.`);
+  if (!names.length) return;
+  console.log("Comparing with the website's card list...");
+  const unasked = await simulate(cards, tokens, names);
+  if (unasked.length) die(`STOPPED, nothing was changed: ${unasked.length} change(s) to other cards would reach the website:\n  ${unasked.slice(0, 40).join("\n  ")}`);
+  console.log("  Only these cards would change on the website.");
+  if (dry) return console.log("(dry run: nothing written)");
+  fs.writeFileSync(CARDS_POOL, poolText(POOL_WHAT.cards, cards));
+  const g = (a) => run("git", a, { cwd: ROOT });
+  g(["add", "-A", "forge-gui/res/tbld/pool", "tbld-pool"]);
+  g(["commit", "-m", `Tag sweep: tags and search colors of ${names.length} cards\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`]);
+  const p = g(["push", "origin", "HEAD"]);
+  console.log(p.code === 0 ? "Saved: committed and pushed" : "push failed: " + p.out.slice(-300));
+  try {
+    exportSiteCards();
+    const { publishSite } = await import("./publish-site.mjs");
+    await publishSite((l) => console.log("  " + l), { allow: names, restart: false });
+  } catch (e) { fs.writeFileSync(CARDS_POOL, beforeCards); die("NOT PUBLISHED (pool put back locally, the push above may need undoing): " + e.message); }
+  const live = (await import("./publish-site.mjs")).fetchLiveCards();
+  const lc = new Map((Array.isArray(live) ? live : live.cards).map((c) => [c.name.toLowerCase(), c]));
+  const bad = [];
+  for (const ch of changes) { const c = lc.get(ch.name.toLowerCase()), e = cards.get(ch.name.toLowerCase()); const want = (e.f.tags ?? "").toLowerCase().split(/\s+/).filter(Boolean).sort().join(" "); if (!c || [...(c.tags ?? [])].sort().join(" ") !== want) bad.push(ch.name); }
+  console.log(bad.length ? "Website does not show the tags for: " + bad.join(", ") : "Website checked: every changed card shows its new tags.");
+}
+
 /** Writes the site's card list (data/cards.json, or `out`) from the pool (or the pool files in `poolDir`), without touching any database. */
 function exportSiteCards(poolDir = null, out = null) {
   const C = cfg(), web = path.join(C.site || path.resolve(ROOT, "..", "tumbledmtg"), "apps", "web");
@@ -942,5 +993,6 @@ switch (cmd) {
     break;
   }
   case "launch": await launch(rest); break;
+  case "meta": await meta(rest); break;
   default: console.log(read(fileURLToPath(import.meta.url)).split("*/")[0].replace(/^[#/ *]+/gm, "").trim());
 }
