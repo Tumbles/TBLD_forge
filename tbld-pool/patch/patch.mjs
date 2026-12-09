@@ -354,7 +354,7 @@ function gearRarity(img) {
 /** Builds an item from a dropped picture and its transcription (null for a basic land, which needs none). */
 function fromImage(file, t, db, hash, mf) {
   if (t && typeof t.name === "string" && t.name.includes("*")) { // an asterisk in the printed title marks an uncommon; the stored name never has it
-    t = { ...t, name: t.name.replace(/\s*\*+\s*/g, " ").trim(), rarity: "Uncommon", star: true };
+    t = { ...t, name: t.name.replace(/\s*\*+\s*/g, " ").trim(), rarity: "Uncommon", star: true }; // a guess only; the gear decides when it can be read
   }
   const base = file.replace(IMG, "");
   const fileName = /^TBLD (.+)$/i.exec(base)?.[1]?.trim() ?? null;
@@ -393,11 +393,10 @@ function fromImage(file, t, db, hash, mf) {
     return { ...item, kind: "edit", oldName: hitOld.name, old: pick(hitOld), new: { ...nw, rarity: hitOld.rarity } };
   }
   if (close.length) flags.push(`The name is close to ${close.map((c) => `"${c}"`).join(", ")}. If this is an edit of one of them, put its name in "Matched to".`);
-  if (t.star) nw.rarity = "Uncommon"; // an asterisk in the title is exact; the pixel read of the gear is wrong on a few frames (gold, saga, artifact)
-  else if (t.gear) {
-    if (nw.rarity && nw.rarity !== t.gear) flags.push(`The transcriber said ${nw.rarity}; the gear on the picture says ${t.gear}. Using ${t.gear}.`);
+  if (t.gear) { // the gear's colour is the rarity; an asterisk is not (a common keeps one when its only change from the real card is the type line)
+    if (nw.rarity && nw.rarity !== t.gear && !t.star) flags.push(`The transcriber said ${nw.rarity}; the gear on the picture says ${t.gear}. Using ${t.gear}.`);
     nw.rarity = t.gear;
-  }
+  } else if (t.star) flags.push("The name has an asterisk but the gear couldn't be read: set to Uncommon. Check it (a common can have one too).");
   if (!nw.rarity) { nw.rarity = "Rare"; flags.push('Rarity not read: set to "Rare". Check it.'); }
   return { ...item, kind: "new", oldName: null, old: null, new: nw };
 }

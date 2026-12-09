@@ -1,67 +1,50 @@
-card	pool rarity	gear reads	asterisk in name	verdict
-A Renegade Transcends Flesh	Rare	Common	no	check
-Augur of Bolas	Common	Uncommon	yes	pool wrong (should be Uncommon)
-Bazaar Trademage	Common	Uncommon	yes	pool wrong (should be Uncommon)
-Beguiler of Wills	Common	Uncommon	yes	pool wrong (should be Uncommon)
-Blanchwood Armor	Common	Uncommon	yes	pool wrong (should be Uncommon)
-Blaze	Rare	Uncommon	yes	pool wrong (should be Uncommon)
-Bloodgift Demon	Common	Uncommon	yes	pool wrong (should be Uncommon)
-Called Shot	Uncommon	Rare	no	no asterisk but pool says Uncommon; reader says Rare; check
-Claim_Fame	Common	Rare	no	split/double card: reader unreliable, not checked
-Clubs_Spades	Rare	Uncommon	no	split/double card: reader unreliable, not checked
-Consign_Oblivion	Common	Uncommon	no	split/double card: reader unreliable, not checked
-Contessa	Uncommon	Rare	no	no asterisk but pool says Uncommon; reader says Rare; check
-Days Undoing	Common	Uncommon	yes	pool wrong (should be Uncommon)
-Deathless Behemoth	Common	Uncommon	yes	pool wrong (should be Uncommon)
-Debug_Unplug	Rare	Uncommon	no	split/double card: reader unreliable, not checked
-Drag to the Bottom	Rare	Common	no	check
-Dusk_Dawn	Common	Uncommon	no	split/double card: reader unreliable, not checked
-Elvish Branchbender	Common	Uncommon	yes	pool wrong (should be Uncommon)
-Elvish Visionary	Common	Uncommon	yes	pool wrong (should be Uncommon)
-Eternal Taskmaster	Common	Uncommon	yes	pool wrong (should be Uncommon)
-Exterminate_Castigate	Uncommon	Rare	no	split/double card: reader unreliable, not checked
-Faithful Mending	Common	Uncommon	yes	pool wrong (should be Uncommon)
-Famished Paladin	Common	Uncommon	yes	pool wrong (should be Uncommon)
-Fire_Ice	Common	Rare	no	split/double card: reader unreliable, not checked
-Furious Spinesplitter	Common	Uncommon	yes	pool wrong (should be Uncommon)
-Give_Take	Uncommon	Rare	no	split/double card: reader unreliable, not checked
-Goblin Fireslinger	Rare	Uncommon	yes	pool wrong (should be Uncommon)
-Goblin Sledder	Common	Rare	no	check
-Grave Scrabbler	Common	Uncommon	yes	pool wrong (should be Uncommon)
-Hand_Mouth	Rare	Common	no	split/double card: reader unreliable, not checked
-Instruct_Ignore	Rare	Uncommon	no	split/double card: reader unreliable, not checked
-Invert_Exchange	Uncommon	Rare	yes	split/double card: reader unreliable, not checked
-Joshi Seeks a Vision	Rare	Common	no	check
-Kalonian Tusker	Common	Uncommon	yes	pool wrong (should be Uncommon)
-Karlov of the Ghost Council	Rare	Common	no	check
-Lazav Wearer of Faces	Common	Uncommon	yes	pool wrong (should be Uncommon)
-Logic Knot	Common	Uncommon	yes	pool wrong (should be Uncommon)
-Mana Severance	Common	Uncommon	yes	pool wrong (should be Uncommon)
-Mardu Shadowspear	Common	Uncommon	yes	pool wrong (should be Uncommon)
-Meeting of Minds	Rare	Uncommon	yes	pool wrong (should be Uncommon)
-Mina and Denn Wildborn	Uncommon	Common	yes	reader wrong (asterisk = Uncommon, pool agrees)
-Moon-Blessed Cleric	Common	Uncommon	yes	pool wrong (should be Uncommon)
-Mutiny	Rare	Uncommon	yes	pool wrong (should be Uncommon)
-Nivix Cyclops	Uncommon	Common	yes	reader wrong (asterisk = Uncommon, pool agrees)
-Occlude	Rare	Uncommon	no	no asterisk, silver gear: pool says Rare; check
-Palace Siege	Common	Uncommon	yes	pool wrong (should be Uncommon)
-Pardic Dragon	Common	Uncommon	yes	pool wrong (should be Uncommon)
-Poison the Cup	Common	Uncommon	yes	pool wrong (should be Uncommon)
-Procure_Persevere	Rare	Uncommon	no	split/double card: reader unreliable, not checked
-Repulsion Wave	Rare	Uncommon	no	no asterisk, silver gear: pool says Rare; check
-Settle_Rest	Rare	Common	no	split/double card: reader unreliable, not checked
-Settled Precipice	Rare	Uncommon	no	no asterisk, silver gear: pool says Rare; check
-Sidisi Brood Tyrant	Common	Uncommon	yes	pool wrong (should be Uncommon)
-Slaughterhorn	Common	Uncommon	yes	pool wrong (should be Uncommon)
-Steady Progress	Rare	Uncommon	yes	pool wrong (should be Uncommon)
-Suppression Field	Common	Uncommon	yes	pool wrong (should be Uncommon)
-The Birth of Meletis	Uncommon	Rare	yes	reader wrong (asterisk = Uncommon, pool agrees)
-The Creation of Avacyn	Common	Rare	no	check
-The Trickster-Gods Heist	Uncommon	Rare	yes	reader wrong (asterisk = Uncommon, pool agrees)
-Thought Vessel	Common	Uncommon	yes	pool wrong (should be Uncommon)
-Tormented Hero	Common	Uncommon	yes	pool wrong (should be Uncommon)
-Triskaidekaphile	Common	Uncommon	yes	pool wrong (should be Uncommon)
-Unity_Strength	Rare	Uncommon	no	split/double card: reader unreliable, not checked
-Vorinclex Voice of Hunger	Common	Uncommon	yes	pool wrong (should be Uncommon)
-Warrant_Warden	Uncommon	Rare	yes	split/double card: reader unreliable, not checked
-Zuran Orb	Uncommon	Common	no	no asterisk but pool says Uncommon; reader says Common; check
+Drag to the Bottom	Rare	Common	no
+Hand_Mouth	Rare	Common	no
+Karlov of the Ghost Council	Rare	Common	no
+Settle_Rest	Rare	Common	no
+Mina and Denn Wildborn	Uncommon	Common	yes
+Nivix Cyclops	Uncommon	Common	yes
+Zuran Orb	Uncommon	Common	no
+Goblin Sledder	Common	Rare	no
+Called Shot	Uncommon	Rare	no
+Contessa	Uncommon	Rare	no
+The Trickster-Gods Heist	Uncommon	Rare	yes
+Augur of Bolas	Common	Uncommon	yes
+Bazaar Trademage	Common	Uncommon	yes
+Beguiler of Wills	Common	Uncommon	yes
+Blanchwood Armor	Common	Uncommon	yes
+Bloodgift Demon	Common	Uncommon	yes
+Days Undoing	Common	Uncommon	yes
+Deathless Behemoth	Common	Uncommon	yes
+Elvish Branchbender	Common	Uncommon	yes
+Elvish Visionary	Common	Uncommon	yes
+Eternal Taskmaster	Common	Uncommon	yes
+Faithful Mending	Common	Uncommon	yes
+Famished Paladin	Common	Uncommon	yes
+Furious Spinesplitter	Common	Uncommon	yes
+Grave Scrabbler	Common	Uncommon	yes
+Kalonian Tusker	Common	Uncommon	yes
+Lazav Wearer of Faces	Common	Uncommon	yes
+Logic Knot	Common	Uncommon	yes
+Mana Severance	Common	Uncommon	yes
+Mardu Shadowspear	Common	Uncommon	yes
+Moon-Blessed Cleric	Common	Uncommon	yes
+Palace Siege	Common	Uncommon	yes
+Pardic Dragon	Common	Uncommon	yes
+Poison the Cup	Common	Uncommon	yes
+Sidisi Brood Tyrant	Common	Uncommon	yes
+Slaughterhorn	Common	Uncommon	yes
+Suppression Field	Common	Uncommon	yes
+Thought Vessel	Common	Uncommon	yes
+Tormented Hero	Common	Uncommon	yes
+Triskaidekaphile	Common	Uncommon	yes
+Vorinclex Voice of Hunger	Common	Uncommon	yes
+Blaze	Rare	Uncommon	yes
+Goblin Fireslinger	Rare	Uncommon	yes
+Meeting of Minds	Rare	Uncommon	yes
+Mutiny	Rare	Uncommon	yes
+Occlude	Rare	Uncommon	no
+Repulsion Wave	Rare	Uncommon	no
+Settled Precipice	Rare	Uncommon	no
+Steady Progress	Rare	Uncommon	yes
+card	pool rarity	gear reads	asterisk in name
