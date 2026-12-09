@@ -346,6 +346,9 @@ const sha16 = (f) => crypto.createHash("sha1").update(fs.readFileSync(f)).digest
 
 /** Builds an item from a dropped picture and its transcription (null for a basic land, which needs none). */
 function fromImage(file, t, db, hash, mf) {
+  if (t && typeof t.name === "string" && t.name.includes("*")) { // an asterisk in the printed title marks an uncommon; the stored name never has it
+    t = { ...t, name: t.name.replace(/\s*\*+\s*/g, " ").trim(), rarity: "Uncommon" };
+  }
   const base = file.replace(IMG, "");
   const fileName = /^TBLD (.+)$/i.exec(base)?.[1]?.trim() ?? null;
   const flags = [];
