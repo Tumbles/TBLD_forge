@@ -71,7 +71,10 @@
   <button id="stage" title="Picks up everything in the Drop folder">Stage the drop</button>
   <button id="launch" title="Applies every ticked item">Launch approved changes</button>
   <div class="hint">Ticks save as you click. Items you leave unticked wait for the next patch. New text cards need Claude to read their pictures first.</div>
-  <pre id="out" style="display:none;width:100%;max-height:260px;overflow:auto;background:#0e1013;border:1px solid #343a46;border-radius:6px;padding:8px;margin:0;font-size:12px;white-space:pre-wrap"></pre>
+  <div id="outwrap" style="display:none;width:100%">
+    <button id="outtog" style="padding:1px 8px;font-size:12px" title="Show or hide the progress details">Show details</button> <span id="outsum" class="subtle"></span>
+    <pre id="out" style="display:none;width:100%;max-height:260px;overflow:auto;background:#0e1013;border:1px solid #343a46;border-radius:6px;padding:8px;margin:6px 0 0;font-size:12px;white-space:pre-wrap"></pre>
+  </div>
 </header>
 <div id="keybox" style="display:none;background:#3b2f12;border-bottom:1px solid #6b5416;padding:10px 16px">
   <b>One thing to set up:</b> sign in once so the app can read new card pictures with your Claude plan (no extra bill).
@@ -109,10 +112,15 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function outOpen(on) { const o = document.getElementById("out"); o.style.display = on ? "block" : "none"; document.getElementById("outtog").textContent = on ? "Hide details" : "Show details"; if (on) o.scrollTop = o.scrollHeight; }
+function outSummary(t, warn) { const el = document.getElementById("outsum"); el.textContent = t; el.style.color = warn ? "#fbbf24" : ""; }
+document.addEventListener("DOMContentLoaded", () => { document.getElementById("outtog").onclick = () => outOpen(document.getElementById("out").style.display === "none"); });
 function showJob(d, out) {
   const lead = d.running ? "Working (" + d.cmd + "), " + d.seconds + "s so far" + (d.quietSeconds > 60 ? ". No new output for " + d.quietSeconds + "s; the website step can be slow" : "") + "\n\n"
     : (d.needsKey ? "!! Sign in with the yellow box at the top, then press Stage the drop again.\n\n" : Number(d.needsReading) ? "!! " + d.needsReading + " picture(s) could not be read (see below); press Stage the drop again to retry.\n\n" : "Finished in " + d.seconds + "s.\n\n");
   out.textContent = lead + (d.output || ""); out.scrollTop = out.scrollHeight;
+  const lines = (d.output || "").split("\n").filter((l) => l.trim()), last = lines[lines.length - 1] || "";
+  outSummary(d.running ? lead.split("\n")[0] + (last ? ": " + last.slice(0, 110) : "") : lead.trim().split("\n")[0], false);
 }
 async function runAction(kind, btn, quiet) {
   const out = document.getElementById("out");
@@ -123,14 +131,17 @@ async function runAction(kind, btn, quiet) {
   }
   const btns = ["stage", "launch"].map((k) => document.getElementById(k));
   btns.forEach((b) => (b.disabled = true)); const label = btn.textContent; btn.textContent = "Working…";
-  out.style.display = "block"; out.textContent = "Starting…";
+  document.getElementById("outwrap").style.display = "block"; outSummary("Starting…"); out.textContent = "Starting…";
   try {
     let d = await (await fetch("/api/" + kind, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })).json();
-    if (d.error) out.textContent = d.error;
+    if (d.error) { out.textContent = d.error; outSummary(d.error, true); }
     else while (true) { showJob(d, out); if (!d.running) break; await sleep(1500); d = await (await fetch("/api/job")).json(); }
     await load(); checkKey();
-    if (quiet && !/NEEDS|read by|could not|Patch [0-9]+: [1-9]|removal|unchanged|applying/.test(out.textContent)) out.style.display = "none";
-  } catch (e) { out.textContent = "Failed: " + e.message; }
+    const important = /NEEDS|read by|could not|Patch [0-9]+: [1-9]|removal|unchanged|applying|!!|error|fail/i.test(out.textContent);
+    outOpen(false); // finished: fold the details away
+    if (quiet && !important) document.getElementById("outwrap").style.display = "none";
+    else if (important) outSummary("Done, but it needs a look (press Show details): " + document.getElementById("outsum").textContent, true);
+  } catch (e) { out.textContent = "Failed: " + e.message; outSummary("Failed: " + e.message, true); }
   btns.forEach((b) => (b.disabled = false)); btn.textContent = label;
 }
 let state = { id: 0, items: [], names: [] };
@@ -162,6 +173,7 @@ function wdiff(a, b) {
 const approvable = (it) => it.kind !== "other" && !it.problems.length;
 const needsLook = (it) => it.kind === "other" || it.flags?.length || it.problems.length;
 function visible(it) {
+  if (it.kind === "tags" && hostOf(it)) return false;
   switch (filter) {
     case "todo": return !it.approved;
     case "ok": return it.approved;
@@ -170,7 +182,7 @@ function visible(it) {
     default: return it.kind === filter;
   }
 }
-const order = (it) => (needsLook(it) ? 0 : 1) + ["other", "remove", "new", "edit", "tags"].indexOf(it.kind) / 10;
+const order = (it) => (pinned.has(it.id) ? -5 : 0) + (needsLook(it) ? 0 : 1) + ["other", "remove", "new", "edit", "tags"].indexOf(it.kind) / 10;
 
 function pics(it) {
   const oldPic = it.picName ? `/pic?old=${q(it.picName)}` : null, newPic = it.image ? `/pic?id=${it.id}` : null;
@@ -182,18 +194,22 @@ function pics(it) {
 }
 
 const LETTERS = (c) => ["W", "U", "B", "R", "G"].filter((x) => (c ?? "").includes(x));
-function tagsEditor(it) {
-  const chips = it.tagsNew.map((t) => `<span class="tg ${it.poolTags.includes(t) ? "" : "auto"}" title="${it.poolTags.includes(t) ? "" : "Not on the card yet"}">${esc(t)}<a title="Remove this tag" onclick="tagRemove('${it.id}','${esc(t)}')">&times;</a></span>`).join("") || '<span class="subtle">no tags</span>';
-  const gone = it.removedTags.map((t) => `<span class="tg gone">${esc(t)}</span>`).join("");
-  const land = it.isLand ? `<div class="cl">Search color: ${["W", "U", "B", "R", "G"].map((c) => `<button class="${LETTERS(it.colorNew).includes(c) ? "on" : ""}" onclick="colorToggle('${it.id}','${c}')">${c}</button>`).join("")}<span class="subtle">(a land's colors; none = colorless)</span></div>` : "";
-  return `<div class="row"><b>Tags</b><div>${chips}${gone}<div class="tgadd"><input type="text" list="tagnames" id="ta-${it.id}" placeholder="add a tag" autocomplete="off" onkeydown="if(event.key==='Enter')tagAdd('${it.id}')"><button onclick="tagAdd('${it.id}')">Add</button></div></div></div>${land}
-    <div class="subtle">Dashed tags aren't on the card yet. Changes here are approved as you make them and go out on Launch.</div>`;
+const sameName = (a, b) => a.name.toLowerCase() === b.name.toLowerCase();
+const companion = (it) => state.items.find((i) => i.kind === "tags" && i !== it && sameName(i, it));
+const hostOf = (it) => state.items.find((i) => (i.kind === "new" || i.kind === "edit") && sameName(i, it));
+// One inline pill editor for every card: tags are pills (x removes), a small box adds, a land's search colors are buttons.
+function pillEditor(it) {
+  const t = it.kind === "tags" ? it : companion(it);
+  const tags = t ? t.tagsNew : (it.autoTags ?? []), pool = (t ?? it).poolTags ?? [];
+  const land = t ? t.isLand : /\bLand\b/.test(it.new?.type ?? ""), color = t ? t.colorNew : (it.autoColor ?? "");
+  const chips = tags.map((x) => `<span class="tg ${pool.includes(x) ? "" : "auto"}" title="${pool.includes(x) ? "" : "Not on the card yet"}">${esc(x)}<a title="Remove this tag" onclick="tagRemove('${it.id}','${esc(x)}')">&times;</a></span>`).join("") || '<span class="subtle">no tags</span>';
+  const gone = (t?.removedTags ?? []).map((x) => `<span class="tg gone">${esc(x)}</span>`).join("");
+  const lc = land ? `<div class="cl">Search color: ${["W", "U", "B", "R", "G"].map((c) => `<button class="${LETTERS(color).includes(c) ? "on" : ""}" onclick="colorToggle('${it.id}','${c}')">${c}</button>`).join("")}<span class="subtle">(a land's colors; none = colorless)</span></div>` : "";
+  return `<div class="row ped" id="ped-${it.id}"><b>Tags</b><div>${chips}${gone}<span class="tgadd"><input type="text" list="tagnames" id="ta-${it.id}" placeholder="+ add tag" autocomplete="off" onkeydown="if(event.key==='Enter')tagAdd('${it.id}')"><button onclick="tagAdd('${it.id}')">Add</button></span>${lc}
+    <div class="subtle">Dashed tags aren't on the card yet. Changes go out on Launch and touch only this card.</div></div></div>`;
 }
-function autoRow(it) { // the tags a new/edit item will get from Launch's rules
-  if (!it.autoTags) return "";
-  const chips = it.autoTags.map((t) => `<span class="tg ${it.poolTags?.includes(t) ? "" : "auto"}" style="padding-right:9px">${esc(t)}</span>`).join("") || '<span class="subtle">none</span>';
-  return `<div class="row muted"><b>Tags</b><div>${chips} <button data-n="${esc(it.name)}" onclick="openTags(this.dataset.n)">Edit tags</button><div class="subtle">What Launch will give this card (dashed = added by the rules).</div></div></div>`;
-}
+const tagsEditor = pillEditor;
+const autoRow = (it) => (it.autoTags || companion(it) ? pillEditor(it) : "");
 function fields(it) {
   if (it.kind === "other") return "";
   if (it.kind === "tags") return tagsEditor(it);
@@ -271,12 +287,42 @@ async function approve(id, on) { const j = await post("/api/item", { id, approve
 async function setNew(id, f, v) { const j = await post("/api/item", { id, new: { [f]: v } }); if (j) replace(j); }
 async function setName(id, v) { const j = await post("/api/item", { id, name: v }); if (j) replace(j); }
 async function setMatch(id) { const j = await post("/api/item", { id, match: document.getElementById("m-" + id).value.trim() || null }); if (j) replace(j); }
-async function tagSave(id, body) { const j = await post("/api/tags", { id, ...body }); if (j) replace(j); }
 const cur = (id) => state.items.find((i) => i.id === id);
-const tagAdd = (id) => { const el = document.getElementById("ta-" + id), t = el.value.trim().toUpperCase().replace(/[^A-Z0-9_]/g, ""); if (!t) return; const it = cur(id); tagSave(id, { tags: [...new Set([...it.tagsNew, t])] }); };
-const tagRemove = (id, t) => tagSave(id, { tags: cur(id).tagsNew.filter((x) => x !== t) });
-const colorToggle = (id, c) => { const l = LETTERS(cur(id).colorNew); tagSave(id, { colors: (l.includes(c) ? l.filter((x) => x !== c) : [...l, c]).join("") }); };
-async function openTags(name) { const j = await post("/api/tags", { name }); if (j) { filter = "all"; await load(); document.getElementById("it-" + j.id)?.scrollIntoView({ block: "center" }); } }
+function rerenderName(it) {
+  for (const x of state.items.filter((i) => sameName(i, it) && ["new", "edit", "tags"].includes(i.kind))) {
+    const el = document.getElementById("it-" + x.id);
+    if (el && visible(x)) { const kept = document.activeElement?.id; el.outerHTML = itemHtml(x); if (kept) document.getElementById(kept)?.focus(); }
+  }
+  header();
+}
+// the tag item that holds a card's edits (made on first use for a staged card)
+async function tagItem(id) {
+  const it = cur(id);
+  if (it.kind === "tags") return it;
+  let t = companion(it);
+  if (!t) { t = await post("/api/tags", { name: it.name }); if (!t) return null; if (!cur(t.id)) state.items.push(t); }
+  return t;
+}
+async function tagSave(id, fn) {
+  const t = await tagItem(id); if (!t) return;
+  const j = await post("/api/tags", { id: t.id, ...fn(t) }); if (!j) return;
+  state.items[state.items.findIndex((x) => x.id === j.id)] = j;
+  rerenderName(j);
+}
+const tagAdd = (id) => { const el = document.getElementById("ta-" + id), v = el.value.trim().toUpperCase().replace(/[^A-Z0-9_]/g, ""); if (!v) return; tagSave(id, (t) => ({ tags: [...new Set([...t.tagsNew, v])] })); };
+const tagRemove = (id, v) => tagSave(id, (t) => ({ tags: t.tagsNew.filter((x) => x !== v) }));
+const colorToggle = (id, c) => tagSave(id, (t) => { const l = LETTERS(t.colorNew); return { colors: (l.includes(c) ? l.filter((x) => x !== c) : [...l, c]).join("") }; });
+const pinned = new Set();
+async function openTags(name) {
+  const j = await post("/api/tags", { name }); if (!j) return;
+  if (!cur(j.id)) state.items.push(j);
+  const host = hostOf(j), shown = host ?? j; pinned.add(shown.id);
+  if (!visible(shown)) filter = "all";
+  render();
+  const el = document.getElementById("it-" + shown.id), r = el?.getBoundingClientRect();
+  if (el && (r.top < 90 || r.bottom > innerHeight)) window.scrollTo({ top: Math.max(0, scrollY + r.top - 110) }); // only when it is off screen
+  document.getElementById("ta-" + shown.id)?.focus({ preventScroll: true });
+}
 document.getElementById("tg").onclick = async () => { const el = document.getElementById("tgname"), name = el.value.trim(); if (!name) return; await openTags(name); el.value = ""; };
 let armed = null;
 async function discard(id) {
