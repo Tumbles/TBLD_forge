@@ -619,6 +619,10 @@ function review(args) {
     if (req.method === "POST" && !/^application\/json/.test(req.headers["content-type"] ?? "")) return send(res, 415, "JSON only", "text/plain");
     try {
       if (req.method === "GET" && u.pathname === "/") return send(res, 200, fs.readFileSync(path.join(HERE, "review.html")), "text/html; charset=utf-8");
+      if (req.method === "GET" && u.pathname === "/api/drop") { // how many files wait in the Drop folder (the page polls this so pictures dropped while it is open are picked up)
+        let n = 0; try { n = fs.readdirSync(C.drop).filter((f) => !f.startsWith(".") && !/^desktop.ini$/i.test(f)).length; } catch {}
+        return send(res, 200, { waiting: n, busy: !!job?.running });
+      }
       if (req.method === "GET" && u.pathname === "/api/patch") {
         const patch = loadPatch(), db = loadCards(), trace = traces();
         const freq = new Map(); for (const c of db.cards.values()) for (const t of tagList(c.tags)) freq.set(t, (freq.get(t) ?? 0) + 1);

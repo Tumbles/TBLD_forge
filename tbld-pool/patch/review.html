@@ -112,6 +112,14 @@ document.addEventListener("DOMContentLoaded", () => {
     if (r.ok) { document.getElementById("keyin").value = ""; m.textContent = ""; checkKey(); } else m.textContent = d.error;
   };
 });
+// pictures dropped while the page is already open are picked up too (the page used to look only when it opened)
+setInterval(async () => {
+  try {
+    if (document.getElementById("keybox").style.display !== "none" || document.getElementById("stage").disabled) return;
+    const d = await (await fetch("/api/drop")).json();
+    if (d.waiting && !d.busy) await runAction("stage", document.getElementById("stage"), true);
+  } catch (e) {}
+}, 5000);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function outOpen(on) { const o = document.getElementById("out"); o.style.display = on ? "block" : "none"; document.getElementById("outtog").textContent = on ? "Hide details" : "Show details"; if (on) o.scrollTop = o.scrollHeight; }
 function outSummary(t, warn) { const el = document.getElementById("outsum"); el.textContent = t; el.style.color = warn ? "#fbbf24" : ""; }
