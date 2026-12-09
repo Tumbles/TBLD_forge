@@ -18,7 +18,7 @@ const HOST = "deploy@185.249.96.54";
 const KEY = path.join(os.homedir(), ".ssh", "tumbledmtg");
 const SSH = ["-i", KEY, "-o", "IdentitiesOnly=yes", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15"];
 const REMOTE = "/opt/tumbledmtg/deploy";
-export const LIVE_URL = "https://185.249.96.54.sslip.io";
+export const LIVE_URL = "https://tumbledmtg.com";
 
 const ssh = (cmd) => {
   const r = spawnSync("ssh", [...SSH, HOST, cmd], { encoding: "utf8", maxBuffer: 64e6, windowsHide: true });

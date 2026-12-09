@@ -758,7 +758,13 @@ switch (cmd) {
     if (rest.includes("--latest-renames")) { const A = cfg().archive; const d = fs.readdirSync(A).filter((n) => /^patch-\d+$/.test(n)).sort().pop(); const f = d && path.join(A, d, "site-renames.json"); if (f && exists(f)) renames = JSON.parse(read(f)); }
     exportSiteCards();
     await publishSite(console.log, { renames });
-    console.log("The website is updated.");
+    const { checkLive } = await import("./publish-site.mjs");
+    const recs = fs.readdirSync(path.join(ROOT, "tbld-pool", "patches")).filter((n) => /^patch-\d+\.md$/.test(n)).sort();
+    const md = recs.length ? read(path.join(ROOT, "tbld-pool", "patches", recs.pop())) : "";
+    const added = [...md.matchAll(/^- add\s+(.+)$/gm)].map((m) => m[1].trim()), gone = [...md.matchAll(/^- remove\s+(.+)$/gm)].map((m) => m[1].trim());
+    const bad = await checkLive(added, gone);
+    if (bad.length) throw new Error("the website does not show the changes yet: " + bad.join("; "));
+    console.log("The website is updated and shows the changes (" + added.length + " added, " + gone.length + " removed).");
     break;
   }
   case "launch": await launch(rest); break;
