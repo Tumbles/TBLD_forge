@@ -40,3 +40,7 @@ Launch tags new cards, and cards whose text, cost or type it edits, by the rules
 A tags-only change goes through `node tbld-pool/patch/patch.mjs meta <changes.json> [--dry-run]` (changes: `[{name, add, remove, rename, color}]`): same live-site guard, no game restart.
 
 Launch also keeps ADDED, CHANGED and NEW right (measured against the last major patch, `tbld-pool/baseline/`): a new card gets ADDED and NEW; an edit that changes cost, type, power/toughness or rules text (not reminder text or punctuation) gets CHANGED and NEW.
+
+## Editing tags yourself (review page)
+
+Type a card's name in "Edit tags" at the top and press the button (or press "Edit tags" on any staged card, which shows the tags Launch will give it). Click x to remove a tag, type to add one (suggestions come from tags already in the pool), and for a land click W U B R G to set its search color. A change is approved as you make it and goes out on Launch; only that card changes, and a tags-only launch doesn't restart the game. Your tags replace the automatic ones.

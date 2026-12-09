@@ -28,7 +28,14 @@
   .head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
   .head h2 { margin: 0; font-size: 17px; }
   .badge { font-size: 11px; font-weight: 700; letter-spacing: .04em; padding: 2px 7px; border-radius: 4px; background: #343a46; }
-  .badge.new { background: #14532d; } .badge.edit { background: #1e3a8a; } .badge.remove { background: #7f1d1d; } .badge.other { background: #78350f; }
+  .badge.new { background: #14532d; } .badge.edit { background: #1e3a8a; } .badge.remove { background: #7f1d1d; } .badge.other { background: #78350f; } .badge.tags { background: #5b21b6; }
+  .tg { display: inline-flex; align-items: center; gap: 4px; background: #2a2f3a; border: 1px solid #3d4452; border-radius: 12px; padding: 1px 4px 1px 9px; margin: 2px 4px 2px 0; font-size: 12px; font-weight: 600; letter-spacing: .03em; }
+  .tg.auto { border-style: dashed; border-color: #6d8be0; }
+  .tg.gone { text-decoration: line-through; opacity: .55; padding-right: 9px; }
+  .tg a { cursor: pointer; color: #9aa0ab; padding: 0 5px; border-radius: 9px; } .tg a:hover { background: #4a1f24; color: #ffb4b4; }
+  .tgadd { display: inline-flex; gap: 6px; margin-top: 4px; } .tgadd input { width: 170px; }
+  .cl { margin: 4px 0; display: flex; align-items: center; gap: 6px; } .cl button.on { background: #2b4a8a; border-color: #3d63b8; }
+  .subtle { color: #8a909c; font-size: 12px; }
   .src { color: #8a909c; font-size: 12px; }
   ul.flags { margin: 6px 0; padding-left: 18px; color: #fbbf24; }
   ul.flags.err { color: #f87171; }
@@ -58,6 +65,8 @@
   <span class="spacer"></span>
   <input id="rmname" list="names" placeholder="Remove a card: type its name" style="width:230px;background:#12141a;color:inherit;border:1px solid #343a46;border-radius:5px;padding:5px 7px" autocomplete="off">
   <button id="rm" title="Marks the card for removal; Launch then takes it off the website">Remove a card</button>
+  <input id="tgname" list="names" placeholder="Edit tags: type a card's name" style="width:210px;background:#12141a;color:inherit;border:1px solid #343a46;border-radius:5px;padding:5px 7px" autocomplete="off">
+  <button id="tg" title="Opens the card's tags below; a change goes out on Launch">Edit tags</button>
   <button id="all">Approve all shown</button>
   <button id="stage" title="Picks up everything in the Drop folder">Stage the drop</button>
   <button id="launch" title="Applies every ticked item">Launch approved changes</button>
@@ -73,6 +82,7 @@
 </div>
 <main id="list"></main>
 <datalist id="names"></datalist>
+<datalist id="tagnames"></datalist>
 <script>
 let staged = false;
 async function autoStage() { // pictures in the Drop folder are picked up when the page opens, no button needed
@@ -100,16 +110,8 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function showJob(d, out) {
-  const lead = d.running ? "Working (" + d.cmd + "), " + d.seconds + "s so far" + (d.quietSeconds > 60 ? ". No new output for " + d.quietSeconds + "s; the website step can be slow" : "") + "
-
-"
-    : (d.needsKey ? "!! Sign in with the yellow box at the top, then press Stage the drop again.
-
-" : Number(d.needsReading) ? "!! " + d.needsReading + " picture(s) could not be read (see below); press Stage the drop again to retry.
-
-" : "Finished in " + d.seconds + "s.
-
-");
+  const lead = d.running ? "Working (" + d.cmd + "), " + d.seconds + "s so far" + (d.quietSeconds > 60 ? ". No new output for " + d.quietSeconds + "s; the website step can be slow" : "") + "\n\n"
+    : (d.needsKey ? "!! Sign in with the yellow box at the top, then press Stage the drop again.\n\n" : Number(d.needsReading) ? "!! " + d.needsReading + " picture(s) could not be read (see below); press Stage the drop again to retry.\n\n" : "Finished in " + d.seconds + "s.\n\n");
   out.textContent = lead + (d.output || ""); out.scrollTop = out.scrollHeight;
 }
 async function runAction(kind, btn, quiet) {
@@ -134,7 +136,7 @@ async function runAction(kind, btn, quiet) {
 let state = { id: 0, items: [], names: [] };
 let filter = "all";
 const open = new Set();
-const FILTERS = [["todo", "To review"], ["all", "All"], ["ok", "Approved"], ["new", "New"], ["edit", "Edits"], ["remove", "Removals"], ["look", "Need a look"]];
+const FILTERS = [["todo", "To review"], ["all", "All"], ["ok", "Approved"], ["new", "New"], ["edit", "Edits"], ["remove", "Removals"], ["tags", "Tags"], ["look", "Need a look"]];
 const LABEL = { cost: "Cost", type: "Type", pt: "P/T", text: "Text", rarity: "Rarity" };
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const q = (s) => encodeURIComponent(s);
@@ -168,19 +170,33 @@ function visible(it) {
     default: return it.kind === filter;
   }
 }
-const order = (it) => (needsLook(it) ? 0 : 1) + ["other", "remove", "new", "edit"].indexOf(it.kind) / 10;
+const order = (it) => (needsLook(it) ? 0 : 1) + ["other", "remove", "new", "edit", "tags"].indexOf(it.kind) / 10;
 
 function pics(it) {
   const oldPic = it.picName ? `/pic?old=${q(it.picName)}` : null, newPic = it.image ? `/pic?id=${it.id}` : null;
   const one = (src, label) => (src ? `<figure><img loading="lazy" src="${src}" alt=""><figcaption>${label}</figcaption></figure>` : "");
-  if (it.kind === "remove") return one(oldPic, "Picture now");
+  if (it.kind === "remove" || it.kind === "tags") return one(oldPic, "Picture now");
   if (it.kind === "edit" && newPic) return one(oldPic, "Now") + one(newPic, "Proposed");
   if (newPic) return one(newPic, it.kind === "new" ? "New" : "Picture");
   return one(oldPic, "Picture (it is right; the text changes)");
 }
 
+const LETTERS = (c) => ["W", "U", "B", "R", "G"].filter((x) => (c ?? "").includes(x));
+function tagsEditor(it) {
+  const chips = it.tagsNew.map((t) => `<span class="tg ${it.poolTags.includes(t) ? "" : "auto"}" title="${it.poolTags.includes(t) ? "" : "Not on the card yet"}">${esc(t)}<a title="Remove this tag" onclick="tagRemove('${it.id}','${esc(t)}')">&times;</a></span>`).join("") || '<span class="subtle">no tags</span>';
+  const gone = it.removedTags.map((t) => `<span class="tg gone">${esc(t)}</span>`).join("");
+  const land = it.isLand ? `<div class="cl">Search color: ${["W", "U", "B", "R", "G"].map((c) => `<button class="${LETTERS(it.colorNew).includes(c) ? "on" : ""}" onclick="colorToggle('${it.id}','${c}')">${c}</button>`).join("")}<span class="subtle">(a land's colors; none = colorless)</span></div>` : "";
+  return `<div class="row"><b>Tags</b><div>${chips}${gone}<div class="tgadd"><input type="text" list="tagnames" id="ta-${it.id}" placeholder="add a tag" autocomplete="off" onkeydown="if(event.key==='Enter')tagAdd('${it.id}')"><button onclick="tagAdd('${it.id}')">Add</button></div></div></div>${land}
+    <div class="subtle">Dashed tags aren't on the card yet. Changes here are approved as you make them and go out on Launch.</div>`;
+}
+function autoRow(it) { // the tags a new/edit item will get from Launch's rules
+  if (!it.autoTags) return "";
+  const chips = it.autoTags.map((t) => `<span class="tg ${it.poolTags?.includes(t) ? "" : "auto"}" style="padding-right:9px">${esc(t)}</span>`).join("") || '<span class="subtle">none</span>';
+  return `<div class="row muted"><b>Tags</b><div>${chips} <button data-n="${esc(it.name)}" onclick="openTags(this.dataset.n)">Edit tags</button><div class="subtle">What Launch will give this card (dashed = added by the rules).</div></div></div>`;
+}
 function fields(it) {
   if (it.kind === "other") return "";
+  if (it.kind === "tags") return tagsEditor(it);
   const row = (label, html, cls = "") => `<div class="row ${cls}"><b>${label}</b><div class="val">${html}</div></div>`;
   if (it.kind === "remove") return ["cost", "type", "pt", "text"].filter((f) => it.old[f]).map((f) => row(LABEL[f], esc(it.old[f]), "muted")).join("");
   if (it.kind === "new" || open.has(it.id)) {
@@ -202,9 +218,10 @@ function fields(it) {
 }
 
 function itemHtml(it) {
-  const src = it.source === "corrections" ? "from corrections.txt" : it.source === "remove-list" ? "removal list" : esc(it.file ?? "");
+  const extra = it.kind === "new" || it.kind === "edit" ? autoRow(it) : "";
+  const src = it.source === "tag-edit" ? "your tag edit" : it.source === "corrections" ? "from corrections.txt" : it.source === "remove-list" ? "removal list" : esc(it.file ?? "");
   const title = it.kind === "edit" && it.oldName !== it.name ? `${esc(it.oldName)} &rarr; ${esc(it.name)}` : esc(it.name);
-  const badge = it.kind === "edit" && !it.changed.length ? "ART ONLY" : it.kind === "other" ? "NEEDS CLAUDE" : it.kind.toUpperCase();
+  const badge = it.kind === "tags" ? "TAGS" : it.kind === "edit" && !it.changed.length ? "ART ONLY" : it.kind === "other" ? "NEEDS CLAUDE" : it.kind.toUpperCase();
   const flags = (it.flags ?? []).map((f) => `<li>${esc(f)}</li>`).join("");
   const probs = it.problems.map((f) => `<li>${esc(f)}</li>`).join("");
   const trace = it.source === "corrections"
@@ -219,7 +236,7 @@ function itemHtml(it) {
     <div>
       <div class="head"><span class="badge ${it.kind}">${badge}</span><h2>${title}</h2><span class="src">${src}</span></div>
       ${probs ? `<ul class="flags err">${probs}</ul>` : ""}${flags ? `<ul class="flags">${flags}</ul>` : ""}${trace}${match}
-      ${fields(it)}
+      ${fields(it)}${extra}
       <div class="foot">${box}<button id="d-${it.id}" onclick="discard('${it.id}')">Discard</button></div>
     </div></article>`;
 }
@@ -254,6 +271,13 @@ async function approve(id, on) { const j = await post("/api/item", { id, approve
 async function setNew(id, f, v) { const j = await post("/api/item", { id, new: { [f]: v } }); if (j) replace(j); }
 async function setName(id, v) { const j = await post("/api/item", { id, name: v }); if (j) replace(j); }
 async function setMatch(id) { const j = await post("/api/item", { id, match: document.getElementById("m-" + id).value.trim() || null }); if (j) replace(j); }
+async function tagSave(id, body) { const j = await post("/api/tags", { id, ...body }); if (j) replace(j); }
+const cur = (id) => state.items.find((i) => i.id === id);
+const tagAdd = (id) => { const el = document.getElementById("ta-" + id), t = el.value.trim().toUpperCase().replace(/[^A-Z0-9_]/g, ""); if (!t) return; const it = cur(id); tagSave(id, { tags: [...new Set([...it.tagsNew, t])] }); };
+const tagRemove = (id, t) => tagSave(id, { tags: cur(id).tagsNew.filter((x) => x !== t) });
+const colorToggle = (id, c) => { const l = LETTERS(cur(id).colorNew); tagSave(id, { colors: (l.includes(c) ? l.filter((x) => x !== c) : [...l, c]).join("") }); };
+async function openTags(name) { const j = await post("/api/tags", { name }); if (j) { filter = "all"; await load(); document.getElementById("it-" + j.id)?.scrollIntoView({ block: "center" }); } }
+document.getElementById("tg").onclick = async () => { const el = document.getElementById("tgname"), name = el.value.trim(); if (!name) return; await openTags(name); el.value = ""; };
 let armed = null;
 async function discard(id) {
   const b = document.getElementById("d-" + id);
@@ -275,6 +299,7 @@ document.getElementById("all").onclick = async () => {
 async function load() {
   state = await (await fetch("/api/patch")).json();
   document.getElementById("names").innerHTML = state.names.map((n) => `<option value="${esc(n)}">`).join("");
+  document.getElementById("tagnames").innerHTML = state.tagNames.map((n) => `<option value="${esc(n)}">`).join("");
   render();
 }
 load();

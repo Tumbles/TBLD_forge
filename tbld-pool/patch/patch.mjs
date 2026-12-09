@@ -177,7 +177,7 @@ function poolDb(m) {
   const cards = new Map(), byKey = new Map();
   for (const e of m.values()) {
     const g = (k) => e.f[k] ?? "";
-    cards.set(e.name.toLowerCase(), { name: e.name, cost: g("cost"), type: g("type"), pt: g("pt"), text: g("text"), rarity: g("rarity"), color: g("color"), layout: g("layout") });
+    cards.set(e.name.toLowerCase(), { name: e.name, cost: g("cost"), type: g("type"), pt: g("pt"), text: g("text"), rarity: g("rarity"), color: g("color"), layout: g("layout"), tags: g("tags") });
     if (!byKey.has(key(e.name))) byKey.set(key(e.name), e.name.toLowerCase());
   }
   return { cards, find: (n) => cards.get(n.toLowerCase()) ?? cards.get(byKey.get(key(n))) };
@@ -187,7 +187,7 @@ const loadCards = () => poolDb(readPool(CARDS_POOL));
 /** Search tags from the confirmed rules (tagrules.mjs): only ever added, never WEEB, POKEMON, UTILITY or TRON; a new land also gets its search color from the mana it makes. */
 function autoTag(e, isNew) {
   const card = { name: e.name, cost: e.f.cost ?? "", type: e.f.type ?? "", text: e.f.text ?? "" };
-  const set = new Set((e.f.tags ?? "").split(/s+/).filter(Boolean));
+  const set = new Set((e.f.tags ?? "").split(/\s+/).filter(Boolean));
   for (const t of [...objectiveTags(card), ...judgmentTags(card)]) set.add(t.toUpperCase());
   e.f.tags = [...set].sort().join(" ");
   if (isNew && /Land/.test(card.type)) e.f.color = colorField(landColors(card));
@@ -203,6 +203,13 @@ function applyToPool(cards, tokens, it) {
       color: it.basic ? BASIC_COLOR[/^[A-Za-z]+/.exec(it.name)[0].toLowerCase()] : newColor("", n.cost), tags: it.basic ? "" : "NEW",
     } });
     if (!it.basic) { const e = cards.get(lc(it.name)); autoTag(e, true); e.f.tags = markNewChanged(e.f.tags, null, null); }
+    return;
+  }
+  if (it.kind === "tags") { // Brett's own tag edit (review page): the tags and search color he set replace the card's (applied after the other items, so they win over the automatic ones)
+    const e = cards.get(lc(it.name));
+    if (!e) throw new Error(`"${it.name}" is not in the card list`);
+    e.f.tags = tagList((it.tagsNew ?? []).join(" ")).join(" ");
+    if (typeof it.colorNew === "string") e.f.color = it.colorNew;
     return;
   }
   const cur = cards.get(lc(it.oldName));
@@ -229,6 +236,7 @@ function applyToPool(cards, tokens, it) {
 }
 
 function verifyPoolItem(it, cards) {
+  if (it.kind === "tags") { const e = cards.get(it.name.toLowerCase()); return e && tagList(e.f.tags).join(" ") === tagList(it.tagsNew.join(" ")).join(" ") ? null : "tags not as set"; }
   if (it.kind === "remove") return cards.has(it.oldName.toLowerCase()) ? "still in the card list" : null;
   const e = cards.get(it.name.toLowerCase());
   if (!e) return "not found after the change";
@@ -273,7 +281,18 @@ function ensureDirs() {
 function moveFile(from, to) {
   try { fs.renameSync(from, to); } catch { fs.copyFileSync(from, to); fs.unlinkSync(from); }
 }
-const itemKey = (it) => key(it.kind === "edit" || it.kind === "remove" ? it.oldName : it.name);
+const itemKey = (it) => it.kind === "tags" ? "tags:" + key(it.name) : key(it.kind === "edit" || it.kind === "remove" ? it.oldName : it.name);
+const tagList = (t) => [...new Set((t ?? "").split(/\s+/).filter(Boolean).map((x) => x.toUpperCase()))].sort();
+/** The tags and search color a pending new/edit item gives its card (autoTag included), or null if it can't be applied. */
+function predicted(it, c) {
+  try {
+    const cards = new Map();
+    if (it.kind === "edit") { if (!c) return null; cards.set(it.oldName.toLowerCase(), { name: c.name, f: { cost: c.cost, type: c.type, pt: c.pt, text: c.text, rarity: c.rarity, color: c.color, tags: c.tags } }); }
+    applyToPool(cards, new Map(), JSON.parse(JSON.stringify(it)));
+    const e = cards.get(it.name.toLowerCase());
+    return e ? { tags: tagList(e.f.tags), color: e.f.color ?? "" } : null;
+  } catch { return null; }
+}
 const changedFields = (it) => {
   if (it.kind !== "edit" || !it.old || !it.new) return [];
   const out = EDIT_FIELDS.filter((f) => norm[f](it.new[f]) !== norm[f](it.old[f]));
@@ -488,8 +507,21 @@ function traces() {
   };
 }
 
-function enrich(it, db, trace) {
+function enrich(it, db, trace, items = []) {
   const out = { ...it, changed: changedFields(it), problems: [] };
+  if (it.kind === "tags") { // base = what the card will have without this edit (the pool, or what a pending new/edit item gives it)
+    const c = db.find(it.name), p = items.find((i) => (i.kind === "new" && i.name.toLowerCase() === it.name.toLowerCase()) || (i.kind === "edit" && (i.oldName === c?.name || i.name === it.name)));
+    const pr = p ? predicted(p, c) : null, base = pr ?? (c ? { tags: tagList(c.tags), color: c.color ?? "" } : null);
+    out.picName = c && exists(path.join(POOL_PICS, `TBLD ${c.name}.jpg`)) ? c.name : null;
+    out.trace = []; out.changed = [];
+    out.isLand = /\bLand\b/.test(p?.new?.type ?? c?.type ?? "");
+    if (!base) { out.problems.push(`"${it.name}" is not in the card list.`); return out; }
+    out.baseTags = base.tags; out.poolTags = c ? tagList(c.tags) : []; out.baseColor = base.color;
+    out.addedTags = it.tagsNew.filter((t) => !base.tags.includes(t)); out.removedTags = base.tags.filter((t) => !it.tagsNew.includes(t));
+    out.colorChanged = out.isLand && (it.colorNew ?? "") !== base.color;
+    return out;
+  }
+  if (it.kind === "new" || it.kind === "edit") { const c = db.find(it.oldName ?? it.name), pr = predicted(it, c); if (pr) { out.autoTags = pr.tags; out.autoColor = pr.color; out.poolTags = c && it.kind === "edit" ? tagList(c.tags) : []; } }
   const other = it.kind === "new" ? db.find(it.name) : it.name !== it.oldName ? db.find(it.name) : null;
   if (it.kind === "new" && other) out.problems.push(`A card called "${other.name}" already exists. If this is an edit of it, put its name in "Matched to".`);
   if (it.kind === "edit" && it.name !== it.oldName && other && other.name !== it.oldName) out.problems.push(`Renaming to "${it.name}" collides with an existing card.`);
@@ -523,7 +555,7 @@ function jobView() {
   if (!job) return { running: false, none: true };
   const text = job.out.replace(/[[0-9;]*m/g, "");
   return { cmd: job.cmd, running: job.running, seconds: Math.round(((job.ended ?? Date.now()) - job.started) / 1000), quietSeconds: Math.round((Date.now() - job.last) / 1000),
-    output: text, needsKey: /NEEDS KEY/.test(text), needsReading: (/NEEDS TRANSCRIPTION ((d+))/.exec(text) ?? [])[1] ?? 0 };
+    output: text, needsKey: /NEEDS KEY/.test(text), needsReading: (/NEEDS TRANSCRIPTION \((\d+)\)/.exec(text) ?? [])[1] ?? 0 };
 }
 
 function review(args) {
@@ -544,7 +576,8 @@ function review(args) {
       if (req.method === "GET" && u.pathname === "/") return send(res, 200, fs.readFileSync(path.join(HERE, "review.html")), "text/html; charset=utf-8");
       if (req.method === "GET" && u.pathname === "/api/patch") {
         const patch = loadPatch(), db = loadCards(), trace = traces();
-        return send(res, 200, { id: patch.id, items: patch.items.map((i) => enrich(i, db, trace)), names: [...db.cards.values()].map((c) => c.name).sort() });
+        const freq = new Map(); for (const c of db.cards.values()) for (const t of tagList(c.tags)) freq.set(t, (freq.get(t) ?? 0) + 1);
+        return send(res, 200, { id: patch.id, items: patch.items.map((i) => enrich(i, db, trace, patch.items)), names: [...db.cards.values()].map((c) => c.name).sort(), tagNames: [...freq].sort((a, b) => b[1] - a[1]).map(([t]) => t) });
       }
       if (req.method === "GET" && u.pathname === "/pic") {
         const id = u.searchParams.get("id"), name = u.searchParams.get("old");
@@ -565,10 +598,10 @@ function review(args) {
         const it = patch.items.find((i) => i.id === b.id);
         if (!it) return send(res, 404, { error: "No such item." });
         if ("match" in b) {
-          if (it.kind === "other" || it.kind === "remove") return send(res, 400, { error: "This item can't be matched to another card." });
+          if (it.kind === "other" || it.kind === "remove" || it.kind === "tags") return send(res, 400, { error: "This item can't be matched to another card." });
           rematch(it, b.match || null, db);
         }
-        if (typeof b.name === "string" && it.kind !== "remove" && it.kind !== "other") { it.name = dropPunct(b.name); it.key = itemKey(it); }
+        if (typeof b.name === "string" && it.kind !== "remove" && it.kind !== "other" && it.kind !== "tags") { it.name = dropPunct(b.name); it.key = itemKey(it); }
         if (b.new && it.new) for (const f of [...EDIT_FIELDS, "rarity"]) if (typeof b.new[f] === "string") it.new[f] = f === "text" ? normText(b.new[f]) : f === "type" ? normType(b.new[f]) : b.new[f].trim();
         if ("approved" in b) {
           const e = enrich(it, db, traces());
@@ -577,14 +610,37 @@ function review(args) {
           it.approved = !!b.approved;
         } else it.approved = false; // an edited item has to be approved again
         save(patch);
-        return send(res, 200, enrich(it, db, traces()));
+        return send(res, 200, enrich(it, db, traces(), patch.items));
+      }
+      if (req.method === "POST" && u.pathname === "/api/tags") { // Brett's tag editor: {name} opens one for a card, {id, tags, colors} saves it; a real change is approved by being made
+        const b = await body(req), patch = loadPatch(), db = loadCards();
+        let it;
+        if (b.id) {
+          it = patch.items.find((i) => i.id === b.id && i.kind === "tags");
+          if (!it) return send(res, 404, { error: "No such tag edit." });
+          if (Array.isArray(b.tags)) it.tagsNew = tagList(b.tags.map((t) => String(t).replace(/[^A-Za-z0-9_]/g, "")).join(" "));
+          if (typeof b.colors === "string") it.colorNew = colorField(["W", "U", "B", "R", "G"].filter((c) => b.colors.includes(c)));
+        } else {
+          const name = String(b.name ?? "").replace(/^TBLD\s+/i, "").trim(), c = db.find(name);
+          const p = patch.items.find((i) => (i.kind === "new" && key(i.name) === key(name)) || (i.kind === "edit" && (key(i.oldName) === key(name) || key(i.name) === key(name))));
+          const target = p?.kind === "new" ? p.name : c?.name;
+          if (!target) return send(res, 404, { error: `No card called "${name}" in the pool or the patch.` });
+          const old = patch.items.find((i) => i.kind === "tags" && i.name === target);
+          if (old) return send(res, 200, enrich(old, db, traces(), patch.items));
+          const pr = p ? predicted(p, c) : null, base = pr ?? { tags: tagList(c.tags), color: c.color ?? "" };
+          it = addItem(patch, { kind: "tags", source: "tag-edit", name: target, tagsNew: base.tags, colorNew: base.color, flags: [] });
+        }
+        const e = enrich(it, db, traces(), patch.items);
+        it.approved = !e.problems.length && (e.addedTags.length > 0 || e.removedTags.length > 0 || e.colorChanged);
+        save(patch);
+        return send(res, 200, enrich(it, db, traces(), patch.items));
       }
       if (req.method === "POST" && u.pathname === "/api/remove") { // the review page's "Remove a card" box: stages the removal, already approved (pressing Remove is the approval)
-        const b = await body(req), patch = loadPatch(), db = loadCards(), c = db.find(String(b.name ?? "").replace(/^TBLDs+/i, "").trim());
+        const b = await body(req), patch = loadPatch(), db = loadCards(), c = db.find(String(b.name ?? "").replace(/^TBLD\s+/i, "").trim());
         if (!c) return send(res, 404, { error: `No card called "${b.name}" in the pool.` });
         if (patch.items.some((i) => i.kind === "remove" && i.oldName === c.name)) return send(res, 400, { error: `"${c.name}" is already marked for removal below.` });
         // a pending edit of the same card is replaced by the removal
-        patch.items = patch.items.filter((i) => !(i.oldName === c.name && i.kind === "edit"));
+        patch.items = patch.items.filter((i) => !(i.oldName === c.name && i.kind === "edit") && !(i.kind === "tags" && i.name === c.name));
         stageRemovals(patch, db, [c.name]);
         patch.items.find((i) => i.kind === "remove" && i.oldName === c.name).approved = true;
         save(patch);
@@ -710,18 +766,19 @@ async function launch(args) {
   const C = cfg(), dry = args.includes("--dry-run"), auto = args.includes("--auto"); // --auto: only the picture-only items, outside the patch numbering
   const patch = loadPatch();
   const todo = patch.items.filter((i) => i.approved && i.kind !== "other" && (!auto || i.auto));
+  for (const t of todo.filter((i) => i.kind === "tags")) { const ed = todo.find((e) => e.kind === "edit" && e.oldName === t.name && e.name !== e.oldName); if (ed) t.name = ed.name; } // a tag edit follows its card's rename
   const drop = auto ? [] : patch.dropCorrections ?? [];
   if (!todo.length && !drop.length) { if (auto) return console.log("No picture-only items waiting."); die("Nothing is approved in the pending patch."); }
   // the card list the website has (the repository's pool), changed by the approved items only; Brett's XML is not read
   const beforeCards = read(CARDS_POOL), beforeTokens = read(TOKENS_POOL);
   const cards = readPool(CARDS_POOL), tokens = readPool(TOKENS_POOL);
   const done = [], failed = [];
-  for (const it of [...todo].sort((a, b) => ["remove", "edit", "new"].indexOf(a.kind) - ["remove", "edit", "new"].indexOf(b.kind))) {
+  for (const it of [...todo].sort((a, b) => ["remove", "edit", "new", "tags"].indexOf(a.kind) - ["remove", "edit", "new", "tags"].indexOf(b.kind))) {
     try { applyToPool(cards, tokens, it); done.push(it); } catch (e) { failed.push([it, e.message]); }
   }
   for (const it of done) { const bad = verifyPoolItem(it, cards); if (bad) die(`Stopped before writing anything: ${it.name}: ${bad}.`); }
   const allow = allowedNames(done);
-  const line = (it) => `${it.kind === "new" ? "add   " : it.kind === "remove" ? "remove" : "edit  "} ${it.oldName && it.oldName !== it.name ? `${it.oldName} -> ` : ""}${it.name}${changedFields(it).length ? ` (${changedFields(it).join(", ")})` : ""}`;
+  const line = (it) => `${it.kind === "new" ? "add   " : it.kind === "remove" ? "remove" : it.kind === "tags" ? "tags  " : "edit  "} ${it.oldName && it.oldName !== it.name ? `${it.oldName} -> ` : ""}${it.name}${changedFields(it).length ? ` (${changedFields(it).join(", ")})` : ""}`;
   const stamp = new Date().toISOString().slice(0, 19).replace(/[-:]/g, "").replace("T", "-");
   console.log(`${auto ? "Pictures" : "Patch " + patch.id}: ${done.length} item(s) to apply, ${failed.length} that can't be applied, ${patch.items.length - todo.length} left for later.`);
   done.forEach((it) => console.log("  " + line(it)));
@@ -752,7 +809,7 @@ async function launch(args) {
     const xml0 = read(C.xml), eol = xml0.includes("\r\n") ? "\r\n" : "\n";
     let xml = xml0;
     for (const it of done) {
-      if (it.source === "corrections") continue;
+      if (it.source === "corrections" || it.kind === "tags") continue;
       try { const next = applyItem(xml, it, eol, parseCards(xml)); const bad = verifyItem(it, parseCards(next)); if (bad) throw new Error(bad); xml = next; }
       catch (e) { xmlNotes.push(`${it.name}: ${e.message}`); }
     }
@@ -793,7 +850,7 @@ async function launch(args) {
   if (!args.includes("--skip-import")) {
     // the pool files are written; the import takes this patch's pictures (from Card Patches/Pictures only), lists stale scripts, rewrites the edition
     const pf = path.join(dir, "pictures-of.txt");
-    fs.writeFileSync(pf, done.filter((i) => i.kind !== "remove").map((i) => i.name).join("\n") + "\n");
+    fs.writeFileSync(pf, done.filter((i) => i.kind !== "remove" && i.kind !== "tags").map((i) => i.name).join("\n") + "\n");
     const imp = run(C.java, ["tbld-pool/TbldPool.java", "import", "--pool", "--pictures-of", pf], { cwd: ROOT });
     fs.writeFileSync(path.join(dir, "import.log"), imp.out);
     importLog = imp.out.split(/\r?\n/).filter((l) => /^(Cards:|Pictures:|Kept )/.test(l)).join("\n");
@@ -847,7 +904,7 @@ async function launch(args) {
     try {
       exportSiteCards();
       const { publishSite, checkLive } = await import("./publish-site.mjs");
-      await publishSite((l) => console.log("  " + l), { renames, allow });
+      await publishSite((l) => console.log("  " + l), { renames, allow, restart: done.some((i) => i.kind !== "tags") }); // tags don't affect play: no game restart for a tags-only launch
       const bad = await checkLive(done.filter((i) => i.kind === "new").map((i) => i.name), done.filter((i) => i.kind === "remove").map((i) => i.oldName));
       siteLog = bad.length ? "published, but the website doesn't show: " + bad.join("; ") : "published to tumbledmtg.com and checked";
     } catch (e) { siteLog = "NOT PUBLISHED: " + e.message; }
