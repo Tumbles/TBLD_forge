@@ -328,6 +328,14 @@ function stageImage(it, img) {
 // ---------------------------------------------------------------------------------------------------------------
 // Staging: Drop -> inbox -> items
 
+/** Turns a literal backslash-n in every string of a transcription into a real line break. */
+function unescapeNewlines(v) {
+  if (typeof v === "string") return v.split(String.fromCharCode(92) + "n").join(String.fromCharCode(10));
+  if (Array.isArray(v)) return v.map(unescapeNewlines);
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, unescapeNewlines(x)]));
+  return v;
+}
+
 function near(db, name, nw) {
   const strong = [], close = [];
   for (const c of db.cards.values()) {
@@ -479,7 +487,7 @@ async function stage(args = []) {
     if (exists(tj)) {
       try { t = JSON.parse(read(tj)); } catch (e) { say.push(`${f}.json is not valid JSON (${e.message})`); waiting.push(img); continue; }
     } else if (!basic) { waiting.push(img); continue; }
-    t = combineFaces(t);
+    t = unescapeNewlines(combineFaces(t)); // the reader sometimes double-escapes line breaks: a literal backslash-n must become a real line break
     if (t && t.kind === "card") t.gear = gearRarity(img); // the set symbol's colour, read from the pixels, beats what the transcriber thought
     const hash = sha16(img), item = fromImage(f, t, db, hash, mf);
     if (item.kind === "edit" && item.name === item.oldName && !changedFields(item).length && mf.get(`tbld ${item.oldName}.jpg`.toLowerCase())?.hash === hash) {
