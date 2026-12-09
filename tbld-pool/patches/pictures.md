@@ -63,3 +63,9 @@ Follow-ups:
 - new art   Open Grave
 
 Website: published to tumbledmtg.com and checked
+
+## 20261209-091154
+- new art   Anulling Authority
+- new art   Settled Precipice
+
+Website: published to tumbledmtg.com and checked

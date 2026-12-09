@@ -2318,7 +2318,7 @@ TBLD Rejuvenating Springs.jpg	Next Patch - Backup/TBLD Rejuvenating Springs.png	
 TBLD Release to Memory.jpg	CUSTOM/TBLD Release to Memory.png	53bd004c21b3cc8f/jpeg90-375
 TBLD Reliquary Beholder.jpg	CUSTOM/TBLD Reliquary Beholder.png	34fd7afd67649680/jpeg90-375
 TBLD Remorseful Cleric.jpg	CUSTOM/TBLD Remorseful Cleric.png	f7944eec22649956/jpeg90-375
-TBLD Render_Dust.jpg	Next Patch - Backup/TBLD Render_Dust.png	e243bb8b4bc0224d/jpeg90-375
+TBLD Render_Dust.jpg	Pictures/TBLD Render_Dust.png	cce62fe87152106c/jpeg90-375
 TBLD Renegade Tactics.jpg	CUSTOM/TBLD Renegade Tactics.png	a8b2411b9b3518e3/jpeg90-375
 TBLD Replicate Form.jpg	CUSTOM/TBLD Replicate Form.png	36e3ee42f5658c26/jpeg90-375
 TBLD Repulsion Wave.jpg	Next Patch - Backup/TBLD Repulsion Wave.png	f1adc78381cc20ff/jpeg90-375
