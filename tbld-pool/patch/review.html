@@ -83,6 +83,7 @@
   <div style="margin-top:6px;display:flex;gap:8px"><input id="keyin" type="password" placeholder="sk-ant-..." style="flex:1;max-width:520px;background:#12141a;color:inherit;border:1px solid #343a46;border-radius:5px;padding:5px 7px" autocomplete="off"><button id="keysave">Save key</button></div>
   <div id="keymsg" style="margin-top:4px"></div></details>
 </div>
+<div id="status" style="padding:8px 16px;border-bottom:1px solid #2a2e36;background:#12151a"></div>
 <main id="list"></main>
 <datalist id="names"></datalist>
 <datalist id="tagnames"></datalist>
@@ -139,7 +140,7 @@ async function runAction(kind, btn, quiet) {
     await load(); checkKey();
     const important = /NEEDS|read by|could not|Patch [0-9]+: [1-9]|removal|unchanged|applying|!!|error|fail/i.test(out.textContent);
     outOpen(false); // finished: fold the details away
-    if (quiet && !important) document.getElementById("outwrap").style.display = "none";
+    if (quiet && !important && kind !== "launch") document.getElementById("outwrap").style.display = "none";
     else if (important) outSummary("Done, but it needs a look (press Show details): " + document.getElementById("outsum").textContent, true);
   } catch (e) { out.textContent = "Failed: " + e.message; outSummary("Failed: " + e.message, true); }
   btns.forEach((b) => (b.disabled = false)); btn.textContent = label;
@@ -257,7 +258,18 @@ function itemHtml(it) {
     </div></article>`;
 }
 
+function statusBar() {
+  const left = state.items.filter((i) => !i.approved), ok = state.items.length - left.length, lr = state.lastRun;
+  let h = "";
+  if (lr) {
+    const when = new Date(lr.at).toLocaleString(), m = /Website: (.*)/.exec(lr.output || ""), bad = /NOT PUBLISHED|STOPPED|CAN'T APPLY|Stopped/.test(lr.output || "") || lr.code;
+    h += `<div style="color:${bad ? "#fbbf24" : "#86efac"}"><b>Last ${lr.cmd === "launch" ? "Launch" : "Stage"} (${when}):</b> ${esc(m ? "Website: " + m[1] : bad ? "did not finish cleanly, see below" : "finished")}${lr.cmd === "launch" && !bad && !m ? " - nothing was launched" : ""}${bad ? `<pre style="white-space:pre-wrap;font-size:12px;margin:4px 0 0;max-height:160px;overflow:auto">${esc((lr.output || "").trim().slice(-1200))}</pre>` : ""}</div>`;
+  }
+  h += `<div class="subtle">${ok} ticked: these go on the next Launch and leave this page when it finishes. ${left.length} unticked: these stay here until you tick them (or discard them); nothing launches without a tick.</div>`;
+  document.getElementById("status").innerHTML = h;
+}
 function header() {
+  statusBar();
   const total = state.items.length, ok = state.items.filter((i) => i.approved).length;
   document.getElementById("title").textContent = `Patch ${state.id}`;
   document.getElementById("count").textContent = `${ok} of ${total} approved`;

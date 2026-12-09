@@ -593,6 +593,9 @@ function discard(patch, id) {
 }
 
 let job = null;
+const lastRunFile = () => path.join(cfg().pending, "last-run.json");
+function saveLastRun() { try { fs.writeFileSync(lastRunFile(), JSON.stringify({ cmd: job.cmd, at: new Date(job.started).toISOString(), seconds: Math.round((job.ended - job.started) / 1000), code: job.code, output: job.out.replace(/[[0-9;]*m/g, "").slice(-6000) })); } catch {} }
+function lastRun() { try { return JSON.parse(read(lastRunFile())); } catch { return null; } }
 function jobView() {
   if (!job) return { running: false, none: true };
   const text = job.out.replace(/[[0-9;]*m/g, "");
@@ -619,7 +622,7 @@ function review(args) {
       if (req.method === "GET" && u.pathname === "/api/patch") {
         const patch = loadPatch(), db = loadCards(), trace = traces();
         const freq = new Map(); for (const c of db.cards.values()) for (const t of tagList(c.tags)) freq.set(t, (freq.get(t) ?? 0) + 1);
-        return send(res, 200, { id: patch.id, items: patch.items.map((i) => enrich(i, db, trace, patch.items)), names: [...db.cards.values()].map((c) => c.name).sort(), tagNames: [...freq].sort((a, b) => b[1] - a[1]).map(([t]) => t) });
+        return send(res, 200, { lastRun: lastRun(), id: patch.id, items: patch.items.map((i) => enrich(i, db, trace, patch.items)), names: [...db.cards.values()].map((c) => c.name).sort(), tagNames: [...freq].sort((a, b) => b[1] - a[1]).map(([t]) => t) });
       }
       if (req.method === "GET" && u.pathname === "/pic") {
         const id = u.searchParams.get("id"), name = u.searchParams.get("old");
@@ -696,14 +699,18 @@ function review(args) {
       if (req.method === "GET" && u.pathname === "/api/job") return send(res, 200, jobView());
       if (req.method === "POST" && (u.pathname === "/api/stage" || u.pathname === "/api/launch")) {
         // runs in the background so the page can show progress: the page polls /api/job for the output so far
-        if (job?.running) return send(res, 409, { error: "Already running: " + job.cmd + "." });
-        const cmd = u.pathname.slice(5), t0 = Date.now();
+        const cmd = u.pathname.slice(5);
+        if (job?.running && job.cmd === cmd) return send(res, 409, { error: "Already running: " + job.cmd + "." });
+        // pressing Launch while the page's automatic stage is still running waits for it instead of being refused
+        for (let w = 0; job?.running && w < 600; w++) await new Promise((r) => setTimeout(r, 500));
+        if (job?.running) return send(res, 409, { error: "Still busy with " + job.cmd + "; try again in a minute." });
+        const t0 = Date.now();
         job = { cmd, running: true, out: "", started: t0, last: t0 };
         const child = spawn(process.execPath, [path.join(HERE, "patch.mjs"), cmd], { cwd: ROOT, windowsHide: true });
         const add = (d) => { job.out += d; job.last = Date.now(); };
         child.stdout.on("data", add); child.stderr.on("data", add);
         child.on("error", (e) => { add("Could not start: " + e.message); job.running = false; });
-        child.on("close", (code) => { job.running = false; job.code = code; job.ended = Date.now(); });
+        child.on("close", (code) => { job.running = false; job.code = code; job.ended = Date.now(); saveLastRun(); });
         return send(res, 200, jobView());
       }
       send(res, 404, "not found", "text/plain");
