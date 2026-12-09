@@ -126,13 +126,7 @@ function outSummary(t, warn) { const el = document.getElementById("outsum"); el.
 document.addEventListener("DOMContentLoaded", () => { document.getElementById("outtog").onclick = () => outOpen(document.getElementById("out").style.display === "none"); });
 function showJob(d, out) {
   const lead = d.running ? "Working (" + d.cmd + "), " + d.seconds + "s so far" + (d.quietSeconds > 60 ? ". No new output for " + d.quietSeconds + "s; the website step can be slow" : "") + "\n\n"
-    : (d.needsKey ? "!! Sign in with the yellow box at the top, then press Stage the drop again.\n\n" : Number(d.needsReading) ? "!! " + d.needsReading + " picture(s) could not be read (see below); press Stage the drop again to retry.\n\n" : d.cmd === "launch" ? (d.code === 0 && /Patch [0-9]+ launched[.]/.test(d.output || "") ? "Launched in " + d.seconds + "s.
-
-" : "!! LAUNCH DID NOT GO THROUGH. Nothing was launched. See below.
-
-") : d.code ? "!! Stage stopped with an error. See below.
-
-" : "Finished in " + d.seconds + "s.\n\n");
+    : (d.needsKey ? "!! Sign in with the yellow box at the top, then press Stage the drop again.\n\n" : Number(d.needsReading) ? "!! " + d.needsReading + " picture(s) could not be read (see below); press Stage the drop again to retry.\n\n" : d.cmd === "launch" ? (d.code === 0 && /Patch [0-9]+ launched[.]/.test(d.output || "") ? "Launched in " + d.seconds + "s.\n\n" : "!! LAUNCH DID NOT GO THROUGH. Nothing was launched. See below.\n\n") : d.code ? "!! Stage stopped with an error. See below.\n\n" : "Finished in " + d.seconds + "s.\n\n");
   out.textContent = lead + (d.output || ""); out.scrollTop = out.scrollHeight;
   const lines = (d.output || "").split("\n").filter((l) => l.trim()), last = lines[lines.length - 1] || "";
   outSummary(d.running ? lead.split("\n")[0] + (last ? ": " + last.slice(0, 110) : "") : lead.trim().split("\n")[0], false);
