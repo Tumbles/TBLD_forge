@@ -847,7 +847,7 @@ public class TbldBlackCards5Test extends TbldCardTest {
         grave("Ornithopter", me);
         grave("Carrion Feeder", me);
         grave("Retract", me);
-        grave("Divination", me);
+        grave("Seers Divination", me);
         grave("Arbor Elf", opp);
         grave("Arbor Elf", opp);
         grave("Arbor Elf", opp);

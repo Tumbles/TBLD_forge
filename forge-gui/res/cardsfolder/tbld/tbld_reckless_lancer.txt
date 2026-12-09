@@ -1,7 +1,7 @@
 Name:Reckless Lancer
 ManaCost:1 R
 Types:Creature Human Knight
-PT:2/3
+PT:2/2
 K:Haste
 T:Mode$ AttackerBlocked | ValidCard$ Card.Self | Execute$ TrigFlip | TriggerDescription$ Whenever this becomes blocked by one or more creatures, flip a coin. If you win the flip, this gets +2/+0 and gains first strike this turn.
 SVar:TrigFlip:DB$ FlipCoin | WinSubAbility$ DBPump

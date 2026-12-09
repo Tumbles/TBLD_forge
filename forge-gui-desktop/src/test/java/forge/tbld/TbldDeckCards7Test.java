@@ -355,7 +355,7 @@ public class TbldDeckCards7Test extends TbldCardTest {
         // Alternative cost: exile a blue card and a black card from the hand
         newGame();
         lands("Island", 3, opp);
-        final SpellAbility div = oppCasts("Divination", opp);
+        final SpellAbility div = oppCasts("Seers Divination", opp);
         final Card usurp = hand("Usurp", me);
         final Card blue = hand("Faerie Miscreant", me);
         final Card black = hand("Carrion Feeder", me);
@@ -398,7 +398,7 @@ public class TbldDeckCards7Test extends TbldCardTest {
         lands("Island", 2, me);
         lands("Swamp", 3, me);
         lands("Island", 3, opp);
-        final SpellAbility div2 = oppCasts("Divination", opp);
+        final SpellAbility div2 = oppCasts("Seers Divination", opp);
         cast(hand("Usurp", me), div2);
         AssertJUnit.assertEquals(5, tapped(me));
         AssertJUnit.assertEquals("their own Divination still draws for them", 2, count(opp, ZoneType.Hand));
@@ -1049,13 +1049,13 @@ public class TbldDeckCards7Test extends TbldCardTest {
         AssertJUnit.assertEquals(0, current(c).getNetPower());
         AssertJUnit.assertEquals(3, current(c).getNetToughness());
         AssertJUnit.assertTrue(current(c).hasKeyword(Keyword.FLYING) && current(c).hasKeyword(Keyword.TRAMPLE));
-        grave("Divination", me);
-        grave("Divination", me);
+        grave("Seers Divination", me);
+        grave("Seers Divination", me);
         grave("Giant Growth", me);
         grave("Arbor Elf", me);
         resolve();
         AssertJUnit.assertEquals("two sorceries and a flash sorcery, not the creature", 3, current(c).getNetPower());
-        grave("Divination", opp);
+        grave("Seers Divination", opp);
         resolve();
         AssertJUnit.assertEquals("only mine", 3, current(c).getNetPower());
 
@@ -1089,9 +1089,9 @@ public class TbldDeckCards7Test extends TbldCardTest {
         lands("Swamp", 1, me);
         final Card b2 = hand("Stinky Bog", me);
         final Card named1 = hand("Giant Growth", opp);
-        final Card named2 = hand("Divination", opp);
+        final Card named2 = hand("Seers Divination", opp);
         final Card other = hand("Arbor Elf", opp);
-        choices(me).cardNames.add("Divination");
+        choices(me).cardNames.add("Seers Divination");
         choices(me).cardNames.add("Giant Growth");
         choices(opp).prefer = c -> c == named2 || c == named1;
         activate(b2, "Name up to two", opp);
@@ -1106,7 +1106,7 @@ public class TbldDeckCards7Test extends TbldCardTest {
         lands("Swamp", 1, me);
         final Card b3 = hand("Stinky Bog", me);
         final Card only = hand("Giant Growth", opp);
-        choices(me).cardNames.add("Divination");
+        choices(me).cardNames.add("Seers Divination");
         choices(me).cardNames.add("Giant Growth");
         activate(b3, "Name up to two", opp);
         AssertJUnit.assertTrue("the second name counts", in(only, ZoneType.Graveyard));
@@ -1116,7 +1116,7 @@ public class TbldDeckCards7Test extends TbldCardTest {
         lands("Swamp", 1, me);
         final Card b4 = hand("Stinky Bog", me);
         final Card secret = hand("Arbor Elf", opp);
-        choices(me).cardNames.add("Divination");
+        choices(me).cardNames.add("Seers Divination");
         choices(me).cardNames.add("Giant Growth");
         AssertJUnit.assertFalse(forge.ai.AiCardMemory.isRememberedCard(me, secret, forge.ai.AiCardMemory.MemorySet.REVEALED_CARDS));
         activate(b4, "Name up to two", opp);
@@ -1242,7 +1242,7 @@ public class TbldDeckCards7Test extends TbldCardTest {
         final SpellAbility oppSpell = hand("Giant Growth", opp).getFirstSpellAbility();
         oppSpell.setActivatingPlayer(opp);
         AssertJUnit.assertFalse("hexproof", current(c).canBeTargetedBy(oppSpell));
-        cast(hand("Divination", me), me);
+        cast(hand("Seers Divination", me), me);
         AssertJUnit.assertEquals("prowess: a noncreature spell", 102, pt(current(c)));
         creature("Arbor Elf", me);
         AssertJUnit.assertEquals("a creature spell isn't cast", 102, pt(current(c)));

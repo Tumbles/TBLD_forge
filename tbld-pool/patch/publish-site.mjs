@@ -33,8 +33,40 @@ const run = (cmd, args, opts = {}) => new Promise((res, rej) => {
 });
 const freePort = () => new Promise((res) => { const s = net.createServer().listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => res(p)); }); });
 
-/** Brings the live website up to date. Calls log(line) as it goes; throws if it could not. */
-export async function publishSite(log = () => {}, { renames = {} } = {}) {
+/** Every picture a card list names, keyed "card name|part" (front, back, each basic version by file, each token). */
+export function pictureMap(cardsFile) {
+  const cl = Array.isArray(cardsFile) ? cardsFile : cardsFile.cards, m = new Map();
+  for (const c of cl) {
+    if (c.basicVersions?.length) { for (const v of c.basicVersions) m.set(`${c.name}|${v.pictureFile}`, v.picture); continue; }
+    m.set(`${c.name}|front`, c.picture ?? null);
+    if (c.backFace) m.set(`${c.name}|back`, c.backFace.picture ?? null);
+    for (const t of c.tokens ?? []) m.set(`${c.name}|token ${t.name}`, t.picture ?? null);
+  }
+  return m;
+}
+
+/**
+ * The website's server is the master copy of card pictures. Compares the card list about to be published with the
+ * one the website has now and returns every card whose picture would change or go, other than the allowed ones
+ * (the cards of the patch being launched). Cards that are new, or have left the pool, are not counted.
+ */
+export function unaskedPictureChanges(liveFile, nextFile, allowed) {
+  const live = pictureMap(liveFile), next = pictureMap(nextFile), ok = new Set([...allowed].map((n) => n.toLowerCase()));
+  const nextNames = new Set([...next.keys()].map((k) => k.split("|")[0]));
+  const out = [];
+  for (const [k, pic] of live) {
+    const name = k.split("|")[0];
+    if (!nextNames.has(name) || ok.has(name.toLowerCase()) || ok.has(k.toLowerCase())) continue; // an allowed entry is a card name, or "Forest|TBLD Forest31.jpg" for one basic land version
+    if (!next.has(k)) { if (pic) out.push(`${k.replace("|", ": ")} would lose its picture`); continue; }
+    if (next.get(k) !== pic) out.push(`${k.replace("|", ": ")} would change picture`);
+  }
+  return out;
+}
+
+/** Brings the live website up to date. Calls log(line) as it goes; throws if it could not.
+ *  allowPictures: the names of the cards whose pictures this publish may change (the launched patch's cards); any other
+ *  card whose picture would change or disappear stops the publish before anything is sent. */
+export async function publishSite(log = () => {}, { renames = {}, allowPictures = [] } = {}) {
   if (!fs.existsSync(KEY)) throw new Error(`SSH key not found at ${KEY}`);
   const cardsJson = path.join(SITE_REPO, "data", "cards.json");
   const picsDir = path.join(WEB, "pictures");
@@ -42,6 +74,11 @@ export async function publishSite(log = () => {}, { renames = {} } = {}) {
 
   log("Connecting to the website's server...");
   ssh("test -d " + REMOTE);
+
+  log("Checking that only the patch's cards change pictures...");
+  const liveList = JSON.parse(ssh(`cat ${REMOTE}/data/cards.json`));
+  const unasked = unaskedPictureChanges(liveList, JSON.parse(fs.readFileSync(cardsJson, "utf8")), [...allowPictures, ...Object.keys(renames), ...Object.values(renames)]);
+  if (unasked.length) throw new Error(`STOPPED, nothing was sent: ${unasked.length} card(s) not in this patch would change picture on the website: ${unasked.slice(0, 12).join("; ")}${unasked.length > 12 ? "; ..." : ""}`);
 
   log("Updating the website's card versions...");
   const pw = ssh(`grep ^POSTGRES_PASSWORD= ${REMOTE}/.env | cut -d= -f2-`);

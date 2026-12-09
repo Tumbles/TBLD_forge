@@ -1,0 +1,5 @@
+Name:Sacred Excavation
+ManaCost:3 U
+Types:Sorcery
+A:SP$ ChangeZone | Origin$ Graveyard | Destination$ Hand | TargetMin$ 0 | TargetMax$ 4 | TgtPrompt$ Choose target card with cycling in your graveyard | ValidTgts$ Card.YouOwn+withCycling,Card.YouOwn+withTypeCycling | SpellDescription$ Return up to four target cards with cycling from your graveyard to your hand.
+Oracle:Return up to four target cards with cycling from your graveyard to your hand.

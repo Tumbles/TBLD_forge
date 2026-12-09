@@ -231,9 +231,9 @@ public class TbldPool {
         final List<String> warnings = new ArrayList<>();
         final Map<String, Entry> cards = parseXml(Paths.get(src.getProperty("cards")), false, warnings);
         final Map<String, Entry> tokens = parseXml(Paths.get(src.getProperty("tokens")), true, warnings);
-        applyCorrections(cards, warnings);
+        applyCorrections(cards, tokens, warnings);
         if (args.contains("--pics-only")) {
-            importPictures(pictureDirs(src), cards, tokens);
+            importPictures(pictureDirs(src), patchPictures(src), cards, tokens);
             return;
         }
         final Map<String, Entry> oldCards = readPool(CARDS_FILE);
@@ -251,7 +251,7 @@ public class TbldPool {
         }
         warnings.forEach(w -> System.out.println("Warning: " + w));
         if (!args.contains("--no-pics")) {
-            importPictures(pictureDirs(src), cards, tokens);
+            importPictures(pictureDirs(src), patchPictures(src), cards, tokens);
         }
         final Map<String, Script> scripts = readScripts();
         final List<String> outdated = new ArrayList<>();
@@ -354,7 +354,8 @@ public class TbldPool {
      * disagree (the picture is right). The field is name (renames the card) or one of FIELDS.
      * A correction the XML no longer needs is reported, so it can be deleted.
      */
-    static void applyCorrections(final Map<String, Entry> cards, final List<String> warnings) throws IOException {
+    /** A correction names a card of the card XML, or else a token, emblem or back face of the token XML (not renamed). */
+    static void applyCorrections(final Map<String, Entry> cards, final Map<String, Entry> tokens, final List<String> warnings) throws IOException {
         if (!Files.exists(CORRECTIONS)) {
             return;
         }
@@ -370,7 +371,7 @@ public class TbldPool {
                 continue;
             }
             final String field = kv[0].trim(), value = unescape(kv[1].trim()); // text: "\n" for a line break
-            final Entry e = cards.get(name);
+            final Entry e = cards.containsKey(name) || "name".equals(field) ? cards.get(name) : tokens.get(name);
             if (e == null) {
                 warnings.add("corrections.txt: \"" + name + "\" is not in the card XML (already fixed there?)");
             } else if ("name".equals(field)) {
@@ -433,6 +434,12 @@ public class TbldPool {
     /** Recorded with each picture's source hash: changing how pictures are made converts them all again. */
     static final String PICTURE_FORMAT = "/jpeg90-375";
 
+    /** The card patch pipeline's Pictures folder (patches= plus "Pictures"), or null. */
+    static Path patchPictures(final Properties src) {
+        final String p = src.getProperty("patches", "").trim();
+        return p.isEmpty() ? null : Paths.get(p, "Pictures").toAbsolutePath().normalize();
+    }
+
     /** The folders named in "pictures=" (separated by ";"), lowest priority first. */
     static List<Path> pictureDirs(final Properties src) {
         return Arrays.stream(src.getProperty("pictures", "").split(";")).map(String::trim).filter(s -> !s.isEmpty()).map(Paths::get).toList();
@@ -442,17 +449,23 @@ public class TbldPool {
      * Pictures are stored as JPEG files (quality 0.9, at most 375 x 523) to keep the repository small.
      * Within one folder a PNG beats a JPG of the same card; a later folder beats an earlier one for the same
      * card, whatever the extension.
+     * The repository's pictures are the master copy (the website has the same ones): a card that already has a picture
+     * keeps it, whatever the folders hold, unless the card patch Pictures folder (patchDir) has a different picture of
+     * it. The folders only give pictures to cards that have none. A picture is deleted only when its card has left the pool.
      */
-    static void importPictures(final List<Path> dirs, final Map<String, Entry> cards, final Map<String, Entry> tokens) throws Exception {
+    static void importPictures(final List<Path> dirs, final Path patchDir, final Map<String, Entry> cards, final Map<String, Entry> tokens) throws Exception {
         final Map<String, String> manifest = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        final Map<String, String> oldSource = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
         if (Files.exists(PIC_MANIFEST)) {
             for (final String l : Files.readAllLines(PIC_MANIFEST, StandardCharsets.UTF_8)) {
                 final String[] p = l.split("\t");
                 if (p.length == 3) {
                     manifest.put(p[0], p[2]);
+                    oldSource.put(p[0], p[1]);
                 }
             }
         }
+        final Set<Path> patchFiles = ConcurrentHashMap.newKeySet();
         final Map<String, String> wanted = new TreeMap<>(String.CASE_INSENSITIVE_ORDER); // target file -> "folder/file" of its source
         final Map<String, Path> sourceOf = new ConcurrentHashMap<>();
         final Map<String, String> byKey = new TreeMap<>();
@@ -487,6 +500,9 @@ public class TbldPool {
                 }
                 wanted.put(e.getKey(), dir.getFileName() + "/" + e.getValue().getFileName());
                 sourceOf.put(e.getKey(), e.getValue());
+                if (patchDir != null && dir.toAbsolutePath().normalize().equals(patchDir)) {
+                    patchFiles.add(e.getValue());
+                }
             }
             System.out.printf("%s: %d picture files, %d pictures of cards or tokens (%d replace an earlier folder's). %d files match no card:%n",
                 dir, files.size(), inFolder.size(), replaced, unmatched.size());
@@ -495,12 +511,22 @@ public class TbldPool {
         Files.createDirectories(PICS);
         final Map<String, String> newManifest = new ConcurrentHashMap<>();
         final AtomicInteger converted = new AtomicInteger();
+        final Map<String, String> label = new ConcurrentHashMap<>(wanted);
+        final List<String> kept = Collections.synchronizedList(new ArrayList<>());
         wanted.keySet().parallelStream().forEach(target -> {
             try {
                 final Path src = sourceOf.get(target);
                 final String hash = sha1(src) + PICTURE_FORMAT;
                 final Path out = PICS.resolve(target);
-                if (!hash.equals(manifest.get(target)) || !Files.exists(out)) {
+                final boolean has = manifest.containsKey(target) && Files.exists(out);
+                if (has && !hash.equals(manifest.get(target)) && !patchFiles.contains(src)) {
+                    // the card keeps its picture: only a card patch replaces a picture the card already has
+                    newManifest.put(target, manifest.get(target));
+                    label.put(target, oldSource.get(target));
+                    kept.add(target);
+                    return;
+                }
+                if (!has || !hash.equals(manifest.get(target))) {
                     toJpeg(src, out);
                     converted.incrementAndGet();
                 }
@@ -510,6 +536,18 @@ public class TbldPool {
                 throw new UncheckedIOException(e);
             }
         });
+        final Set<String> inPool = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        Stream.concat(cards.keySet().stream(), tokens.keySet().stream()).forEach(nm -> inPool.add("TBLD " + nm + ".jpg"));
+        for (final String old : manifest.keySet()) { // a card still in the pool keeps its picture even when no folder has it any more
+            if (!newManifest.containsKey(old) && inPool.contains(old) && Files.exists(PICS.resolve(old))) {
+                newManifest.put(old, manifest.get(old));
+                label.put(old, oldSource.get(old));
+                kept.add(old);
+            }
+        }
+        if (!kept.isEmpty()) {
+            System.out.printf("Kept %d picture(s) unchanged that the folders have another version of, or no longer have (only the card patch Pictures folder replaces a picture).%n", kept.size());
+        }
         int removed = 0;
         for (final String old : manifest.keySet()) {
             if (!newManifest.containsKey(old)) {
@@ -519,7 +557,7 @@ public class TbldPool {
         }
         final StringBuilder b = new StringBuilder();
         for (final String t : new TreeSet<>(newManifest.keySet())) {
-            b.append(t).append('\t').append(wanted.get(t)).append('\t').append(newManifest.get(t)).append('\n');
+            b.append(t).append('\t').append(label.get(t)).append('\t').append(newManifest.get(t)).append('\n');
         }
         Files.writeString(PIC_MANIFEST, b.toString(), StandardCharsets.UTF_8);
         System.out.printf("Pictures: %d in the repo, %d converted now, %d removed.%n", newManifest.size(), converted.get(), removed);

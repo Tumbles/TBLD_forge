@@ -1,0 +1,7 @@
+Name:Adjudicate
+ManaCost:2 U U U
+Types:Flash Sorcery
+A:SP$ Draw | Defined$ You | NumCards$ 3 | ConditionCheckSVar$ X | ConditionSVarCompare$ EQ0 | SubAbility$ DBDig | SpellDescription$ Draw three cards.
+SVar:DBDig:DB$ Dig | DigNum$ 7 | ChangeNum$ 2 | RestRandomOrder$ True | DestinationZone2$ Library | LibraryPosition2$ -1 | ConditionCheckSVar$ X | ConditionSVarCompare$ EQ1 | SpellDescription$ Addendum — If you cast this during your main phase, instead look at the top seven cards of your library. Put two of them into your hand and the rest on the bottom of your library in a random order.
+SVar:X:Count$IfCastInOwnMainPhase.1.0
+Oracle:Draw three cards.\nAddendum — If you cast this during your main phase, instead look at the top seven cards of your library. Put two of them into your hand and the rest on the bottom of your library in a random order.

@@ -26,7 +26,7 @@ public class TbldBlueCards1Test extends TbldCardTest {
             "Benthic Infiltrator", "Boomerang", "Breakthrough", "Brine Giant", "Capsize", "Chart a Course", "Circular Logic",
             "Citywatch Sphinx", "Concentrate", "Condescend", "Confirm Suspicions", "Confound", "Curious Inquiry", "Cyclonic Rift",
             "Deceiver Exarch", "Deep-Sea Kraken", "Deepfathom Skulker", "Deeproot Waters", "Deprive", "Depth Defiler",
-            "Devious Cover-Up", "Disdainful Stroke", "Distant Melody", "Divination", "Domineer", "Dream Halls", "Dream Twist",
+            "Devious Cover-Up", "Disdainful Stroke", "Distant Melody", "Seers Divination", "Domineer", "Dream Halls", "Dream Twist",
             "Drowned Secrets", "Drowner of Hope", "Echo of Eons", "Eel Umbra", "Eldrazi Skyspawner", "Essence Capture",
             "Essence Scatter", "Exclude", "Exhaustion");
 
@@ -654,7 +654,7 @@ public class TbldBlueCards1Test extends TbldCardTest {
     public void divination() {
         newGame();
         final List<Card> isl = islands(3);
-        cast(hand("Divination", me), me);
+        cast(hand("Seers Divination", me), me);
         AssertJUnit.assertEquals(2, count(me, ZoneType.Hand));
         AssertJUnit.assertTrue(isl.stream().allMatch(c -> current(c).isTapped()));
         playUntil(me, PhaseType.END_OF_TURN);
@@ -677,10 +677,10 @@ public class TbldBlueCards1Test extends TbldCardTest {
         newGame();
         enter("Dream Halls", me);
         hand("Carrion Feeder", me);
-        hand("Divination", me);
+        hand("Seers Divination", me);
         final Card conc = hand("Concentrate", me);
         cast(me, alternative(conc, sa -> sa.getPayCosts().hasSpecificCostType(CostDiscard.class)), null);
-        AssertJUnit.assertTrue("discarded the blue card", me.getCardsIn(ZoneType.Graveyard).stream().anyMatch(c -> named(c, "Divination")));
+        AssertJUnit.assertTrue("discarded the blue card", me.getCardsIn(ZoneType.Graveyard).stream().anyMatch(c -> named(c, "Seers Divination")));
         AssertJUnit.assertEquals("Feeder and three drawn", 4, count(me, ZoneType.Hand));
 
         // Its controller: the opponent may too

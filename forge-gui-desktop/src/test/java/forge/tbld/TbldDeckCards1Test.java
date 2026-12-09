@@ -914,10 +914,17 @@ public class TbldDeckCards1Test extends TbldCardTest {
 
         newGame();
         lands("Plains", 1, me);
-        final Card c = hand("Read the Stars", me);
-        activate(c, "Cycling");
-        AssertJUnit.assertEquals("cycling 1", 1, count(me, ZoneType.Hand));
-        AssertJUnit.assertTrue(in(c, ZoneType.Graveyard));
+        lands("Plains", 1, me);
+        final Card c = enter("Read the Stars", me);
+        library(me, "Forest", "Island", "Swamp", "Plains", "Mountain");
+        choices(me).order = List.of("Mountain", "Plains", "Swamp", "Island", "Forest");
+        activate(c, "top five");
+        AssertJUnit.assertTrue("sacrificed", in(c, ZoneType.Graveyard));
+        AssertJUnit.assertEquals("1W paid", 2, me.getCardsIn(ZoneType.Battlefield).stream().filter(Card::isTapped).count());
+        final List<Card> five = new java.util.ArrayList<>(me.getCardsIn(ZoneType.Library));
+        // before: Mountain, Plains, Swamp, Island, Forest; put back as Forest, Island, Swamp, Plains, Mountain
+        AssertJUnit.assertTrue(five.subList(0, 5).toString(), named(five.get(0), "Forest") && named(five.get(1), "Island")
+                && named(five.get(2), "Swamp") && named(five.get(3), "Plains") && named(five.get(4), "Mountain"));
     }
 
     @Test

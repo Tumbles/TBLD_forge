@@ -907,22 +907,20 @@ public class TbldDeckCards5Test extends TbldCardTest {
     public void astralEye() {
         newGame();
         lands("Island", 2, me);
-        library(me, "Ornithopter", "Swamp", "Swamp", "Swamp", "Swamp", "Swamp");
+        // the top five, from the top: Ornithopter, Forest, Swamp, Swamp, Island
+        library(me, "Island", "Swamp", "Swamp", "Forest", "Ornithopter");
+        final int lib = count(me, ZoneType.Library);
         choices(me).prefer = called("Ornithopter");
         cast(hand("Astral Eye", me));
         choices(me).prefer = null;
-        AssertJUnit.assertEquals("main phase: look at six", 1, countNamed(me, ZoneType.Hand, "Ornithopter"));
-        AssertJUnit.assertEquals("the other five went to the bottom", "Woolly Thoctar", me.getCardsIn(ZoneType.Library).get(0).getName());
-
-        newGame();
-        lands("Island", 2, me);
-        playUntil(me, PhaseType.UPKEEP);
-        library(me, "Ornithopter", "Swamp", "Swamp", "Swamp", "Swamp", "Swamp");
-        choices(me).prefer = called("Ornithopter");
-        cast(hand("Astral Eye", me));
-        choices(me).prefer = null;
-        AssertJUnit.assertEquals("not in a main phase: look at three", 0, countNamed(me, ZoneType.Hand, "Ornithopter"));
-        AssertJUnit.assertEquals("one card of the top three in the hand", 1, countNamed(me, ZoneType.Hand, "Swamp"));
+        AssertJUnit.assertEquals("one of the five into the hand", 1, countNamed(me, ZoneType.Hand, "Ornithopter"));
+        final List<Card> after = new java.util.ArrayList<>(me.getCardsIn(ZoneType.Library));
+        AssertJUnit.assertEquals(lib - 1, after.size());
+        AssertJUnit.assertFalse("one of them on top", after.get(0).getName().equals("Woolly Thoctar"));
+        AssertJUnit.assertEquals("the next card is the old sixth", "Woolly Thoctar", after.get(1).getName());
+        for (int i = after.size() - 3; i < after.size(); i++) {
+            AssertJUnit.assertFalse("the other three on the bottom", after.get(i).getName().equals("Woolly Thoctar"));
+        }
     }
 
     @Test

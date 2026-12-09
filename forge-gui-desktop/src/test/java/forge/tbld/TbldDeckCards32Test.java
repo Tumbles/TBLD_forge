@@ -32,9 +32,9 @@ public class TbldDeckCards32Test extends TbldCardTest {
     /** The cards whose abilities this test plays. */
     public static final List<String> VERIFIED = List.of(
             "Ancestral Communion", "Assimilator Slime", "Bludgeon", "Cast Through Time", "Chromejunky",
-            "Complex Sprawl", "Curse of Uncertainty", "Eater of Virtue", "Elvish Eulogist", "Gorger Wurm",
+            "Complex Sprawl", "Cruel Entertainment", "Curse of Uncertainty", "Eater of Virtue", "Elvish Eulogist", "Gorger Wurm",
             "Grand Library of Paliano", "Higure the Still Wind", "Indebted Spirit", "Nahiri Furious Lithomancer",
-            "Nix", "Nyxflare", "Pillar of the Paruns", "Primordial Embrace", "Shadow Guildmage", "Sifara Sunborn",
+            "Nix", "Nyxflare", "Pillar of the Paruns", "Primordial Embrace", "Sacred Excavation", "Shadow Guildmage", "Sifara Sunborn",
             "Smugglers Passage", "Steelarm Outfitter", "Stomping Slabs", "Tainted Pact", "Thieving Sprite",
             "Tithe Drinker", "Vessel Drone", "Warpspeed", "Watertrap Weaver", "Zada Hedron Grinder");
 
@@ -815,5 +815,46 @@ public class TbldDeckCards32Test extends TbldCardTest {
         put(me, hand("Searing Touch", me).getFirstSpellAbility(), targeting(opp));
         AssertJUnit.assertEquals(opp, top().getTargets().getTargetEntities().iterator().next());
         resolve();
+    }
+
+    @Test
+    public void sacredExcavation() {
+        newGame();
+        lands("Island", 4, me);
+        final Card a = grave("Ambitions Cost", me);
+        final Card b = grave("Astral Slide", me);
+        final Card c = grave("Alpha Myr", me);
+        final Card d = grave("Aetherspec Goggles", me);
+        final Card plain = grave("Woolly Thoctar", me);
+        final Card theirs = grave("Astral Slide", opp);
+        final Card spell = hand("Sacred Excavation", me);
+        final SpellAbility sa = current(spell).getFirstSpellAbility();
+        sa.setActivatingPlayer(me);
+        AssertJUnit.assertTrue("typecycling counts", sa.canTarget(c));
+        AssertJUnit.assertFalse("a card without cycling", sa.canTarget(plain));
+        AssertJUnit.assertFalse("from your graveyard only", sa.canTarget(theirs));
+        AssertJUnit.assertEquals("up to four", 4, sa.getMaxTargets());
+        AssertJUnit.assertEquals(0, sa.getMinTargets());
+        cast(spell, a, b, c, d);
+        for (final Card x : List.of(a, b, c, d)) {
+            AssertJUnit.assertTrue(x + " returned", in(x, ZoneType.Hand));
+        }
+        AssertJUnit.assertTrue(in(plain, ZoneType.Graveyard));
+        AssertJUnit.assertTrue(in(theirs, ZoneType.Graveyard));
+    }
+
+    @Test(timeOut = 120000)
+    public void cruelEntertainment() {
+        newGame();
+        lands("Swamp", 3, me);
+        cast(hand("Cruel Entertainment", me), me, opp);
+        AssertJUnit.assertFalse(opp.isControlled());
+        playUntil(opp, PhaseType.UPKEEP);
+        AssertJUnit.assertEquals("I control the second player during their next turn", me, opp.getControllingPlayer());
+        playUntil(me, PhaseType.UPKEEP);
+        AssertJUnit.assertFalse("only that turn", opp.isControlled());
+        AssertJUnit.assertEquals("the second player controls me during my next turn", opp, me.getControllingPlayer());
+        playUntil(opp, PhaseType.UPKEEP);
+        AssertJUnit.assertFalse(me.isControlled());
     }
 }

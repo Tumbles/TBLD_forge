@@ -1,0 +1,34 @@
+/**
+ * Launch's scripting step: rewrites the game scripts of the cards a launch changed, through the Claude Code signed in on
+ * this PC (Brett's plan, no API bill). Claude edits the scripts in forge-gui/res/cardsfolder/tbld/ (and the tests that
+ * play those cards) and runs the pool check; the caller runs the check again and reports what is still wrong.
+ */
+import fs from "node:fs";
+import { spawnSync } from "node:child_process";
+import { findClaude, cliSignedIn } from "./transcribe.mjs";
+
+const MODEL = process.env.TBLD_SCRIPT_MODEL || "opus";
+
+const prompt = (items) => `You are updating TBLD card scripts after a card patch. Brett changed these cards' text, type, cost or P/T on their pictures, and the card pool (forge-gui/res/tbld/pool/cards.txt and tokens.txt) already has the new data. The pool check reports these scripts as out of date:
+
+${items.map((l) => "- " + l).join("\n")}
+
+Read CLAUDE.md (sections "Card pool" and "Decisions") and tbld-pool/VERIFYING.md first. Then, for each card:
+1. Run \`java tbld-pool/TbldPool.java show "<name>"\` to see the pool entry, the script's differences and any official reference script.
+2. Rewrite forge-gui/res/cardsfolder/tbld/tbld_<name>.txt so Name, ManaCost, Types, PT and Oracle match the pool exactly, and so its abilities do what the new text says. Brett's Oracle text is used word for word. Look at similar TBLD scripts (grep the tbld folder) and the official reference scripts in tbld-pool/reference/cardsfolder for the ability syntax.
+3. If the check says a script is "not in the pool" (the card was removed or renamed), delete that script file, remove the card from tbld-pool/verified.txt, from the VERIFIED list and the test method of the test class that plays it (grep forge-gui-desktop/src/test/java/forge/tbld for its name) and from any test deck that uses it, then run \`java tbld-pool/TbldPool.java edition\`.
+4. If a test in forge-gui-desktop/src/test/java/forge/tbld plays a card whose text changed, update that test so it checks the new text.
+Finally run \`java tbld-pool/TbldPool.java check\` and fix every problem it reports for these cards. Do not change any other card, the card XML, pictures, corrections.txt or anything under tbld-pool/patch. Do not commit. If a card truly can't be scripted with this engine, leave its script alone and say why in one line starting "CAN'T SCRIPT <name>:". End with one line per card: "<name>: done" or "<name>: CAN'T SCRIPT (reason)".`;
+
+/** Returns { ran, output }. ran is false when Claude Code isn't installed or signed in. */
+export function rescript(root, items, logFile, log = () => {}) {
+  const claude = findClaude();
+  if (!claude || !cliSignedIn()) return { ran: false, output: "Claude Code is not signed in on this PC, so the scripts were not rewritten." };
+  log(`Rewriting ${items.length} card script(s) through Claude (this can take several minutes)...`);
+  const r = spawnSync(claude, ["-p", prompt(items), "--model", MODEL, "--permission-mode", "acceptEdits",
+    "--allowedTools", "Read,Edit,Write,Glob,Grep,Bash(java tbld-pool/TbldPool.java:*),Bash(git rm:*),Bash(git diff:*),Bash(git status:*)",
+    "--no-session-persistence"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 26, windowsHide: true, timeout: 45 * 60e3 });
+  const output = ((r.stdout ?? "") + (r.stderr ?? "")).trim();
+  if (logFile) fs.writeFileSync(logFile, output);
+  return { ran: true, output };
+}

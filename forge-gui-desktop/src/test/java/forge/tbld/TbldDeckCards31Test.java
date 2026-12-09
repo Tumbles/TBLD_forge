@@ -309,7 +309,7 @@ public class TbldDeckCards31Test extends TbldCardTest {
     public void testEnPassant() {
         newGame();
         lands("Island", 3, opp);
-        put(opp, hand("Divination", opp).getFirstSpellAbility(), targeting(opp));
+        put(opp, hand("Seers Divination", opp).getFirstSpellAbility(), targeting(opp));
         lands("Island", 2, me);
         choices(me).number = 1;
         choices(opp).payUnless = true;
@@ -321,7 +321,7 @@ public class TbldDeckCards31Test extends TbldCardTest {
         // paid: not countered, no upload, energy kept when none paid
         newGame();
         lands("Island", 4, opp);
-        put(opp, hand("Divination", opp).getFirstSpellAbility(), targeting(opp));
+        put(opp, hand("Seers Divination", opp).getFirstSpellAbility(), targeting(opp));
         lands("Island", 2, me);
         choices(me).number = 1;
         choices(opp).payUnless = true;
@@ -627,7 +627,7 @@ public class TbldDeckCards31Test extends TbldCardTest {
     public void testMizziumSlugger() {
         newGame();
         creature("Mizzium Slugger", me);
-        library(me, "Divination", "Woolly Thoctar", "Ornithopter");
+        library(me, "Seers Divination", "Woolly Thoctar", "Ornithopter");
         final int lib = count(me, ZoneType.Library);
         lands("Swamp", 2, me);
         final Card sib = hand("Sign in Blood", me);
@@ -637,7 +637,7 @@ public class TbldDeckCards31Test extends TbldCardTest {
         AssertJUnit.assertTrue("countered", in(sib, ZoneType.Graveyard));
         AssertJUnit.assertEquals("Sign in Blood countered", 20, me.getLife());
         AssertJUnit.assertEquals("Divination (mana value 3) cast free: two cards", 2, count(me, ZoneType.Hand));
-        AssertJUnit.assertEquals(1, countNamed(me, ZoneType.Graveyard, "Divination"));
+        AssertJUnit.assertEquals(1, countNamed(me, ZoneType.Graveyard, "Seers Divination"));
         AssertJUnit.assertEquals("the rest shuffled back", lib - 1 - 2, count(me, ZoneType.Library));
         AssertJUnit.assertEquals(0, count(me, ZoneType.Exile));
     }

@@ -1323,13 +1323,13 @@ public class TbldDeckCards4Test extends TbldCardTest {
             choices(opp).blocks = java.util.Map.of(blocker, lancer);
             playUntil(me, PhaseType.COMBAT_DECLARE_BLOCKERS);
             resolve();
-            final boolean buffed = pt(current(lancer)) == 403;
+            final boolean buffed = pt(current(lancer)) == 402;
             if (buffed) {
                 won = true;
                 AssertJUnit.assertTrue("first strike", current(lancer).hasKeyword(Keyword.FIRST_STRIKE));
             } else {
                 lost = true;
-                AssertJUnit.assertEquals(203, pt(current(lancer)));
+                AssertJUnit.assertEquals(202, pt(current(lancer)));
                 AssertJUnit.assertFalse(current(lancer).hasKeyword(Keyword.FIRST_STRIKE));
             }
             AssertJUnit.assertTrue(current(lancer).hasKeyword(Keyword.HASTE));

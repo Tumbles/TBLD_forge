@@ -1,6 +1,6 @@
 Name:Astral Eye
 ManaCost:U U
-Types:Flash Sorcery
-A:SP$ Dig | DigNum$ X | ChangeNum$ 1 | RestRandomOrder$ True | DestinationZone2$ Library | LibraryPosition2$ -1 | SpellDescription$ Look at the top three cards of your library. Put one of them into your hand and the rest on the bottom of your library in a random order. Addendum — If you cast this during your main phase, look at the top six cards of your library instead.
-SVar:X:Count$IfCastInOwnMainPhase.6.3
-Oracle:Look at the top three cards of your library. Put one of them into your hand and the rest on the bottom of your library in a random order.\nAddendum — If you cast this during your main phase, look at the top six cards of your library instead.
+Types:Sorcery
+A:SP$ Dig | DigNum$ 5 | ChangeNum$ 1 | DestinationZone$ Hand | DestinationZone2$ Library | LibraryPosition2$ 0 | SkipReorder$ True | SubAbility$ DBTop | SpellDescription$ Look at the top five cards of your library. Put one of them into your hand, one on top of your library, and the rest on the bottom of your library in a random order.
+SVar:DBTop:DB$ Dig | DigNum$ 4 | ChangeNum$ 1 | DestinationZone$ Library | LibraryPosition$ 0 | RestRandomOrder$ True | DestinationZone2$ Library | LibraryPosition2$ -1 | StackDescription$ None
+Oracle:Look at the top five cards of your library. Put one of them into your hand, one on top of your library, and the rest on the bottom of your library in a random order.

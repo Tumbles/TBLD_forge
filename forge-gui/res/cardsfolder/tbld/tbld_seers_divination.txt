@@ -1,4 +1,4 @@
-Name:Divination
+Name:Seers Divination
 ManaCost:2 U
 Types:Sorcery
 A:SP$ Draw | NumCards$ 2 | ValidTgts$ Player | TgtPrompt$ Select target player | SubAbility$ DBDelTrig | SpellDescription$ Target player draws two cards. At the next end step, untap a permanent.

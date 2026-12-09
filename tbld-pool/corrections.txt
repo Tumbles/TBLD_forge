@@ -110,3 +110,4 @@ Bludgeon | type=Sorcery
 Shadow Guildmage | cost=U/BU/B
 Steelarm Outfitter | pt=2/2
 Complex Sprawl | type=Land // Sorcery
+Lanterns Lift | type=Enchantment - Aura

@@ -1430,7 +1430,8 @@ public class TbldDeckCards13Test extends TbldCardTest {
         lands("Forest", 2, me);
         final Card m = creature("Gutsy Muskrat", me);
         AssertJUnit.assertEquals(2, pt(current(m)));
-        AssertJUnit.assertTrue(current(m).hasKeyword(Keyword.VIGILANCE));
+        AssertJUnit.assertFalse(current(m).hasKeyword(Keyword.VIGILANCE));
+        AssertJUnit.assertTrue(current(m).hasKeyword(Keyword.BUSHIDO));
         cast(hand("Giant Growth", me), m);
         AssertJUnit.assertEquals("heroic: a +1/+1 counter", 1, p1p1(current(m)));
         AssertJUnit.assertEquals("0/2, +3/+3 and a counter", 406, pt(current(m)));
@@ -1448,5 +1449,15 @@ public class TbldDeckCards13Test extends TbldCardTest {
         oppCasts("Giant Growth", current(m2));
         resolve();
         AssertJUnit.assertEquals("an opponent's spell doesn't trigger it", 0, p1p1(current(m2)));
+
+        // bushido 1: blocked, it gets +1/+1
+        newGame();
+        final Card m3 = creature("Gutsy Muskrat", me);
+        final Card blocker = creature("Woolly Thoctar", opp);
+        choices(me).attackers = List.of(m3);
+        choices(opp).blocks = java.util.Map.of(blocker, m3);
+        playUntil(me, PhaseType.COMBAT_DECLARE_BLOCKERS);
+        resolve();
+        AssertJUnit.assertEquals("bushido: 1/3", 103, pt(current(m3)));
     }
 }

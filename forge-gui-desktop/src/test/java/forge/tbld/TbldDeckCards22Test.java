@@ -1015,15 +1015,10 @@ public class TbldDeckCards22Test extends TbldCardTest {
         newGame();
         lands("Island", 5, me);
         final int hand0 = count(me, ZoneType.Hand);
-        cast(hand("Ancestral Whispers", me), me);
+        cast(hand("Ancestral Whispers", me));
         AssertJUnit.assertEquals("I draw three", hand0 + 3, count(me, ZoneType.Hand));
         AssertJUnit.assertEquals(5, tapped(me));
-
-        newGame();
-        lands("Island", 5, me);
-        final int oppHand = count(opp, ZoneType.Hand);
-        cast(hand("Ancestral Whispers", me), opp);
-        AssertJUnit.assertEquals("target player draws three", oppHand + 3, count(opp, ZoneType.Hand));
+        AssertJUnit.assertEquals("cast from the hand: no scry", 0, me.getScryThisTurn());
 
         newGame();
         lands("Island", 1, me);
@@ -1032,7 +1027,6 @@ public class TbldDeckCards22Test extends TbldCardTest {
         AssertJUnit.assertEquals("suspend 5-U", 5, current(a).getCounters(CounterEnumType.TIME));
         AssertJUnit.assertEquals(1, tapped(me));
         choices(me).confirm = true;
-        choices(me).targets = List.of(me);
         for (int i = 0; i < 4; i++) {
             playUntil(me, PhaseType.UPKEEP);
             AssertJUnit.assertTrue(in(a, ZoneType.Exile));
@@ -1040,6 +1034,7 @@ public class TbldDeckCards22Test extends TbldCardTest {
         playUntil(me, PhaseType.UPKEEP);
         AssertJUnit.assertTrue("cast from suspend", in(a, ZoneType.Graveyard));
         AssertJUnit.assertEquals("drew three", 3, me.getNumDrawnThisTurn());
+        AssertJUnit.assertEquals("cast from exile: scry 3", 1, me.getScryThisTurn());
     }
 
     @Test

@@ -267,9 +267,9 @@ public class TbldBlueCards5Test extends TbldCardTest {
         final Card jin = creature("Jin-Gitaxias Progress Tyrant", me);
         AssertJUnit.assertEquals(403, pt(jin));
         // Sorcery: copied once each turn
-        cast(hand("Divination", me), me);
+        cast(hand("Seers Divination", me), me);
         AssertJUnit.assertEquals("the copy draws two more", 4, count(me, ZoneType.Hand));
-        cast(hand("Divination", me), me);
+        cast(hand("Seers Divination", me), me);
         AssertJUnit.assertEquals("only once each turn: this one isn't copied (4 + 1 - 1 + 2)", 6, count(me, ZoneType.Hand));
         // Artifact spell: copied (the first this turn is the sorcery, so next turn)
         playUntil(me, PhaseType.MAIN1);
@@ -301,7 +301,7 @@ public class TbldBlueCards5Test extends TbldCardTest {
         resolve();
         AssertJUnit.assertTrue("a creature spell isn't countered", in(feeder.getHostCard(), ZoneType.Battlefield));
         final int before = count(opp, ZoneType.Hand);
-        oppCasts("Divination", opp);
+        oppCasts("Seers Divination", opp);
         resolve();
         AssertJUnit.assertEquals("the limit is shared by artifacts and sorceries: Divination drew two", before + 2, count(opp, ZoneType.Hand));
     }

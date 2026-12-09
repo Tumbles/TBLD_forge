@@ -2,8 +2,8 @@ Name:Magus of the Oath
 ManaCost:1 G
 Types:Creature Human Wizard
 PT:2/2
-T:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ Player | TriggerZones$ Battlefield | Execute$ TrigDig | TriggerDescription$ At each player's upkeep, if that player controls fewer creatures than each other player, they reveal cards from the top of their library until they reveal a creature card. They put that card into play and the rest into their graveyard.
-SVar:TrigDig:DB$ DigUntil | Defined$ TriggeredPlayer | Valid$ Creature | ValidDescription$ creature | FoundDestination$ Battlefield | RevealedDestination$ Graveyard | ConditionCheckSVar$ N | ConditionSVarCompare$ EQY
+T:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ Player | TriggerZones$ Battlefield | Execute$ TrigDig | TriggerDescription$ At each player's upkeep, if that player controls fewer creatures than each other player, they reveal cards from the top of their library until they reveal a creature card. If a creature card was revealed this way, they put it into play and the rest of the revealed cards into their graveyard. Otherwise, they shuffle.
+SVar:TrigDig:DB$ DigUntil | Defined$ TriggeredPlayer | Valid$ Creature | ValidDescription$ creature | FoundDestination$ Battlefield | RevealedDestination$ Graveyard | NoneFoundDestination$ Library | Shuffle$ True | ShuffleCondition$ NoneFound | ConditionCheckSVar$ N | ConditionSVarCompare$ EQY
 SVar:N:PlayerCountPropertywithMoreCreaturesThanTriggeredPlayer$Amount
 SVar:Y:PlayerCountPlayers$Amount/Minus.1
-Oracle:At each player’s upkeep, if that player controls fewer creatures than each other player, they reveal cards from the top of their library until they reveal a creature card. They put that card into play and the rest into their graveyard.
+Oracle:At each player’s upkeep, if that player controls fewer creatures than each other player, they reveal cards from the top of their library until they reveal a creature card. If a creature card was revealed this way, they put it into play and the rest of the revealed cards into their graveyard. Otherwise, they shuffle.

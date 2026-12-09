@@ -217,7 +217,6 @@ Type=Custom_Set
 211 U Phantasmal Dreadmaw
 212 C Pitiless Carnage
 213 C Porcelain Legionnaire
-214 S Precognitive Perception
 215 U Predator Dragon
 216 U Pressure Point
 217 C Prismatic Lens
@@ -825,7 +824,6 @@ Type=Custom_Set
 838 C Devious Cover-Up
 839 U Disdainful Stroke
 840 C Distant Melody
-841 S Divination
 842 U Dream Twist
 843 U Drowner of Hope
 844 U Eel Umbra
@@ -2631,6 +2629,10 @@ Type=Custom_Set
 2667 R Curse of Uncertainty
 2668 R Nahiri Furious Lithomancer
 2669 R Primordial Embrace
+2670 R Adjudicate
+2671 U Cruel Entertainment
+2672 U Sacred Excavation
+2673 U Seers Divination
 F1 L Forest
 F2 L Forest
 F3 L Forest

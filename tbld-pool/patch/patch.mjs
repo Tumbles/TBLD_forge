@@ -461,13 +461,8 @@ function review(args) {
       }
       if (req.method === "POST" && (u.pathname === "/api/stage" || u.pathname === "/api/launch")) {
         const cmd = u.pathname.slice(5), run = (c, a, cwd) => { const r = spawnSync(c, a, { cwd, encoding: "utf8", maxBuffer: 64e6, windowsHide: true }); return (r.stdout ?? "") + (r.stderr ?? ""); };
-        const out = [run(process.execPath, [path.join(HERE, "patch.mjs"), cmd, ...(cmd === "launch" ? ["--skip-site"] : [])], ROOT)];
-        if (cmd === "launch" && /launched\./.test(out[0])) { // the standing rule: finished work is committed and pushed
-          out.push("\n--- commit and push ---\n" + run("git", ["add", "forge-gui/res/tbld", "tbld-pool"], ROOT) + run("git", ["commit", "-m", "Card patch launched from the review page"], ROOT) + run("git", ["push"], ROOT));
-        }
-        if (cmd === "launch" && /launched./.test(out[0])) { // the website is the only copy: update it and check it
-          out.push("\n--- website ---\n" + run(process.execPath, [path.join(HERE, "patch.mjs"), "publish", "--latest-renames"], ROOT));
-        }
+        // launch (and a stage that applies picture-only items) rewrites the scripts, commits and pushes, and publishes to the website itself
+        const out = [run(process.execPath, [path.join(HERE, "patch.mjs"), cmd], ROOT)];
         const text = out.join("").replace(/\x1b\[[0-9;]*m/g, "");
         return send(res, 200, { output: text, needsKey: /NEEDS KEY/.test(text), needsReading: (/NEEDS TRANSCRIPTION \((\d+)\)/.exec(text) ?? [])[1] ?? 0 });
       }
@@ -627,34 +622,79 @@ async function launch(args) {
     if (t.length) followUps.push(`${it.oldName}: removed, but it ${t.join(", ")}`);
   }
 
-  let importLog = "(import skipped)", checkLog = "";
+  let importLog = "(import skipped)";
+  const scriptItems = []; // "Name: what the check says", one per out-of-date script
   if (!args.includes("--skip-import")) {
     const imp = run(C.java, ["tbld-pool/TbldPool.java", "import"], { cwd: ROOT });
     fs.writeFileSync(path.join(dir, "import.log"), imp.out);
-    let tail = false;
-    importLog = imp.out.split(/\r?\n/).filter((l) => {
-      if (l.startsWith("Scripts that no longer match")) tail = true;
-      return tail || /^(Cards:|card changes|token changes|  (added|removed|changed) |Warning|Pictures:|\d+ cards \(not counting)/.test(l);
-    }).join("\n");
-    if (imp.code !== 0) console.log("IMPORT FAILED:\n" + imp.out.slice(-1500));
+    importLog = imp.out.split(/\r?\n/).filter((l) => /^(Cards:|card changes|token changes|  (added|removed|changed) |Pictures:|Kept )/.test(l)).join("\n");
+    if (imp.code !== 0) die("The pool import failed, so nothing was published:\n" + imp.out.slice(-1500));
     const lines = imp.out.split(/\r?\n/), at = lines.findIndex((l) => l.startsWith("Scripts that no longer match"));
     if (at >= 0) for (const l of lines.slice(at + 1)) {
       const m = /^  (.+?): (.*)$/.exec(l);
       if (!m) break;
-      followUps.push(`${m[1]}: script out of date (${m[2].length > 110 ? m[2].slice(0, 110) + "..." : m[2]})`);
+      scriptItems.push(`${m[1]}: ${m[2]}`);
     }
     const asked = new Set(done.flatMap((i) => [i.name, i.oldName]).filter(Boolean).map(key));
     for (const l of lines) { const m = /^  (added|removed|changed) (.+?)( \(.*)?$/.exec(l); if (m && !asked.has(key(m[2]))) unasked.push(`${m[1]} ${m[2]}${m[3] ?? ""}`); }
-    const chk = run(C.java, ["tbld-pool/TbldPool.java", "check"], { cwd: ROOT });
-    checkLog = chk.out.trim().split(/\r?\n/).slice(-25).join("\n");
   }
   console.log("\n" + importLog);
   if (unasked.length) console.log("\nPool changes no approved item asked for (the XML and the pool disagreed before this launch, or a discarded correction put the XML's text back):\n  " + unasked.join("\n  "));
-  if (checkLog) console.log("\ncheck:\n" + checkLog);
 
+  // scripts: every card whose text changed gets its game script rewritten by Claude, then the pool check must pass
+  let needsClaude = [];
+  if (scriptItems.length && !args.includes("--skip-scripts")) {
+    const { rescript } = await import("./rescript.mjs");
+    const r = rescript(ROOT, scriptItems, path.join(dir, "rescript.log"), console.log);
+    if (!r.ran) console.log(r.output);
+  }
+  if (!args.includes("--skip-import")) {
+    const chk = run(C.java, ["tbld-pool/TbldPool.java", "check"], { cwd: ROOT });
+    fs.writeFileSync(path.join(dir, "check.log"), chk.out);
+    const bad = new Set();
+    for (const l of chk.out.split(/\r?\n/)) { const m = /^tbld_(.+?)\.txt: /.exec(l); if (m) bad.add(m[1]); }
+    const scriptName = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+    needsClaude = scriptItems.map((s) => s.split(": ")[0]).filter((n) => bad.has(scriptName(n)));
+    for (const b of bad) if (!needsClaude.some((n) => scriptName(n) === b)) needsClaude.push(b.replace(/_/g, " "));
+  }
+  for (const n of needsClaude) followUps.push(`${n}: its game script still doesn't match the new card (needs Claude)`);
+
+  // the standing rule: finished work is committed and pushed (the website's game server pulls it)
+  let gitLog = "skipped";
+  if (!dry && !args.includes("--skip-site")) {
+    const g = (a) => run("git", a, { cwd: ROOT });
+    g(["add", "-A", "forge-gui/res/tbld", "forge-gui/res/cardsfolder/tbld", "forge-gui/res/editions", "forge-gui-desktop/src/test/java/forge/tbld", "tbld-pool"]);
+    const c = g(["commit", "-m", `Card patch ${auto ? "(pictures)" : patch.id}: ${done.map((i) => i.name).join(", ").slice(0, 300)}`]);
+    const p = g(["push", "origin", "HEAD"]);
+    gitLog = p.code === 0 ? "committed and pushed" : "push failed: " + p.out.slice(-300);
+    if (c.code !== 0 && !/nothing to commit/.test(c.out)) gitLog = "commit failed: " + c.out.slice(-300);
+  }
+
+  // the website is the only copy of the site: publish there, changing pictures only for this patch's cards
   let siteLog = "skipped";
-  if (!args.includes("--skip-site")) siteLog = await siteImport(done, dir);
-  console.log("\nsite: " + siteLog);
+  if (!dry && !args.includes("--skip-site")) {
+    const renames = Object.fromEntries(done.filter((i) => i.kind === "edit" && i.oldName && i.oldName !== i.name).map((i) => [i.oldName, i.name]));
+    fs.writeFileSync(path.join(dir, "site-renames.json"), JSON.stringify(renames));
+    const allowPictures = done.flatMap((i) => [i.name, i.oldName]).filter(Boolean).flatMap((n) => {
+      const b = BASIC.exec(n);
+      return b ? [`${b[1][0].toUpperCase()}${b[1].slice(1).toLowerCase()}|TBLD ${n}.jpg`] : [n];
+    });
+    try {
+      exportSiteCards();
+      const { publishSite, checkLive } = await import("./publish-site.mjs");
+      await publishSite((l) => console.log("  " + l), { renames, allowPictures });
+      const bad = await checkLive(done.filter((i) => i.kind === "new").map((i) => i.name), done.filter((i) => i.kind === "remove").map((i) => i.oldName));
+      siteLog = bad.length ? "published, but the website doesn't show: " + bad.join("; ") : "published to tumbledmtg.com and checked";
+    } catch (e) { siteLog = "NOT PUBLISHED: " + e.message; }
+  }
+
+  const summary = [
+    "",
+    "=== Result ===",
+    `Website: ${siteLog}`,
+    `Saved: ${gitLog}`,
+    needsClaude.length ? `Cards whose game script still needs Claude (${needsClaude.length}): ${needsClaude.join(", ")}. Until then they show the new text but play the old way.` : scriptItems.length ? `Game scripts rewritten for: ${scriptItems.map((s) => s.split(": ")[0]).join(", ")}.` : "No game scripts needed changing.",
+  ].join("\n");
 
   if (auto) { // the pending patch keeps its number and everything that was not a picture-only item
     patch.items = patch.items.map((i) => (done.includes(i) ? { ...i, applied: true } : i));
@@ -664,9 +704,8 @@ async function launch(args) {
     save({ ...patch, items: left });
     mkdir(RECORDS);
     const art = path.join(RECORDS, "pictures.md");
-    fs.appendFileSync(art, `${exists(art) ? "" : "# Picture-only changes, applied without review\n"}\n## ${stamp}\n${done.map((it) => "- " + line(it).replace(/^edit  /, "new art  ").replace(/^add   /, "new basic ")).join("\n")}\n${failed.map(([it, w]) => `- NOT APPLIED ${it.name}: ${w}`).join("\n")}${followUps.length ? "\nFollow-ups:\n" + followUps.map((f) => "- " + f).join("\n") : ""}\n`);
-    console.log(`\nPicture-only changes applied. Record: tbld-pool/patches/pictures.md`);
-    if (followUps.length) console.log("Follow-ups:\n  " + followUps.join("\n  "));
+    fs.appendFileSync(art, `${exists(art) ? "" : "# Picture-only changes, applied without review\n"}\n## ${stamp}\n${done.map((it) => "- " + line(it).replace(/^edit  /, "new art  ").replace(/^add   /, "new basic ")).join("\n")}\n${failed.map(([it, w]) => `- NOT APPLIED ${it.name}: ${w}`).join("\n")}${followUps.length ? "\nFollow-ups:\n" + followUps.map((f) => "- " + f).join("\n") : ""}\nWebsite: ${siteLog}\n`);
+    console.log(`\nPicture-only changes applied.` + summary);
     return;
   }
 
@@ -680,21 +719,13 @@ async function launch(args) {
 
   mkdir(RECORDS);
   const rec = [`# Patch ${patch.id}, launched ${today()}`, "", ...done.map((it) => "- " + line(it)),
-    ...failed.map(([it, w]) => `- NOT APPLIED ${it.name}: ${w}`), "", followUps.length ? "Follow-ups (scripts to rewrite, tests and decks to fix):" : "No script follow-ups.", ...followUps.map((f) => "- " + f), "",
+    ...failed.map(([it, w]) => `- NOT APPLIED ${it.name}: ${w}`), "", followUps.length ? "Follow-ups:" : "No follow-ups.", ...followUps.map((f) => "- " + f), "",
     ...(unasked.length ? ["Pool changes no approved item asked for (the XML and the pool disagreed before, or a discarded correction put the XML's text back):", ...unasked.map((f) => "- " + f), ""] : []),
-    `Site import: ${siteLog.split("\n")[0]}`, `Archive (Dropbox): Card Patches/Archive/patch-${pad(patch.id)}`, ""].join("\n");
+    `Website: ${siteLog}`, `Archive (Dropbox): Card Patches/Archive/patch-${pad(patch.id)}`, ""].join("\n");
   fs.writeFileSync(path.join(RECORDS, `patch-${pad(patch.id)}.md`), rec);
-  console.log(`\nPatch ${patch.id} launched. Record: tbld-pool/patches/patch-${pad(patch.id)}.md`);
-  if (followUps.length) console.log("Follow-ups:\n  " + followUps.join("\n  "));
+  console.log(`\nPatch ${patch.id} launched.` + summary);
 }
 
-async function siteImport(done, dir) {
-  const C = cfg();
-  const web = path.join(C.site || path.resolve(ROOT, "..", "tumbledmtg"), "apps", "web");
-  if (!exists(web)) return `skipped: no site clone at ${web} (set site= in sources.properties)`;
-  if (!(await portOpen(5432))) return "skipped: Postgres isn't running on port 5432 (start it, then run: node tbld-pool/patch/patch.mjs site)";
-  return runSite(done, dir, web);
-}
 /** Writes the site's card list (data/cards.json) from the pool, without touching any database. */
 function exportSiteCards() {
   const C = cfg(), web = path.join(C.site || path.resolve(ROOT, "..", "tumbledmtg"), "apps", "web");
@@ -703,20 +734,6 @@ function exportSiteCards() {
   const ex = run("corepack", ["pnpm", "cards:export", "--forge", '"' + ROOT + '"', "--out", "../../data/cards.json", "--verify-output", '"' + vf + '"'], { cwd: web, shell: true });
   if (ex.code !== 0) throw new Error("the card list export failed:\n" + ex.out.slice(-1200));
 }
-function runSite(done, dir, web) {
-  const C = cfg();
-  const renames = Object.fromEntries(done.filter((i) => i.kind === "edit" && i.oldName !== i.name).map((i) => [i.oldName, i.name]));
-  const rf = path.join(dir ?? C.pending, "site-renames.json");
-  fs.writeFileSync(rf, JSON.stringify(renames));
-  const q = (s) => `"${s}"`;
-  const vf = path.join(dir ?? C.pending, "verify-list.txt");
-  fs.writeFileSync(vf, run(C.java, ["tbld-pool/TbldPool.java", "verify", "--list", ""], { cwd: ROOT }).stdout); // it exits 1 while verified.txt names stale cards, which would stop the export
-  const ex = run("corepack", ["pnpm", "cards:export", "--forge", q(ROOT), "--out", "../../data/cards.json", "--verify-output", q(vf)], { cwd: web, shell: true });
-  if (ex.code !== 0) return "cards:export failed:\n" + ex.out.slice(-1200);
-  const im = run("corepack", ["pnpm", "cards:import", "--cards", "../../data/cards.json", "--pictures", q(POOL_PICS), ...(Object.keys(renames).length ? ["--renames", q(rf)] : [])], { cwd: web, shell: true });
-  return im.code === 0 ? "cards:export and cards:import ran.\n" + im.out.trim().split(/\r?\n/).slice(-6).join("\n") : "cards:import failed:\n" + im.out.slice(-1200);
-}
-
 // ---------------------------------------------------------------------------------------------------------------
 
 function status() {
@@ -754,10 +771,12 @@ switch (cmd) {
   case "review": review(rest); break;
   case "publish": {
     const { publishSite } = await import("./publish-site.mjs");
+    // publish [--latest-renames] [--allow "Name;Name;Forest|TBLD Forest31.jpg"]: only those cards may change picture
+    const ai = rest.indexOf("--allow"), allowPictures = ai >= 0 ? (rest[ai + 1] ?? "").split(";").map((x) => x.trim()).filter(Boolean) : [];
     let renames = {};
     if (rest.includes("--latest-renames")) { const A = cfg().archive; const d = fs.readdirSync(A).filter((n) => /^patch-\d+$/.test(n)).sort().pop(); const f = d && path.join(A, d, "site-renames.json"); if (f && exists(f)) renames = JSON.parse(read(f)); }
     exportSiteCards();
-    await publishSite(console.log, { renames });
+    await publishSite(console.log, { renames, allowPictures });
     const { checkLive } = await import("./publish-site.mjs");
     const recs = fs.readdirSync(path.join(ROOT, "tbld-pool", "patches")).filter((n) => /^patch-\d+\.md$/.test(n)).sort();
     const md = recs.length ? read(path.join(ROOT, "tbld-pool", "patches", recs.pop())) : "";
@@ -768,6 +787,5 @@ switch (cmd) {
     break;
   }
   case "launch": await launch(rest); break;
-  case "site": { const C = cfg(); console.log(runSite([], null, path.join(C.site || path.resolve(ROOT, "..", "tumbledmtg"), "apps", "web"))); break; }
   default: console.log(read(fileURLToPath(import.meta.url)).split("*/")[0].replace(/^[#/ *]+/gm, "").trim());
 }

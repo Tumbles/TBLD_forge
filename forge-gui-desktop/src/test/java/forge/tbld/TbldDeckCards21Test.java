@@ -397,6 +397,17 @@ public class TbldDeckCards21Test extends TbldCardTest {
         resolve();
         AssertJUnit.assertEquals("equal counts: nothing", 0, count(opp, ZoneType.Graveyard));
         AssertJUnit.assertEquals(0, countNamed(opp, ZoneType.Battlefield, "Woolly Thoctar"));
+
+        // no creature card revealed: nothing enters, nothing goes to the graveyard, they shuffle
+        newGame();
+        creature("Magus of the Oath", me);
+        new java.util.ArrayList<>(opp.getZone(ZoneType.Library).getCards()).forEach(c -> opp.getZone(ZoneType.Library).remove(c));
+        library(opp, "Mountain", "Island", "Swamp");
+        playUntil(opp, PhaseType.UPKEEP);
+        resolve();
+        AssertJUnit.assertEquals("nothing to the graveyard", 0, count(opp, ZoneType.Graveyard));
+        AssertJUnit.assertEquals("the revealed cards stay in the library", 3, count(opp, ZoneType.Library));
+        AssertJUnit.assertEquals("nothing enters", 0, count(opp, ZoneType.Battlefield));
     }
 
     @Test

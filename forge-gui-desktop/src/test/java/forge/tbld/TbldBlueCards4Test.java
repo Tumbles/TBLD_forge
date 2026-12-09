@@ -163,14 +163,14 @@ public class TbldBlueCards4Test extends TbldCardTest {
         // The number of Spirits: Arcanist and a Geist make two, so mana value 3 is too much; with two Geists it is not
         newGame();
         creature("Stormbound Geist", me);
-        grave("Divination", me);
+        grave("Seers Divination", me);
         choices(me).confirm = true;
         enter("Spectral Arcanist", me);
         AssertJUnit.assertEquals(0, count(me, ZoneType.Hand));
         newGame();
         creature("Stormbound Geist", me);
         creature("Stormbound Geist", me);
-        final Card div = grave("Divination", me);
+        final Card div = grave("Seers Divination", me);
         choices(me).confirm = true;
         enter("Spectral Arcanist", me);
         AssertJUnit.assertEquals("Divination for free", 2, count(me, ZoneType.Hand));
@@ -215,7 +215,7 @@ public class TbldBlueCards4Test extends TbldCardTest {
         newGame();
         islands(2);
         lands("Island", 3, opp);
-        final SpellAbility div = oppCasts("Divination", opp);
+        final SpellAbility div = oppCasts("Seers Divination", opp);
         choices(me).targets = List.of(div);
         final Card s = hand("Spellstutter Sprite", me);
         cast(s);
@@ -229,7 +229,7 @@ public class TbldBlueCards4Test extends TbldCardTest {
         lands("Island", 3, opp);
         creature("Faerie Miscreant", me);
         creature("Faerie Miscreant", me);
-        final SpellAbility div2 = oppCasts("Divination", opp);
+        final SpellAbility div2 = oppCasts("Seers Divination", opp);
         choices(me).targets = List.of(div2);
         cast(hand("Spellstutter Sprite", me));
         AssertJUnit.assertEquals("three Faeries: countered", 0, count(opp, ZoneType.Hand));
@@ -509,12 +509,12 @@ public class TbldBlueCards4Test extends TbldCardTest {
     public void strategicPlanning() {
         newGame();
         islands(2);
-        library(me, "Island", "Concentrate", "Divination");
+        library(me, "Island", "Concentrate", "Seers Divination");
         choices(me).prefer = c -> named(c, "Concentrate");
         cast(hand("Strategic Planning", me));
         AssertJUnit.assertEquals(1, count(me, ZoneType.Hand));
         AssertJUnit.assertTrue("the chosen card", named(handCard(me, 0), "Concentrate"));
-        AssertJUnit.assertTrue("the rest to the graveyard", owns(me, ZoneType.Graveyard, "Divination"));
+        AssertJUnit.assertTrue("the rest to the graveyard", owns(me, ZoneType.Graveyard, "Seers Divination"));
         AssertJUnit.assertTrue(owns(me, ZoneType.Graveyard, "Island"));
         AssertJUnit.assertEquals("two cards and the spell", 3, count(me, ZoneType.Graveyard));
     }

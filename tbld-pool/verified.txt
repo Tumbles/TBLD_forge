@@ -519,7 +519,7 @@ Distant Kingdom
 Distant Melody
 Distortion Barrier
 Divest
-Divination
+Seers Divination
 Divine Aid
 Divine Gambit
 Divine Mishap
@@ -1474,7 +1474,6 @@ Powder Keg
 Power Overwhelming
 Prairie Lodge
 Precarious Mineshaft
-Precognitive Perception
 Predator Dragon
 Predators Instinct
 Premonition
@@ -2626,3 +2625,6 @@ Vessel Drone
 Warpspeed
 Watertrap Weaver
 Zada Hedron Grinder
+Adjudicate
+Sacred Excavation
+Cruel Entertainment

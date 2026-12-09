@@ -8,4 +8,4 @@ SVar:DBRoll:DB$ RollDice | Sides$ 6 | Amount$ 2 | UseLowestRoll$ True | ResultSV
 SVar:DBTreasure:DB$ Token | TokenAmount$ Low | TokenScript$ c_a_treasure_sac | TokenOwner$ You
 SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 1 | SubAbility$ DBLuck | SpellDescription$ Draw a card. You get a luck counter.
 SVar:DBLuck:DB$ PutCounter | Defined$ You | CounterType$ LUCK | CounterNum$ 1
-Oracle:When this dies, choose one —\n• Roll a d6 twice. Create a number of Treasure tokens equal to the lower result.\n• Draw a card. You get a luck counters. (Before you flip a coin or roll a die, you may pay a luck counter to choose the result.)
+Oracle:When this dies, choose one —\n• Roll a d6 twice. Create a number of Treasure tokens equal to the lower result.\n• Draw a card. You get a luck counter. (Before you flip a coin or roll a die, you may pay a luck counter to choose the result.)

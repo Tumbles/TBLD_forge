@@ -485,7 +485,7 @@ public class TbldDeckCards23Test extends TbldCardTest {
         cast(hand("Double Up", me));
         AssertJUnit.assertEquals(6, tapped(me) == 6 ? 6 : tapped(me));
         final int hand = count(me, ZoneType.Hand);
-        cast(hand("Ancestral Whispers", me), me);
+        cast(hand("Ancestral Whispers", me));
         AssertJUnit.assertEquals("the sorcery's copy draws three more", hand + 6, count(me, ZoneType.Hand));
         AssertJUnit.assertEquals("one card drawn this way for each copy", 6, me.getNumDrawnThisTurn());
 

@@ -330,7 +330,7 @@ public class TbldBlueCards2Test extends TbldCardTest {
         newGame();
         islands(3);
         creature("Homunculus Horde", me);
-        cast(hand("Divination", me), me);
+        cast(hand("Seers Divination", me), me);
         AssertJUnit.assertEquals("the second card drawn: a copy", 1, tokens(me).size());
         AssertJUnit.assertTrue(named(tokens(me).get(0), "Homunculus Horde"));
         me.drawCard();
@@ -387,11 +387,11 @@ public class TbldBlueCards2Test extends TbldCardTest {
         cast(hm, opp);
         AssertJUnit.assertEquals("enchants the opponent", opp, current(hm).getEntityAttachedTo());
         final int hand = count(opp, ZoneType.Hand);
-        cast(hand("Divination", me), opp);
+        cast(hand("Seers Divination", me), opp);
         AssertJUnit.assertEquals("2U for U: it targets the enchanted player", hand + 2, count(opp, ZoneType.Hand));
         AssertJUnit.assertTrue(isl.stream().allMatch(c -> current(c).isTapped()));
         untapAll(me);
-        cast(hand("Divination", me), me);
+        cast(hand("Seers Divination", me), me);
         AssertJUnit.assertTrue("targeting you: full cost", isl.stream().allMatch(c -> current(c).isTapped()));
     }
 

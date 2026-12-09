@@ -23,10 +23,10 @@ public class TbldBlueCards3Test extends TbldCardTest {
 
     /** The cards whose abilities this test plays. */
     public static final List<String> VERIFIED = List.of(
-            "Moonsnare Specialist", "Muddle the Mixture", "Mulldrifter", "Murk Strider", "Mystic Reflection",
+            "Adjudicate", "Moonsnare Specialist", "Muddle the Mixture", "Mulldrifter", "Murk Strider", "Mystic Reflection",
             "Mystical Teachings", "Neutralizing Blast", "New Perspectives", "Ninja of the Deep Hours", "Novijen Sages",
             "Nyxborn Triton", "Ordeal of Thassa", "Out of Air", "Persistent Petitioners", "Pestermite",
-            "Phantasmal Dreadmaw", "Phantom Carriage", "Pieces of the Puzzle", "Precognitive Perception",
+            "Phantasmal Dreadmaw", "Phantom Carriage", "Pieces of the Puzzle",
             "Prophet of Distortion", "Prosperous Thief", "Psychic Surgery", "Quasiduplicate", "Qumulox", "Radical Idea",
             "Reason", "Retraction Helix", "Rewind", "Rise and Shine", "River Herald Scout", "Riverwise Augur",
             "Roil Cartographer", "Rooftop Storm", "Ruination Guide", "Sage of Hours", "Sailor of Means", "Salvage Drone",
@@ -431,8 +431,8 @@ public class TbldBlueCards3Test extends TbldCardTest {
     public void piecesOfThePuzzle() {
         newGame();
         islands(3);
-        library(me, "Woolly Thoctar", "Ornithopter", "Island", "Concentrate", "Divination", "Jump");
-        choices(me).prefer = c -> named(c, "Concentrate") || named(c, "Divination") || named(c, "Jump");
+        library(me, "Woolly Thoctar", "Ornithopter", "Island", "Concentrate", "Seers Divination", "Jump");
+        choices(me).prefer = c -> named(c, "Concentrate") || named(c, "Seers Divination") || named(c, "Jump");
         final Card p = hand("Pieces of the Puzzle", me);
         cast(p);
         AssertJUnit.assertEquals("up to two sorcery cards", 2, count(me, ZoneType.Hand));
@@ -442,22 +442,23 @@ public class TbldBlueCards3Test extends TbldCardTest {
     }
 
     @Test
-    public void precognitivePerception() {
+    public void adjudicate() {
         newGame();
         islands(5);
-        cast(hand("Precognitive Perception", me));
-        AssertJUnit.assertEquals("main phase: scry 3", 1, me.getScryThisTurn());
-        AssertJUnit.assertEquals("then draw three", 3, count(me, ZoneType.Hand));
+        final int lib = count(me, ZoneType.Library);
+        cast(hand("Adjudicate", me));
+        AssertJUnit.assertEquals("main phase: two of the top seven into the hand", 2, count(me, ZoneType.Hand));
+        AssertJUnit.assertEquals("the other five go back, on the bottom", lib - 2, count(me, ZoneType.Library));
+        AssertJUnit.assertEquals("nothing drawn", 0, me.getNumDrawnThisTurn());
 
         newGame();
         islands(5);
         playUntil(opp, PhaseType.MAIN1);
         final int hand = count(me, ZoneType.Hand);
-        final Card pp = hand("Precognitive Perception", me);
-        AssertJUnit.assertTrue("flash", canCast(pp, me));
-        cast(pp);
-        AssertJUnit.assertEquals("not your main phase: no scry", 0, me.getScryThisTurn());
-        AssertJUnit.assertEquals("draw three", hand + 3, count(me, ZoneType.Hand));
+        final Card a = hand("Adjudicate", me);
+        AssertJUnit.assertTrue("flash", canCast(a, me));
+        cast(a);
+        AssertJUnit.assertEquals("not your main phase: draw three", hand + 3, count(me, ZoneType.Hand));
     }
 
     @Test
@@ -771,7 +772,7 @@ public class TbldBlueCards3Test extends TbldCardTest {
     public void scholarOfTheAges() {
         newGame();
         final Card a = grave("Concentrate", me);
-        final Card b = grave("Divination", me);
+        final Card b = grave("Seers Divination", me);
         final Card o = grave("Ornithopter", me);
         choices(me).targets = List.of(o, a, b);
         enter("Scholar of the Ages", me);
