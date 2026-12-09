@@ -27,7 +27,7 @@ import net from "node:net";
 import crypto from "node:crypto";
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { objectiveTags, judgmentTags, landColors, colorField } from "./tagrules.mjs";
+import { objectiveTags, judgmentTags, landColors, colorField, markNewChanged } from "./tagrules.mjs";
 import { transcribe, backend, saveKey, startSignIn, findClaude, MODEL } from "./transcribe.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -202,18 +202,19 @@ function applyToPool(cards, tokens, it) {
       cost: (n.cost ?? "").trim(), type: normType(n.type ?? ""), pt: (n.pt ?? "").trim(), text: normText(n.text ?? ""), rarity: (n.rarity || "Rare").trim(),
       color: it.basic ? BASIC_COLOR[/^[A-Za-z]+/.exec(it.name)[0].toLowerCase()] : newColor("", n.cost), tags: it.basic ? "" : "NEW",
     } });
-    if (!it.basic) autoTag(cards.get(lc(it.name)), true);
+    if (!it.basic) { const e = cards.get(lc(it.name)); autoTag(e, true); e.f.tags = markNewChanged(e.f.tags, null, null); }
     return;
   }
   const cur = cards.get(lc(it.oldName));
   if (!cur) throw new Error(`"${it.oldName}" is not in the card list any more`);
   if (it.kind === "remove") { cards.delete(lc(it.oldName)); return; }
+  const before = { cost: cur.f.cost ?? "", type: cur.f.type ?? "", pt: cur.f.pt ?? "", text: cur.f.text ?? "" };
   for (const f of EDIT_FIELDS) {
     if (norm[f](it.new[f]) === norm[f](cur.f[f] ?? "")) continue;
     if (f === "cost" && colorLetters(cur.f.color) === colorLetters(cur.f.cost)) cur.f.color = newColor(cur.f.color, it.new.cost);
     cur.f[f] = f === "type" ? normType(it.new.type ?? "") : f === "text" ? normText(it.new.text ?? "") : (it.new[f] ?? "").trim();
   }
-  if (changedFields(it).length) autoTag(cur, false);
+  if (changedFields(it).length) { autoTag(cur, false); cur.f.tags = markNewChanged(cur.f.tags, before, { cost: cur.f.cost ?? "", type: cur.f.type ?? "", pt: cur.f.pt ?? "", text: cur.f.text ?? "" }); }
   if (it.name !== it.oldName) {
     if (cards.has(lc(it.name)) && lc(it.name) !== lc(it.oldName)) throw new Error(`renaming to "${it.name}" collides with an existing card`);
     cards.delete(lc(cur.name));
