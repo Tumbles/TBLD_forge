@@ -571,6 +571,17 @@ function review(args) {
         save(patch);
         return send(res, 200, enrich(it, db, traces()));
       }
+      if (req.method === "POST" && u.pathname === "/api/remove") { // the review page's "Remove a card" box: stages the removal, already approved (pressing Remove is the approval)
+        const b = await body(req), patch = loadPatch(), db = loadCards(), c = db.find(String(b.name ?? "").replace(/^TBLDs+/i, "").trim());
+        if (!c) return send(res, 404, { error: `No card called "${b.name}" in the pool.` });
+        if (patch.items.some((i) => i.kind === "remove" && i.oldName === c.name)) return send(res, 400, { error: `"${c.name}" is already marked for removal below.` });
+        // a pending edit of the same card is replaced by the removal
+        patch.items = patch.items.filter((i) => !(i.oldName === c.name && i.kind === "edit"));
+        stageRemovals(patch, db, [c.name]);
+        patch.items.find((i) => i.kind === "remove" && i.oldName === c.name).approved = true;
+        save(patch);
+        return send(res, 200, { ok: true });
+      }
       if (req.method === "POST" && u.pathname === "/api/discard") {
         const b = await body(req), patch = loadPatch();
         discard(patch, b.id); save(patch);

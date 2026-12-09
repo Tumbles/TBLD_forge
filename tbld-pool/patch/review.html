@@ -56,6 +56,8 @@
   <span class="count" id="count"></span>
   <div class="chips" id="chips"></div>
   <span class="spacer"></span>
+  <input id="rmname" list="names" placeholder="Remove a card: type its name" style="width:230px;background:#12141a;color:inherit;border:1px solid #343a46;border-radius:5px;padding:5px 7px" autocomplete="off">
+  <button id="rm" title="Marks the card for removal; Launch then takes it off the website">Remove a card</button>
   <button id="all">Approve all shown</button>
   <button id="stage" title="Picks up everything in the Drop folder">Stage the drop</button>
   <button id="launch" title="Applies every ticked item">Launch approved changes</button>
@@ -243,6 +245,11 @@ async function discard(id) {
   if (armed !== id) { armed = id; b.textContent = "Really discard?"; setTimeout(() => { if (armed === id) { armed = null; b.textContent = "Discard"; } }, 3000); return; }
   if (await post("/api/discard", { id })) { state.items = state.items.filter((i) => i.id !== id); armed = null; render(); }
 }
+document.getElementById("rm").onclick = async () => {
+  const el = document.getElementById("rmname"), name = el.value.trim();
+  if (!name) return;
+  if (await post("/api/remove", { name })) { el.value = ""; filter = "all"; await load(); }
+};
 document.getElementById("all").onclick = async () => {
   for (const it of state.items.filter((i) => visible(i) && !i.approved && approvable(i))) {
     const j = await post("/api/item", { id: it.id, approved: true });
