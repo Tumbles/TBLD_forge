@@ -4356,7 +4356,7 @@ back=Hardy Renewal
 [Deprive]
 cost=UU
 type=Flash Sorcery
-text=As an additional cost to cast this, return a land you control to its owner's hand.\\nCounter target spell. If you do, exile it instead of putting it into a graveyard.
+text=As an additional cost to cast this, return a land you control to its owner's hand.\nCounter target spell. If you do, exile it instead of putting it into a graveyard.
 rarity=Uncommon
 color=U
 tags=CHANGED COUNTERSPELL NEW
@@ -5586,7 +5586,7 @@ tags=ADDED NEW ENERGY COUNTERSPELL
 [Encase in Ice]
 cost=1U
 type=Flash Enchantment - Aura
-text=Enchant red or green creature\\nWhen this enters, tap enchanted creature.\\nEnchanted creature doesn't untap during its controller's untap step.
+text=Enchant red or green creature\nWhen this enters, tap enchanted creature.\nEnchanted creature doesn't untap during its controller's untap step.
 rarity=Uncommon
 color=U
 tags=ADDED NEW
@@ -10917,7 +10917,7 @@ tags=ADDED NEW ENERGY SPLIT
 [Live Long and Prosper]
 cost=5WU
 type=Sorcery
-text=This spell can't be countered.\\nDouble your life total. Draw cards equal to the number of cards in your hand. You have no maximum hand size until your next turn.
+text=This spell can't be countered.\nDouble your life total. Draw cards equal to the number of cards in your hand. You have no maximum hand size until your next turn.
 rarity=Rare
 color=MWU
 tags=ADDED NEW
@@ -11605,7 +11605,7 @@ tags=GOBLIN
 cost=2R
 type=Creature - Human Warrior
 pt=2/3
-text=Spirited (When this enters, you may activate one of its activated abilities without paying its cost.)\\nRaid — 2RR: This deals 2 damage to any target if you attacked this turn.
+text=Spirited (When this enters, you may activate one of its activated abilities without paying its cost.)\nRaid — 2RR: This deals 2 damage to any target if you attacked this turn.
 rarity=Uncommon
 color=R
 tags=CHANGED NEW
@@ -13581,7 +13581,7 @@ tags=ADDED NEW
 [Nippy Breeze]
 cost=U
 type=Flash Sorcery
-text=Counter target red or green spell unless its controller pays 1.\\nDraw a card.
+text=Counter target red or green spell unless its controller pays 1.\nDraw a card.
 rarity=Rare
 color=U
 tags=ADDED COUNTERSPELL NEW
@@ -17839,7 +17839,7 @@ tags=CHANGED NEW RAMP SPLIT TRON
 
 [Settled Precipice]
 type=Land - Mountain Plains
-text=(T: Add R or W.)\\nWhen this enters, target opponent may draw a card. If they do, they exile a card from their hand at the next end step.\\nDiscard this: Scry 2.
+text=(T: Add R or W.)\nWhen this enters, target opponent may draw a card. If they do, they exile a card from their hand at the next end step.\nDiscard this: Scry 2.
 rarity=Rare
 color=MWR
 tags=CHANGED NEW

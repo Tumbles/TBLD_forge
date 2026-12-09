@@ -169,7 +169,7 @@ function poolText(what, m) {
   const out = [`# TBLD ${what}: the website's card list (the master copy). Only a card patch changes it`, "# (node tbld-pool/patch/patch.mjs launch); Brett's card XML is not read."];
   for (const e of [...m.values()].sort((a, b) => ciCmp(a.name, b.name))) {
     out.push("", `[${e.name}]`);
-    for (const k of POOL_FIELDS) if (e.f[k]) out.push(`${k}=${e.f[k].replace(/\\/g, "\\\\").replace(/\n/g, "\\n")}`);
+    for (const k of POOL_FIELDS) if (e.f[k]) out.push(`${k}=${e.f[k].replace(/\\n/g, "\n").replace(/\\/g, "\\\\").replace(/\n/g, "\\n")}`);
   }
   return out.join("\n") + "\n";
 }
@@ -916,6 +916,16 @@ async function launch(args) {
   }
   console.log("\n" + importLog);
 
+  // A card with no game script at all (new, or left unscripted by an earlier launch) shows "Not yet scripted" on the site.
+  // Launch must never leave one behind: every such card is scripted here too.
+  const unscripted = () => {
+    const v = run(C.java, ["tbld-pool/TbldPool.java", "verify", "--list", "placeholder"], { cwd: ROOT });
+    return v.out.split(String.fromCharCode(10)).map((l) => l.replace(String.fromCharCode(13), "").split(String.fromCharCode(9))).filter((c) => c[0] === "placeholder-no-script" && c[1]).map((c) => c[1].trim());
+  };
+  if (!args.includes("--skip-import")) {
+    for (const n of unscripted()) if (!scriptItems.some((x) => x.startsWith(n + ": "))) scriptItems.push(n + ": NEW CARD, no game script exists yet; create it");
+  }
+
   // scripts: every card whose text changed gets its game script rewritten by Claude, then the pool check must pass
   let needsClaude = [];
   if (scriptItems.length && !args.includes("--skip-scripts")) {
@@ -931,6 +941,7 @@ async function launch(args) {
     const scriptName = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
     needsClaude = scriptItems.map((s) => s.split(": ")[0]).filter((n) => bad.has(scriptName(n)));
     for (const b of bad) if (!needsClaude.some((n) => scriptName(n) === b)) needsClaude.push(b.replace(/_/g, " "));
+    for (const n of unscripted()) if (!needsClaude.includes(n)) needsClaude.push(n); // still no script after the scripting step
   }
   for (const n of needsClaude) followUps.push(`${n}: its game script still doesn't match the new card (needs Claude)`);
 

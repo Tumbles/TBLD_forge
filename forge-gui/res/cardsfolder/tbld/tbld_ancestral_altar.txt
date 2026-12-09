@@ -1,0 +1,5 @@
+Name:Ancestral Altar
+ManaCost:2 U U U
+Types:Artifact
+A:AB$ Draw | Cost$ U T Sac<1/Creature> | NumCards$ 3 | PlayerTurn$ True | SpellDescription$ Draw three cards. Activate only during your turn.
+Oracle:U, T, Sacrifice a creature: Draw three cards. Activate only during your turn.

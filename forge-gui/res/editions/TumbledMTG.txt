@@ -2633,6 +2633,13 @@ Type=Custom_Set
 2671 U Cruel Entertainment
 2672 U Sacred Excavation
 2673 U Seers Divination
+2674 U Encase in Ice
+2675 R Harmless Offering
+2676 R Live Long and Prosper
+2677 U Resistance Is Futile
+2678 R Rules of Acquisition
+2679 R Ancestral Altar
+2680 R House Operative Tactics
 F1 L Forest
 F2 L Forest
 F3 L Forest
