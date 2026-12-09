@@ -63,15 +63,15 @@ export function landColors(card) {
     const m = /\badds?\b(.*)/i.exec(p);
     if (m) {
       const rest = m[1];
-      if (/any color|any one color|any type/i.test(rest) && !/combination/i.test(rest)) ORDER.forEach((k) => set.add(k));
+      if (/any color|any one color|any type/i.test(rest) && !/combination|^[^:]*[0-9][^:]*:/i.test(p) && !/Spend this mana only/i.test(plain)) ORDER.forEach((k) => set.add(k));
       else if (/combination of/i.test(rest)) { for (const k of ORDER) if (new RegExp("\\b" + k + "\\b").test(rest)) set.add(k); }
-      else if (!/chosen|a color|color of/i.test(rest)) for (const w of rest.replace(/[^A-Za-z0-9 ]/g, " ").split(/\s+/).filter(Boolean)) { if (/^[WUBRGC0-9X]+$/.test(w)) { for (const ch of w) if (ORDER.includes(ch)) set.add(ch); } else break; }
+      else if (!/chosen|a color|color of/i.test(rest)) for (const w of rest.replace(/[^A-Za-z0-9 ]/g, " ").split(/\s+/).filter(Boolean)) { if (/^(or|and)$/i.test(w)) continue; if (/^[WUBRGC0-9X]+$/.test(w)) { for (const ch of w) if (ORDER.includes(ch)) set.add(ch); } else break; }
     }
     if (/Search your library for/i.test(p)) {
-      if (/basic-typed land/i.test(p)) ORDER.forEach((k) => set.add(k));
+      if (/basic-typed land/i.test(p) && !/Spend this mana only/i.test(plain)) ORDER.forEach((k) => set.add(k));
       for (const [k, v] of Object.entries(BASIC)) if (new RegExp("\\b" + k + "\\b").test(p)) set.add(v);
     }
-    if (/Create a Treasure token/i.test(p)) ORDER.forEach((k) => set.add(k));
+    if (/^[^:]*T[^:]*:[^.]*Create a Treasure token/i.test(p) && !/Spend this mana only/i.test(plain)) ORDER.forEach((k) => set.add(k));
   }
   return ORDER.filter((k) => set.has(k));
 }

@@ -32,3 +32,9 @@ WHERE THINGS ARE
    Pending    the patch being built (Claude's; don't touch)
    Pictures   the current pictures of cards changed through patches (the game reads this folder last, so it wins over "Next Patch" and the Cockatrice folder)
    Archive    launched patches
+
+## Tags and search colors
+
+Launch tags new cards, and cards whose text, cost or type it edits, by the rules in `tagrules.mjs` (Brett confirmed them 2026-12-09): creature types, XCOST (X in the cost or in an ability's cost), 2BRID, PLUSCOUNTER / MINUSCOUNTER (any mention), ENERGY, SPLIT, FETCH, LUCK, FOG, COUNTERSPELL, and WIPE, REANIMATE, SACOUTLET, RAMP from the clearest wording. Tags are only added, never removed. WEEB, POKEMON, UTILITY and TRON are Brett's alone. A new land's search color is the colors of mana it makes.
+
+A tags-only change goes through `node tbld-pool/patch/patch.mjs meta <changes.json> [--dry-run]` (changes: `[{name, add, remove, rename, color}]`): same live-site guard, no game restart.

@@ -27,6 +27,7 @@ import net from "node:net";
 import crypto from "node:crypto";
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { objectiveTags, judgmentTags, landColors, colorField } from "./tagrules.mjs";
 import { transcribe, backend, saveKey, startSignIn, findClaude, MODEL } from "./transcribe.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -183,6 +184,14 @@ function poolDb(m) {
 }
 const loadCards = () => poolDb(readPool(CARDS_POOL));
 
+/** Search tags from the confirmed rules (tagrules.mjs): only ever added, never WEEB, POKEMON, UTILITY or TRON; a new land also gets its search color from the mana it makes. */
+function autoTag(e, isNew) {
+  const card = { name: e.name, cost: e.f.cost ?? "", type: e.f.type ?? "", text: e.f.text ?? "" };
+  const set = new Set((e.f.tags ?? "").split(/s+/).filter(Boolean));
+  for (const t of [...objectiveTags(card), ...judgmentTags(card)]) set.add(t.toUpperCase());
+  e.f.tags = [...set].sort().join(" ");
+  if (isNew && /Land/.test(card.type)) e.f.color = colorField(landColors(card));
+}
 /** Applies one item to the pool (cards and tokens Maps, changed in place); throws if it can't be. */
 function applyToPool(cards, tokens, it) {
   const lc = (n) => n.toLowerCase();
@@ -193,6 +202,7 @@ function applyToPool(cards, tokens, it) {
       cost: (n.cost ?? "").trim(), type: normType(n.type ?? ""), pt: (n.pt ?? "").trim(), text: normText(n.text ?? ""), rarity: (n.rarity || "Rare").trim(),
       color: it.basic ? BASIC_COLOR[/^[A-Za-z]+/.exec(it.name)[0].toLowerCase()] : newColor("", n.cost), tags: it.basic ? "" : "NEW",
     } });
+    if (!it.basic) autoTag(cards.get(lc(it.name)), true);
     return;
   }
   const cur = cards.get(lc(it.oldName));
@@ -203,6 +213,7 @@ function applyToPool(cards, tokens, it) {
     if (f === "cost" && colorLetters(cur.f.color) === colorLetters(cur.f.cost)) cur.f.color = newColor(cur.f.color, it.new.cost);
     cur.f[f] = f === "type" ? normType(it.new.type ?? "") : f === "text" ? normText(it.new.text ?? "") : (it.new[f] ?? "").trim();
   }
+  if (changedFields(it).length) autoTag(cur, false);
   if (it.name !== it.oldName) {
     if (cards.has(lc(it.name)) && lc(it.name) !== lc(it.oldName)) throw new Error(`renaming to "${it.name}" collides with an existing card`);
     cards.delete(lc(cur.name));
