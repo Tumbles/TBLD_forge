@@ -86,22 +86,42 @@ export async function publishSite(log = () => {}, { renames = {} } = {}) {
   return missing.length;
 }
 
-/** Restarts the online game server so it loads the new pool; waits (up to 3 minutes) until no match is in progress. */
+/** The website pauses new games while this file exists (apps/web/src/lib/maintenance.ts). `until` ends it on its own if it is never lifted. */
+const PAUSE_FILE = REMOTE + "/data/maintenance.json";
+const pauseGames = () => ssh(`printf '%s' '{"until":'$(( ($(date +%s) + 900) * 1000 ))'}' > ${PAUSE_FILE}`);
+const resumeGames = () => { try { ssh(`rm -f ${PAUSE_FILE}`); } catch (e) { return e.message; } };
+
+/**
+ * Restarts the online game server so it loads the new pool. From the moment this starts waiting, the website lets no new
+ * game start (queues, custom games, league, tournaments) and the play page shows a card update banner; both end once the
+ * game server is back. Waits (up to 3 minutes) until no match is in progress.
+ */
 export async function restartGame(log = () => {}) {
   const health = "docker exec deploy-web-1 node -e " + JSON.stringify('fetch("http://game:8091/internal/health",{headers:{authorization:"Bearer "+process.env.GAME_SERVER_SECRET}}).then(async r=>console.log(await r.text())).catch(()=>console.log("down"))');
-  for (let i = 0; i < 18; i++) {
-    const h = ssh(health);
-    const m = /"matches":(\d+)/.exec(h);
-    if (!m || m[1] === "0") {
-      log("Restarting the game server so it uses the new cards...");
-      ssh("cd /opt/tumbledmtg/deploy && docker compose restart game");
-      return true;
+  log("Pausing new games on the website (card update banner on)...");
+  pauseGames();
+  try {
+    for (let i = 0; i < 18; i++) {
+      const h = ssh(health);
+      const m = /"matches":(d+)/.exec(h);
+      if (!m || m[1] === "0") {
+        log("Restarting the game server so it uses the new cards...");
+        ssh("cd /opt/tumbledmtg/deploy && docker compose restart game");
+        for (let j = 0; j < 12; j++) { // back when it answers its health check
+          await new Promise((r) => setTimeout(r, 5000));
+          if (/"matches":d+/.test(ssh(health))) break;
+        }
+        return true;
+      }
+      if (i === 0) log("Waiting for " + m[1] + " game(s) in progress to end before restarting the game server...");
+      await new Promise((r) => setTimeout(r, 10000));
     }
-    if (i === 0) log("Waiting for " + m[1] + " game(s) in progress to end before restarting the game server...");
-    await new Promise((r) => setTimeout(r, 10000));
+    log("The game server was NOT restarted: games are still in progress. It loads the new cards at its next restart.");
+    return false;
+  } finally {
+    const bad = resumeGames();
+    log(bad ? "WARNING: could not lift the pause (it ends by itself within 15 minutes): " + bad : "New games allowed again.");
   }
-  log("The game server was NOT restarted: games are still in progress. It loads the new cards at its next restart.");
-  return false;
 }
 
 /** Fetches the website's card list and returns what is missing or still listed. */
