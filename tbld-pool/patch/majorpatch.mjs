@@ -199,7 +199,7 @@ function apply(answersFile, propFile, dry) {
   for (const [name, nowList] of Object.entries(prop.tagsNow)) {
     let target = want.get(name);
     if (!target) { if (!removeStale || !prop.stale.includes(name)) continue; target = []; }
-    const add = target.filter((t) => !nowList.includes(t)), remove = nowList.filter((t) => !target.includes(t));
+    const add = target.filter((t) => !nowList.includes(t)), remove = []; // Brett, 2026-12-09: the last major patch date is unknown, so no existing ADDED/CHANGED/NEW tag is removed
     if (add.length || remove.length) changes.push({ name, add, remove });
   }
   const f = path.join(path.dirname(propFile), "card-tags-changes.json");
