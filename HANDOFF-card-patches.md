@@ -1,5 +1,7 @@
 # Handoff: the card-change pipeline (patches)
 
+**Since 2026-12-09 the website's card list is the master copy** (Brett: no file on his PC may change the website unless he handed it over through Drop). Launch no longer imports Brett's XML: it applies the approved items straight to the repository's pool (`forge-gui/res/tbld/pool`), takes pictures only of the patch's cards and only from `Card Patches/Pictures` (`TbldPool import --pool --pictures-of`), writes the items into the XML only as a Cockatrice copy, and before writing anything compares the resulting card list with the website's (`simulate` in `patch.mjs`, `unaskedChanges` in `publish-site.mjs`): any change to a card outside the patch (text, type, cost, P/T, rarity, tags, faces, tokens, picture, added, removed) stops it. `publish` checks again, and the site's `cards:import --allow` refuses versions for other cards. `patch.mjs guard` is a read-only check that the repository and the website agree. Where this note below says the launch edits the XML and runs a full import, read it as history.
+
 Written 2026-11-29. Brett's how-to is `tbld-pool/patch/HOWTO.md` (a copy sits in his Dropbox folder as "HOW TO.txt"). This note is for whoever runs the pipeline for him.
 
 ## What it is

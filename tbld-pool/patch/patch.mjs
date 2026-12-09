@@ -4,9 +4,14 @@
  *
  * Brett drops card pictures (and a removal list) into the Drop folder. "stage" sweeps them into the pending patch:
  * pictures that need reading wait for a transcription (TRANSCRIBE.md, done by a Sonnet agent), then each becomes an
- * item (new card, edit of an existing card, removal, or "other") compared with the card XML. "review" serves a local
- * page where Brett ticks the items to approve. "launch" applies the approved ones: card XML, pictures, pool import,
- * site import. Nothing but "launch" changes the card XML, the pool or the site.
+ * item (new card, edit of an existing card, removal, or "other") compared with the card list. "review" serves a local
+ * page where Brett ticks the items to approve. "launch" applies the approved ones to the card list and publishes them.
+ *
+ * The website's card list is the master copy (Brett, 2026-12-09: no file on his PC changes the website unless he handed
+ * it over through the Drop folder). The repository's pool (forge-gui/res/tbld/pool) is that list; launch changes only the
+ * patch's cards in it and stops before writing anything if the result would change any other card on the website (text,
+ * picture, added or removed). Brett's card XML is no longer read: launch writes the patch's changes into it so it stays
+ * a usable Cockatrice file, and that is all it is for.
  *
  *   node tbld-pool/patch/patch.mjs init | stage | corrections | remove NAME... | status | review [--port N] [--no-open]
  *   node tbld-pool/patch/patch.mjs launch [--dry-run] [--skip-import] [--skip-site]
@@ -16,6 +21,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
 import http from "node:http";
 import net from "node:net";
 import crypto from "node:crypto";
@@ -126,7 +132,106 @@ function parseCards(xml) {
   }
   return { xml, cards, find: (n) => cards.get(n.toLowerCase()) ?? cards.get(byKey.get(key(n))) };
 }
-const loadCards = () => parseCards(read(cfg().xml));
+// ---------------------------------------------------------------------------------------------------------------
+// The pool: the website's card list as the repository keeps it (forge-gui/res/tbld/pool/cards.txt and tokens.txt)
+
+const POOL_DIR = path.join(ROOT, "forge-gui/res/tbld/pool");
+const POOL_FIELDS = ["cost", "type", "pt", "text", "rarity", "color", "tags", "layout", "back", "related", "backface"];
+/** A pool file as a Map of lowercase name -> {name, f: {field: value}}, as TbldPool.readPool reads it. */
+function readPool(file) {
+  const m = new Map();
+  let cur = null;
+  for (const l of read(file).split(/\r?\n/)) {
+    if (!l.trim() || l.startsWith("#")) continue;
+    if (l.startsWith("[") && l.endsWith("]")) { cur = { name: l.slice(1, -1), f: {} }; m.set(cur.name.toLowerCase(), cur); }
+    else if (cur) { const i = l.indexOf("="); cur.f[l.slice(0, i)] = unescapeJava(l.slice(i + 1)); }
+  }
+  return m;
+}
+const ciChar = (c) => String.fromCharCode(c).toUpperCase().charCodeAt(0);
+const ciCmp = (a, b) => { // Java's String.CASE_INSENSITIVE_ORDER, as TbldPool sorts the pool
+  for (let i = 0; i < Math.min(a.length, b.length); i++) {
+    let x = a.charCodeAt(i), y = b.charCodeAt(i);
+    if (x === y) continue;
+    x = ciChar(x); y = ciChar(y);
+    if (x === y) continue;
+    x = String.fromCharCode(x).toLowerCase().charCodeAt(0); y = String.fromCharCode(y).toLowerCase().charCodeAt(0);
+    if (x !== y) return x - y;
+  }
+  return a.length - b.length;
+};
+/** Writes a pool file exactly as TbldPool.writePool does. */
+function poolText(what, m) {
+  const out = [`# TBLD ${what}: the website's card list (the master copy). Only a card patch changes it`, "# (node tbld-pool/patch/patch.mjs launch); Brett's card XML is not read."];
+  for (const e of [...m.values()].sort((a, b) => ciCmp(a.name, b.name))) {
+    out.push("", `[${e.name}]`);
+    for (const k of POOL_FIELDS) if (e.f[k]) out.push(`${k}=${e.f[k].replace(/\\/g, "\\\\").replace(/\n/g, "\\n")}`);
+  }
+  return out.join("\n") + "\n";
+}
+const CARDS_POOL = path.join(POOL_DIR, "cards.txt"), TOKENS_POOL = path.join(POOL_DIR, "tokens.txt");
+const POOL_WHAT = { cards: "card pool", tokens: "tokens, emblems and back faces" };
+/** The card list in the shape stage and review use: {cards: Map lowercase name -> card, find(name)}. */
+function poolDb(m) {
+  const cards = new Map(), byKey = new Map();
+  for (const e of m.values()) {
+    const g = (k) => e.f[k] ?? "";
+    cards.set(e.name.toLowerCase(), { name: e.name, cost: g("cost"), type: g("type"), pt: g("pt"), text: g("text"), rarity: g("rarity"), color: g("color"), layout: g("layout") });
+    if (!byKey.has(key(e.name))) byKey.set(key(e.name), e.name.toLowerCase());
+  }
+  return { cards, find: (n) => cards.get(n.toLowerCase()) ?? cards.get(byKey.get(key(n))) };
+}
+const loadCards = () => poolDb(readPool(CARDS_POOL));
+
+/** Applies one item to the pool (cards and tokens Maps, changed in place); throws if it can't be. */
+function applyToPool(cards, tokens, it) {
+  const lc = (n) => n.toLowerCase();
+  if (it.kind === "new") {
+    if (cards.has(lc(it.name))) throw new Error("a card with this name is already in the card list");
+    const n = it.new;
+    cards.set(lc(it.name), { name: it.name, f: {
+      cost: (n.cost ?? "").trim(), type: normType(n.type ?? ""), pt: (n.pt ?? "").trim(), text: normText(n.text ?? ""), rarity: (n.rarity || "Rare").trim(),
+      color: it.basic ? BASIC_COLOR[/^[A-Za-z]+/.exec(it.name)[0].toLowerCase()] : newColor("", n.cost), tags: it.basic ? "" : "NEW",
+    } });
+    return;
+  }
+  const cur = cards.get(lc(it.oldName));
+  if (!cur) throw new Error(`"${it.oldName}" is not in the card list any more`);
+  if (it.kind === "remove") { cards.delete(lc(it.oldName)); return; }
+  for (const f of EDIT_FIELDS) {
+    if (norm[f](it.new[f]) === norm[f](cur.f[f] ?? "")) continue;
+    if (f === "cost" && colorLetters(cur.f.color) === colorLetters(cur.f.cost)) cur.f.color = newColor(cur.f.color, it.new.cost);
+    cur.f[f] = f === "type" ? normType(it.new.type ?? "") : f === "text" ? normText(it.new.text ?? "") : (it.new[f] ?? "").trim();
+  }
+  if (it.name !== it.oldName) {
+    if (cards.has(lc(it.name)) && lc(it.name) !== lc(it.oldName)) throw new Error(`renaming to "${it.name}" collides with an existing card`);
+    cards.delete(lc(cur.name));
+    const old = cur.name;
+    cur.name = it.name;
+    cards.set(lc(it.name), cur);
+    for (const e of [...cards.values(), ...tokens.values()]) { // other entries that name it (related tokens, back faces)
+      if (e.f.back === old) e.f.back = it.name;
+      if (e.f.related) e.f.related = e.f.related.split("|").map((r) => (r === old ? it.name : r)).join("|");
+    }
+  }
+}
+
+function verifyPoolItem(it, cards) {
+  if (it.kind === "remove") return cards.has(it.oldName.toLowerCase()) ? "still in the card list" : null;
+  const e = cards.get(it.name.toLowerCase());
+  if (!e) return "not found after the change";
+  for (const f of [...EDIT_FIELDS, ...(it.kind === "new" ? ["rarity"] : [])]) if (norm[f](e.f[f] ?? "") !== norm[f](it.new[f])) return `${f} reads "${e.f[f] ?? ""}" after the change`;
+  return null;
+}
+
+/** The names a launch may change on the website: each item's card (both names when renamed); a basic land version is
+ *  "Forest|TBLD Forest31.jpg", so only that version's picture may change. */
+function allowedNames(done) {
+  return done.flatMap((i) => [i.name, i.oldName]).filter(Boolean).flatMap((n) => {
+    const b = BASIC.exec(n);
+    return b && b[2] ? [`${b[1][0].toUpperCase()}${b[1].slice(1).toLowerCase()}|TBLD ${n}.jpg`] : [n];
+  });
+}
 const pick = (c) => ({ cost: c.cost, type: c.type, pt: c.pt, text: c.text, rarity: c.rarity });
 const isMulti = (c) => c.type.includes(" // ") || !!c.layout || /_/.test(c.name);
 
@@ -377,7 +482,7 @@ function enrich(it, db, trace) {
   if (it.kind === "new" && other) out.problems.push(`A card called "${other.name}" already exists. If this is an edit of it, put its name in "Matched to".`);
   if (it.kind === "edit" && it.name !== it.oldName && other && other.name !== it.oldName) out.problems.push(`Renaming to "${it.name}" collides with an existing card.`);
   if (it.kind === "new" && !it.new.type) out.problems.push("A new card needs a type line.");
-  if (it.oldName && !db.find(it.oldName)) out.problems.push(`"${it.oldName}" is no longer in the card XML.`);
+  if (it.oldName && !db.find(it.oldName)) out.problems.push(`"${it.oldName}" is no longer in the card list.`);
   out.picName = [it.oldName, it.name].find((n) => n && exists(path.join(POOL_PICS, `TBLD ${n}.jpg`))) ?? null; // the picture the pool has now
   out.trace = it.oldName && (it.kind === "remove" || out.changed.length) ? trace(it.oldName) : [];
   return out;
@@ -566,33 +671,57 @@ function run(cmd, args, opts) {
 
 async function launch(args) {
   const C = cfg(), dry = args.includes("--dry-run"), auto = args.includes("--auto"); // --auto: only the picture-only items, outside the patch numbering
-  const patch = loadPatch(), db = loadCards();
+  const patch = loadPatch();
   const todo = patch.items.filter((i) => i.approved && i.kind !== "other" && (!auto || i.auto));
   const drop = auto ? [] : patch.dropCorrections ?? [];
   if (!todo.length && !drop.length) { if (auto) return console.log("No picture-only items waiting."); die("Nothing is approved in the pending patch."); }
-  const livePics = C.pictures.split(";").map((p) => path.resolve(p.trim()).toLowerCase());
-  if (!dry && !args.includes("--skip-import") && !livePics.includes(path.resolve(C.live).toLowerCase()))
-    die(`The Pictures folder isn't in pictures= of sources.properties, so new pictures would be ignored. Add ";${C.live.replace(/\\/g, "/")}" at the end of the pictures= line.`);
-  const eol = db.xml.includes("\r\n") ? "\r\n" : "\n";
-  let xml = db.xml;
+  // the card list the website has (the repository's pool), changed by the approved items only; Brett's XML is not read
+  const beforeCards = read(CARDS_POOL), beforeTokens = read(TOKENS_POOL);
+  const cards = readPool(CARDS_POOL), tokens = readPool(TOKENS_POOL);
   const done = [], failed = [];
   for (const it of [...todo].sort((a, b) => ["remove", "edit", "new"].indexOf(a.kind) - ["remove", "edit", "new"].indexOf(b.kind))) {
-    try { xml = applyItem(xml, it, eol, parseCards(xml)); done.push(it); } catch (e) { failed.push([it, e.message]); }
+    try { applyToPool(cards, tokens, it); done.push(it); } catch (e) { failed.push([it, e.message]); }
   }
-  const after = parseCards(xml);
-  for (const it of done) { const bad = verifyItem(it, after); if (bad) die(`Stopped before writing anything: ${it.name}: ${bad}.`); }
+  for (const it of done) { const bad = verifyPoolItem(it, cards); if (bad) die(`Stopped before writing anything: ${it.name}: ${bad}.`); }
+  const allow = allowedNames(done);
   const line = (it) => `${it.kind === "new" ? "add   " : it.kind === "remove" ? "remove" : "edit  "} ${it.oldName && it.oldName !== it.name ? `${it.oldName} -> ` : ""}${it.name}${changedFields(it).length ? ` (${changedFields(it).join(", ")})` : ""}`;
   const stamp = new Date().toISOString().slice(0, 19).replace(/[-:]/g, "").replace("T", "-");
   console.log(`${auto ? "Pictures" : "Patch " + patch.id}: ${done.length} item(s) to apply, ${failed.length} that can't be applied, ${patch.items.length - todo.length} left for later.`);
   done.forEach((it) => console.log("  " + line(it)));
   failed.forEach(([it, why]) => console.log(`  CAN'T APPLY ${it.name}: ${why}`));
+
+  // the guard (Brett, 2026-12-09): before anything is written, the new card list is compared with the website's; any change
+  // to a card outside this patch stops the launch
+  if (!args.includes("--skip-site")) {
+    console.log("\nComparing with the website's card list...");
+    let unasked;
+    try { unasked = await simulate(cards, tokens, allow); } catch (e) { die("STOPPED, nothing was changed: could not compare with the website's card list: " + e.message); }
+    if (unasked.length) die(`STOPPED, nothing was changed: ${unasked.length} change(s) to cards that are not in this patch would reach the website:\n  ${unasked.slice(0, 40).join("\n  ")}${unasked.length > 40 ? "\n  ..." : ""}`);
+    console.log("  Only this patch's cards would change on the website.");
+  }
   if (dry) return console.log("(dry run: nothing written)");
 
   const dir = path.join(C.archive, auto ? "pictures-" + stamp : "patch-" + pad(patch.id)), replaced = path.join(dir, "replaced");
   mkdir(replaced);
-  fs.writeFileSync(path.join(dir, "cards.before.xml"), db.xml);
+  fs.writeFileSync(path.join(dir, "pool-cards.before.txt"), beforeCards);
+  fs.writeFileSync(path.join(dir, "pool-tokens.before.txt"), beforeTokens);
   if (exists(CORRECTIONS)) fs.copyFileSync(CORRECTIONS, path.join(dir, "corrections.before.txt"));
-  fs.writeFileSync(C.xml, xml);
+  fs.writeFileSync(CARDS_POOL, poolText(POOL_WHAT.cards, cards));
+  fs.writeFileSync(TOKENS_POOL, poolText(POOL_WHAT.tokens, tokens));
+
+  // Brett's card XML is only a Cockatrice copy now: the patch's changes are written into it so it stays usable, nothing is read back
+  const xmlNotes = [];
+  if (C.xml && exists(C.xml)) {
+    const xml0 = read(C.xml), eol = xml0.includes("\r\n") ? "\r\n" : "\n";
+    let xml = xml0;
+    for (const it of done) {
+      if (it.source === "corrections") continue;
+      try { const next = applyItem(xml, it, eol, parseCards(xml)); const bad = verifyItem(it, parseCards(next)); if (bad) throw new Error(bad); xml = next; }
+      catch (e) { xmlNotes.push(`${it.name}: ${e.message}`); }
+    }
+    fs.writeFileSync(path.join(dir, "cards.before.xml"), xml0);
+    if (xml !== xml0) fs.writeFileSync(C.xml, xml);
+  }
 
   // pictures: the new ones go to the Pictures folder (the last folder in pictures=, so they win); replaced ones are kept in the archive
   mkdir(C.live);
@@ -615,7 +744,7 @@ async function launch(args) {
     fs.writeFileSync(CORRECTIONS, kept.join(nl));
   }
 
-  const followUps = [], unasked = [];
+  const followUps = [...xmlNotes.map((n) => `Cockatrice card XML not updated for ${n}`)];
   const trace = traces();
   for (const it of done) { // a corrections item changes nothing in the pool (the correction was already applied), so only removals count here
     const t = it.kind === "remove" ? trace(it.oldName) : [];
@@ -625,21 +754,24 @@ async function launch(args) {
   let importLog = "(import skipped)";
   const scriptItems = []; // "Name: what the check says", one per out-of-date script
   if (!args.includes("--skip-import")) {
-    const imp = run(C.java, ["tbld-pool/TbldPool.java", "import"], { cwd: ROOT });
+    // the pool files are written; the import takes this patch's pictures (from Card Patches/Pictures only), lists stale scripts, rewrites the edition
+    const pf = path.join(dir, "pictures-of.txt");
+    fs.writeFileSync(pf, done.filter((i) => i.kind !== "remove").map((i) => i.name).join("\n") + "\n");
+    const imp = run(C.java, ["tbld-pool/TbldPool.java", "import", "--pool", "--pictures-of", pf], { cwd: ROOT });
     fs.writeFileSync(path.join(dir, "import.log"), imp.out);
-    importLog = imp.out.split(/\r?\n/).filter((l) => /^(Cards:|card changes|token changes|  (added|removed|changed) |Pictures:|Kept )/.test(l)).join("\n");
-    if (imp.code !== 0) die("The pool import failed, so nothing was published:\n" + imp.out.slice(-1500));
+    importLog = imp.out.split(/\r?\n/).filter((l) => /^(Cards:|Pictures:|Kept )/.test(l)).join("\n");
+    if (imp.code !== 0) {
+      fs.writeFileSync(CARDS_POOL, beforeCards); fs.writeFileSync(TOKENS_POOL, beforeTokens);
+      die("The pool import failed, so the card list was put back and nothing was published:\n" + imp.out.slice(-1500));
+    }
     const lines = imp.out.split(/\r?\n/), at = lines.findIndex((l) => l.startsWith("Scripts that no longer match"));
     if (at >= 0) for (const l of lines.slice(at + 1)) {
       const m = /^  (.+?): (.*)$/.exec(l);
       if (!m) break;
       scriptItems.push(`${m[1]}: ${m[2]}`);
     }
-    const asked = new Set(done.flatMap((i) => [i.name, i.oldName]).filter(Boolean).map(key));
-    for (const l of lines) { const m = /^  (added|removed|changed) (.+?)( \(.*)?$/.exec(l); if (m && !asked.has(key(m[2]))) unasked.push(`${m[1]} ${m[2]}${m[3] ?? ""}`); }
   }
   console.log("\n" + importLog);
-  if (unasked.length) console.log("\nPool changes no approved item asked for (the XML and the pool disagreed before this launch, or a discarded correction put the XML's text back):\n  " + unasked.join("\n  "));
 
   // scripts: every card whose text changed gets its game script rewritten by Claude, then the pool check must pass
   let needsClaude = [];
@@ -675,14 +807,10 @@ async function launch(args) {
   if (!dry && !args.includes("--skip-site")) {
     const renames = Object.fromEntries(done.filter((i) => i.kind === "edit" && i.oldName && i.oldName !== i.name).map((i) => [i.oldName, i.name]));
     fs.writeFileSync(path.join(dir, "site-renames.json"), JSON.stringify(renames));
-    const allowPictures = done.flatMap((i) => [i.name, i.oldName]).filter(Boolean).flatMap((n) => {
-      const b = BASIC.exec(n);
-      return b ? [`${b[1][0].toUpperCase()}${b[1].slice(1).toLowerCase()}|TBLD ${n}.jpg`] : [n];
-    });
     try {
       exportSiteCards();
       const { publishSite, checkLive } = await import("./publish-site.mjs");
-      await publishSite((l) => console.log("  " + l), { renames, allowPictures });
+      await publishSite((l) => console.log("  " + l), { renames, allow });
       const bad = await checkLive(done.filter((i) => i.kind === "new").map((i) => i.name), done.filter((i) => i.kind === "remove").map((i) => i.oldName));
       siteLog = bad.length ? "published, but the website doesn't show: " + bad.join("; ") : "published to tumbledmtg.com and checked";
     } catch (e) { siteLog = "NOT PUBLISHED: " + e.message; }
@@ -720,19 +848,36 @@ async function launch(args) {
   mkdir(RECORDS);
   const rec = [`# Patch ${patch.id}, launched ${today()}`, "", ...done.map((it) => "- " + line(it)),
     ...failed.map(([it, w]) => `- NOT APPLIED ${it.name}: ${w}`), "", followUps.length ? "Follow-ups:" : "No follow-ups.", ...followUps.map((f) => "- " + f), "",
-    ...(unasked.length ? ["Pool changes no approved item asked for (the XML and the pool disagreed before, or a discarded correction put the XML's text back):", ...unasked.map((f) => "- " + f), ""] : []),
     `Website: ${siteLog}`, `Archive (Dropbox): Card Patches/Archive/patch-${pad(patch.id)}`, ""].join("\n");
   fs.writeFileSync(path.join(RECORDS, `patch-${pad(patch.id)}.md`), rec);
   console.log(`\nPatch ${patch.id} launched.` + summary);
 }
 
-/** Writes the site's card list (data/cards.json) from the pool, without touching any database. */
-function exportSiteCards() {
+/** Writes the site's card list (data/cards.json, or `out`) from the pool (or the pool files in `poolDir`), without touching any database. */
+function exportSiteCards(poolDir = null, out = null) {
   const C = cfg(), web = path.join(C.site || path.resolve(ROOT, "..", "tumbledmtg"), "apps", "web");
   const vf = path.join(C.pending, "verify-list.txt");
   fs.writeFileSync(vf, run(C.java, ["tbld-pool/TbldPool.java", "verify", "--list", ""], { cwd: ROOT }).stdout);
-  const ex = run("corepack", ["pnpm", "cards:export", "--forge", '"' + ROOT + '"', "--out", "../../data/cards.json", "--verify-output", '"' + vf + '"'], { cwd: web, shell: true });
+  const q = (s) => '"' + s + '"';
+  const ex = run("corepack", ["pnpm", "cards:export", "--forge", q(ROOT), "--out", out ? q(out) : "../../data/cards.json", "--verify-output", q(vf), ...(poolDir ? ["--pool", q(poolDir)] : [])], { cwd: web, shell: true });
   if (ex.code !== 0) throw new Error("the card list export failed:\n" + ex.out.slice(-1200));
+}
+
+/**
+ * The guard: writes the changed pool to a scratch folder, makes the card list the website would get from it (with the
+ * repository's pictures) and compares it with the card list the website has now. Returns every change to a card outside
+ * `allow`; nothing in the repository or on the website is touched.
+ */
+async function simulate(cards, tokens, allow) {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tbld-guard-"));
+  try {
+    fs.writeFileSync(path.join(tmp, "cards.txt"), poolText(POOL_WHAT.cards, cards));
+    fs.writeFileSync(path.join(tmp, "tokens.txt"), poolText(POOL_WHAT.tokens, tokens));
+    const out = path.join(tmp, "cards.json");
+    exportSiteCards(tmp, out);
+    const { fetchLiveCards, unaskedChanges } = await import("./publish-site.mjs");
+    return unaskedChanges(fetchLiveCards(), JSON.parse(read(out)), allow);
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 }
 // ---------------------------------------------------------------------------------------------------------------
 
@@ -768,15 +913,25 @@ switch (cmd) {
     break;
   }
   case "status": status(); break;
+  case "guard": { // read-only: does the repository's card list match the website's? (what a launch with no items would send)
+    const cards = readPool(CARDS_POOL), tokens = readPool(TOKENS_POOL);
+    for (const [f, m, w] of [[CARDS_POOL, cards, POOL_WHAT.cards], [TOKENS_POOL, tokens, POOL_WHAT.tokens]])
+      if (poolText(w, m).replace(/^#.*\n/gm, "") !== read(f).replace(/\r\n/g, "\n").replace(/^#.*\n/gm, "")) die(`${path.basename(f)} does not read back unchanged; the pool writer needs fixing before any launch.`);
+    const bad = await simulate(cards, tokens, rest);
+    console.log(bad.length ? `${bad.length} difference(s) between the repository's card list and the website's:\n  ${bad.join("\n  ")}` : "The repository's card list matches the website's (text, pictures, cards present).");
+    if (bad.length) process.exit(1);
+    break;
+  }
   case "review": review(rest); break;
   case "publish": {
     const { publishSite } = await import("./publish-site.mjs");
-    // publish [--latest-renames] [--allow "Name;Name;Forest|TBLD Forest31.jpg"]: only those cards may change picture
-    const ai = rest.indexOf("--allow"), allowPictures = ai >= 0 ? (rest[ai + 1] ?? "").split(";").map((x) => x.trim()).filter(Boolean) : [];
+    // publish [--latest-renames] [--allow "Name;Name;Forest|TBLD Forest31.jpg"]: only those cards may change on the website
+    // (without --allow, no card may change: it only re-sends what the website already has, plus online status)
+    const ai = rest.indexOf("--allow"), allow = ai >= 0 ? (rest[ai + 1] ?? "").split(";").map((x) => x.trim()).filter(Boolean) : [];
     let renames = {};
     if (rest.includes("--latest-renames")) { const A = cfg().archive; const d = fs.readdirSync(A).filter((n) => /^patch-\d+$/.test(n)).sort().pop(); const f = d && path.join(A, d, "site-renames.json"); if (f && exists(f)) renames = JSON.parse(read(f)); }
     exportSiteCards();
-    await publishSite(console.log, { renames, allowPictures });
+    await publishSite(console.log, { renames, allow });
     const { checkLive } = await import("./publish-site.mjs");
     const recs = fs.readdirSync(path.join(ROOT, "tbld-pool", "patches")).filter((n) => /^patch-\d+\.md$/.test(n)).sort();
     const md = recs.length ? read(path.join(ROOT, "tbld-pool", "patches", recs.pop())) : "";

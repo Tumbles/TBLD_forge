@@ -63,10 +63,53 @@ export function unaskedPictureChanges(liveFile, nextFile, allowed) {
   return out;
 }
 
+const stable = (v) => Array.isArray(v) ? "[" + v.map(stable).join(",") + "]"
+  : v && typeof v === "object" ? "{" + Object.keys(v).filter((k) => v[k] !== undefined).sort().map((k) => JSON.stringify(k) + ":" + stable(v[k])).join(",") + "}"
+  : JSON.stringify(v ?? null);
+/** Everything the website shows about a card except its pictures (checked by unaskedPictureChanges) and its online status
+ *  (which follows the game scripts in the repository, not any file of Brett's). */
+const textOf = (c) => {
+  const { status, picture, pictureFile, basicVersions, backFace, tokens, ...rest } = c;
+  const face = (f) => f && { ...f, picture: undefined, pictureFile: undefined };
+  return { ...rest, backFace: face(backFace), tokens: (tokens ?? []).map(face) };
+};
+
+/**
+ * The website's card list is the master copy (Brett, 2026-12-09: no file on his PC may change the website unless he handed
+ * it over through the card patch). Compares the list about to be published with the website's and returns every change to a
+ * card outside `allowed` (the patch's card names, and "Forest|TBLD Forest31.jpg" for one basic land picture): a card
+ * added or removed, any change to its name, cost, type, P/T, text, rarity, colours, tags, faces or tokens, or its picture.
+ */
+export function unaskedChanges(liveFile, nextFile, allowed) {
+  const list = (f) => (Array.isArray(f) ? f : f.cards);
+  const live = new Map(list(liveFile).map((c) => [c.name.toLowerCase(), c])), next = new Map(list(nextFile).map((c) => [c.name.toLowerCase(), c]));
+  const ok = new Set([...allowed].map((n) => n.toLowerCase().split("|")[0]));
+  const out = [];
+  for (const [k, c] of next) if (!live.has(k) && !ok.has(k)) out.push(`${c.name} would be added`);
+  for (const [k, c] of live) {
+    if (ok.has(k)) continue;
+    const n = next.get(k);
+    if (!n) { out.push(`${c.name} would be removed`); continue; }
+    const a = textOf(c), b = textOf(n);
+    const fields = [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((f) => stable(a[f]) !== stable(b[f]));
+    const show = (v) => (typeof v === "string" ? v : stable(v)).replace(/\n/g, " / ").slice(0, 70);
+    if (fields.length) out.push(`${c.name}: ${fields.map((f) => `${f} "${show(a[f])}" would become "${show(b[f])}"`).join("; ")}`);
+  }
+  // pictures: only the patch's cards (or the one basic land version named) may change or lose a picture
+  return [...out, ...unaskedPictureChanges(liveFile, nextFile, allowed)];
+}
+
+/** The card list the website shows now (read from its server). */
+export function fetchLiveCards() {
+  if (!fs.existsSync(KEY)) throw new Error(`SSH key not found at ${KEY}`);
+  return JSON.parse(ssh(`cat ${REMOTE}/data/cards.json`));
+}
+
 /** Brings the live website up to date. Calls log(line) as it goes; throws if it could not.
- *  allowPictures: the names of the cards whose pictures this publish may change (the launched patch's cards); any other
- *  card whose picture would change or disappear stops the publish before anything is sent. */
-export async function publishSite(log = () => {}, { renames = {}, allowPictures = [] } = {}) {
+ *  allow: the names of the cards this publish may change (the launched patch's cards, both names of a renamed card, and
+ *  "Forest|TBLD Forest31.jpg" for one basic land picture). Any other change to the website's card list stops the publish
+ *  before anything is sent, and the database import refuses it again on its own. */
+export async function publishSite(log = () => {}, { renames = {}, allow = [] } = {}) {
   if (!fs.existsSync(KEY)) throw new Error(`SSH key not found at ${KEY}`);
   const cardsJson = path.join(SITE_REPO, "data", "cards.json");
   const picsDir = path.join(WEB, "pictures");
@@ -75,10 +118,10 @@ export async function publishSite(log = () => {}, { renames = {}, allowPictures 
   log("Connecting to the website's server...");
   ssh("test -d " + REMOTE);
 
-  log("Checking that only the patch's cards change pictures...");
-  const liveList = JSON.parse(ssh(`cat ${REMOTE}/data/cards.json`));
-  const unasked = unaskedPictureChanges(liveList, JSON.parse(fs.readFileSync(cardsJson, "utf8")), [...allowPictures, ...Object.keys(renames), ...Object.values(renames)]);
-  if (unasked.length) throw new Error(`STOPPED, nothing was sent: ${unasked.length} card(s) not in this patch would change picture on the website: ${unasked.slice(0, 12).join("; ")}${unasked.length > 12 ? "; ..." : ""}`);
+  log("Checking that only the patch's cards change (text, pictures, added, removed)...");
+  const allowed = [...allow, ...Object.keys(renames), ...Object.values(renames)];
+  const unasked = unaskedChanges(fetchLiveCards(), JSON.parse(fs.readFileSync(cardsJson, "utf8")), allowed);
+  if (unasked.length) throw new Error(`STOPPED, nothing was sent: ${unasked.length} change(s) to cards not in this patch: ${unasked.slice(0, 12).join("; ")}${unasked.length > 12 ? "; ..." : ""}`);
 
   log("Updating the website's card versions...");
   const pw = ssh(`grep ^POSTGRES_PASSWORD= ${REMOTE}/.env | cut -d= -f2-`);
@@ -88,7 +131,8 @@ export async function publishSite(log = () => {}, { renames = {}, allowPictures 
   try {
     await new Promise((r) => setTimeout(r, 3000));
     const rf = path.join(os.tmpdir(), `tbld-renames-${Date.now()}.json`); fs.writeFileSync(rf, JSON.stringify(renames));
-    const out = await run("npx", ["tsx", "--env-file-if-exists=.env", "scripts/import-cards.ts", "--cards", cardsJson, ...(Object.keys(renames).length ? ["--renames", rf] : []), "--pictures", path.join(FORGE, "forge-gui", "res", "tbld", "pics")], {
+    const af = path.join(os.tmpdir(), `tbld-allow-${Date.now()}.txt`); fs.writeFileSync(af, allowed.map((n) => n.split("|")[0]).join("\n"));
+    const out = await run("npx", ["tsx", "--env-file-if-exists=.env", "scripts/import-cards.ts", "--cards", cardsJson, "--allow", af, ...(Object.keys(renames).length ? ["--renames", rf] : []), "--pictures", path.join(FORGE, "forge-gui", "res", "tbld", "pics")], {
       cwd: WEB, env: { ...process.env, DATABASE_URL: `postgres://tumbledmtg:${encodeURIComponent(pw)}@localhost:${port}/tumbledmtg`, PICTURES_DIR: picsDir },
     });
     log(out.trim().split(/\r?\n/).pop());

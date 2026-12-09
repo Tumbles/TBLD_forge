@@ -1,5 +1,5 @@
-# TBLD card pool, written by "java tbld-pool/TbldPool.java import" from Brett's Cockatrice card files.
-# Do not edit: change the cards in Brett's files and import again.
+# TBLD card pool: the website's card list (the master copy). Only a card patch changes it
+# (node tbld-pool/patch/patch.mjs launch); Brett's card XML is not read.
 
 [10th Street Valiant]
 cost=W

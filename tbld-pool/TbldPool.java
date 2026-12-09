@@ -38,7 +38,9 @@ import javax.imageio.stream.ImageOutputStream;
  * The TBLD card pool tool. Run it from the repository root with the JDK alone (no build needed):
  *
  * <pre>
- *   java tbld-pool/TbldPool.java import            read Brett's Cockatrice files and pictures into the repo
+ *   java tbld-pool/TbldPool.java import --pool     after a card patch changed the pool files: its pictures, scripts, edition
+ *   java tbld-pool/TbldPool.java import --from-xml rebuild the whole pool from Brett's Cockatrice files (refused normally:
+ *                                                  the website's card list is the master copy, see CLAUDE.md)
  *   java tbld-pool/TbldPool.java status            counts: scripted, out of date, to do
  *   java tbld-pool/TbldPool.java list [filters]    one line per card (see "usage")
  *   java tbld-pool/TbldPool.java show NAME...      a card's pool entry, script and reference script
@@ -47,8 +49,8 @@ import javax.imageio.stream.ImageOutputStream;
  *   java tbld-pool/TbldPool.java edition           rewrite the TumbledMTG edition from the scripts
  * </pre>
  *
- * The pool lives in forge-gui/res/tbld/pool (cards.txt and tokens.txt), made by "import" and never
- * edited by hand. CLAUDE.md ("Card pool") describes the workflow.
+ * The pool lives in forge-gui/res/tbld/pool (cards.txt and tokens.txt). It is the website's card list (the master copy since
+ * 2026-12-09): only a card patch (tbld-pool/patch/patch.mjs launch) changes it, never a file on Brett's PC. CLAUDE.md ("Card pool") describes the workflow.
  */
 public class TbldPool {
 
@@ -110,9 +112,14 @@ public class TbldPool {
     static void usage() {
         System.out.println("""
             java tbld-pool/TbldPool.java <command>
-              import [--no-pics]   read the card XML, token XML and pictures named in tbld-pool/sources.properties
-                                   (--pics-only: only the pictures; the pool files and edition are left alone)
-                                   (pictures= lists folders separated by ";"; a later folder wins for the same card)
+              import --pool [--pictures-of FILE]
+                                   after a card patch wrote the pool files: rewrites them sorted, takes the pictures of
+                                   the cards named in FILE (one per line) from the card patch Pictures folder only,
+                                   reports out-of-date scripts, rewrites the edition. Reads no other file of Brett's.
+              import --from-xml [--no-pics] [--pics-only]
+                                   DANGEROUS, refused unless TBLD_ALLOW_XML_IMPORT=yes: rebuilds the pool from the card XML,
+                                   token XML and every picture folder in tbld-pool/sources.properties. The website's card
+                                   list is the master copy and the card patch Launch refuses to publish any card it changes.
               status               counts of scripted, out-of-date and unscripted cards
               list [filters]       filters: --todo --done --outdated --blocked --auto (todo, reference has the same text)
                                    --ref (todo with a reference script) --noref --tag T --color C --type T
@@ -174,8 +181,8 @@ public class TbldPool {
 
     static void writePool(final Path file, final String what, final Map<String, Entry> pool) throws IOException {
         final StringBuilder b = new StringBuilder();
-        b.append("# TBLD ").append(what).append(", written by \"java tbld-pool/TbldPool.java import\" from Brett's Cockatrice card files.\n");
-        b.append("# Do not edit: change the cards in Brett's files and import again.\n");
+        b.append("# TBLD ").append(what).append(": the website's card list (the master copy). Only a card patch changes it\n");
+        b.append("# (node tbld-pool/patch/patch.mjs launch); Brett's card XML is not read.\n");
         for (final Entry e : pool.values()) {
             b.append('\n').append('[').append(e.name).append("]\n");
             for (final String k : FIELDS) {
@@ -229,6 +236,15 @@ public class TbldPool {
     static void doImport(final List<String> args) throws Exception {
         final Properties src = sources();
         final List<String> warnings = new ArrayList<>();
+        if (args.contains("--pool")) {
+            importPatched(args, src);
+            return;
+        }
+        if (!args.contains("--from-xml") || !"yes".equals(System.getenv("TBLD_ALLOW_XML_IMPORT"))) {
+            throw new IllegalStateException("Refused: the website's card list is the master copy (Brett, 2026-12-09), so the pool is never rebuilt\n"
+                + "from the card XML or picture folders on his PC. Card changes go through the card patch (tbld-pool/patch/patch.mjs).\n"
+                + "Only if Brett asks for a full rebuild: TBLD_ALLOW_XML_IMPORT=yes java tbld-pool/TbldPool.java import --from-xml");
+        }
         final Map<String, Entry> cards = parseXml(Paths.get(src.getProperty("cards")), false, warnings);
         final Map<String, Entry> tokens = parseXml(Paths.get(src.getProperty("tokens")), true, warnings);
         applyCorrections(cards, tokens, warnings);
@@ -253,6 +269,40 @@ public class TbldPool {
         if (!args.contains("--no-pics")) {
             importPictures(pictureDirs(src), patchPictures(src), cards, tokens);
         }
+        final Map<String, Script> scripts = readScripts();
+        final List<String> outdated = new ArrayList<>();
+        for (final Script s : scripts.values()) {
+            final List<String> problems = compare(s, cards, tokens);
+            if (!problems.isEmpty()) {
+                outdated.add(s.poolName() + ": " + String.join("; ", problems));
+            }
+        }
+        if (!outdated.isEmpty()) {
+            System.out.println("Scripts that no longer match the pool (" + outdated.size() + "):");
+            outdated.forEach(o -> System.out.println("  " + o));
+        }
+        writeEdition(false);
+    }
+
+    /**
+     * "import --pool": a card patch has written its changes into the pool files. Rewrites them sorted, takes the pictures of
+     * the patch's cards (named in --pictures-of) from the card patch Pictures folder and nowhere else, reports the scripts
+     * that no longer match and rewrites the edition. No other file on Brett's PC is read.
+     */
+    static void importPatched(final List<String> args, final Properties src) throws Exception {
+        final Map<String, Entry> cards = readPool(CARDS_FILE);
+        final Map<String, Entry> tokens = readPool(TOKENS_FILE);
+        writePool(CARDS_FILE, "card pool", cards);
+        writePool(TOKENS_FILE, "tokens, emblems and back faces", tokens);
+        System.out.printf("Cards: %d (%d basic land versions). Tokens, emblems and back faces: %d.%n",
+            cards.size(), cards.values().stream().filter(Entry::isBasic).count(), tokens.size());
+        final int at = args.indexOf("--pictures-of");
+        final Set<String> allowed = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        if (at >= 0 && at + 1 < args.size()) {
+            Files.readAllLines(Paths.get(args.get(at + 1)), StandardCharsets.UTF_8).stream().map(String::trim).filter(l -> !l.isEmpty()).forEach(allowed::add);
+        }
+        final Path patchDir = patchPictures(src);
+        importPictures(patchDir != null && Files.isDirectory(patchDir) ? List.of(patchDir) : List.of(), patchDir, cards, tokens, allowed);
         final Map<String, Script> scripts = readScripts();
         final List<String> outdated = new ArrayList<>();
         for (final Script s : scripts.values()) {
@@ -454,6 +504,12 @@ public class TbldPool {
      * it. The folders only give pictures to cards that have none. A picture is deleted only when its card has left the pool.
      */
     static void importPictures(final List<Path> dirs, final Path patchDir, final Map<String, Entry> cards, final Map<String, Entry> tokens) throws Exception {
+        importPictures(dirs, patchDir, cards, tokens, null);
+    }
+
+    /** onlyFor: when not null, only pictures of these cards or tokens are taken from the folders (a card patch's cards). */
+    static void importPictures(final List<Path> dirs, final Path patchDir, final Map<String, Entry> cards, final Map<String, Entry> tokens,
+                               final Set<String> onlyFor) throws Exception {
         final Map<String, String> manifest = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
         final Map<String, String> oldSource = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
         if (Files.exists(PIC_MANIFEST)) {
@@ -476,6 +532,9 @@ public class TbldPool {
             final List<Path> files = pictureFiles(dir);
             for (final Path f : files) {
                 final String name = pictureName(f, cards, tokens, byKey);
+                if (name != null && onlyFor != null && !onlyFor.contains(name)) {
+                    continue; // not a card of this patch: its picture stays as it is
+                }
                 if (name == null) {
                     unmatched.add(f.getFileName().toString());
                     continue;
