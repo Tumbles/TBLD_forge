@@ -353,8 +353,12 @@ async function discard(id) {
 }
 document.getElementById("rm").onclick = async () => {
   const el = document.getElementById("rmname"), name = el.value.trim();
-  if (!name) return;
-  if (await post("/api/remove", { name })) { el.value = ""; filter = "all"; await load(); }
+  if (!name) { el.focus(); el.placeholder = "Type the card's name first"; return; }
+  if (await post("/api/remove", { name })) {
+    el.value = ""; filter = "all"; await load();
+    const it = state.items.find((i) => i.kind === "remove" && i.oldName.toLowerCase() === name.replace(/^TBLD\s+/i, "").toLowerCase()), box = it && document.getElementById("it-" + it.id);
+    if (box) { box.scrollIntoView({ block: "center" }); box.style.outline = "2px solid #ef4444"; setTimeout(() => { box.style.outline = ""; }, 2500); }
+  }
 };
 document.getElementById("all").onclick = async () => {
   for (const it of state.items.filter((i) => visible(i) && !i.approved && approvable(i))) {
