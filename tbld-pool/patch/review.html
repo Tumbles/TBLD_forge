@@ -72,7 +72,7 @@
   <button id="launch" title="Applies every ticked item">Launch approved changes</button>
   <div class="hint">Ticks save as you click. Items you leave unticked wait for the next patch. New text cards need Claude to read their pictures first.</div>
   <div id="outwrap" style="display:none;width:100%">
-    <button id="outtog" style="padding:1px 8px;font-size:12px" title="Show or hide the progress details">Show details</button> <span id="outsum" class="subtle"></span>
+    <button id="outtog" style="padding:1px 8px;font-size:12px" title="Show or hide the progress details">Show details</button> <button id="outcopy" style="padding:1px 8px;font-size:12px" title="Copies the details text so you can paste it">Copy details</button> <span id="outsum" class="subtle"></span>
     <pre id="out" style="display:none;width:100%;max-height:260px;overflow:auto;background:#0e1013;border:1px solid #343a46;border-radius:6px;padding:8px;margin:6px 0 0;font-size:12px;white-space:pre-wrap"></pre>
   </div>
 </header>
@@ -123,11 +123,12 @@ setInterval(async () => {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function outOpen(on) { const o = document.getElementById("out"); o.style.display = on ? "block" : "none"; document.getElementById("outtog").textContent = on ? "Hide details" : "Show details"; if (on) o.scrollTop = o.scrollHeight; }
 function outSummary(t, warn) { const el = document.getElementById("outsum"); el.textContent = t; el.style.color = warn ? "#fbbf24" : ""; }
+document.addEventListener("DOMContentLoaded", () => { document.getElementById("outcopy").onclick = async () => { const b = document.getElementById("outcopy"); try { await navigator.clipboard.writeText(document.getElementById("out").textContent); b.textContent = "Copied"; } catch (e) { b.textContent = "Could not copy"; } setTimeout(() => (b.textContent = "Copy details"), 2000); }; });
 document.addEventListener("DOMContentLoaded", () => { document.getElementById("outtog").onclick = () => outOpen(document.getElementById("out").style.display === "none"); });
 function showJob(d, out) {
   const lead = d.running ? "Working (" + d.cmd + "), " + d.seconds + "s so far" + (d.quietSeconds > 60 ? ". No new output for " + d.quietSeconds + "s; the website step can be slow" : "") + "\n\n"
     : (d.needsKey ? "!! Sign in with the yellow box at the top, then press Stage the drop again.\n\n" : Number(d.needsReading) ? "!! " + d.needsReading + " picture(s) could not be read (see below); press Stage the drop again to retry.\n\n" : d.cmd === "launch" ? (d.code === 0 && /Patch [0-9]+ launched[.]/.test(d.output || "") ? "Launched in " + d.seconds + "s.\n\n" : "!! LAUNCH DID NOT GO THROUGH. Nothing was launched. See below.\n\n") : d.code ? "!! Stage stopped with an error. See below.\n\n" : "Finished in " + d.seconds + "s.\n\n");
-  out.textContent = lead + (d.output || ""); out.scrollTop = out.scrollHeight;
+  const txt = lead + (d.output || ""); if (out.textContent !== txt) { const atEnd = out.scrollHeight - out.scrollTop - out.clientHeight < 40; out.textContent = txt; if (atEnd) out.scrollTop = out.scrollHeight; } // rewriting identical text every poll made it impossible to select and copy
   const lines = (d.output || "").split("\n").filter((l) => l.trim()), last = lines[lines.length - 1] || "";
   outSummary(d.running ? lead.split("\n")[0] + (last ? ": " + last.slice(0, 110) : "") : lead.trim().split("\n")[0], false);
 }
@@ -147,7 +148,7 @@ async function runAction(kind, btn, quiet) {
     else while (true) { showJob(d, out); if (!d.running) break; await sleep(1500); d = await (await fetch("/api/job")).json(); }
     await load(); checkKey();
     const important = /NEEDS|read by|could not|Patch [0-9]+: [1-9]|removal|unchanged|applying|!!|error|fail/i.test(out.textContent);
-    outOpen(false); // finished: fold the details away
+    outOpen(!!important); // finished: fold the details away, but keep them open when there is something to read
     if (quiet && !important && kind !== "launch") document.getElementById("outwrap").style.display = "none";
     else if (important) outSummary("Done, but it needs a look (press Show details): " + document.getElementById("outsum").textContent, true);
   } catch (e) { out.textContent = "Failed: " + e.message; outSummary("Failed: " + e.message, true); }
