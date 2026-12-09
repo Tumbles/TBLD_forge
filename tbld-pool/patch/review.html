@@ -98,6 +98,20 @@ document.addEventListener("DOMContentLoaded", () => {
     if (r.ok) { document.getElementById("keyin").value = ""; m.textContent = ""; checkKey(); } else m.textContent = d.error;
   };
 });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function showJob(d, out) {
+  const lead = d.running ? "Working (" + d.cmd + "), " + d.seconds + "s so far" + (d.quietSeconds > 60 ? ". No new output for " + d.quietSeconds + "s; the website step can be slow" : "") + "
+
+"
+    : (d.needsKey ? "!! Sign in with the yellow box at the top, then press Stage the drop again.
+
+" : Number(d.needsReading) ? "!! " + d.needsReading + " picture(s) could not be read (see below); press Stage the drop again to retry.
+
+" : "Finished in " + d.seconds + "s.
+
+");
+  out.textContent = lead + (d.output || ""); out.scrollTop = out.scrollHeight;
+}
 async function runAction(kind, btn, quiet) {
   const out = document.getElementById("out");
   if (kind === "launch") {
@@ -105,16 +119,17 @@ async function runAction(kind, btn, quiet) {
     if (!n) return alert("Nothing is ticked, so there is nothing to launch.");
     if (!confirm("Launch " + n + " approved change" + (n === 1 ? "" : "s") + " now? This updates the cards on the website.")) return;
   }
-  btn.disabled = true; const label = btn.textContent; btn.textContent = "Working…";
-  out.style.display = "block"; out.textContent = "Running, this can take a minute…";
+  const btns = ["stage", "launch"].map((k) => document.getElementById(k));
+  btns.forEach((b) => (b.disabled = true)); const label = btn.textContent; btn.textContent = "Working…";
+  out.style.display = "block"; out.textContent = "Starting…";
   try {
-    const r = await fetch("/api/" + kind, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
-    const d = await r.json();
-    out.textContent = (d.needsKey ? "!! Sign in with the yellow box at the top, then press Stage the drop again.\n\n" : Number(d.needsReading) ? "!! " + d.needsReading + " picture(s) could not be read (see below); press Stage the drop again to retry.\n\n" : "") + (d.output || d.error || "");
+    let d = await (await fetch("/api/" + kind, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })).json();
+    if (d.error) out.textContent = d.error;
+    else while (true) { showJob(d, out); if (!d.running) break; await sleep(1500); d = await (await fetch("/api/job")).json(); }
     await load(); checkKey();
     if (quiet && !/NEEDS|read by|could not|Patch [0-9]+: [1-9]|removal|unchanged|applying/.test(out.textContent)) out.style.display = "none";
   } catch (e) { out.textContent = "Failed: " + e.message; }
-  btn.disabled = false; btn.textContent = label;
+  btns.forEach((b) => (b.disabled = false)); btn.textContent = label;
 }
 let state = { id: 0, items: [], names: [] };
 let filter = "all";

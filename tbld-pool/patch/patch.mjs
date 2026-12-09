@@ -518,6 +518,14 @@ function discard(patch, id) {
   if (it.source === "corrections") (patch.dropCorrections ??= []).push(it.oldName); // its line leaves corrections.txt at launch
 }
 
+let job = null;
+function jobView() {
+  if (!job) return { running: false, none: true };
+  const text = job.out.replace(/[[0-9;]*m/g, "");
+  return { cmd: job.cmd, running: job.running, seconds: Math.round(((job.ended ?? Date.now()) - job.started) / 1000), quietSeconds: Math.round((Date.now() - job.last) / 1000),
+    output: text, needsKey: /NEEDS KEY/.test(text), needsReading: (/NEEDS TRANSCRIPTION ((d+))/.exec(text) ?? [])[1] ?? 0 };
+}
+
 function review(args) {
   const C = cfg();
   const port = Number(args[args.indexOf("--port") + 1]) || 8765;
@@ -587,12 +595,18 @@ function review(args) {
         discard(patch, b.id); save(patch);
         return send(res, 200, { ok: true });
       }
+      if (req.method === "GET" && u.pathname === "/api/job") return send(res, 200, jobView());
       if (req.method === "POST" && (u.pathname === "/api/stage" || u.pathname === "/api/launch")) {
-        const cmd = u.pathname.slice(5), run = (c, a, cwd) => { const r = spawnSync(c, a, { cwd, encoding: "utf8", maxBuffer: 64e6, windowsHide: true }); return (r.stdout ?? "") + (r.stderr ?? ""); };
-        // launch (and a stage that applies picture-only items) rewrites the scripts, commits and pushes, and publishes to the website itself
-        const out = [run(process.execPath, [path.join(HERE, "patch.mjs"), cmd], ROOT)];
-        const text = out.join("").replace(/\x1b\[[0-9;]*m/g, "");
-        return send(res, 200, { output: text, needsKey: /NEEDS KEY/.test(text), needsReading: (/NEEDS TRANSCRIPTION \((\d+)\)/.exec(text) ?? [])[1] ?? 0 });
+        // runs in the background so the page can show progress: the page polls /api/job for the output so far
+        if (job?.running) return send(res, 409, { error: "Already running: " + job.cmd + "." });
+        const cmd = u.pathname.slice(5), t0 = Date.now();
+        job = { cmd, running: true, out: "", started: t0, last: t0 };
+        const child = spawn(process.execPath, [path.join(HERE, "patch.mjs"), cmd], { cwd: ROOT, windowsHide: true });
+        const add = (d) => { job.out += d; job.last = Date.now(); };
+        child.stdout.on("data", add); child.stderr.on("data", add);
+        child.on("error", (e) => { add("Could not start: " + e.message); job.running = false; });
+        child.on("close", (code) => { job.running = false; job.code = code; job.ended = Date.now(); });
+        return send(res, 200, jobView());
       }
       send(res, 404, "not found", "text/plain");
     } catch (e) { send(res, 500, { error: e.message }); }
