@@ -82,7 +82,26 @@ export async function publishSite(log = () => {}, { renames = {} } = {}) {
 
   log("Updating the game server's card pool...");
   try { ssh("cd /opt/tbld-forge && git pull --ff-only -q"); } catch (e) { log("The game server's pool was not updated: " + e.message); }
+  await restartGame(log);
   return missing.length;
+}
+
+/** Restarts the online game server so it loads the new pool; waits (up to 3 minutes) until no match is in progress. */
+export async function restartGame(log = () => {}) {
+  const health = "docker exec deploy-web-1 node -e " + JSON.stringify('fetch("http://game:8091/internal/health",{headers:{authorization:"Bearer "+process.env.GAME_SERVER_SECRET}}).then(async r=>console.log(await r.text())).catch(()=>console.log("down"))');
+  for (let i = 0; i < 18; i++) {
+    const h = ssh(health);
+    const m = /"matches":(\d+)/.exec(h);
+    if (!m || m[1] === "0") {
+      log("Restarting the game server so it uses the new cards...");
+      ssh("cd /opt/tumbledmtg/deploy && docker compose restart game");
+      return true;
+    }
+    if (i === 0) log("Waiting for " + m[1] + " game(s) in progress to end before restarting the game server...");
+    await new Promise((r) => setTimeout(r, 10000));
+  }
+  log("The game server was NOT restarted: games are still in progress. It loads the new cards at its next restart.");
+  return false;
 }
 
 /** Fetches the website's card list and returns what is missing or still listed. */
