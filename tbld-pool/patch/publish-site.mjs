@@ -43,6 +43,21 @@ export async function publishSite(log = () => {}, { renames = {} } = {}) {
   log("Connecting to the website's server...");
   ssh("test -d " + REMOTE);
 
+  log("Updating the website's card versions...");
+  const pw = ssh(`grep ^POSTGRES_PASSWORD= ${REMOTE}/.env | cut -d= -f2-`);
+  if (!pw) throw new Error("could not read the database password on the server");
+  const port = await freePort();
+  const tunnel = spawn("ssh", [...SSH, "-N", "-L", `${port}:localhost:5432`, HOST], { windowsHide: true, stdio: "ignore" });
+  try {
+    await new Promise((r) => setTimeout(r, 3000));
+    const rf = path.join(os.tmpdir(), `tbld-renames-${Date.now()}.json`); fs.writeFileSync(rf, JSON.stringify(renames));
+    const out = await run("npx", ["tsx", "--env-file-if-exists=.env", "scripts/import-cards.ts", "--cards", cardsJson, ...(Object.keys(renames).length ? ["--renames", rf] : []), "--pictures", path.join(FORGE, "forge-gui", "res", "tbld", "pics")], {
+      cwd: WEB, env: { ...process.env, DATABASE_URL: `postgres://tumbledmtg:${encodeURIComponent(pw)}@localhost:${port}/tumbledmtg`, PICTURES_DIR: picsDir },
+    });
+    log(out.trim().split(/\r?\n/).pop());
+  } finally { tunnel.kill(); }
+
+  // Pictures go up after the import: the import is what copies pictures that are new in this launch into picsDir.
   const have = new Set(ssh(`ls ${REMOTE}/pictures`).split(/\r?\n/).filter(Boolean));
   const missing = fs.readdirSync(picsDir).filter((f) => !have.has(f));
   if (missing.length) {
@@ -60,25 +75,17 @@ export async function publishSite(log = () => {}, { renames = {} } = {}) {
     } finally { fs.rmSync(list, { force: true }); }
   }
 
-  log("Updating the website's card versions...");
-  const pw = ssh(`grep ^POSTGRES_PASSWORD= ${REMOTE}/.env | cut -d= -f2-`);
-  if (!pw) throw new Error("could not read the database password on the server");
-  const port = await freePort();
-  const tunnel = spawn("ssh", [...SSH, "-N", "-L", `${port}:localhost:5432`, HOST], { windowsHide: true, stdio: "ignore" });
-  try {
-    await new Promise((r) => setTimeout(r, 3000));
-    const rf = path.join(os.tmpdir(), `tbld-renames-${Date.now()}.json`); fs.writeFileSync(rf, JSON.stringify(renames));
-    const out = await run("npx", ["tsx", "--env-file-if-exists=.env", "scripts/import-cards.ts", "--cards", cardsJson, ...(Object.keys(renames).length ? ["--renames", rf] : []), "--pictures", path.join(FORGE, "forge-gui", "res", "tbld", "pics")], {
-      cwd: WEB, env: { ...process.env, DATABASE_URL: `postgres://tumbledmtg:${encodeURIComponent(pw)}@localhost:${port}/tumbledmtg`, PICTURES_DIR: picsDir },
-    });
-    log(out.trim().split(/\r?\n/).pop());
-  } finally { tunnel.kill(); }
-
   log("Sending the card list...");
   ssh(`cp -n ${REMOTE}/data/cards.json ${REMOTE}/data/cards.json.bak-$(date +%Y%m%d) || true`);
   const r = spawnSync("scp", [...SSH, cardsJson, `${HOST}:${REMOTE}/data/cards.json.new`], { encoding: "utf8", windowsHide: true });
   if (r.status !== 0) throw new Error("card list upload failed: " + (r.stderr ?? "").slice(0, 300));
   ssh(`mv ${REMOTE}/data/cards.json.new ${REMOTE}/data/cards.json`);
+
+  const cards = JSON.parse(fs.readFileSync(cardsJson, "utf8")), cl = Array.isArray(cards) ? cards : cards.cards;
+  const wantHashes = new Set(cl.flatMap((c) => [c.picture, c.backFace?.picture, ...(c.basicVersions ?? []).map((v) => v.picture), ...(c.tokens ?? []).map((t) => t.picture)]).filter(Boolean));
+  const onServer = new Set(ssh(`ls ${REMOTE}/pictures`).split(/\r?\n/).filter(Boolean));
+  const gone = [...wantHashes].filter((h) => !onServer.has(h + ".png"));
+  if (gone.length) throw new Error(`${gone.length} picture(s) in the card list are not on the server: ${gone.slice(0, 5).join(", ")}`);
 
   log("Updating the game server's card pool...");
   try { ssh("cd /opt/tbld-forge && git pull --ff-only -q"); } catch (e) { log("The game server's pool was not updated: " + e.message); }

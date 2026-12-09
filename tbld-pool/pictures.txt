@@ -880,9 +880,9 @@ TBLD Forest25.jpg	CUSTOM/TBLD Forest25.png	4af0eed33a134f1c/jpeg90-375
 TBLD Forest26.jpg	CUSTOM/TBLD Forest26.png	37539806c026e865/jpeg90-375
 TBLD Forest27.jpg	CUSTOM/TBLD Forest27.png	34b0ac058eab42be/jpeg90-375
 TBLD Forest28.jpg	CUSTOM/TBLD Forest28.png	4ce97f49bf860691/jpeg90-375
-TBLD Forest29.jpg	CUSTOM/TBLD Forest29.png	8fdfdc6b30f07d63/jpeg90-375
+TBLD Forest29.jpg	Pictures/TBLD Forest29.png	ca54e89d33e05e2f/jpeg90-375
 TBLD Forest3.jpg	CUSTOM/TBLD Forest3.png	72c04b5ab1b1ad81/jpeg90-375
-TBLD Forest30.jpg	CUSTOM/TBLD Forest30.png	87bbbff51c6a6b5f/jpeg90-375
+TBLD Forest30.jpg	Pictures/TBLD Forest30.png	822871deb26a6e70/jpeg90-375
 TBLD Forest31.jpg	CUSTOM/TBLD Forest31.png	acd395e24f86b773/jpeg90-375
 TBLD Forest32.jpg	CUSTOM/TBLD Forest32.png	fd20b20f1ccb457f/jpeg90-375
 TBLD Forest33.jpg	CUSTOM/TBLD Forest33.png	fd20b20f1ccb457f/jpeg90-375
@@ -3051,6 +3051,7 @@ TBLD Wary Cliffrover.jpg	CUSTOM/TBLD Wary Cliffrover.png	aad9dc2f108d3de0/jpeg90
 TBLD Wash Ashore.jpg	CUSTOM/TBLD Wash Ashore.png	a91eb32383c4b57f/jpeg90-375
 TBLD Wastes.jpg	CUSTOM/TBLD Wastes.png	4687be652eca0e9b/jpeg90-375
 TBLD Wastes2.jpg	CUSTOM/TBLD Wastes2.png	937d4074bd9f5fe6/jpeg90-375
+TBLD Wastes3.jpg	Pictures/TBLD Wastes3.png	28b046ed03757d6c/jpeg90-375
 TBLD Watering Hole.jpg	CUSTOM/TBLD Watering Hole.png	31cc8194d993a45d/jpeg90-375
 TBLD Waterlogged Tomb.jpg	CUSTOM/TBLD Waterlogged Tomb.png	b9d93e1ac55bd1f8/jpeg90-375
 TBLD Watertrap Weaver.jpg	CUSTOM/TBLD Watertrap Weaver.png	0d14f931a7e5350e/jpeg90-375
