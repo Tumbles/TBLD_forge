@@ -53,6 +53,7 @@ TBLD Ambitions Cost.jpg	CUSTOM/TBLD Ambitions Cost.png	0bd2fe8f6945cfb6/jpeg90-3
 TBLD Amped Canine.jpg	Next Patch - Backup/TBLD Amped Canine.png	4e5c94e8a6d40876/jpeg90-375
 TBLD Anafenza the Foremost.jpg	CUSTOM/TBLD Anafenza the Foremost.png	5006a1a64a809130/jpeg90-375
 TBLD Anax and Cymede.jpg	CUSTOM/TBLD Anax and Cymede.png	9d3430c8efbfb6ec/jpeg90-375
+TBLD Ancestral Altar.jpg	Pictures/TBLD Ancestral Altar.png	5261064408adf2c3/jpeg90-375
 TBLD Ancestral Communion.jpg	Next Patch - Backup/TBLD Ancestral Communion.png	9d130a70ad3055db/jpeg90-375
 TBLD Ancestral Mask.jpg	CUSTOM/TBLD Ancestral Mask.png	4934559c6ff92e0c/jpeg90-375
 TBLD Ancestral Whispers.jpg	Pictures/TBLD Ancestral Whispers.png	9a729c3c0a4497fd/jpeg90-375
@@ -526,7 +527,7 @@ TBLD Cyclops Superconductor.jpg	CUSTOM/TBLD Cyclops Superconductor.png	db0426bbc
 TBLD Cynical Tutor.jpg	CUSTOM/TBLD Cynical Tutor.png	ed355cd882fd951f/jpeg90-375
 TBLD Cytoplastic Splice.jpg	CUSTOM/TBLD Cytoplastic Splice.png	7e96c6d3d5542ff0/jpeg90-375
 TBLD Dack Greatest Thief in the Multiverse.jpg	CUSTOM/TBLD Dack Greatest Thief in the Multiverse.png	d3eb8c527d4e697c/jpeg90-375
-TBLD Daggerdrome Imp.jpg	CUSTOM/TBLD Daggerdrome Imp.png	63d1ba089c636fdc/jpeg90-375
+TBLD Daggerdrome Imp.jpg	Pictures/TBLD Daggerdrome Imp.png	3d1dc06ef2899edb/jpeg90-375
 TBLD Dakra Isles.jpg	CUSTOM/TBLD Dakra Isles.png	84fc585215f43446/jpeg90-375
 TBLD Dakra Sea Seer.jpg	CUSTOM/TBLD Dakra Sea Seer.png	326ee3921fe2d4ad/jpeg90-375
 TBLD Damnable Pact.jpg	CUSTOM/TBLD Damnable Pact.png	aed207110f7ca04f/jpeg90-375
@@ -1123,7 +1124,7 @@ TBLD Goblin Packleader.jpg	CUSTOM/TBLD Goblin Packleader.png	78cf7992206602cc/jp
 TBLD Goblin Rally.jpg	CUSTOM/TBLD Goblin Rally.png	7294a287ec379487/jpeg90-375
 TBLD Goblin Reunion.jpg	Next Patch - Backup/TBLD Goblin Reunion.png	23fa4729b358e1be/jpeg90-375
 TBLD Goblin Rogue.jpg	CUSTOM/TBLD Goblin Rogue.png	c472a7d569604c38/jpeg90-375
-TBLD Goblin Sledder.jpg	CUSTOM/TBLD Goblin Sledder.png	2e6e6e6bfeb861ad/jpeg90-375
+TBLD Goblin Sledder.jpg	Pictures/TBLD Goblin Sledder.png	cd8b6e9f43062575/jpeg90-375
 TBLD Goblin Spymaster.jpg	CUSTOM/TBLD Goblin Spymaster.png	956185a917b24333/jpeg90-375
 TBLD Goblin Tomb Raider.jpg	CUSTOM/TBLD Goblin Tomb Raider.png	9c10ed837fde9848/jpeg90-375
 TBLD Goblin War Party.jpg	Next Patch - Backup/TBLD Goblin War Party.png	99ab6272bf90f3f2/jpeg90-375
@@ -1274,6 +1275,7 @@ TBLD Horribly Awry.jpg	CUSTOM/TBLD Horribly Awry.png	4d1fff44c8d461ac/jpeg90-375
 TBLD Hound of Griselbrand.jpg	CUSTOM/TBLD Hound of Griselbrand.png	e8537fc013eb1ede/jpeg90-375
 TBLD Hound of Ulamog.jpg	CUSTOM/TBLD Hound of Ulamog.png	b3dadc260bcd3744/jpeg90-375
 TBLD House Agent Rendezvous.jpg	CUSTOM/TBLD House Agent Rendezvous.png	f720bdee6f577f71/jpeg90-375
+TBLD House Operative Tactics.jpg	Pictures/TBLD House Operative Tactics.png	12355623fc3bb1d0/jpeg90-375
 TBLD Howl of the Horde.jpg	Next Patch - Backup/TBLD Howl of the Horde.png	76ebe9a14ee47c33/jpeg90-375
 TBLD Hullbreaker Horror.jpg	CUSTOM/TBLD Hullbreaker Horror.png	9ab19a21f1b5a139/jpeg90-375
 TBLD Human Knight.jpg	CUSTOM/TBLD Human Knight.png	6c6e1ad4d7470e7a/jpeg90-375
@@ -2324,7 +2326,7 @@ TBLD Remorseful Cleric.jpg	CUSTOM/TBLD Remorseful Cleric.png	f7944eec22649956/jp
 TBLD Render_Dust.jpg	Pictures/TBLD Render_Dust.png	cce62fe87152106c/jpeg90-375
 TBLD Renegade Tactics.jpg	CUSTOM/TBLD Renegade Tactics.png	a8b2411b9b3518e3/jpeg90-375
 TBLD Replicate Form.jpg	CUSTOM/TBLD Replicate Form.png	36e3ee42f5658c26/jpeg90-375
-TBLD Repulsion Wave.jpg	Next Patch - Backup/TBLD Repulsion Wave.png	f1adc78381cc20ff/jpeg90-375
+TBLD Repulsion Wave.jpg	Pictures/TBLD Repulsion Wave.png	e15ef79d46103cd7/jpeg90-375
 TBLD Rescind.jpg	CUSTOM/TBLD Rescind.png	31a329817298739f/jpeg90-375
 TBLD Resistance Is Futile.jpg	Pictures/TBLD Resistance Is Futile.png	b22f93d015c52799/jpeg90-375
 TBLD Resolute Archangel.jpg	CUSTOM/TBLD Resolute Archangel.png	e5e8e20899e1cb46/jpeg90-375

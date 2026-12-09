@@ -350,13 +350,25 @@ public class TbldDeckCards23Test extends TbldCardTest {
         lands("Island", 4, me);
         final Card a = creature("Woolly Thoctar", me);
         final Card b = creature("Ornithopter", me);
+        final Card c2 = creature("Greenweaver Druid", me);
         final Card idle = creature("Carrion Feeder", me);
-        toBlockers(a, b);
-        final int scry = me.getScryThisTurn();
+        toBlockers(a, b, c2);
+        final int drawn = me.getNumDrawnThisTurn();
         cast(hand("Repulsion Wave", me));
-        AssertJUnit.assertTrue("attackers returned", in(a, ZoneType.Hand) && in(b, ZoneType.Hand));
+        AssertJUnit.assertTrue("attackers returned", in(a, ZoneType.Hand) && in(b, ZoneType.Hand) && in(c2, ZoneType.Hand));
         AssertJUnit.assertTrue("the idle creature stays", in(idle, ZoneType.Battlefield));
-        AssertJUnit.assertEquals("scry 3", scry + 1, me.getScryThisTurn());
+        AssertJUnit.assertEquals("three returned: draw a card", drawn + 1, me.getNumDrawnThisTurn());
+
+        // fewer than three returned: no draw
+        newGame();
+        lands("Island", 4, me);
+        final Card x = creature("Woolly Thoctar", me);
+        final Card y = creature("Ornithopter", me);
+        toBlockers(x, y);
+        final int drawn2 = me.getNumDrawnThisTurn();
+        cast(hand("Repulsion Wave", me));
+        AssertJUnit.assertTrue("attackers returned", in(x, ZoneType.Hand) && in(y, ZoneType.Hand));
+        AssertJUnit.assertEquals("two returned: no draw", drawn2, me.getNumDrawnThisTurn());
 
         newGame();
         lands("Island", 5, me);

@@ -10,14 +10,6 @@ rarity=Rare
 color=W
 tags=CHANGED COUNTERSPELL ELF NEW
 
-[???]
-cost=UB
-type=Flash Sorcery
-text=Target creature gets -2/-0 this turn.\nTarget creature gets -0/-2 this turn.\nInvestigate (Create a Clue enchantment token with “2, Sacrifice this: Scan, then draw a card.”)
-rarity=Rare
-color=MUB
-tags=ADDED NEW
-
 [A Renegade Transcends Flesh]
 cost=RG
 type=Enchantment - Saga
@@ -449,6 +441,14 @@ text=First strike, vigilance\nHeroic — Whenever you cast a spell that targets 
 rarity=Uncommon
 color=MRW
 tags=CHANGED NEW
+
+[Ancestral Altar]
+cost=2UUU
+type=Artifact
+text=U, T, Sacrifice a creature: Draw three cards. Activate only during your turn.
+rarity=Rare
+color=U
+tags=ADDED NEW SACOUTLET
 
 [Ancestral Communion]
 cost=4UUU
@@ -3865,7 +3865,7 @@ tags=RAMP
 cost=B
 type=Creature - Devil
 pt=1/1
-text=Flying, lifelink\nThis can’t block.\nEncore 1B (1B, Exile this from your graveyard: For each opponent, create a token copy with haste that attacks them this turn if able. Sacrifice them at the next end step. Can’t be activated at flash speed.)
+text=Flying, lifelink\nThis can't block.\nEncore 1B (1B, Exile this from your graveyard: For each opponent, create a token copy that attacks that opponent this turn if able. They gain haste. Sacrifice them at the next end step. Can't be activated at flash speed.)
 rarity=Uncommon
 color=B
 
@@ -8992,6 +8992,14 @@ text=This enters tapped.\n1, T: Add UB.\n1UB, T: Target opponent reveals the top
 rarity=Rare
 color=MUB
 tags=CHANGED NEW UTILITY
+
+[House Operative Tactics]
+cost=UB
+type=Flash Sorcery
+text=Target creature gets -2/-0 this turn.\nTarget creature gets -0/-2 this turn.\nInvestigate (Create a Clue enchantment token with “2, Sacrifice this: Scan, then draw a card.”)
+rarity=Rare
+color=MUB
+tags=ADDED NEW
 
 [Howl of the Horde]
 cost=2R
@@ -16300,7 +16308,7 @@ color=MGU
 [Repulsion Wave]
 cost=3U
 type=Flash Sorcery
-text=Return all attacking creatures to their owner’s hand. Scry 3.\nForetell 2U (During your turn, you may pay 2 and exile this from your hand face down. Cast it on a later turn for its foretell cost.)
+text=Return all attacking creatures to their owner's hand. If three or more creatures were returned this way, draw a card.\nForetell 2U (During your turn, you may pay 2 and exile this card from your hand face down. Cast it on a later turn for its foretell cost.)
 rarity=Rare
 color=U
 tags=CHANGED NEW WIPE
@@ -17831,7 +17839,7 @@ tags=CHANGED NEW RAMP SPLIT TRON
 
 [Settled Precipice]
 type=Land - Mountain Plains
-text=(T: Add R or W.)\nWhen this enters, target opponent may draw a card. If they do, they exile a card from their hand at the next end step.\nDiscard this: Scry 2.
+text=(T: Add R or W.)\\nWhen this enters, target opponent may draw a card. If they do, they exile a card from their hand at the next end step.\\nDiscard this: Scry 2.
 rarity=Rare
 color=MWR
 tags=CHANGED NEW

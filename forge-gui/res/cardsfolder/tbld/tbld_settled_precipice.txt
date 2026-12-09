@@ -7,4 +7,4 @@ SVar:DBDelay:DB$ DelayedTrigger | Mode$ Phase | Phase$ End of Turn | ConditionDe
 SVar:TrigExile:DB$ ChangeZone | Origin$ Hand | Destination$ Exile | DefinedPlayer$ DelayTriggerRemembered | ChangeType$ Card | ChangeNum$ 1 | Hidden$ True | Mandatory$ True | IsCurse$ True
 SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
 A:AB$ Scry | Cost$ Discard<1/CARDNAME> | ActivationZone$ Hand | ScryNum$ 2 | SpellDescription$ Scry 2.
-Oracle:(T: Add R or W.)\nWhen this enters, target opponent may draw a card. If they do, they exile a card from their hand at the next end step.\nDiscard this: Scry 2.
+Oracle:(T: Add R or W.)\\nWhen this enters, target opponent may draw a card. If they do, they exile a card from their hand at the next end step.\\nDiscard this: Scry 2.
