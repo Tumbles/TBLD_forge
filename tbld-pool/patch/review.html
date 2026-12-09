@@ -132,9 +132,9 @@ function showJob(d, out) {
   const lines = (d.output || "").split("\n").filter((l) => l.trim()), last = lines[lines.length - 1] || "";
   outSummary(d.running ? lead.split("\n")[0] + (last ? ": " + last.slice(0, 110) : "") : lead.trim().split("\n")[0], false);
 }
-async function runAction(kind, btn, quiet) {
+async function runAction(kind, btn, quiet, attach) {
   const out = document.getElementById("out");
-  if (kind === "launch") {
+  if (kind === "launch" && !attach) {
     const n = state.items.filter((i) => i.approved).length;
     if (!n) return alert("Nothing is ticked, so there is nothing to launch.");
     if (!confirm("Launch " + n + " approved change" + (n === 1 ? "" : "s") + " now? This updates the cards on the website.")) return;
@@ -143,7 +143,7 @@ async function runAction(kind, btn, quiet) {
   btns.forEach((b) => (b.disabled = true)); const label = btn.textContent; btn.textContent = "Working…";
   document.getElementById("outwrap").style.display = "block"; outSummary("Starting…"); out.textContent = "Starting…";
   try {
-    let d = await (await fetch("/api/" + kind, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })).json();
+    let d = attach ? await (await fetch("/api/job")).json() : await (await fetch("/api/" + kind, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })).json();
     if (d.error) { out.textContent = d.error; outSummary(d.error, true); }
     else while (true) { showJob(d, out); if (!d.running) break; await sleep(1500); d = await (await fetch("/api/job")).json(); }
     await load(); checkKey();
@@ -372,6 +372,8 @@ async function load() {
 load();
 document.getElementById("stage").onclick = (e) => runAction("stage", e.target);
 document.getElementById("launch").onclick = (e) => runAction("launch", e.target);
+// a launch or stage already running (page reloaded, or started from another window): follow it instead of showing nothing
+fetch("/api/job").then((r) => r.json()).then((d) => { if (d.running) { staged = true; runAction(d.cmd, document.getElementById(d.cmd), false, true); } }).catch(() => {});
 </script>
 </body>
 </html>
