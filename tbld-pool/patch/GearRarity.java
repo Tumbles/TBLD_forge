@@ -54,7 +54,7 @@ public class GearRarity {
       double sc = W / 375.0;
       best = at(im, 333.2 * sc, 305.8 * sc, sc);
       double[] saga = at(im, 333 * sc, 455 * sc, sc), after = at(im, 333 * sc, 191 * sc, sc);
-      for (double[] alt : new double[][] { saga, after }) if (alt[0] >= 20 && alt[0] > best[0] + 30 && alt[0] > best[0]) best = alt;
+      for (double[] alt : new double[][] { saga, after }) if (alt[0] >= 10 && alt[0] > best[0] + 25 && alt[0] > best[0]) best = alt;
     }
     return best[0] <= -60 ? "unknown" : classify(best);
   }
