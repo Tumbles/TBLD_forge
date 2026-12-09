@@ -344,10 +344,17 @@ function manifest() {
 }
 const sha16 = (f) => crypto.createHash("sha1").update(fs.readFileSync(f)).digest("hex").slice(0, 16);
 
+/** Rarity from the picture's gear set symbol (black Common, silver Uncommon, gold Rare), or "" when it can't be read. */
+function gearRarity(img) {
+  const r = spawnSync("java", [path.join(HERE, "GearRarity.java"), img], { encoding: "utf8", windowsHide: true });
+  const v = (r.stdout ?? "").trim().split("	")[1];
+  return v === "Common" || v === "Uncommon" || v === "Rare" ? v : "";
+}
+
 /** Builds an item from a dropped picture and its transcription (null for a basic land, which needs none). */
 function fromImage(file, t, db, hash, mf) {
   if (t && typeof t.name === "string" && t.name.includes("*")) { // an asterisk in the printed title marks an uncommon; the stored name never has it
-    t = { ...t, name: t.name.replace(/\s*\*+\s*/g, " ").trim(), rarity: "Uncommon" };
+    t = { ...t, name: t.name.replace(/\s*\*+\s*/g, " ").trim(), rarity: "Uncommon", star: true };
   }
   const base = file.replace(IMG, "");
   const fileName = /^TBLD (.+)$/i.exec(base)?.[1]?.trim() ?? null;
@@ -386,6 +393,10 @@ function fromImage(file, t, db, hash, mf) {
     return { ...item, kind: "edit", oldName: hitOld.name, old: pick(hitOld), new: { ...nw, rarity: hitOld.rarity } };
   }
   if (close.length) flags.push(`The name is close to ${close.map((c) => `"${c}"`).join(", ")}. If this is an edit of one of them, put its name in "Matched to".`);
+  if (t.gear) {
+    if (nw.rarity && nw.rarity !== t.gear) flags.push(t.star ? `The name has an asterisk (Uncommon) but the gear says ${t.gear}. Using ${t.gear}.` : `The transcriber said ${nw.rarity}; the gear on the picture says ${t.gear}. Using ${t.gear}.`);
+    nw.rarity = t.gear;
+  }
   if (!nw.rarity) { nw.rarity = "Rare"; flags.push('Rarity not read: set to "Rare". Check it.'); }
   return { ...item, kind: "new", oldName: null, old: null, new: nw };
 }
@@ -442,6 +453,7 @@ async function stage(args = []) {
     if (exists(tj)) {
       try { t = JSON.parse(read(tj)); } catch (e) { say.push(`${f}.json is not valid JSON (${e.message})`); waiting.push(img); continue; }
     } else if (!basic) { waiting.push(img); continue; }
+    if (t && t.kind === "card") t.gear = gearRarity(img); // the set symbol's colour, read from the pixels, beats what the transcriber thought
     const hash = sha16(img), item = fromImage(f, t, db, hash, mf);
     if (item.kind === "edit" && item.name === item.oldName && !changedFields(item).length && mf.get(`tbld ${item.oldName}.jpg`.toLowerCase())?.hash === hash) {
       say.push(`${f}: unchanged (same picture and text as the pool), skipped`);
