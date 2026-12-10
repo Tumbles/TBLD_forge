@@ -78,6 +78,9 @@ const key = (n) => n.normalize("NFD").toLowerCase().replace(/[^a-z0-9]/g, "");
 const decode = (s) => s.replace(/&(#x[0-9a-fA-F]+|#\d+|amp|lt|gt|quot|apos);/g, (_, g) =>
   ({ amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" })[g] ?? String.fromCodePoint(g[1] === "x" ? parseInt(g.slice(2), 16) : parseInt(g.slice(1))));
 const encode = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+/** One apostrophe and one pair of quote marks everywhere (the pool's dominant forms), so straight versus curly never shows as a change. */
+const curly = (s) => (s ?? "").replace(/['`´‘]/g, "’").replace(/"([^"
+]*)"/g, "“$1”").replace(/"/g, "”");
 const normType = (t) => t.replace(/\t/g, " ").replace(/\s+[-—–]\s+/g, " - ").replace(/\s+/g, " ").trim();
 const normText = (t) => t.replace(/\r\n?/g, "\n").split("\n").map((l) => l.trimEnd()).join("\n").trim();
 const dropPunct = (n) => n.replace(/['’‘,]/g, "").replace(/\s+/g, " ").trim();
@@ -401,7 +404,7 @@ function fromImage(file, t, db, hash, mf) {
   else if (fileName && t.name && lev(key(fileName), key(dropPunct(t.name))) > 2) flags.push(`The picture says "${t.name}" but the file is called "${file}".`);
   if (t.confidence && t.confidence !== "high") flags.push(`Transcription confidence ${t.confidence}${t.notes ? ": " + t.notes : ""}. Check the text against the picture.`);
   else if (t.notes) flags.push(t.notes);
-  const nw = { cost: (t.cost ?? "").trim(), type: normType(t.type ?? ""), pt: (t.pt ?? "").trim(), text: normText(t.text ?? ""), rarity: "" };
+  const nw = { cost: (t.cost ?? "").trim(), type: normType(t.type ?? ""), pt: (t.pt ?? "").trim(), text: curly(normText(t.text ?? "")), rarity: "" };
   if (!nw.type) flags.push("No type line was read.");
   if (t.multi && hit && nw.cost.includes("//")) { // a half's small cost symbol is the part the transcriber misses most: keep the pool's cost for a half it left blank
     const was = hit.cost.split("//").map((x) => x.trim()), got = nw.cost.split("//").map((x) => x.trim());
