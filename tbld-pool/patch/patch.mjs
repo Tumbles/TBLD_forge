@@ -381,9 +381,7 @@ function combineFaces(t) {
 
 /** Builds an item from a dropped picture and its transcription (null for a basic land, which needs none). */
 function fromImage(file, t, db, hash, mf) {
-  if (t && typeof t.name === "string" && t.name.includes("*")) { // an asterisk in the printed title marks an uncommon; the stored name never has it
-    t = { ...t, name: t.name.replace(/\s*\*+\s*/g, " ").trim(), rarity: "Uncommon", star: true }; // a guess only; the gear decides when it can be read
-  }
+  if (t && typeof t.name === "string" && t.name.includes("*")) t = { ...t, name: t.name.replace(/\s*\*+\s*/g, " ").trim() }; // the stored name never has the asterisk; it says nothing about rarity (commons can have one)
   const base = file.replace(IMG, "");
   const fileName = /^TBLD (.+)$/i.exec(base)?.[1]?.trim() ?? null;
   const flags = [];
@@ -403,7 +401,7 @@ function fromImage(file, t, db, hash, mf) {
   else if (fileName && t.name && lev(key(fileName), key(dropPunct(t.name))) > 2) flags.push(`The picture says "${t.name}" but the file is called "${file}".`);
   if (t.confidence && t.confidence !== "high") flags.push(`Transcription confidence ${t.confidence}${t.notes ? ": " + t.notes : ""}. Check the text against the picture.`);
   else if (t.notes) flags.push(t.notes);
-  const nw = { cost: (t.cost ?? "").trim(), type: normType(t.type ?? ""), pt: (t.pt ?? "").trim(), text: normText(t.text ?? ""), rarity: (t.rarity ?? "").trim() };
+  const nw = { cost: (t.cost ?? "").trim(), type: normType(t.type ?? ""), pt: (t.pt ?? "").trim(), text: normText(t.text ?? ""), rarity: "" };
   if (!nw.type) flags.push("No type line was read.");
   if (t.multi && hit && nw.cost.includes("//")) { // a half's small cost symbol is the part the transcriber misses most: keep the pool's cost for a half it left blank
     const was = hit.cost.split("//").map((x) => x.trim()), got = nw.cost.split("//").map((x) => x.trim());
@@ -427,11 +425,9 @@ function fromImage(file, t, db, hash, mf) {
     return { ...item, kind: "edit", oldName: hitOld.name, old: pick(hitOld), new: { ...nw, rarity: hitOld.rarity } };
   }
   if (close.length) flags.push(`The name is close to ${close.map((c) => `"${c}"`).join(", ")}. If this is an edit of one of them, put its name in "Matched to".`);
-  if (t.gear) { // the gear's colour is the rarity; an asterisk is not (a common keeps one when its only change from the real card is the type line)
-    if (nw.rarity && nw.rarity !== t.gear && !t.star) flags.push(`The transcriber said ${nw.rarity}; the gear on the picture says ${t.gear}. Using ${t.gear}.`);
-    nw.rarity = t.gear;
-  } else if (t.star) flags.push("The name has an asterisk but the gear couldn't be read: set to Uncommon. Check it (a common can have one too).");
-  if (!nw.rarity) { nw.rarity = "Rare"; flags.push('Rarity not read: set to "Rare". Check it.'); }
+  // Rarity comes only from the colour of the gear (set symbol) on the picture; the transcriber is not asked for it.
+  if (t.gear) nw.rarity = t.gear;
+  else { nw.rarity = "Rare"; flags.push("Couldn't read the rarity from the gear on the picture. It is set to Rare for now: pick the right rarity on this card."); }
   return { ...item, kind: "new", oldName: null, old: null, new: nw };
 }
 
