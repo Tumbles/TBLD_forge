@@ -1418,7 +1418,7 @@ TBLD Island63.jpg	Next Patch - Backup/TBLD Island63.png	215c4399755ef3c5/jpeg90-
 TBLD Island64.jpg	CUSTOM/TBLD Island64.png	91228fcc3fd29666/jpeg90-375
 TBLD Island65.jpg	CUSTOM/TBLD Island65.png	9c3f3881fc96c055/jpeg90-375
 TBLD Island66.jpg	CUSTOM/TBLD Island66.png	b734facf9dd65270/jpeg90-375
-TBLD Island67.jpg	CUSTOM/TBLD Island67.png	b5b876eaf3938d34/jpeg90-375
+TBLD Island67.jpg	Pictures/TBLD Island67.png	7afedbf99baa3829/jpeg90-375
 TBLD Island68.jpg	CUSTOM/TBLD Island68.png	3c2b74ecd06f5732/jpeg90-375
 TBLD Island69.jpg	CUSTOM/TBLD Island69.png	99b2487352ac1ede/jpeg90-375
 TBLD Island7.jpg	CUSTOM/TBLD Island7.png	5da2cb666bdd0e37/jpeg90-375
