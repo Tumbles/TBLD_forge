@@ -79,8 +79,7 @@ const decode = (s) => s.replace(/&(#x[0-9a-fA-F]+|#\d+|amp|lt|gt|quot|apos);/g, 
   ({ amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" })[g] ?? String.fromCodePoint(g[1] === "x" ? parseInt(g.slice(2), 16) : parseInt(g.slice(1))));
 const encode = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 /** One apostrophe and one pair of quote marks everywhere (the pool's dominant forms), so straight versus curly never shows as a change. */
-const curly = (s) => (s ?? "").replace(/['`´‘]/g, "’").replace(/"([^"
-]*)"/g, "“$1”").replace(/"/g, "”");
+const curly = (s) => (s ?? "").replace(/['`´‘]/g, "’").replace(/"([^"\n]*)"/g, "“$1”").replace(/"/g, "”");
 const normType = (t) => t.replace(/\t/g, " ").replace(/\s+[-—–]\s+/g, " - ").replace(/\s+/g, " ").trim();
 const normText = (t) => t.replace(/\r\n?/g, "\n").split("\n").map((l) => l.trimEnd()).join("\n").trim();
 const dropPunct = (n) => n.replace(/['’‘,]/g, "").replace(/\s+/g, " ").trim();
