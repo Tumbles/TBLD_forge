@@ -605,7 +605,10 @@ function rematch(it, target, db) {
   else {
     const hit = db.find(target);
     if (!hit) throw new Error(`No card called "${target}".`);
-    it.kind = "edit"; it.oldName = hit.name; it.name = hit.name; it.old = pick(hit); it.new.rarity = it.gear || hit.rarity; // renaming is a separate step: edit the name
+    // Matching a new card (a picture) to an existing card with another name replaces it: the card is renamed to the picture's name
+    // (Brett, 2026-12-10: Quest Key replaces Key of Quests). Matching an item already matched keeps the old behaviour.
+    const wasNew = it.kind === "new";
+    it.kind = "edit"; it.oldName = hit.name; if (!wasNew || !it.name) it.name = hit.name; it.old = pick(hit); it.new.rarity = it.gear || hit.rarity;
   }
   it.key = itemKey(it);
 }
