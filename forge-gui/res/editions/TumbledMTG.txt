@@ -1877,7 +1877,6 @@ Type=Custom_Set
 1912 R Judicious Refutation
 1913 R Jund Ascendancy
 1914 R Kanokai the Deep Blood
-1915 R Key of Quests
 1916 R Kings Guard
 1917 R Kingsroad Tavern
 1918 R Kirishikis Handmaiden

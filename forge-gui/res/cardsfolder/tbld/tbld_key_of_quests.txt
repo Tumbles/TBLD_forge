@@ -1,5 +1,0 @@
-Name:Key of Quests
-ManaCost:0
-Types:Artifact
-A:AB$ Untap | Cost$ 2 T | ValidTgts$ Permanent | TgtPrompt$ Select target permanent | SpellDescription$ Untap target permanent.
-Oracle:2, T: Untap target permanent.

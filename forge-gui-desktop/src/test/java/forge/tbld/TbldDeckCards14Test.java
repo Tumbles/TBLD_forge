@@ -44,7 +44,6 @@ public class TbldDeckCards14Test extends TbldCardTest {
             "Judicious Refutation",
             "Jund Ascendancy",
             "Kanokai the Deep Blood",
-            "Key of Quests",
             "Kings Guard",
             "Kingsroad Tavern",
             "Kirishikis Handmaiden",
@@ -721,33 +720,6 @@ public class TbldDeckCards14Test extends TbldCardTest {
         choices(me).confirm = false;
         cast(hand("Kanokai the Deep Blood", me));
         AssertJUnit.assertTrue("declined", in(elf2, ZoneType.Graveyard));
-    }
-
-    @Test
-    public void keyOfQuests() {
-        newGame();
-        lands("Island", 2, me);
-        final Card key = creature("Key of Quests", me);
-        AssertJUnit.assertEquals(0, current(key).getCMC());
-        final Card elf = creature("Arbor Elf", me);
-        elf.tap(true, null, null);
-        activate(key, "Untap target", current(elf));
-        AssertJUnit.assertFalse("untapped", current(elf).isTapped());
-        AssertJUnit.assertEquals("2", 2, tapped(me));
-        AssertJUnit.assertTrue(current(key).isTapped());
-        // any permanent
-        newGame();
-        lands("Island", 2, me);
-        final Card key2 = creature("Key of Quests", me);
-        final Card land = me.getCardsIn(ZoneType.Battlefield).stream().filter(Card::isLand).findFirst().get();
-        final Card other = me.getCardsIn(ZoneType.Battlefield).stream().filter(c -> c.isLand() && c != land).findFirst().get();
-        other.setTapped(false);
-        land.setTapped(false);
-        // tap the key's payment lands, untap a third land
-        final Card third = creature("Ornithopter", opp);
-        third.tap(true, null, null);
-        activate(key2, "Untap target", current(third));
-        AssertJUnit.assertFalse("a permanent of theirs too", current(third).isTapped());
     }
 
     @Test

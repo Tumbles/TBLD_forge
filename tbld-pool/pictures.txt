@@ -1481,7 +1481,6 @@ TBLD Karoo.jpg	CUSTOM/TBLD Karoo.png	f6644a2605662f86/jpeg90-375
 TBLD Kavu Climber.jpg	CUSTOM/TBLD Kavu Climber.png	51f5ac19b45419b6/jpeg90-375
 TBLD Keeper of Antiquities.jpg	CUSTOM/TBLD Keeper of Antiquities.png	b79f8ceeae62d060/jpeg90-375
 TBLD Kessig Forgemaster.jpg	CUSTOM/TBLD Kessig Forgemaster.png	4a649f603cb99f73/jpeg90-375
-TBLD Key of Quests.jpg	Next Patch - Backup/TBLD Key of Quests.png	0aefb6eee5f6a539/jpeg90-375
 TBLD Kheru Temple.jpg	CUSTOM/TBLD Kheru Temple.png	8efbd91ae37fbd89/jpeg90-375
 TBLD Kiki-Jiki Mirror Breaker.jpg	CUSTOM/TBLD Kiki-Jiki Mirror Breaker.png	f10fb6f620a671f6/jpeg90-375
 TBLD Kiln Fiend.jpg	CUSTOM/TBLD Kiln Fiend.png	4de17d724fe486ea/jpeg90-375

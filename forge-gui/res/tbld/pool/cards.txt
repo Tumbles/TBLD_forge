@@ -10351,14 +10351,6 @@ tags=WEREWOLF
 layout=double-faced
 back=Flameheart Werewolf
 
-[Key of Quests]
-cost=0
-type=Artifact
-text=2, T: Untap target permanent.
-rarity=Rare
-color=C
-tags=ADDED NEW
-
 [Kheru Temple]
 type=Land // Flash Sorcery
 text=When this enters, it doesn't untap during your next untap step.\nT: Add B.\n---\nTarget player draws X cards and loses X life.
@@ -15720,7 +15712,8 @@ cost=0
 type=Artifact
 text=2, T: Untap target permanent.
 rarity=Rare
-tags=ADDED NEW
+color=C
+tags=ADDED CHANGED NEW
 
 [Questing Druid]
 cost=4GG // G
