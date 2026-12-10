@@ -578,7 +578,7 @@ Type=Custom_Set
 579 U Arborback Stomper
 580 U Archweaver
 581 U Aspect of Hydra
-583 C Avenger of Zendikar
+583 U Avenger of Zendikar
 584 U Birthing Hulk
 585 U Blisterpod
 586 U Blossoming Defense
@@ -2640,6 +2640,7 @@ Type=Custom_Set
 2679 R Ancestral Altar
 2680 R House Operative Tactics
 2681 R Turn of the Glass
+2682 R Quest Key
 F1 L Forest
 F2 L Forest
 F3 L Forest

@@ -119,7 +119,7 @@ TBLD Ashling the Pilgrim.jpg	CUSTOM/TBLD Ashling the Pilgrim.png	a5250486276632f
 TBLD Ashmaw Tyrant.jpg	CUSTOM/TBLD Ashmaw Tyrant.png	9f42f97d5bb04f93/jpeg90-375
 TBLD Aspect of Hydra.jpg	CUSTOM/TBLD Aspect of Hydra.png	d92988a003116ac8/jpeg90-375
 TBLD Assassin Squad Ambush.jpg	CUSTOM/TBLD Assassin Squad Ambush.png	e61a5083d6ae4d7d/jpeg90-375
-TBLD Assault Strobe.jpg	CUSTOM/TBLD Assault Strobe.png	bc1a292223502eb6/jpeg90-375
+TBLD Assault Strobe.jpg	Pictures/TBLD Assault Strobe.png	45c00893136ab952/jpeg90-375
 TBLD Assembly-Worker.jpg	CUSTOM/TBLD Assembly-Worker.png	7e27a5f34caaf0f3/jpeg90-375
 TBLD Assimilator Slime.jpg	CUSTOM/TBLD Assimilator Slime.png	b754579362a84223/jpeg90-375
 TBLD Astral Cornucopia.jpg	Next Patch - Backup/TBLD Astral Cornucopia.png	4843e6708b871f2b/jpeg90-375
@@ -144,7 +144,7 @@ TBLD Autumnal Veil.jpg	CUSTOM/TBLD Autumnal Veil.png	21c9786c60281d03/jpeg90-375
 TBLD Avacyn Hope of Innistrad.jpg	CUSTOM/TBLD Avacyn Hope of Innistrad.png	faee6943f9042bf8/jpeg90-375
 TBLD Avacyns Memorial.jpg	CUSTOM/TBLD Avacyns Memorial.png	7b7dda32b0f311b5/jpeg90-375
 TBLD Aven Squire.jpg	CUSTOM/TBLD Aven Squire.png	eda02bc838425098/jpeg90-375
-TBLD Avenger of Zendikar.jpg	CUSTOM/TBLD Avenger of Zendikar.png	ddbe9e0886fe25ad/jpeg90-375
+TBLD Avenger of Zendikar.jpg	Pictures/TBLD Avenger of Zendikar.png	1e51f7ab1fad5507/jpeg90-375
 TBLD Axe of the Rime.jpg	Next Patch - Backup/TBLD Axe of the Rime.png	5945681ebbfd6d25/jpeg90-375
 TBLD Axis of Mortality.jpg	CUSTOM/TBLD Axis of Mortality.png	24a088bb07f02520/jpeg90-375
 TBLD Azorius Chancery.jpg	Next Patch - Backup/TBLD Azorius Chancery.png	5bba62eefb0dea6b/jpeg90-375
@@ -341,7 +341,7 @@ TBLD Carapace Forger.jpg	CUSTOM/TBLD Carapace Forger.png	3c3d66d7b6775eb2/jpeg90
 TBLD Careening Mine Cart.jpg	Next Patch - Backup/TBLD Careening Mine Cart.png	d8dce0a83e6d35ac/jpeg90-375
 TBLD Carnarium Guildmage.jpg	CUSTOM/TBLD Carnarium Guildmage.png	c596d8000bc0e814/jpeg90-375
 TBLD Carnivorous Coppice.jpg	Pictures/TBLD Carnivorous Coppice.png	c5de37b125bd175d/jpeg90-375
-TBLD Carrion Feeder.jpg	CUSTOM/TBLD Carrion Feeder.png	1be193c19b869c39/jpeg90-375
+TBLD Carrion Feeder.jpg	Pictures/TBLD Carrion Feeder.png	1d25371354fc7c8c/jpeg90-375
 TBLD Cast Through Time.jpg	CUSTOM/TBLD Cast Through Time.png	fc9c785a11b18106/jpeg90-375
 TBLD Casualties of War.jpg	CUSTOM/TBLD Casualties of War.png	6b87e7a839cdbe6a/jpeg90-375
 TBLD Cat Warrior.jpg	CUSTOM/TBLD Cat Warrior.png	1a007272494009b5/jpeg90-375
@@ -2246,6 +2246,7 @@ TBLD Quasiduplicate.jpg	CUSTOM/TBLD Quasiduplicate.png	b148eacfebbd4efc/jpeg90-3
 TBLD Queen of the Hive.jpg	CUSTOM/TBLD Queen of the Hive.png	061bad3b76c70c32/jpeg90-375
 TBLD Queens Agent.jpg	CUSTOM/TBLD Queens Agent.png	3bd4e128a5ad583e/jpeg90-375
 TBLD Quell the Fierce.jpg	Next Patch - Backup/TBLD Quell the Fierce.png	ace6043436d43061/jpeg90-375
+TBLD Quest Key.jpg	Pictures/TBLD Quest Key.png	6c6286b6aad6603f/jpeg90-375
 TBLD Questing Druid.jpg	CUSTOM/TBLD Questing Druid.png	c3e0d132863fc68e/jpeg90-375
 TBLD Quicken.jpg	CUSTOM/TBLD Quicken.png	c4bcab4b93e70451/jpeg90-375
 TBLD Quiet Reprieve.jpg	CUSTOM/TBLD Quiet Reprieve.png	84c0ae00c739b54a/jpeg90-375

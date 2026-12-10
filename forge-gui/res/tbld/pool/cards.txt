@@ -941,9 +941,10 @@ color=B
 [Assault Strobe]
 cost=R
 type=Sorcery
-text=Strive - This costs 2R more for each target beyond the first.\nAny number of target creatures each gain double strike this turn.
+text=Any number of target creatures each gain double strike this turn.\nCycling 2 (2, Discard this: Draw a card.)
 rarity=Uncommon
 color=R
+tags=CHANGED NEW
 
 [Assimilator Slime]
 cost=B
@@ -1138,11 +1139,11 @@ color=W
 [Avenger of Zendikar]
 cost=5GG
 type=Creature - Elemental
-pt=5/5
-text=When this enters, create a 0/1 green Plant creature token for each land you control.\nLandfall - Whenever a land enters under your control, you may put a +1/+1 counter on each Plant creature you control.
-rarity=Common
+pt=4/4
+text=When this enters, create a 0/1 green Plant token for each land you control.\nLandfall — Whenever a land enters under your control, you may put a +1/+1 counter on each Plant creature you control.
+rarity=Uncommon
 color=G
-tags=PLUSCOUNTER PLANT
+tags=CHANGED NEW PLANT PLUSCOUNTER
 
 [Axe of the Rime]
 cost=2
@@ -2601,10 +2602,10 @@ tags=CHANGED NEW PLUSCOUNTER
 cost=B
 type=Creature - Zombie
 pt=1/1
-text=This cant block.\nSacrifice a creature: Put a +1/+1 counter on this.
+text=This can’t block.\nSacrifice a creature: Put a +1/+1 counter on this.
 rarity=Common
 color=B
-tags=ZOMBIE SACOUTLET PLUSCOUNTER
+tags=PLUSCOUNTER SACOUTLET ZOMBIE
 
 [Cast Through Time]
 cost=2UUU
@@ -15713,6 +15714,13 @@ text=Counter target red or green spell unless its controller pays 2.
 rarity=Rare
 color=U
 tags=ADDED NEW COUNTERSPELL
+
+[Quest Key]
+cost=0
+type=Artifact
+text=2, T: Untap target permanent.
+rarity=Rare
+tags=ADDED NEW
 
 [Questing Druid]
 cost=4GG // G

@@ -20,7 +20,7 @@ public class TbldDeckCards33Test extends TbldCardTest {
     /** The cards whose abilities this test plays. */
     public static final List<String> VERIFIED = List.of(
             "Ancestral Altar", "Encase in Ice", "Harmless Offering", "House Operative Tactics",
-            "Live Long and Prosper", "Resistance Is Futile", "Rules of Acquisition");
+            "Live Long and Prosper", "Quest Key", "Resistance Is Futile", "Rules of Acquisition");
 
     private static boolean isClue(final Card c) {
         return c.getType().hasSubtype("Clue") && c.isEnchantment();
@@ -145,6 +145,22 @@ public class TbldDeckCards33Test extends TbldCardTest {
         AssertJUnit.assertEquals("drew as many cards as were in hand", inHand * 2, count(me, ZoneType.Hand));
         AssertJUnit.assertTrue("no maximum hand size", me.isUnlimitedHandSize());
         AssertJUnit.assertEquals("opponent untouched", 20, opp.getLife());
+    }
+
+    @Test
+    public void questKey() {
+        // 2, T: Untap target permanent.
+        newGame();
+        final Card key = enter("Quest Key", me);
+        lands("Island", 2, me);
+        final Card tapped = creature("Woolly Thoctar", me);
+        tapped.setTapped(true);
+        final SpellAbility sa = ability(current(key), "Untap target permanent");
+        sa.setActivatingPlayer(me);
+        AssertJUnit.assertTrue("any permanent is a legal target", sa.canTarget(current(tapped)));
+        activate(current(key), "Untap target permanent", tapped);
+        AssertJUnit.assertFalse("untapped the target", current(tapped).isTapped());
+        AssertJUnit.assertTrue("Quest Key is tapped for the cost", current(key).isTapped());
     }
 
     @Test
