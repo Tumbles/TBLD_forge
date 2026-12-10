@@ -39,6 +39,7 @@ const DECKS = path.join(ROOT, "forge-gui-desktop/src/main/java/forge/tbld/server
 const CORRECTIONS = process.env.TBLD_CORRECTIONS || path.join(ROOT, "tbld-pool/corrections.txt"); // the env overrides are for tests
 const RECORDS = process.env.TBLD_RECORDS || path.join(ROOT, "tbld-pool/patches");
 const EDIT_FIELDS = ["cost", "type", "pt", "text"];
+const RARITIES = ["Common", "Uncommon", "Rare"];
 const IMG = /\.(png|jpe?g)$/i;
 const BASIC = /^(Plains|Island|Swamp|Mountain|Forest|Wastes)(\d*)$/i;
 const BASIC_COLOR = { plains: "W", island: "U", swamp: "B", mountain: "R", forest: "G", wastes: "" };
@@ -226,7 +227,8 @@ function applyToPool(cards, tokens, it) {
     if (f === "cost" && colorLetters(cur.f.color) === colorLetters(cur.f.cost)) cur.f.color = newColor(cur.f.color, it.new.cost, it.new.type, it.new.text);
     cur.f[f] = f === "type" ? normType(it.new.type ?? "") : f === "text" ? normText(it.new.text ?? "") : (it.new[f] ?? "").trim();
   }
-  if (changedFields(it).length) { autoTag(cur, false); cur.f.tags = markNewChanged(cur.f.tags, before, { cost: cur.f.cost ?? "", type: cur.f.type ?? "", pt: cur.f.pt ?? "", text: cur.f.text ?? "" }); }
+  if (changedFields(it).some((f) => f !== "rarity")) { autoTag(cur, false); cur.f.tags = markNewChanged(cur.f.tags, before, { cost: cur.f.cost ?? "", type: cur.f.type ?? "", pt: cur.f.pt ?? "", text: cur.f.text ?? "" }); }
+  if (it.new.rarity && norm.rarity(it.new.rarity) !== norm.rarity(cur.f.rarity ?? "")) cur.f.rarity = it.new.rarity.trim();
   if (it.name !== it.oldName) {
     if (cards.has(lc(it.name)) && lc(it.name) !== lc(it.oldName)) throw new Error(`renaming to "${it.name}" collides with an existing card`);
     cards.delete(lc(cur.name));
@@ -245,7 +247,7 @@ function verifyPoolItem(it, cards) {
   if (it.kind === "remove") return cards.has(it.oldName.toLowerCase()) ? "still in the card list" : null;
   const e = cards.get(it.name.toLowerCase());
   if (!e) return "not found after the change";
-  for (const f of [...EDIT_FIELDS, ...(it.kind === "new" ? ["rarity"] : [])]) if (norm[f](e.f[f] ?? "") !== norm[f](it.new[f])) return `${f} reads "${e.f[f] ?? ""}" after the change`;
+  for (const f of [...EDIT_FIELDS, ...(it.kind === "new" || it.new.rarity ? ["rarity"] : [])]) if (norm[f](e.f[f] ?? "") !== norm[f](it.new[f])) return `${f} reads "${e.f[f] ?? ""}" after the change`;
   return null;
 }
 
@@ -272,8 +274,25 @@ function nextArchiveId() {
 }
 function loadPatch() {
   const C = cfg();
-  if (exists(C.file)) return JSON.parse(read(C.file));
+  if (exists(C.file)) {
+    const patch = JSON.parse(read(C.file));
+    backfillGear(patch, C);
+    return patch;
+  }
   return { id: nextArchiveId(), created: today(), nextId: 1, items: [], dropCorrections: [] };
+}
+/** Items staged before the gear was read into the item get it now (once): the gear sets the rarity, and a card whose rarity changes needs approving again. */
+function backfillGear(patch, C) {
+  let dirty = false;
+  for (const it of patch.items) {
+    if (it.gear !== undefined || !it.image || (it.kind !== "edit" && it.kind !== "new") || it.basic || !it.new) continue;
+    const img = path.join(C.pending, it.image);
+    if (!exists(img)) continue;
+    it.gear = gearRarity(img); dirty = true;
+    if (!it.gear) { it.flags = [...(it.flags ?? []), it.kind === "new" ? "Couldn't read the rarity from the gear on the picture. Check the rarity." : "Couldn't read the rarity from the gear on the picture, so the rarity stays as the site has it. Check it."]; continue; }
+    if (norm.rarity(it.new.rarity) !== norm.rarity(it.gear)) { it.new.rarity = it.gear; it.approved = false; }
+  }
+  if (dirty) save(patch);
 }
 function save(patch) {
   mkdir(cfg().pending);
@@ -301,6 +320,7 @@ function predicted(it, c) {
 const changedFields = (it) => {
   if (it.kind !== "edit" || !it.old || !it.new) return [];
   const out = EDIT_FIELDS.filter((f) => norm[f](it.new[f]) !== norm[f](it.old[f]));
+  if (it.new.rarity && norm.rarity(it.new.rarity) !== norm.rarity(it.old.rarity)) out.push("rarity"); // from the gear on the picture, or Brett's pick
   if (it.name !== it.oldName) out.unshift("name");
   return out;
 };
@@ -415,8 +435,9 @@ function fromImage(file, t, db, hash, mf) {
     if (t.multi && !isMulti(hit)) flags.push("The pool has this card as a single-faced card, but the picture has two halves. Check that it is the right card.");
     const old = pick(hit);
     for (const f of EDIT_FIELDS) if (norm[f](nw[f]) === norm[f](old[f])) nw[f] = old[f]; // formatting-only differences are not edits
-    nw.rarity = old.rarity;
-    return { ...item, kind: "edit", name: hit.name, oldName: hit.name, old, new: nw };
+    nw.rarity = t.gear || old.rarity; // the gear alone decides; unreadable gear leaves the card's rarity as it is
+    if (!t.gear) flags.push(`Couldn't read the rarity from the gear on the picture, so the rarity stays ${old.rarity || "as it is"}. Check it against the picture.`);
+    return { ...item, kind: "edit", name: hit.name, oldName: hit.name, old, gear: t.gear || "", new: nw };
   }
   const { strong, close } = near(db, name, nw);
   const sameArt = hash && [...mf.values()].filter((v) => v.hash === hash).map((v) => v.target.slice(5, -4));
@@ -424,13 +445,14 @@ function fromImage(file, t, db, hash, mf) {
   if (strong.length) {
     flags.push(`Same cost, type, P/T and text as "${strong[0]}", so this is treated as an edit of it (a rename, or new art). If it is a different card, clear "Matched to".`);
     const hitOld = db.find(strong[0]);
-    return { ...item, kind: "edit", oldName: hitOld.name, old: pick(hitOld), new: { ...nw, rarity: hitOld.rarity } };
+    if (!t.gear) flags.push(`Couldn't read the rarity from the gear on the picture, so the rarity stays ${hitOld.rarity || "as it is"}. Check it against the picture.`);
+    return { ...item, kind: "edit", oldName: hitOld.name, old: pick(hitOld), gear: t.gear || "", new: { ...nw, rarity: t.gear || hitOld.rarity } };
   }
   if (close.length) flags.push(`The name is close to ${close.map((c) => `"${c}"`).join(", ")}. If this is an edit of one of them, put its name in "Matched to".`);
   // Rarity comes only from the colour of the gear (set symbol) on the picture; the transcriber is not asked for it.
   if (t.gear) nw.rarity = t.gear;
-  else { nw.rarity = "Rare"; flags.push("Couldn't read the rarity from the gear on the picture. It is set to Rare for now: pick the right rarity on this card."); }
-  return { ...item, kind: "new", oldName: null, old: null, new: nw };
+  else flags.push("Couldn't read the rarity from the gear on the picture. Pick the rarity on this card before approving it.");
+  return { ...item, kind: "new", oldName: null, old: null, gear: t.gear || "", new: nw };
 }
 
 function stageRemovals(patch, db, names) {
@@ -571,6 +593,7 @@ function enrich(it, db, trace, items = []) {
   if (it.kind === "new" && other) out.problems.push(`A card called "${other.name}" already exists. If this is an edit of it, put its name in "Matched to".`);
   if (it.kind === "edit" && it.name !== it.oldName && other && other.name !== it.oldName) out.problems.push(`Renaming to "${it.name}" collides with an existing card.`);
   if (it.kind === "new" && !it.new.type) out.problems.push("A new card needs a type line.");
+  if ((it.kind === "new" || it.kind === "edit") && !it.basic && !it.new.rarity) out.problems.push("Pick a rarity.");
   if (it.oldName && !db.find(it.oldName)) out.problems.push(`"${it.oldName}" is no longer in the card list.`);
   out.picName = [it.oldName, it.name].find((n) => n && exists(path.join(POOL_PICS, `TBLD ${n}.jpg`))) ?? null; // the picture the pool has now
   out.trace = it.oldName && (it.kind === "remove" || out.changed.length) ? trace(it.oldName) : [];
@@ -578,11 +601,11 @@ function enrich(it, db, trace, items = []) {
 }
 
 function rematch(it, target, db) {
-  if (!target) { it.kind = "new"; it.oldName = null; it.old = null; it.new.rarity ||= "Rare"; }
+  if (!target) { it.kind = "new"; it.oldName = null; it.old = null; it.new.rarity = it.gear || it.new.rarity || ""; }
   else {
     const hit = db.find(target);
     if (!hit) throw new Error(`No card called "${target}".`);
-    it.kind = "edit"; it.oldName = hit.name; it.name = hit.name; it.old = pick(hit); it.new.rarity = hit.rarity; // renaming is a separate step: edit the name
+    it.kind = "edit"; it.oldName = hit.name; it.name = hit.name; it.old = pick(hit); it.new.rarity = it.gear || hit.rarity; // renaming is a separate step: edit the name
   }
   it.key = itemKey(it);
 }
@@ -796,6 +819,7 @@ function applyItem(xml, it, eol, db) {
       if (tag(b, "cmc").trim() === String(cmcOf(cur.cost))) b = setTag(b, "cmc", String(cmcOf(it.new.cost)), eol);
     }
   }
+  if (it.new.rarity && norm.rarity(it.new.rarity) !== norm.rarity(cur.rarity)) b = setTag(b, "rarity", it.new.rarity.trim(), eol);
   if (it.name !== it.oldName) {
     b = b.replace(/<name>[\s\S]*?<\/name>/, () => `<name>TBLD ${encode(it.name)}</name>`)
       .replace(/picURL="\/TBLD [^"]*\.full\.jpg"/, () => `picURL="/TBLD ${encode(it.name)}.full.jpg"`);
@@ -807,7 +831,7 @@ function verifyItem(it, after) {
   if (it.kind === "remove") return after.find(it.oldName) ? "still in the XML" : null;
   const c = after.find(it.name);
   if (!c) return "not found after the change";
-  for (const f of [...EDIT_FIELDS, ...(it.kind === "new" ? ["rarity"] : [])]) if (norm[f](c[f]) !== norm[f](it.new[f])) return `${f} reads "${c[f]}" after the change`;
+  for (const f of [...EDIT_FIELDS, ...(it.kind === "new" || it.new.rarity ? ["rarity"] : [])]) if (norm[f](c[f]) !== norm[f](it.new[f])) return `${f} reads "${c[f]}" after the change`;
   return null;
 }
 

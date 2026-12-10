@@ -230,6 +230,15 @@ function pillEditor(it) {
 }
 const tagsEditor = pillEditor;
 const autoRow = (it) => (it.autoTags || companion(it) ? pillEditor(it) : "");
+// Rarity: a dropdown on every new/edit card, prefilled from the picture's gear; an edit shows the site's rarity when it changes.
+function rarityRow(it) {
+  if (it.basic || !it.new) return "";
+  const cur = it.new.rarity || "", opts = ["Common", "Uncommon", "Rare"];
+  if (cur && !opts.includes(cur)) opts.push(cur);
+  const sel = `<select onchange="setNew('${it.id}','rarity',this.value)">${cur ? "" : '<option value="" selected>Pick a rarity</option>'}${opts.map((o) => `<option${o === cur ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
+  const was = it.kind === "edit" && it.old && it.changed.includes("rarity") ? ` <span class="subtle">on the site now: <del>${esc(it.old.rarity || "none")}</del> &rarr; <ins>${esc(cur)}</ins></span>` : "";
+  return `<div class="row"><b>Rarity</b><div class="val">${sel}${was}</div></div>`;
+}
 function fields(it) {
   if (it.kind === "other") return "";
   if (it.kind === "tags") return tagsEditor(it);
@@ -240,7 +249,7 @@ function fields(it) {
     return row("Name", `<input type="text" value="${esc(it.name)}" onchange="setName('${it.id}',this.value)">`)
       + row("Cost", inp("cost", it.new.cost)) + row("Type", inp("type", it.new.type)) + row("P/T", inp("pt", it.new.pt))
       + row("Text", `<textarea onchange="setNew('${it.id}','text',this.value)">${esc(it.new.text)}</textarea>`)
-      + (it.kind === "new" ? row("Rarity", inp("rarity", it.new.rarity)) : "")
+      + rarityRow(it)
       + (it.kind === "edit" ? `<button onclick="toggle('${it.id}')">Done editing</button>` : "");
   }
   let h = "";
@@ -249,6 +258,7 @@ function fields(it) {
     if (it.changed.includes(f)) h += row(LABEL[f], wdiff(it.old[f], it.new[f]));
     else if (it.old[f]) h += row(LABEL[f], esc(it.old[f]), "muted");
   }
+  h += rarityRow(it);
   if (!it.changed.length) h = row("", "No text changes: only the picture is replaced.") + h;
   return h + `<button onclick="toggle('${it.id}')">Edit the proposed text</button>`;
 }
