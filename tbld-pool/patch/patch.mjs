@@ -494,6 +494,7 @@ async function stage(args = []) {
       continue;
     }
     const it = addItem(patch, item);
+    if (isArtOnly(it)) it.approved = true; // picture-only items come ticked (no review needed); they still go out only when Launch is pressed
     stageImage(it, img);
     fs.rmSync(tj, { force: true });
     say.push(`${f}: ${it.kind}${it.kind === "edit" ? " of " + it.oldName : ""}`);
