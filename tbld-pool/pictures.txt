@@ -3228,7 +3228,6 @@ TBLD Wall.jpg	CUSTOM/TBLD Wall.png	50f17cda617edfa9/jpeg90-375
 TBLD Wall2.jpg	CUSTOM/TBLD Wall2.png	fe4b52ec7584e017/jpeg90-375
 TBLD Wand of Vertebrae.jpg	CUSTOM/TBLD Wand of Vertebrae.png	ff9c0e597d5ce63a/jpeg90-375
 TBLD Wanderwine Hub.jpg	CUSTOM/TBLD Wanderwine Hub.png	2654e2cd27a0ad72/jpeg90-375
-TBLD Wanton Combustion.jpg	Next Patch - Backup/TBLD Wanton Combustion.png	7c5e54f908bc99fc/jpeg90-375
 TBLD War-Wing Siren.jpg	Next Patch - Backup/TBLD War-Wing Siren.png	5f973196592c39af/jpeg90-375
 TBLD Warhorn Blast.jpg	Next Patch - Backup/TBLD Warhorn Blast.png	a96a813d7e2c7e85/jpeg90-375
 TBLD Warleaders Helix.jpg	Next Patch - Backup/TBLD Warleaders Helix.png	bb89e9607f0dae6e/jpeg90-375

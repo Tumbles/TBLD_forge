@@ -22626,14 +22626,6 @@ rarity=Uncommon
 color=MWU
 tags=MERFOLK
 
-[Wanton Combustion]
-cost=2R
-type=Sorcery
-text=This deals 3 damage to each opponent.\nSearch your library for any number of Mountain cards and exile them.
-rarity=Rare
-color=R
-tags=ADDED NEW
-
 [War-Wing Siren]
 cost=1U
 type=Flash Creature - Siren Soldier

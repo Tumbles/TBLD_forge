@@ -66,7 +66,6 @@ public class TbldDeckCards19Test extends TbldCardTest {
             "Verdant Falls",
             "Vial Courier",
             "Wand of Vertebrae",
-            "Wanton Combustion",
             "Whispering Grove",
             "Windswept Canyon",
             "Wirewood Cache",
@@ -686,22 +685,6 @@ public class TbldDeckCards19Test extends TbldCardTest {
         AssertJUnit.assertEquals("not kicked: its controller creates two Treasures", 2, tokens(opp).size());
         AssertJUnit.assertEquals(0, tokens(me).size());
         AssertJUnit.assertEquals(2, tapped(me));
-    }
-
-    @Test
-    public void wantonCombustion() {
-        newGame();
-        lands("Mountain", 3, me);
-        emptyLibrary(me);
-        library(me, "Woolly Thoctar", "Stirring Mortuary", "Starry Reach", "Mountain", "Mountain");
-        final Card spell = hand("Wanton Combustion", me);
-        cast(spell);
-        AssertJUnit.assertEquals("3 damage to each opponent", 17, opp.getLife());
-        AssertJUnit.assertEquals(20, me.getLife());
-        AssertJUnit.assertEquals("every Mountain card exiled", 3, count(me, ZoneType.Exile));
-        AssertJUnit.assertEquals(1, countNamed(me, ZoneType.Exile, "Starry Reach"));
-        AssertJUnit.assertEquals(2, countNamed(me, ZoneType.Exile, "Mountain"));
-        AssertJUnit.assertEquals("other cards stay", 2, count(me, ZoneType.Library));
     }
 
     @Test

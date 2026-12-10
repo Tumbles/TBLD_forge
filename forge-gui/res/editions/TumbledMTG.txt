@@ -2144,7 +2144,6 @@ Type=Custom_Set
 2181 R Vacant Lounge
 2182 R Verdant Falls
 2183 R Vial Courier
-2184 R Wanton Combustion
 2185 R Whispering Grove
 2186 R Windswept Canyon
 2187 R Wirewood Cache
