@@ -129,6 +129,19 @@ function showJob(d, out) {
   const lines = (d.output || "").split("\n").filter((l) => l.trim()), last = lines[lines.length - 1] || "";
   outSummary(d.running ? lead.split("\n")[0] + (last ? ": " + last.slice(0, 110) : "") : lead.trim().split("\n")[0], false);
 }
+// The one real problem in a run's log, in plain words with what to do, or null when nothing needs Brett's attention (routine log lines never count).
+function findWarning(t) {
+  const line = (re) => (t.split("\n").find((l) => re.test(l)) || "").trim();
+  let m;
+  if (/NEEDS KEY/.test(t)) return "Sign in with the yellow box at the top, then press Stage the drop again.";
+  if ((m = /NEEDS TRANSCRIPTION \((\d+)\)/.exec(t))) return m[1] + " picture(s) could not be read. Press Stage the drop again to retry.";
+  if (/!! LAUNCH DID NOT GO THROUGH|STOPPED|NOT PUBLISHED|The pool import failed/.test(t)) return "The launch did not go through and nothing was changed on the website: " + line(/STOPPED|NOT PUBLISHED|The pool import failed|rror/).slice(0, 220) + " Tell Claude.";
+  if ((m = /Cards whose game script still needs Claude \((\d+)\): ([^\n]*)/.exec(t))) return "These cards are live but their game scripts still need Claude: " + m[2].slice(0, 200) + ". Ask Claude to script them.";
+  if ((m = /published, but the website doesn't show: ([^\n]*)/.exec(t))) return "Published, but the website doesn't show yet: " + m[1].slice(0, 200) + ". Tell Claude.";
+  if (/Not applied:/.test(t)) return "Some items could not be applied and were left unticked on the page: " + line(/Not applied:/).slice(0, 200);
+  if (/^!!/m.test(t) || /Stage stopped with an error/.test(t)) return "The run stopped with an error: " + line(/^!!|rror/).slice(0, 220) + " Tell Claude.";
+  return null;
+}
 async function runAction(kind, btn, quiet, attach) {
   const out = document.getElementById("out");
   if (kind === "launch" && !attach) {
@@ -144,10 +157,10 @@ async function runAction(kind, btn, quiet, attach) {
     if (d.error) { out.textContent = d.error; outSummary(d.error, true); }
     else while (true) { showJob(d, out); if (!d.running) break; await sleep(1500); d = await (await fetch("/api/job")).json(); }
     await load(); checkKey();
-    const important = /NEEDS|read by|could not|Patch [0-9]+: [1-9]|removal|unchanged|applying|!!|error|fail/i.test(out.textContent);
-    outOpen(!!important); // finished: fold the details away, but keep them open when there is something to read
-    if (quiet && !important && kind !== "launch") document.getElementById("outwrap").style.display = "none";
-    else if (important) outSummary("Done, but it needs a look (press Show details): " + document.getElementById("outsum").textContent, true);
+    const warn = findWarning(out.textContent);
+    outOpen(false); // the log is for troubleshooting only; a real problem is named in the message above it
+    if (warn) { outSummary(warn, true); outOpen(false); }
+    else if (quiet && kind !== "launch") document.getElementById("outwrap").style.display = "none";
   } catch (e) { out.textContent = "Failed: " + e.message; outSummary("Failed: " + e.message, true); }
   btns.forEach((b) => (b.disabled = false)); btn.textContent = label;
 }
