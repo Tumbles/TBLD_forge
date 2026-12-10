@@ -210,13 +210,13 @@ public class TbldDeckCards22Test extends TbldCardTest {
     @Test
     public void flatlinesRun() {
         newGame();
-        lands("Island", 7, me);
+        lands("Island", 6, me);
         final SpellAbility sa = hand("Flatlines Run", me).getFirstSpellAbility();
         AssertJUnit.assertFalse("no spectacle without lost life", current(sa.getHostCard()).getAllPossibleAbilities(me, false)
                 .stream().anyMatch(SpellAbility::isSpectacle));
         cast(me, sa, null);
         AssertJUnit.assertEquals("one extra turn", 1, game.getPhaseHandler().getExtraTurnForPlayer(me));
-        AssertJUnit.assertEquals("seven mana", 7, tapped(me));
+        AssertJUnit.assertEquals("six mana", 6, tapped(me));
 
         newGame();
         lands("Island", 7, me);

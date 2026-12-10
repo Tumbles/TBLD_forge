@@ -1,0 +1,8 @@
+Name:Turn of the Glass
+ManaCost:U U
+Types:Sorcery
+A:SP$ Effect | Triggers$ TrigRebound | SpellDescription$ Other sorcery spells you cast this turn gain rebound.
+SVar:TrigRebound:Mode$ SpellCast | ValidCard$ Sorcery.wasCastFromYourHandByYou | ValidActivatingPlayer$ You | TriggerZones$ Command | Execute$ DBRebound | Static$ True | TriggerDescription$ Other sorcery spells you cast this turn gain rebound.
+SVar:DBRebound:DB$ Effect | RememberObjects$ TriggeredCard | StaticAbilities$ STRebound
+SVar:STRebound:Mode$ Continuous | Affected$ Card.IsRemembered | AffectedZone$ Stack | AddKeyword$ Rebound | Description$ That spell has rebound.
+Oracle:Other sorcery spells you cast this turn gain rebound. (If you cast a spell with rebound from your hand, exile it as it resolves. At your next upkeep, you may cast it from exile without paying its mana cost.)

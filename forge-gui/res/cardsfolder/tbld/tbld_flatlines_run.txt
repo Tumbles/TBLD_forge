@@ -1,7 +1,7 @@
 Name:Flatlines Run
-ManaCost:5 U U
+ManaCost:4 U U
 Types:Sorcery
 K:Spectacle:5 U U
 A:SP$ AddTurn | NumTurns$ 1 | ConditionDefined$ Self | ConditionPresent$ Card.spectacle | ConditionCompare$ EQ0 | SubAbility$ DBTwo | SpellDescription$ Take an extra turn after this one. If this spell's spectacle cost was paid, take two extra turns instead.
 SVar:DBTwo:DB$ AddTurn | NumTurns$ 2 | ConditionDefined$ Self | ConditionPresent$ Card.spectacle
-Oracle:Spectacle 5UU (You may cast this for its spectacle cost rather than its mana cost if an opponent lost life this turn.)\nTake an extra turn after this one. If this spell’s spectacle cost was paid, take two extra turns instead.
+Oracle:Spectacle 5UU (You may cast this for 5UU if an opponent lost life this turn.)\nTake an extra turn after this one. If this spell’s spectacle cost was paid, take two extra turns instead.

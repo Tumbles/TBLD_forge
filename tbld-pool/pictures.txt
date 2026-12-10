@@ -887,7 +887,7 @@ TBLD Flamekin Brawler.jpg	CUSTOM/TBLD Flamekin Brawler.png	ba46e5dc4cfb803a/jpeg
 TBLD Flamewake Phoenix.jpg	CUSTOM/TBLD Flamewake Phoenix.png	3d016208b34872ae/jpeg90-375
 TBLD Flaring Pain.jpg	CUSTOM/TBLD Flaring Pain.png	28472c39cfd15639/jpeg90-375
 TBLD Flash of Steel.jpg	CUSTOM/TBLD Flash of Steel.png	3ae5607abc924eea/jpeg90-375
-TBLD Flatlines Run.jpg	Next Patch - Backup/TBLD Flatlines Run.png	d83090fc3059f0bd/jpeg90-375
+TBLD Flatlines Run.jpg	Pictures/TBLD Flatlines Run.png	1c615f66994e61bc/jpeg90-375
 TBLD Flayer Drone.jpg	CUSTOM/TBLD Flayer Drone.png	1e2ea22accef6695/jpeg90-375
 TBLD Flayer Husk.jpg	Next Patch - Backup/TBLD Flayer Husk.png	86fb971fe4f2c1e2/jpeg90-375
 TBLD Flayer of the Hatebound.jpg	CUSTOM/TBLD Flayer of the Hatebound.png	79fb8c829f2836cb/jpeg90-375
@@ -2819,7 +2819,7 @@ TBLD Surrak Dragonclaw.jpg	CUSTOM/TBLD Surrak Dragonclaw.png	5ca1ba8fca02c6e2/jp
 TBLD Surtland Elementalist.jpg	CUSTOM/TBLD Surtland Elementalist.png	3e7d1cdf017357d8/jpeg90-375
 TBLD Surtland Flinger.jpg	CUSTOM/TBLD Surtland Flinger.png	ab5fe58a4d8e8efa/jpeg90-375
 TBLD Survey the Wreckage.jpg	CUSTOM/TBLD Survey the Wreckage.png	afd56e02aca8f4d3/jpeg90-375
-TBLD Survival Guide.jpg	Next Patch - Backup/TBLD Survival Guide.png	cce350374491bf0e/jpeg90-375
+TBLD Survival Guide.jpg	Pictures/TBLD Survival Guide.png	6b0766bbf58274b7/jpeg90-375
 TBLD Swamp1.jpg	CUSTOM/TBLD Swamp1.png	b54996da47d5251c/jpeg90-375
 TBLD Swamp10.jpg	CUSTOM/TBLD Swamp10.png	8e2b80cd7c22b409/jpeg90-375
 TBLD Swamp11.jpg	CUSTOM/TBLD Swamp11.png	62612104cb023941/jpeg90-375
@@ -3105,6 +3105,7 @@ TBLD Turbulent Grappler.jpg	CUSTOM/TBLD Turbulent Grappler.png	34c6ef8004bd4de1/
 TBLD Turf Guildmage.jpg	CUSTOM/TBLD Turf Guildmage.png	ca148fd7c86b9ea0/jpeg90-375
 TBLD Turf Killing.jpg	CUSTOM/TBLD Turf Killing.png	bda2bb84c24ec0dc/jpeg90-375
 TBLD Turf Warfare.jpg	Next Patch - Backup/TBLD Turf Warfare.png	153d7f2a19e8703c/jpeg90-375
+TBLD Turn of the Glass.jpg	Pictures/TBLD Turn of the Glass.png	c0e939c0a54ecd54/jpeg90-375
 TBLD Twiddle.jpg	CUSTOM/TBLD Twiddle.png	8a4a9f29ca875c30/jpeg90-375
 TBLD Twinflame.jpg	CUSTOM/TBLD Twinflame.png	ce038f4ebf58ad57/jpeg90-375
 TBLD Twist of Fate.jpg	CUSTOM/TBLD Twist of Fate.png	e479839f8105caf5/jpeg90-375

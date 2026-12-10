@@ -6403,9 +6403,9 @@ rarity=Rare
 color=R
 
 [Flatlines Run]
-cost=5UU
+cost=4UU
 type=Sorcery
-text=Spectacle 5UU (You may cast this for its spectacle cost rather than its mana cost if an opponent lost life this turn.)\nTake an extra turn after this one. If this spell’s spectacle cost was paid, take two extra turns instead.
+text=Spectacle 5UU (You may cast this for 5UU if an opponent lost life this turn.)\nTake an extra turn after this one. If this spell’s spectacle cost was paid, take two extra turns instead.
 rarity=Rare
 color=U
 tags=ADDED NEW WEEB
@@ -19910,7 +19910,7 @@ color=R
 tags=CHANGED GOBLIN NEW
 
 [Survival Guide]
-cost=1
+cost=2
 type=Artifact
 text=This doesn’t untap during your untap step.\nG, T, Discard a creature card: Search your library for a creature card, reveal it, and put it into your hand.\nWhenever one or more creatures you control enter, untap this.
 rarity=Rare
@@ -21722,6 +21722,14 @@ text=Each player chooses up to seven cards from their graveyard, then discards t
 rarity=Rare
 color=MBGU
 tags=ADDED NEW POKEMON
+
+[Turn of the Glass]
+cost=UU
+type=Sorcery
+text=Other sorcery spells you cast this turn gain rebound. (If you cast a spell with rebound from your hand, exile it as it resolves. At your next upkeep, you may cast it from exile without paying its mana cost.)
+rarity=Rare
+color=U
+tags=ADDED NEW
 
 [Twiddle]
 cost=U

@@ -36,7 +36,8 @@ public class TbldDeckCards32Test extends TbldCardTest {
             "Grand Library of Paliano", "Higure the Still Wind", "Indebted Spirit", "Nahiri Furious Lithomancer",
             "Nix", "Nyxflare", "Pillar of the Paruns", "Primordial Embrace", "Sacred Excavation", "Shadow Guildmage", "Sifara Sunborn",
             "Smugglers Passage", "Steelarm Outfitter", "Stomping Slabs", "Tainted Pact", "Thieving Sprite",
-            "Tithe Drinker", "Vessel Drone", "Warpspeed", "Watertrap Weaver", "Zada Hedron Grinder");
+            "Tithe Drinker", "Turn of the Glass", "Vessel Drone", "Warpspeed", "Watertrap Weaver",
+            "Zada Hedron Grinder");
 
     // ---------------------------------------------------------------- helpers
 
@@ -483,6 +484,23 @@ public class TbldDeckCards32Test extends TbldCardTest {
         playUntil(me, PhaseType.UPKEEP);
         AssertJUnit.assertTrue("cast again at the upkeep", in(a, ZoneType.Graveyard));
         AssertJUnit.assertTrue(opp.getLife() < life);
+    }
+
+    @Test
+    public void turnOfTheGlass() {
+        newGame();
+        lands("Island", 2, me);
+        lands("Mountain", 2, me);
+        final Card a = hand("Searing Touch", me);
+        cast(me, hand("Turn of the Glass", me).getFirstSpellAbility(), null);
+        cast(a, opp);
+        AssertJUnit.assertTrue("a sorcery cast afterward gains rebound", in(a, ZoneType.Exile));
+        choices(me).confirm = true;
+        choices(me).targets = List.of(opp);
+        final int life = opp.getLife();
+        playUntil(me, PhaseType.UPKEEP);
+        AssertJUnit.assertTrue("cast again from exile at the upkeep", in(a, ZoneType.Graveyard));
+        AssertJUnit.assertTrue("it dealt damage again", opp.getLife() < life);
     }
 
     @Test

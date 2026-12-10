@@ -2639,6 +2639,7 @@ Type=Custom_Set
 2678 R Rules of Acquisition
 2679 R Ancestral Altar
 2680 R House Operative Tactics
+2681 R Turn of the Glass
 F1 L Forest
 F2 L Forest
 F3 L Forest
