@@ -500,7 +500,6 @@ async function stage(args = []) {
     fs.rmSync(tj, { force: true });
     say.push(`${f}: ${it.kind}${it.kind === "edit" ? " of " + it.oldName : ""}`);
   }
-  for (const it of patch.items) if (isArtOnly(it) && !it.auto) { it.auto = true; it.approved = true; }
   save(patch);
   say.forEach((s) => console.log(s));
   if (waiting.length) {
@@ -508,10 +507,7 @@ async function stage(args = []) {
     waiting.forEach((w) => console.log("  " + w));
   }
   console.log(`\nPatch ${patch.id}: ${patch.items.length} item(s) staged.`);
-  if (patch.items.some((i) => i.auto && i.approved)) {
-    console.log("\nPicture-only items need no review; applying them now:");
-    await launch(["--auto", ...args.filter((a) => a.startsWith("--skip"))]);
-  }
+  // Nothing is applied or published here: only the Launch button (or Brett asking Claude to launch) does that.
 }
 
 /** The 72 lines of tbld-pool/corrections.txt as items: the picture is right, the XML text is what changes. */
@@ -824,7 +820,8 @@ function run(cmd, args, opts) {
 }
 
 async function launch(args) {
-  const C = cfg(), dry = args.includes("--dry-run"), auto = args.includes("--auto"); // --auto: only the picture-only items, outside the patch numbering
+  const C = cfg(), dry = args.includes("--dry-run"), auto = false; // the picture-only shortcut (launch --auto, run by stage) is gone: launching is only ever started by Brett
+  if (args.includes("--auto")) die("launch --auto no longer exists: stage never launches anything.");
   const patch = loadPatch();
   const todo = patch.items.filter((i) => i.approved && i.kind !== "other" && (!auto || i.auto));
   for (const t of todo.filter((i) => i.kind === "tags")) { const ed = todo.find((e) => e.kind === "edit" && e.oldName === t.name && e.name !== e.oldName); if (ed) t.name = ed.name; } // a tag edit follows its card's rename
