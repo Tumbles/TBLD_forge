@@ -43,6 +43,28 @@ public class TbldCastableHighlightTest extends TbldCardTest {
         AssertJUnit.assertTrue("a spell that targets a permanent", highlighted(me, confound));
     }
 
+    /** Phyrexian mana can be paid with 2 life, so Broken Angel ({4}{W/P}{W/P}) is playable with four lands (Brett, 2026-12-11). */
+    @Test
+    public void phyrexianManaCountsLifeAsPayment() {
+        newGame();
+        lands("Mountain", 4, me);
+        final Card angel = hand("Broken Angel", me);
+        AssertJUnit.assertTrue("four lands and 20 life", highlighted(me, angel));
+        me.setLife(5, null);
+        AssertJUnit.assertTrue("5 life pays 4", highlighted(me, angel));
+        me.setLife(4, null);
+        AssertJUnit.assertFalse("4 life can't pay 4 and live", highlighted(me, angel));
+    }
+
+    /** White sources must not be spent on the Phyrexian shards when that leaves the generic part unpaid: four Plains cast Broken Angel with 4 life. */
+    @Test
+    public void phyrexianShardsTakeLifeWhenWhiteManaIsNeededForGeneric() {
+        newGame();
+        lands("Plains", 4, me);
+        final Card angel = hand("Broken Angel", me);
+        AssertJUnit.assertTrue("four Plains and 20 life", highlighted(me, angel));
+    }
+
     @Test
     public void spellNeedsALegalTargetOnTheBattlefield() {
         newGame();

@@ -132,7 +132,23 @@ public class ComputerUtilMana {
     }
     private static boolean payManaCost(final Cost cost, final SpellAbility sa, final Player ai, final boolean test, final int extraMana, boolean checkPlayable, final boolean effect) {
         ManaCostBeingPaid manaCost = calculateManaCost(cost, sa, ai, test, extraMana, effect);
-        return payManaCost(manaCost, sa, ai, test, checkPlayable, effect) != null;
+        final boolean hasPhyrexian = manaCost.containsPhyrexianMana();
+        if (payManaCost(manaCost, sa, ai, test, checkPlayable, effect) != null) {
+            return true;
+        }
+        if (!test || !hasPhyrexian) {
+            return false;
+        }
+        // TBLD (Brett, 2026-12-11, Broken Angel): paying a Phyrexian shard with a coloured source can leave the rest of the cost
+        // unpayable though life would have paid the shard, so a cost that failed is tried again with life paying every shard
+        // it can (the estimate behind "can this be played?", which a person pays by hand)
+        final ManaCostBeingPaid withLife = calculateManaCost(cost, sa, ai, test, extraMana, effect);
+        int shards = 0;
+        while (withLife.containsPhyrexianMana() && canPayLifeForManaShard(ai, sa, 2 * (shards + 1))) {
+            withLife.payPhyrexian();
+            shards++;
+        }
+        return !withLife.containsPhyrexianMana() && payManaCost(withLife, sa, ai, test, checkPlayable, effect) != null;
     }
 
     /**

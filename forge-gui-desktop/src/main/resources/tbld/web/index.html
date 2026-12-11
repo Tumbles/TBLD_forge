@@ -1629,7 +1629,7 @@ function renderPbar(bar, p, mine) {
   const targets = targetIds("player");
   const chosenPlayers = new Set(chosenRefs().filter(o => o && o.player !== undefined).map(o => o.player));
   const nodes = [];
-  const who = el("div", "who" + (targets.has(p.id) ? " targetable" : "") + (chosenPlayers.has(p.id) ? " chosen" : ""));
+  const who = el("div", "who" + (targets.has(p.id) ? " targetable" : "") + (chosenPlayers.has(p.id) ? " chosen" : "") + (mine && payingWithLife(p.life) ? " targetable" : ""));
   who.dataset.playerName = p.id;
   who.title = "Select " + p.name;
   who.onclick = () => act("player", p.id);
@@ -1899,6 +1899,7 @@ function renderDecision() {
   document.getElementById("dsource").textContent = mine && promptCard && promptCard.name ? promptCard.name : "";
   document.getElementById("about").textContent = mine ? promptAbout : "";
   renderChosen();
+  syncPayLife();
 }
 
 function allCards() {
@@ -1906,6 +1907,21 @@ function allCards() {
   if (!state || !state.players) return byId;
   for (const p of state.players) for (const z of [p.battlefield, p.graveyard, p.exile, p.command || [], Array.isArray(p.hand) ? p.hand : []]) for (const c of z) byId[c.id] = c;
   return byId;
+}
+
+/**
+ * While a mana cost with Phyrexian mana is being paid, the player's own life total is lit like the mana sources: clicking it
+ * pays 2 life for one Phyrexian shard (Brett, 2026-12-11).
+ */
+function payingWithLife(life) {
+  return !!payBoxEl && payBoxEl.childElementCount > 0 && life > 2 && /\/P\}/.test(document.getElementById("prompt").textContent || "");
+}
+/** Lights or dims the own life pill as the payment prompt changes; the pill is otherwise rebuilt with the board. */
+function syncPayLife() {
+  const who = document.querySelector("#half-me .who");
+  if (!who || !state || !state.players) return;
+  const p = state.players.find(x => String(x.id) === who.dataset.playerName);
+  if (p) who.classList.toggle("targetable", targetIds("player").has(p.id) || payingWithLife(p.life));
 }
 
 function renderChosen() {

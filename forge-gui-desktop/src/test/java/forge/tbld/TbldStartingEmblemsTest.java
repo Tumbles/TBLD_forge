@@ -179,6 +179,11 @@ public class TbldStartingEmblemsTest extends AITest {
                 () -> ComputerUtilMana.canPayManaCost(cast, person, 0, false)),
                 new PlayerControllerAi(game, person, person.getOriginalLobbyPlayer()));
         AssertJUnit.assertFalse("Auto payment would spend the emblem for Rodeo Pyromancers", autoPays[0]);
+        // Phyrexian mana is paid with life: three Mountains and the emblem make Broken Angel ({4}{W/P}{W/P}) castable
+        addCards("Mountain", 1, person);
+        final Card angel = addCardToZone("Broken Angel", person, ZoneType.Hand);
+        angel.getFirstSpellAbility().setActivatingPlayer(person);
+        AssertJUnit.assertTrue("Broken Angel is not shown as castable", AvailableActions.collectActionable(person, 5000).contains(angel.getView()));
     }
 
     @Test
