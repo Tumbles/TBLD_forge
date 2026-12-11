@@ -665,7 +665,8 @@ function counterChip(name, n) {
 }
 
 /** What marks a card in exile as one that comes back or can still be used: a symbol, with the label on hover. */
-const EXILE_MARK_SYMBOLS = { delayed: "↺", foretold: "✦", plotted: "◎", uploaded: "⇪", suspended: "⏳", adventure: "❖", mayplay: "▶", exiledwith: "⚓" };
+const EXILE_MARK_SYMBOLS = { delayed: "↺", rebound: "↺", foretold: "✦", plotted: "◎", uploaded: "⇪", journeyed: "➶", suspended: "⏳", adventure: "❖",
+  mayplay: "▶", exiledwith: "⚓" };
 function exileMarkChip(m) {
   const chip = el("div", "cnt-chip sym kw");
   chip.append(el("i", "", EXILE_MARK_SYMBOLS[m.kind] || "?"));
@@ -1519,9 +1520,24 @@ function render() {
   // Cards exiled with a permanent (Lazav's) are shown small behind it
   for (const p of state.players) for (const c of p.battlefield) delete c.exiledCards;
   const byId = new Map(state.players.flatMap(p => p.battlefield).map(c => [c.id, c]));
-  for (const p of state.players) for (const c of p.exile || []) {
-    const host = c.exiledWith !== undefined ? byId.get(c.exiledWith) : null;
-    if (host) (host.exiledCards = host.exiledCards || []).push(c);
+  // Any other exiled card that isn't simply gone (uploaded, journeyed, on an adventure, suspended, playable from exile...) is
+  // held by a holder card of its kind in its owner's back row, there only while it holds cards (Brett, 2026-12-11). A holder
+  // is only a picture: it isn't a game object and can't be clicked; its cards can.
+  for (const p of state.players) {
+    const holders = new Map();
+    for (const c of p.exile || []) {
+      const host = c.exiledWith !== undefined ? byId.get(c.exiledWith) : null;
+      if (host) { (host.exiledCards = host.exiledCards || []).push(c); continue; }
+      const m = (c.exileMarks || []).find(x => x.holder);
+      if (!m) continue;
+      if (!holders.has(m.holder)) {
+        const h = { id: "holder:" + p.id + ":" + m.holder, name: m.holder, type: "", holder: true, exiledCards: [] };
+        if (m.holderImg) h.img = m.holderImg;
+        holders.set(m.holder, h);
+      }
+      holders.get(m.holder).exiledCards.push(c);
+    }
+    p.holders = [...holders.values()];
   }
   if (opp) renderHalf(document.getElementById("half-opp"), opp, false, attachments);
   renderHalf(document.getElementById("half-me"), me, true, attachments);
@@ -1568,8 +1584,9 @@ function renderHalf(sec, p, mine, attachments) {
   const emblems = (p.command || []).filter(isEmblem);
   const back = sec.querySelector('[data-row="back"]');
   const backNodes = stacked(lands);
-  if (backNodes.length && (others.length || emblems.length)) backNodes.push(spacerFor(sec));
+  if (backNodes.length && (others.length || emblems.length || (p.holders || []).length)) backNodes.push(spacerFor(sec));
   backNodes.push(...stacked(others));
+  backNodes.push(...(p.holders || []).map(h => holderEl(h)));
   backNodes.push(...emblems.map(c => emblemSlot(c, mine)));
   setChildren(back, backNodes);
 
@@ -1604,6 +1621,14 @@ function emblemSlot(c, mine) {
   if (!slot) { slot = el("div", "emblem-slot"); slot.dataset.zone = "Command"; emblemSlots.set(c.id, slot); }
   setChildren(slot, [cardEl(c, "bf", mine ? {} : { noClick: true })]);
   return slot;
+}
+
+/** A holder card (Uploaded Cards and the like) with its exiled cards behind it, as Emrakul's; only its cards can be clicked. */
+function holderEl(h) {
+  const d = cardEl(h, "bf", { noClick: true });
+  d.classList.add("holder");
+  d.dataset.holder = h.name;
+  return d;
 }
 
 const spacers = new Map();

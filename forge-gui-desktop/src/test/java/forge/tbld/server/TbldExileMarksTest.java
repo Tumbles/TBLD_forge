@@ -35,7 +35,8 @@ public class TbldExileMarksTest extends TbldCardTest {
         final Card exiled = me.getCardsIn(ZoneType.Exile).getFirst();
         AssertJUnit.assertEquals("Artful Maneuver", exiled.getName());
         final JsonArray marks = ExileMarks.of(exiled);
-        AssertJUnit.assertTrue("a rebound card in exile isn't marked: " + marks, has(marks, "delayed", "upkeep"));
+        AssertJUnit.assertTrue("a rebound card in exile isn't marked: " + marks, has(marks, "rebound", "upkeep"));
+        AssertJUnit.assertTrue("not held by Rebounding Cards: " + marks, marks.toString().contains("TBLD%20Rebounding%20Cards"));
     }
 
     @Test
@@ -143,6 +144,40 @@ public class TbldExileMarksTest extends TbldCardTest {
         AssertJUnit.assertNotNull("not linked to Emrakul", ExileMarks.host(spell));
         AssertJUnit.assertEquals(emrakul.getId(), ExileMarks.host(spell).getId());
         AssertJUnit.assertNull("a land that can't be cast floats", ExileMarks.host(land));
+    }
+
+    private static String holderOf(final JsonArray marks) {
+        for (final JsonElement e : marks) {
+            if (e.getAsJsonObject().has("holder")) {
+                return e.getAsJsonObject().get("holder").getAsString()
+                        + (e.getAsJsonObject().has("holderImg") ? " " + e.getAsJsonObject().get("holderImg").getAsString() : "");
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Any exiled card that isn't simply gone is held in play by a holder card of its kind when no permanent holds it, with
+     * Brett's picture for it where there is one (2026-12-11).
+     */
+    @Test
+    public void exiledCardsThatArentGoneNameTheirHolderCard() {
+        newGame();
+        final Card uploaded = addCardToZone("Woolly Thoctar", me, ZoneType.Exile);
+        uploaded.setUploaded(true);
+        AssertJUnit.assertEquals("Uploaded Cards /pics/TBLD%20Uploaded%20Cards.jpg", holderOf(ExileMarks.of(uploaded)));
+        final Card journeyed = addCardToZone("Woolly Thoctar", me, ZoneType.Exile);
+        journeyed.setJourneyed(true);
+        AssertJUnit.assertTrue(has(ExileMarks.of(journeyed), "journeyed", "combat damage"));
+        AssertJUnit.assertEquals("Journeyed Cards /pics/TBLD%20Journeyed%20Cards.jpg", holderOf(ExileMarks.of(journeyed)));
+        final Card foretold = addCardToZone("Augury Raven", me, ZoneType.Exile);
+        foretold.setForetold(true);
+        AssertJUnit.assertEquals("Foretell Cards /pics/TBLD%20Foretell%20Cards.jpg", holderOf(ExileMarks.of(foretold)));
+        foretold.turnFaceDown(true);
+        AssertJUnit.assertEquals("the opponent's view of a face-down foretold card has no holder", "Foretell Cards /pics/TBLD%20Foretell%20Cards.jpg",
+                holderOf(ExileMarks.publicOf(foretold.getView())));
+        final Card plain = addCardToZone("Woolly Thoctar", opp, ZoneType.Exile);
+        AssertJUnit.assertNull("a card that is just gone has a holder", holderOf(ExileMarks.of(plain)));
     }
 
     /** The Auto button never sacrifices Outpost Treefort for its mana (Brett, 2026-12-01). */

@@ -21,8 +21,35 @@ final class ExileMarks {
         final JsonObject m = new JsonObject();
         m.addProperty("kind", kind);
         m.addProperty("label", label);
+        final String holder = HOLDERS.get(kind);
+        if (holder != null) {
+            m.addProperty("holder", holder);
+            final String img = TbldPictures.urlFor(holder, 0);
+            if (img != null) {
+                m.addProperty("holderImg", img);
+            }
+        }
         marks.add(m);
     }
+
+    /**
+     * Any card in exile that isn't simply gone is shown in play (Brett, 2026-12-11): attached to the permanent it belongs to
+     * ({@link #host}), or else to a holder card of its kind, one per owner and kind, shown only while it holds cards, as cards
+     * are attached to Emrakul. A holder is a picture in the client only, not a game object: nothing can target or count it.
+     * Its picture is Brett's token of that name in {@code tokens.txt} and {@code res/tbld/pics}; until a kind has one, the
+     * client shows the holder as the plain no-picture placeholder with its name.
+     */
+    static final java.util.Map<String, String> HOLDERS = java.util.Map.of(
+            "uploaded", "Uploaded Cards",
+            "journeyed", "Journeyed Cards",
+            "adventure", "On An Adventure",
+            "plotted", "Plotted Cards",
+            "foretold", "Foretell Cards",
+            "rebound", "Rebounding Cards",
+            // No pictures yet (asked of Brett 2026-12-11)
+            "suspended", "Suspended Cards",
+            "delayed", "Returning Cards",
+            "mayplay", "Playable From Exile");
 
     /**
      * What anyone may know about a face-down card in exile they may not look at: that it is foretold (public information), not
@@ -44,13 +71,16 @@ final class ExileMarks {
         // Rebound, or a card that comes back later: the delayed trigger says what will happen
         for (final Trigger t : card.getGame().getTriggerHandler().getDelayedTriggersRemembering(card)) {
             final String description = t.getParamOrDefault("TriggerDescription", "");
-            add(marks, "delayed", description.isEmpty() ? "Something will happen to it later" : description.replace("CARDNAME", card.getName()));
+            add(marks, card.hasKeyword(forge.game.keyword.Keyword.REBOUND) ? "rebound" : "delayed", description.isEmpty() ? "Something will happen to it later" : description.replace("CARDNAME", card.getName()));
         }
         if (card.isForetold()) {
             add(marks, "foretold", "Foretold: you may cast it for its foretell cost on a later turn");
         }
         if (card.isUploaded()) {
             add(marks, "uploaded", "Uploaded: its owner may pay 2 during their turn to download it into their hand");
+        }
+        if (card.isJourneyed()) {
+            add(marks, "journeyed", "Journeyed: whenever a creature its owner controls deals combat damage to an opponent, they put a journeyed card into their hand");
         }
         if (card.isPlotted()) {
             add(marks, "plotted", "Plotted: you may cast it without paying its mana cost on a later turn");
@@ -84,6 +114,13 @@ final class ExileMarks {
             final Card with = card.getGame().findById(card.getExiledWith().getId());
             if (with != null && with.isInPlay() && !with.isEmblem() && refersToExiledCards(with)) {
                 return with;
+            }
+        }
+        // A permanent whose delayed trigger will bring the card back ("return it at the beginning of the next end step") holds it
+        for (final Trigger t : card.getGame().getTriggerHandler().getDelayedTriggersRemembering(card)) {
+            final Card source = t.getHostCard() == null ? null : card.getGame().findById(t.getHostCard().getId());
+            if (source != null && source.isInPlay() && !source.isEmblem() && !source.equals(card)) {
+                return source;
             }
         }
         // A permanent that lets its controller cast the card from exile (Emrakul's) stands for it there, whoever exiled it
