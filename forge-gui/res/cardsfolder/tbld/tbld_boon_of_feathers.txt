@@ -2,7 +2,7 @@ Name:Boon of Feathers
 ManaCost:1 W
 Types:Enchantment Aura
 K:Enchant:Creature
-A:SP$ Attach | ValidTgts$ Creature | TgtPrompt$ Select target creature | AILogic$ Pump
+SVar:AttachAILogic:Pump
 S:Mode$ Continuous | Affected$ Creature.EnchantedBy | AddPower$ 1 | AddToughness$ 2 | AddKeyword$ Flying & Ward:2 | Description$ Enchanted creature gets +1/+2 and has flying and ward 2.
 K:TypeCycling:Bird:2
 Oracle:Enchant creature\nEnchanted creature gets +1/+2 and has flying and ward 2.\nBirdcycling 2 (2, Discard this: Search your library for a Bird card, reveal it, and put it into your hand.)

@@ -2,7 +2,7 @@ Name:Pillory of the Sleepless
 ManaCost:1 W B
 Types:Enchantment Aura
 K:Enchant:Creature
-A:SP$ Attach | ValidTgts$ Creature | AILogic$ Curse
+SVar:AttachAILogic:Curse
 S:Mode$ CantAttack,CantBlock | ValidCard$ Creature.EnchantedBy | Description$ Enchanted creature can't attack or block.
 T:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ Player.EnchantedController | TriggerZones$ Battlefield | Execute$ TrigDrain | TriggerDescription$ At their controller's upkeep, that player loses 1 life and you gain 1 life.
 SVar:TrigDrain:DB$ LoseLife | Defined$ EnchantedController | LifeAmount$ 1 | SubAbility$ DBGain

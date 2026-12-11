@@ -1,8 +1,8 @@
 Name:Insatiable Curiosity
 ManaCost:U
 Types:Enchantment Aura
-K:Enchant creature
-A:SP$ Attach | Cost$ U | ValidTgts$ Creature | AILogic$ Pump
+K:Enchant:Creature:creature
+SVar:AttachAILogic:Pump
 T:Mode$ DamageDone | ValidSource$ Card.EnchantedBy | ValidTarget$ Player | CombatDamage$ True | TriggerZones$ Battlefield | Execute$ TrigScan | TriggerDescription$ Whenever enchanted creature deals combat damage to a player, scan, then draw a card.
 SVar:TrigScan:DB$ Dig | DigNum$ 2 | ChangeNum$ 1 | DestinationZone$ Exile | DestinationZone2$ Library | LibraryPosition2$ 0 | SubAbility$ DBDraw
 SVar:DBDraw:DB$ Draw | NumCards$ 1

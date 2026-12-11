@@ -2,7 +2,7 @@ Name:Lotus Garden
 ManaCost:3 G
 Types:Enchantment Aura
 K:Enchant:Land
-A:SP$ Attach | ValidTgts$ Land | AILogic$ Pump
+SVar:AttachAILogic:Pump
 T:Mode$ TapsForMana | ValidCard$ Card.EnchantedBy | Execute$ TrigMana | TriggerZones$ Battlefield | Static$ True | TriggerDescription$ Whenever enchanted land is tapped for mana, its controller adds an additional three mana of any one color.
 SVar:TrigMana:DB$ Mana | Produced$ Any | Amount$ 3 | Defined$ TriggeredCardController
 Oracle:Enchant land\nWhenever enchanted land is tapped for mana, its controller adds an additional three mana of any one color.

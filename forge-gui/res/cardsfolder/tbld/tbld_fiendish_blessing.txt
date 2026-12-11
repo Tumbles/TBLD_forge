@@ -1,8 +1,8 @@
 Name:Fiendish Blessing
 ManaCost:1 B
 Types:Enchantment Aura
-K:Enchant creature
-A:SP$ Attach | Cost$ 1 B | ValidTgts$ Creature | AILogic$ Curse
+K:Enchant:Creature:creature
+SVar:AttachAILogic:Curse
 S:Mode$ Continuous | Affected$ Creature.EnchantedBy | RemoveKeyword$ Defender | AddPower$ 3 | AddToughness$ 3 | AddTrigger$ TrigSac | Description$ Enchanted creature loses defender, gets +3/+3, and has "At your end step, sacrifice a creature."
 SVar:TrigSac:Mode$ Phase | Phase$ End of Turn | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ DBSac | TriggerDescription$ At your end step, sacrifice a creature.
 SVar:DBSac:DB$ Sacrifice | Defined$ You | SacValid$ Creature | Amount$ 1

@@ -2,7 +2,7 @@ Name:Hogtie
 ManaCost:W
 Types:Enchantment Aura
 K:Enchant:Creature
-A:SP$ Attach | ValidTgts$ Creature | AILogic$ Curse
+SVar:AttachAILogic:Curse
 S:Mode$ CantAttack | ValidCard$ Creature.EnchantedBy | IsPresent$ Creature.YouCtrl | PresentCompare$ GE2 | Description$ Enchanted creature can't attack or block as long as you control two or more creatures.
 S:Mode$ CantBlockBy | ValidAttacker$ Creature | ValidBlocker$ Creature.EnchantedBy | IsPresent$ Creature.YouCtrl | PresentCompare$ GE2
 Oracle:Enchant creature\nEnchanted creature can’t attack or block as long as you control two or more creatures.

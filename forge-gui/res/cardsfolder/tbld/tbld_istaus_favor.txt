@@ -2,7 +2,7 @@ Name:Istaus Favor
 ManaCost:1 G U
 Types:Flash Enchantment Aura
 K:Enchant:Creature
-A:SP$ Attach | ValidTgts$ Creature | AILogic$ Pump
+SVar:AttachAILogic:Pump
 S:Mode$ Continuous | Affected$ Creature.EnchantedBy | AddKeyword$ Hexproof | AddTrigger$ TrigDmg | Description$ Enchanted creature has hexproof and "Whenever this deals combat damage to a player, draw a card."
 SVar:TrigDmg:Mode$ DamageDone | ValidSource$ Card.Self | ValidTarget$ Player | CombatDamage$ True | Execute$ TrigDraw | TriggerDescription$ Whenever this deals combat damage to a player, draw a card.
 SVar:TrigDraw:DB$ Draw | Defined$ You | NumCards$ 1

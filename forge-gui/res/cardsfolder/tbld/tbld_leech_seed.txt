@@ -2,7 +2,7 @@ Name:Leech Seed
 ManaCost:2 B
 Types:Enchantment Aura Curse
 K:Enchant:Player:player
-A:SP$ Attach | ValidTgts$ Player | AILogic$ Curse
+SVar:AttachAILogic:Curse
 T:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ Player.EnchantedBy | TriggerZones$ Battlefield | Execute$ TrigBlight | TriggerDescription$ At enchanted player's upkeep, they create a Blight token. (It's an enchantment with "At your end step, lose 1 life" and "2: Exile this.")
 SVar:TrigBlight:DB$ Token | TokenScript$ tbld_e_blight | TokenOwner$ TriggeredPlayer
 T:Mode$ Phase | Phase$ End of Turn | ValidPlayer$ Player.EnchantedBy | TriggerZones$ Battlefield | Execute$ TrigGain | TriggerDescription$ At enchanted player's end step, gain 1 life for each Blight they control.

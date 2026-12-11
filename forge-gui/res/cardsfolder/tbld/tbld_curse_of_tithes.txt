@@ -1,8 +1,8 @@
 Name:Curse of Tithes
 ManaCost:3 W
 Types:Enchantment Aura Curse
-K:Enchant:Player
-A:SP$ Attach | ValidTgts$ Opponent | AILogic$ Curse
+K:Enchant:Opponent
+SVar:AttachAILogic:Curse
 T:Mode$ Drawn | ValidCard$ Card | ValidPlayer$ Player.EnchantedBy | TriggerZones$ Battlefield | Execute$ TrigToken | TriggerDescription$ Whenever enchanted player draws a card, they may pay {2}. If they don't, you create a Treasure token.
 SVar:TrigToken:DB$ Token | TokenScript$ c_a_treasure_sac | TokenOwner$ You | UnlessCost$ 2 | UnlessPayer$ Player.EnchantedBy
 Oracle:Enchant opponent\nWhenever enchanted player draws a card, they may pay 2. If they don't, you create a Treasure token. (It's an artifact with "T, Sacrifice this artifact: Add one mana of any color.")

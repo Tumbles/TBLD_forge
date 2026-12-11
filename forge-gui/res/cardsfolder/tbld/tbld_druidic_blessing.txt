@@ -2,7 +2,7 @@ Name:Druidic Blessing
 ManaCost:G
 Types:Enchantment Aura
 K:Enchant:Creature
-A:SP$ Attach | ValidTgts$ Creature | AILogic$ Pump
+SVar:AttachAILogic:Pump
 T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Land.YouCtrl | TriggerZones$ Battlefield | Execute$ TrigPump | TriggerDescription$ Whenever a land enters under your control, enchanted creature gets +2/+2 this turn.
 SVar:TrigPump:DB$ Pump | Defined$ Enchanted | NumAtt$ +2 | NumDef$ +2
 A:AB$ ChangeZone | Cost$ 1 G Sac<1/CARDNAME> | Origin$ Library | Destination$ Battlefield | ChangeType$ Land | ChangeNum$ 1 | SpellDescription$ Search your library for a land card and put it into play.

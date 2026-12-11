@@ -2,6 +2,6 @@ Name:Curse of Uncertainty
 ManaCost:2 R R
 Types:Enchantment Aura Curse
 K:Enchant:Player
-A:SP$ Attach | ValidTgts$ Player | AILogic$ Curse
+SVar:AttachAILogic:Curse
 S:Mode$ Continuous | Affected$ Player.EnchantedBy | AddKeyword$ TbldRandomTargets | Description$ If enchanted player would choose one or more targets, those targets are chosen at random instead.
 Oracle:Enchant player\nIf enchanted player would choose one or more targets, those targets are chosen at random instead.

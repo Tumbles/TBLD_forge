@@ -1,8 +1,8 @@
 Name:Exotic Growth
 ManaCost:G
 Types:Enchantment Aura
-K:Enchant land
-A:SP$ Attach | Cost$ G | ValidTgts$ Land | AILogic$ Pump
+K:Enchant:Land:land
+SVar:AttachAILogic:Pump
 T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigDraw | TriggerDescription$ When this enters, draw a card, then choose a basic land type. (Plains, Island, Swamp, Mountain, Forest, or Wastes.)
 SVar:TrigDraw:DB$ Draw | Defined$ You | NumCards$ 1 | SubAbility$ DBChoose
 SVar:DBChoose:DB$ ChooseType | Type$ Basic Land | ValidTypes$ Plains,Island,Swamp,Mountain,Forest,Wastes | Defined$ You

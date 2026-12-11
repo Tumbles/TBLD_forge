@@ -1,8 +1,8 @@
 Name:Unsettling Embrace
 ManaCost:1 G G
 Types:Enchantment Aura
-K:Enchant creature
-A:SP$ Attach | ValidTgts$ Creature | AILogic$ Pump
+K:Enchant:Creature:creature
+SVar:AttachAILogic:Pump
 S:Mode$ Continuous | Affected$ Creature.EnchantedBy | AddPower$ 3 | AddToughness$ 1 | Description$ Enchanted creature gets +3/+1.
 T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Card.EnchantedBy | TriggerZones$ Battlefield | Execute$ TrigGerm | TriggerDescription$ When enchanted creature dies, germinate three times.
 SVar:TrigGerm:DB$ GenericChoice | Defined$ You | Choices$ DBCounter,DBSaproling | SubAbility$ DBGerm2
