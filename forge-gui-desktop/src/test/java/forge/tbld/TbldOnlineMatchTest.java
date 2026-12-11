@@ -167,6 +167,56 @@ public class TbldOnlineMatchTest extends AITest {
         }
     }
 
+    /** Play vs AI: seat 2 is Forge's AI (no user, no browser); it plays its deck and the result reaches the site. */
+    @Test(timeOut = 300000)
+    public void aiOpponentPlaysItsDeck() throws Exception {
+        final Sink sink = new Sink(0);
+        final TbldWebServer server = new TbldWebServer(2, seat -> TbldWebServer.testDeck(), SECRET, false);
+        final int port = server.start(0);
+        final HttpClient http = HttpClient.newHttpClient();
+        TbldBot p1 = null;
+        try {
+            final String spec = spec("AI", 1, null, 180, RED, GREEN, sink.url())
+                    .replace("{\"seat\":2,\"userId\":\"u2\",\"name\":\"Bo\"", "{\"seat\":2,\"ai\":true,\"name\":\"Forge AI\"");
+            final HttpResponse<String> created = call(http, port, "POST", "/internal/matches", spec, SECRET);
+            AssertJUnit.assertEquals(created.body(), 201, created.statusCode());
+            final long exp = System.currentTimeMillis() / 1000 + 3600;
+            // Nobody can take the AI's seat
+            final Listener intruder = listen(http, port, "match=AI&token=" + token("u2", "AI", 2, exp, SECRET));
+            AssertJUnit.assertTrue(intruder.closedWithin(5));
+            AssertJUnit.assertEquals("token", intruder.first("refused").get("reason").getAsString());
+
+            // The game starts as soon as the one person connects
+            p1 = new TbldBot(http, port, "AI", token("u1", "AI", 1, exp, SECRET), 1);
+            AssertJUnit.assertTrue("events: " + sink.events, waitFor(() -> sink.of("AI", "match_started") != null, 30));
+            final TbldBot bot = p1;
+            // The AI casts its wolves (they cost G); the person concedes once it has, unless the game is already over
+            final boolean aiCast = waitFor(() -> sink.of("AI", "game_ended") != null || aiCastAWolf(bot), 180);
+            AssertJUnit.assertTrue("the AI never cast a creature\n" + bot.summary() + threads(), aiCast);
+            if (sink.of("AI", "game_ended") == null) {
+                bot.concede();
+            }
+            AssertJUnit.assertTrue("events: " + sink.events, waitFor(() -> sink.of("AI", "match_ended") != null, 30));
+            final JsonObject game = sink.of("AI", "game_ended");
+            AssertJUnit.assertTrue("the game log names the AI's spells: " + game,
+                    game.getAsJsonArray("log").toString().contains("Wolf"));
+            AssertJUnit.assertNotNull(sink.of("AI", "match_ended").get("winnerSeat"));
+            AssertJUnit.assertTrue("errors: " + p1.errors, p1.errors.isEmpty());
+        } finally {
+            if (p1 != null) {
+                p1.close();
+            }
+            server.stop();
+            sink.stop();
+        }
+    }
+
+    /** Whether a wolf is on the AI's battlefield in the bot's latest board. */
+    private static boolean aiCastAWolf(final TbldBot bot) {
+        final JsonObject st = bot.state;
+        return st != null && st.toString().contains("Wolf");
+    }
+
     @Test(timeOut = 60000)
     public void concedingTheMatchEndsItForTheOpponent() throws Exception {
         final Sink sink = new Sink(0);

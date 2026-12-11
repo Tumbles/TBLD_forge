@@ -369,9 +369,18 @@ public final class TbldWebServer {
         // Also here because the tests load the model without initModel
         silence();
         final Map<RegisteredPlayer, IGuiGame> guis = new LinkedHashMap<>();
+        // A seat Forge's AI plays (Play vs AI) has no GUI
+        final List<RegisteredPlayer> all = new ArrayList<>();
         for (int i = 0; i < seats.size(); i++) {
             seats.get(i).setPeers(seats);
-            guis.put(players.get(i), seats.get(i).getGui());
+            all.add(players.get(i));
+            if (players.get(i).getPlayer() instanceof LobbyPlayerHuman) {
+                guis.put(players.get(i), seats.get(i).getGui());
+            }
+        }
+        // With one person in a match, Forge asks for the player's name unless it is set; a server can't ask
+        if (FModel.getPreferences().getPref(FPref.PLAYER_NAME).isBlank()) {
+            FModel.getPreferences().setPref(FPref.PLAYER_NAME, "Player");
         }
         final GameRules rules = new GameRules(GameType.Constructed);
         rules.setGamesPerMatch(gamesPerMatch);
@@ -381,7 +390,7 @@ public final class TbldWebServer {
         rules.setTbldFirstLandEntersTapped(true);
         // TBLD: copies (clones, token copies) don't interact with the legend rule
         rules.setTbldCopiesIgnoreLegendRule(true);
-        match.startMatch(rules, null, new ArrayList<>(guis.keySet()), guis, null);
+        match.startMatch(rules, null, all, guis, null);
     }
 
     /** The red TBLD test deck (40 cards, as the earlier test deck). Its Mountains are TBLD Mountain version 69. */

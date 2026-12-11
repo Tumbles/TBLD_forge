@@ -18,6 +18,7 @@ import forge.gamemodes.match.HostedMatch;
 import forge.interfaces.IGameController;
 import forge.item.PaperCard;
 import forge.model.FModel;
+import forge.player.GamePlayerUtil;
 import forge.player.LobbyPlayerHuman;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelFutureListener;
@@ -48,8 +49,11 @@ import java.util.concurrent.atomic.AtomicReferenceArray;
  */
 public final class TbldOnlineMatch {
 
-    /** A player from the site: seat (from 1), user id, name and deck. */
-    public record Seat(int seat, String userId, String name, Deck deck) {
+    /** A player from the site: seat (from 1), user id (null for the AI), name and deck; {@code ai} for a seat Forge's AI plays. */
+    public record Seat(int seat, String userId, String name, Deck deck, boolean ai) {
+        public Seat(final int seat, final String userId, final String name, final Deck deck) {
+            this(seat, userId, name, deck, false);
+        }
     }
 
     /** A match description the server can't use: the message, and the cards it doesn't have. */
@@ -161,6 +165,12 @@ public final class TbldOnlineMatch {
         this.disconnectedSince = new long[n];
         // Time before the ready countdown ends doesn't count
         Arrays.fill(disconnectedSince, readyEndsAt());
+        for (int i = 0; i < n; i++) {
+            if (players.get(i).ai()) {
+                // The AI is never disconnected
+                disconnectedSince[i] = 0;
+            }
+        }
         this.everConnected = new boolean[n];
         this.clockLeft = new long[n];
         Arrays.fill(clockLeft, clockMillis);
@@ -190,7 +200,9 @@ public final class TbldOnlineMatch {
         for (int i = 0; i < n; i++) {
             final int index = i;
             seats.add(new BrowserSeat(i + 1, () -> channels.get(index)));
-            registered.add(new RegisteredPlayer(players.get(i).deck()).setPlayer(new LobbyPlayerHuman(players.get(i).name())));
+            final Seat p = players.get(i);
+            registered.add(new RegisteredPlayer(p.deck()).setPlayer(p.ai()
+                    ? GamePlayerUtil.createAiPlayer(p.name(), 0) : new LobbyPlayerHuman(p.name())));
         }
         this.events = Executors.newSingleThreadExecutor(r -> {
             final Thread t = new Thread(r, "tbld-events-" + id);
@@ -254,13 +266,17 @@ public final class TbldOnlineMatch {
                 if (deck.getMain().isEmpty() && unknown.isEmpty()) {
                     throw new BadMatch("Seat " + seat + "'s deck is empty.", List.of());
                 }
-                players.add(new Seat(seat, str(p, "userId"), name, deck));
+                final boolean ai = p.has("ai") && !p.get("ai").isJsonNull() && p.get("ai").getAsBoolean();
+                players.add(new Seat(seat, ai ? null : str(p, "userId"), name, deck, ai));
             }
             if (!unknown.isEmpty()) {
                 throw new BadMatch("The game server doesn't have every card in these decks.", List.copyOf(unknown));
             }
+            if (players.stream().allMatch(Seat::ai)) {
+                throw new BadMatch("A match needs at least one person.", List.of());
+            }
             for (final Seat s : players) {
-                if (s.userId() == null) {
+                if (s.userId() == null && !s.ai()) {
                     throw new BadMatch("Every player needs a userId.", List.of());
                 }
             }
@@ -331,7 +347,7 @@ public final class TbldOnlineMatch {
 
     /** Whether seat {@code seat} is this user's. */
     boolean hasPlayer(final int seat, final String userId) {
-        return seat >= 1 && seat <= players.size() && players.get(seat - 1).userId().equals(userId);
+        return seat >= 1 && seat <= players.size() && !players.get(seat - 1).ai() && players.get(seat - 1).userId().equals(userId);
     }
 
     synchronized boolean isOver() {
@@ -465,7 +481,8 @@ public final class TbldOnlineMatch {
         boolean any = false;
         for (int i = 0; i < players.size(); i++) {
             final Deck d = registered.get(i).getDeck();
-            sideboardDone[i] = !d.has(DeckSection.Sideboard) || d.get(DeckSection.Sideboard).isEmpty();
+            // The AI keeps its deck between games
+            sideboardDone[i] = players.get(i).ai() || !d.has(DeckSection.Sideboard) || d.get(DeckSection.Sideboard).isEmpty();
             chosenMain[i] = null;
             any |= !sideboardDone[i];
         }
@@ -620,6 +637,9 @@ public final class TbldOnlineMatch {
     }
 
     private boolean connected(final int i) {
+        if (players.get(i).ai()) {
+            return true;
+        }
         final Channel c = channels.get(i);
         return c != null && c.isActive();
     }
@@ -631,7 +651,7 @@ public final class TbldOnlineMatch {
             return;
         }
         for (int i = 0; i < players.size(); i++) {
-            if (!connected(i) || (readyMillis > 0 && !ready[i])) {
+            if (!connected(i) || (readyMillis > 0 && !ready[i] && !players.get(i).ai())) {
                 return;
             }
         }
