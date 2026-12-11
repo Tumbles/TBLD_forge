@@ -1904,7 +1904,8 @@ function allCards() {
 function renderChosen() {
   const box = document.getElementById("chosen");
   const chosen = chosenRefs();
-  if (!chosen.length) { box.replaceChildren(); return; }
+  // Paying a mana cost: the choices are made, and Cancel is how to change them (Brett, 2026-12-11)
+  if (!chosen.length || (payBoxEl && payBoxEl.childElementCount > 0)) { box.replaceChildren(); return; }
   const cards = allCards();
   const row = el("div", "chosen-row");
   for (const o of chosen) {
