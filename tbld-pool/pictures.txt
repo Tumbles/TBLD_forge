@@ -453,7 +453,7 @@ TBLD Consulate Crackdown.jpg	CUSTOM/TBLD Consulate Crackdown.png	3a8c104aa4f132d
 TBLD Consulate Turret.jpg	Next Patch - Backup/TBLD Consulate Turret.png	e4ef2f995fb6b32d/jpeg90-375
 TBLD Contessa.jpg	Next Patch - Backup/TBLD Contessa.png	b1d821bf963e7917/jpeg90-375
 TBLD Contradict.jpg	CUSTOM/TBLD Contradict.png	2782761de69743ab/jpeg90-375
-TBLD Conversion Module.jpg	Next Patch - Backup/TBLD Conversion Module.png	5ab06feead66a869/jpeg90-375
+TBLD Conversion Module.jpg	Pictures/TBLD Conversion Module.png	ee258f7829d2c46e/jpeg90-375
 TBLD Cook_Perfection.jpg	CUSTOM/TBLD Cook_Perfection.png	95e58c30f6490ea5/jpeg90-375
 TBLD Copper Myr.jpg	CUSTOM/TBLD Copper Myr.png	3459535cbf221b7c/jpeg90-375
 TBLD Copper-Gobbler.jpg	CUSTOM/TBLD Copper-Gobbler.png	8fd3806dba09dfb8/jpeg90-375
@@ -891,7 +891,7 @@ TBLD Flayer Drone.jpg	CUSTOM/TBLD Flayer Drone.png	1e2ea22accef6695/jpeg90-375
 TBLD Flayer Husk.jpg	Next Patch - Backup/TBLD Flayer Husk.png	86fb971fe4f2c1e2/jpeg90-375
 TBLD Flayer of the Hatebound.jpg	CUSTOM/TBLD Flayer of the Hatebound.png	79fb8c829f2836cb/jpeg90-375
 TBLD Flayers Sway.jpg	CUSTOM/TBLD Flayers Sway.png	035dc58893709a8c/jpeg90-375
-TBLD Fleetfeather Sandals.jpg	Next Patch - Backup/TBLD Fleetfeather Sandals.png	cb9fb23f62da1c87/jpeg90-375
+TBLD Fleetfeather Sandals.jpg	Pictures/TBLD Fleetfeather Sandals.png	dac0dcc5339248b5/jpeg90-375
 TBLD Flense.jpg	CUSTOM/TBLD Flense.png	bcfd410bd15f83ee/jpeg90-375
 TBLD Fleshtaker.jpg	CUSTOM/TBLD Fleshtaker.png	ab12f7ef214e7c02/jpeg90-375
 TBLD Fling.jpg	CUSTOM/TBLD Fling.png	090fc4bdbafb8cde/jpeg90-375

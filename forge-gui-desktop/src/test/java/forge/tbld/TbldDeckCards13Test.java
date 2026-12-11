@@ -672,17 +672,24 @@ public class TbldDeckCards13Test extends TbldCardTest {
     public void conversionModule() {
         newGame();
         lands("Island", 1, me);
+        // Spirited: activate "You get EE" for free as it enters (no tap, no life paid).
+        choices(me).confirm = true;
+        choices(me).modes.add("You get EE");
         final Card m = enter("Conversion Module", me);
-        AssertJUnit.assertEquals("an energy counter when it enters", 1, energy(me));
+        choices(me).confirm = null;
+        AssertJUnit.assertTrue("the spirited choice was used", choices(me).modes.isEmpty());
+        AssertJUnit.assertEquals("spirited gave EE for free", 2, energy(me));
+        AssertJUnit.assertEquals("no life paid for the spirited ability", 20, me.getLife());
+        AssertJUnit.assertFalse("not tapped by the free ability", current(m).isTapped());
         activate(m, "You get EE");
-        AssertJUnit.assertEquals("two more", 3, energy(me));
+        AssertJUnit.assertEquals("two more", 4, energy(me));
         AssertJUnit.assertEquals("pay 3 life", 17, me.getLife());
         AssertJUnit.assertTrue(current(m).isTapped());
         activate(m, "Untap this");
         AssertJUnit.assertFalse("untapped for 1", current(m).isTapped());
         AssertJUnit.assertEquals(1, tapped(me));
         activate(m, "Gain 2 life");
-        AssertJUnit.assertEquals("pay EEE", 0, energy(me));
+        AssertJUnit.assertEquals("pay EEE", 1, energy(me));
         AssertJUnit.assertEquals(19, me.getLife());
         AssertJUnit.assertTrue(current(m).isTapped());
     }

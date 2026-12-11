@@ -1217,21 +1217,14 @@ public class TbldColorlessCards1Test extends TbldCardTest {
         swamps(4);
         final Card sandals = hand("Fleetfeather Sandals", me);
         cast(sandals);
+        AssertJUnit.assertEquals("costs 2", 2, tappedLands(me));
         final Card thoctar = enter("Woolly Thoctar", me);
         AssertJUnit.assertFalse(current(thoctar).hasKeyword(Keyword.HASTE));
+        AssertJUnit.assertFalse(current(thoctar).hasKeyword(Keyword.FLYING));
         activate(sandals, "Equip {1}", thoctar);
-        AssertJUnit.assertEquals(2, tappedLands(me));
+        AssertJUnit.assertEquals("equip 1", 3, tappedLands(me));
         AssertJUnit.assertTrue("haste", current(thoctar).hasKeyword(Keyword.HASTE));
-        AssertJUnit.assertFalse("no flying yet", current(thoctar).hasKeyword(Keyword.FLYING));
-        activate(sandals, "gains");
         AssertJUnit.assertTrue("flying", current(thoctar).hasKeyword(Keyword.FLYING));
-        AssertJUnit.assertEquals("paid 2", 4, tappedLands(me));
-        // Ward 1: with no spare land the opponent's spell is countered, with one it resolves
-        AssertJUnit.assertTrue("ward 1: no spare land", touchStopped(thoctar, 0));
-        AssertJUnit.assertFalse("one spare land", touchStopped(thoctar, 1));
-        playUntil(opp, PhaseType.MAIN1);
-        AssertJUnit.assertFalse("flying lasts this turn only", current(thoctar).hasKeyword(Keyword.FLYING));
-        AssertJUnit.assertTrue("haste stays", current(thoctar).hasKeyword(Keyword.HASTE));
     }
 
     @Test

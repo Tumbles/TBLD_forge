@@ -1,9 +1,8 @@
 Name:Conversion Module
 ManaCost:1
 Types:Artifact
-T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigEnergy | TriggerDescription$ When this enters, you get E (an energy counter).
-SVar:TrigEnergy:DB$ PutCounter | Defined$ You | CounterType$ ENERGY | CounterNum$ 1
+K:Spirited
 A:AB$ PutCounter | Cost$ T PayLife<3> | Defined$ You | CounterType$ ENERGY | CounterNum$ 2 | SpellDescription$ You get EE.
 A:AB$ GainLife | Cost$ T PayEnergy<3> | LifeAmount$ 2 | SpellDescription$ Gain 2 life.
 A:AB$ Untap | Cost$ 1 | Defined$ Self | SpellDescription$ Untap this.
-Oracle:When this enters, you get E (an energy counter).\nT, Pay 3 life: You get EE.\nT, Pay EEE: Gain 2 life.\n1: Untap this.
+Oracle:Spirited (When this enters, you may activate one of its activated abilities without paying its cost.)\nT, Pay 3 life: You get EE.\nT, Pay EEE: Gain 2 life.\n1: Untap this.

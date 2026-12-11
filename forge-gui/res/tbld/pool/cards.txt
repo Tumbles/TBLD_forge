@@ -3310,10 +3310,10 @@ tags=ADDED NEW WEEB
 [Conversion Module]
 cost=1
 type=Artifact
-text=When this enters, you get E (an energy counter).\nT, Pay 3 life: You get EE.\nT, Pay EEE: Gain 2 life.\n1: Untap this.
+text=Spirited (When this enters, you may activate one of its activated abilities without paying its cost.)\nT, Pay 3 life: You get EE.\nT, Pay EEE: Gain 2 life.\n1: Untap this.
 rarity=Rare
 color=C
-tags=ADDED NEW ENERGY
+tags=ADDED ENERGY NEW
 
 [Cook_Perfection]
 cost=1R // R
@@ -6438,11 +6438,12 @@ rarity=Rare
 color=U
 
 [Fleetfeather Sandals]
-cost=1
+cost=2
 type=Artifact - Equipment
-text=Equipped creature has ward 1 and haste.\n2: This turn, this gains “Equipped creature has flying.”\nEquip 1 (1: Attach to target creature you control. Can’t be activated at flash speed.)
+text=Equipped creature has flying and haste.\nEquip 1 (1: Attach to target creature you control. Can’t equip at flash speed.)
 rarity=Uncommon
 color=C
+tags=CHANGED NEW
 
 [Flense]
 cost=B
