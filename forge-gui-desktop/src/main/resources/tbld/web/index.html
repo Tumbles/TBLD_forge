@@ -2298,16 +2298,6 @@ function showDialog() {
       else if (picked.length < max) picked.push(i);
       update();
     };
-    // Revealed cards that are not options are shown first, in the order they were revealed
-    const optionIds = new Set(options.filter(isCardRef).map(o => o.card));
-    for (const r of reveal) {
-      if (isCardRef(r) && !optionIds.has(r.card)) {
-        const x = cardEl(asCard(r), null, { noClick: true });
-        x.classList.add("revealed-only");
-        x.title = "Revealed; can't be chosen";
-        grid.append(x);
-      }
-    }
     options.forEach((o, i) => {
       let n;
       if (isCardRef(o)) {
@@ -2322,6 +2312,16 @@ function showDialog() {
       nodes.push(n);
       grid.append(n);
     });
+    // Revealed cards that are not options follow the choosable ones, in the order they were revealed (Brett, 2026-12-11)
+    const optionIds = new Set(options.filter(isCardRef).map(o => o.card));
+    for (const r of reveal) {
+      if (isCardRef(r) && !optionIds.has(r.card)) {
+        const x = cardEl(asCard(r), null, { noClick: true });
+        x.classList.add("revealed-only");
+        x.title = "Revealed; can't be chosen";
+        grid.append(x);
+      }
+    }
     setTitle(title);
     body.append(grid);
     const need = el("div", "need");
