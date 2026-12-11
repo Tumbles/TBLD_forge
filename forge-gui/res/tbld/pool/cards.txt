@@ -20775,7 +20775,7 @@ color=HWB
 tags=CHANGED NEW RAMP SPIRIT
 
 [Thalia Elite Cathar]
-cost=1WW
+cost=1W
 type=Legendary Creature - Human Soldier
 pt=2/1
 text=First strike\nRenown 1 (When this deals combat damage to a player, if it isn’t renowned, put a +1/+1 counter on it and it becomes renowned.)\nAs long as this is renowned, noncreature spells cost 1 more.

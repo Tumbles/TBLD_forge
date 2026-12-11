@@ -1047,7 +1047,7 @@ async function launch(args) {
 }
 
 /**
- * Tags and search colors only (Brett's tag sweep, 2026-12-09): changes is [{name, add:[TAG], remove:[TAG], rename:[OLD,NEW], color:["B","G"], rarity:"Uncommon"}].
+ * Tags and search colors only (Brett's tag sweep, 2026-12-09): changes is [{name, add:[TAG], remove:[TAG], rename:[OLD,NEW], color:["B","G"], rarity:"Uncommon", cost:"1W"}].
  * The same guard as a launch: only these cards may change on the website. Tags are written uppercase, sorted, as the pool keeps them.
  * `node patch.mjs meta <changes.json> [--dry-run]`.
  */
@@ -1074,7 +1074,9 @@ async function meta(args) {
       if (!["Common", "Uncommon", "Rare"].includes(ch.rarity)) die(`"${ch.name}": rarity must be Common, Uncommon or Rare.`);
       if (e.f.rarity !== ch.rarity) { rarNote = ` rarity ${e.f.rarity} -> ${ch.rarity}`; e.f.rarity = ch.rarity; }
     }
-    if (now !== was || colorNote || rarNote) { e.f.tags = now; names.push(e.name); lines.push(`${e.name}: ${was || "(none)"} -> ${now || "(none)"}${colorNote}${rarNote}`); }
+    let costNote = "";
+    if (ch.cost) { if (e.f.cost !== ch.cost) { costNote = ` cost ${e.f.cost} -> ${ch.cost}`; e.f.cost = ch.cost; } }
+    if (now !== was || colorNote || rarNote || costNote) { e.f.tags = now; names.push(e.name); lines.push(`${e.name}: ${was || "(none)"} -> ${now || "(none)"}${colorNote}${rarNote}${costNote}`); }
   }
   lines.forEach((l) => console.log("  " + l));
   console.log(`${names.length} card(s) change.`);
