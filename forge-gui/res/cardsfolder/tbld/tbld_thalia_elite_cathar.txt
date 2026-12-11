@@ -1,5 +1,5 @@
 Name:Thalia Elite Cathar
-ManaCost:1 W W
+ManaCost:1 W
 Types:Legendary Creature Human Soldier
 PT:2/1
 K:First Strike
