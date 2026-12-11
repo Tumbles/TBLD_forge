@@ -196,133 +196,11 @@ public final class InputSelectTargets extends InputSyncronizedBase {
         // TODO should use sa.canTarget(card) instead?
         // it doesn't have messages
 
-        if (sa.isSpell() && sa.getHostCard().isAura()) {
-            String msg = card.cantBeAttachedMsg(sa.getHostCard(), sa);
-            if (msg != null) {
-                showMessage(sa.getHostCard() + " - " + msg);
-                return false;
-            }
-        }
-        //If the card is not a valid target
-        if (!card.canBeTargetedBy(sa)) {
-            showMessage(sa.getHostCard() + " - Cannot target this card (Shroud? Protection? Restrictions).");
+        final String reason = cannotTargetReason(card);
+        if (reason != null) {
+            showMessage(reason);
             return false;
         }
-
-        // If the cards can't share a creature type
-        if (tgt.isWithoutSameCreatureType() && lastTarget != null && card.sharesCreatureTypeWith(lastTarget)) {
-            showMessage(sa.getHostCard() + " - Cannot target this card (should not share a creature type)");
-            return false;
-        }
-        // If the cards share a creature type
-        if (tgt.isWithSameCreatureType() && lastTarget != null && !card.sharesCreatureTypeWith(lastTarget)) {
-            showMessage(sa.getHostCard() + " - Cannot target this card (should share a creature type)");
-            return false;
-        }
-
-        // If the cards share a card type
-        if (tgt.isWithSameCardType() && lastTarget != null && !card.sharesCardTypeWith(lastTarget)) {
-            showMessage(sa.getHostCard() + " - Cannot target this card (should share a Card type)");
-            return false;
-        }
-
-        if (sa.hasParam("MaxTotalTargetCMC")) {
-            int maxTotalCMC = tgt.getMaxTotalCMC(sa.getHostCard(), sa);
-            if (maxTotalCMC > 0) {
-                int soFar = Aggregates.sum(sa.getTargets().getTargetCards(), Card::getCMC);
-                if (!sa.isTargeting(card)) {
-                    soFar += card.getCMC();
-                }
-                if (soFar > maxTotalCMC) {
-                    showMessage(sa.getHostCard() + " - Cannot target this card (mana value limit exceeded)");
-                    return false;
-                }
-            }
-        }
-
-        if (sa.hasParam("MaxTotalTargetPower")) {
-            int maxTotalPower = tgt.getMaxTotalPower(sa.getHostCard(), sa);
-            if (maxTotalPower > 0) {
-                int soFar = Aggregates.sum(sa.getTargets().getTargetCards(), Card::getNetPower);
-                if (!sa.isTargeting(card)) {
-                    soFar += card.getNetPower();
-                }
-                if (soFar > maxTotalPower) {
-                    showMessage(sa.getHostCard() + " - Cannot target this card (power limit exceeded)");
-                    return false;
-                }
-            }
-        }
-
-        // If all cards must have same controllers
-        if (tgt.isSameController()) {
-            final List<Player> targetedControllers = new ArrayList<>();
-            for (final GameObject o : targets) {
-                if (o instanceof Card) {
-                    final Player p = ((Card) o).getController();
-                    targetedControllers.add(p);
-                }
-            }
-            if (!targetedControllers.isEmpty() && !targetedControllers.contains(card.getController())) {
-                showMessage(sa.getHostCard() + " - Cannot target this card (must have same controller)");
-                return false;
-            }
-        }
-
-        // If all cards must have different controllers
-        if (tgt.isDifferentControllers() || tgt.isForEachPlayer()) {
-            final List<Player> targetedControllers = new ArrayList<>();
-            for (final GameObject o : targets) {
-                if (o instanceof Card) {
-                    final Player p = ((Card) o).getController();
-                    targetedControllers.add(p);
-                }
-            }
-            if (targetedControllers.contains(card.getController())) {
-                showMessage(sa.getHostCard() + " - Cannot target this card (must have different controllers)");
-                return false;
-            }
-        }
-
-        // If all cards must have equal toughness
-        if (tgt.isEqualToughness()) {
-            final List<Integer> tgtTs = new ArrayList<>();
-            for (final GameObject o : targets) {
-                if (o instanceof Card) {
-                    final Integer cmc = ((Card) o).getNetToughness();
-                    tgtTs.add(cmc);
-                }
-            }
-            if (!tgtTs.isEmpty() && !tgtTs.contains(card.getNetToughness())) {
-                showMessage(sa.getHostCard() + " - Cannot target this card (must have equal toughness)");
-                return false;
-            }
-        }
-
-        // If all cards must have different mana values
-        if (tgt.isDifferentCMC()) {
-            final List<Integer> targetedCMCs = new ArrayList<>();
-            for (final GameObject o : targets) {
-                if (o instanceof Card) {
-                    final Integer cmc = ((Card) o).getCMC();
-                    targetedCMCs.add(cmc);
-                }
-            }
-            if (targetedCMCs.contains(card.getCMC())) {
-                showMessage(sa.getHostCard() + " - Cannot target this card (must have different mana values)");
-                return false;
-            }
-        }
-
-        if (tgt.isDifferentNames()) {
-            for (final GameObject o : targets) {
-                if (o instanceof Card c && c.sharesNameWith(card)) {
-                    showMessage(sa.getHostCard() + " - Cannot target this card (must have different names)");
-                    return false;
-                }
-            }
-        }
-
         if (!choices.contains(card)) {
             showMessage(sa.getHostCard() + " - The selected card is not " + Lang.nounWithAmount(1, tgt.getValidDesc()) + ".");
             return false;
@@ -342,6 +220,142 @@ public final class InputSelectTargets extends InputSyncronizedBase {
             }
         }
         return true;
+    }
+
+    /** Why {@code card} can't be chosen as the next target, or null when it can (apart from being among the offered cards). */
+    private String cannotTargetReason(final Card card) {
+        if (sa.isSpell() && sa.getHostCard().isAura()) {
+            String msg = card.cantBeAttachedMsg(sa.getHostCard(), sa);
+            if (msg != null) {
+                return sa.getHostCard() + " - " + msg;
+            }
+        }
+        //If the card is not a valid target
+        if (!card.canBeTargetedBy(sa)) {
+            return sa.getHostCard() + " - Cannot target this card (Shroud? Protection? Restrictions).";
+        }
+
+        // If the cards can't share a creature type
+        if (tgt.isWithoutSameCreatureType() && lastTarget != null && card.sharesCreatureTypeWith(lastTarget)) {
+            return sa.getHostCard() + " - Cannot target this card (should not share a creature type)";
+        }
+        // If the cards share a creature type
+        if (tgt.isWithSameCreatureType() && lastTarget != null && !card.sharesCreatureTypeWith(lastTarget)) {
+            return sa.getHostCard() + " - Cannot target this card (should share a creature type)";
+        }
+
+        // If the cards share a card type
+        if (tgt.isWithSameCardType() && lastTarget != null && !card.sharesCardTypeWith(lastTarget)) {
+            return sa.getHostCard() + " - Cannot target this card (should share a Card type)";
+        }
+
+        if (sa.hasParam("MaxTotalTargetCMC")) {
+            int maxTotalCMC = tgt.getMaxTotalCMC(sa.getHostCard(), sa);
+            if (maxTotalCMC > 0) {
+                int soFar = Aggregates.sum(sa.getTargets().getTargetCards(), Card::getCMC);
+                if (!sa.isTargeting(card)) {
+                    soFar += card.getCMC();
+                }
+                if (soFar > maxTotalCMC) {
+                    return sa.getHostCard() + " - Cannot target this card (mana value limit exceeded)";
+                }
+            }
+        }
+
+        if (sa.hasParam("MaxTotalTargetPower")) {
+            int maxTotalPower = tgt.getMaxTotalPower(sa.getHostCard(), sa);
+            if (maxTotalPower > 0) {
+                int soFar = Aggregates.sum(sa.getTargets().getTargetCards(), Card::getNetPower);
+                if (!sa.isTargeting(card)) {
+                    soFar += card.getNetPower();
+                }
+                if (soFar > maxTotalPower) {
+                    return sa.getHostCard() + " - Cannot target this card (power limit exceeded)";
+                }
+            }
+        }
+
+        // If all cards must have same controllers
+        if (tgt.isSameController()) {
+            final List<Player> targetedControllers = new ArrayList<>();
+            for (final GameObject o : targets) {
+                if (o instanceof Card) {
+                    final Player p = ((Card) o).getController();
+                    targetedControllers.add(p);
+                }
+            }
+            if (!targetedControllers.isEmpty() && !targetedControllers.contains(card.getController())) {
+                return sa.getHostCard() + " - Cannot target this card (must have same controller)";
+            }
+        }
+
+        // If all cards must have different controllers
+        if (tgt.isDifferentControllers() || tgt.isForEachPlayer()) {
+            final List<Player> targetedControllers = new ArrayList<>();
+            for (final GameObject o : targets) {
+                if (o instanceof Card) {
+                    final Player p = ((Card) o).getController();
+                    targetedControllers.add(p);
+                }
+            }
+            if (targetedControllers.contains(card.getController())) {
+                return sa.getHostCard() + " - Cannot target this card (must have different controllers)";
+            }
+        }
+
+        // If all cards must have equal toughness
+        if (tgt.isEqualToughness()) {
+            final List<Integer> tgtTs = new ArrayList<>();
+            for (final GameObject o : targets) {
+                if (o instanceof Card) {
+                    final Integer cmc = ((Card) o).getNetToughness();
+                    tgtTs.add(cmc);
+                }
+            }
+            if (!tgtTs.isEmpty() && !tgtTs.contains(card.getNetToughness())) {
+                return sa.getHostCard() + " - Cannot target this card (must have equal toughness)";
+            }
+        }
+
+        // If all cards must have different mana values
+        if (tgt.isDifferentCMC()) {
+            final List<Integer> targetedCMCs = new ArrayList<>();
+            for (final GameObject o : targets) {
+                if (o instanceof Card) {
+                    final Integer cmc = ((Card) o).getCMC();
+                    targetedCMCs.add(cmc);
+                }
+            }
+            if (targetedCMCs.contains(card.getCMC())) {
+                return sa.getHostCard() + " - Cannot target this card (must have different mana values)";
+            }
+        }
+
+        if (tgt.isDifferentNames()) {
+            for (final GameObject o : targets) {
+                if (o instanceof Card c && c.sharesNameWith(card)) {
+                    return sa.getHostCard() + " - Cannot target this card (must have different names)";
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /** True when another card or player could still be chosen as a target. */
+    private boolean hasFurtherChoice() {
+        for (final Card c : choices) {
+            if (!targets.contains(c) && cannotTargetReason(c) == null) { return true; }
+        }
+        if (!mustTargetFiltered) {
+            for (final Player p : getController().getGame().getPlayers()) {
+                if (targets.contains(p) || p.hasLost() || !sa.canTarget(p)) { continue; }
+                if (sa.isSpell() && sa.getHostCard().isAura() && !p.canBeAttached(sa.getHostCard(), sa)) { continue; }
+                if (filter != null && !filter.test(p)) { continue; }
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
@@ -442,6 +456,10 @@ public final class InputSelectTargets extends InputSyncronizedBase {
         showSelection();
 
         if (hasAllTargets()) {
+            bOk = true;
+            this.done();
+        } else if (divisionValues == null && sa.isMinTargetChosen() && !hasFurtherChoice()) {
+            // TBLD: nothing else can be chosen, so there is nothing left to confirm
             bOk = true;
             this.done();
         } else {
