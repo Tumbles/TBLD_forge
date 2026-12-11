@@ -13,7 +13,7 @@ ALTERNATE
 Name:Unbounded Inquiry
 ManaCost:W
 Types:Sorcery
-A:SP$ Dig | DigNum$ 4 | ChangeNum$ 1 | DestinationZone$ Exile | RememberChanged$ True | DestinationZone2$ Library | LibraryPosition2$ -1 | RestRandomOrder$ True | SubAbility$ DBUpload | SpellDescription$ Look at the top four cards of your library and upload one of them. Put the rest on the bottom of your library in a random order.
+A:SP$ Dig | DigNum$ 4 | ChangeNum$ 1 | Upload$ True | DestinationZone$ Exile | RememberChanged$ True | DestinationZone2$ Library | LibraryPosition2$ -1 | RestRandomOrder$ True | SubAbility$ DBUpload | SpellDescription$ Look at the top four cards of your library and upload one of them. Put the rest on the bottom of your library in a random order.
 SVar:DBUpload:DB$ Upload | Defined$ Remembered | Origin$ Exile | SubAbility$ DBCleanup
 SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
 Oracle:Look at the top four cards of your library and upload one of them. Put the rest on the bottom of your library in a random order. (Exile it. Pay 2 during your turn to download an uploaded card into your hand.)

@@ -34,7 +34,17 @@ public class UploadEffect extends SpellAbilityEffect {
         if (sa.hasParam("FromLibrary")) {
             return "Upload the top " + sa.getParam("FromLibrary") + " card(s) of the library.";
         }
-        return "Upload " + getDefinedCardsOrTargeted(sa) + ".";
+        if (sa.hasParam("ChoiceZone") || sa.hasParam("ChoiceAmount")) {
+            final String n = sa.hasParam("ChoiceAmount") ? sa.getParam("ChoiceAmount") : "";
+            final String zone = sa.hasParam("ChoiceZone") ? " from the " + sa.getParam("ChoiceZone").toLowerCase() : "";
+            return "Upload " + ("1".equals(n) ? "a card" : (sa.hasParam("UpTo") ? "up to " : "") + n + " cards") + zone + ".";
+        }
+        final java.util.List<Card> cards = getDefinedCardsOrTargeted(sa);
+        if (cards.isEmpty()) {
+            // the cards are only known when this resolves (a card a preceding Dig or search remembered)
+            return "";
+        }
+        return "Upload " + forge.util.Lang.joinHomogenous(cards) + ".";
     }
 
     @Override

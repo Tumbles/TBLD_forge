@@ -43,7 +43,9 @@ public class DigEffect extends SpellAbilityEffect {
             final int numToChange = toChange.equals("All") || toChange.equals("Any") ? numToDig : AbilityUtils.calculateAmount(host, toChange, sa);
 
             String verb = " looks at ";
-            if (sa.hasParam("DestinationZone") && sa.getParam("DestinationZone").equals("Exile") &&
+            if (sa.hasParam("Upload") && numToDig == numToChange) {
+                verb = " uploads ";
+            } else if (sa.hasParam("DestinationZone") && sa.getParam("DestinationZone").equals("Exile") &&
                     numToDig == numToChange) {
                 verb = " exiles ";
             } else if (sa.hasParam("Reveal") && sa.getParam("Reveal").equals("True")) {
@@ -85,7 +87,10 @@ public class DigEffect extends SpellAbilityEffect {
 
                 String verb2 = "put ";
                 String where = " into their hand ";
-                if (destZone1.equals("exile")) {
+                if (sa.hasParam("Upload")) {
+                    verb2 = "upload ";
+                    where = " ";
+                } else if (destZone1.equals("exile")) {
                     verb2 = "exile ";
                     where = " ";
                 } else if (destZone1.equals("battlefield")) {
@@ -94,6 +99,7 @@ public class DigEffect extends SpellAbilityEffect {
                 }
 
                 sb.append(" They ").append(sa.hasParam("Optional") ? "may " : "").append(verb2);
+                // TBLD Upload: "...and put the rest on the bottom" reads on from "upload one of them"
                 if (sa.hasParam("ChangeValid")) {
                     String what = sa.hasParam("ChangeValidDesc") ? sa.getParam("ChangeValidDesc") :
                         Lang.getInstance().buildValidCardDesc(Arrays.asList(sa.getParam("ChangeValid").split(",")), numToChange != 1);
@@ -339,6 +345,11 @@ public class DigEffect extends SpellAbilityEffect {
                         prompt = sa.getParam("PrimaryPrompt");
                     } else {
                         prompt = Localizer.getInstance().getMessage("lblChooseCardsPutIntoZone", destZone1.getTranslatedName());
+                    if (sa.hasParam("Upload")) {
+                        // TBLD Upload: the cards are uploaded, not just exiled
+                        prompt = destZone1ChangeNum == 1 ? "Choose a card to upload"
+                                : "Choose " + (anyNumber ? "any number of cards" : Lang.getNumeral(destZone1ChangeNum) + " cards") + " to upload";
+                    }
                         if (destZone1.equals(ZoneType.Library)) {
                             if (!destZone2.equals(ZoneType.Library) && destZone1ChangeNum == 1) {
                                 if (libraryPosition == 0) {

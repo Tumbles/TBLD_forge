@@ -173,7 +173,11 @@ public class ChangeZoneEffect extends SpellAbilityEffect {
                 }
             }
 
-            if (destination.equals("Exile")) {
+            if (destination.equals("Exile") && sa.hasParam("Upload")) {
+                // TBLD Upload
+                final String up = thirdPerson ? "uploads " : "upload ";
+                sb.append(num == 1 ? up + "it" : up + "them");
+            } else if (destination.equals("Exile")) {
                 if (num == 1) {
                     sb.append(thirdPerson ? "exiles it" : "exile it");
                 } else {
@@ -1150,7 +1154,7 @@ public class ChangeZoneEffect extends SpellAbilityEffect {
                 source.clearRemembered();
             }
 
-            String selectPrompt = sa.hasParam("SelectPrompt") ? sa.getParam("SelectPrompt") : MessageUtil.formatMessage(Localizer.getInstance().getMessage("lblSelectCardFromPlayerZone", "{player's}", Lang.joinHomogenous(origin, ZoneType::getTranslatedName).toLowerCase()), decider, player);
+            String selectPrompt = sa.hasParam("SelectPrompt") ? sa.getParam("SelectPrompt") : sa.hasParam("Upload") ? "Choose a card to upload" : MessageUtil.formatMessage(Localizer.getInstance().getMessage("lblSelectCardFromPlayerZone", "{player's}", Lang.joinHomogenous(origin, ZoneType::getTranslatedName).toLowerCase()), decider, player);
             final String totalcmc = sa.getParam("WithTotalCMC");
             final String totalpower = sa.getParam("WithTotalPower");
             final String totalCardTypes = sa.getParam("WithTotalCardTypes");
