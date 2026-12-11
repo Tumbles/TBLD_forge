@@ -232,6 +232,12 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         }
         for (SpellAbility sa : abilities) {
             sa.getView().updateCanPlay(sa);
+            // TBLD (Brett, 2026-12-11, Victory Scene): an ability whose mana can't be paid isn't offered, so a land with a spell on
+            // its other face is just played when the spell can't be cast
+            if (sa.getView().canPlay() && !sa.isManaAbility() && !sa.isLandAbility() && sa.getPayCosts() != null
+                    && sa.getPayCosts().hasManaCost() && !ComputerUtilMana.canPayManaCost(sa, getPlayer(), 0, false)) {
+                sa.getView().setCanPlay(false);
+            }
         }
         final SpellAbilityView resultView = getGui().getAbilityToPlay(CardView.get(hostCard),
                 Lists.newArrayList(spellViewCache.keySet()), triggerEvent);

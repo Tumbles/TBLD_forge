@@ -188,6 +188,9 @@
   /* A landscape picture (split, aftermath, fuse...) is turned a quarter turn to fill the portrait slot, as in the site's search;
      the hover preview shows it upright and wide instead */
   .card .art.turned { inset: auto; left: 100cqw; top: 0; width: 100cqh; height: 100cqw; transform-origin: 0 0; transform: rotate(90deg); }
+  /* A double-faced card: front and back side by side, as in the site's search */
+  #preview.dfc { width: calc(min(300px, 26vw) * 2 + 8px); }
+  #preview .faces { display: flex; gap: 8px; }
   #preview.wide { width: calc(min(300px, 26vw) / .716); }
   #preview .card.land { width: var(--ch); height: calc(var(--ch) * .716); }
   #preview .card.land .face { width: 100%; height: 100%; }
@@ -832,7 +835,7 @@ function showPreview(c, e) {
   if (c.peek) c = { ...c, ...c.peek, faceDown: false, peek: undefined };
   previewFor = c;
   if (c.effect) {
-    pv.classList.remove("wide");
+    pv.classList.remove("wide", "dfc");
     // An effect: its art, larger, and what it does
     const art = el("div", "effect pv-art");
     if (c.img) art.style.backgroundImage = 'url("' + c.img + '")';
@@ -843,7 +846,32 @@ function showPreview(c, e) {
     movePreview(e);
     return;
   }
-  pv.classList.remove("wide");
+  pv.classList.remove("wide", "dfc");
+  if (Array.isArray(c.faces) && c.faces.length === 2) {
+    const row = el("div", "faces");
+    for (const img of c.faces) {
+      const side = el("div", "card");
+      side.append(face({ ...c, img }, true));
+      row.append(side);
+    }
+    pv.classList.add("dfc");
+    lastPreviewEvent = e;
+    const note = el("div", "pv-info");
+    const extra = [];
+    if (c.damage) extra.push(c.damage + " damage marked");
+    if (c.tapped) extra.push("Tapped");
+    for (const [, , full] of statusTags(c)) extra.push(full[0].toUpperCase() + full.slice(1));
+    if (c.clone) extra.push("Copy of " + c.clone);
+    for (const k of c.granted || []) extra.push(k);
+    for (const m of c.exileMarks || []) extra.push(m.label);
+    if (c.counters) for (const [k, v] of Object.entries(c.counters)) extra.push(v + " " + k + " counter" + (v > 1 ? "s" : ""));
+    note.textContent = extra.join("\n");
+    note.style.whiteSpace = "pre-wrap";
+    pv.replaceChildren(row, note);
+    pv.style.display = "block";
+    movePreview(e);
+    return;
+  }
   const big = el("div", "card" + (c.tapped ? " tapped" : "") + (landscapePics.has(c.img) ? " land" : ""));
   big.append(face(c, true));
   if (landscapePics.has(c.img)) pv.classList.add("wide");

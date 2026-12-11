@@ -64,6 +64,11 @@ public class SpellAbilityView extends TrackableObject implements IHasCardView {
         set(TrackableProperty.CanPlay, sa.canPlay(true));
     }
 
+    /** TBLD: lets the controller mark an ability that is legal but can't be paid for as not playable. */
+    public void setCanPlay(final boolean value) {
+        set(TrackableProperty.CanPlay, value);
+    }
+
     public boolean promptIfOnlyPossibleAbility() {
         return get(TrackableProperty.PromptIfOnlyPossibleAbility);
     }

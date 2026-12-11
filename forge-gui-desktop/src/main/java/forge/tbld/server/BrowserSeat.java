@@ -19,6 +19,7 @@ import forge.game.card.Card;
 import forge.game.card.CardView;
 import forge.game.card.CardView.CardStateView;
 import forge.game.card.CounterType;
+import forge.card.CardStateName;
 import forge.game.combat.CombatView;
 import forge.game.event.GameEventCardChangeZone;
 import forge.game.event.GameEventShuffle;
@@ -1104,6 +1105,28 @@ public final class BrowserSeat implements IRemote {
     /** What is printed on the card: name, cost, type, text, power and toughness, colors and a picture. */
     private static void addFace(final JsonObject j, final CardView cv) {
         addFace(j, cv, cv.getCurrentState(), false);
+        addBothFaces(j, cv);
+    }
+
+    /**
+     * A double-faced card that its viewer may see shows both faces when hovered, front first, as the site's search does.
+     * Only called for cards shown to the viewer, and never for a face-down card, so no hidden face is given away.
+     */
+    private static void addBothFaces(final JsonObject j, final CardView cv) {
+        final CardStateView cur = cv.getCurrentState();
+        final CardStateView alt = cv.getAlternateState();
+        if (cur == null || alt == null || cv.isFaceDown() || cv.isToken() || !cv.isDoubleFacedCard()) {
+            return;
+        }
+        final boolean transformed = cur.getState() == CardStateName.Backside;
+        final String front = imageUrl(cv, transformed ? alt : cur);
+        final String back = imageUrl(cv, transformed ? cur : alt);
+        if (front != null && back != null) {
+            final JsonArray faces = new JsonArray();
+            faces.add(front);
+            faces.add(back);
+            j.add("faces", faces);
+        }
     }
 
     /** {@code real}: the face of a face-down card that its player may look at, which does have a picture. */
