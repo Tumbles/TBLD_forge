@@ -336,6 +336,7 @@
   #arrows circle { fill: #0f1a1c; stroke: var(--accent); stroke-width: 2; filter: drop-shadow(0 0 5px rgba(63, 210, 192, .8)); }
   #arrows text { fill: var(--accent); font: 700 11px system-ui, "Segoe UI", sans-serif; text-anchor: middle; dominant-baseline: central; }
   /* Lines from each blocker to the attacker it blocks */
+  #arrows path.ench { stroke: var(--gold); stroke-width: 3; filter: drop-shadow(0 0 4px rgba(242, 193, 78, .8)); }
   #arrows path.block { stroke: var(--block); stroke-width: 3; filter: drop-shadow(0 0 4px rgba(108, 182, 255, .8)); }
   #arrows circle.block { fill: var(--block); stroke: #07121e; stroke-width: 1.5; filter: drop-shadow(0 0 4px rgba(108, 182, 255, .8)); }
   #settings { flex: none; display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: var(--muted); }
@@ -792,7 +793,13 @@ function hoverable(node, c) {
   node.addEventListener("mouseenter", e => { previewNode = node; showPreview(c, e); });
   node.addEventListener("mousemove", movePreview);
   node.addEventListener("mouseleave", hidePreview);
+  // An aura on a player: an arrow to who it enchants, while the pointer is on it (Brett, 2026-12-11)
+  if (c.enchantedPlayer !== undefined) {
+    node.addEventListener("mouseenter", () => { enchantHover = { card: c.id, player: c.enchantedPlayer }; queueArrows(); });
+    node.addEventListener("mouseleave", () => { enchantHover = null; queueArrows(); });
+  }
 }
+let enchantHover = null;
 let previewFor = null;
 /**
  * The element whose preview is shown. No mouseleave comes when it is removed (a card cast from the hand)
@@ -860,7 +867,7 @@ function movePreview(e) {
   pv.style.left = x + "px";
   pv.style.top = y + "px";
 }
-function hidePreview() { previewFor = null; previewNode = null; document.getElementById("preview").style.display = "none"; }
+function hidePreview() { previewFor = null; previewNode = null; if (enchantHover) { enchantHover = null; queueArrows(); } document.getElementById("preview").style.display = "none"; }
 
 // ------------------------------------------------------------------ connection
 
@@ -2626,6 +2633,22 @@ function drawArrows() {
         const ex = ar.left + ar.width / 2, ey = below ? ar.bottom : ar.top;
         lines.push(svgEl("path", { class: "block", d: `M ${sx} ${sy} L ${ex} ${ey}`, "data-blocker": c.id, "data-attacker": aid }));
         badges.push(svgEl("circle", { class: "block", cx: sx, cy: sy, r: 4 }), svgEl("circle", { class: "block", cx: ex, cy: ey, r: 4 }));
+      }
+    }
+  }
+  if (enchantHover) {
+    const from = battlefield(enchantHover.card), to = targetElement({ player: enchantHover.player });
+    if (from && to) {
+      const fr = from.getBoundingClientRect(), tr = to.getBoundingClientRect();
+      if (fr.width && tr.width) {
+        const sx = fr.left + fr.width / 2, sy = fr.top + fr.height / 2;
+        const ex = tr.left + tr.width / 2, ey = tr.top + tr.height / 2;
+        const dx = ex - sx, dy = ey - sy, len = Math.hypot(dx, dy) || 1;
+        // Stop at the edge of the player's name, with an arrowhead
+        const tx = ex - dx / len * 14, ty = ey - dy / len * 14;
+        const ux = dx / len, uy = dy / len;
+        lines.push(svgEl("path", { class: "ench", d: `M ${sx} ${sy} L ${tx} ${ty}` }));
+        lines.push(svgEl("path", { class: "ench", d: `M ${tx - ux * 12 - uy * 7} ${ty - uy * 12 + ux * 7} L ${tx} ${ty} L ${tx - ux * 12 + uy * 7} ${ty - uy * 12 - ux * 7}` }));
       }
     }
   }

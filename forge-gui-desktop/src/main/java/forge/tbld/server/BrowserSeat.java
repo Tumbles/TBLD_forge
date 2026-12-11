@@ -1342,6 +1342,9 @@ public final class BrowserSeat implements IRemote {
         if (cv.getAttachedTo() != null) {
             j.addProperty("attachedTo", cv.getAttachedTo().getId());
         }
+        if (cv.getEnchantedPlayer() != null) {
+            j.addProperty("enchantedPlayer", cv.getEnchantedPlayer().getId());
+        }
         if (combat != null) {
             if (combat.isAttacking(cv)) {
                 final GameEntityView def = combat.getDefender(cv);
