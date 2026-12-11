@@ -40,10 +40,21 @@ export function startSignIn() { const c = findClaude(); if (!c) throw new Error(
 /** The reader in use: the subscription through Claude Code when it is installed, else an API key. */
 export function backend() { return process.env.TBLD_BACKEND === "api" ? (loadKey() ? "api" : null) : cliSignedIn() ? "cli" : loadKey() ? "api" : null; }
 
+/** Enlarged crops of the title bar and the rules box (Windows PowerShell + System.Drawing); [] when they can't be made. */
+export function makeCrops(file) {
+  if (process.platform !== "win32") return [];
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), "tbld-crops-"));
+  const r = spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", path.join(HERE, "crops.ps1"), file, out], { encoding: "utf8", windowsHide: true, timeout: 60e3 });
+  const files = ["title.png", "rules.png"].map((f) => path.join(out, f)).filter((f) => fs.existsSync(f));
+  return r.status === 0 ? files : [];
+}
+const CROP_NOTE = "The next pictures are enlarged crops of the same card: the title bar with the mana cost, then the type line and rules box. Read every mana, tap, untap and energy symbol from these crops, by the symbol sheet's colours, not from the small full picture.";
+
 function viaCli(file) {
-  const out = spawnSync(findClaude(), ["-p", "--model", process.env.TBLD_CLI_MODEL || "sonnet", "--tools", "Read", "--allowedTools", "Read", "--add-dir", path.dirname(file),
+  const crops = makeCrops(file);
+  const out = spawnSync(findClaude(), ["-p", "--model", process.env.TBLD_CLI_MODEL || "sonnet", "--tools", "Read", "--allowedTools", "Read", "--add-dir", path.dirname(file), ...crops.flatMap((c) => ["--add-dir", path.dirname(c)]),
     "--no-session-persistence", "--output-format", "json", "--json-schema", JSON.stringify(SCHEMA), "--append-system-prompt", instructions()],
-    { input: `Read the card picture at ${file} with the Read tool and transcribe it.`, encoding: "utf8", maxBuffer: 1 << 26, windowsHide: true, timeout: 5 * 60e3, cwd: path.dirname(file) });
+    { input: `Read the card picture at ${file} with the Read tool.` + (crops.length ? ` ${CROP_NOTE} Read each of these with the Read tool too: ${crops.join(", ")}.` : "") + " Then transcribe the card.", encoding: "utf8", maxBuffer: 1 << 26, windowsHide: true, timeout: 5 * 60e3, cwd: path.dirname(file) });
   if (out.error) throw new Error("Claude Code did not run (" + out.error.message + ")");
   let j; try { j = JSON.parse(out.stdout); } catch { throw new Error("Claude Code gave no answer" + (out.stderr ? ": " + out.stderr.trim().slice(0, 200) : "")); }
   if (j.is_error) throw new Error(/limit|usage/i.test(j.result ?? "") ? "the Claude plan's usage limit is reached; try again later" : /log ?in|auth/i.test(j.result ?? "") ? "Claude Code is not signed in" : String(j.result).slice(0, 200));
@@ -112,7 +123,8 @@ export async function transcribe(file, key = loadKey()) {
     output_config: { effort: "high", format: { type: "json_schema", schema: SCHEMA } },
     messages: [{ role: "user", content: [
       { type: "image", source: { type: "base64", media_type: media, data: fs.readFileSync(file).toString("base64") } },
-      { type: "text", text: "Transcribe this card." },
+      ...makeCrops(file).flatMap((c) => [{ type: "image", source: { type: "base64", media_type: "image/png", data: fs.readFileSync(c).toString("base64") } }]),
+      { type: "text", text: "The first picture is the whole card" + (makeCrops === null ? "" : "; any further pictures are enlarged crops of its title bar (mana cost) and rules box. Read the symbols from those crops by the symbol sheet's colours.") + " Transcribe this card." },
     ] }],
   };
   let out;
