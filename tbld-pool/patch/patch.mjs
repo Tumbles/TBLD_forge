@@ -841,7 +841,8 @@ function verifyItem(it, after) {
 const portOpen = (port) => new Promise((res) => { const s = net.connect(port, "127.0.0.1"); s.on("connect", () => { s.destroy(); res(true); }); s.on("error", () => res(false)); s.setTimeout(1500, () => { s.destroy(); res(false); }); });
 
 function run(cmd, args, opts) {
-  const r = spawnSync(cmd, args, { encoding: "utf8", maxBuffer: 1 << 28, ...opts });
+  // with shell:true, join into one command string (args plus shell raises Node's DEP0190 warning)
+  const r = opts?.shell ? spawnSync([cmd, ...args].join(" "), { encoding: "utf8", maxBuffer: 1 << 28, ...opts }) : spawnSync(cmd, args, { encoding: "utf8", maxBuffer: 1 << 28, ...opts });
   return { code: r.status ?? 1, out: (r.stdout ?? "") + (r.stderr ?? ""), stdout: r.stdout ?? "" };
 }
 
@@ -878,6 +879,9 @@ async function launch(args) {
     console.log("  Only this patch's cards would change on the website.");
   }
   if (dry) return console.log("(dry run: nothing written)");
+
+  // new games stay blocked (banner on the Play Online page) from here until the launch ends, script rewriting included
+  if (!args.includes("--skip-site") && done.some((i) => i.kind !== "tags")) (await import("./publish-site.mjs")).holdPauseForLaunch((l) => console.log("  " + l));
 
   const dir = path.join(C.archive, auto ? "pictures-" + stamp : "patch-" + pad(patch.id)), replaced = path.join(dir, "replaced");
   mkdir(replaced);

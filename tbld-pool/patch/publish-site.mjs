@@ -27,7 +27,8 @@ const ssh = (cmd) => {
 };
 const run = (cmd, args, opts = {}) => new Promise((res, rej) => {
   const sh = process.platform === "win32" && cmd === "npx";
-  const p = spawn(cmd, sh ? args.map((a) => (/\s/.test(a) ? `"${a}"` : a)) : args, { windowsHide: true, shell: sh, ...opts });
+  // one command string under a shell: passing args together with shell:true raises Node's DEP0190 warning
+  const p = sh ? spawn([cmd, ...args.map((a) => (/\s/.test(a) ? `"${a}"` : a))].join(" "), { windowsHide: true, shell: true, ...opts }) : spawn(cmd, args, { windowsHide: true, ...opts });
   let out = ""; p.stdout?.on("data", (d) => (out += d)); p.stderr?.on("data", (d) => (out += d));
   p.on("error", rej); p.on("close", (c) => (c === 0 ? res(out) : rej(new Error(`${cmd} exited ${c}\n${out.slice(-800)}`))));
 });
@@ -176,7 +177,17 @@ export async function publishSite(log = () => {}, { renames = {}, allow = [], re
 
 /** The website pauses new games while this file exists (apps/web/src/lib/maintenance.ts). `until` ends it on its own if it is never lifted. */
 const PAUSE_FILE = REMOTE + "/data/maintenance.json";
-const pauseGames = () => ssh(`printf '%s' '{"until":'$(( ($(date +%s) + 900) * 1000 ))'}' > ${PAUSE_FILE}`);
+const pauseGames = (minutes = 15) => ssh(`printf '%s' '{"until":'$(( ($(date +%s) + ${minutes * 60}) * 1000 ))'}' > ${PAUSE_FILE}`);
+let launchPause = false; // a whole launch holds the pause; restartGame then leaves it to the launch
+/** Pauses new games for a whole launch (banner on the Play Online page); lifted on exit, even if the launch stops early. */
+export function holdPauseForLaunch(log = () => {}) {
+  if (!fs.existsSync(KEY)) return;
+  try {
+    pauseGames(90); launchPause = true;
+    log("New games are paused on the website for the whole launch (banner on).");
+    process.on("exit", () => { const bad = resumeGames(); console.log(bad ? "WARNING: could not lift the pause (it ends by itself within 90 minutes): " + bad : "New games allowed again."); });
+  } catch (e) { log("Could not pause new games on the website: " + e.message); }
+}
 const resumeGames = () => { try { ssh(`rm -f ${PAUSE_FILE}`); } catch (e) { return e.message; } };
 
 /**
@@ -187,7 +198,7 @@ const resumeGames = () => { try { ssh(`rm -f ${PAUSE_FILE}`); } catch (e) { retu
 export async function restartGame(log = () => {}) {
   const health = "docker exec deploy-web-1 node -e " + JSON.stringify('fetch("http://game:8091/internal/health",{headers:{authorization:"Bearer "+process.env.GAME_SERVER_SECRET}}).then(async r=>console.log(await r.text())).catch(()=>console.log("down"))');
   log("Pausing new games on the website (card update banner on)...");
-  pauseGames();
+  if (!launchPause) pauseGames();
   try {
     for (let i = 0; i < 18; i++) {
       const h = ssh(health);
@@ -207,8 +218,10 @@ export async function restartGame(log = () => {}) {
     log("The game server was NOT restarted: games are still in progress. It loads the new cards at its next restart.");
     return false;
   } finally {
-    const bad = resumeGames();
-    log(bad ? "WARNING: could not lift the pause (it ends by itself within 15 minutes): " + bad : "New games allowed again.");
+    if (!launchPause) {
+      const bad = resumeGames();
+      log(bad ? "WARNING: could not lift the pause (it ends by itself within 15 minutes): " + bad : "New games allowed again.");
+    }
   }
 }
 
