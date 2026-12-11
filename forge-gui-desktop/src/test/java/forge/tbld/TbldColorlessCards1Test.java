@@ -286,22 +286,16 @@ public class TbldColorlessCards1Test extends TbldCardTest {
     @Test
     public void altarOfTheBrood() {
         newGame();
-        final Card altar = enter("Altar of the Brood", me);
+        enter("Altar of the Brood", me);
         final int lib = count(opp, ZoneType.Library);
-        activate(altar, "mills a card");
-        AssertJUnit.assertEquals("an opponent milled a card", lib - 1, count(opp, ZoneType.Library));
-        AssertJUnit.assertEquals("I didn't", 10, count(me, ZoneType.Library));
-        AssertJUnit.assertTrue(current(altar).isTapped());
+        final int myLib = count(me, ZoneType.Library);
         enter("Arbor Elf", opp);
-        AssertJUnit.assertTrue("an opponent's permanent doesn't untap it", current(altar).isTapped());
+        AssertJUnit.assertEquals("an opponent's permanent doesn't trigger it", lib, count(opp, ZoneType.Library));
         enter("Arbor Elf", me);
-        AssertJUnit.assertFalse("another permanent of mine entered", current(altar).isTapped());
-        activate(altar, "mills a card");
-        AssertJUnit.assertEquals(lib - 2, count(opp, ZoneType.Library));
-        // It doesn't untap in my untap step
-        playUntil(opp, PhaseType.MAIN1);
-        playUntil(me, PhaseType.MAIN1);
-        AssertJUnit.assertTrue("stays tapped", current(altar).isTapped());
+        AssertJUnit.assertEquals("another permanent of mine entered: an opponent mills a card", lib - 1, count(opp, ZoneType.Library));
+        AssertJUnit.assertEquals("I don't mill", myLib, count(me, ZoneType.Library));
+        enter("Arbor Elf", me);
+        AssertJUnit.assertEquals("again", lib - 2, count(opp, ZoneType.Library));
     }
 
     @Test

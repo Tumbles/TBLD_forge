@@ -689,18 +689,18 @@ public class TbldDeckCards16Test extends TbldCardTest {
         newGame();
         lands("Mountain", 1, me);
         lands("Plains", 1, me);
-        final Card attacker = creature("Arbor Elf", me);
-        final Card b1 = creature("Woolly Thoctar", opp);
-        final Card b2 = creature("Woolly Thoctar", opp);
+        final Card attacker = creature("Woolly Thoctar", me);
+        final Card blocker = creature("Arbor Elf", opp);
         choices(me).attackers = List.of(attacker);
-        choices(opp).blocks = Map.of(b1, attacker, b2, attacker);
+        choices(opp).blocks = Map.of(blocker, attacker);
         playUntil(me, PhaseType.COMBAT_DECLARE_BLOCKERS);
+        final int lib = count(me, ZoneType.Library);
         final Card rd = hand("Ride Down", me);
-        cast(rd, attacker);
-        AssertJUnit.assertTrue("both blockers destroyed", in(b1, ZoneType.Graveyard) && in(b2, ZoneType.Graveyard));
-        AssertJUnit.assertEquals("+2/+0", 301, pt(current(attacker)));
-        AssertJUnit.assertTrue(current(attacker).hasKeyword(Keyword.TRAMPLE));
+        cast(rd, blocker);
+        AssertJUnit.assertTrue("the blocking creature is destroyed", in(blocker, ZoneType.Graveyard));
+        AssertJUnit.assertTrue("the attacker it blocked gains trample", current(attacker).hasKeyword(Keyword.TRAMPLE));
         AssertJUnit.assertTrue("the attacker lives", in(attacker, ZoneType.Battlefield));
+        AssertJUnit.assertEquals("draw a card", lib - 1, count(me, ZoneType.Library));
         AssertJUnit.assertEquals(2, tapped(me));
     }
 

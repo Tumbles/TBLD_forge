@@ -403,9 +403,10 @@ tags=SACOUTLET
 [Altar of the Brood]
 cost=1
 type=Artifact
-text=This doesn’t untap during your untap step.\nWhenever another permanent enters under your control, untap this.\nT: Each opponent mills a card.
-rarity=Uncommon
+text=Whenever another permanent you control enters, each opponent mills a card.
+rarity=Common
 color=C
+tags=CHANGED NEW
 
 [Ambitions Cost]
 cost=3B
@@ -2521,7 +2522,7 @@ tags=CHANGED NEW
 [Capricious Idol]
 cost=1
 type=Artifact
-text=T: Add one mana of any color. An opponent of your choice gains control of this.\n4, T: Exchange control of this and target nonland permanent. Untap this.
+text=T: Add one mana of any color. An opponent of your choice gains control of this.\n5, T: Exchange control of this and target nonland permanent. Untap this.
 rarity=Rare
 color=C
 tags=CHANGED NEW RAMP
@@ -3106,14 +3107,6 @@ type=Flash Sorcery
 text=Split second (Players can’t cast spells or activate abilities that aren’t mana abilities while this spell is on the stack.)\nThis deals 1 damage to target creature. It deals 5 damage instead if that creature is white and/or blue.
 rarity=Uncommon
 color=R
-
-[Commanders Bauble]
-cost=1
-type=Artifact
-text=A deck may contain only one card named Commander’s Bauble.\nT, Sacrifice this: Search your library for a legendary creature card, reveal it, and put it into your hand.
-rarity=Rare
-color=C
-tags=CHANGED NEW
 
 [Commanders Palace]
 type=Land
@@ -12138,7 +12131,7 @@ tags=SACOUTLET ZOMBIE
 [Mindless Bloodlust]
 cost=R
 type=Sorcery
-text=Untap target black or green creature and gain control of it this turn. It gains trample and haste this turn.
+text=Untap target green creature and gain control of it this turn. It gains trample and haste this turn.
 rarity=Rare
 color=R
 tags=CHANGED NEW
@@ -13011,6 +13004,7 @@ color=C
 tags=CHANGED NEW RAMP
 
 [Mox Lazotep]
+cost=0
 type=Legendary Artifact
 text=As an additional cost to cast this, pay 3 life, sacrifice a nonland permanent, and discard a card.\nT: Add one mana of any color.
 rarity=Rare
@@ -16451,7 +16445,7 @@ color=U
 [Ride Down]
 cost=RW
 type=Flash Sorcery
-text=Target attacking creature gets +2/+0 and gains trample this turn. Destroy each creature blocking it.
+text=Destroy target blocking creature. Creatures that were blocked by that creature this combat gain trample this turn. Draw a card.
 rarity=Uncommon
 color=MRW
 tags=CHANGED NEW

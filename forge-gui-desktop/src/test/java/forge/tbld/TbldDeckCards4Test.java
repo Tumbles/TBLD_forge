@@ -536,9 +536,9 @@ public class TbldDeckCards4Test extends TbldCardTest {
         lands("Mountain", 1, me);
         final Card green = creature("Arbor Elf", opp);
         green.tap(true, null, null);
-        final Card colourless = creature("Ornithopter", opp);
+        final Card black = creature("Daggerdrome Imp", opp);
         final Card bl = hand("Mindless Bloodlust", me);
-        AssertJUnit.assertFalse("only black or green", current(bl).getFirstSpellAbility().canTarget(colourless));
+        AssertJUnit.assertFalse("only green, not black", current(bl).getFirstSpellAbility().canTarget(black));
         cast(bl, green);
         AssertJUnit.assertEquals("gained control", me, current(green).getController());
         AssertJUnit.assertFalse("untapped", current(green).isTapped());

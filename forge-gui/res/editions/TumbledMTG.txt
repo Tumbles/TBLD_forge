@@ -1086,7 +1086,7 @@ Type=Custom_Set
 1115 U Alchemists Vial
 1116 U Alloy Myr
 1117 U Alpha Myr
-1118 U Altar of the Brood
+1118 C Altar of the Brood
 1119 C Anafenza the Foremost
 1120 U Anax and Cymede
 1121 U Arcane Sanctum
@@ -1298,7 +1298,6 @@ Type=Custom_Set
 1330 R Bridle the Insolent
 1331 R Bronze Bell Shrine
 1332 R Callous Oppression
-1333 R Commanders Bauble
 1334 R Corpsebind
 1335 R Curiosity Charm
 1336 R Cyber-Enhanced Tyranno

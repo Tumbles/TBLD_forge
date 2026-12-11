@@ -1,5 +1,5 @@
 Name:Mindless Bloodlust
 ManaCost:R
 Types:Sorcery
-A:SP$ GainControl | Cost$ R | ValidTgts$ Creature.Black,Creature.Green | TgtPrompt$ Select target black or green creature | LoseControl$ EOT | Untap$ True | AddKWs$ Trample & Haste | SpellDescription$ Untap target black or green creature and gain control of it this turn. It gains trample and haste this turn.
-Oracle:Untap target black or green creature and gain control of it this turn. It gains trample and haste this turn.
+A:SP$ GainControl | Cost$ R | ValidTgts$ Creature.Green | TgtPrompt$ Select target green creature | LoseControl$ EOT | Untap$ True | AddKWs$ Trample & Haste | SpellDescription$ Untap target green creature and gain control of it this turn. It gains trample and haste this turn.
+Oracle:Untap target green creature and gain control of it this turn. It gains trample and haste this turn.

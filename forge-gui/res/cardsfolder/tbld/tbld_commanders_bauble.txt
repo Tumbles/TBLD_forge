@@ -1,6 +1,0 @@
-Name:Commanders Bauble
-ManaCost:1
-Types:Artifact
-K:DeckLimit:1:A deck may contain only one card named CARDNAME.
-A:AB$ ChangeZone | Cost$ T Sac<1/CARDNAME> | Origin$ Library | Destination$ Hand | ChangeType$ Creature.Legendary | ChangeTypeDesc$ legendary creature | ChangeNum$ 1 | SpellDescription$ Search your library for a legendary creature card, reveal it, and put it into your hand.
-Oracle:A deck may contain only one card named Commander’s Bauble.\nT, Sacrifice this: Search your library for a legendary creature card, reveal it, and put it into your hand.

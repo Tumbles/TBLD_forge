@@ -794,9 +794,10 @@ public class TbldDeckCards5Test extends TbldCardTest {
         AssertJUnit.assertEquals("an opponent gained control", opp, current(idol).getController());
 
         newGame();
-        lands("Forest", 4, me);
+        lands("Forest", 5, me);
         final Card idol2 = enter("Capricious Idol", me);
         final Card theirs = creature("Arbor Elf", opp);
+        AssertJUnit.assertEquals("exchange costs 5", 5, ability(current(idol2), "Exchange").getPayCosts().getTotalMana().getCMC());
         activate(idol2, "Exchange", theirs);
         AssertJUnit.assertEquals("I control their permanent", me, current(theirs).getController());
         AssertJUnit.assertEquals("they control the Idol", opp, current(idol2).getController());

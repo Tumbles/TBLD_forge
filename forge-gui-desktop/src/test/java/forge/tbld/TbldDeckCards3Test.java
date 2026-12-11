@@ -31,7 +31,7 @@ public class TbldDeckCards3Test extends TbldCardTest {
     public static final List<String> VERIFIED = List.of(
             "Academy Nuisance", "Ancient Seal", "Arbor Loft", "Basilica Guildmage",
             "Bestial Rancor", "Birthing Slime", "Bloodletting Ritual", "Bridle the Insolent",
-            "Briar Scarp", "Bronze Bell Shrine", "Callous Oppression", "Commanders Bauble",
+            "Briar Scarp", "Bronze Bell Shrine", "Callous Oppression",
             "Corpsebind", "Curiosity Charm", "Cyber-Enhanced Tyranno", "Deft Disruption",
             "Dross Gorgon", "Emberform Changeling", "Eremite Shelter", "Fellowship Charm",
             "Flense", "Foreboding Entrance", "From the Furnace", "Fungus Gorge",
@@ -1287,20 +1287,20 @@ public class TbldDeckCards3Test extends TbldCardTest {
     @Test
     public void magusOfSilentStone() {
         newGame();
-        final Card bauble = enter("Commanders Bauble", me);
-        final Card theirBauble = enter("Commanders Bauble", opp);
+        final Card bauble = enter("Riftsweepers Bauble", me);
+        final Card theirBauble = enter("Riftsweepers Bauble", opp);
         final Card talisman = enter("Reapers Talisman", me);
         final Card elf = creature("Arbor Elf", me);
-        AssertJUnit.assertTrue(canActivate(ability(current(bauble), "Search")));
-        AssertJUnit.assertTrue(canActivate(ability(current(theirBauble), "Search")));
+        AssertJUnit.assertTrue(canActivate(ability(current(bauble), "Choose up to one card in exile")));
+        AssertJUnit.assertTrue(canActivate(ability(current(theirBauble), "Choose up to one card in exile")));
         AssertJUnit.assertTrue(canActivate(ability(current(talisman), "Equip")));
         final Card magus = creature("Magus of Silent Stone", me);
-        AssertJUnit.assertFalse("mine", canActivate(ability(current(bauble), "Search")));
-        AssertJUnit.assertFalse("theirs", canActivate(ability(current(theirBauble), "Search")));
+        AssertJUnit.assertFalse("mine", canActivate(ability(current(bauble), "Choose up to one card in exile")));
+        AssertJUnit.assertFalse("theirs", canActivate(ability(current(theirBauble), "Choose up to one card in exile")));
         AssertJUnit.assertFalse("equip", canActivate(ability(current(talisman), "Equip")));
         AssertJUnit.assertTrue("an ability of a creature that isn't an artifact", canActivate(ability(current(elf), "Untap")));
         kill(magus);
-        AssertJUnit.assertTrue("after it leaves", canActivate(ability(current(bauble), "Search")));
+        AssertJUnit.assertTrue("after it leaves", canActivate(ability(current(bauble), "Choose up to one card in exile")));
     }
 
     @Test
@@ -1684,20 +1684,6 @@ public class TbldDeckCards3Test extends TbldCardTest {
         cast(me, hand("Curiosity Charm", me).getFirstSpellAbility(), targeting(spell));
         AssertJUnit.assertEquals("the spell and its copy", 2, countNamed(me, ZoneType.Battlefield, "Arbor Elf"));
         AssertJUnit.assertEquals("one is a token", 1, tokens(me).stream().filter(t -> t.getName().equals("Arbor Elf")).count());
-    }
-
-    @Test
-    public void commandersBauble() {
-        newGame();
-        final forge.item.PaperCard pc = forge.StaticData.instance().getCommonCards().getCard("Commanders Bauble");
-        AssertJUnit.assertEquals("a deck may contain only one", Integer.valueOf(1), forge.deck.DeckFormat.canHaveSpecificNumberInDeck(pc));
-        library(me, "Arbor Elf", "Lazav Wearer of Faces", "Woolly Thoctar");
-        final Card bauble = enter("Commanders Bauble", me);
-        choices(me).prefer = e -> e instanceof Card;
-        activate(bauble, "Search your library");
-        AssertJUnit.assertEquals("a legendary creature card", 1, countNamed(me, ZoneType.Hand, "Lazav Wearer of Faces"));
-        AssertJUnit.assertEquals("only that", 1, count(me, ZoneType.Hand));
-        AssertJUnit.assertTrue("sacrificed", in(bauble, ZoneType.Graveyard));
     }
 
     @Test
