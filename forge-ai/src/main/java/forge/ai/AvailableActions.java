@@ -82,10 +82,11 @@ public final class AvailableActions {
     }
 
     // Land plays come through with no cost, no targets; spells and activated abilities (incl.
-    // hand-activations like Channel) all hit the same shape: not a mana ability, affordable, targetable.
+    // hand-activations like Channel) all hit the same shape: not a mana ability, allowed (checkRestrictions: "can't cast" statics
+    // such as Wealthy Prelate's, which canPlay() ignores), affordable, targetable.
     private static boolean cardHasActionable(Card card, Player player) {
         for (SpellAbility sa : card.getAllPossibleAbilities(player, true)) {
-            if (!sa.isManaAbility() && canAfford(sa, player)
+            if (!sa.isManaAbility() && sa.checkRestrictions(player) && canAfford(sa, player)
                     && ComputerUtilAbility.isFullyTargetable(sa)) {
                 return true;
             }

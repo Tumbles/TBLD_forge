@@ -65,6 +65,21 @@ public class TbldCastableHighlightTest extends TbldCardTest {
         AssertJUnit.assertTrue("four Plains and 20 life", highlighted(me, angel));
     }
 
+    /** Spells a "can't cast" static forbids aren't highlighted, others still are (Brett, 2026-12-11, Wealthy Prelate). */
+    @Test
+    public void spellsThatCantBeCastAreNotHighlighted() {
+        newGame();
+        lands("Mountain", 4, me);
+        final Card touch = hand("Searing Touch", me); // mana value 1
+        final Card bird = hand("Ornithopter", me); // mana value 0
+        AssertJUnit.assertTrue("before the restriction", highlighted(me, touch));
+        final Card prelate = creature("Wealthy Prelate", opp);
+        prelate.setChosenNumber(1);
+        game.getAction().checkStaticAbilities();
+        AssertJUnit.assertFalse("mana value 1 can't be cast", highlighted(me, touch));
+        AssertJUnit.assertTrue("mana value 0 still can", highlighted(me, bird));
+    }
+
     @Test
     public void spellNeedsALegalTargetOnTheBattlefield() {
         newGame();
