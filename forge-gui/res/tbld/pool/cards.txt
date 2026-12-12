@@ -991,10 +991,10 @@ color=W
 cost=1UU
 type=Creature - Merfolk Knight
 pt=2/2
-text=Whenever you cast a spell, Merfolk you control get +1/+1 this turn.\nWhenever a Merfolk enters under your control, untap target permanent.
+text=Whenever you cast a spell, Merfolk you control get +1/+1 this turn.\nWhenever another Merfolk you control enters, untap target permanent.
 rarity=Rare
 color=U
-tags=MERFOLK
+tags=CHANGED MERFOLK NEW
 
 [Atlantean Sentinel]
 cost=U

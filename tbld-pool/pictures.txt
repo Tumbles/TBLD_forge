@@ -126,7 +126,7 @@ TBLD Astral Cornucopia.jpg	Next Patch - Backup/TBLD Astral Cornucopia.png	4843e6
 TBLD Astral Eye.jpg	Pictures/TBLD Astral Eye.png	23cb7569ed434549/jpeg90-375
 TBLD Astral Gap.jpg	Next Patch - Backup/TBLD Astral Gap.png	d1c3db439c973841/jpeg90-375
 TBLD Astral Slide.jpg	CUSTOM/TBLD Astral Slide.png	9db54e43cd5737c1/jpeg90-375
-TBLD Atlantean Reejery.jpg	CUSTOM/TBLD Atlantean Reejery.png	0e9653a02e781e67/jpeg90-375
+TBLD Atlantean Reejery.jpg	Pictures/TBLD Atlantean Reejery.png	83460cab0a4368ef/jpeg90-375
 TBLD Atlantean Sentinel.jpg	CUSTOM/TBLD Atlantean Sentinel.png	863c4b455f380a8e/jpeg90-375
 TBLD Atog.jpg	CUSTOM/TBLD Atog.png	e688ff98e566ba19/jpeg90-375
 TBLD Attuned Necromancer.jpg	CUSTOM/TBLD Attuned Necromancer.png	56d8cf3ccd06e82a/jpeg90-375
@@ -2850,12 +2850,12 @@ TBLD Swamp33.jpg	CUSTOM/TBLD Swamp33.png	0b39186dc354acb2/jpeg90-375
 TBLD Swamp34.jpg	CUSTOM/TBLD Swamp34.png	aca43c0e6b357171/jpeg90-375
 TBLD Swamp35.jpg	CUSTOM/TBLD Swamp35.png	a056d0404db7523d/jpeg90-375
 TBLD Swamp36.jpg	CUSTOM/TBLD Swamp36.png	5b00d502a0e06fe9/jpeg90-375
-TBLD Swamp37.jpg	CUSTOM/TBLD Swamp37.png	e0022da41f213b04/jpeg90-375
+TBLD Swamp37.jpg	Pictures/TBLD Swamp37.png	bf6a6a4bfea588f2/jpeg90-375
 TBLD Swamp38.jpg	CUSTOM/TBLD Swamp38.png	14a29a9d7f20bac3/jpeg90-375
 TBLD Swamp39.jpg	CUSTOM/TBLD Swamp39.png	b0b3919344ca645d/jpeg90-375
 TBLD Swamp4.jpg	CUSTOM/TBLD Swamp4.png	d3f9ab796706be16/jpeg90-375
 TBLD Swamp40.jpg	CUSTOM/TBLD Swamp40.png	5e82118eb2275ad3/jpeg90-375
-TBLD Swamp41.jpg	CUSTOM/TBLD Swamp41.png	8187a52df6d16890/jpeg90-375
+TBLD Swamp41.jpg	Pictures/TBLD Swamp41.png	5834eec2490c1d2a/jpeg90-375
 TBLD Swamp42.jpg	Next Patch - Backup/TBLD Swamp42.png	20cf6bfe0f6abc92/jpeg90-375
 TBLD Swamp43.jpg	CUSTOM/TBLD Swamp43.png	f764d9087f1d4494/jpeg90-375
 TBLD Swamp44.jpg	CUSTOM/TBLD Swamp44.png	76cca1d6a827fcec/jpeg90-375
@@ -2866,23 +2866,23 @@ TBLD Swamp48.jpg	CUSTOM/TBLD Swamp48.png	731eb0de5b58aeee/jpeg90-375
 TBLD Swamp49.jpg	CUSTOM/TBLD Swamp49.png	e7eee438ea91da31/jpeg90-375
 TBLD Swamp5.jpg	CUSTOM/TBLD Swamp5.png	c28a5fe875897136/jpeg90-375
 TBLD Swamp50.jpg	CUSTOM/TBLD Swamp50.png	dd624a36dc05bc12/jpeg90-375
-TBLD Swamp51.jpg	CUSTOM/TBLD Swamp51.png	0ef8602bde38ead7/jpeg90-375
+TBLD Swamp51.jpg	Pictures/TBLD Swamp51.png	1df594f18e5c7ffb/jpeg90-375
 TBLD Swamp52.jpg	CUSTOM/TBLD Swamp52.png	af8be9e01cb108c1/jpeg90-375
 TBLD Swamp53.jpg	CUSTOM/TBLD Swamp53.png	0be1419b39deb98c/jpeg90-375
 TBLD Swamp54.jpg	CUSTOM/TBLD Swamp54.png	86849cc3ea4d4f8d/jpeg90-375
-TBLD Swamp55.jpg	Next Patch - Backup/TBLD Swamp55.png	67f66e45282df0fa/jpeg90-375
-TBLD Swamp56.jpg	CUSTOM/TBLD Swamp56.png	9c89b780cd8b35c5/jpeg90-375
-TBLD Swamp57.jpg	Next Patch - Backup/TBLD Swamp57.png	d5b6ae6627104393/jpeg90-375
-TBLD Swamp58.jpg	Next Patch - Backup/TBLD Swamp58.png	fd00e3c704e96032/jpeg90-375
-TBLD Swamp59.jpg	CUSTOM/TBLD Swamp59.png	e947224707717be0/jpeg90-375
+TBLD Swamp55.jpg	Pictures/TBLD Swamp55.png	5f2d3d4405baec5a/jpeg90-375
+TBLD Swamp56.jpg	Pictures/TBLD Swamp56.png	018ac9652eab47fb/jpeg90-375
+TBLD Swamp57.jpg	Pictures/TBLD Swamp57.png	cacd677c3f40cc89/jpeg90-375
+TBLD Swamp58.jpg	Pictures/TBLD Swamp58.png	389f71a1508c6523/jpeg90-375
+TBLD Swamp59.jpg	Pictures/TBLD Swamp59.png	4364457fce6e32c7/jpeg90-375
 TBLD Swamp6.jpg	CUSTOM/TBLD Swamp6.png	3363990e38b02139/jpeg90-375
-TBLD Swamp60.jpg	Next Patch - Backup/TBLD Swamp60.png	8644f11e39e0cb46/jpeg90-375
+TBLD Swamp60.jpg	Pictures/TBLD Swamp60.png	cc00ced2af8be45c/jpeg90-375
 TBLD Swamp61.jpg	Next Patch - Backup/TBLD Swamp61.png	a4d203845e10dce2/jpeg90-375
 TBLD Swamp62.jpg	CUSTOM/TBLD Swamp62.png	341fa6f39962ccb6/jpeg90-375
 TBLD Swamp63.jpg	Next Patch - Backup/TBLD Swamp63.png	9fab3e60d0527921/jpeg90-375
-TBLD Swamp64.jpg	CUSTOM/TBLD Swamp64.png	8a5617abc60cc3cc/jpeg90-375
-TBLD Swamp65.jpg	CUSTOM/TBLD Swamp65.png	121adf3084361ddb/jpeg90-375
-TBLD Swamp66.jpg	CUSTOM/TBLD Swamp66.png	7da99132a9a30290/jpeg90-375
+TBLD Swamp64.jpg	Pictures/TBLD Swamp64.png	9144576fa1ef1799/jpeg90-375
+TBLD Swamp65.jpg	Pictures/TBLD Swamp65.png	c730db42dd6d8ea3/jpeg90-375
+TBLD Swamp66.jpg	Pictures/TBLD Swamp66.png	236160eadf175a32/jpeg90-375
 TBLD Swamp67.jpg	CUSTOM/TBLD Swamp67.png	a7c91c1f12d32d0c/jpeg90-375
 TBLD Swamp68.jpg	CUSTOM/TBLD Swamp68.png	e9ba487e29b7f214/jpeg90-375
 TBLD Swamp69.jpg	CUSTOM/TBLD Swamp69.png	6cf69bdc0b7eedce/jpeg90-375

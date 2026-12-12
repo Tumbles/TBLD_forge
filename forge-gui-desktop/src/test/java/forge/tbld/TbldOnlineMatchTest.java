@@ -211,6 +211,75 @@ public class TbldOnlineMatchTest extends AITest {
         }
     }
 
+    private static final String PINES = "[{\"name\":\"Elder Pines\",\"count\":40}]";
+
+    /** The first {"sa", "c"} mana option the board offers on a permanent (the colour symbols on the card), or null. */
+    private static JsonObject manaOption(final com.google.gson.JsonElement e, final String color) {
+        if (e.isJsonObject()) {
+            final JsonObject o = e.getAsJsonObject();
+            if (o.has("mana") && o.get("mana").isJsonArray() && o.has("id") && o.has("name")) {
+                for (final com.google.gson.JsonElement x : o.getAsJsonArray("mana")) {
+                    if (color.equals(x.getAsJsonObject().get("c").getAsString())) {
+                        final JsonObject r = x.getAsJsonObject().deepCopy();
+                        r.addProperty("card", o.get("id").getAsInt());
+                        return r;
+                    }
+                }
+            }
+            for (final String k : o.keySet()) {
+                final JsonObject r = manaOption(o.get(k), color);
+                if (r != null) {
+                    return r;
+                }
+            }
+        } else if (e.isJsonArray()) {
+            for (final com.google.gson.JsonElement x : e.getAsJsonArray()) {
+                final JsonObject r = manaOption(x, color);
+                if (r != null) {
+                    return r;
+                }
+            }
+        }
+        return null;
+    }
+
+    /** A colour symbol on a two-colour land: one click taps it for that colour, with no colour question. */
+    @Test(timeOut = 120000)
+    public void manaSymbolOnTheCardPicksTheColor() throws Exception {
+        final Sink sink = new Sink(0);
+        final TbldWebServer server = new TbldWebServer(2, seat -> TbldWebServer.testDeck(), SECRET, false);
+        final int port = server.start(0);
+        final HttpClient http = HttpClient.newHttpClient();
+        TbldBot p1 = null;
+        try {
+            final String spec = spec("MP", 1, null, 180, PINES, PINES, sink.url())
+                    .replace("{\"seat\":2,\"userId\":\"u2\",\"name\":\"Bo\"", "{\"seat\":2,\"ai\":true,\"name\":\"Forge AI\"");
+            AssertJUnit.assertEquals(201, call(http, port, "POST", "/internal/matches", spec, SECRET).statusCode());
+            p1 = new TbldBot(http, port, "MP", token("u1", "MP", 1, System.currentTimeMillis() / 1000 + 3600, SECRET), 1);
+            final TbldBot bot = p1;
+            AssertJUnit.assertTrue("no Elder Pines with colour symbols\n" + bot.summary(), waitFor(
+                    () -> bot.state != null && manaOption(bot.state, "U") != null, 90));
+            final JsonObject opt = manaOption(bot.state, "U");
+            AssertJUnit.assertNotNull(manaOption(bot.state, "G"));
+            final JsonObject o = new JsonObject();
+            o.addProperty("t", "act");
+            o.addProperty("m", "manaPick");
+            o.addProperty("id", opt.get("card").getAsInt());
+            o.addProperty("sa", opt.get("sa").getAsInt());
+            o.addProperty("c", "U");
+            bot.sendMessage(o);
+            AssertJUnit.assertTrue("no blue mana in the pool\n" + bot.summary() + "\n" + bot.prompt,
+                    waitFor(() -> bot.state.toString().contains("\"mana\":{\"U\":1}"), 20));
+            bot.concede();
+        } finally {
+            if (p1 != null) {
+                p1.close();
+            }
+            server.stop();
+            sink.stop();
+        }
+    }
+
     /** Whether a wolf is on the AI's battlefield in the bot's latest board. */
     private static boolean aiCastAWolf(final TbldBot bot) {
         final JsonObject st = bot.state;

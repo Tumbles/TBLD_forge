@@ -1167,10 +1167,12 @@ public class TbldDeckCards5Test extends TbldCardTest {
         newGame();
         final Card land = lands("Forest", 1, me).get(0);
         land.setTapped(true);
-        choices(me).targets = List.of(land);
         final Card r = enter("Atlantean Reejery", me);
+        AssertJUnit.assertTrue("Reejery itself is not another Merfolk: no untap", current(land).isTapped());
+        choices(me).targets = List.of(land);
+        enter("Brine Drinker", me);
         choices(me).targets = null;
-        AssertJUnit.assertFalse("a Merfolk entered: untap target permanent", current(land).isTapped());
+        AssertJUnit.assertFalse("another Merfolk entered: untap target permanent", current(land).isTapped());
         AssertJUnit.assertEquals(202, pt(current(r)));
         cast(hand("Ornithopter", me));
         AssertJUnit.assertEquals("a spell: Merfolk get +1/+1", 303, pt(current(r)));
