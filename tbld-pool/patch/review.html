@@ -245,6 +245,7 @@ function fields(it) {
   if (it.kind === "tags") return tagsEditor(it);
   const row = (label, html, cls = "") => `<div class="row ${cls}"><b>${label}</b><div class="val">${html}</div></div>`;
   if (it.kind === "remove") return ["cost", "type", "pt", "text"].filter((f) => it.old[f]).map((f) => row(LABEL[f], esc(it.old[f]), "muted")).join("");
+  if (it.basic && !open.has(it.id)) return row("", `New picture for basic land ${esc(it.new.type.replace(/^Basic Land - /, ""))}, number ${esc((/\d+$/.exec(it.name) || ["1"])[0])}. Picture only: no text to check.`);
   if (it.kind === "new" || open.has(it.id)) {
     const inp = (f, v) => `<input type="text" value="${esc(v)}" onchange="setNew('${it.id}','${f}',this.value)">`;
     return row("Name", `<input type="text" value="${esc(it.name)}" onchange="setName('${it.id}',this.value)">`)
@@ -265,10 +266,11 @@ function fields(it) {
 }
 
 function itemHtml(it) {
-  const extra = it.kind === "new" || it.kind === "edit" ? autoRow(it) : "";
+  const extra = (it.kind === "new" || it.kind === "edit") && !it.basic ? autoRow(it) : "";
   const src = it.source === "tag-edit" ? "your tag edit" : it.source === "corrections" ? "from corrections.txt" : it.source === "remove-list" ? "removal list" : esc(it.file ?? "");
-  const title = it.kind === "edit" && it.oldName !== it.name ? `${esc(it.oldName)} &rarr; ${esc(it.name)}` : esc(it.name);
-  const badge = it.kind === "tags" ? "TAGS" : it.kind === "edit" && !it.changed.length ? "ART ONLY" : it.kind === "other" ? "NEEDS CLAUDE" : it.kind.toUpperCase();
+  const bv = it.basic ? /^([A-Za-z]+)(\d*)$/.exec(it.name || "") : null; // a new basic land version: "Wastes4" is Wastes number 4
+  const title = bv ? `${esc(bv[1])} #${esc(bv[2] || "1")}` : it.kind === "edit" && it.oldName !== it.name ? `${esc(it.oldName)} &rarr; ${esc(it.name)}` : esc(it.name);
+  const badge = bv ? "NEW BASIC LAND ART" : it.kind === "tags" ? "TAGS" : it.kind === "edit" && !it.changed.length ? "ART ONLY" : it.kind === "other" ? "NEEDS CLAUDE" : it.kind.toUpperCase();
   const flags = (it.flags ?? []).map((f) => `<li>${esc(f)}</li>`).join("");
   const probs = it.problems.map((f) => `<li>${esc(f)}</li>`).join("");
   const trace = it.source === "corrections"

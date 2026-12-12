@@ -42,7 +42,7 @@ const EDIT_FIELDS = ["cost", "type", "pt", "text"];
 const RARITIES = ["Common", "Uncommon", "Rare"];
 const IMG = /\.(png|jpe?g)$/i;
 const BASIC = /^(Plains|Island|Swamp|Mountain|Forest|Wastes)(\d*)$/i;
-const BASIC_COLOR = { plains: "W", island: "U", swamp: "B", mountain: "R", forest: "G", wastes: "" };
+const BASIC_COLOR = { plains: "W", island: "U", swamp: "B", mountain: "R", forest: "G", wastes: "C" }; // the pool stores Wastes as color=C
 
 const die = (m) => { console.error(m); process.exit(1); };
 const read = (f) => fs.readFileSync(f, "utf8").replace(/^﻿/, "");
@@ -520,8 +520,8 @@ async function stage(args = []) {
       continue;
     }
     const it = addItem(patch, item);
+    stageImage(it, img); // before isArtOnly, which needs it.image (until 2026-12-12 new basic versions such as Wastes4 were never ticked)
     if (isArtOnly(it)) it.approved = true; // picture-only items come ticked (no review needed); they still go out only when Launch is pressed
-    stageImage(it, img);
     fs.rmSync(tj, { force: true });
     say.push(`${f}: ${it.kind}${it.kind === "edit" ? " of " + it.oldName : ""}`);
   }
