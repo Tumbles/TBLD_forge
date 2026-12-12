@@ -76,6 +76,8 @@ public final class TbldOnlineMatch {
     static final long BETWEEN_GAMES_MILLIS = Long.getLong("tbld.betweenGamesMillis", 5000);
     /** How long a game may take to end once a player was made to lose it, before its result is recorded anyway. */
     private static final long FORCED_END_GRACE_MILLIS = 15_000;
+    /** How long a conceded game may stay unfinished (a hung engine) before the concession is recorded as the game's result anyway. */
+    private static final long CONCEDE_GRACE_MILLIS = 8_000;
     /** How long an event the site didn't take is retried. */
     private static final long EVENT_RETRY_MILLIS = 15 * 60_000L;
 
@@ -111,6 +113,8 @@ public final class TbldOnlineMatch {
     private final int[] wins;
     /** Concessions (and forfeits) waiting until the game is under way, by seat index: conceding while the engine sets up a game breaks it. */
     private final boolean[] concessionPending;
+    /** When each seat asked to concede the current game, or 0. */
+    private final long[] concededAt;
     private HostedMatch hosted;
     private boolean started;
     private boolean gameRunning;
@@ -175,6 +179,7 @@ public final class TbldOnlineMatch {
         Arrays.fill(clockLeft, clockMillis);
         this.wins = new int[n];
         this.concessionPending = new boolean[n];
+        this.concededAt = new long[n];
         this.ready = new boolean[n];
         this.sideboardDone = new boolean[n];
         this.chosenMain = new CardPool[n];
@@ -417,6 +422,26 @@ public final class TbldOnlineMatch {
     private synchronized void concede(final int i) {
         if (gameRunning && forcedLoser < 0) {
             concessionPending[i] = true;
+            if (concededAt[i] == 0) {
+                concededAt[i] = System.currentTimeMillis();
+            }
+        }
+    }
+
+    /**
+     * The game thread died from an exception: the game can never end by itself, so the match is closed with no result (the site
+     * then shows no game in progress) and the players are told. Runs on the game thread.
+     */
+    private void gameCrashed(final Throwable ex) {
+        synchronized (this) {
+            if (over || deleted || !gameRunning) {
+                return;
+            }
+            log("game " + game + " crashed in the engine: " + ex);
+            endMatch(null, "abandoned", null, "abandoned");
+        }
+        for (final BrowserSeat s : seats) {
+            s.releasePending();
         }
     }
 
@@ -677,11 +702,13 @@ public final class TbldOnlineMatch {
         forcedAt = 0;
         lastResult = null;
         Arrays.fill(concessionPending, false);
+        Arrays.fill(concededAt, 0L);
         lastRunning = -2;
         final boolean first = number == 1;
         if (first) {
             hosted = new HostedMatch();
             hosted.setEndGameHook(this::gameEnded);
+            hosted.setCrashHook(this::gameCrashed);
         }
         final HostedMatch m = hosted;
         final JsonObject reset = message("reset");
@@ -864,6 +891,18 @@ public final class TbldOnlineMatch {
                 if (concessionPending[i]) {
                     concessionPending[i] = false;
                     concedeNow(i);
+                }
+            }
+        }
+        if (gameRunning && forcedLoser < 0) {
+            // A concession the engine has not carried out (it is hung): the game is lost anyway
+            for (int i = 0; i < seats.size(); i++) {
+                if (concededAt[i] > 0 && now - concededAt[i] > CONCEDE_GRACE_MILLIS) {
+                    log("seat " + (i + 1) + " conceded and the engine did not end the game: recording it");
+                    concededAt[i] = 0;
+                    forfeit(i, "concede");
+                    forcedAt = now - FORCED_END_GRACE_MILLIS - 1;
+                    break;
                 }
             }
         }

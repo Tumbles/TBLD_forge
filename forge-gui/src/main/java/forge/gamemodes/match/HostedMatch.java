@@ -69,6 +69,9 @@ public class HostedMatch {
         startGameHook = hook;
     }
     public void setEndGameHook(Runnable hook) { endGameHook = hook; }
+    /** TBLD: told when the game thread dies from an exception, so a host can close the match instead of leaving it hung. */
+    private java.util.function.Consumer<Throwable> crashHook = null;
+    public void setCrashHook(java.util.function.Consumer<Throwable> hook) { crashHook = hook; }
     public void setOnMatchOver(Runnable callback) { onMatchOver = callback; }
 
     private static GameRules getDefaultRules(final GameType gameType) {
@@ -302,6 +305,9 @@ public class HostedMatch {
             } catch (final RuntimeException | Error ex) {
                 if (replay != null) {
                     replay.abort();
+                }
+                if (crashHook != null) {
+                    try { crashHook.accept(ex); } catch (final RuntimeException ignored) { }
                 }
                 throw ex;
             }
