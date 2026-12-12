@@ -272,10 +272,14 @@ function nextArchiveId() {
   const ids = exists(dir) ? fs.readdirSync(dir).map((f) => /^patch-(\d+)$/.exec(f)).filter(Boolean).map((m) => +m[1]) : [];
   return Math.max(0, ...ids) + 1;
 }
+/** A basic land has one rarity, "Basic", whatever the gear on its picture looks like (Brett, 2026-12-11: some Swamps were turned into Commons and Uncommons). */
+const isBasicLand = (it) => BASIC.test(it.name ?? "") || /^Basic Land/i.test(it.new?.type ?? "") || /^Basic Land/i.test(it.old?.type ?? "");
+function basicRarity(it) { if (isBasicLand(it) && it.new) it.new.rarity = it.old?.rarity || "Basic"; return it; }
 function loadPatch() {
   const C = cfg();
   if (exists(C.file)) {
     const patch = JSON.parse(read(C.file));
+    patch.items.forEach(basicRarity);
     backfillGear(patch, C);
     return patch;
   }
@@ -285,7 +289,7 @@ function loadPatch() {
 function backfillGear(patch, C) {
   let dirty = false;
   for (const it of patch.items) {
-    if (it.gear !== undefined || !it.image || (it.kind !== "edit" && it.kind !== "new") || it.basic || !it.new) continue;
+    if (it.gear !== undefined || !it.image || (it.kind !== "edit" && it.kind !== "new") || it.basic || isBasicLand(it) || !it.new) continue;
     const img = path.join(C.pending, it.image);
     if (!exists(img)) continue;
     it.gear = gearRarity(img); dirty = true;
@@ -610,6 +614,7 @@ function rematch(it, target, db) {
     const wasNew = it.kind === "new";
     it.kind = "edit"; it.oldName = hit.name; if (!wasNew || !it.name) it.name = hit.name; it.old = pick(hit); it.new.rarity = it.gear || hit.rarity;
   }
+  basicRarity(it);
   it.key = itemKey(it);
 }
 
@@ -623,7 +628,7 @@ function discard(patch, id) {
 
 let job = null;
 const lastRunFile = () => path.join(cfg().pending, "last-run.json");
-function saveLastRun() { try { fs.writeFileSync(lastRunFile(), JSON.stringify({ cmd: job.cmd, at: new Date(job.started).toISOString(), seconds: Math.round((job.ended - job.started) / 1000), code: job.code, output: job.out.replace(/[[0-9;]*m/g, "").slice(-6000) })); } catch {} }
+function saveLastRun() { try { fs.writeFileSync(lastRunFile(), JSON.stringify({ cmd: job.cmd, at: new Date(job.started).toISOString(), seconds: Math.round((job.ended - job.started) / 1000), code: job.code, output: job.out.replace(/\x1b\[[0-9;]*m/g, "").slice(-6000) })); } catch {} }
 function lastRun() { try { return JSON.parse(read(lastRunFile())); } catch { return null; } }
 function jobView() {
   if (!job) return { running: false, none: true };

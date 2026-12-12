@@ -233,7 +233,8 @@ const autoRow = (it) => (it.autoTags || companion(it) ? pillEditor(it) : "");
 // Rarity: a dropdown on every new/edit card, prefilled from the picture's gear; an edit shows the site's rarity when it changes.
 function rarityRow(it) {
   if (it.basic || !it.new) return "";
-  const cur = it.new.rarity || "", opts = ["Common", "Uncommon", "Rare"];
+  const isBasic = /^(Plains|Island|Swamp|Mountain|Forest|Wastes)\d*$/i.test(it.name || "") || /^Basic Land/i.test((it.new && it.new.type) || "");
+  const cur = it.new.rarity || (isBasic ? "Basic" : ""), opts = isBasic ? ["Basic", "Common", "Uncommon", "Rare"] : ["Common", "Uncommon", "Rare"];
   if (cur && !opts.includes(cur)) opts.push(cur);
   const sel = `<select onchange="setNew('${it.id}','rarity',this.value)">${cur ? "" : '<option value="" selected>Pick a rarity</option>'}${opts.map((o) => `<option${o === cur ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
   const was = it.kind === "edit" && it.old && it.changed.includes("rarity") ? ` <span class="subtle">on the site now: <del>${esc(it.old.rarity || "none")}</del> &rarr; <ins>${esc(cur)}</ins></span>` : "";
