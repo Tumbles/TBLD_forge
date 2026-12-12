@@ -102,20 +102,21 @@ const nameOf = (e) => e.item.name;
 export function addItem(b, it) {
   const live = (e) => !e.live;
   const target = it.kind === "edit" || it.kind === "remove" ? it.oldName : it.name;
-  if (it.kind === "tags") {
-    const old = b.entries.findIndex((e) => live(e) && e.item.kind === "tags" && key(nameOf(e)) === key(it.name));
+  const side = (k) => k === "tags" || k === "tokenart";
+  if (side(it.kind)) {
+    const old = b.entries.findIndex((e) => live(e) && e.item.kind === it.kind && key(nameOf(e)) === key(it.name));
     const entry = { at: new Date().toISOString(), item: it };
     if (old >= 0) b.entries[old] = entry; else b.entries.push(entry);
     return null;
   }
-  const i = b.entries.findIndex((e) => live(e) && e.item.kind !== "tags" && key(nameOf(e)) === key(target));
+  const i = b.entries.findIndex((e) => live(e) && !side(e.item.kind) && key(nameOf(e)) === key(target));
   if (i < 0) { b.entries.push({ at: new Date().toISOString(), item: it }); return null; }
   const prev = b.entries[i].item;
   const note = `${it.name}: replaces the banked ${prev.kind === "new" ? "new card" : prev.kind === "edit" ? "edit" : "change"} of the same card`;
   if (it.kind === "remove") {
     if (prev.kind === "new") {
       b.entries.splice(i, 1);
-      b.entries = b.entries.filter((e) => !(e.item.kind === "tags" && key(nameOf(e)) === key(target)));
+      b.entries = b.entries.filter((e) => !(side(e.item.kind) && key(nameOf(e)) === key(target)));
       excludeEverywhere(b, [prev.name, target]);
       return `${it.oldName}: it was only banked, never live, so the banked card is dropped`;
     }
@@ -147,7 +148,7 @@ export function recordLive(b, done, patchId) {
 /** What the page and the preview show. */
 export function summary(b = load()) {
   const waiting = b.entries.map((e) => e.item), n = (k) => waiting.filter((i) => i.kind === k).length;
-  return { new: n("new"), edit: n("edit"), remove: n("remove"), tags: n("tags"), total: waiting.length, live: b.live.length,
+  return { new: n("new"), edit: n("edit"), remove: n("remove"), tags: n("tags"), tokenart: n("tokenart"), total: waiting.length, live: b.live.length,
     entries: waiting.map((i) => ({ kind: i.kind, name: i.name, oldName: i.oldName, notReady: !!i.notReady })), liveEntries: b.live.map((l) => ({ kind: l.kind, name: l.name, patch: l.patch })) };
 }
 

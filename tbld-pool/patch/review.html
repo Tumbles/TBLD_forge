@@ -55,6 +55,7 @@
   .trace { color: #93c5fd; font-size: 12px; margin: 4px 0; }
   .empty { text-align: center; color: #7d838f; padding: 60px 0; }
   @media (max-width: 760px) { .item { grid-template-columns: 1fr; } }
+.tkrow{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}.tkv{margin:0;cursor:pointer;border:2px solid transparent;border-radius:6px;padding:3px;text-align:center}.tkv img{width:110px;display:block;border-radius:4px}.tkv figcaption{font-size:11px;color:#9aa3b2}.tkv:hover{border-color:#4b5563}.tkv.on{border-color:#22c55e}.tkv.sug{border:2px dashed #fbbf24}
 </style>
 </head>
 <body>
@@ -63,7 +64,7 @@
   <span class="count" id="count"></span>
   <div class="chips" id="chips"></div>
   <span class="spacer"></span>
-  <span style="display:inline-flex;gap:6px;align-items:center;white-space:nowrap"><label for="rmname" class="subtle">Card name:</label><input id="rmname" list="names" placeholder="type a card's name, then pick an action" style="width:260px;background:#12141a;color:inherit;border:1px solid #343a46;border-radius:5px;padding:5px 7px" autocomplete="off"><button id="rm" title="Marks this card for removal; Launch then takes it off the website">Remove this card</button><button id="tg" title="Opens this card's tags below; a change goes out on Launch">Edit its tags</button></span>
+  <span style="display:inline-flex;gap:6px;align-items:center;white-space:nowrap"><label for="rmname" class="subtle">Card name:</label><input id="rmname" list="names" placeholder="type a card's name, then pick an action" style="width:260px;background:#12141a;color:inherit;border:1px solid #343a46;border-radius:5px;padding:5px 7px" autocomplete="off"><button id="rm" title="Marks this card for removal; Launch then takes it off the website">Remove this card</button><button id="tg" title="Opens this card's tags below; a change goes out on Launch">Edit its tags</button><button id="tk" title="Opens the token art of this card below: which picture each of its tokens shows in the game">Token art</button></span>
   <button id="stage" title="Picks up everything in the Drop folder">Stage the drop</button>
   <button id="all">Approve all shown</button>
   <span id="modebox" style="display:inline-flex;gap:12px;align-items:center;white-space:nowrap;border:1px solid #343a46;border-radius:6px;padding:3px 9px" title="What the button does with everything ticked">
@@ -136,9 +137,9 @@ document.addEventListener("DOMContentLoaded", () => {
 let bankedInfo = { total: 0, entries: [], liveEntries: [] };
 async function loadBanked() {
   try { bankedInfo = await (await fetch("/api/banked")).json(); } catch (e) { return; }
-  const b = bankedInfo, el = document.getElementById("banked"), parts = [["new", "new"], ["edit", "edit"], ["remove", "removal"], ["tags", "tag edit"]].filter(([k]) => b[k]).map(([k, w]) => b[k] + " " + w + (b[k] === 1 ? "" : "s"));
+  const b = bankedInfo, el = document.getElementById("banked"), parts = [["new", "new"], ["edit", "edit"], ["remove", "removal"], ["tags", "tag edit"], ["tokenart", "token art edit"]].filter(([k]) => b[k]).map(([k, w]) => b[k] + " " + w + (b[k] === 1 ? "" : "s"));
   document.getElementById("major").disabled = !b.total;
-  const list = b.entries.map((e) => '<li>' + esc(e.name) + ' <button class="unbank" data-n="' + esc(e.name) + '" style="padding:0 6px;font-size:12px" title="Takes it out of the next version and puts it back on this page, unticked">Take out</button> <span class="subtle">(' + (e.kind === "new" ? "new card" : e.kind === "edit" ? "edit" : e.kind === "remove" ? "removal" : "tags") + (e.notReady ? ", its game script still needs Claude" : "") + ')</span></li>').join("");
+  const list = b.entries.map((e) => '<li>' + esc(e.name) + ' <button class="unbank" data-n="' + esc(e.name) + '" style="padding:0 6px;font-size:12px" title="Takes it out of the next version and puts it back on this page, unticked">Take out</button> <span class="subtle">(' + (e.kind === "new" ? "new card" : e.kind === "edit" ? "edit" : e.kind === "remove" ? "removal" : e.kind === "tokenart" ? "token art" : "tags") + (e.notReady ? ", its game script still needs Claude" : "") + ')</span></li>').join("");
   const live = b.liveEntries.length ? '<div class="subtle">Also in this version, already live as patches: ' + esc([...new Set(b.liveEntries.map((l) => l.name))].join(", ")) + '</div>' : "";
   el.innerHTML = '<b>Banked for the next version:</b> ' + (b.total ? b.total + ' waiting (' + parts.join(", ") + '). Nothing here is on the website yet.' : 'nothing waiting.') + live + (b.total ? '<details><summary class="subtle">Show the list</summary><ul style="margin:4px 0 0 18px">' + list + '</ul></details>' : '');
   el.querySelectorAll(".unbank").forEach((x) => (x.onclick = async () => {
@@ -181,7 +182,7 @@ async function runAction(kind, btn, quiet, attach) {
   if (kind === "major" && !attach) {
     await loadBanked(); const b = bankedInfo;
     if (!b.total) return alert("Nothing is banked for the next version.");
-    const bits = [["new", "new card"], ["edit", "edited card"], ["remove", "removed card"], ["tags", "tag edit"]].filter(([k]) => b[k]).map(([k, w]) => b[k] + " " + w + (b[k] === 1 ? "" : "s"));
+    const bits = [["new", "new card"], ["edit", "edited card"], ["remove", "removed card"], ["tags", "tag edit"], ["tokenart", "token art edit"]].filter(([k]) => b[k]).map(([k, w]) => b[k] + " " + w + (b[k] === 1 ? "" : "s"));
     if (!confirm("Launch the major update now?\n\n" + bits.join(", ") + ".\n\nThis updates the cards on the website and restarts the game server.")) return;
   }
   const btns = ["stage", "launch", "major"].map((k) => document.getElementById(k));
@@ -202,7 +203,7 @@ async function runAction(kind, btn, quiet, attach) {
 let state = { id: 0, items: [], names: [] };
 let filter = "all";
 const open = new Set();
-const FILTERS = [["todo", "To review"], ["all", "All"], ["ok", "Approved"], ["new", "New"], ["edit", "Edits"], ["remove", "Removals"], ["tags", "Tags"], ["look", "Need a look"]];
+const FILTERS = [["todo", "To review"], ["all", "All"], ["ok", "Approved"], ["new", "New"], ["edit", "Edits"], ["remove", "Removals"], ["tags", "Tags"], ["tokenart", "Token art"], ["look", "Need a look"]];
 const LABEL = { cost: "Cost", type: "Type", pt: "P/T", text: "Text", rarity: "Rarity" };
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const q = (s) => encodeURIComponent(s);
@@ -228,7 +229,7 @@ function wdiff(a, b) {
 const approvable = (it) => it.kind !== "other" && !it.problems.length;
 const needsLook = (it) => it.kind === "other" || it.flags?.length || it.problems.length;
 function visible(it) {
-  if (it.kind === "tags" && hostOf(it)) return false;
+  if ((it.kind === "tags" || it.kind === "tokenart") && hostOf(it)) return false;
   switch (filter) {
     case "todo": return !it.approved;
     case "ok": return it.approved;
@@ -237,12 +238,12 @@ function visible(it) {
     default: return it.kind === filter;
   }
 }
-const order = (it) => (pinned.has(it.id) ? -5 : 0) + (needsLook(it) ? 0 : 1) + ["other", "remove", "new", "edit", "tags"].indexOf(it.kind) / 10;
+const order = (it) => (pinned.has(it.id) ? -5 : 0) + (needsLook(it) ? 0 : 1) + ["other", "remove", "new", "edit", "tags", "tokenart"].indexOf(it.kind) / 10;
 
 function pics(it) {
   const oldPic = it.picName ? `/pic?old=${q(it.picName)}` : null, newPic = it.image ? `/pic?id=${it.id}` : null;
   const one = (src, label) => (src ? `<figure><img loading="lazy" src="${src}" alt=""><figcaption>${label}</figcaption></figure>` : "");
-  if (it.kind === "remove" || it.kind === "tags") return one(oldPic, "Picture now");
+  if (it.kind === "remove" || it.kind === "tags" || it.kind === "tokenart") return one(oldPic, "Picture now");
   if (it.kind === "edit" && newPic) return one(oldPic, "Now") + one(newPic, "Proposed");
   if (newPic) return one(newPic, it.kind === "new" ? "New" : "Picture");
   return one(oldPic, "Picture (it is right; the text changes)");
@@ -251,6 +252,35 @@ function pics(it) {
 const LETTERS = (c) => ["W", "U", "B", "R", "G"].filter((x) => (c ?? "").includes(x));
 const sameName = (a, b) => a.name.toLowerCase() === b.name.toLowerCase();
 const companion = (it) => state.items.find((i) => i.kind === "tags" && i !== it && sameName(i, it));
+const tokenItem = (it) => (it.kind === "tokenart" ? it : state.items.find((i) => i.kind === "tokenart" && sameName(i, it)));
+// Token art: for every token kind with several pictures that the card makes, all the pictures; a click picks one for this card.
+function tokenRow(it) {
+  const t = tokenItem(it), bases = it.kind === "tokenart" ? it.bases : it.tokenBases ?? [], chosen = t?.choices ?? {};
+  if (!bases.length) return it.kind === "tokenart" ? '<div class="row"><b>Token art</b><div class="subtle">This card makes no token that has several pictures, so there is nothing to pick.</div></div>' : "";
+  return bases.map((b) => {
+    const pick = chosen[b.base], now = pick ?? b.current;
+    const pics = b.variants.map((v) => { const on = v.name === now, sug = !now && v.name === b.suggested;
+      return `<figure class="tkv ${on ? "on" : ""} ${sug ? "sug" : ""}" onclick="pickToken('${it.id}','${esc(b.base)}','${esc(v.name)}')" title="${esc(v.uses.length ? "Used by: " + v.uses.join(", ") : "No card uses this one yet")}"><img loading="lazy" src="/pic?token=${q(v.name)}" alt=""><figcaption>${esc(v.name)}${on ? " &#10003;" : sug ? " (suggested)" : ""}</figcaption></figure>`; }).join("");
+    const note = pick ? (pick === b.current ? "" : " <ins>changed: goes out on Launch</ins>") : b.current ? "" : b.suggested ? ' <span class="subtle">no art picked: Launch will use the suggested one (no other card uses it)</span>' : ' <span class="subtle">no art picked yet: every picture is used by another card, so click the one you want</span>';
+    return `<div class="row"><b>${esc(b.base)} token art</b><div><div class="tkrow">${pics}</div><div class="subtle">Click a picture to use it for this card.${note}</div></div></div>`;
+  }).join("");
+}
+function pickToken(id, base, variant) { tokenSave(id, { base, variant }); }
+async function tokenSave(id, extra) {
+  const it = cur(id); if (!it) return;
+  const j = await post("/api/tokenart", { name: it.name, ...extra }); if (!j) return;
+  const i = state.items.findIndex((x) => x.id === j.id);
+  if (i >= 0) state.items[i] = j; else state.items.push(j);
+  rerenderName(j);
+}
+async function openTokens(name) {
+  const j = await post("/api/tokenart", { name }); if (!j) return;
+  if (!cur(j.id)) state.items.push(j);
+  const host = hostOf(j), shown = host ?? j; pinned.add(shown.id);
+  if (!visible(shown)) filter = "all";
+  render();
+  document.getElementById("it-" + shown.id)?.scrollIntoView({ block: "center" });
+}
 const hostOf = (it) => state.items.find((i) => (i.kind === "new" || i.kind === "edit") && sameName(i, it));
 // One inline pill editor for every card: tags are pills (x removes), a small box adds, a land's search colors are buttons.
 function pillEditor(it) {
@@ -278,6 +308,7 @@ function rarityRow(it) {
 function fields(it) {
   if (it.kind === "other") return "";
   if (it.kind === "tags") return tagsEditor(it);
+  if (it.kind === "tokenart") return tokenRow(it);
   const row = (label, html, cls = "") => `<div class="row ${cls}"><b>${label}</b><div class="val">${html}</div></div>`;
   if (it.kind === "remove") return ["cost", "type", "pt", "text"].filter((f) => it.old[f]).map((f) => row(LABEL[f], esc(it.old[f]), "muted")).join("");
   if (it.basic && !open.has(it.id)) return row("", `New picture for basic land ${esc(it.new.type.replace(/^Basic Land - /, ""))}, number ${esc((/\d+$/.exec(it.name) || ["1"])[0])}. Picture only: no text to check.`);
@@ -301,11 +332,11 @@ function fields(it) {
 }
 
 function itemHtml(it) {
-  const extra = (it.kind === "new" || it.kind === "edit") && !it.basic ? autoRow(it) : "";
-  const src = it.source === "tag-edit" ? "your tag edit" : it.source === "corrections" ? "from corrections.txt" : it.source === "remove-list" ? "removal list" : esc(it.file ?? "");
+  const extra = (it.kind === "new" || it.kind === "edit") && !it.basic ? autoRow(it) + tokenRow(it) : "";
+  const src = it.source === "tag-edit" ? "your tag edit" : it.source === "token-edit" ? "your token art edit" : it.source === "corrections" ? "from corrections.txt" : it.source === "remove-list" ? "removal list" : esc(it.file ?? "");
   const bv = it.basic ? /^([A-Za-z]+)(\d*)$/.exec(it.name || "") : null; // a new basic land version: "Wastes4" is Wastes number 4
   const title = bv ? `${esc(bv[1])} #${esc(bv[2] || "1")}` : it.kind === "edit" && it.oldName !== it.name ? `${esc(it.oldName)} &rarr; ${esc(it.name)}` : esc(it.name);
-  const badge = bv ? "NEW BASIC LAND ART" : it.kind === "tags" ? "TAGS" : it.kind === "edit" && !it.changed.length ? "ART ONLY" : it.kind === "other" ? "NEEDS CLAUDE" : it.kind.toUpperCase();
+  const badge = bv ? "NEW BASIC LAND ART" : it.kind === "tags" ? "TAGS" : it.kind === "tokenart" ? "TOKEN ART" : it.kind === "edit" && !it.changed.length ? "ART ONLY" : it.kind === "other" ? "NEEDS CLAUDE" : it.kind.toUpperCase();
   const flags = (it.flags ?? []).map((f) => `<li>${esc(f)}</li>`).join("");
   const probs = it.problems.map((f) => `<li>${esc(f)}</li>`).join("");
   const trace = it.source === "corrections"
@@ -368,7 +399,7 @@ async function setName(id, v) { const j = await post("/api/item", { id, name: v 
 async function setMatch(id) { const j = await post("/api/item", { id, match: document.getElementById("m-" + id).value.trim() || null }); if (j) replace(j); }
 const cur = (id) => state.items.find((i) => i.id === id);
 function rerenderName(it) {
-  for (const x of state.items.filter((i) => sameName(i, it) && ["new", "edit", "tags"].includes(i.kind))) {
+  for (const x of state.items.filter((i) => sameName(i, it) && ["new", "edit", "tags", "tokenart"].includes(i.kind))) {
     const el = document.getElementById("it-" + x.id);
     if (el && visible(x)) { const kept = document.activeElement?.id; el.outerHTML = itemHtml(x); if (kept) document.getElementById(kept)?.focus(); }
   }
@@ -402,6 +433,7 @@ async function openTags(name) {
   if (el && (r.top < 90 || r.bottom > innerHeight)) window.scrollTo({ top: Math.max(0, scrollY + r.top - 110) }); // only when it is off screen
   document.getElementById("ta-" + shown.id)?.focus({ preventScroll: true });
 }
+document.getElementById("tk").onclick = async () => { const el = document.getElementById("rmname"), name = el.value.trim(); if (!name) { needName(el); return; } await openTokens(name); el.value = ""; };
 document.getElementById("tg").onclick = async () => { const el = document.getElementById("rmname"), name = el.value.trim(); if (!name) { needName(el); return; } await openTags(name); el.value = ""; };
 let armed = null;
 async function discard(id) {

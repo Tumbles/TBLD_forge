@@ -199,6 +199,34 @@ function autoTag(e, isNew) {
   e.f.tags = [...set].sort().join(" ");
   if (isNew && /Land/.test(card.type)) e.f.color = colorField(landColors(card));
 }
+// ---------------------------------------------------------------------------------------------------------------
+// Token art (Brett, 2026-12-12): a token with several pictures (Food, Food2, ...) is one of "variants"; a variant's "related"
+// field lists the cards that use it. Which variant a card's token shows is therefore which variant lists the card.
+const tokBase = (n) => n.replace(/\d+$/, "");
+const tokPic = (n) => ["jpg", "png"].map((e) => path.join(POOL_PICS, `TBLD ${n}.${e}`)).find(exists) ?? null;
+const relatedOf = (e) => (e.f.related ?? "").split("|").filter(Boolean);
+/** The token kinds (more than one picture) a card makes: [{base, variants:[{name, pt, color, uses}], current, suggested}].
+ *  current = the variant that lists the card now; suggested = when none does, a variant no card uses yet (new art is nearly always for the new card). */
+function tokenArtBases(tokens, cardName, text) {
+  const groups = new Map();
+  for (const e of tokens.values()) {
+    if (!/^Token\b/.test(e.f.type ?? "") || !tokPic(e.name)) continue;
+    const b = tokBase(e.name);
+    if (!groups.has(b)) groups.set(b, []);
+    groups.get(b).push(e);
+  }
+  const out = [], ck = key(cardName ?? "");
+  for (const [base, list] of groups) {
+    if (list.length < 2) continue;
+    const mine = list.find((e) => relatedOf(e).some((r) => key(r) === ck));
+    const says = new RegExp("\\b" + base.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b[^.\\n]{0,25}\\btokens?\\b", "i").test(text ?? "");
+    if (!mine && !says) continue;
+    list.sort((a, b) => (+/\d*$/.exec(a.name)[0] || 0) - (+/\d*$/.exec(b.name)[0] || 0));
+    out.push({ base, variants: list.map((e) => ({ name: e.name, pt: e.f.pt ?? "", color: e.f.color ?? "", uses: relatedOf(e) })),
+      current: mine?.name ?? null, suggested: mine ? null : list.find((e) => !relatedOf(e).length)?.name ?? null });
+  }
+  return out;
+}
 /** Applies one item to the pool (cards and tokens Maps, changed in place); throws if it can't be. */
 function applyToPool(cards, tokens, it) {
   const lc = (n) => n.toLowerCase();
@@ -210,6 +238,16 @@ function applyToPool(cards, tokens, it) {
       color: it.basic ? BASIC_COLOR[/^[A-Za-z]+/.exec(it.name)[0].toLowerCase()] : newColor("", n.cost, n.type, n.text), tags: it.basic ? "" : "NEW",
     } });
     if (!it.basic) { const e = cards.get(lc(it.name)); autoTag(e, true); e.f.tags = markNewChanged(e.f.tags, null, null); }
+    return;
+  }
+  if (it.kind === "tokenart") { // token art for a card: {choices: {Food: "Food3"}} makes the card use that picture of the token, and no other
+    if (!cards.has(lc(it.name))) throw new Error(`"${it.name}" is not in the card list`);
+    for (const [base, pick] of Object.entries(it.choices ?? {})) {
+      const chosen = tokens.get(lc(pick));
+      if (!chosen || tokBase(chosen.name) !== base) throw new Error(`there is no token picture "${pick}"`);
+      for (const e of tokens.values()) if (tokBase(e.name) === base && /^Token\b/.test(e.f.type ?? "")) e.f.related = relatedOf(e).filter((r) => key(r) !== key(it.name)).join("|");
+      chosen.f.related = [...relatedOf(chosen), it.name].join("|");
+    }
     return;
   }
   if (it.kind === "tags") { // Brett's own tag edit (review page): the tags and search color he set replace the card's (applied after the other items, so they win over the automatic ones)
@@ -243,7 +281,8 @@ function applyToPool(cards, tokens, it) {
   }
 }
 
-function verifyPoolItem(it, cards) {
+function verifyPoolItem(it, cards, tokens) {
+  if (it.kind === "tokenart") return Object.entries(it.choices ?? {}).every(([, p]) => relatedOf(tokens.get(p.toLowerCase())).some((r) => key(r) === key(it.name))) ? null : "token art not as set";
   if (it.kind === "tags") { const e = cards.get(it.name.toLowerCase()); return e && tagList(e.f.tags).join(" ") === tagList(it.tagsNew.join(" ")).join(" ") ? null : "tags not as set"; }
   if (it.kind === "remove") return cards.has(it.oldName.toLowerCase()) ? "still in the card list" : null;
   const e = cards.get(it.name.toLowerCase());
@@ -310,7 +349,7 @@ function ensureDirs() {
 function moveFile(from, to) {
   try { fs.renameSync(from, to); } catch { fs.copyFileSync(from, to); fs.unlinkSync(from); }
 }
-const itemKey = (it) => it.kind === "tags" ? "tags:" + key(it.name) : key(it.kind === "edit" || it.kind === "remove" ? it.oldName : it.name);
+const itemKey = (it) => it.kind === "tags" || it.kind === "tokenart" ? it.kind + ":" + key(it.name) : key(it.kind === "edit" || it.kind === "remove" ? it.oldName : it.name);
 const tagList = (t) => [...new Set((t ?? "").split(/\s+/).filter(Boolean).map((x) => x.toUpperCase()))].sort();
 /** The tags and search color a pending new/edit item gives its card (autoTag included), or null if it can't be applied. */
 function predicted(it, c) {
@@ -594,7 +633,15 @@ function enrich(it, db, trace, items = []) {
     out.colorChanged = out.isLand && (it.colorNew ?? "") !== base.color;
     return out;
   }
-  if (it.kind === "new" || it.kind === "edit") { const c = db.find(it.oldName ?? it.name), pr = predicted(it, c); if (pr) { out.autoTags = pr.tags; out.autoColor = pr.color; out.poolTags = c && it.kind === "edit" ? tagList(c.tags) : []; } }
+  if (it.kind === "tokenart") {
+    const c = db.find(it.name), p = items.find((i) => (i.kind === "new" || i.kind === "edit") && (i.name.toLowerCase() === it.name.toLowerCase()));
+    out.picName = c && exists(path.join(POOL_PICS, `TBLD ${c.name}.jpg`)) ? c.name : null;
+    out.trace = []; out.changed = [];
+    if (!c && !p) { out.problems.push(`"${it.name}" is not in the card list.`); return out; }
+    out.bases = tokenArtBases(readPool(TOKENS_POOL), p?.oldName ?? it.name, p?.new?.text ?? c?.text);
+    return out;
+  }
+  if (it.kind === "new" || it.kind === "edit") { out.tokenBases = tokenArtBases(readPool(TOKENS_POOL), it.oldName ?? it.name, it.new?.text); const c = db.find(it.oldName ?? it.name), pr = predicted(it, c); if (pr) { out.autoTags = pr.tags; out.autoColor = pr.color; out.poolTags = c && it.kind === "edit" ? tagList(c.tags) : []; } }
   const other = it.kind === "new" ? db.find(it.name) : it.name !== it.oldName ? db.find(it.name) : null;
   if (it.kind === "new" && other) out.problems.push(`A card called "${other.name}" already exists. If this is an edit of it, put its name in "Matched to".`);
   if (it.kind === "edit" && it.name !== it.oldName && other && other.name !== it.oldName) out.problems.push(`Renaming to "${it.name}" collides with an existing card.`);
@@ -669,6 +716,7 @@ function review(args) {
         let file = null;
         if (name) file = path.join(POOL_PICS, path.basename(`TBLD ${name}.jpg`));
         else if (/^i\d+$/.test(id ?? "")) { const it = loadPatch().items.find((i) => i.id === id); if (it?.image) file = path.join(C.pending, it.image); }
+        if (u.searchParams.get("token")) file = tokPic(path.basename(u.searchParams.get("token")));
         if (!file || !exists(file)) return send(res, 404, "no picture", "text/plain");
         return send(res, 200, fs.readFileSync(file), /\.png$/i.test(file) ? "image/png" : "image/jpeg");
       }
@@ -683,7 +731,7 @@ function review(args) {
         const it = patch.items.find((i) => i.id === b.id);
         if (!it) return send(res, 404, { error: "No such item." });
         if ("match" in b) {
-          if (it.kind === "other" || it.kind === "remove" || it.kind === "tags") return send(res, 400, { error: "This item can't be matched to another card." });
+          if (it.kind === "other" || it.kind === "remove" || it.kind === "tags" || it.kind === "tokenart") return send(res, 400, { error: "This item can't be matched to another card." });
           rematch(it, b.match || null, db);
         }
         if (typeof b.name === "string" && it.kind !== "remove" && it.kind !== "other" && it.kind !== "tags") { it.name = dropPunct(b.name); it.key = itemKey(it); }
@@ -717,6 +765,22 @@ function review(args) {
         }
         const e = enrich(it, db, traces(), patch.items);
         it.approved = !e.problems.length && (e.addedTags.length > 0 || e.removedTags.length > 0 || e.colorChanged);
+        save(patch);
+        return send(res, 200, enrich(it, db, traces(), patch.items));
+      }
+      if (req.method === "POST" && u.pathname === "/api/tokenart") { // {name} opens the token art of a card; {name, base, variant} picks the picture for one token (picking is approving)
+        const b = await body(req), patch = loadPatch(), db = loadCards();
+        const name = String(b.name ?? "").replace(/^TBLD\s+/i, "").trim(), c = db.find(name);
+        const p = patch.items.find((i) => (i.kind === "new" && key(i.name) === key(name)) || (i.kind === "edit" && (key(i.oldName) === key(name) || key(i.name) === key(name))));
+        const target = p?.kind === "new" ? p.name : p?.name ?? c?.name;
+        if (!target) return send(res, 404, { error: `No card called "${name}" in the pool or the patch.` });
+        let it = patch.items.find((i) => i.kind === "tokenart" && key(i.name) === key(target));
+        if (!it) it = addItem(patch, { kind: "tokenart", source: "token-edit", name: target, choices: {}, flags: [] });
+        if (b.base) {
+          const bases = tokenArtBases(readPool(TOKENS_POOL), p?.oldName ?? target, p?.new?.text ?? c?.text), hit = bases.find((x) => x.base === b.base);
+          if (!hit || !hit.variants.some((v) => v.name === b.variant)) return send(res, 400, { error: "That token picture doesn't exist." });
+          it.choices[b.base] = b.variant; it.approved = true;
+        }
         save(patch);
         return send(res, 200, enrich(it, db, traces(), patch.items));
       }
@@ -865,7 +929,7 @@ async function launch(args, ctx = {}) {
   if (args.includes("--auto")) die("launch --auto no longer exists: stage never launches anything.");
   const patch = major ? { id: "major", items: ctx.items, dropCorrections: [] } : loadPatch();
   const todo = major ? patch.items.slice() : patch.items.filter((i) => i.approved && i.kind !== "other" && (!auto || i.auto));
-  for (const t of todo.filter((i) => i.kind === "tags")) { const ed = todo.find((e) => e.kind === "edit" && e.oldName === t.name && e.name !== e.oldName); if (ed) t.name = ed.name; } // a tag edit follows its card's rename
+  for (const t of todo.filter((i) => i.kind === "tags" || i.kind === "tokenart")) { const ed = todo.find((e) => e.kind === "edit" && e.oldName === t.name && e.name !== e.oldName); if (ed) t.name = ed.name; } // a tag edit follows its card's rename
   const drop = auto ? [] : patch.dropCorrections ?? [];
   if (!todo.length && !drop.length) { if (auto) return console.log("No picture-only items waiting."); die("Nothing is approved in the pending patch."); }
   // the card list the website has (the repository's pool), changed by the approved items only; Brett's XML is not read
@@ -877,7 +941,7 @@ async function launch(args, ctx = {}) {
     Bank.armRestore();
     const b = Bank.load();
     if (bankMode) { // work on top of everything already banked: its pool changes, then its scripts, tests and pictures
-      const bc = readPool(CARDS_POOL), bt = readPool(TOKENS_POOL), order = ["remove", "edit", "new", "tags"];
+      const bc = readPool(CARDS_POOL), bt = readPool(TOKENS_POOL), order = ["remove", "edit", "new", "tags", "tokenart"];
       for (const it of b.entries.map((e) => e.item).sort((x, y) => order.indexOf(x.kind) - order.indexOf(y.kind))) { try { applyToPool(bc, bt, it); } catch (e) { die(`STOPPED, nothing was changed: banked ${it.name}: ${e.message}`); } }
       fs.writeFileSync(CARDS_POOL, poolText(POOL_WHAT.cards, bc)); fs.writeFileSync(TOKENS_POOL, poolText(POOL_WHAT.tokens, bt));
     }
@@ -891,10 +955,19 @@ async function launch(args, ctx = {}) {
     if (it.kind === "new" && cards.has(it.name.toLowerCase())) { it.kind = "edit"; it.oldName = it.name; it.old = it.old ?? pick(poolDb(cards).find(it.name)); }
   }
   const done = [], failed = [];
-  for (const it of [...todo].sort((a, b) => ["remove", "edit", "new", "tags"].indexOf(a.kind) - ["remove", "edit", "new", "tags"].indexOf(b.kind))) {
+  for (const it of [...todo].sort((a, b) => ["remove", "edit", "new", "tags", "tokenart"].indexOf(a.kind) - ["remove", "edit", "new", "tags", "tokenart"].indexOf(b.kind))) {
     try { applyToPool(cards, tokens, it); done.push(it); } catch (e) { failed.push([it, e.message]); }
   }
-  for (const it of done) { const bad = verifyPoolItem(it, cards); if (bad) die(`Stopped before writing anything: ${it.name}: ${bad}.`); }
+  // a new or changed card that makes a token with several pictures, and has none assigned, gets the token picture no card uses yet
+  for (const it of done.filter((i) => (i.kind === "new" || i.kind === "edit") && i.new)) {
+    if (done.some((o) => o.kind === "tokenart" && key(o.name) === key(it.name))) continue;
+    const choices = {};
+    for (const b of tokenArtBases(tokens, it.name, it.new.text)) if (b.suggested) choices[b.base] = b.suggested;
+    if (!Object.keys(choices).length) continue;
+    const auto = { kind: "tokenart", name: it.name, choices, source: "auto", approved: true, flags: [] };
+    try { applyToPool(cards, tokens, auto); done.push(auto); } catch (e) { failed.push([auto, e.message]); }
+  }
+  for (const it of done) { const bad = verifyPoolItem(it, cards, tokens); if (bad) die(`Stopped before writing anything: ${it.name}: ${bad}.`); }
   // a major update starts the ADDED / CHANGED / NEW tags afresh (Brett, 2026-12-12): only cards added or changed in this version keep them
   // (the banked cards and the patches launched since the last major update); every other card loses them
   const cleared = [];
@@ -907,7 +980,7 @@ async function launch(args, ctx = {}) {
     }
   }
   const allow = [...allowedNames(done), ...cleared];
-  const line = (it) => `${it.kind === "new" ? "add   " : it.kind === "remove" ? "remove" : it.kind === "tags" ? "tags  " : "edit  "} ${it.oldName && it.oldName !== it.name ? `${it.oldName} -> ` : ""}${it.name}${changedFields(it).length ? ` (${changedFields(it).join(", ")})` : ""}`;
+  const line = (it) => `${it.kind === "new" ? "add   " : it.kind === "remove" ? "remove" : it.kind === "tags" ? "tags  " : it.kind === "tokenart" ? "tokens" : "edit  "} ${it.oldName && it.oldName !== it.name ? `${it.oldName} -> ` : ""}${it.name}${changedFields(it).length ? ` (${changedFields(it).join(", ")})` : ""}`;
   const stamp = new Date().toISOString().slice(0, 19).replace(/[-:]/g, "").replace("T", "-");
   console.log(`${auto ? "Pictures" : "Patch " + patch.id}: ${done.length} item(s) to apply, ${failed.length} that can't be applied, ${patch.items.length - todo.length} left for later.`);
   done.forEach((it) => console.log("  " + line(it)));
@@ -942,7 +1015,7 @@ async function launch(args, ctx = {}) {
     const xml0 = read(C.xml), eol = xml0.includes("\r\n") ? "\r\n" : "\n";
     let xml = xml0;
     for (const it of done) {
-      if (it.source === "corrections" || it.kind === "tags") continue;
+      if (it.source === "corrections" || it.kind === "tags" || it.kind === "tokenart") continue;
       try { const next = applyItem(xml, it, eol, parseCards(xml)); const bad = verifyItem(it, parseCards(next)); if (bad) throw new Error(bad); xml = next; }
       catch (e) { xmlNotes.push(`${it.name}: ${e.message}`); }
     }
@@ -995,7 +1068,7 @@ async function launch(args, ctx = {}) {
   if (!args.includes("--skip-import")) {
     // the pool files are written; the import takes this patch's pictures (from Card Patches/Pictures only), lists stale scripts, rewrites the edition
     const pf = path.join(dir, "pictures-of.txt");
-    fs.writeFileSync(pf, done.filter((i) => i.kind !== "remove" && i.kind !== "tags").map((i) => i.name).join("\n") + "\n");
+    fs.writeFileSync(pf, done.filter((i) => i.kind !== "remove" && i.kind !== "tags" && i.kind !== "tokenart").map((i) => i.name).join("\n") + "\n");
     const imp = run(C.java, ["tbld-pool/TbldPool.java", "import", "--pool", "--pictures-of", pf], { cwd: ROOT });
     fs.writeFileSync(path.join(dir, "import.log"), imp.out);
     restoreLive();
