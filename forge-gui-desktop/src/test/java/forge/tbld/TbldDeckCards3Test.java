@@ -961,6 +961,18 @@ public class TbldDeckCards3Test extends TbldCardTest {
     }
 
     @Test
+    public void industryCharmNoManaCost() {
+        newGame();
+        lands("Island", 3, me);
+        final Card land = creature("Sovereign Estate", me);
+        choices(me).modes.add("pay target artifacts");
+        choices(me).payUnless = true;
+        choices(me).prefer = e -> false;
+        cast(hand("Industry Charm", me), land);
+        AssertJUnit.assertEquals("no copy of a card with no mana cost", 1, countNamed(me, ZoneType.Battlefield, "Sovereign Estate"));
+    }
+
+    @Test
     public void industryCharmDeclined() {
         newGame();
         lands("Island", 3, me);

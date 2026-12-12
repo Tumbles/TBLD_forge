@@ -1424,6 +1424,16 @@ public class AbilityUtils implements IHasForgeParams {
         final boolean isSwitched = sa.hasParam("UnlessSwitched");
 
         String unlessCost = sa.getParam("UnlessCost").trim();
+        if (isSwitched && unlessCost.startsWith("DefinedCost")) {
+            // TBLD: a card with no mana cost has nothing to pay ("pay target artifact’s mana cost")
+            final CardCollection costCards = getDefinedCards(source, unlessCost.split("_")[1], sa);
+            if (!costCards.isEmpty() && costCards.getFirst().getManaCost().isNoCost()) {
+                if (execSubsWhenNotPaid) {
+                    resolveSubAbilities(sa, game);
+                }
+                return;
+            }
+        }
         Cost cost = calculateUnlessCost(sa, unlessCost, true);
         if (cost == null) {
             sa.resolve();
