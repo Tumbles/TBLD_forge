@@ -81,6 +81,10 @@ public class GameLogFormatter extends IGameEventVisitor.Base<GameLogEntry> {
     @Override
     public GameLogEntry visit(GameEventSpellResolved ev) {
         // a permanent spell resolving is the card arriving, which the cast line has already told
+        // TBLD: an ability whose source has left the game for good (a sacrificed Bazaar of Urshad) has no host to name; its line is still logged
+        if (ev.spell().getHostCard() == null) {
+            return ev.stackDescription() == null || ev.stackDescription().isBlank() ? null : new GameLogEntry(GameLogEntryType.STACK_RESOLVE, ev.stackDescription());
+        }
         String messageForLog = ev.hasFizzled() ? localizer.getMessage("lblLogCardAbilityFizzles", ev.spell().getHostCard().getName()) : ev.stackDescription();
         final String host = ev.spell().getHostCard().getName();
         if (!ev.hasFizzled() && host.equals(GameLogClean.clean(messageForLog))) {

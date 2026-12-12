@@ -43,7 +43,8 @@ public class StaticEffects {
 
     public final void clearStaticEffects(final Set<Card> affectedCards, Map<StaticAbilityLayer, Set<Card>> affectedPerLayer) {
         // remove all static effects
-        for (final StaticEffect se : staticEffects.values()) {
+        // a copy: removing an effect can reach back into this map (TBLD: a ConcurrentModificationException ended a live game)
+        for (final StaticEffect se : new java.util.ArrayList<>(staticEffects.values())) {
             se.remove(affectedPerLayer).forEach(affectedCards::add);
         }
         this.staticEffects.clear();

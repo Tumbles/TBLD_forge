@@ -419,6 +419,11 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
             return null;
         }
 
+        // TBLD: a card can say what the choice is ("Remove how many +1/+1 counters?") instead of "Choose X for ..."
+        if (ability.hasParam("AnnouncePrompt") && ("X".equals(announce) || announce.equals(ability.getParam("Announce")))) {
+            final String prompt = ability.getParam("AnnouncePrompt").replace("CARDNAME", host.getTranslatedName());
+            return min >= max ? Integer.valueOf(min) : getGui().getInteger(prompt, min, max, min + 9);
+        }
         String announceTitle = "X".equals(announce) ? ability.getParamOrDefault("XAnnounceTitle", announce) :
                 ability.getParamOrDefault("AnnounceTitle", announce);
         if (cost != null && cost.isMandatory()) {
