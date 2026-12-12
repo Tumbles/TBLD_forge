@@ -20,6 +20,8 @@ public final class GameLogClean {
     /** the engine's "[Zone Changer: Rosy Oldwood]", "[Phase: ...]", "[Removed from: ...]" tails */
     private static final Pattern LABELLED_TAIL = Pattern.compile("\\s*\\[[A-Z][A-Za-z' ]*: [^\\[\\]]*\\]");
     private static final Pattern TO_PLAY = Pattern.compile("\\b(?:onto|into|to) the battlefield");
+    /** a counter's code: "P1P1" is +1/+1 and "M1M1" is -1/-1 */
+    private static final Pattern COUNTER_CODE = Pattern.compile("\\b([PM])(\\d)([PM])(\\d)\\b");
     private static final Pattern SPACES = Pattern.compile("[ \\t]{2,}");
 
     public static String clean(final String message) {
@@ -29,6 +31,7 @@ public final class GameLogClean {
         String s = CARD_ID.matcher(message).replaceAll("");
         s = TARGETING.matcher(s).replaceAll("");
         s = LABELLED_TAIL.matcher(s).replaceAll("");
+        s = COUNTER_CODE.matcher(s).replaceAll(m -> (m.group(1).equals("P") ? "+" : "-") + m.group(2) + "/" + (m.group(3).equals("P") ? "+" : "-") + m.group(4));
         s = TO_PLAY.matcher(s).replaceAll("into play");
         s = s.replace("on the battlefield", "in play").replace("the battlefield", "play");
         return SPACES.matcher(s).replaceAll(" ").trim();

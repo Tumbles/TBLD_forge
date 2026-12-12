@@ -53,6 +53,11 @@ public class TbldGameLogTest extends TbldCardTest {
     }
 
     @Test
+    public void counterCodesReadAsPeopleWriteThem() {
+        AssertJUnit.assertEquals("Put a +1/+1 counter and a -1/-1 counter", GameLogClean.clean("Put a P1P1 counter and a M1M1 counter"));
+    }
+
+    @Test
     public void headingsOfEmptyStepsAreLeftOut() {
         final String log = GameLogClean.clean("Quiet Space (41) was put into the battlefield (Targeting: [[Forge AI]]) [Zone Changer: Rosy Oldwood (43)]");
         AssertJUnit.assertEquals("Quiet Space was put into play", log);

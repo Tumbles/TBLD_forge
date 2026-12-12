@@ -1003,7 +1003,8 @@ function connect() {
   ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + (onlineMatch
     ? "/ws?match=" + encodeURIComponent(onlineMatch) + "&token=" + encodeURIComponent(onlineToken)
     : "/ws?seat=" + seat));
-  ws.onmessage = ev => handle(JSON.parse(ev.data));
+  // Counter codes the engine puts in its text ("P1P1", "M1M1") read as people write them ("+1/+1", "-1/-1")
+  ws.onmessage = ev => handle(JSON.parse(ev.data.replace(/\b([PM])(\d)([PM])(\d)\b/g, (m, a, b, c, d) => (a === "P" ? "+" : "-") + b + "/" + (c === "P" ? "+" : "-") + d)));
   ws.onclose = () => {
     if (stayClosed) return;
     document.getElementById("status").textContent = "Disconnected. Reconnecting...";
