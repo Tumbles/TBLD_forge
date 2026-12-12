@@ -958,15 +958,11 @@ async function launch(args, ctx = {}) {
   for (const it of [...todo].sort((a, b) => ["remove", "edit", "new", "tags", "tokenart"].indexOf(a.kind) - ["remove", "edit", "new", "tags", "tokenart"].indexOf(b.kind))) {
     try { applyToPool(cards, tokens, it); done.push(it); } catch (e) { failed.push([it, e.message]); }
   }
-  // a new or changed card that makes a token with several pictures, and has none assigned, gets the token picture no card uses yet
-  for (const it of done.filter((i) => (i.kind === "new" || i.kind === "edit") && i.new)) {
-    if (done.some((o) => o.kind === "tokenart" && key(o.name) === key(it.name))) continue;
-    const choices = {};
-    for (const b of tokenArtBases(tokens, it.name, it.new.text)) if (b.suggested) choices[b.base] = b.suggested;
-    if (!Object.keys(choices).length) continue;
-    const auto = { kind: "tokenart", name: it.name, choices, source: "auto", approved: true, flags: [] };
-    try { applyToPool(cards, tokens, auto); done.push(auto); } catch (e) { failed.push([auto, e.message]); }
-  }
+  // token art is never chosen automatically (Brett, 2026-12-12): a card that makes a token with several pictures needs one picked
+  const noArt = [];
+  for (const it of done.filter((i) => (i.kind === "new" || i.kind === "edit") && i.new))
+    for (const bs of tokenArtBases(tokens, it.name, it.new.text)) if (!bs.current) noArt.push(`${it.name}: ${bs.base} token`);
+  if (noArt.length) die(`STOPPED, nothing was changed: no token art is picked for these cards (open each on the review page and click the picture it should use in its Token art row):\n  ${noArt.join("\n  ")}`);
   for (const it of done) { const bad = verifyPoolItem(it, cards, tokens); if (bad) die(`Stopped before writing anything: ${it.name}: ${bad}.`); }
   // a major update starts the ADDED / CHANGED / NEW tags afresh (Brett, 2026-12-12): only cards added or changed in this version keep them
   // (the banked cards and the patches launched since the last major update); every other card loses them

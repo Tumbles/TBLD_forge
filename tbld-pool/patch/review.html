@@ -259,9 +259,9 @@ function tokenRow(it) {
   if (!bases.length) return it.kind === "tokenart" ? '<div class="row"><b>Token art</b><div class="subtle">This card makes no token that has several pictures, so there is nothing to pick.</div></div>' : "";
   return bases.map((b) => {
     const pick = chosen[b.base], now = pick ?? b.current;
-    const pics = b.variants.map((v) => { const on = v.name === now, sug = !now && v.name === b.suggested;
+    const pics = b.variants.map((v) => { const on = v.name === now, sug = false;
       return `<figure class="tkv ${on ? "on" : ""} ${sug ? "sug" : ""}" onclick="pickToken('${it.id}','${esc(b.base)}','${esc(v.name)}')" title="${esc(v.uses.length ? "Used by: " + v.uses.join(", ") : "No card uses this one yet")}"><img loading="lazy" src="/pic?token=${q(v.name)}" alt=""><figcaption>${esc(v.name)}${on ? " &#10003;" : sug ? " (suggested)" : ""}</figcaption></figure>`; }).join("");
-    const note = pick ? (pick === b.current ? "" : " <ins>changed: goes out on Launch</ins>") : b.current ? "" : b.suggested ? ' <span class="subtle">no art picked: Launch will use the suggested one (no other card uses it)</span>' : ' <span class="subtle">no art picked yet: every picture is used by another card, so click the one you want</span>';
+    const note = pick ? (pick === b.current ? "" : " <ins>changed: goes out on Launch</ins>") : b.current ? "" : ' <b style="color:#f87171">No art picked: Launch and banking will stop until you click the picture this card should use.</b>';
     return `<div class="row"><b>${esc(b.base)} token art</b><div><div class="tkrow">${pics}</div><div class="subtle">Click a picture to use it for this card.${note}</div></div></div>`;
   }).join("");
 }
