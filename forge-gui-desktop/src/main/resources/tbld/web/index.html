@@ -1980,6 +1980,14 @@ function costSym(tok) {
   }
   return el("span", "ms ms-gen", t);
 }
+/** Text with its {W}, {2}, {T}... tokens drawn as symbols, as nodes to append (an option's face name and cost, Brett 2026-12-12). */
+function richText(str) {
+  return String(str).split(/(\{[^}]+\})/).filter(p => p !== "").map(p => {
+    if (!/^\{[^}]+\}$/.test(p)) return document.createTextNode(p);
+    if (p.toUpperCase() === "{T}") return el("span", "ms ms-gen", "\u21B7");
+    return costSym(p);
+  });
+}
 /** The cost overlay of a castable card: its cost now (the engine's, after reductions and taxes), then each alternative cost. */
 function costTip(costs) {
   const tip = el("div", "cost-tip");
@@ -2509,7 +2517,7 @@ function showDialog() {
       ref(a[0]);
       box.dataset.need = "1";
       const list = el("div", "list");
-      (a[1] || []).forEach((o, i) => { const b = el("button", "btn opt", label(o)); b.dataset.index = i; b.onclick = () => answer(i); list.append(b); });
+      (a[1] || []).forEach((o, i) => { const b = el("button", "btn opt"); b.append(...richText(label(o))); b.dataset.index = i; b.onclick = () => answer(i); list.append(b); });
       body.append(list);
       addButton("Cancel", () => answer(null));
       break;

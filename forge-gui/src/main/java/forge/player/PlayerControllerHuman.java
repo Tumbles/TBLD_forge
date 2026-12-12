@@ -242,25 +242,72 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
                 return null;
             }
         }
-        for (SpellAbility sa : abilities) {
-            // the face's name leads a spell or ability of a card with two faces (Brett, 2026-12-12)
-            final CardState face = sa.getCardState();
-            if (face != null && hostCard.hasAlternateState() && !sa.isLandAbility() && !sa.isManaAbility()) {
-                final String text = sa.getView().getDescription();
-                final String lead = face.getName() + ": ";
-                if (text != null && !text.startsWith(lead)) {
-                    sa.getView().setDescription(lead + text);
-                }
-            }
-        }
         spellViewCache = SpellAbilityView.getMap(abilities);
         if (getPlayer().isControlled() && getPlayer().getControllingPlayer().getController() instanceof PlayerControllerHuman pch) {
             // need to transfer to original controller or menu selection fails
             pch.spellViewCache = spellViewCache;
         }
+        // TBLD (Brett, 2026-12-12): each option names its face and shows its cost. Done after getMap, because SpellAbility.getView()
+        // rewrites the view's description every time it is called (the earlier label was lost there).
+        for (final Map.Entry<SpellAbilityView, SpellAbility> e : spellViewCache.entrySet()) {
+            final SpellAbility sa = e.getValue();
+            final String text = e.getKey().getDescription();
+            final String label = optionLabel(sa, hostCard, text);
+            if (text != null && !label.equals(text)) {
+                e.getKey().setDescription(label);
+            }
+        }
         final SpellAbilityView resultView = getGui().getAbilityToPlay(CardView.get(hostCard),
                 Lists.newArrayList(spellViewCache.keySet()), triggerEvent);
         return resultView == null ? null : spellViewCache.get(resultView);
+    }
+
+    /** TBLD: the text of an option in the "choose an ability" prompt: the face's name, then the cost (the engine's, after reductions), then what it does. */
+    private String optionLabel(final SpellAbility sa, final Card hostCard, final String text) {
+        if (text == null || sa.isManaAbility() || sa.isLandAbility()) {
+            return text;
+        }
+        final CardState face = sa.getCardState();
+        final boolean named = face != null && hostCard.hasAlternateState();
+        if (!sa.isSpell()) {
+            // an activated ability already starts with its cost
+            final String lead = named ? face.getName() + ": " : "";
+            return named && !text.startsWith(lead) ? lead + text : text;
+        }
+        String cost = "";
+        try {
+            final Cost adjusted = sa.getPayCosts() == null ? null : CostAdjustment.adjust(sa.getPayCosts(), sa, false);
+            if (adjusted != null && adjusted.getCostMana() != null) {
+                final ManaCostBeingPaid toPay = new ManaCostBeingPaid(adjusted.getTotalMana());
+                CostAdjustment.adjustForPreview(toPay, sa);
+                cost = toPay.toString();
+                if (cost.equals("0")) {
+                    cost = "{0}";
+                }
+            }
+            if (adjusted != null) {
+                for (final CostPart part : adjusted.getCostParts()) {
+                    if (!(part instanceof CostPartMana)) {
+                        cost += (cost.isEmpty() ? "" : ", ") + part;
+                    }
+                }
+            }
+        } catch (final RuntimeException ex) {
+            cost = "";
+        }
+        final StringBuilder sb = new StringBuilder();
+        if (named) {
+            sb.append("Cast ").append(face.getName());
+        } else if (sa.getAlternativeCost() == null) {
+            sb.append("Cast");
+        }
+        if (!cost.isEmpty() && !text.contains(cost)) {
+            sb.append(sb.length() > 0 ? " " : "").append(cost);
+        }
+        if (sb.length() == 0 || text.startsWith(sb.toString())) {
+            return text;
+        }
+        return sb + ": " + text;
     }
 
     @Override
