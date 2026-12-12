@@ -1239,6 +1239,41 @@ public final class BrowserSeat implements IRemote {
         return false;
     }
 
+    /**
+     * A token shows the art assigned to the card that made it (Food: each card has its own Food picture); a clone or a token
+     * copy shows the picture of the card it copies (Brett, 2026-12-12). Used for every card sent, in popups as on the board.
+     */
+    private void addCopyPicture(final JsonObject j, final CardView cv, final boolean copies) {
+        if (!(getController() instanceof PlayerControllerHuman pch) || pch.getGame() == null || cv.isFaceDown()) {
+            return;
+        }
+        if (!copies) {
+            if (cv.isToken()) {
+                final Card tokenCard = pch.getGame().findById(cv.getId());
+                final SpellAbility spawned = tokenCard == null ? null : tokenCard.getTokenSpawningAbility();
+                final Card maker = spawned == null ? null : spawned.getHostCard();
+                final CardStateView ts = cv.getCurrentState();
+                if (maker != null && ts != null) {
+                    final String own = TbldPictures.tokenUrlFor(ts.getName(), ts.isCreature() ? ts.getPower() + "/" + ts.getToughness() : null,
+                            colors(ts), maker.getName());
+                    if (own != null) {
+                        j.addProperty("img", own);
+                    }
+                }
+            }
+            return;
+        }
+        if (cv.isCloned() || cv.isToken()) {
+            final Card copy = pch.getGame().findById(cv.getId());
+            if (copiedName(copy) != null) {
+                final String img = copiedImageUrl(copy);
+                if (img != null) {
+                    j.addProperty("img", img);
+                }
+            }
+        }
+    }
+
     /** A card named in a call or a stack item: its id, and its face if this player may see it. */
     private JsonObject cardRef(final CardView cv) {
         final JsonObject j = new JsonObject();
@@ -1656,20 +1691,7 @@ public final class BrowserSeat implements IRemote {
             return j;
         }
         addFace(j, cv);
-        // A token shows the art assigned to the card that made it (Food: each card has its own Food picture)
-        if (cv.isToken() && !cv.isFaceDown() && getController() instanceof PlayerControllerHuman pch && pch.getGame() != null) {
-            final Card tokenCard = pch.getGame().findById(cv.getId());
-            final SpellAbility spawned = tokenCard == null ? null : tokenCard.getTokenSpawningAbility();
-            final Card maker = spawned == null ? null : spawned.getHostCard();
-            final CardStateView ts = cv.getCurrentState();
-            if (maker != null && ts != null) {
-                final String own = TbldPictures.tokenUrlFor(ts.getName(), ts.isCreature() ? ts.getPower() + "/" + ts.getToughness() : null,
-                        colors(ts), maker.getName());
-                if (own != null) {
-                    j.addProperty("img", own);
-                }
-            }
-        }
+        addCopyPicture(j, cv, false);
         // A permanent that is a copy of another card says what it copies (the client marks it a clone)
         if ((cv.isCloned() || cv.isToken()) && cv.getZone() == ZoneType.Battlefield && getController() instanceof PlayerControllerHuman pch
                 && pch.getGame() != null) {
