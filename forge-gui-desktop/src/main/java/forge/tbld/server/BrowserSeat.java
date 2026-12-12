@@ -12,7 +12,6 @@ import forge.card.mana.ManaAtom;
 import forge.deck.CardPool;
 import forge.game.GameEntityView;
 import forge.game.GameStage;
-import forge.game.GameLogEntry;
 import forge.game.GameView;
 import forge.game.keyword.KeywordView;
 import forge.game.card.Card;
@@ -1548,6 +1547,9 @@ public final class BrowserSeat implements IRemote {
             addCastCosts(j, pch.getGame().findById(cv.getId()), me.getId());
         }
         j.addProperty("sick", cv.isSick());
+        if (cv.isDetained()) {
+            j.addProperty("detained", true);
+        }
         j.addProperty("damage", cv.getDamage());
         j.addProperty("faceDown", cv.isFaceDown());
         j.addProperty("fx", effectsKey(cv));
@@ -1870,9 +1872,8 @@ public final class BrowserSeat implements IRemote {
         final JsonArray log = new JsonArray();
         if (gv.getGameLog() != null) {
             // The last 100 entries, oldest first (the browser shows them in its log popup)
-            final List<GameLogEntry> entries = gv.getGameLog().getAllEntries();
-            for (int i = Math.max(0, entries.size() - 100); i < entries.size(); i++) {
-                log.add(entries.get(i).message());
+            for (final String line : forge.game.GameLogClean.humanLines(gv.getGameLog().getAllEntries(), 100)) {
+                log.add(line);
             }
         }
         j.add("log", log);

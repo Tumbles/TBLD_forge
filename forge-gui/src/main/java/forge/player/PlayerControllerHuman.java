@@ -948,6 +948,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
                     : InputConfirm.confirm(this, cardToShow.getView(), message, true, options);
             endTempShowCards();
             recordConfirm(cardToShow.getView(), result);
+            logConfirmation(sa, message, options, cardToShow, result);
             return result;
         }
 
@@ -955,6 +956,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         final boolean result = options.isEmpty() ? InputConfirm.confirm(this, sa, message) :
                 InputConfirm.confirm(this, sa.getHostCard().getView(), sa, message, true, options);
         recordConfirm(sa, result);
+        logConfirmation(sa, message, options, null, result);
         return result;
     }
 

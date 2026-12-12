@@ -8,7 +8,6 @@ import forge.deck.CardPool;
 import forge.deck.Deck;
 import forge.deck.DeckSection;
 import forge.game.Game;
-import forge.game.GameLogEntry;
 import forge.game.GameOutcome;
 import forge.game.GameStage;
 import forge.game.player.GameLossReason;
@@ -730,8 +729,8 @@ public final class TbldOnlineMatch {
             }
             final JsonArray log = new JsonArray();
             if (g != null && g.getGameLog() != null) {
-                for (final GameLogEntry e : g.getGameLog().getAllEntries()) {
-                    log.add(e.message());
+                for (final String line : forge.game.GameLogClean.humanLines(g.getGameLog().getAllEntries(), 0)) {
+                    log.add(line);
                 }
             }
             finishGame(winner == null || winner < 1 ? null : winner, reason, log);

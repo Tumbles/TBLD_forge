@@ -64,6 +64,13 @@ public class GameLog extends Observable implements Serializable {
     }
 
     void add(GameLogEntry entry) {
+        final String clean = GameLogClean.clean(entry.message());
+        if (clean == null || clean.isEmpty()) {
+            return;
+        }
+        if (!clean.equals(entry.message())) {
+            entry = new GameLogEntry(entry.type(), clean, entry.sourceCard());
+        }
         synchronized (log) {
             log.add(entry);
         }

@@ -80,7 +80,15 @@ public class GameLogFormatter extends IGameEventVisitor.Base<GameLogEntry> {
 
     @Override
     public GameLogEntry visit(GameEventSpellResolved ev) {
+        // a permanent spell resolving is the card arriving, which the cast line has already told
         String messageForLog = ev.hasFizzled() ? localizer.getMessage("lblLogCardAbilityFizzles", ev.spell().getHostCard().getName()) : ev.stackDescription();
+        final String host = ev.spell().getHostCard().getName();
+        if (!ev.hasFizzled() && host.equals(GameLogClean.clean(messageForLog))) {
+            return null;
+        }
+        if (messageForLog != null && !messageForLog.isBlank() && !messageForLog.contains(host)) {
+            messageForLog = host + ": " + messageForLog;
+        }
         return new GameLogEntry(GameLogEntryType.STACK_RESOLVE, messageForLog, ev.spell().getHostCard());
     }
 
@@ -283,8 +291,8 @@ public class GameLogFormatter extends IGameEventVisitor.Base<GameLogEntry> {
 
     @Override
     public GameLogEntry visit(GameEventMulligan ev) {
-        String message = localizer.getMessage("lblPlayerHasMulliganedDownToNCards").replace("%d", String.valueOf(ev.player().getZoneSize(ZoneType.Hand))).replace("%s", ev.player().toString());
-        return new GameLogEntry(GameLogEntryType.MULLIGAN, message);
+        // the new seven are drawn before the cards go to the bottom, so the hand size now is not what the player keeps
+        return new GameLogEntry(GameLogEntryType.MULLIGAN, ev.player() + " takes a mulligan.");
     }
 
     @Override
@@ -315,14 +323,64 @@ public class GameLogFormatter extends IGameEventVisitor.Base<GameLogEntry> {
             return new GameLogEntry(GameLogEntryType.ANTE,
                     (c != null ? c.getOwner() + " anted " + c : "a card was anted"));
         }
-        // Only log Battlefield -> Graveyard/Exile to avoid duplicating entries
-        // already covered by other events (land played, spell cast, discard, etc.)
-        if (from != ZoneType.Battlefield || (to != ZoneType.Graveyard && to != ZoneType.Exile)) {
+        return tbldZoneChange(ev, from, to);
+    }
+
+    private static boolean isPlayZone(final ZoneType z) {
+        return z == ZoneType.Hand || z == ZoneType.Library || z == ZoneType.Graveyard || z == ZoneType.Battlefield || z == ZoneType.Exile;
+    }
+
+    private static String possessive(final String name) {
+        return name.endsWith("s") ? name + "'" : name + "'s";
+    }
+
+    private static String place(final ZoneType z, final String owner) {
+        return switch (z) {
+            case Battlefield -> "play";
+            case Exile -> "exile";
+            case Graveyard -> possessive(owner) + " graveyard";
+            case Hand -> possessive(owner) + " hand";
+            default -> possessive(owner) + " library";
+        };
+    }
+
+    /**
+     * TBLD: cards moving between hand, library, graveyard, exile and play are told in plain words, since the choices
+     * made while an ability resolves (a card exiled from hand, a land fetched, a card milled) show only here. A move
+     * between two hidden zones (a draw, a tutor to hand) names no card, and so is not logged. Spells moving to and from
+     * the stack, and a land played from the hand, have lines of their own.
+     */
+    private static GameLogEntry tbldZoneChange(final GameEventCardChangeZone ev, final ZoneType from, final ZoneType to) {
+        final CardView c = ev.card();
+        if (c == null || from == to || !isPlayZone(to)) {
             return null;
         }
-        final String cardName = ev.card() != null ? ev.card().toString() : "a card";
-        final String message = localizer.getMessage("lblLogZoneChange", cardName, to, from);
-        return new GameLogEntry(GameLogEntryType.ZONE_CHANGE, message, ev.card());
+        final String owner = c.getOwner() == null ? "a player" : c.getOwner().getName();
+        if (ev.from() == null) {
+            return null;
+        }
+        if (!isPlayZone(from) || (from.isHidden() && to.isHidden())) {
+            return null;
+        }
+        if (from == ZoneType.Hand && to == ZoneType.Battlefield && c.getCurrentState().isLand()) {
+            return null; // a land played has its own line
+        }
+        final String name = c.isFaceDown() && to == ZoneType.Exile ? "a face-down card" : c.getName();
+        final String message;
+        if (from == ZoneType.Hand && to == ZoneType.Graveyard) {
+            message = owner + " discarded " + name + ".";
+        } else if (from == ZoneType.Hand && to == ZoneType.Exile) {
+            message = owner + " exiled " + name + " from their hand.";
+        } else if (to == ZoneType.Battlefield) {
+            message = name + " was put into play from " + place(from, owner) + ".";
+        } else if (from == ZoneType.Battlefield && to == ZoneType.Hand) {
+            message = name + " was returned to " + place(to, owner) + ".";
+        } else if (to == ZoneType.Exile) {
+            message = name + " was exiled from " + place(from, owner) + ".";
+        } else {
+            message = name + " was put into " + place(to, owner) + " from " + place(from, owner) + ".";
+        }
+        return new GameLogEntry(GameLogEntryType.ZONE_CHANGE, message, c);
     }
 
     @Override

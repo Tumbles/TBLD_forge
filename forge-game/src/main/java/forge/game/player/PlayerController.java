@@ -184,6 +184,29 @@ public abstract class PlayerController {
         return false;
     }
 
+    /**
+     * TBLD: tells the game log what this player answered to a question an effect asked (whether to draw, whether to pay),
+     * since an answer is the choice somebody made. A question about a card in a hidden zone is not told, as its text may
+     * name the card.
+     */
+    protected final void logConfirmation(final SpellAbility sa, final String message, final List<String> options, final Card cardToShow, final boolean answer) {
+        if (sa == null || message == null || message.isBlank() || player == null || player.getGame() == null) {
+            return;
+        }
+        if (cardToShow != null && cardToShow.getZone() != null && cardToShow.getZone().getZoneType().isHidden()) {
+            return;
+        }
+        final String question = message.replaceAll("\\s+", " ").trim();
+        final String host = sa.getHostCard() == null ? "" : " (" + sa.getHostCard().getName() + ")";
+        final String line;
+        if (options != null && options.size() == 2) {
+            line = player + " chose " + options.get(answer ? 0 : 1) + ": " + question + host;
+        } else {
+            line = player + " chose " + (answer ? "yes" : "no") + ": " + question + host;
+        }
+        player.getGame().fireEvent(new forge.game.event.GameEventAddLog(GameLogEntryType.STACK_RESOLVE, line));
+    }
+
     public final boolean confirmAction(SpellAbility sa, PlayerActionConfirmMode mode, String message, Map<String, Object> params) {
         return confirmAction(sa, mode, message, Lists.newArrayList(), null, params);
     }

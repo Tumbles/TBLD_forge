@@ -478,7 +478,9 @@ public class PlayerControllerAi extends PlayerController {
 
     @Override
     public boolean confirmAction(SpellAbility sa, PlayerActionConfirmMode mode, String message, List<String> options, Card cardToShow, Map<String, Object> params) {
-        return getAi().confirmAction(sa, mode, message, params);
+        final boolean answer = getAi().confirmAction(sa, mode, message, params);
+        logConfirmation(sa, message, options, cardToShow, answer);
+        return answer;
     }
 
     @Override

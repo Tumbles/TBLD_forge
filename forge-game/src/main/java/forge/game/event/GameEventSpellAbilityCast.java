@@ -18,7 +18,7 @@ public record GameEventSpellAbilityCast(SpellAbilityView sa, StackItemView si, i
         for (TargetChoices ch : sa.getAllTargetChoices()) {
             if (ch != null) { if (sb.length() > 0) sb.append(" "); sb.append(ch); }
         }
-        return sb.length() == 0 ? null : sb.toString();
+        return sb.length() == 0 ? null : sb.toString().replace("[", "").replace("]", "");
     }
 
     /* (non-Javadoc)
