@@ -4,7 +4,7 @@
  * play those cards) and runs the pool check; the caller runs the check again and reports what is still wrong.
  */
 import fs from "node:fs";
-import { spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { findClaude, cliSignedIn } from "./transcribe.mjs";
 
 const MODEL = process.env.TBLD_SCRIPT_MODEL || "opus";
@@ -21,15 +21,32 @@ Read CLAUDE.md (sections "Card pool" and "Decisions") and tbld-pool/VERIFYING.md
 4. If a test in forge-gui-desktop/src/test/java/forge/tbld plays a card whose text changed, update that test so it checks the new text.
 Finally run \`java tbld-pool/TbldPool.java check\` and fix every problem it reports for these cards. Do not change any other card, the card XML, pictures, corrections.txt or anything under tbld-pool/patch. Do not commit. If a card truly can't be scripted with this engine, leave its script alone and say why in one line starting "CAN'T SCRIPT <name>:". End with one line per card: "<name>: done" or "<name>: CAN'T SCRIPT (reason)".`;
 
-/** Returns { ran, output }. ran is false when Claude Code isn't installed or signed in. */
-export function rescript(root, items, logFile, log = () => {}) {
+const CHUNK = 8;
+
+const runClaude = (claude, root, items, log) => new Promise((resolve) => {
+  const child = spawn(claude, ["-p", prompt(items), "--model", MODEL, "--permission-mode", "acceptEdits",
+    "--allowedTools", "Read,Edit,Write,Glob,Grep,Bash(java tbld-pool/TbldPool.java:*),Bash(git rm:*),Bash(git diff:*),Bash(git status:*)",
+    "--no-session-persistence"], { cwd: root, windowsHide: true });
+  let out = "";
+  child.stdout.on("data", (d) => { out += d; }); child.stderr.on("data", (d) => { out += d; });
+  const t0 = Date.now();
+  const beat = setInterval(() => log("  ...still waiting on Claude to write scripts (" + Math.round((Date.now() - t0) / 60000) + " min in this group)"), 60000);
+  const kill = setTimeout(() => { log("  Claude took over 20 minutes on this group; stopping it and moving on."); child.kill(); }, 20 * 60e3);
+  child.on("close", () => { clearInterval(beat); clearTimeout(kill); resolve(out.trim()); });
+  child.on("error", (e) => { clearInterval(beat); clearTimeout(kill); resolve("Could not start Claude: " + e.message); });
+});
+
+/** Returns { ran, output }. ran is false when Claude Code isn't installed or signed in. Cards go to Claude in groups so progress shows. */
+export async function rescript(root, items, logFile, log = () => {}) {
   const claude = findClaude();
   if (!claude || !cliSignedIn()) return { ran: false, output: "Claude Code is not signed in on this PC, so the scripts were not rewritten." };
-  log(`Rewriting ${items.length} card script(s) through Claude (this can take several minutes)...`);
-  const r = spawnSync(claude, ["-p", prompt(items), "--model", MODEL, "--permission-mode", "acceptEdits",
-    "--allowedTools", "Read,Edit,Write,Glob,Grep,Bash(java tbld-pool/TbldPool.java:*),Bash(git rm:*),Bash(git diff:*),Bash(git status:*)",
-    "--no-session-persistence"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 26, windowsHide: true, timeout: 45 * 60e3 });
-  const output = ((r.stdout ?? "") + (r.stderr ?? "")).trim();
-  if (logFile) fs.writeFileSync(logFile, output);
+  const groups = [];
+  for (let i = 0; i < items.length; i += CHUNK) groups.push(items.slice(i, i + CHUNK));
+  let output = "";
+  for (let g = 0; g < groups.length; g++) {
+    log("Waiting on: Claude writing card scripts, group " + (g + 1) + " of " + groups.length + " (" + groups[g].map((x) => x.split(": ")[0]).join(", ").slice(0, 200) + ")");
+    output += (await runClaude(claude, root, groups[g], log)) + "\n";
+    if (logFile) fs.writeFileSync(logFile, output);
+  }
   return { ran: true, output };
 }

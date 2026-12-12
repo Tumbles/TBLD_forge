@@ -974,7 +974,7 @@ async function launch(args) {
   let needsClaude = [];
   if (scriptItems.length && !args.includes("--skip-scripts")) {
     const { rescript } = await import("./rescript.mjs");
-    const r = rescript(ROOT, scriptItems, path.join(dir, "rescript.log"), console.log);
+    const r = await rescript(ROOT, scriptItems, path.join(dir, "rescript.log"), console.log);
     if (!r.ran) console.log(r.output);
   }
   if (!args.includes("--skip-import")) {
