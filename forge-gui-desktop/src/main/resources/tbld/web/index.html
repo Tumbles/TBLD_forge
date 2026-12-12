@@ -2582,6 +2582,9 @@ function showDialog() {
    */
   function picker(title, options, min, max, preset, reveal, done, none, instant) {
     box.dataset.min = min; box.dataset.max = max;
+    // Confirm and the decline button sit above the cards, so a long list of cards never pushes them out of reach (Brett, 2026-12-12)
+    head.after(actions);
+    actions.style.marginTop = "0"; actions.style.marginBottom = "10px";
     box.dataset.need = String(min);
     // Choosing one is a click, with no Confirm after it (a mode, a card from a library search; Brett, 2026-12-01)
     if (max === 1 && !preset.length) instant = true;
