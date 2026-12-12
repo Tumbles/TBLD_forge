@@ -180,6 +180,24 @@ public class TbldExileMarksTest extends TbldCardTest {
         AssertJUnit.assertNull("a card that is just gone has a holder", holderOf(ExileMarks.of(plain)));
     }
 
+    /** A permanent exiled until a condition (Tribunal Hierarch's) is held by the Hierarch while it stays, and names a holder card otherwise. */
+    @Test
+    public void aTemporarilyExiledPermanentIsHeldByItsExiler() {
+        newGame();
+        final Card target = creature("Woolly Thoctar", opp);
+        choices(me).targets = List.of(target);
+        lands("Plains", 5, me);
+        final Card hierarch = addCardToZone("Tribunal Hierarch", me, ZoneType.Hand);
+        cast(hierarch);
+        final Card exiled = opp.getCardsIn(ZoneType.Exile).getFirst();
+        AssertJUnit.assertEquals("Woolly Thoctar", exiled.getName());
+        AssertJUnit.assertNotNull("not attached to Tribunal Hierarch", ExileMarks.host(exiled));
+        AssertJUnit.assertEquals("Tribunal Hierarch", ExileMarks.host(exiled).getName());
+        AssertJUnit.assertEquals("Temporarily Exiled /pics/TBLD%20Temporarily%20Exiled.jpg", holderOf(ExileMarks.of(exiled)));
+        final Card sus = addCardToZone("Woolly Thoctar", me, ZoneType.Exile);
+        AssertJUnit.assertNull(holderOf(ExileMarks.of(sus)));
+    }
+
     /** The Auto button never sacrifices Outpost Treefort for its mana (Brett, 2026-12-01). */
     @Test
     public void autoPaymentDoesNotUseTheTreeforttSacrificeAbility() {

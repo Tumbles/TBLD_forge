@@ -1116,6 +1116,9 @@ pt=0/1
 color=G
 related=Stank Weed
 
+[Playable from Exile]
+type=Token
+
 [Player Five]
 type=Emblem
 text=You go fifth.
@@ -1488,6 +1491,12 @@ type=Sorcery
 text=This deals 4 damage divided as you choose among any number of targets.
 color=R
 backface=1
+
+[Suspended Cards]
+type=Token
+
+[Temporarily Exiled]
+type=Token
 
 [Tentacled Kraken]
 type=Creature - Leviathan

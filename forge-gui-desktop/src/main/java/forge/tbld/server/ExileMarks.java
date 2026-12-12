@@ -46,10 +46,9 @@ final class ExileMarks {
             "plotted", "Plotted Cards",
             "foretold", "Foretell Cards",
             "rebound", "Rebounding Cards",
-            // No pictures yet (asked of Brett 2026-12-11)
             "suspended", "Suspended Cards",
-            "delayed", "Returning Cards",
-            "mayplay", "Playable From Exile");
+            "delayed", "Temporarily Exiled",
+            "mayplay", "Playable from Exile");
 
     /**
      * What anyone may know about a face-down card in exile they may not look at: that it is foretold (public information), not
@@ -72,6 +71,11 @@ final class ExileMarks {
         for (final Trigger t : card.getGame().getTriggerHandler().getDelayedTriggersRemembering(card)) {
             final String description = t.getParamOrDefault("TriggerDescription", "");
             add(marks, card.hasKeyword(forge.game.keyword.Keyword.REBOUND) ? "rebound" : "delayed", description.isEmpty() ? "Something will happen to it later" : description.replace("CARDNAME", card.getName()));
+        }
+        // Exiled by an effect that brings it back when something happens (Tribunal Hierarch's "until you control no creatures")
+        final Card holder = rememberingEffect(card);
+        if (holder != null && marks.isEmpty()) {
+            add(marks, "delayed", "Temporarily exiled by " + holder.getName() + ": it comes back later");
         }
         if (card.isForetold()) {
             add(marks, "foretold", "Foretold: you may cast it for its foretell cost on a later turn");
@@ -102,6 +106,16 @@ final class ExileMarks {
         return marks;
     }
 
+    /** The effect in a command zone that remembers this exiled card (it will bring it back), or null. */
+    static Card rememberingEffect(final Card card) {
+        for (final Card eff : card.getGame().getCardsIn(ZoneType.Command)) {
+            if (eff.isImmutable() && !eff.isEmblem() && eff.isRemembered(card)) {
+                return eff;
+            }
+        }
+        return null;
+    }
+
     /**
      * The permanent this card in exile is linked to by "exiled with", if that is still on the battlefield (and isn't an emblem):
      * the client shows the card small behind it (Brett, 2026-11-28: Lazav's exiled cards). Null for any other exiled card.
@@ -114,6 +128,13 @@ final class ExileMarks {
             final Card with = card.getGame().findById(card.getExiledWith().getId());
             if (with != null && with.isInPlay() && !with.isEmblem() && refersToExiledCards(with)) {
                 return with;
+            }
+        }
+        final Card remembering = rememberingEffect(card);
+        if (remembering != null && remembering.getEffectSource() != null) {
+            final Card source = card.getGame().findById(remembering.getEffectSource().getId());
+            if (source != null && source.isInPlay() && !source.isEmblem() && !source.equals(card)) {
+                return source;
             }
         }
         // A permanent whose delayed trigger will bring the card back ("return it at the beginning of the next end step") holds it
