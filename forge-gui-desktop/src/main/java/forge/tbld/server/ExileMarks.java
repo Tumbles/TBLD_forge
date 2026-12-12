@@ -49,8 +49,7 @@ final class ExileMarks {
             java.util.Map.entry("suspended", "Suspended Cards"),
             java.util.Map.entry("delayed", "Temporarily Exiled"),
             java.util.Map.entry("hierarch", "Tribunal Hierarch Exile"),
-            java.util.Map.entry("ninjutsu", "Ninjutsu Cards"),
-            java.util.Map.entry("grail", "The Grail Exile"),
+            java.util.Map.entry("ninjutsu", "Higure Exile"),
             java.util.Map.entry("mayplay", "Playable from Exile"));
 
     /**
@@ -100,10 +99,6 @@ final class ExileMarks {
         if (card.isNinjutsuFromExile()) {
             add(marks, "ninjutsu", "Exiled face down: its owner may activate its ninjutsu abilities as if it were in their hand");
         }
-        // The Grail: three of them in exile win the game at their owner's upkeep
-        if ("The Grail".equals(card.getName()) && marks.isEmpty()) {
-            add(marks, "grail", "If you own three exiled cards named The Grail, you win the game at your upkeep");
-        }
         if (card.isOnAdventure()) {
             add(marks, "adventure", "On an adventure: you may cast it later as the creature");
         } else if (marks.isEmpty() && !card.getMayPlay().isEmpty()) {
@@ -142,6 +137,14 @@ final class ExileMarks {
             final Card with = card.getGame().findById(card.getExiledWith().getId());
             if (with != null && with.isInPlay() && !with.isEmblem() && refersToExiledCards(with)) {
                 return with;
+            }
+        }
+        // Exiled Grails count toward the one in play (Brett, 2026-12-12); with none in play they sit in plain exile
+        if ("The Grail".equals(card.getName())) {
+            for (final Card perm : card.getGame().getCardsIn(ZoneType.Battlefield)) {
+                if ("The Grail".equals(perm.getName()) && perm.getOwner().equals(card.getOwner())) {
+                    return perm;
+                }
             }
         }
         final Card hostsIt = hostRemembering(card);

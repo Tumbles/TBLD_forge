@@ -278,18 +278,21 @@ public class TbldExileMarksTest extends TbldCardTest {
         ninja.setExiledWith(higure);
         ninja.setNinjutsuFromExile(true);
         AssertJUnit.assertEquals(higure.getId(), ExileMarks.host(ninja).getId());
-        AssertJUnit.assertTrue(holderOf(ExileMarks.of(ninja)).startsWith("Ninjutsu Cards"));
+        AssertJUnit.assertTrue(holderOf(ExileMarks.of(ninja)).startsWith("Higure Exile"));
         kill(higure);
         AssertJUnit.assertNull(ExileMarks.host(ninja));
-        AssertJUnit.assertTrue(holderOf(ExileMarks.of(ninja)).startsWith("Ninjutsu Cards"));
+        AssertJUnit.assertTrue(holderOf(ExileMarks.of(ninja)).startsWith("Higure Exile"));
     }
 
-    /** An exiled Grail is a step to winning the game, so it has a holder too. */
+    /** Exiled Grails attach to a Grail in play, and with none in play they are plain exile (Brett, 2026-12-12). */
     @Test
-    public void anExiledGrailHasAHolder() {
+    public void exiledGrailsAttachToAGrailInPlayElseStayInPlainExile() {
         newGame();
         final Card grail = addCardToZone("The Grail", me, ZoneType.Exile);
-        AssertJUnit.assertTrue(holderOf(ExileMarks.of(grail)).startsWith("The Grail Exile"));
+        AssertJUnit.assertNull(ExileMarks.host(grail));
+        AssertJUnit.assertEquals(0, ExileMarks.of(grail).size());
+        final Card inPlay = addCardToZone("The Grail", me, ZoneType.Battlefield);
+        AssertJUnit.assertEquals(inPlay.getId(), ExileMarks.host(grail).getId());
     }
 
     /** The Auto button never sacrifices Outpost Treefort for its mana (Brett, 2026-12-01). */

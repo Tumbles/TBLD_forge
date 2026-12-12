@@ -789,6 +789,10 @@ text=Flying
 color=B
 backface=1
 
+[Higure Exile]
+type=Token
+related=Higure the Still Wind
+
 [Hissing Caretaker]
 type=Creature - Snake
 pt=3/4
