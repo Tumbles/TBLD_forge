@@ -1339,31 +1339,34 @@ public final class BrowserSeat implements IRemote {
         if (card == null) {
             return;
         }
-        final JsonArray opts = new JsonArray();
-        final java.util.Set<String> seen = new java.util.HashSet<>();
+        // One symbol for each colour, using the cheapest ability that makes it; costlier ways to make the same colour stay
+        // available through the full menu when the card itself is clicked
+        final String[] colors = {"W", "U", "B", "R", "G", "C"};
+        final SpellAbility[] best = new SpellAbility[colors.length];
+        final int[] bestScore = new int[colors.length];
         for (final SpellAbility sa : card.getManaAbilities()) {
             if (sa.getManaPart() == null || !sa.canPlay()) {
                 continue;
             }
-            final String cost = sa.getPayCosts() == null ? "" : sa.getPayCosts().toSimpleString();
-            final StringBuilder made = new StringBuilder();
-            for (final String c : new String[] {"W", "U", "B", "R", "G", "C"}) {
-                if (sa.canProduce(c)) {
-                    made.append(c);
+            int score = 0;
+            if (sa.getPayCosts() != null) {
+                score = sa.getPayCosts().getCostParts().size() * 10 + sa.getPayCosts().getTotalMana().getCMC();
+            }
+            for (int k = 0; k < colors.length; k++) {
+                if (sa.canProduce(colors[k]) && (best[k] == null || score < bestScore[k])) {
+                    best[k] = sa;
+                    bestScore[k] = score;
                 }
             }
-            // An ability identical to one already offered (same cost, same colours) adds nothing: one symbol only
-            if (!seen.add(cost + "|" + made)) {
-                continue;
-            }
-            for (final String c : new String[] {"W", "U", "B", "R", "G", "C"}) {
-                if (sa.canProduce(c)) {
-                    final JsonObject o = new JsonObject();
-                    o.addProperty("sa", sa.getId());
-                    o.addProperty("c", c);
-                    o.addProperty("cost", cost);
-                    opts.add(o);
-                }
+        }
+        final JsonArray opts = new JsonArray();
+        for (int k = 0; k < colors.length; k++) {
+            if (best[k] != null) {
+                final JsonObject o = new JsonObject();
+                o.addProperty("sa", best[k].getId());
+                o.addProperty("c", colors[k]);
+                o.addProperty("cost", best[k].getPayCosts() == null ? "" : best[k].getPayCosts().toSimpleString());
+                opts.add(o);
             }
         }
         if (opts.size() > 1) {
