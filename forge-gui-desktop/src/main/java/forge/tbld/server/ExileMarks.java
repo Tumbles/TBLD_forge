@@ -48,6 +48,7 @@ final class ExileMarks {
             "rebound", "Rebounding Cards",
             "suspended", "Suspended Cards",
             "delayed", "Temporarily Exiled",
+            "hierarch", "Tribunal Hierarch Exile",
             "mayplay", "Playable from Exile");
 
     /**
@@ -75,7 +76,9 @@ final class ExileMarks {
         // Exiled by an effect that brings it back when something happens (Tribunal Hierarch's "until you control no creatures")
         final Card holder = rememberingEffect(card);
         if (holder != null && marks.isEmpty()) {
-            add(marks, "delayed", "Temporarily exiled by " + holder.getName() + ": it comes back later");
+            // Tribunal Hierarch has its own holder (Brett, 2026-12-12); once exiled the card doesn't depend on the Hierarch
+            add(marks, "Tribunal Hierarch".equals(holder.getEffectSource() == null ? "" : holder.getEffectSource().getName()) ? "hierarch" : "delayed",
+                    "Temporarily exiled by " + holder.getName() + ": it comes back later");
         }
         if (card.isForetold()) {
             add(marks, "foretold", "Foretold: you may cast it for its foretell cost on a later turn");
@@ -128,13 +131,6 @@ final class ExileMarks {
             final Card with = card.getGame().findById(card.getExiledWith().getId());
             if (with != null && with.isInPlay() && !with.isEmblem() && refersToExiledCards(with)) {
                 return with;
-            }
-        }
-        final Card remembering = rememberingEffect(card);
-        if (remembering != null && remembering.getEffectSource() != null) {
-            final Card source = card.getGame().findById(remembering.getEffectSource().getId());
-            if (source != null && source.isInPlay() && !source.isEmblem() && !source.equals(card)) {
-                return source;
             }
         }
         // A permanent whose delayed trigger will bring the card back ("return it at the beginning of the next end step") holds it
