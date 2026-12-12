@@ -6,7 +6,7 @@
 <style>
   :root {
     --bg: #121419; --panel: #1c1f27; --panel2: #242833; --line: #333847; --text: #e7e9ef; --muted: #959cad;
-    --accent: #3fd2c0; --accent-soft: rgba(63, 210, 192, .18); --gold: #f2c14e; --danger: #ff6b6b; --block: #6cb6ff;
+    --accent: #3fd2c0; --accent-soft: rgba(63, 210, 192, .18); --gold: #f2c14e; --pick: #ff9f43; --danger: #ff6b6b; --block: #6cb6ff;
     --turn: #8aa8ff; --their: #ff9f6b;
     --bf-h: clamp(76px, 12vh, 150px); --hand-h: clamp(96px, 15.5vh, 200px); --pile-h: 46px; --side-w: 340px;
   }
@@ -197,6 +197,13 @@
   #preview .card.land { width: var(--ch); height: calc(var(--ch) * .716); }
   #preview .card.land .face { width: 100%; height: 100%; }
   .card.selectable .face { box-shadow: 0 0 0 2px var(--accent), 0 0 14px rgba(63, 210, 192, .6); }
+  /* Choosing a card (discard, exile, sacrifice...): orange with a word on top, so it never reads as a castable card (Brett, 2026-12-12) */
+  .card.pick .face { box-shadow: 0 0 0 3px var(--pick), 0 0 16px rgba(255, 159, 67, .7); }
+  .card.pick { transform: translateY(-6px); }
+  .card.pick::after { content: attr(data-pick); position: absolute; top: -9px; left: 50%; transform: translateX(-50%); z-index: 6;
+    background: var(--pick); color: #1a1208; font-size: 9px; font-weight: 800; letter-spacing: .03em; padding: 1px 5px; border-radius: 3px;
+    white-space: nowrap; pointer-events: none; }
+  .exiled-mini.pick::after { font-size: 7px; padding: 0 3px; top: -7px; }
   .card.chosen .face { box-shadow: 0 0 0 3px var(--gold), 0 0 16px rgba(242, 193, 78, .7); }
   .card.chosen { transform: translateY(-6px); }
   .card.sick .face { filter: saturate(.5) brightness(.82); }
@@ -363,6 +370,7 @@
   .stack-item.spell { --ch: 104px; background: var(--panel2); }
   .stack-item.ability { --ch: 52px; background: linear-gradient(135deg, rgba(150, 110, 255, .16), rgba(150, 110, 255, .04));
     border: 1px dashed rgba(170, 140, 255, .6); }
+  .stack-item.pickable { border: 1px solid var(--pick); box-shadow: 0 0 12px rgba(255, 159, 67, .45); }
   .stack-item.selectable { border: 1px solid var(--accent); box-shadow: 0 0 12px rgba(63, 210, 192, .35); }
   .stack-item.top { outline: 1px solid rgba(255, 255, 255, .12); }
   .stack-item .si-info { flex: 1; min-width: 0; font-size: 12.5px; line-height: 1.35; }
@@ -664,6 +672,14 @@ function setChildren(parent, nodes) {
 
 function chosenRefs() { return (selection && selection.chosen) || []; }
 function chosenCardIds() { return new Set(chosenRefs().filter(o => o && o.card !== undefined).map(o => o.card)); }
+/** Cards the prompt asks you to choose (as opposed to cards you may cast or play). */
+function pickCardIds() { return new Set(selection ? selection.cards || [] : []); }
+/** The word shown on cards being chosen, taken from the prompt ("Discard a card" -> DISCARD). */
+function pickWord() {
+  const t = (document.getElementById("prompt").textContent || "").toLowerCase();
+  for (const w of ["discard", "exile", "sacrifice", "return", "reveal", "destroy", "tap", "untap", "put", "target", "attack", "block"]) if (t.includes(w)) return w.toUpperCase();
+  return "CHOOSE";
+}
 function selectableCardIds() { return new Set(selection ? [...(selection.cards || []), ...(selection.actionable || [])] : []); }
 function targetIds(kind) { return new Set(((selection && selection.targets) || []).filter(o => o && o[kind] !== undefined).map(o => o[kind])); }
 function playerName(id) { const p = state && state.players && state.players.find(x => x.id === id); return p ? p.name : ""; }
@@ -779,14 +795,16 @@ const cardCache = new Map();
  */
 function cardEl(c, ctx, extra = {}) {
   const chosen = chosenCardIds().has(c.id);
-  const selectable = !chosen && selectableCardIds().has(c.id);
+  const picking = !chosen && pickCardIds().has(c.id);
+  const word = picking ? pickWord() : "";
+  const selectable = !chosen && !picking && selectableCardIds().has(c.id);
   // Mana symbols only while a mana ability can be used: while this player has priority or is paying a cost (the server says so in
   // manaOk), not while choosing targets or answering another question
   const manaNow = !!(c.mana && selection && selection.manaOk);
   // Cards held by this one (exiled with it, or castable from exile) are drawn inside it, so whether each is playable is part of its look
   const sel = selectableCardIds();
   const heldLit = (c.exiledCards || []).map(x => sel.has(x.id));
-  const key = JSON.stringify([c, chosen, selectable, extra.noClick || false, manaNow, heldLit]);
+  const key = JSON.stringify([c, chosen, selectable, extra.noClick || false, manaNow, heldLit, word]);
   const cacheKey = ctx + ":" + c.id;
   const cached = ctx ? cardCache.get(cacheKey) : null;
   if (cached && cached.key === key) return cached.el;
@@ -803,6 +821,7 @@ function cardEl(c, ctx, extra = {}) {
   if (c.tapped) d.classList.add("tapped");
   if (c.entering) { d.classList.add("entering"); d.title = "Entering the battlefield"; }
   if (chosen) d.classList.add("chosen");
+  else if (picking) { d.classList.add("pick"); d.dataset.pick = word; }
   else if (selectable) d.classList.add("selectable");
   const isCreature = c.power !== undefined;
   if (ctx === "bf" && c.sick && isCreature) d.classList.add("sick");
@@ -1186,6 +1205,7 @@ function handle(msg) {
       promptCard = a[2] && a[2].card !== undefined && !a[2].hidden ? a[2] : null;
       promptAbout = msg.about || "";
       renderDecision();
+      if (state && selection && selection.cards && selection.cards.length) render();
       break;
     case "updateButtons": cancelAwait(); waiting = false; renderButtons(a[1], a[2], a[3], a[4]); break;
     case "awaitNextInput":
@@ -2199,7 +2219,7 @@ function renderStack() {
 }
 
 function stackItem(s, top, targetable) {
-  const d = el("div", "stack-item " + (s.ability ? "ability" : "spell") + (top ? " top" : "") + (targetable ? " selectable" : ""));
+  const d = el("div", "stack-item " + (s.ability ? "ability" : "spell") + (top ? " top" : "") + (targetable ? " selectable pickable" : ""));
   d.dataset.stack = s.id;
   if (s.source) d.dataset.source = s.source.card;
   d.onclick = () => act("stack", s.id);
