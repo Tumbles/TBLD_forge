@@ -360,6 +360,14 @@
   #stack-panel { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
   #stack-panel .zone-label { flex: none; }
   .stack-head { display: flex; align-items: center; justify-content: space-between; }
+  /* Bug report: a small button in the bottom-right corner. */
+  #bug-open { position: fixed; right: 6px; bottom: 6px; z-index: 900; border: 1px solid #2a3040; background: #151821; color: #7d869b;
+    font: inherit; font-size: 11px; padding: 2px 7px; border-radius: 6px; cursor: pointer; opacity: .55; }
+  #bug-open:hover { opacity: 1; color: var(--text); }
+  #bug-box { display: none; position: fixed; right: 6px; bottom: 6px; z-index: 950; width: 320px; max-width: 94vw; padding: 10px;
+    background: #151821; border: 1px solid #3a4258; border-radius: 8px; box-shadow: 0 8px 24px #000a; }
+  #bug-box textarea { width: 100%; box-sizing: border-box; background: #0d0f15; color: var(--text); border: 1px solid #2a3040; border-radius: 6px; padding: 6px; font: inherit; font-size: 13px; resize: vertical; }
+  #bug-box .bug-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-size: 12px; }
   #log-open { border: none; background: none; padding: 0 2px; font: inherit; color: #5d6578; cursor: pointer;
     text-transform: none; letter-spacing: 0; font-size: 11px; }
   #log-open:hover { color: var(--text); text-decoration: underline; }
@@ -592,6 +600,11 @@
 <div id="preview"></div>
 <div id="notice"></div>
 <div id="prematch"></div>
+<button id="bug-open" title="Report a bug">🐞 Report a bug</button>
+<div id="bug-box">
+  <textarea id="bug-text" rows="4" placeholder="What went wrong? The game log is attached automatically."></textarea>
+  <div class="bug-row"><button class="btn" id="bug-send">Send</button><button class="btn" id="bug-cancel">Cancel</button><span id="bug-msg"></span></div>
+</div>
 <script>
 "use strict";
 /** An online match from the site: /match/<id>, with the seat token in the URL fragment (kept in sessionStorage for reconnects). */
@@ -2881,6 +2894,38 @@ function showDialog() {
 }
 
 document.getElementById("log-open").onclick = openLog;
+
+// ------------------------------------------------------------------ bug report
+
+/** The site's address: the match's return URL, else this host without its play. / playtest. label. */
+function siteBase() {
+  const r = (online && online.returnUrl) || (onlineMatch && sessionStorage.getItem("tbld.return." + onlineMatch));
+  if (r) return r.replace(/\/$/, "");
+  return location.protocol + "//" + location.host.replace(/^(play|playtest)\./, "");
+}
+(function () {
+  const open = document.getElementById("bug-open"), box = document.getElementById("bug-box");
+  const text = document.getElementById("bug-text"), msg = document.getElementById("bug-msg"), send = document.getElementById("bug-send");
+  const show = on => { box.style.display = on ? "block" : "none"; open.style.display = on ? "none" : ""; if (on) text.focus(); };
+  open.onclick = () => { msg.textContent = ""; show(true); };
+  document.getElementById("bug-cancel").onclick = () => show(false);
+  send.onclick = async () => {
+    if (!text.value.trim()) return;
+    send.disabled = true; msg.textContent = "";
+    const me = state && state.players && state.players.find(p => p.id === state.me);
+    const details = (state && state.log ? state.log.join("\n") : "(no game log)") + "\n\n--- state ---\n" + (state ? JSON.stringify(state).slice(0, 150000) : "");
+    try {
+      const res = await fetch(siteBase() + "/api/bug-reports", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ source: "game", message: text.value, reporter: me ? me.name : "", matchId: onlineMatch || "", pageUrl: location.href.split("#")[0], details }),
+      });
+      if (!res.ok) throw new Error();
+      msg.textContent = "Thanks, sent."; text.value = "";
+      setTimeout(() => show(false), 1500);
+    } catch (e) { msg.textContent = "Couldn't send."; }
+    send.disabled = false;
+  };
+})();
 
 // ------------------------------------------------------------------ target lines
 
