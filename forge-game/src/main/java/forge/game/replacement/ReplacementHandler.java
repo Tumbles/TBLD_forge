@@ -68,6 +68,27 @@ public class ReplacementHandler {
         game = gameState;
     }
 
+    /**
+     * The cards that are part-way onto the battlefield: those whose own "as this enters" replacement effect is being applied
+     * now (it may ask a player a question), for the display to show them in play meanwhile.
+     */
+    public List<forge.game.card.Card> getCardsEntering() {
+        final List<forge.game.card.Card> entering = new ArrayList<>();
+        try {
+            for (final ReplacementEffect re : new ArrayList<>(hasRun)) {
+                final forge.game.card.Card host = re.getHostCard();
+                if (host != null && ReplacementType.Moved.equals(re.getMode()) && "Battlefield".equals(re.getParam("Destination"))
+                        && re.hasParam("ValidCard") && re.getParam("ValidCard").startsWith("Card.Self")
+                        && !host.isInPlay() && !entering.contains(host)) {
+                    entering.add(host);
+                }
+            }
+        } catch (final RuntimeException e) {
+            // changed while read: show none this time
+        }
+        return entering;
+    }
+
     public List<ReplacementEffect> getReplacementList(final ReplacementType event, final Map<AbilityKey, Object> runParams, final ReplacementLayer layer) {
         // only the ETB (Moved to battlefield) path needs a prelist; avoid allocating one for every check
         final boolean etbCheck = ReplacementType.Moved.equals(event) && ZoneType.Battlefield.equals(runParams.get(AbilityKey.Destination));

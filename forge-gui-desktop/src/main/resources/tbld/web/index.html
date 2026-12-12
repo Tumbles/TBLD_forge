@@ -198,6 +198,8 @@
   .card.chosen .face { box-shadow: 0 0 0 3px var(--gold), 0 0 16px rgba(242, 193, 78, .7); }
   .card.chosen { transform: translateY(-6px); }
   .card.sick .face { filter: saturate(.5) brightness(.82); }
+  /* A card part-way onto the battlefield, while a choice about how it enters is pending */
+  .card.entering > .face { outline: 2px dashed var(--gold); outline-offset: -2px; opacity: .9; }
   .card.attacking .face::after { box-shadow: inset 0 0 0 3px var(--danger); }
   .card.blocking .face::after { box-shadow: inset 0 0 0 3px var(--block); }
   .half.me .card.attacking { transform: translateY(-14px); }
@@ -373,6 +375,7 @@
   /* Lines from each blocker to the attacker it blocks */
   #arrows path.ench { stroke: var(--gold); stroke-width: 3; filter: drop-shadow(0 0 4px rgba(242, 193, 78, .8)); }
   #arrows path.block { stroke: var(--block); stroke-width: 3; filter: drop-shadow(0 0 4px rgba(108, 182, 255, .8)); }
+  #arrows circle.ench { fill: var(--gold); stroke: #1c1405; stroke-width: 1.5; filter: drop-shadow(0 0 4px rgba(242, 193, 78, .8)); }
   #arrows circle.block { fill: var(--block); stroke: #07121e; stroke-width: 1.5; filter: drop-shadow(0 0 4px rgba(108, 182, 255, .8)); }
   #settings { flex: none; display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: var(--muted); }
   #settings .set-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
@@ -599,6 +602,17 @@ let state = null;
 let dialogQueue = [];
 let selection = null;
 let promptCard = null;
+/**
+ * A prompt's text for this player: the engine writes a player as "[Name]"; this player is "you", another is just the name
+ * (Brett, 2026-12-12: "deal 3 damage to [Tumbles]?").
+ */
+function viewerText(t) {
+  if (!t || !state || !state.players) return t;
+  return t.replace(/\[([^\[\]]+)\]/g, (m, name) => {
+    const p = state.players.find(q => q.name === name);
+    return !p ? m : p.id === state.me ? "you" : name;
+  });
+}
 /** What the spell or ability the prompt is for says; shown apart from the instruction. */
 let promptAbout = "";
 let awaitTimer = null;
@@ -774,6 +788,7 @@ function cardEl(c, ctx, extra = {}) {
     d.dataset.type = c.type || "";
   }
   if (c.tapped) d.classList.add("tapped");
+  if (c.entering) { d.classList.add("entering"); d.title = "Entering the battlefield"; }
   if (chosen) d.classList.add("chosen");
   else if (selectable) d.classList.add("selectable");
   const isCreature = c.power !== undefined;
@@ -1131,7 +1146,7 @@ function handle(msg) {
   switch (msg.m) {
     case "showPromptMessage":
       cancelAwait(); waiting = false;
-      document.getElementById("prompt").textContent = a[1] || "";
+      document.getElementById("prompt").textContent = viewerText(a[1] || "");
       promptCard = a[2] && a[2].card !== undefined && !a[2].hidden ? a[2] : null;
       promptAbout = msg.about || "";
       renderDecision();
@@ -2063,6 +2078,7 @@ function renderDecision() {
   document.getElementById("about").textContent = mine ? promptAbout : "";
   renderChosen();
   syncPayLife();
+  try { queueArrows(); } catch (e) { /* the arrows are set up later */ }
 }
 
 function allCards() {
@@ -2337,7 +2353,7 @@ function showDialog() {
   hidePreview();
 
   const answer = (v, extra) => { reply(d.rid, v, extra); closeDialog(); };
-  const setTitle = (t, sub) => { titleBox.textContent = t || ""; if (sub) titleBox.append(el("div", "p-sub", sub)); };
+  const setTitle = (t, sub) => { titleBox.textContent = viewerText(t || ""); if (sub) titleBox.append(el("div", "p-sub", viewerText(sub))); };
   const addButton = (text, f, primary) => { const b = el("button", "btn" + (primary ? " primary" : ""), text); b.onclick = f; actions.append(b); return b; };
   const ref = c => { if (isCardRef(c) && !c.hidden) { const r = el("div", "p-ref"); r.append(cardEl(asCard(c), null, { noClick: true })); body.append(r); } };
 
@@ -2828,6 +2844,24 @@ function drawArrows() {
         const ux = dx / len, uy = dy / len;
         lines.push(svgEl("path", { class: "ench", d: `M ${sx} ${sy} L ${tx} ${ty}` }));
         lines.push(svgEl("path", { class: "ench", d: `M ${tx - ux * 12 - uy * 7} ${ty - uy * 12 + ux * 7} L ${tx} ${ty} L ${tx - ux * 12 + uy * 7} ${ty - uy * 12 - ux * 7}` }));
+      }
+    }
+  }
+  // The card a pending decision comes from: a line to the decision panel, so it is clear where the question is from
+  const decisionBox = document.getElementById("decision");
+  const asked = decisionBox.classList.contains("mine") ? (dialogQueue.length ? dialogQueue[0].source : promptCard) : null;
+  const askedId = asked && asked.card !== undefined ? asked.card : undefined;
+  if (askedId !== undefined) {
+    const from = targetElement({ card: askedId });
+    if (from) {
+      const fr = from.getBoundingClientRect(), dr = decisionBox.getBoundingClientRect();
+      if (fr.width && dr.width) {
+        const sx = fr.right, sy = fr.top + fr.height / 2;
+        const tx = dr.left - 2, ty = Math.min(Math.max(sy, dr.top + 24), dr.top + 40);
+        const cx = (sx + tx) / 2, cy = Math.min(sy, ty) - Math.min(70, Math.abs(tx - sx) * .12);
+        lines.push(svgEl("path", { class: "ench", d: `M ${sx} ${sy} Q ${cx} ${cy} ${tx} ${ty}` }));
+        lines.push(svgEl("path", { class: "ench", d: `M ${tx - 12} ${ty - 7} L ${tx} ${ty} L ${tx - 12} ${ty + 7}` }));
+        badges.push(svgEl("circle", { class: "ench", cx: sx, cy: sy, r: 4 }));
       }
     }
   }

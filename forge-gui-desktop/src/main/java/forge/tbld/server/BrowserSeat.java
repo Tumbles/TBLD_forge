@@ -400,6 +400,12 @@ public final class BrowserSeat implements IRemote {
         for (final Object a : args) {
             encoded.add(encode(a));
         }
+        if (method == ProtocolMethod.showPromptMessage && encoded.size() > 2 && encoded.get(2).isJsonNull()) {
+            final List<Card> entering = enteringCards();
+            if (!entering.isEmpty()) {
+                encoded.set(2, cardRef(entering.get(0).getView()));
+            }
+        }
         call.add("a", encoded);
         if (rid != null) {
             call.addProperty("rid", rid);
@@ -443,7 +449,10 @@ public final class BrowserSeat implements IRemote {
         if (!(getController() instanceof PlayerControllerHuman pch) || pch.getGame() == null) {
             return;
         }
-        final JsonObject source = promptSource(pch.getGame().getStack().getResolvingAbility());
+        JsonObject source = promptSource(pch.getGame().getStack().getResolvingAbility());
+        if (source == null) {
+            source = enteringSource();
+        }
         if (source != null) {
             call.add("source", source);
         }
@@ -467,12 +476,27 @@ public final class BrowserSeat implements IRemote {
         return from != null ? from.getName() : card.getName();
     }
 
+    /** The card that is entering with a choice pending, as a prompt source: {card, name, kind}; null for none. */
+    private JsonObject enteringSource() {
+        final List<Card> entering = enteringCards();
+        if (entering.isEmpty()) {
+            return null;
+        }
+        final Card c = entering.get(0);
+        final JsonObject j = new JsonObject();
+        j.addProperty("card", c.getId());
+        j.addProperty("name", c.getName());
+        j.addProperty("kind", "Enters the battlefield");
+        return j;
+    }
+
     /** The card and the text of a spell or ability that is resolving: {name, kind, text}; null for none. */
     public static JsonObject promptSource(final SpellAbility sa) {
         if (sa == null || sa.getHostCard() == null || sa.getHostCard().getName().isEmpty()) {
             return null;
         }
         final JsonObject j = new JsonObject();
+        j.addProperty("card", sa.getHostCard().getId());
         j.addProperty("name", sa.getHostCard().getName());
         j.addProperty("kind", sa.isSpell() ? "Spell" : sa.isTrigger() || sa instanceof forge.game.trigger.WrappedAbility ? "Triggered ability" : "Ability");
         final String description = sa.getStackDescription();
@@ -1112,12 +1136,29 @@ public final class BrowserSeat implements IRemote {
         return j;
     }
 
+    /** The cards part-way onto the battlefield (an "as this enters" choice is pending), which both players see in play meanwhile. */
+    private List<Card> enteringCards() {
+        if (getController() instanceof PlayerControllerHuman pch && pch.getGame() != null) {
+            return pch.getGame().getReplacementHandler().getCardsEntering();
+        }
+        return List.of();
+    }
+
+    private boolean isEntering(final int id) {
+        for (final Card c : enteringCards()) {
+            if (c.getId() == id) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** A card named in a call or a stack item: its id, and its face if this player may see it. */
     private JsonObject cardRef(final CardView cv) {
         final JsonObject j = new JsonObject();
         j.addProperty("card", cv.getId());
         final PlayerView me = player;
-        if (me == null || cv.canBeShownTo(me)) {
+        if (me == null || cv.canBeShownTo(me) || isEntering(cv.getId())) {
             noteShown(cv);
             final CardStateView s = cv.getCurrentState();
             j.addProperty("name", s == null ? "?" : shownName(s.getName()));
@@ -1459,7 +1500,7 @@ public final class BrowserSeat implements IRemote {
         final JsonObject j = new JsonObject();
         j.addProperty("id", cv.getId());
         final PlayerView me = player;
-        if (!known && me != null && !cv.canBeShownTo(me)) {
+        if (!known && me != null && !cv.canBeShownTo(me) && !isEntering(cv.getId())) {
             j.addProperty("hidden", true);
             // Foretold is public information: the card stays face down, and says so
             final JsonArray publicMarks = ExileMarks.publicOf(cv);
@@ -1704,6 +1745,11 @@ public final class BrowserSeat implements IRemote {
                 final boolean mine = me != null && pv.getId() == me.getId();
                 if (mine) {
                     final JsonArray hand = zone(pv.getCards(ZoneType.Hand), combat, cards);
+                    for (int i = hand.size() - 1; i >= 0; i--) {
+                        if (isEntering(hand.get(i).getAsJsonObject().get("id").getAsInt())) {
+                            hand.remove(i);
+                        }
+                    }
                     markKnownToOthers(pv.getCards(ZoneType.Hand), hand);
                     p.add("hand", hand);
                 } else {
@@ -1714,7 +1760,15 @@ public final class BrowserSeat implements IRemote {
                         p.add("handKnown", known);
                     }
                 }
-                p.add("battlefield", zone(pv.getCards(ZoneType.Battlefield), combat, cards));
+                final JsonArray battlefield = zone(pv.getCards(ZoneType.Battlefield), combat, cards);
+                for (final Card entering : enteringCards()) {
+                    if (entering.getController() != null && entering.getController().getId() == pv.getId()) {
+                        final JsonObject ej = cardJson(entering.getView(), combat, cards, true);
+                        ej.addProperty("entering", true);
+                        battlefield.add(ej);
+                    }
+                }
+                p.add("battlefield", battlefield);
                 p.add("graveyard", zone(pv.getCards(ZoneType.Graveyard), combat, cards));
                 p.add("exile", zone(pv.getCards(ZoneType.Exile), combat, cards));
                 // Emblems (TBLD starting emblems) and lasting effects
