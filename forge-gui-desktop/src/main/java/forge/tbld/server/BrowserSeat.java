@@ -1472,8 +1472,8 @@ public final class BrowserSeat implements IRemote {
 
     /**
      * What a permanent can make: one entry per (mana ability, colour), so the client can show each colour on the card and a
-     * click on it activates that ability with that colour. Only when there is more than one option; a source with a single
-     * one keeps the plain click.
+     * click on it activates that ability with that colour. Even for a source with a single colour; a source with none
+     * keeps the plain click.
      */
     private static void addManaOptions(final JsonObject j, final Card card) {
         if (card == null) {
@@ -1509,7 +1509,7 @@ public final class BrowserSeat implements IRemote {
                 opts.add(o);
             }
         }
-        if (opts.size() > 1) {
+        if (!opts.isEmpty()) {
             j.add("mana", opts);
         }
     }
