@@ -1340,11 +1340,22 @@ public final class BrowserSeat implements IRemote {
             return;
         }
         final JsonArray opts = new JsonArray();
+        final java.util.Set<String> seen = new java.util.HashSet<>();
         for (final SpellAbility sa : card.getManaAbilities()) {
             if (sa.getManaPart() == null || !sa.canPlay()) {
                 continue;
             }
             final String cost = sa.getPayCosts() == null ? "" : sa.getPayCosts().toSimpleString();
+            final StringBuilder made = new StringBuilder();
+            for (final String c : new String[] {"W", "U", "B", "R", "G", "C"}) {
+                if (sa.canProduce(c)) {
+                    made.append(c);
+                }
+            }
+            // An ability identical to one already offered (same cost, same colours) adds nothing: one symbol only
+            if (!seen.add(cost + "|" + made)) {
+                continue;
+            }
             for (final String c : new String[] {"W", "U", "B", "R", "G", "C"}) {
                 if (sa.canProduce(c)) {
                     final JsonObject o = new JsonObject();

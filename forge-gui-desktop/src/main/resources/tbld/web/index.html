@@ -243,6 +243,9 @@
   /* mana symbols */
   .ms { position: relative; display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font-weight: 800;
     font-size: 11px; color: #111; box-shadow: 0 1px 1px rgba(0, 0, 0, .6); flex: none; }
+  .ms svg { width: 78%; height: 78%; display: block; fill: #161616; }
+  .ms svg .cut { fill: var(--cut); }
+  .ms-W { --cut: #f6f1d6; } .ms-U { --cut: #a9d8f3; } .ms-B { --cut: #c3b8b5; } .ms-R { --cut: #f3a68c; } .ms-G { --cut: #9fd3ad; }
   .ms-W { background: #f6f1d6; } .ms-U { background: #a9d8f3; } .ms-B { background: #c3b8b5; } .ms-R { background: #f3a68c; }
   .ms-G { background: #9fd3ad; } .ms-C, .ms-N { background: #cfc8c4; }
 
@@ -598,6 +601,21 @@ function el(tag, cls, text) {
   return e;
 }
 function send(obj) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); }
+/** A mana symbol: the coloured circle with its MTG-style glyph (sun, drop, skull, flame, tree, diamond). */
+const MANA_GLYPH = {
+  W: '<circle cx="50" cy="50" r="15"/><path d="M50 8v16M50 76v16M8 50h16M76 50h16M20 20l11 11M69 69l11 11M80 20L69 31M31 69L20 80" stroke="#161616" stroke-width="8" stroke-linecap="round"/>',
+  U: '<path d="M50 10C50 10 26 42 26 60a24 24 0 0 0 48 0C74 42 50 10 50 10z"/>',
+  B: '<path d="M50 14C32 14 22 27 22 42c0 10 5 17 12 21v13h32V63c7-4 12-11 12-21 0-15-10-28-28-28z"/><circle class="cut" cx="38" cy="45" r="7"/><circle class="cut" cx="62" cy="45" r="7"/><path class="cut" d="M50 52l-5 10h10z"/>',
+  R: '<path d="M52 8C56 26 76 38 76 60a26 26 0 0 1-52 0c0-12 6-19 12-26 1 8 4 12 9 14C42 34 44 20 52 8z"/>',
+  G: '<circle cx="50" cy="30" r="17"/><circle cx="31" cy="54" r="17"/><circle cx="69" cy="54" r="17"/><path d="M44 50h12v38H44z"/>',
+  C: '<path d="M50 8L78 50 50 92 22 50z"/>',
+};
+function manaSym(k, extraClass) {
+  const m = el("span", "ms ms-" + k + (extraClass ? " " + extraClass : ""));
+  if (MANA_GLYPH[k]) m.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true">' + MANA_GLYPH[k] + "</svg>";
+  else m.textContent = k;
+  return m;
+}
 function act(m, id) { send(id === undefined ? { t: "act", m } : { t: "act", m, id }); }
 function reply(rid, v, extra) { send({ t: "reply", rid, v, ...extra }); }
 /** Replaces the children of a node, unless they are already exactly these nodes. */
@@ -793,7 +811,7 @@ function cardEl(c, ctx, extra = {}) {
     // One symbol for each colour a mana ability can make (a dot marks one that costs more than tapping)
     const mp = el("div", "mana-pick");
     for (const o of c.mana) {
-      const b = el("span", "ms ms-" + o.c, o.c);
+      const b = manaSym(o.c);
       const extra = o.cost && !/^\{?T\}?$/.test(o.cost);
       if (extra) b.classList.add("paid");
       b.title = "Tap for " + o.c + (extra ? " (" + o.cost + ")" : "");
@@ -1777,7 +1795,7 @@ function renderPbar(bar, p, mine) {
   const pool = el("div", "pool");
   const bytes = { W: 1, U: 2, B: 4, R: 8, G: 16, C: 32 };
   for (const [k, v] of Object.entries(p.mana || {})) {
-    const m = el("span", "ms ms-" + k, k);
+    const m = manaSym(k);
     m.append(el("span", "n", String(v)));
     m.title = v + " " + k + " mana in pool" + (mine ? ". Click to spend one." : "");
     if (mine) m.onclick = () => act("mana", bytes[k]);
