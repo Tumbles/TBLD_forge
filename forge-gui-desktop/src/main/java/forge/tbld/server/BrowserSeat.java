@@ -1113,6 +1113,10 @@ public final class BrowserSeat implements IRemote {
             j.add("targets", encode(sel.targets()));
             j.add("chosen", encode(sel.chosen()));
             j.add("actionable", ids(sel.actionable()));
+            // Mana abilities may be activated exactly while this player has priority or is paying a cost
+            final Object input = getController() instanceof PlayerControllerHuman pch ? pch.getInputQueue().getInput() : null;
+            j.addProperty("manaOk", input instanceof forge.gamemodes.match.input.InputPassPriority
+                    || input instanceof forge.gamemodes.match.input.InputPayMana);
             return j;
         }
         if (o instanceof PaperCard pc) {
@@ -1495,7 +1499,16 @@ public final class BrowserSeat implements IRemote {
                     }
                     extra.append(part.toString());
                 }
-                final String mana = adjusted.getCostMana() == null ? "" : adjusted.getTotalMana().getSimpleString();
+                String mana = "";
+                if (adjusted.getCostMana() != null) {
+                    // Cost.adjust only adds taxes; reductions (affinity, "costs {1} less", ...) work on the mana still to be paid
+                    final forge.game.mana.ManaCostBeingPaid toPay = new forge.game.mana.ManaCostBeingPaid(adjusted.getTotalMana());
+                    forge.game.cost.CostAdjustment.adjustForPreview(toPay, sa);
+                    mana = toPay.toString();
+                    if (mana.equals("0")) {
+                        mana = "{0}";
+                    }
+                }
                 final String label;
                 if (sa.getAlternativeCost() != null) {
                     label = sa.getAlternativeCost().name();

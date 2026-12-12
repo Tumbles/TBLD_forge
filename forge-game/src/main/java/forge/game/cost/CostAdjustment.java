@@ -171,6 +171,20 @@ public class CostAdjustment {
     // If cardsToDelveOut is null, will immediately exile the delved cards and remember them on the host card.
     // Otherwise, will return them in cardsToDelveOut and the caller is responsible for doing the above.
     public static boolean adjust(ManaCostBeingPaid cost, final SpellAbility sa, final Player payer, CardCollection cardsToDelveOut, boolean test, boolean effect) {
+        return adjust(cost, sa, payer, cardsToDelveOut, test, effect, false);
+    }
+
+    /**
+     * What the mana part of a cost becomes after every reduction and set-cost effect that needs no decision from the player
+     * (affinity and other static reductions, pips to reduce, Trinisphere), for showing a price without asking anything. Choices
+     * (delve, convoke, assist, improvise, "up to" reductions, which of several reductions first) are left out or taken at their
+     * maximum, and nothing is exiled or tapped.
+     */
+    public static void adjustForPreview(final ManaCostBeingPaid cost, final SpellAbility sa) {
+        adjust(cost, sa, sa.getActivatingPlayer(), null, true, false, true);
+    }
+
+    private static boolean adjust(ManaCostBeingPaid cost, final SpellAbility sa, final Player payer, CardCollection cardsToDelveOut, boolean test, boolean effect, final boolean preview) {
         if (effect) {
             adjustCostByWaterbend(cost, sa, payer, test);
         }
@@ -228,9 +242,9 @@ public class CostAdjustment {
         }
 
         while (!reduceAbilities.isEmpty()) {
-            StaticAbility choice = activator.getController().chooseSingleStaticAbility(reduceAbilities);
+            StaticAbility choice = preview ? reduceAbilities.get(0) : activator.getController().chooseSingleStaticAbility(reduceAbilities);
             reduceAbilities.remove(choice);
-            sumGeneric += applyReduceCostAbility(choice, sa, cost, sumGeneric);
+            sumGeneric += applyReduceCostAbility(choice, sa, cost, sumGeneric, preview);
         }
         // need to reduce generic extra because of 2 hybrid mana
         cost.decreaseGenericMana(sumGeneric);
@@ -239,6 +253,17 @@ public class CostAdjustment {
             for (String pip : sa.getPipsToReduce()) {
                 cost.decreaseShard(ManaCostShard.parseNonGeneric(pip), 1);
             }
+        }
+
+        if (preview) {
+            for (final StaticAbility stAb : setAbilities) {
+                applySetCostAbility(stAb, sa, cost);
+            }
+            if (isStateChangeToFaceDown) {
+                host.setFaceDown(false);
+                host.setState(CardStateName.Original, false);
+            }
+            return true;
         }
 
         if (sa.isSpell() && sa.isOffering()) {
@@ -491,7 +516,7 @@ public class CostAdjustment {
      * @param manaCost
      *            a ManaCost
      */
-    private static int applyReduceCostAbility(final StaticAbility staticAbility, final SpellAbility sa, final ManaCostBeingPaid manaCost, int sumReduced) {
+    private static int applyReduceCostAbility(final StaticAbility staticAbility, final SpellAbility sa, final ManaCostBeingPaid manaCost, int sumReduced, final boolean preview) {
         //Can't reduce zero cost
         if (manaCost.toString().equals("{0}")) {
             return 0;
@@ -515,7 +540,9 @@ public class CostAdjustment {
         }
 
         if (staticAbility.hasParam("UpTo")) {
-            value = sa.getActivatingPlayer().getController().chooseNumberForCostReduction(sa, 0, value);
+            if (!preview) {
+                value = sa.getActivatingPlayer().getController().chooseNumberForCostReduction(sa, 0, value);
+            }
         }
 
         if (staticAbility.hasParam("Color")) {

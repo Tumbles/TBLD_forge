@@ -254,6 +254,9 @@
   .ms-G { background: #9fd3ad; } .ms-C, .ms-N { background: #cfc8c4; }
 
   /* What casting a card costs now, top right of the card while it is hovered: the normal cost, then each alternative below it */
+  .name-picker { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+  .name-picker .name-search { padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line, #3a4256); background: var(--panel2); color: var(--text); font-size: 15px; }
+  .name-picker .name-matches { max-height: 40vh; overflow-y: auto; }
   .cost-tip { display: none; position: absolute; right: 3%; top: 3%; z-index: 8; flex-direction: column; align-items: flex-end; gap: 3px;
     pointer-events: none; }
   .card:hover > .cost-tip { display: flex; }
@@ -637,7 +640,7 @@ const MANA_GLYPH = {
   B: '<path d="M50 14C32 14 22 27 22 42c0 10 5 17 12 21v13h32V63c7-4 12-11 12-21 0-15-10-28-28-28z"/><circle class="cut" cx="38" cy="45" r="7"/><circle class="cut" cx="62" cy="45" r="7"/><path class="cut" d="M50 52l-5 10h10z"/>',
   R: '<path d="M52 8C56 26 76 38 76 60a26 26 0 0 1-52 0c0-12 6-19 12-26 1 8 4 12 9 14C42 34 44 20 52 8z"/>',
   G: '<circle cx="50" cy="30" r="17"/><circle cx="31" cy="54" r="17"/><circle cx="69" cy="54" r="17"/><path d="M44 50h12v38H44z"/>',
-  C: '<path d="M50 8L78 50 50 92 22 50z"/>',
+  C: '<path d="M50 14L77 50 50 86 23 50z" fill="none" stroke="#161616" stroke-width="9" stroke-linejoin="round"/>',
 };
 function manaSym(k, extraClass) {
   const m = el("span", "ms ms-" + k + (extraClass ? " " + extraClass : ""));
@@ -772,9 +775,9 @@ const cardCache = new Map();
 function cardEl(c, ctx, extra = {}) {
   const chosen = chosenCardIds().has(c.id);
   const selectable = !chosen && selectableCardIds().has(c.id);
-  // Mana symbols only while a mana ability can be used: when the engine marks the card as one to act on (priority, paying a cost),
-  // not while choosing targets or answering another question
-  const manaNow = !!(c.mana && selection && (selection.actionable || []).includes(c.id));
+  // Mana symbols only while a mana ability can be used: while this player has priority or is paying a cost (the server says so in
+  // manaOk), not while choosing targets or answering another question
+  const manaNow = !!(c.mana && selection && selection.manaOk);
   const key = JSON.stringify([c, chosen, selectable, extra.noClick || false, manaNow]);
   const cacheKey = ctx + ":" + c.id;
   const cached = ctx ? cardCache.get(cacheKey) : null;
@@ -2482,7 +2485,39 @@ function showDialog() {
       else if (picked.length < max) picked.push(i);
       update();
     };
-    options.forEach((o, i) => {
+    // A long list of names (naming a card): a search box with matches as you type, instead of thousands of buttons
+    const searchable = max === 1 && min === 1 && options.length > 40 && options.every(o => typeof o === "string");
+    if (searchable) {
+      const inp = el("input", "name-search");
+      inp.type = "text"; inp.placeholder = "Type a card name"; inp.autocomplete = "off"; inp.spellcheck = false;
+      const matches = el("div", "list name-matches");
+      const lower = options.map(o => o.toLowerCase());
+      let shown = [];
+      const refresh = () => {
+        const q = inp.value.trim().toLowerCase();
+        shown = [];
+        if (q) {
+          // names that start with the text first, then names that contain it
+          for (let i = 0; i < options.length && shown.length < 40; i++) if (lower[i].startsWith(q)) shown.push(i);
+          for (let i = 0; i < options.length && shown.length < 40; i++) if (!lower[i].startsWith(q) && lower[i].includes(q)) shown.push(i);
+        }
+        matches.replaceChildren(...shown.map(i => {
+          const b = el("button", "btn opt", options[i]);
+          b.onclick = () => done([i]);
+          return b;
+        }));
+        if (q && !shown.length) matches.append(el("div", "hint", "No card with that name here"));
+      };
+      inp.addEventListener("input", refresh);
+      inp.addEventListener("keydown", e => {
+        if (e.key === "Enter" && shown.length) { e.preventDefault(); e.stopPropagation(); done([shown[0]]); }
+      });
+      grid.replaceChildren();
+      grid.className = "name-picker";
+      grid.append(inp, matches);
+      setTimeout(() => inp.focus(), 0);
+    }
+    if (!searchable) options.forEach((o, i) => {
       let n;
       if (isCardRef(o)) {
         n = cardEl(asCard(o), null, { noClick: true });
