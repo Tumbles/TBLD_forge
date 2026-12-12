@@ -278,6 +278,7 @@ public class TbldDeckCards19Test extends TbldCardTest {
         AssertJUnit.assertEquals("surveil 1", 1, s.total);
         AssertJUnit.assertTrue(produces(land), produces(land).contains(combo));
         current(land).setTapped(false);
+        lands("Swamp", 1, me);
         activate(land, "Surveil 2");
         AssertJUnit.assertEquals("surveil 2", 3, s.total);
         AssertJUnit.assertTrue(in(land, ZoneType.Graveyard));
@@ -285,7 +286,7 @@ public class TbldDeckCards19Test extends TbldCardTest {
 
     @Test
     public void strongholdAbbey() {
-        surveilLand("Stronghold Abbey", "Combo R W");
+        surveilLand("Stronghold Abbey", "Combo U W");
     }
 
     @Test

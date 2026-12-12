@@ -218,33 +218,34 @@ public class TbldDeckCards2Test extends TbldCardTest {
 
     // ---- Lands of the families verified before ------------------------------------------------------------------
 
-    private void artifactLand2(final String name, final String colour, final String basic) {
+    private void artifactLand2(final String name, final String colour) {
         newGame();
-        final String decoy = basic.equals("Swamp") ? "Forest" : "Swamp";
-        library(me, decoy, basic);
+        library(me, "Forest", "Swamp");
         final Card land = enter(name, me);
         AssertJUnit.assertTrue(current(land).isArtifact() && current(land).isLand());
         AssertJUnit.assertTrue("enters tapped", current(land).isTapped());
         AssertJUnit.assertTrue(produces(land), produces(land).startsWith(colour + "|"));
         current(land).setTapped(false);
-        choices(me).prefer = called(decoy).or(called(basic));
+        choices(me).prefer = called("Swamp");
         mana(land, "CC");
         AssertJUnit.assertEquals("CC", 2, me.getManaPool().getAmountOfColor((byte) forge.card.mana.ManaAtom.COLORLESS));
         AssertJUnit.assertTrue(in(land, ZoneType.Graveyard));
-        final Card fetched = first(me, ZoneType.Battlefield, basic);
-        AssertJUnit.assertNotNull("searched for a " + basic, fetched);
-        AssertJUnit.assertTrue("put into play tapped", fetched.isTapped());
-        AssertJUnit.assertEquals("not the " + decoy, 0, countNamed(me, ZoneType.Battlefield, decoy));
+        AssertJUnit.assertEquals("the Swamp was exiled, not put into play", 1, countNamed(me, ZoneType.Exile, "Swamp"));
+        AssertJUnit.assertEquals("not in play", 0, countNamed(me, ZoneType.Battlefield, "Swamp"));
+        choices(me).prefer = null;
+        playUntil(me, PhaseType.END_OF_TURN);
+        AssertJUnit.assertEquals("at the next end step it goes to hand", 1, countNamed(me, ZoneType.Hand, "Swamp"));
+        AssertJUnit.assertEquals("no longer in exile", 0, countNamed(me, ZoneType.Exile, "Swamp"));
     }
 
     @Test
     public void bleakHold() {
-        artifactLand2("Bleak Hold", "B", "Swamp");
+        artifactLand2("Bleak Hold", "B");
     }
 
     @Test
     public void submergedTower() {
-        artifactLand2("Submerged Tower", "U", "Island");
+        artifactLand2("Submerged Tower", "U");
     }
 
     @Test
@@ -312,6 +313,7 @@ public class TbldDeckCards2Test extends TbldCardTest {
         AssertJUnit.assertEquals("+2/+2", 806, pt(current(t)));
         AssertJUnit.assertTrue(produces(m).contains("Combo " + a + " " + b));
         current(m).setTapped(false);
+        lands("Swamp", 1, me);
         AssertJUnit.assertTrue("can't be activated at flash speed",
                 ability(current(m), "+1/+1 counter").getRestrictions().isSorcerySpeed());
         activate(m, "+1/+1 counter", t);
@@ -632,7 +634,7 @@ public class TbldDeckCards2Test extends TbldCardTest {
         choices(me).prefer = called("Ornithopter");
         final Card y = enter("Ceremonial Boneyard", me);
         choices(me).prefer = null;
-        AssertJUnit.assertTrue("enters tapped", current(y).isTapped());
+        AssertJUnit.assertFalse("doesn't enter tapped", current(y).isTapped());
         AssertJUnit.assertEquals("four time counters", 4, current(y).getCounters(CounterEnumType.TIME));
         AssertJUnit.assertEquals("a card exiled", 1, count(me, ZoneType.Exile));
         final Card exiled = me.getCardsIn(ZoneType.Exile).get(0);
@@ -645,7 +647,9 @@ public class TbldDeckCards2Test extends TbldCardTest {
         AssertJUnit.assertEquals("not yet in hand", 0, count(me, ZoneType.Hand));
         playUntil(me, PhaseType.UPKEEP);
         AssertJUnit.assertEquals(0, current(y).getCounters(CounterEnumType.TIME));
-        AssertJUnit.assertEquals("0 counters: the card is in hand", 1, countNamed(me, ZoneType.Hand, "Ornithopter"));
+        AssertJUnit.assertEquals("0 counters: not put into hand", 0, countNamed(me, ZoneType.Hand, "Ornithopter"));
+        AssertJUnit.assertEquals("0 counters: put on top of the library", "Ornithopter",
+                me.getZone(ZoneType.Library).get(0).getName());
         AssertJUnit.assertEquals(0, count(me, ZoneType.Exile));
     }
 

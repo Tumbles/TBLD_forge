@@ -724,7 +724,7 @@ public class TbldDeckCards4Test extends TbldCardTest {
         choices(me).prefer = called("Ornithopter");
         final Card c = enter(name, me);
         choices(me).prefer = null;
-        AssertJUnit.assertTrue("enters tapped", current(c).isTapped());
+        AssertJUnit.assertFalse("doesn't enter tapped", current(c).isTapped());
         AssertJUnit.assertEquals(produced, produces(c));
         AssertJUnit.assertEquals("four time counters", 4, current(c).getCounters(CounterEnumType.TIME));
         AssertJUnit.assertEquals("a card exiled", 1, count(me, ZoneType.Exile));
@@ -734,12 +734,11 @@ public class TbldDeckCards4Test extends TbldCardTest {
         AssertJUnit.assertEquals("one counter off at upkeep", 3, current(c).getCounters(CounterEnumType.TIME));
         AssertJUnit.assertEquals("still in exile", 1, count(me, ZoneType.Exile));
         current(c).setCounters(CounterEnumType.TIME, 1);
-        final int hand = count(me, ZoneType.Hand);
         playUntil(me, PhaseType.UPKEEP);
         AssertJUnit.assertEquals("no counters", 0, current(c).getCounters(CounterEnumType.TIME));
-        AssertJUnit.assertEquals("the exiled card is in hand", 1, countNamed(me, ZoneType.Hand, "Ornithopter"));
+        AssertJUnit.assertEquals("not put into hand", 0, countNamed(me, ZoneType.Hand, "Ornithopter"));
+        AssertJUnit.assertEquals("put on top of the library", "Ornithopter", me.getZone(ZoneType.Library).get(0).getName());
         AssertJUnit.assertEquals(0, count(me, ZoneType.Exile));
-        AssertJUnit.assertTrue("hand grew by the card and a draw", count(me, ZoneType.Hand) >= hand + 1);
     }
 
     @Test
@@ -1160,6 +1159,7 @@ public class TbldDeckCards4Test extends TbldCardTest {
         playUntil(me, PhaseType.UPKEEP);
         AssertJUnit.assertEquals("until end of turn", 101, pt(current(elf)));
         untapAll(me);
+        lands("Swamp", 1, me);
         AssertJUnit.assertTrue("can't be activated at flash speed",
                 ability(current(moat), "+1/+1 counter").getRestrictions().isSorcerySpeed());
         activate(moat, "+1/+1 counter", elf);
@@ -1279,6 +1279,7 @@ public class TbldDeckCards4Test extends TbldCardTest {
         newGame();
         lands("Island", 2, me);
         final Card moat = enter("Moat of Thorns", opp);
+        lands("Island", 1, opp);
         untapAll(opp);
         final Card creature = creature("Arbor Elf", me);
         final Card ob = hand("Haughty Obstruction", me);

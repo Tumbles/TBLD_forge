@@ -243,7 +243,7 @@ public class TbldDeckCards20Test extends TbldCardTest {
         choices(me).prefer = x -> named(x, "Ornithopter");
         final Card y = enter("Blossoming Heath", me);
         choices(me).prefer = null;
-        AssertJUnit.assertTrue("enters tapped", current(y).isTapped());
+        AssertJUnit.assertFalse("doesn't enter tapped", current(y).isTapped());
         AssertJUnit.assertEquals(4, current(y).getCounters(CounterEnumType.TIME));
         AssertJUnit.assertEquals("a card exiled face down", 1, count(me, ZoneType.Exile));
         AssertJUnit.assertTrue(me.getCardsIn(ZoneType.Exile).get(0).isFaceDown());
@@ -255,7 +255,9 @@ public class TbldDeckCards20Test extends TbldCardTest {
         current(y).setCounters(CounterEnumType.TIME, 1);
         playUntil(me, PhaseType.UPKEEP);
         AssertJUnit.assertEquals(0, current(y).getCounters(CounterEnumType.TIME));
-        AssertJUnit.assertEquals("in hand", 1, countNamed(me, ZoneType.Hand, "Ornithopter"));
+        AssertJUnit.assertEquals("not put into hand", 0, countNamed(me, ZoneType.Hand, "Ornithopter"));
+        AssertJUnit.assertEquals("put on top of the library", "Ornithopter",
+                me.getZone(ZoneType.Library).get(0).getName());
     }
 
     // ---- charms and instants ----

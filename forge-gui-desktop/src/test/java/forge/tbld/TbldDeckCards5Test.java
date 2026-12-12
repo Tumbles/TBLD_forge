@@ -142,7 +142,7 @@ public class TbldDeckCards5Test extends TbldCardTest {
         choices(me).prefer = called("Arbor Elf");
         final Card land = enter("Exotic Habitat", me);
         choices(me).prefer = null;
-        AssertJUnit.assertTrue("enters tapped", current(land).isTapped());
+        AssertJUnit.assertFalse("doesn't enter tapped", current(land).isTapped());
         AssertJUnit.assertEquals("four time counters", 4, current(land).getCounters(CounterEnumType.TIME));
         AssertJUnit.assertEquals("a card exiled", 1, count(me, ZoneType.Exile));
         AssertJUnit.assertTrue(produces(land).contains("U") && produces(land).contains("G"));
@@ -150,10 +150,10 @@ public class TbldDeckCards5Test extends TbldCardTest {
         AssertJUnit.assertEquals("one counter removed at my upkeep", 3, current(land).getCounters(CounterEnumType.TIME));
         AssertJUnit.assertEquals(1, count(me, ZoneType.Exile));
         current(land).setCounters(CounterEnumType.TIME, 1);
-        final int hand = count(me, ZoneType.Hand);
         playUntil(me, PhaseType.UPKEEP);
         AssertJUnit.assertEquals(0, current(land).getCounters(CounterEnumType.TIME));
-        AssertJUnit.assertEquals("the exiled card is in my hand", 1, countNamed(me, ZoneType.Hand, "Arbor Elf"));
+        AssertJUnit.assertEquals("not put into hand", 0, countNamed(me, ZoneType.Hand, "Arbor Elf"));
+        AssertJUnit.assertEquals("put on top of the library", "Arbor Elf", me.getZone(ZoneType.Library).get(0).getName());
         AssertJUnit.assertEquals(0, count(me, ZoneType.Exile));
     }
 
@@ -773,8 +773,9 @@ public class TbldDeckCards5Test extends TbldCardTest {
         choices(me).targets = null;
         AssertJUnit.assertTrue("enters tapped", current(land).isTapped());
         AssertJUnit.assertEquals("+2/+2 this turn", 303, pt(current(elf)));
-        AssertJUnit.assertTrue(produces(land).contains("R") && produces(land).contains("W"));
+        AssertJUnit.assertTrue(produces(land).contains("U") && produces(land).contains("W"));
         untapAll(me);
+        lands("Swamp", 1, me);
         AssertJUnit.assertTrue("can't be activated at flash speed",
                 ability(current(land), "Put a +1/+1").getRestrictions().isSorcerySpeed());
         activate(land, "Put a +1/+1", elf);

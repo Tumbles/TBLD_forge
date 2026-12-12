@@ -1717,6 +1717,7 @@ public class TbldDeckCards7Test extends TbldCardTest {
         final Card target = creature("Arbor Elf", me);
         final Card c3 = enter("Backwood Cottage", me);
         current(c3).setTapped(false);
+        lands("Swamp", 1, me);
         AssertJUnit.assertTrue("can't be activated at flash speed",
                 ability(current(c3), "+1/+1 counter").getRestrictions().isSorcerySpeed());
         activate(c3, "+1/+1 counter", target);

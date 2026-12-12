@@ -1070,6 +1070,7 @@ public class TbldDeckCards15Test extends TbldCardTest {
         AssertJUnit.assertTrue(produces(l), produces(l).contains("B") && produces(l).contains("G"));
         current(l).setTapped(false);
         sv[0] = 0;
+        lands("Swamp", 1, me);
         activate(l, "Surveil 2");
         AssertJUnit.assertTrue("sacrificed", in(l, ZoneType.Graveyard));
         AssertJUnit.assertEquals(1, sv[0]);

@@ -3042,3 +3042,4 @@ S80 L Swamp
 W1 L Wastes
 W2 L Wastes
 W3 L Wastes
+W4 L Wastes

@@ -754,16 +754,17 @@ public class TbldDeckCards31Test extends TbldCardTest {
         library(me, "Ornithopter");
         choices(me).prefer = called("Ornithopter");
         final Card p = enter("Riverside Park", me);
-        AssertJUnit.assertTrue(current(p).isTapped());
+        AssertJUnit.assertFalse("doesn't enter tapped", current(p).isTapped());
         AssertJUnit.assertEquals(4, current(p).getCounters(CounterEnumType.TIME));
         final Card o = me.getCardsIn(ZoneType.Exile).get(0);
         AssertJUnit.assertTrue("exiled face down", o.isFaceDown());
         choices(me).prefer = null;
         for (int i = 0; i < 4; i++) {
-            playUntil(me, PhaseType.DRAW);
+            playUntil(me, PhaseType.UPKEEP);
         }
         AssertJUnit.assertEquals(0, current(p).getCounters(CounterEnumType.TIME));
-        AssertJUnit.assertTrue("into the hand", in(o, ZoneType.Hand) || countNamed(me, ZoneType.Battlefield, "Ornithopter") == 1);
+        AssertJUnit.assertEquals("not put into hand", 0, countNamed(me, ZoneType.Hand, "Ornithopter"));
+        AssertJUnit.assertEquals("put on top of the library", "Ornithopter", me.getZone(ZoneType.Library).get(0).getName());
         final StringBuilder produced = new StringBuilder();
         for (final SpellAbility m : current(p).getManaAbilities()) {
             produced.append(m.getManaPart().getOrigProduced());

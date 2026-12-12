@@ -1583,6 +1583,7 @@ public class TbldDeckCards12Test extends TbldCardTest {
         AssertJUnit.assertEquals("surveil 1", 1, s.total);
         AssertJUnit.assertTrue(produces(land), produces(land).contains("Combo W B"));
         current(land).setTapped(false);
+        lands("Swamp", 1, me);
         activate(land, "Surveil 2");
         AssertJUnit.assertEquals("surveil 2", 3, s.total);
         AssertJUnit.assertTrue(in(land, ZoneType.Graveyard));

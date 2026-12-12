@@ -1183,6 +1183,7 @@ public class TbldDeckCards18Test extends TbldCardTest {
         final Card l2 = enter("Sierra Lake", me);
         l2.setTapped(false);
         countScry();
+        lands("Swamp", 1, me);
         activate(l2, "Surveil 2");
         AssertJUnit.assertEquals("surveil 2", 200, scrying);
         AssertJUnit.assertTrue("sacrificed", in(l2, ZoneType.Graveyard));

@@ -702,9 +702,9 @@ public class TbldBlackCards2Test extends TbldCardTest {
         enter("Blood Fountain", me);
         AssertJUnit.assertEquals("two artifacts", 3, current(lasher).getNetPower());
         AssertJUnit.assertEquals(1, current(lasher).getNetToughness());
-        // Escape: B, exile three other cards
+        // Escape: 2B, exile three other cards
         newGame();
-        swamps(1);
+        swamps(3);
         final Card l = grave("Nim Lasher", me);
         for (int i = 0; i < 3; i++) {
             grave("Swamp", me);

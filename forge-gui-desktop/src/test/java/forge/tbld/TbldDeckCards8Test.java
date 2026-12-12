@@ -272,14 +272,17 @@ public class TbldDeckCards8Test extends TbldCardTest {
         library(me, "Arbor Elf");
         choices(me).prefer = c -> named(c, "Arbor Elf");
         final Card t = enter(name, me);
-        AssertJUnit.assertTrue("enters tapped", current(t).isTapped());
+        AssertJUnit.assertFalse("doesn't enter tapped", current(t).isTapped());
         AssertJUnit.assertEquals("four time counters", 4, timeCounters(t));
         AssertJUnit.assertEquals("the card is exiled (face down)", 1, count(me, ZoneType.Exile));
         AssertJUnit.assertEquals(0, countNamed(me, ZoneType.Library, "Arbor Elf"));
         for (int i = 3; i >= 0; i--) {
             playUntil(me, PhaseType.UPKEEP);
             AssertJUnit.assertEquals("one counter removed each upkeep", i, timeCounters(t));
-            AssertJUnit.assertEquals(i == 0 ? 1 : 0, countNamed(me, ZoneType.Hand, "Arbor Elf"));
+            AssertJUnit.assertEquals("not put into hand", 0, countNamed(me, ZoneType.Hand, "Arbor Elf"));
+            if (i == 0) {
+                AssertJUnit.assertEquals("put on top of the library", "Arbor Elf", me.getZone(ZoneType.Library).get(0).getName());
+            }
         }
         AssertJUnit.assertEquals(0, count(me, ZoneType.Exile));
         playUntil(me, PhaseType.UPKEEP);
@@ -385,6 +388,7 @@ public class TbldDeckCards8Test extends TbldCardTest {
         AssertJUnit.assertEquals(1, pool(me, forge.card.MagicColor.BLACK) + pool(me, forge.card.MagicColor.RED));
         me.getManaPool().clearPool(false);
         untapAll(me);
+        lands("Swamp", 1, me);
         AssertJUnit.assertTrue("can't be activated at flash speed",
                 ability(current(b), "+1/+1 counter").getRestrictions().isSorcerySpeed());
         activate(b, "+1/+1 counter", elf);

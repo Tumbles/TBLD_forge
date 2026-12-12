@@ -3,5 +3,5 @@ ManaCost:no cost
 Types:Land
 A:AB$ Mana | Cost$ T | Produced$ C | SpellDescription$ Add C.
 A:AB$ Mana | Cost$ T PayLife<1> | Produced$ B | SpellDescription$ Add B.
-A:AB$ ChangeZone | Cost$ T ExiledMoveToGrave<3/Card.OppOwn/cards an opponent owns> Sac<1/CARDNAME> | Origin$ Library | Destination$ Battlefield | ChangeType$ Land.Wastes | ChangeNum$ 3 | Tapped$ True | SorcerySpeed$ True | SpellDescription$ Search your library for up to three Wastes cards and put them into play tapped. Can't be activated at flash speed.
-Oracle:T: Add C.\nT, Pay 1 life: Add B.\nT, Put three cards an opponent owns from exile into their graveyard, Sacrifice this: Search your library for up to three Wastes cards and put them into play tapped. Can’t be activated at flash speed.
+A:AB$ ChangeZone | Cost$ T ExiledMoveToGrave<4/Card.OppOwn/cards an opponent owns> Sac<1/CARDNAME> | Origin$ Library | Destination$ Battlefield | ChangeType$ Land.Wastes | ChangeNum$ 3 | Tapped$ True | SorcerySpeed$ True | SpellDescription$ Search your library for up to three Wastes cards and put them into play tapped. Can't be activated at flash speed.
+Oracle:T: Add C.\nT, Pay 1 life: Add B.\nT, Put four cards an opponent owns from exile into their graveyard, Sacrifice this: Search your library for up to three Wastes cards and put them into play tapped. Can’t be activated at flash speed.

@@ -905,6 +905,7 @@ public class TbldDeckCards10Test extends TbldCardTest {
         playUntil(opp, PhaseType.MAIN1);
         AssertJUnit.assertEquals("wears off", 101, pt(current(elf)));
         current(a).setTapped(false);
+        lands("Swamp", 1, me);
         AssertJUnit.assertTrue("can't be activated at flash speed",
                 ability(current(a), "Put a +1/+1 counter").getRestrictions().isSorcerySpeed());
         activate(a, "Put a +1/+1 counter", elf);

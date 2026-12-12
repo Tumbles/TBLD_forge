@@ -234,6 +234,7 @@ public class TbldDeckCards1Test extends TbldCardTest {
         AssertJUnit.assertEquals("surveil 1", 1, s.total);
         AssertJUnit.assertTrue(produces(land), produces(land).contains("Combo " + colours));
         current(land).setTapped(false);
+        lands("Swamp", 1, me);
         activate(land, "Surveil 2");
         AssertJUnit.assertEquals("surveil 2", 3, s.total);
         AssertJUnit.assertTrue(in(land, ZoneType.Graveyard));
@@ -274,23 +275,26 @@ public class TbldDeckCards1Test extends TbldCardTest {
         oneOfLand("Blessed Fountain", "W U");
     }
 
-    /** Artifact land: enters tapped; adds its colour; T, sacrifice: CC; when it goes to a graveyard, fetch a basic type tapped. */
-    private void artifactLand(final String name, final String colour, final String basic) {
+    /** Artifact land: enters tapped; adds its colour; T, sacrifice: CC; when it goes to a graveyard, search for a Swamp,
+     *  exile it, and put it into your hand at the next end step. */
+    private void artifactLand(final String name, final String colour, final String decoy) {
         newGame();
-        library(me, "Swamp", basic);
+        library(me, decoy, "Swamp");
         final Card land = enter(name, me);
         AssertJUnit.assertTrue(current(land).isArtifact() && current(land).isLand());
         AssertJUnit.assertTrue("enters tapped", current(land).isTapped());
         AssertJUnit.assertTrue(produces(land), produces(land).startsWith(colour + "|"));
         current(land).setTapped(false);
-        choices(me).prefer = called("Swamp").or(called(basic));
+        choices(me).prefer = called("Swamp");
         mana(land, "CC");
         AssertJUnit.assertEquals("CC", 2, me.getManaPool().getAmountOfColor((byte) forge.card.mana.ManaAtom.COLORLESS));
         AssertJUnit.assertTrue(in(land, ZoneType.Graveyard));
-        final Card fetched = first(me, ZoneType.Battlefield, basic);
-        AssertJUnit.assertNotNull("searched for a " + basic, fetched);
-        AssertJUnit.assertTrue("put into play tapped", fetched.isTapped());
-        AssertJUnit.assertEquals("not the Swamp", 0, countNamed(me, ZoneType.Battlefield, "Swamp"));
+        AssertJUnit.assertEquals("the Swamp was exiled, not put into play", 1, countNamed(me, ZoneType.Exile, "Swamp"));
+        AssertJUnit.assertEquals("not in play", 0, countNamed(me, ZoneType.Battlefield, "Swamp"));
+        choices(me).prefer = null;
+        playUntil(me, PhaseType.END_OF_TURN);
+        AssertJUnit.assertEquals("at the next end step it goes to hand", 1, countNamed(me, ZoneType.Hand, "Swamp"));
+        AssertJUnit.assertEquals("no longer in exile", 0, countNamed(me, ZoneType.Exile, "Swamp"));
     }
 
     @Test
@@ -426,6 +430,7 @@ public class TbldDeckCards1Test extends TbldCardTest {
         AssertJUnit.assertEquals("+2/+2", 806, pt(current(t)));
         AssertJUnit.assertTrue(produces(m).contains("Combo W B"));
         current(m).setTapped(false);
+        lands("Swamp", 1, me);
         AssertJUnit.assertTrue("can't be activated at flash speed",
                 ability(current(m), "+1/+1 counter").getRestrictions().isSorcerySpeed());
         activate(m, "+1/+1 counter", t);

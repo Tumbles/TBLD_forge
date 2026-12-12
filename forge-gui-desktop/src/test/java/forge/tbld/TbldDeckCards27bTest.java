@@ -1037,10 +1037,10 @@ public class TbldDeckCards27bTest extends TbldCardTest {
         AssertJUnit.assertEquals("1 life for the coloured mana", 19, me.getLife());
         AssertJUnit.assertEquals(2, me.getManaPool().totalMana());
 
-        // T, put three cards an opponent owns from exile into their graveyard, sacrifice this: up to three Wastes
+        // T, put four cards an opponent owns from exile into their graveyard, sacrifice this: up to three Wastes
         newGame();
         final Card l = enter(name, me);
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 4; i++) {
             addCardToZone("Ornithopter", opp, ZoneType.Exile);
         }
         library(me, "Wastes", "Wastes", "Wastes", basic);
@@ -1050,27 +1050,28 @@ public class TbldDeckCards27bTest extends TbldCardTest {
         AssertJUnit.assertEquals("three Wastes entered", 3, countNamed(me, ZoneType.Battlefield, "Wastes"));
         AssertJUnit.assertTrue("tapped", me.getCardsIn(ZoneType.Battlefield).stream().filter(c -> c.getName().equals("Wastes")).allMatch(Card::isTapped));
         AssertJUnit.assertTrue("sacrificed", in(l, ZoneType.Graveyard));
-        AssertJUnit.assertEquals("their exiled cards went to their graveyard", 3, count(opp, ZoneType.Graveyard));
+        AssertJUnit.assertEquals("their exiled cards went to their graveyard", 4, count(opp, ZoneType.Graveyard));
         AssertJUnit.assertEquals(0, count(opp, ZoneType.Exile));
         AssertJUnit.assertEquals(1, countNamed(me, ZoneType.Library, basic));
         AssertJUnit.assertEquals("no life paid", 20, me.getLife());
 
-        // two exiled cards aren't enough; cards I own don't count
+        // three exiled cards aren't enough; cards I own don't count
         newGame();
         final Card l2 = enter(name, me);
+        addCardToZone("Ornithopter", opp, ZoneType.Exile);
         addCardToZone("Ornithopter", opp, ZoneType.Exile);
         addCardToZone("Ornithopter", opp, ZoneType.Exile);
         for (int i = 0; i < 3; i++) {
             addCardToZone("Ornithopter", me, ZoneType.Exile);
         }
-        AssertJUnit.assertFalse("only two of theirs", canPay(ability(current(l2), "Wastes"), me));
+        AssertJUnit.assertFalse("only three of theirs", canPay(ability(current(l2), "Wastes"), me));
         addCardToZone("Ornithopter", opp, ZoneType.Exile);
-        AssertJUnit.assertTrue("three of theirs", canPay(ability(current(l2), "Wastes"), me));
+        AssertJUnit.assertTrue("four of theirs", canPay(ability(current(l2), "Wastes"), me));
 
         // only as a sorcery
         newGame();
         final Card l3 = enter(name, me);
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 4; i++) {
             addCardToZone("Ornithopter", opp, ZoneType.Exile);
         }
         AssertJUnit.assertTrue("on my turn", canPlay(ability(current(l3), "Wastes"), me));

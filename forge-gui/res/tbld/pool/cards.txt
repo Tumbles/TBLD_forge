@@ -476,7 +476,7 @@ tags=CHANGED NEW
 
 [Ancient Cinerarium]
 type=Land
-text=This enters tapped.\nWhen this enters, surveil 1. (Look at the top card of your library. You may put it into your graveyard.)\nT: Add W or B.\nT, Sacrifice this: Surveil 2.
+text=This enters tapped.\nWhen this enters, surveil 1. (Look at the top card of your library. You may put it into your graveyard.)\nT: Add W or B.\n1, T, Sacrifice this: Surveil 2.
 rarity=Rare
 color=MWB
 tags=ADDED NEW
@@ -1217,7 +1217,7 @@ color=B
 
 [Backwood Cottage]
 type=Land
-text=This enters tapped.\nWhen this enters, target creature gets +2/+2 this turn.\nT: Add G or W.\nT, Sacrifice this: Put a +1/+1 counter on target creature. Can't be activated at flash speed.
+text=This enters tapped.\nWhen this enters, target creature gets +2/+2 this turn.\nT: Add G or W.\n1, T, Sacrifice this: Put a +1/+1 counter on target creature. Can’t be activated at flash speed.
 rarity=Rare
 color=MWG
 tags=CHANGED NEW PLUSCOUNTER
@@ -1559,7 +1559,7 @@ tags=WEEB
 
 [Besieged Battlements]
 type=Land
-text=This enters tapped.\nWhen this enters, target creature gets +2/+2 this turn.\nT: Add R or W.\nT, Sacrifice this: Put a +1/+1 counter on target creature. Can't be activated at flash speed.
+text=This enters tapped.\nWhen this enters, target creature gets +2/+2 this turn.\nT: Add U or W.\n1, T, Sacrifice this: Put a +1/+1 counter on target creature. Can’t be activated at flash speed.
 rarity=Rare
 color=MWR
 tags=CHANGED NEW PLUSCOUNTER
@@ -1705,10 +1705,10 @@ tags=XCOST
 
 [Bleak Hold]
 type=Artifact Land
-text=This enters tapped.\nT: Add B.\nT, Sacrifice this: Add CC.\nWhen this is put into a graveyard from play, search your library for a Swamp card and put it into play tapped.
+text=This enters tapped.\nT: Add B.\nT, Sacrifice this: Add CC.\nWhen this is put into a graveyard from play, search your library for a Swamp card and exile it. At the next end step, put it into your hand.
 rarity=Rare
 color=B
-tags=CHANGED NEW UTILITY RAMP
+tags=CHANGED NEW RAMP UTILITY
 
 [Blessed Fountain]
 type=Land
@@ -1920,7 +1920,7 @@ color=G
 
 [Blossoming Heath]
 type=Land
-text=This enters tapped with four time counters.\nWhen this enters, search your library for a card and exile it face down.\nAt your upkeep, if this has a time counter, remove one from this. When the last is removed, put the exiled card into your hand.\nT: Add G or W.
+text=When this enters, put four time counters on this, then search your library for a card and exile it face down.\nAt your upkeep, if this has a time counter, remove one from this. Then if this has no time counters, put the exiled card on top of your library.\nT: Add G or W.
 rarity=Rare
 color=MGW
 tags=ADDED NEW
@@ -2204,7 +2204,7 @@ tags=COUNTERSPELL SACOUTLET SPIRIT
 
 [Briar Scarp]
 type=Land
-text=This enters tapped.\nWhen this enters, target creature gets +2/+2 this turn.\nT: Add R or G.\nT, Sacrifice this: Put a +1/+1 counter on target creature. Can't be activated at flash speed.
+text=This enters tapped.\nWhen this enters, target creature gets +2/+2 this turn.\nT: Add R or G.\n1, T, Sacrifice this: Put a +1/+1 counter on target creature. Can’t be activated at flash speed.
 rarity=Rare
 color=MRG
 tags=CHANGED NEW PLUSCOUNTER
@@ -2594,7 +2594,7 @@ tags=SACOUTLET
 
 [Carnivorous Coppice]
 type=Land
-text=This enters tapped.\nWhen this enters, target creature gets +2/+2 this turn.\nT: Add B or G.\nT, Sacrifice this: Put a +1/+1 counter on target creature. Can't be activated at flash speed.
+text=This enters tapped.\nWhen this enters, target creature gets +2/+2 this turn.\nT: Add B or G.\n1, T, Sacrifice this: Put a +1/+1 counter on target creature. Can’t be activated at flash speed.
 rarity=Rare
 color=MBG
 tags=CHANGED NEW PLUSCOUNTER
@@ -2703,7 +2703,7 @@ tags=ADDED NEW PLUSCOUNTER
 
 [Ceremonial Boneyard]
 type=Land
-text=This enters tapped with four time counters.\nWhen this enters, search your library for a card and exile it face down.\nAt your upkeep, if this has a time counter, remove one from this. When the last is removed, put the exiled card into your hand.\nT: Add U or B.
+text=When this enters, put four time counters on this, then search your library for a card and exile it face down.\nAt your upkeep, if this has a time counter, remove one from this. Then if this has no time counters, put the exiled card on top of your library.\nT: Add U or B.
 rarity=Rare
 color=MUB
 tags=CHANGED NEW
@@ -2907,7 +2907,7 @@ tags=CHANGED NEW
 
 [Civic Spires]
 type=Land
-text=This enters tapped.\nWhen this enters, target creature gets +2/+2 this turn.\nT: Add W or U.\nT, Sacrifice this: Put a +1/+1 counter on target creature. Can't be activated at flash speed.
+text=This enters tapped.\nWhen this enters, target creature gets +2/+2 this turn.\nT: Add W or U.\n1, T, Sacrifice this: Put a +1/+1 counter on target creature. Can’t be activated at flash speed.
 rarity=Rare
 color=MWU
 tags=CHANGED NEW PLUSCOUNTER
@@ -2946,7 +2946,7 @@ tags=UTILITY
 
 [Classy Theater]
 type=Land
-text=This enters tapped with four time counters.\nWhen this enters, search your library for a card and exile it face down.\nAt your upkeep, if this has a time counter, remove one from this. When the last is removed, put the exiled card into your hand.\nT: Add R or W.
+text=When this enters, put four time counters on this, then search your library for a card and exile it face down.\nAt your upkeep, if this has a time counter, remove one from this. Then if this has no time counters, put the exiled card on top of your library.\nT: Add R or W.
 rarity=Rare
 color=MWR
 tags=CHANGED NEW
@@ -3582,21 +3582,21 @@ tags=CHANGED NEW
 
 [Crumbling Coast]
 type=Land
-text=T: Add C.\nT, Pay 1 life: Add U.\nT, Put three cards an opponent owns from exile into their graveyard, Sacrifice this: Search your library for up to three Wastes cards and put them into play tapped. Can’t be activated at flash speed.
+text=T: Add C.\nT, Pay 1 life: Add U.\nT, Put four cards an opponent owns from exile into their graveyard, Sacrifice this: Search your library for up to three Wastes cards and put them into play tapped. Can’t be activated at flash speed.
 rarity=Rare
 color=U
 tags=CHANGED FETCH NEW RAMP
 
 [Crumbling Contour]
 type=Land
-text=T: Add C.\nT, Pay 1 life: Add W.\nT, Put three cards an opponent owns from exile into their graveyard, Sacrifice this: Search your library for up to three Wastes cards and put them into play tapped. Can’t be activated at flash speed.
+text=T: Add C.\nT, Pay 1 life: Add W.\nT, Put four cards an opponent owns from exile into their graveyard, Sacrifice this: Search your library for up to three Wastes cards and put them into play tapped. Can’t be activated at flash speed.
 rarity=Rare
 color=W
 tags=CHANGED FETCH NEW RAMP
 
 [Crumbling Copse]
 type=Land
-text=T: Add C.\nT, Pay 1 life: Add G.\nT, Put three cards an opponent owns from exile into their graveyard, Sacrifice this: Search your library for up to three Wastes cards and put them into play tapped. Can’t be activated at flash speed.
+text=T: Add C.\nT, Pay 1 life: Add G.\nT, Put four cards an opponent owns from exile into their graveyard, Sacrifice this: Search your library for up to three Wastes cards and put them into play tapped. Can’t be activated at flash speed.
 rarity=Rare
 color=G
 tags=CHANGED FETCH NEW RAMP
@@ -3609,14 +3609,14 @@ color=HUBR
 
 [Crumbling Quag]
 type=Land
-text=T: Add C.\nT, Pay 1 life: Add B.\nT, Put three cards an opponent owns from exile into their graveyard, Sacrifice this: Search your library for up to three Wastes cards and put them into play tapped. Can’t be activated at flash speed.
+text=T: Add C.\nT, Pay 1 life: Add B.\nT, Put four cards an opponent owns from exile into their graveyard, Sacrifice this: Search your library for up to three Wastes cards and put them into play tapped. Can’t be activated at flash speed.
 rarity=Rare
 color=B
 tags=CHANGED FETCH NEW RAMP
 
 [Crumbling Scarp]
 type=Land
-text=T: Add C.\nT, Pay 1 life: Add R.\nT, Put three cards an opponent owns from exile into their graveyard, Sacrifice this: Search your library for up to three Wastes cards and put them into play tapped. Can’t be activated at flash speed.
+text=T: Add C.\nT, Pay 1 life: Add R.\nT, Put four cards an opponent owns from exile into their graveyard, Sacrifice this: Search your library for up to three Wastes cards and put them into play tapped. Can’t be activated at flash speed.
 rarity=Rare
 color=R
 tags=CHANGED FETCH NEW RAMP
@@ -4390,14 +4390,14 @@ back=Dictum of the Scalelords
 
 [Desert Cache]
 type=Artifact Land
-text=This enters tapped.\nT: Add R.\nT, Sacrifice this: Add CC.\nWhen this is put into a graveyard from play, search your library for a Mountain card and put it into play tapped.
+text=This enters tapped.\nT: Add R.\nT, Sacrifice this: Add CC.\nWhen this is put into a graveyard from play, search your library for a Swamp card and exile it. At the next end step, put it into your hand.
 rarity=Rare
 color=R
-tags=CHANGED NEW UTILITY RAMP
+tags=CHANGED NEW RAMP UTILITY
 
 [Deserted Fairground]
 type=Land
-text=This enters tapped with four time counters.\nWhen this enters, search your library for a card and exile it face down.\nAt your upkeep, if this has a time counter, remove one from this. When the last is removed, put the exiled card into your hand.\nT: Add B or R.
+text=When this enters, put four time counters on this, then search your library for a card and exile it face down.\nAt your upkeep, if this has a time counter, remove one from this. Then if this has no time counters, put the exiled card on top of your library.\nT: Add B or R.
 rarity=Rare
 color=MBR
 tags=CHANGED NEW
@@ -5546,7 +5546,7 @@ tags=CHANGED NEW
 
 [Empty Hamlet]
 type=Land
-text=This enters tapped.\nWhen this enters, surveil 1. (Look at the top card of your library. You may put it into your graveyard.)\nT: Add G or W.\nT, Sacrifice this: Surveil 2.
+text=This enters tapped.\nWhen this enters, surveil 1. (Look at the top card of your library. You may put it into your graveyard.)\nT: Add G or W.\n1, T, Sacrifice this: Surveil 2.
 rarity=Rare
 color=MWG
 tags=CHANGED NEW
@@ -5875,7 +5875,7 @@ tags=ADDED NEW
 
 [Exotic Habitat]
 type=Land
-text=This enters tapped with four time counters.\nWhen this enters, search your library for a card and exile it face down.\nAt your upkeep, if this has a time counter, remove one from this. When the last is removed, put the exiled card into your hand.\nT: Add U or G.
+text=When this enters, put four time counters on this, then search your library for a card and exile it face down.\nAt your upkeep, if this has a time counter, remove one from this. Then if this has no time counters, put the exiled card on top of your library.\nT: Add U or G.
 rarity=Rare
 color=MUG
 tags=CHANGED NEW
@@ -7185,7 +7185,7 @@ color=HBR
 
 [Funerary Grounds]
 type=Land
-text=This enters tapped with four time counters.\nWhen this enters, search your library for a card and exile it face down.\nAt your upkeep, if this has a time counter, remove one from this. When the last is removed, put the exiled card into your hand.\nT: Add W or B.
+text=When this enters, put four time counters on this, then search your library for a card and exile it face down.\nAt your upkeep, if this has a time counter, remove one from this. Then if this has no time counters, put the exiled card on top of your library.\nT: Add W or B.
 rarity=Rare
 color=MWB
 tags=CHANGED NEW
@@ -8781,7 +8781,7 @@ tags=VAMPIRE
 
 [Highland Ridge]
 type=Land
-text=This enters tapped.\nWhen this enters, surveil 1. (Look at the top card of your library. You may put it into your graveyard.)\nT: Add R or G.\nT, Sacrifice this: Surveil 2.
+text=This enters tapped.\nWhen this enters, surveil 1. (Look at the top card of your library. You may put it into your graveyard.)\nT: Add R or G.\n1, T, Sacrifice this: Surveil 2.
 rarity=Rare
 color=MRG
 tags=ADDED NEW
@@ -11157,7 +11157,7 @@ tags=REANIMATE
 
 [Lush Boskage]
 type=Land
-text=This enters tapped.\nWhen this enters, surveil 1. (Look at the top card of your library. You may put it into your graveyard.)\nT: Add G or U.\nT, Sacrifice this: Surveil 2.
+text=This enters tapped.\nWhen this enters, surveil 1. (Look at the top card of your library. You may put it into your graveyard.)\nT: Add G or U.\n1, T, Sacrifice this: Surveil 2.
 rarity=Rare
 color=MGU
 tags=ADDED NEW
@@ -12330,7 +12330,7 @@ color=U
 
 [Moat of Thorns]
 type=Land
-text=This enters tapped.\nWhen this enters, target creature gets +2/+2 this turn.\nT: Add G or U.\nT, Sacrifice this: Put a +1/+1 counter on target creature. Can't be activated at flash speed.
+text=This enters tapped.\nWhen this enters, target creature gets +2/+2 this turn.\nT: Add G or U.\n1, T, Sacrifice this: Put a +1/+1 counter on target creature. Can’t be activated at flash speed.
 rarity=Rare
 color=MUG
 tags=CHANGED NEW PLUSCOUNTER
@@ -13535,7 +13535,7 @@ tags=ADDED NEW
 cost=2B
 type=Creature - Zombie
 pt=1/1
-text=This gets +1/+0 for each artifact your control.\nEscape—B, Exile three other cards from your graveyard. (You may cast this card from your graveyard for its escape cost.)
+text=This gets +1/+0 for each artifact your control.\nEscape—2B, Exile three other cards from your graveyard. (You may cast this card from your graveyard for its escape cost.)
 rarity=Uncommon
 color=B
 tags=CHANGED NEW ZOMBIE
@@ -13813,7 +13813,7 @@ tags=CHANGED NEW RAMP 2BRID
 
 [Oceanic Trench]
 type=Land
-text=This enters tapped with four time counters.\nWhen this enters, search your library for a card and exile it face down.\nAt your upkeep, if this has a time counter, remove one from this. When the last is removed, put the exiled card into your hand.\nT: Add U or R.
+text=When this enters, put four time counters on this, then search your library for a card and exile it face down.\nAt your upkeep, if this has a time counter, remove one from this. Then if this has no time counters, put the exiled card on top of your library.\nT: Add U or R.
 rarity=Rare
 color=MUR
 tags=CHANGED NEW
@@ -14094,10 +14094,10 @@ color=R
 
 [Outpost Treefort]
 type=Artifact Land
-text=This enters tapped.\nT: Add G.\nT, Sacrifice this: Add CC.\nWhen this is put into a graveyard from play, search your library for a Forest card and put it into play tapped.
+text=This enters tapped.\nT: Add G.\nT, Sacrifice this: Add CC.\nWhen this is put into a graveyard from play, search your library for a Swamp card and exile it. At the next end step, put it into your hand.
 rarity=Rare
 color=G
-tags=CHANGED NEW UTILITY RAMP
+tags=CHANGED NEW RAMP UTILITY
 
 [Over the Brink]
 cost=1UB
@@ -15145,7 +15145,7 @@ color=C
 
 [Porous Aquifer]
 type=Land
-text=This enters tapped.\nWhen this enters, target creature gets +2/+2 this turn.\nT: Add U or B.\nT, Sacrifice this: Put a +1/+1 counter on target creature. Can't be activated at flash speed.
+text=This enters tapped.\nWhen this enters, target creature gets +2/+2 this turn.\nT: Add U or B.\n1, T, Sacrifice this: Put a +1/+1 counter on target creature. Can’t be activated at flash speed.
 rarity=Rare
 color=MUB
 tags=CHANGED NEW PLUSCOUNTER
@@ -15269,7 +15269,7 @@ tags=ADDED NEW
 
 [Prickly Gulch]
 type=Land
-text=This enters tapped.\nWhen this enters, surveil 1. (Look at the top card of your library. You may put it into your graveyard.)\nT: Add B or G.\nT, Sacrifice this: Surveil 2.
+text=This enters tapped.\nWhen this enters, surveil 1. (Look at the top card of your library. You may put it into your graveyard.)\nT: Add B or G.\n1, T, Sacrifice this: Surveil 2.
 rarity=Rare
 color=MBG
 tags=ADDED NEW
@@ -15334,7 +15334,7 @@ color=MRBG
 
 [Primitive Den]
 type=Land
-text=This enters tapped with four time counters.\nWhen this enters, search your library for a card and exile it face down.\nAt your upkeep, if this has a time counter, remove one from this. When the last is removed, put the exiled card into your hand.\nT: Add R or G.
+text=When this enters, put four time counters on this, then search your library for a card and exile it face down.\nAt your upkeep, if this has a time counter, remove one from this. Then if this has no time counters, put the exiled card on top of your library.\nT: Add R or G.
 rarity=Rare
 color=MRG
 tags=CHANGED NEW
@@ -16587,7 +16587,7 @@ tags=CHANGED NEW
 
 [Riverside Park]
 type=Land
-text=This enters tapped with four time counters.\nWhen this enters, search your library for a card and exile it face down.\nAt your upkeep, if this has a time counter, remove one from this. When the last is removed, put the exiled card into your hand.\nT: Add W or U.
+text=When this enters, put four time counters on this, then search your library for a card and exile it face down.\nAt your upkeep, if this has a time counter, remove one from this. Then if this has no time counters, put the exiled card on top of your library.\nT: Add W or U.
 rarity=Rare
 color=MWU
 tags=CHANGED NEW
@@ -16667,7 +16667,7 @@ tags=ZOMBIE
 
 [Root Cavity]
 type=Land
-text=This enters tapped with four time counters.\nWhen this enters, search your library for a card and exile it face down.\nAt your upkeep, if this has a time counter, remove one from this. When the last is removed, put the exiled card into your hand.\nT: Add B or G.
+text=When this enters, put four time counters on this, then search your library for a card and exile it face down.\nAt your upkeep, if this has a time counter, remove one from this. Then if this has no time counters, put the exiled card on top of your library.\nT: Add B or G.
 rarity=Rare
 color=MBG
 tags=CHANGED NEW
@@ -17057,7 +17057,7 @@ tags=COUNTERSPELL
 
 [Salt Mire]
 type=Land
-text=This enters tapped.\nWhen this enters, target creature gets +2/+2 this turn.\nT: Add W or B.\nT, Sacrifice this: Put a +1/+1 counter on target creature. Can't be activated at flash speed.
+text=This enters tapped.\nWhen this enters, target creature gets +2/+2 this turn.\nT: Add W or B.\n1, T, Sacrifice this: Put a +1/+1 counter on target creature. Can’t be activated at flash speed.
 rarity=Rare
 color=MWB
 tags=CHANGED NEW PLUSCOUNTER
@@ -18122,7 +18122,7 @@ tags=ADDED GOBLIN NEW SACOUTLET
 
 [Sierra Lake]
 type=Land
-text=This enters tapped.\nWhen this enters, surveil 1. (Look at the top card of your library. You may put it into your graveyard.)\nT: Add U or R.\nT, Sacrifice this: Surveil 2.
+text=This enters tapped.\nWhen this enters, surveil 1. (Look at the top card of your library. You may put it into your graveyard.)\nT: Add U or R.\n1, T, Sacrifice this: Surveil 2.
 rarity=Rare
 color=MUR
 tags=ADDED NEW
@@ -18636,7 +18636,7 @@ color=C
 
 [Smokey Badland]
 type=Land
-text=This enters tapped.\nWhen this enters, target creature gets +2/+2 this turn.\nT: Add B or R.\nT, Sacrifice this: Put a +1/+1 counter on target creature. Can't be activated at flash speed.
+text=This enters tapped.\nWhen this enters, target creature gets +2/+2 this turn.\nT: Add B or R.\n1, T, Sacrifice this: Put a +1/+1 counter on target creature. Can’t be activated at flash speed.
 rarity=Rare
 color=MBR
 tags=CHANGED NEW PLUSCOUNTER
@@ -18841,10 +18841,10 @@ tags=ADDED NEW
 
 [Sovereign Estate]
 type=Artifact Land
-text=This enters tapped.\nT: Add W.\nT, Sacrifice this: Add CC.\nWhen this is put into a graveyard from play, search your library for a Plains card and put it into play tapped.
+text=This enters tapped.\nT: Add W.\nT, Sacrifice this: Add CC.\nWhen this is put into a graveyard from play, search your library for a Swamp card and exile it. At the next end step, put it into your hand.
 rarity=Rare
 color=W
-tags=CHANGED NEW UTILITY RAMP
+tags=CHANGED NEW RAMP UTILITY
 
 [Sower of Temptation]
 cost=2UU
@@ -19086,7 +19086,7 @@ color=B
 
 [Spooky Villa]
 type=Land
-text=This enters tapped.\nWhen this enters, surveil 1. (Look at the top card of your library. You may put it into your graveyard.)\nT: Add W or U.\nT, Sacrifice this: Surveil 2.
+text=This enters tapped.\nWhen this enters, surveil 1. (Look at the top card of your library. You may put it into your graveyard.)\nT: Add W or U.\n1, T, Sacrifice this: Surveil 2.
 rarity=Rare
 color=MWU
 tags=CHANGED NEW
@@ -19204,7 +19204,7 @@ tags=ADDED NEW
 
 [Stagnant Pools]
 type=Land
-text=This enters tapped.\nWhen this enters, surveil 1. (Look at the top card of your library. You may put it into your graveyard.)\nT: Add U or B.\nT, Sacrifice this: Surveil 2.
+text=This enters tapped.\nWhen this enters, surveil 1. (Look at the top card of your library. You may put it into your graveyard.)\nT: Add U or B.\n1, T, Sacrifice this: Surveil 2.
 rarity=Rare
 color=MUB
 tags=CHANGED NEW
@@ -19652,7 +19652,7 @@ color=W
 
 [Stronghold Abbey]
 type=Land
-text=This enters tapped.\nWhen this enters, surveil 1. (Look at the top card of your library. You may put it into your graveyard.)\nT: Add R or W.\nT, Sacrifice this: Surveil 2.
+text=This enters tapped.\nWhen this enters, surveil 1. (Look at the top card of your library. You may put it into your graveyard.)\nT: Add U or W.\n1, T, Sacrifice this: Surveil 2.
 rarity=Rare
 color=MWR
 tags=ADDED NEW
@@ -19683,10 +19683,10 @@ tags=COUNTERSPELL SPIRIT
 
 [Submerged Tower]
 type=Artifact Land
-text=This enters tapped.\nT: Add U.\nT, Sacrifice this: Add CC.\nWhen this is put into a graveyard from play, search your library for an Island card and put it into play tapped.
+text=This enters tapped.\nT: Add U.\nT, Sacrifice this: Add CC.\nWhen this is put into a graveyard from play, search your library for a Swamp card and exile it. At the next end step, put it into your hand.
 rarity=Rare
 color=U
-tags=CHANGED NEW UTILITY RAMP
+tags=CHANGED NEW RAMP UTILITY
 
 [Subtown Enforcer]
 cost=1R
@@ -21998,7 +21998,7 @@ tags=CHANGED FUNGUS NEW PLUSCOUNTER
 
 [Unstable Geyser]
 type=Land
-text=This enters tapped.\nWhen this enters, target creature gets +2/+2 this turn.\nT: Add U or R.\nT, Sacrifice this: Put a +1/+1 counter on target creature. Can't be activated at flash speed.
+text=This enters tapped.\nWhen this enters, target creature gets +2/+2 this turn.\nT: Add U or R.\n1, T, Sacrifice this: Put a +1/+1 counter on target creature. Can’t be activated at flash speed.
 rarity=Rare
 color=MUR
 tags=CHANGED NEW PLUSCOUNTER
@@ -22090,7 +22090,7 @@ color=MWB
 
 [Vacant Lounge]
 type=Land
-text=This enters tapped.\nWhen this enters, surveil 1. (Look at the top card of your library. You may put it into your graveyard.)\nT: Add B or R.\nT, Sacrifice this: Surveil 2.
+text=This enters tapped.\nWhen this enters, surveil 1. (Look at the top card of your library. You may put it into your graveyard.)\nT: Add B or R.\n1, T, Sacrifice this: Surveil 2.
 rarity=Rare
 color=MBR
 tags=ADDED NEW
@@ -22736,6 +22736,11 @@ rarity=Basic
 color=C
 
 [Wastes3]
+type=Basic Land - Wastes
+rarity=Basic
+color=C
+
+[Wastes4]
 type=Basic Land - Wastes
 rarity=Basic
 color=C

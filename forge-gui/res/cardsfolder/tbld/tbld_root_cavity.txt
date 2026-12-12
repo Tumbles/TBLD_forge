@@ -1,15 +1,13 @@
 Name:Root Cavity
 ManaCost:no cost
 Types:Land
-R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ This enters tapped with four time counters.
-SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
-K:etbCounter:TIME:4
-T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigSearch | TriggerDescription$ When this enters, search your library for a card and exile it face down.
-SVar:TrigSearch:DB$ ChangeZone | Origin$ Library | Destination$ Exile | ChangeType$ Card | ChangeNum$ 1 | Mandatory$ True | ExileFaceDown$ True | RememberChanged$ True
-T:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ You | TriggerZones$ Battlefield | IsPresent$ Card.Self+counters_GE1_TIME | Execute$ TrigRemove | TriggerDescription$ At your upkeep, if this has a time counter, remove one from this.
-SVar:TrigRemove:DB$ RemoveCounter | Defined$ Self | CounterType$ TIME | CounterNum$ 1
-T:Mode$ CounterRemoved | ValidCard$ Card.Self | CounterType$ TIME | NewCounterAmount$ 0 | TriggerZones$ Battlefield | Execute$ TrigHand | TriggerDescription$ When the last is removed, put the exiled card into your hand.
-SVar:TrigHand:DB$ ChangeZone | Defined$ Remembered | Origin$ Exile | Destination$ Hand | SubAbility$ DBClean
-SVar:DBClean:DB$ Cleanup | ClearRemembered$ True
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigCounter | TriggerDescription$ When this enters, put four time counters on this, then search your library for a card and exile it face down.
+SVar:TrigCounter:DB$ PutCounter | Defined$ Self | CounterType$ TIME | CounterNum$ 4 | SubAbility$ TrigSearch
+SVar:TrigSearch:DB$ ChangeZone | Origin$ Library | Destination$ Exile | ExileFaceDown$ True | ChangeType$ Card | ChangeNum$ 1 | Mandatory$ True | RememberChanged$ True
+T:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ You | TriggerZones$ Battlefield | IsPresent$ Card.Self+counters_GE1_TIME | Execute$ TrigRemove | TriggerDescription$ At your upkeep, if this has a time counter, remove one from this. Then if this has no time counters, put the exiled card on top of your library.
+SVar:TrigRemove:DB$ RemoveCounter | Defined$ Self | CounterType$ TIME | CounterNum$ 1 | SubAbility$ DBTop
+SVar:DBTop:DB$ ChangeZone | Defined$ Remembered | Origin$ Exile | Destination$ Library | LibraryPosition$ 0 | ConditionCheckSVar$ T | ConditionSVarCompare$ EQ0 | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True | ConditionCheckSVar$ T | ConditionSVarCompare$ EQ0
+SVar:T:Count$CardCounters.TIME
 A:AB$ Mana | Cost$ T | Produced$ Combo B G | SpellDescription$ Add B or G.
-Oracle:This enters tapped with four time counters.\nWhen this enters, search your library for a card and exile it face down.\nAt your upkeep, if this has a time counter, remove one from this. When the last is removed, put the exiled card into your hand.\nT: Add B or G.
+Oracle:When this enters, put four time counters on this, then search your library for a card and exile it face down.\nAt your upkeep, if this has a time counter, remove one from this. Then if this has no time counters, put the exiled card on top of your library.\nT: Add B or G.

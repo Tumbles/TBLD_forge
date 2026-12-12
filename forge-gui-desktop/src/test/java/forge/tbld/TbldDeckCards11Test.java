@@ -157,7 +157,7 @@ public class TbldDeckCards11Test extends TbldCardTest {
         library(me, "Woolly Thoctar", "Arbor Elf");
         choices(me).prefer = x -> named(x, "Arbor Elf");
         final Card land = enter(name, me);
-        AssertJUnit.assertTrue("enters tapped", current(land).isTapped());
+        AssertJUnit.assertFalse("doesn't enter tapped", current(land).isTapped());
         AssertJUnit.assertEquals("four time counters", 4, current(land).getCounters(CounterEnumType.TIME));
         AssertJUnit.assertEquals("one card exiled", 1, count(me, ZoneType.Exile));
         final Card held = me.getCardsIn(ZoneType.Exile).get(0);
@@ -171,8 +171,8 @@ public class TbldDeckCards11Test extends TbldCardTest {
         }
         playUntil(me, PhaseType.UPKEEP);
         AssertJUnit.assertEquals(0, current(land).getCounters(CounterEnumType.TIME));
-        AssertJUnit.assertTrue("the last counter gone: the exiled card is in my hand", in(held, ZoneType.Hand));
-        AssertJUnit.assertEquals("Arbor Elf", current(held).getName());
+        AssertJUnit.assertEquals("the last counter gone: not put into hand", 0, count(me, ZoneType.Hand));
+        AssertJUnit.assertEquals("the exiled card is put on top of the library", "Arbor Elf", me.getZone(ZoneType.Library).get(0).getName());
         AssertJUnit.assertEquals("no counter, nothing more happens", 0, count(me, ZoneType.Exile));
         playUntil(me, PhaseType.UPKEEP);
         AssertJUnit.assertEquals(0, current(land).getCounters(CounterEnumType.TIME));
@@ -638,6 +638,7 @@ public class TbldDeckCards11Test extends TbldCardTest {
         AssertJUnit.assertEquals(1, me.getManaPool().totalMana());
         current(h).setTapped(false);
         me.getManaPool().clearPool(false);
+        lands("Swamp", 1, me);
         final int before = sv.total;
         activate(h, "Surveil 2");
         AssertJUnit.assertEquals("surveil 2", 2, sv.total - before);
