@@ -1371,6 +1371,75 @@ public final class BrowserSeat implements IRemote {
         }
     }
 
+    /**
+     * What it costs this player to cast a card now, from the engine's own cost calculation (reductions, taxes, X, Phyrexian and
+     * the like already applied): the normal cost first, then each alternative (Flashback, Reflex, Evoke, ...). Only the
+     * spells that can be cast right now.
+     */
+    private static void addCastCosts(final JsonObject j, final Card card, final int meId) {
+        if (card == null || card.getOwner() == null || card.getOwner().getId() != meId) {
+            return;
+        }
+        final JsonArray costs = new JsonArray();
+        try {
+            final java.util.List<SpellAbility> spells = new java.util.ArrayList<>();
+            for (final SpellAbility sa : card.getAllPossibleAbilities(card.getOwner(), true)) {
+                if (sa.isSpell() && sa.getPayCosts() != null && !sa.isCastFaceDown()) {
+                    spells.add(sa);
+                }
+            }
+            int plain = 0;
+            for (final SpellAbility sa : spells) {
+                if (sa.getAlternativeCost() == null) {
+                    plain++;
+                }
+            }
+            final java.util.Set<String> seen = new java.util.HashSet<>();
+            for (final SpellAbility sa : spells) {
+                final forge.game.cost.Cost adjusted = forge.game.cost.CostAdjustment.adjust(sa.getPayCosts(), sa, false);
+                if (adjusted == null) {
+                    continue;
+                }
+                final StringBuilder extra = new StringBuilder();
+                for (final forge.game.cost.CostPart part : adjusted.getCostParts()) {
+                    if (part instanceof forge.game.cost.CostPartMana) {
+                        continue;
+                    }
+                    if (extra.length() > 0) {
+                        extra.append(", ");
+                    }
+                    extra.append(part.toString());
+                }
+                final String mana = adjusted.getCostMana() == null ? "" : adjusted.getTotalMana().getSimpleString();
+                final String label;
+                if (sa.getAlternativeCost() != null) {
+                    label = sa.getAlternativeCost().name();
+                } else if (plain > 1 && sa.getCardState() != null) {
+                    label = sa.getCardState().getName();
+                } else {
+                    label = "";
+                }
+                if (!seen.add(label + "|" + mana + "|" + extra)) {
+                    continue;
+                }
+                final JsonObject o = new JsonObject();
+                o.addProperty("mana", mana);
+                if (!label.isEmpty()) {
+                    o.addProperty("alt", label);
+                }
+                if (extra.length() > 0) {
+                    o.addProperty("extra", extra.toString());
+                }
+                costs.add(o);
+            }
+        } catch (final RuntimeException e) {
+            return; // a cost the engine can't work out now: show none
+        }
+        if (!costs.isEmpty()) {
+            j.add("costs", costs);
+        }
+    }
+
     /** The mana ability the player clicked on a card's colour symbol, until their next action (-1: none). */
     private volatile int presetAbilityId = -1;
 
@@ -1429,6 +1498,10 @@ public final class BrowserSeat implements IRemote {
         if (cv.getZone() == ZoneType.Battlefield && me != null && cv.getController() != null && cv.getController().getId() == me.getId()
                 && getController() instanceof PlayerControllerHuman pch && pch.getGame() != null) {
             addManaOptions(j, pch.getGame().findById(cv.getId()));
+        }
+        if (me != null && (cv.getZone() == ZoneType.Hand || cv.getZone() == ZoneType.Graveyard || cv.getZone() == ZoneType.Exile
+                || cv.getZone() == ZoneType.Command) && getController() instanceof PlayerControllerHuman pch && pch.getGame() != null) {
+            addCastCosts(j, pch.getGame().findById(cv.getId()), me.getId());
         }
         j.addProperty("sick", cv.isSick());
         j.addProperty("damage", cv.getDamage());

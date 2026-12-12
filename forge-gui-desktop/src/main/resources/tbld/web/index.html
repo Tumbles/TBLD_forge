@@ -249,6 +249,19 @@
   .ms-W { background: #f6f1d6; } .ms-U { background: #a9d8f3; } .ms-B { background: #c3b8b5; } .ms-R { background: #f3a68c; }
   .ms-G { background: #9fd3ad; } .ms-C, .ms-N { background: #cfc8c4; }
 
+  /* What casting a card costs now, top right of the card while it is hovered: the normal cost, then each alternative below it */
+  .cost-tip { display: none; position: absolute; right: 3%; top: 3%; z-index: 8; flex-direction: column; align-items: flex-end; gap: 3px;
+    pointer-events: none; }
+  .card:hover > .cost-tip { display: flex; }
+  .cost-tip .ct-row { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; padding: 3px 5px; border-radius: 9px;
+    background: rgba(12, 14, 20, .82); box-shadow: 0 1px 4px rgba(0, 0, 0, .7); }
+  .cost-tip .ct-mana { display: flex; gap: 2px; justify-content: flex-end; flex-wrap: wrap; }
+  .cost-tip .ct-note { font-size: 10px; line-height: 1.1; color: #d6dbe8; text-align: right; max-width: 150px; }
+  .cost-tip .ct-note b { color: #fff; }
+  .ms.ms-gen { background: #cfc8c4; }
+  .ms.ms-hyb { background: linear-gradient(135deg, var(--h1) 50%, var(--h2) 50%); font-size: 7px; }
+  .ms.ms-phy { font-size: 12px; font-weight: 900; }
+
   /* The colours a permanent can make, on the card while it is hovered: a click on one activates the ability with that colour */
   .mana-pick { display: none; position: absolute; left: 3%; right: 3%; top: 50%; transform: translateY(-50%); z-index: 8;
     justify-content: center; align-items: center; flex-wrap: wrap; gap: 5px; }
@@ -820,6 +833,7 @@ function cardEl(c, ctx, extra = {}) {
     }
     d.append(mp);
   }
+  if (!c.hidden && c.costs && c.costs.length && ctx !== "stack") d.append(costTip(c.costs));
   if (ctx === "hand" && c.known) d.append(seenEye());
   if (ctx === "bf" && c.exiledCards && c.exiledCards.length) {
     d.classList.add("has-exiled");
@@ -1849,6 +1863,35 @@ function knownCardEl(c) {
   }
   return d;
 }
+/** One symbol of a mana cost written {2}, {W}, {X}, {W/U}, {W/P}, {2/W}: coloured circle for colours, grey for generic. */
+const COST_COLOR = { W: "#f6f1d6", U: "#a9d8f3", B: "#c3b8b5", R: "#f3a68c", G: "#9fd3ad", C: "#cfc8c4" };
+function costSym(tok) {
+  const t = tok.replace(/[{}]/g, "").toUpperCase();
+  if (MANA_GLYPH[t]) return manaSym(t);
+  const parts = t.split("/");
+  if (parts.length === 2 && parts[1] === "P" && COST_COLOR[parts[0]]) { const m = manaSym(parts[0]); m.classList.add("ms-phy"); m.querySelector("svg") && m.querySelector("svg").remove(); m.textContent = "\u03A6"; return m; }
+  if (parts.length === 2) {
+    const m = el("span", "ms ms-hyb", parts.join("/"));
+    m.style.setProperty("--h1", COST_COLOR[parts[0]] || "#cfc8c4");
+    m.style.setProperty("--h2", COST_COLOR[parts[1]] || "#cfc8c4");
+    return m;
+  }
+  return el("span", "ms ms-gen", t);
+}
+/** The cost overlay of a castable card: its cost now (the engine's, after reductions and taxes), then each alternative cost. */
+function costTip(costs) {
+  const tip = el("div", "cost-tip");
+  for (const c of costs) {
+    const row = el("div", "ct-row");
+    if (c.alt) row.append(el("div", "ct-note", c.alt));
+    const toks = (c.mana || "").match(/\{[^}]+\}/g) || [];
+    if (toks.length) { const m = el("div", "ct-mana"); for (const t of toks) m.append(costSym(t)); row.append(m); }
+    if (c.extra) row.append(el("div", "ct-note", c.extra));
+    tip.append(row);
+  }
+  return tip;
+}
+
 /** An effect (such as "can't gain life this turn"): the art of the card that made it. Hovering shows what it does. */
 function effectEl(c) {
   const d = el("div", "effect");
