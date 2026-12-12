@@ -139,6 +139,32 @@ public class TbldKnownHandCardsTest extends TbldCardTest {
     }
 
     @Test(timeOut = 60000)
+    public void aCardDrawnThroughTheOpponentsEffectIsFaceUpInYourHand() {
+        newGame();
+        hand("Woolly Thoctar", opp);
+        watchAsOpponent();
+        choices(me).targets = List.of(opp);
+        choices(opp).confirm = true;
+        game.getTracker().freeze();
+        enter("Rosy Oldwood", me);
+        forwarders.forEach(GameEventForwarder::flush);
+        final JsonObject state = seat.state();
+        game.getTracker().unfreeze();
+        int shown = 0;
+        for (final JsonElement p : state.getAsJsonArray("players")) {
+            final JsonObject o = p.getAsJsonObject();
+            if (o.get("id").getAsInt() == opp.getId()) {
+                for (final JsonElement c : o.getAsJsonArray("hand")) {
+                    shown++;
+                    AssertJUnit.assertFalse("hidden card in own hand: " + c, c.getAsJsonObject().has("hidden"));
+                    AssertJUnit.assertTrue("no picture: " + c, c.getAsJsonObject().has("img"));
+                }
+            }
+        }
+        AssertJUnit.assertEquals(2, shown);
+    }
+
+    @Test(timeOut = 60000)
     public void aCardRevealedFromTheHandIsKnownWithoutAPopup() {
         newGame();
         hand("Woolly Thoctar", me);

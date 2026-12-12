@@ -70,6 +70,28 @@ public class Tracker {
         delayedPropChanges.clear();
     }
 
+    /**
+     * Applies every queued change now, however deeply frozen the tracker is, and stays frozen. For a reader on the game
+     * thread that must see the current state in the middle of an effect, such as the TBLD web seat building the snapshot
+     * before it asks its player a question.
+     */
+    public void applyDelayedNow() {
+        if (delayedPropChanges.isEmpty()) {
+            return;
+        }
+        final int saved = freezeCounter;
+        freezeCounter = 0;
+        try {
+            final List<DelayedPropChange> changes = Lists.newArrayList(delayedPropChanges);
+            delayedPropChanges.clear();
+            for (final DelayedPropChange change : changes) {
+                change.object.set(change.prop, change.value);
+            }
+        } finally {
+            freezeCounter = saved;
+        }
+    }
+
     public void flush() {
         // unfreeze and refreeze the tracker in order to flush current pending properties
         if (!isFrozen()) {

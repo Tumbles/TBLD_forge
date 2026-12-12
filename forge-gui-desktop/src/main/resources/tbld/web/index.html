@@ -698,8 +698,13 @@ function chosenCardIds() { return new Set(chosenRefs().filter(o => o && o.card !
 function pickCardIds() { return new Set(selection ? selection.cards || [] : []); }
 /** The word shown on cards being chosen, taken from the prompt ("Discard a card" -> DISCARD). */
 function pickWord() {
-  const t = (document.getElementById("prompt").textContent || "").toLowerCase();
-  for (const w of ["discard", "exile", "sacrifice", "return", "reveal", "destroy", "tap", "untap", "put", "target", "attack", "block"]) if (t.includes(w)) return w.toUpperCase();
+  const WORDS = ["discard", "exile", "sacrifice", "return", "reveal", "destroy", "tap", "untap", "put", "target", "attack", "block"];
+  // The prompt first; a bare "Select a card from your hand" falls back to what the ability says (Corroded Hollow: "exiles a card")
+  const stackText = document.querySelector(".stack-item .si-text");
+  for (const src of [document.getElementById("prompt"), document.getElementById("about"), stackText]) {
+    const t = ((src && src.textContent) || "").toLowerCase();
+    for (const w of WORDS) if (t.includes(w)) return w.toUpperCase();
+  }
   return "CHOOSE";
 }
 function selectableCardIds() { return new Set(selection ? [...(selection.cards || []), ...(selection.actionable || [])] : []); }

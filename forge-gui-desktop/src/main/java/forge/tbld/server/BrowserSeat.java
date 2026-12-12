@@ -1873,8 +1873,14 @@ public final class BrowserSeat implements IRemote {
 
     /** The game state as this seat's player is allowed to see it. */
     private JsonObject snapshot() {
+        // Cards that arrived while the engine's view tracker was frozen (a draw made by the other player's effect, resolved
+        // inside a state-effects pass) still have their old zone and no face until it is flushed: they showed as face-down
+        // or "no picture" cards in your own hand (Brett, 2026-12-12)
         final JsonObject j = new JsonObject();
         final GameView gv = gui.getGameView();
+        if (gv != null && gv.getTracker() != null) {
+            gv.getTracker().applyDelayedNow();
+        }
         final PlayerView me = player;
         j.addProperty("me", me == null ? -1 : me.getId());
         if (gv == null) {
