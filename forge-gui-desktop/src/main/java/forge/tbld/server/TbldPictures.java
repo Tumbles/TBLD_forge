@@ -74,7 +74,7 @@ public final class TbldPictures {
     }
 
     /** One of Brett's tokens from {@code res/tbld/pool/tokens.txt}: "Merfolk4" is version 4 of "Merfolk". */
-    private record PoolToken(String name, String base, int number, String pt, String colors) {
+    private record PoolToken(String name, String base, int number, String pt, String colors, java.util.Set<String> related) {
     }
 
     private static volatile List<PoolToken> poolTokens;
@@ -97,7 +97,7 @@ public final class TbldPictures {
                         final Matcher m = VERSION.matcher(name);
                         m.matches();
                         result.add(new PoolToken(name, m.group(1), m.group(2).isEmpty() ? 0 : Integer.parseInt(m.group(2)),
-                                fields.getOrDefault("pt", ""), sortedColors(fields.getOrDefault("color", ""))));
+                                fields.getOrDefault("pt", ""), sortedColors(fields.getOrDefault("color", "")), relatedCards(fields.get("related"))));
                     }
                     name = line.substring(1, line.length() - 1);
                     fields.clear();
@@ -128,11 +128,44 @@ public final class TbldPictures {
      * version.
      */
     public static String tokenUrlFor(final String name, final String pt, final String colors) {
+        return tokenUrlFor(name, pt, colors, null);
+    }
+
+    /** A card name reduced to letters and digits, so "Hand // Mouth" and "Hand_Mouth" match. */
+    private static String key(final String cardName) {
+        return cardName.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
+    }
+
+    private static java.util.Set<String> relatedCards(final String related) {
+        final java.util.Set<String> result = new java.util.HashSet<>();
+        if (related != null) {
+            for (final String r : related.split("\\|")) {
+                result.add(key(r));
+            }
+        }
+        return result;
+    }
+
+    /**
+     * As {@link #tokenUrlFor(String, String, String)}, but a token whose "related" cards in the pool
+     * include {@code sourceCard} (the card that made the token) is preferred, so each card shows
+     * its own art of a shared token such as Food (Brett, 2026-12-12).
+     */
+    public static String tokenUrlFor(final String name, final String pt, final String colors, final String sourceCard) {
+        final String sourceKey = sourceCard == null ? null : key(sourceCard);
         final String base = name.endsWith(" Token") ? name.substring(0, name.length() - " Token".length()) : name;
         final String wanted = sortedColors(colors == null ? "" : colors);
         PoolToken best = null;
         for (final PoolToken t : poolTokens()) {
             if (!t.base().equalsIgnoreCase(base) || !t.colors().equals(wanted) || urlFor(t.name(), 0) == null) {
+                continue;
+            }
+            if (sourceKey != null && t.related().contains(sourceKey)
+                    && (best == null || !best.related().contains(sourceKey) || t.pt().equals(pt == null ? "" : pt) && !best.pt().equals(pt == null ? "" : pt))) {
+                best = t;
+                continue;
+            }
+            if (best != null && sourceKey != null && best.related().contains(sourceKey)) {
                 continue;
             }
             if (best == null || t.pt().equals(pt == null ? "" : pt) && !best.pt().equals(pt == null ? "" : pt)) {

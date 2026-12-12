@@ -1629,6 +1629,20 @@ public final class BrowserSeat implements IRemote {
             return j;
         }
         addFace(j, cv);
+        // A token shows the art assigned to the card that made it (Food: each card has its own Food picture)
+        if (cv.isToken() && !cv.isFaceDown() && getController() instanceof PlayerControllerHuman pch && pch.getGame() != null) {
+            final Card tokenCard = pch.getGame().findById(cv.getId());
+            final SpellAbility spawned = tokenCard == null ? null : tokenCard.getTokenSpawningAbility();
+            final Card maker = spawned == null ? null : spawned.getHostCard();
+            final CardStateView ts = cv.getCurrentState();
+            if (maker != null && ts != null) {
+                final String own = TbldPictures.tokenUrlFor(ts.getName(), ts.isCreature() ? ts.getPower() + "/" + ts.getToughness() : null,
+                        colors(ts), maker.getName());
+                if (own != null) {
+                    j.addProperty("img", own);
+                }
+            }
+        }
         // A permanent that is a copy of another card says what it copies (the client marks it a clone)
         if ((cv.isCloned() || cv.isToken()) && cv.getZone() == ZoneType.Battlefield && getController() instanceof PlayerControllerHuman pch
                 && pch.getGame() != null) {

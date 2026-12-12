@@ -149,6 +149,9 @@ public class TbldTestDecksTest extends AITest {
         AssertJUnit.assertEquals("/pics/TBLD%20Merfolk.jpg", TbldPictures.tokenUrlFor("Merfolk Token", "1/1", "U"));
         AssertJUnit.assertEquals("a pumped token keeps its picture", "/pics/TBLD%20Merfolk.jpg", TbldPictures.tokenUrlFor("Merfolk Token", "3/3", "U"));
         AssertJUnit.assertEquals("/pics/TBLD%20Blood.jpg", TbldPictures.tokenUrlFor("Blood Token", null, ""));
+        AssertJUnit.assertEquals("a token made by a card shows the art assigned to that card", "/pics/TBLD%20Food3.jpg",
+                TbldPictures.tokenUrlFor("Food Token", null, "", "Cannibals Supper"));
+        AssertJUnit.assertEquals("/pics/TBLD%20Food.jpg", TbldPictures.tokenUrlFor("Food Token", null, "", "Some Unrelated Card"));
         AssertJUnit.assertNull("a token of other colors", TbldPictures.tokenUrlFor("Merfolk Token", "1/1", "G"));
     }
 
