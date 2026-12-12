@@ -782,7 +782,10 @@ function cardEl(c, ctx, extra = {}) {
   // Mana symbols only while a mana ability can be used: while this player has priority or is paying a cost (the server says so in
   // manaOk), not while choosing targets or answering another question
   const manaNow = !!(c.mana && selection && selection.manaOk);
-  const key = JSON.stringify([c, chosen, selectable, extra.noClick || false, manaNow]);
+  // Cards held by this one (exiled with it, or castable from exile) are drawn inside it, so whether each is playable is part of its look
+  const sel = selectableCardIds();
+  const heldLit = (c.exiledCards || []).map(x => sel.has(x.id));
+  const key = JSON.stringify([c, chosen, selectable, extra.noClick || false, manaNow, heldLit]);
   const cacheKey = ctx + ":" + c.id;
   const cached = ctx ? cardCache.get(cacheKey) : null;
   if (cached && cached.key === key) return cached.el;

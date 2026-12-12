@@ -1581,7 +1581,9 @@ public class ChangeZoneEffect extends SpellAbilityEffect {
                 }
             }
 
-            if (((!ZoneType.Battlefield.equals(destination) && !changeType.isEmpty() && !defined && !changeType.equals("Card"))
+            // TBLD: cards that were on the battlefield, in a graveyard, in exile or on the stack were already public: nothing to show (Eradicator)
+            final boolean cameFromPublicZones = !origin.isEmpty() && origin.stream().noneMatch(z -> z.isHidden());
+            if (!cameFromPublicZones && ((!ZoneType.Battlefield.equals(destination) && !changeType.isEmpty() && !defined && !changeType.equals("Card"))
                     || (sa.hasParam("Reveal") && !movedCards.isEmpty())) && !sa.hasParam("NoReveal")) {
                 game.getAction().reveal(movedCards, player);
             }

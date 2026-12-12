@@ -2,10 +2,10 @@ Name:Bazaar of Urshad
 ManaCost:no cost
 Types:Land
 A:AB$ Draw | Cost$ T | NumCards$ 2 | SubAbility$ DBDiscard | SpellDescription$ Draw two cards, then discard three cards. If you discarded three land cards this way, exile them, then sacrifice this and create three Treasure tokens.
-SVar:DBDiscard:DB$ Discard | Defined$ You | NumCards$ 3 | Mode$ TgtChoose | RememberDiscarded$ True | SubAbility$ DBExile
-SVar:DBExile:DB$ ChangeZoneAll | ChangeType$ Card.IsRemembered | Origin$ Graveyard | Destination$ Exile | ConditionCheckSVar$ X | ConditionSVarCompare$ EQ3 | SubAbility$ DBSac
-SVar:DBSac:DB$ Sacrifice | Defined$ Self | SacValid$ Self | ConditionCheckSVar$ Y | ConditionSVarCompare$ EQ3 | SubAbility$ DBTreasure
-SVar:DBTreasure:DB$ Token | TokenAmount$ 3 | TokenScript$ c_a_treasure_sac | TokenOwner$ You | ConditionCheckSVar$ Y | ConditionSVarCompare$ EQ3 | SubAbility$ DBCleanup
+SVar:DBDiscard:DB$ Discard | Defined$ You | NumCards$ 3 | Mode$ TgtChoose | RememberDiscarded$ True | SubAbility$ DBExile | StackDescription$ {p:You} discards three cards. If {p:You} discarded three land cards this way, exile them, then sacrifice CARDNAME and create three Treasure tokens.
+SVar:DBExile:DB$ ChangeZoneAll | ChangeType$ Card.IsRemembered | Origin$ Graveyard | Destination$ Exile | ConditionCheckSVar$ X | ConditionSVarCompare$ EQ3 | StackDescription$ None | SubAbility$ DBSac
+SVar:DBSac:DB$ Sacrifice | Defined$ Self | SacValid$ Self | ConditionCheckSVar$ Y | ConditionSVarCompare$ EQ3 | StackDescription$ None | SubAbility$ DBTreasure
+SVar:DBTreasure:DB$ Token | TokenAmount$ 3 | TokenScript$ c_a_treasure_sac | TokenOwner$ You | ConditionCheckSVar$ Y | ConditionSVarCompare$ EQ3 | StackDescription$ None | SubAbility$ DBCleanup
 SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
 SVar:X:Count$ValidGraveyard Land.IsRemembered
 SVar:Y:Count$ValidExile Land.IsRemembered

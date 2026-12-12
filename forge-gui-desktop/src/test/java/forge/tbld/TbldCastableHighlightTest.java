@@ -90,4 +90,14 @@ public class TbldCastableHighlightTest extends TbldCardTest {
         creature("Carrion Feeder", opp);
         AssertJUnit.assertTrue("a creature to target", highlighted(me, inquiry));
     }
+
+    /** Cards the opponent owns in exile that Emrakul lets its controller cast are highlighted like castable hand cards (Brett, 2026-12-12). */
+    @Test
+    public void opponentsExiledCardsCastableThroughEmrakulAreHighlighted() {
+        newGame();
+        creature("Emrakul Unfathomable Will", me);
+        final Card bird = addCardToZone("Ornithopter", opp, forge.game.zone.ZoneType.Exile);
+        game.getAction().checkStaticAbilities();
+        AssertJUnit.assertTrue("castable from exile for free", highlighted(me, bird));
+    }
 }
