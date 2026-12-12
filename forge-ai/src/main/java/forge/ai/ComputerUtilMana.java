@@ -2606,6 +2606,12 @@ public class ComputerUtilMana {
         return player.getLife() - lifeAlreadySpent - lifeCost >= minimumLife;
     }
 
+    /** Whether the cost has only tap, untap and mana parts. */
+    private static boolean costIsOnlyTapping(final Cost cost) {
+        return cost.getCostParts().stream().allMatch(p -> p instanceof forge.game.cost.CostTap || p instanceof forge.game.cost.CostUntap
+                || p instanceof forge.game.cost.CostTapType || p instanceof forge.game.cost.CostUntapType || p instanceof forge.game.cost.CostPartMana);
+    }
+
     /**
      * <p>
      * getAIPlayableMana.
@@ -2613,12 +2619,6 @@ public class ComputerUtilMana {
      *
      * @return a {@link java.util.List} object.
      */
-    /** Whether the cost discards a card or exiles one from the hand. */
-    private static boolean costsCardsFromHand(final Cost cost) {
-        return cost.getCostParts().stream().anyMatch(p -> p instanceof forge.game.cost.CostDiscard
-                || (p instanceof forge.game.cost.CostExile && ((forge.game.cost.CostExile) p).getFrom().contains(ZoneType.Hand)));
-    }
-
     public static List<SpellAbility> getAIPlayableMana(Card c) {
         final List<SpellAbility> res = new ArrayList<>();
         for (final SpellAbility a : c.getManaAbilities()) {
@@ -2633,13 +2633,9 @@ public class ComputerUtilMana {
                 continue;
             }
 
-            // TBLD: a person's Auto button never uses a mana ability whose cost sacrifices a permanent (Treasure, Outpost Treefort), like the Player Two emblem
-            if (SPARE_PERSONS_EMBLEMS.get()
-                    && cost.getCostParts().stream().anyMatch(p -> p instanceof forge.game.cost.CostSacrifice)) {
-                continue;
-            }
-            // TBLD: nor one whose cost discards or exiles cards from the hand (Mox Bismuth, a Spirit Guide); only the player picks those
-            if (SPARE_PERSONS_EMBLEMS.get() && costsCardsFromHand(cost)) {
+            // TBLD: a person's Auto button only uses a mana ability whose cost is tapping or untapping (and mana for a filter):
+            // never one that sacrifices, pays life or energy, removes counters, or discards or exiles cards (Treasure, Mox Bismuth, a pain land)
+            if (SPARE_PERSONS_EMBLEMS.get() && !costIsOnlyTapping(cost)) {
                 continue;
             }
             if (a.getRestrictions() != null && a.getRestrictions().isInstantSpeed()) {

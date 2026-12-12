@@ -195,6 +195,103 @@ public class TbldExileMarksTest extends TbldCardTest {
         AssertJUnit.assertEquals("Tribunal Hierarch Exile /pics/TBLD%20Tribunal%20Hierarch%20Exile.jpg", holderOf(ExileMarks.of(exiled)));
     }
 
+    /**
+     * Cards exiled until a permanent leaves play are shown with that permanent, like Emrakul's (Brett, 2026-12-12: Armistice
+     * Angel). They go back when it leaves, so nothing is left to show.
+     */
+    @Test
+    public void cardsExiledUntilAPermanentLeavesPlayAreAttachedToIt() {
+        newGame();
+        final Card mine = creature("Woolly Thoctar", me);
+        final Card theirs = creature("Woolly Thoctar", opp);
+        final Card angel = enter("Armistice Angel", me);
+        AssertJUnit.assertTrue("not exiled: " + mine, mine.isInZone(ZoneType.Exile) || me.getCardsIn(ZoneType.Exile).size() == 1);
+        final Card exiledMine = me.getCardsIn(ZoneType.Exile).getFirst();
+        final Card exiledTheirs = opp.getCardsIn(ZoneType.Exile).getFirst();
+        for (final Card c : List.of(exiledMine, exiledTheirs)) {
+            AssertJUnit.assertNotNull(c + " is not attached to the Angel", ExileMarks.host(c));
+            AssertJUnit.assertEquals(angel.getId(), ExileMarks.host(c).getId());
+            AssertJUnit.assertTrue("not marked: " + ExileMarks.of(c), has(ExileMarks.of(c), "exiledwith", "returns when Armistice Angel leaves play"));
+            AssertJUnit.assertNull("also held by a holder card", holderOf(ExileMarks.of(c)));
+        }
+        kill(angel);
+        AssertJUnit.assertEquals("they didn't come back", 0, me.getCardsIn(ZoneType.Exile).size() + opp.getCardsIn(ZoneType.Exile).size());
+    }
+
+    @Test
+    public void aCardBanishingLightHoldsIsAttachedToIt() {
+        newGame();
+        final Card target = creature("Woolly Thoctar", opp);
+        choices(me).targets = List.of(target);
+        final Card light = enter("Banishing Light", me);
+        final Card exiled = opp.getCardsIn(ZoneType.Exile).getFirst();
+        AssertJUnit.assertNotNull("not attached to Banishing Light", ExileMarks.host(exiled));
+        AssertJUnit.assertEquals(light.getId(), ExileMarks.host(exiled).getId());
+    }
+
+    /** A card a permanent searched up face down and keeps for later (Blossoming Heath) is attached to it. */
+    @Test
+    public void aCardAPermanentKeepsFaceDownForLaterIsAttachedToIt() {
+        newGame();
+        library(me, "Plains", "Woolly Thoctar");
+        final Card heath = enter("Blossoming Heath", me);
+        final forge.game.card.CardCollectionView exile = me.getCardsIn(ZoneType.Exile);
+        AssertJUnit.assertEquals("nothing was exiled: " + exile, 1, exile.size());
+        AssertJUnit.assertNotNull("not attached to the Heath", ExileMarks.host(exile.getFirst()));
+        AssertJUnit.assertEquals(heath.getId(), ExileMarks.host(exile.getFirst()).getId());
+    }
+
+    /** Cards exiled with a counter that a permanent looks for (Zurgo's horde counters, Karn's silver ones) are attached to it. */
+    @Test
+    public void cardsExiledWithACounterAPermanentLooksForAreAttachedToIt() {
+        newGame();
+        final Card zurgo = enter("Zurgo Iron-Willed Khan", me);
+        final Card karn = enter("Karn Solemn Voyager", me);
+        final Card horde = addCardToZone("Woolly Thoctar", me, ZoneType.Exile);
+        horde.addCounterInternal(forge.game.card.CounterType.getType("HORDE"), 1, me, false, null, null);
+        final Card silver = addCardToZone("Plains", me, ZoneType.Exile);
+        silver.addCounterInternal(forge.game.card.CounterType.getType("SILVER"), 1, me, false, null, null);
+        final Card plain = addCardToZone("Woolly Thoctar", me, ZoneType.Exile);
+        AssertJUnit.assertEquals(zurgo.getId(), ExileMarks.host(horde).getId());
+        AssertJUnit.assertEquals(karn.getId(), ExileMarks.host(silver).getId());
+        AssertJUnit.assertNull(ExileMarks.host(plain));
+    }
+
+    /** A card played from exile by a permanent's effect is attached to that permanent (Thief of Sanity's; Abbot of Keral Keep's). */
+    @Test
+    public void aCardAPermanentLetsYouPlayFromExileIsAttachedToIt() {
+        newGame();
+        library(me, "Plains");
+        final Card abbot = enter("Abbot of Keral Keep", me);
+        final forge.game.card.CardCollectionView exile = me.getCardsIn(ZoneType.Exile);
+        AssertJUnit.assertEquals("nothing was exiled: " + exile, 1, exile.size());
+        AssertJUnit.assertNotNull("not attached to the Abbot", ExileMarks.host(exile.getFirst()));
+        AssertJUnit.assertEquals(abbot.getId(), ExileMarks.host(exile.getFirst()).getId());
+    }
+
+    /** Higure's face-down card stays usable when Higure is gone, so it is held by a holder then (Brett, 2026-12-12). */
+    @Test
+    public void aNinjutsuCardInExileIsHeldByHigureOrElseItsHolder() {
+        newGame();
+        final Card higure = enter("Higure the Still Wind", me);
+        final Card ninja = addCardToZone("Woolly Thoctar", me, ZoneType.Exile);
+        ninja.setExiledWith(higure);
+        ninja.setNinjutsuFromExile(true);
+        AssertJUnit.assertEquals(higure.getId(), ExileMarks.host(ninja).getId());
+        AssertJUnit.assertTrue(holderOf(ExileMarks.of(ninja)).startsWith("Ninjutsu Cards"));
+        kill(higure);
+        AssertJUnit.assertNull(ExileMarks.host(ninja));
+        AssertJUnit.assertTrue(holderOf(ExileMarks.of(ninja)).startsWith("Ninjutsu Cards"));
+    }
+
+    /** An exiled Grail is a step to winning the game, so it has a holder too. */
+    @Test
+    public void anExiledGrailHasAHolder() {
+        newGame();
+        final Card grail = addCardToZone("The Grail", me, ZoneType.Exile);
+        AssertJUnit.assertTrue(holderOf(ExileMarks.of(grail)).startsWith("The Grail Exile"));
+    }
+
     /** The Auto button never sacrifices Outpost Treefort for its mana (Brett, 2026-12-01). */
     @Test
     public void autoPaymentDoesNotUseTheTreeforttSacrificeAbility() {
@@ -223,5 +320,20 @@ public class TbldExileMarksTest extends TbldCardTest {
         final Card mox = addCardToZone("Mox Bismuth", me, ZoneType.Battlefield);
         AssertJUnit.assertEquals(1, forge.ai.ComputerUtilMana.getAIPlayableMana(mox).size());
         AssertJUnit.assertTrue(forge.ai.ComputerUtilMana.sparingPersonsEmblems(() -> forge.ai.ComputerUtilMana.getAIPlayableMana(mox)).isEmpty());
+    }
+
+    /** Auto keeps only mana abilities that just tap: not life, energy, counters (2026-12-12). */
+    @Test
+    public void autoPaymentKeepsOnlyTapOnlyManaAbilities() {
+        newGame();
+        for (final String name : new String[] { "Crumbling Copse", "Aether Hub", "Calciform Pools" }) {
+            final Card c = addCardToZone(name, me, ZoneType.Battlefield);
+            final java.util.List<forge.game.spellability.SpellAbility> kept = forge.ai.ComputerUtilMana.sparingPersonsEmblems(() -> forge.ai.ComputerUtilMana.getAIPlayableMana(c));
+            AssertJUnit.assertFalse(name, kept.isEmpty() && name.equals("Aether Hub"));
+            AssertJUnit.assertTrue(name, kept.size() < forge.ai.ComputerUtilMana.getAIPlayableMana(c).size());
+            for (final forge.game.spellability.SpellAbility a : kept) {
+                AssertJUnit.assertEquals(name, 1, a.getPayCosts().getCostParts().size());
+            }
+        }
     }
 }
