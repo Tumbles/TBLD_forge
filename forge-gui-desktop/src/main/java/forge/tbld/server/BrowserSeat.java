@@ -303,6 +303,15 @@ public final class BrowserSeat implements IRemote {
             if (playable.isEmpty()) {
                 return null;
             }
+            final int preset = presetAbilityId;
+            if (preset >= 0) {
+                for (final SpellAbilityView sav : playable) {
+                    if (sav.getId() == preset) {
+                        presetAbilityId = -1;
+                        return sav;
+                    }
+                }
+            }
             if (playable.size() == 1 && !playable.get(0).promptIfOnlyPossibleAbility()) {
                 return playable.get(0);
             }
@@ -320,6 +329,17 @@ public final class BrowserSeat implements IRemote {
                 }
             }
             return new ArrayList<>();
+        }
+        if (presetAbilityId >= 0 && g.getMethod() == ProtocolMethod.getChoices) {
+            // "Choose a mana ability" while paying: the one whose colour symbol was clicked
+            for (final Object o : asList(g.getObjects()[3])) {
+                if (o instanceof SpellAbilityView sav && sav.getId() == presetAbilityId) {
+                    presetAbilityId = -1;
+                    final List<Object> answer = new ArrayList<>();
+                    answer.add(sav);
+                    return answer;
+                }
+            }
         }
         final Object auto = autoAnswer(g);
         if (auto != null || AUTO_ANSWERED.contains(g.getMethod())) {
@@ -863,6 +883,10 @@ public final class BrowserSeat implements IRemote {
         }
         final String m = msg.get("m").getAsString();
         final int id = msg.has("id") ? msg.get("id").getAsInt() : -1;
+        presetAbilityId = -1;
+        if (controller instanceof PlayerControllerHuman pch) {
+            pch.presetManaChoice(-1, (byte) 0);
+        }
         switch (m) {
             case "ok" -> controller.selectButtonOk();
             case "cancel" -> controller.selectButtonCancel();
@@ -885,6 +909,17 @@ public final class BrowserSeat implements IRemote {
                 }
             }
             case "mana" -> controller.useMana((byte) id);
+            case "manaPick" -> {
+                // A colour symbol on a permanent: activate that mana ability and make its colour choice in one click
+                final CardView cv = visibleCards.get(id);
+                if (cv != null) {
+                    presetAbilityId = msg.get("sa").getAsInt();
+                    if (controller instanceof PlayerControllerHuman pch) {
+                        pch.presetManaChoice(id, MagicColor.fromName(msg.get("c").getAsString()));
+                    }
+                    controller.selectCard(cv, null, LEFT_CLICK);
+                }
+            }
             case "yieldAll" -> {
                 // "Yield all": pass priority for the rest of the turn (End Turn turns it on too); id 0 stops yielding.
                 // Turning it on while the player holds priority passes it now.
@@ -1295,6 +1330,39 @@ public final class BrowserSeat implements IRemote {
         return cardJson(cv, combat, seen, false);
     }
 
+    /**
+     * What a permanent can make: one entry per (mana ability, colour), so the client can show each colour on the card and a
+     * click on it activates that ability with that colour. Only when there is more than one option; a source with a single
+     * one keeps the plain click.
+     */
+    private static void addManaOptions(final JsonObject j, final Card card) {
+        if (card == null) {
+            return;
+        }
+        final JsonArray opts = new JsonArray();
+        for (final SpellAbility sa : card.getManaAbilities()) {
+            if (sa.getManaPart() == null || !sa.canPlay()) {
+                continue;
+            }
+            final String cost = sa.getPayCosts() == null ? "" : sa.getPayCosts().toSimpleString();
+            for (final String c : new String[] {"W", "U", "B", "R", "G", "C"}) {
+                if (sa.canProduce(c)) {
+                    final JsonObject o = new JsonObject();
+                    o.addProperty("sa", sa.getId());
+                    o.addProperty("c", c);
+                    o.addProperty("cost", cost);
+                    opts.add(o);
+                }
+            }
+        }
+        if (opts.size() > 1) {
+            j.add("mana", opts);
+        }
+    }
+
+    /** The mana ability the player clicked on a card's colour symbol, until their next action (-1: none). */
+    private volatile int presetAbilityId = -1;
+
     /** A card in exile linked to a permanent ("exiled with" Lazav) says which: the client shows it small behind that permanent. */
     private static void addExiledWith(final JsonObject j, final Card host) {
         if (host != null) {
@@ -1347,6 +1415,10 @@ public final class BrowserSeat implements IRemote {
             addExiledWith(j, ExileMarks.host(found));
         }
         j.addProperty("tapped", cv.isTapped());
+        if (cv.getZone() == ZoneType.Battlefield && me != null && cv.getController() != null && cv.getController().getId() == me.getId()
+                && getController() instanceof PlayerControllerHuman pch && pch.getGame() != null) {
+            addManaOptions(j, pch.getGame().findById(cv.getId()));
+        }
         j.addProperty("sick", cv.isSick());
         j.addProperty("damage", cv.getDamage());
         j.addProperty("faceDown", cv.isFaceDown());

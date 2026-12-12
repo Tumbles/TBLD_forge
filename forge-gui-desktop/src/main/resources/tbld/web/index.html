@@ -246,6 +246,16 @@
   .ms-W { background: #f6f1d6; } .ms-U { background: #a9d8f3; } .ms-B { background: #c3b8b5; } .ms-R { background: #f3a68c; }
   .ms-G { background: #9fd3ad; } .ms-C, .ms-N { background: #cfc8c4; }
 
+  /* The colours a permanent can make, on the card while it is hovered: a click on one activates the ability with that colour */
+  .mana-pick { display: none; position: absolute; left: 3%; right: 3%; top: 50%; transform: translateY(-50%); z-index: 8;
+    justify-content: center; align-items: center; flex-wrap: wrap; gap: 5px; }
+  .card:hover > .mana-pick { display: flex; }
+  .mana-pick .ms { width: 28px; height: 28px; font-size: 14px; cursor: pointer; border: 2px solid rgba(0, 0, 0, .55);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, .8); }
+  .mana-pick .ms:hover { transform: scale(1.18); border-color: #fff; }
+  .mana-pick .ms.paid::after { content: ""; position: absolute; right: -3px; top: -3px; width: 9px; height: 9px; border-radius: 50%;
+    background: #e0526a; border: 1px solid #fff; }
+
   /* ---- attachments and land stacks ---- */
   .attach-group { position: relative; display: flex; flex: none; }
   .attach-group > .card.attached { margin-right: calc(var(--ch) * -.55); z-index: 0; }
@@ -778,6 +788,19 @@ function cardEl(c, ctx, extra = {}) {
     for (const [cls, text, full] of statusTags(c)) { const t = el("span", "tag " + cls, text); t.title = full; tags.append(t); }
     if (c.tapped) tags.append(el("span", "tag tapped-tag", "tapped"));
     d.append(tags);
+  }
+  if (ctx === "bf" && !c.hidden && c.mana && c.mana.length > 1) {
+    // One symbol for each colour a mana ability can make (a dot marks one that costs more than tapping)
+    const mp = el("div", "mana-pick");
+    for (const o of c.mana) {
+      const b = el("span", "ms ms-" + o.c, o.c);
+      const extra = o.cost && !/^\{?T\}?$/.test(o.cost);
+      if (extra) b.classList.add("paid");
+      b.title = "Tap for " + o.c + (extra ? " (" + o.cost + ")" : "");
+      b.onclick = e => { e.stopPropagation(); send({ t: "act", m: "manaPick", id: c.id, sa: o.sa, c: o.c }); };
+      mp.append(b);
+    }
+    d.append(mp);
   }
   if (ctx === "hand" && c.known) d.append(seenEye());
   if (ctx === "bf" && c.exiledCards && c.exiledCards.length) {

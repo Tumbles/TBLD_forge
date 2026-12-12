@@ -39,17 +39,19 @@ final class ExileMarks {
      * Its picture is Brett's token of that name in {@code tokens.txt} and {@code res/tbld/pics}; until a kind has one, the
      * client shows the holder as the plain no-picture placeholder with its name.
      */
-    static final java.util.Map<String, String> HOLDERS = java.util.Map.of(
-            "uploaded", "Uploaded Cards",
-            "journeyed", "Journeyed Cards",
-            "adventure", "On An Adventure",
-            "plotted", "Plotted Cards",
-            "foretold", "Foretell Cards",
-            "rebound", "Rebounding Cards",
-            "suspended", "Suspended Cards",
-            "delayed", "Temporarily Exiled",
-            "hierarch", "Tribunal Hierarch Exile",
-            "mayplay", "Playable from Exile");
+    static final java.util.Map<String, String> HOLDERS = java.util.Map.ofEntries(
+            java.util.Map.entry("uploaded", "Uploaded Cards"),
+            java.util.Map.entry("journeyed", "Journeyed Cards"),
+            java.util.Map.entry("adventure", "On An Adventure"),
+            java.util.Map.entry("plotted", "Plotted Cards"),
+            java.util.Map.entry("foretold", "Foretell Cards"),
+            java.util.Map.entry("rebound", "Rebounding Cards"),
+            java.util.Map.entry("suspended", "Suspended Cards"),
+            java.util.Map.entry("delayed", "Temporarily Exiled"),
+            java.util.Map.entry("hierarch", "Tribunal Hierarch Exile"),
+            java.util.Map.entry("ninjutsu", "Ninjutsu Cards"),
+            java.util.Map.entry("grail", "The Grail Exile"),
+            java.util.Map.entry("mayplay", "Playable from Exile"));
 
     /**
      * What anyone may know about a face-down card in exile they may not look at: that it is foretold (public information), not
@@ -95,6 +97,13 @@ final class ExileMarks {
         if (card.hasSuspend()) {
             add(marks, "suspended", "Suspended with " + card.getCounters(CounterEnumType.TIME) + " time counter(s): it is cast when the last one is removed");
         }
+        if (card.isNinjutsuFromExile()) {
+            add(marks, "ninjutsu", "Exiled face down: its owner may activate its ninjutsu abilities as if it were in their hand");
+        }
+        // The Grail: three of them in exile win the game at their owner's upkeep
+        if ("The Grail".equals(card.getName()) && marks.isEmpty()) {
+            add(marks, "grail", "If you own three exiled cards named The Grail, you win the game at your upkeep");
+        }
         if (card.isOnAdventure()) {
             add(marks, "adventure", "On an adventure: you may cast it later as the creature");
         } else if (marks.isEmpty() && !card.getMayPlay().isEmpty()) {
@@ -104,7 +113,9 @@ final class ExileMarks {
         // a Hostage Taker). Exiled by a spell that is gone, or by the Player One emblem, is exiled like any other card (Brett, 2026-11-28).
         final Card host = host(card);
         if (marks.isEmpty() && host != null) {
-            add(marks, "exiledwith", "Exiled with " + host.getName());
+            add(marks, "exiledwith", host.getUntilLeavesBattlefield().contains(card)
+                    ? "Exiled by " + host.getName() + ": it returns when " + host.getName() + " leaves play"
+                    : "Exiled with " + host.getName());
         }
         return marks;
     }
@@ -133,21 +144,105 @@ final class ExileMarks {
                 return with;
             }
         }
+        final Card hostsIt = hostRemembering(card);
+        if (hostsIt != null) {
+            return hostsIt;
+        }
         // A permanent whose delayed trigger will bring the card back ("return it at the beginning of the next end step") holds it
         for (final Trigger t : card.getGame().getTriggerHandler().getDelayedTriggersRemembering(card)) {
-            final Card source = t.getHostCard() == null ? null : card.getGame().findById(t.getHostCard().getId());
-            if (source != null && source.isInPlay() && !source.isEmblem() && !source.equals(card)) {
+            final Card source = inPlay(card, t.getHostCard());
+            if (source != null) {
                 return source;
             }
         }
-        // A permanent that lets its controller cast the card from exile (Emrakul's) stands for it there, whoever exiled it
+        // A permanent that lets its controller play the card from exile (Emrakul's) stands for it there, whoever exiled it; so does
+        // the permanent behind an effect that grants it ("for as long as it remains exiled": Thief of Sanity)
         for (final forge.game.staticability.StaticAbility sta : card.getMayPlay().keySet()) {
-            final Card source = sta.getHostCard() == null ? null : card.getGame().findById(sta.getHostCard().getId());
-            if (source != null && source.isInPlay() && !source.isEmblem() && !source.equals(card)) {
+            final Card source = inPlay(card, sta.getHostCard());
+            if (source != null) {
                 return source;
+            }
+            final Card behind = effectSourceInPlay(card, sta.getHostCard());
+            if (behind != null) {
+                return behind;
+            }
+        }
+        // An effect that remembers the card to bring it back or act on it later: the permanent that made it (not Tribunal Hierarch,
+        // which has its own holder)
+        final Card effect = rememberingEffect(card);
+        if (effect != null) {
+            final Card behind = effectSourceInPlay(card, effect);
+            if (behind != null) {
+                return behind;
             }
         }
         return null;
+    }
+
+    private static Card inPlay(final Card card, final Card maybe) {
+        final Card source = maybe == null ? null : card.getGame().findById(maybe.getId());
+        return source != null && source.isInPlay() && !source.isEmblem() && !source.equals(card) ? source : null;
+    }
+
+    /** The permanent in play that made this effect, or null (an effect of a spell that is gone, or of Tribunal Hierarch). */
+    private static Card effectSourceInPlay(final Card card, final Card effect) {
+        if (effect == null || !effect.isImmutable() || effect.isEmblem() || effect.getEffectSource() == null) {
+            return null;
+        }
+        final Card source = inPlay(card, effect.getEffectSource());
+        return source == null || "Tribunal Hierarch".equals(source.getName()) ? null : source;
+    }
+
+    /**
+     * A permanent in play that is holding this exiled card by its own bookkeeping: it exiled the card until it leaves play
+     * (Armistice Angel, Banishing Light), remembers or imprints it (Blossoming Heath's face-down card, Isochron Scepter), or counts
+     * it by a counter it carries (Zurgo's horde counters, Karn's silver counters). Null if there is none.
+     */
+    private static Card hostRemembering(final Card card) {
+        final java.util.List<String> counters = new java.util.ArrayList<>();
+        for (final forge.game.card.CounterType ct : card.getCounters().elementSet()) {
+            if (card.getCounters(ct) > 0 && !ct.is(CounterEnumType.TIME)) {
+                counters.add("_" + ct.getName().toLowerCase(java.util.Locale.ROOT));
+            }
+        }
+        Card byCounter = null;
+        for (final Card perm : card.getGame().getCardsIn(ZoneType.Battlefield)) {
+            if (perm.isEmblem() || perm.equals(card)) {
+                continue;
+            }
+            if (perm.getUntilLeavesBattlefield().contains(card) || perm.isRemembered(card) || perm.getImprintedCards().contains(card)) {
+                return perm;
+            }
+            if (byCounter == null && !counters.isEmpty() && mentionsCounter(perm, counters)
+                    && (perm.getController().equals(card.getOwner()) || perm.getOwner().equals(card.getOwner()))) {
+                byCounter = perm;
+            }
+        }
+        return byCounter;
+    }
+
+    /** Whether the permanent's text looks for exiled cards by a counter ("counters_GE1_HORDE"), as Zurgo's and Karn's do. */
+    private static boolean mentionsCounter(final Card perm, final java.util.List<String> counters) {
+        final java.util.List<String> texts = new java.util.ArrayList<>(perm.getSVars().values());
+        final java.util.List<forge.game.CardTraitBase> traits = new java.util.ArrayList<>();
+        traits.addAll(perm.getSpellAbilities());
+        traits.addAll(perm.getTriggers());
+        traits.addAll(perm.getStaticAbilities());
+        traits.addAll(perm.getReplacementEffects());
+        for (final forge.game.CardTraitBase t : traits) {
+            texts.addAll(t.getMapParams().values());
+        }
+        for (final String v : texts) {
+            final String lower = v.toLowerCase(java.util.Locale.ROOT);
+            if (lower.contains("counters_")) {
+                for (final String c : counters) {
+                    if (lower.contains(c)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     /**
@@ -157,7 +252,7 @@ final class ExileMarks {
      */
     static boolean refersToExiledCards(final Card host) {
         for (final String v : host.getSVars().values()) {
-            if (v.contains("ExiledWith")) {
+            if (v.contains("ExiledWith") || v.contains("TbldNinjutsuFromExile")) {
                 return true;
             }
         }
@@ -168,9 +263,12 @@ final class ExileMarks {
         traits.addAll(host.getReplacementEffects());
         for (final forge.game.CardTraitBase t : traits) {
             for (final String v : t.getMapParams().values()) {
-                if (v.contains("ExiledWith")) {
+                if (v.contains("ExiledWith") || "TbldNinjutsuFromExile".equals(v)) {
                     return true;
                 }
+            }
+            if (t.getMapParams().containsKey("TbldNinjutsuFromExile")) {
+                return true;
             }
         }
         return false;
