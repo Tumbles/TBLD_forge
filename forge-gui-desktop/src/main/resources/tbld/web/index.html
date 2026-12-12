@@ -210,6 +210,7 @@
     background: rgba(10, 12, 16, .88); border: 1px solid #444b5c; white-space: nowrap; }
   .badge.pt { right: -3px; bottom: -3px; font-size: 12px; }
   .badge.dmg { right: -3px; bottom: 18px; background: #7a1f1f; border-color: #c44; }
+  .badge.detained { left: -3px; top: 20px; color: #ffd48a; border-color: #b9873a; }
   .badge.sick { left: -3px; top: -3px; color: #b8c4ff; border-color: #5b6aa8; font-style: italic; }
   /* Counters: one chip per kind, stacked upwards from the bottom-left corner. Text is kept short ("3 +1/+1") so nothing is cut off;
      keyword and other long counters are a symbol, and hovering shows the label. */
@@ -821,6 +822,7 @@ function cardEl(c, ctx, extra = {}) {
     }
     if (c.damage) b.append(el("div", "badge dmg", c.damage + " dmg"));
     if (ctx === "bf" && c.sick && isCreature) { const s = el("div", "badge sick", "zZ"); s.title = "Summoning sick"; b.append(s); }
+    if (ctx === "bf" && c.detained) { const d = el("div", "badge detained", "\u2696"); d.title = "Detained: can't attack or block, and its activated abilities can't be activated, until its detainer's next turn"; b.append(d); }
     if (ctx === "bf" && (c.clone || (c.granted && c.granted.length))) {
       const kws = el("div", "kws");
       if (c.clone) kws.append(cloneChip(c.clone));
@@ -956,6 +958,7 @@ function showPreview(c, e) {
   if (!c.img) for (const t of [c.type, c.power !== undefined ? c.power + "/" + c.toughness : "", c.text]) if (t) lines.push(t);
   if (c.damage) lines.push(c.damage + " damage marked");
   if (c.sick && c.power !== undefined && c.tapped !== undefined) lines.push("Summoning sick");
+  if (c.detained) lines.push("Detained: can't attack or block, and its activated abilities can't be activated, until its detainer's next turn");
   if (c.tapped) lines.push("Tapped");
   for (const [, , full] of statusTags(c)) lines.push(full[0].toUpperCase() + full.slice(1));
   if (c.clone) lines.push("Copy of " + c.clone);

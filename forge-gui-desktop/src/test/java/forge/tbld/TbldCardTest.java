@@ -45,6 +45,8 @@ public abstract class TbldCardTest extends AITest {
     public static final class Choices {
         /** The answer to every "you may" question, optional trigger and optional cost. */
         public Boolean confirm;
+        /** Run when a "you may" question is asked (to look at the game at that moment). */
+        public Runnable onConfirm;
         /** The answer to an optional replacement effect ("you may have this enter as a copy"); the AI decides when null. */
         public Boolean replace;
         /** Charm modes, each named by a part of its description, used in order. */
@@ -111,6 +113,9 @@ public abstract class TbldCardTest extends AITest {
         @Override
         public boolean confirmAction(final SpellAbility sa, final PlayerActionConfirmMode mode, final String message,
                 final List<String> options, final Card cardToShow, final Map<String, Object> params) {
+            if (choices.onConfirm != null) {
+                choices.onConfirm.run();
+            }
             return choices.confirm != null ? choices.confirm : super.confirmAction(sa, mode, message, options, cardToShow, params);
         }
 
