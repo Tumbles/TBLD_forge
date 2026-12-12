@@ -1058,9 +1058,9 @@ public class TbldDeckCards13Test extends TbldCardTest {
         activate(b, "basic-typed land");
         AssertJUnit.assertEquals(1, countNamed(me, ZoneType.Battlefield, "Plains"));
         final Card plains = me.getCardsIn(ZoneType.Battlefield).stream().filter(c -> named(c, "Plains")).findFirst().get();
-        AssertJUnit.assertTrue("tapped", plains.isTapped());
+        AssertJUnit.assertFalse("enters untapped", plains.isTapped());
         AssertJUnit.assertTrue("sacrificed", in(b, ZoneType.Graveyard));
-        AssertJUnit.assertEquals("1", 1, tapped(me) - 1);
+        AssertJUnit.assertEquals("only the Island used to pay is tapped", 1, tapped(me));
 
         // Wastes aren't basic-typed
         newGame();

@@ -245,16 +245,8 @@ public class TbldColorlessCards2Test extends TbldCardTest {
         AssertJUnit.assertEquals(1, count(me, ZoneType.Graveyard));
         AssertJUnit.assertEquals(1, count(opp, ZoneType.Graveyard));
         AssertJUnit.assertTrue(current(bell).isTapped());
-        current(bell).setTapped(false);
-        swamps(1);
-        final Card vial = grave("Alchemists Vial", me);
-        activate(bell, "may return a creature card");
-        AssertJUnit.assertTrue("sacrificed", in(bell, ZoneType.Graveyard));
-        AssertJUnit.assertEquals("I returned a creature card", 1, count(me, ZoneType.Hand));
-        AssertJUnit.assertEquals("they returned a creature card", 1, count(opp, ZoneType.Hand));
-        AssertJUnit.assertEquals(1, tappedLands(me));
-        AssertJUnit.assertTrue("a non-creature card stays", in(vial, ZoneType.Graveyard));
-        AssertJUnit.assertTrue(me.getCardsIn(ZoneType.Hand).get(0).isCreature());
+        AssertJUnit.assertTrue("no sacrifice ability", current(bell).getAllSpellAbilities().stream()
+                .noneMatch(sa -> sa.getPayCosts() != null && sa.getPayCosts().hasSpecificCostType(forge.game.cost.CostSacrifice.class)));
     }
 
     @Test

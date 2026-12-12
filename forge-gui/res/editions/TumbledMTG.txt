@@ -1151,7 +1151,7 @@ Type=Custom_Set
 1181 U Fungal Reaches
 1182 U Fusion Elemental
 1183 U Gelectrode
-1184 U Ghoulcallers Bell
+1184 C Ghoulcallers Bell
 1185 U Gift of Orzhova
 1186 U Gilt-Leaf Palace
 1187 U Gleam of Battle

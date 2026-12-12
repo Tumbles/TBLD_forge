@@ -4390,7 +4390,7 @@ back=Dictum of the Scalelords
 
 [Desert Cache]
 type=Artifact Land
-text=This enters tapped.\nT: Add R.\nT, Sacrifice this: Add CC.\nWhen this is put into a graveyard from play, search your library for a Swamp card and exile it. At the next end step, put it into your hand.
+text=This enters tapped.\nT: Add R.\nT, Sacrifice this: Add CC.\nWhen this is put into a graveyard from play, search your library for a Mountain card and exile it. At the next end step, put it into your hand.
 rarity=Rare
 color=R
 tags=CHANGED NEW RAMP UTILITY
@@ -5176,7 +5176,7 @@ tags=CHANGED NEW RAMP
 [Earthen Bauble]
 cost=1
 type=Artifact
-text=This enters tapped.\n1, T, Sacrifice this: Search your library for a basic-typed land card and put it into play tapped.
+text=This enters tapped.\n1, T, Sacrifice this: Search your library for a basic-typed land card and put it into play.
 rarity=Rare
 color=C
 tags=ADDED NEW RAMP
@@ -7504,8 +7504,8 @@ tags=ADDED NEW WEEB
 [Ghoulcallers Bell]
 cost=1
 type=Artifact
-text=T: Each player mills a card.\n1, T, Sacrifice this: Each player may return a creature card from their graveyard to their hand.
-rarity=Uncommon
+text=T: Each player mills a card.
+rarity=Common
 color=C
 tags=CHANGED NEW
 
@@ -14094,7 +14094,7 @@ color=R
 
 [Outpost Treefort]
 type=Artifact Land
-text=This enters tapped.\nT: Add G.\nT, Sacrifice this: Add CC.\nWhen this is put into a graveyard from play, search your library for a Swamp card and exile it. At the next end step, put it into your hand.
+text=This enters tapped.\nT: Add G.\nT, Sacrifice this: Add CC.\nWhen this is put into a graveyard from play, search your library for a Forest card and exile it. At the next end step, put it into your hand.
 rarity=Rare
 color=G
 tags=CHANGED NEW RAMP UTILITY
@@ -18841,7 +18841,7 @@ tags=ADDED NEW
 
 [Sovereign Estate]
 type=Artifact Land
-text=This enters tapped.\nT: Add W.\nT, Sacrifice this: Add CC.\nWhen this is put into a graveyard from play, search your library for a Swamp card and exile it. At the next end step, put it into your hand.
+text=This enters tapped.\nT: Add W.\nT, Sacrifice this: Add CC.\nWhen this is put into a graveyard from play, search your library for a Plains card and exile it. At the next end step, put it into your hand.
 rarity=Rare
 color=W
 tags=CHANGED NEW RAMP UTILITY
@@ -19683,7 +19683,7 @@ tags=COUNTERSPELL SPIRIT
 
 [Submerged Tower]
 type=Artifact Land
-text=This enters tapped.\nT: Add U.\nT, Sacrifice this: Add CC.\nWhen this is put into a graveyard from play, search your library for a Swamp card and exile it. At the next end step, put it into your hand.
+text=This enters tapped.\nT: Add U.\nT, Sacrifice this: Add CC.\nWhen this is put into a graveyard from play, search your library for an Island card and exile it. At the next end step, put it into your hand.
 rarity=Rare
 color=U
 tags=CHANGED NEW RAMP UTILITY
