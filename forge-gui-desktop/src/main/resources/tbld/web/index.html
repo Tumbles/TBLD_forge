@@ -1706,7 +1706,8 @@ function permanentStacks(cards, attachments) {
   const groups = new Map();
   for (const c of cards) {
     // Summoning sickness only shows on creatures; counters are compared whatever order they came in
-    const { id, tapped, sick, counters, ...rest } = c;
+    // `mana` is the colour picker's per-card ability ids, not a real difference (Brett, 2026-12-12: Bleak Holds must stack)
+    const { id, tapped, sick, counters, mana, ...rest } = c;
     const key = attachments.has(c.id) || c.hidden ? "single:" + c.id
       : JSON.stringify([rest, counters ? Object.entries(counters).sort() : null, isCreature(c) && sick, chosen.has(c.id)]);
     if (!groups.has(key)) groups.set(key, []);
