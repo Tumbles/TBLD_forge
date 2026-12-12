@@ -2298,8 +2298,23 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         }
     }
 
+    private volatile int presetManaCard = -1;
+    private volatile byte presetManaColor;
+
+    /** The colour a player picked on a permanent's mana symbol: answers that permanent's colour question without asking. */
+    public void presetManaChoice(final int cardId, final byte color) {
+        presetManaColor = color;
+        presetManaCard = cardId;
+    }
+
     private byte chooseColorCommon(final String message, final Card c, final ColorSet colors,
                                    final boolean withColorless) {
+        if (c != null && presetManaCard == c.getId() && presetManaColor != 0 && colors.hasAnyColor(presetManaColor)) {
+            final byte picked = presetManaColor;
+            presetManaColor = 0;
+            presetManaCard = -1;
+            return picked;
+        }
         List<MagicColor.Color> choices = Lists.newArrayList(colors.getOrderedColors());
         if (withColorless && !colors.isColorless()) {
             choices.add(MagicColor.Color.COLORLESS);
