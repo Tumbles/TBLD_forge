@@ -210,6 +210,7 @@
     background: rgba(10, 12, 16, .88); border: 1px solid #444b5c; white-space: nowrap; }
   .badge.pt { right: -3px; bottom: -3px; font-size: 12px; }
   .badge.dmg { right: -3px; bottom: 18px; background: #7a1f1f; border-color: #c44; }
+  .has-it { margin-left: 8px; font-size: 11px; color: var(--accent); opacity: .9; }
   .badge.detained { left: -3px; top: 20px; color: #ffd48a; border-color: #b9873a; }
   .badge.sick { left: -3px; top: -3px; color: #b8c4ff; border-color: #5b6aa8; font-style: italic; }
   /* Counters: one chip per kind, stacked upwards from the bottom-left corner. Text is kept short ("3 +1/+1") so nothing is cut off;
@@ -1171,7 +1172,7 @@ function handle(msg) {
     case "flashIncorrectAction": flash(); break;
     case "setSelection": selection = a[0]; if (state) render(); break;
     default:
-      if (msg.rid !== undefined) queueDialog({ kind: msg.m, rid: msg.rid, a, arrange: msg.arrange, source: msg.source, decline: msg.decline });
+      if (msg.rid !== undefined) queueDialog({ kind: msg.m, rid: msg.rid, a, arrange: msg.arrange, source: msg.source, decline: msg.decline, has: msg.has });
   }
 }
 
@@ -2488,6 +2489,8 @@ function showDialog() {
         n.ondblclick = () => { if (!picked.includes(i)) toggle(i); if (!confirm.disabled) done(picked.slice()); };
       } else {
         n = el("button", "btn opt", MANA_COLORS.has(o) ? o.charAt(0) + o.slice(1).toLowerCase() : label(o));
+        // An option the creature already has (a counter or keyword it has now)
+        if ((d.has || []).includes(i)) { n.append(el("span", "has-it", "\u2713 has it")); n.title = "It already has this"; }
       }
       n.dataset.index = i;
       n.addEventListener("click", () => instant ? done([i]) : toggle(i));

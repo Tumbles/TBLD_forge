@@ -452,6 +452,7 @@ public final class BrowserSeat implements IRemote {
         if (source == null) {
             source = enteringSource();
         }
+        addHasMarks(call, method, args, pch.getGame().getStack().getResolvingAbility());
         if (source != null) {
             call.add("source", source);
         }
@@ -473,6 +474,47 @@ public final class BrowserSeat implements IRemote {
         }
         final Card from = card.isCloned() ? card.getClonedFrom() : card.getCopiedPermanent();
         return from != null ? from.getName() : card.getName();
+    }
+
+    /**
+     * In a choice among counters or keywords for a creature (Adaptive Blessing), the indices of the options it already has (a
+     * counter of that kind, or that keyword), as `has`, so the browser can mark them (Brett, 2026-12-12).
+     */
+    private static void addHasMarks(final JsonObject call, final ProtocolMethod method, final Object[] args, final SpellAbility sa) {
+        if (method != ProtocolMethod.getChoices || args.length < 4 || sa == null || sa.getHostCard() == null) {
+            return;
+        }
+        Card target = sa.getTargetCard();
+        if (target == null && sa.hasParam("Defined")) {
+            try {
+                for (final Card c : forge.game.ability.AbilityUtils.getDefinedCards(sa.getHostCard(), sa.getParam("Defined"), sa)) {
+                    target = c;
+                    break;
+                }
+            } catch (final RuntimeException e) {
+                return;
+            }
+        }
+        if (target == null) {
+            return;
+        }
+        final JsonArray has = new JsonArray();
+        int i = 0;
+        for (final Object o : asList(args[3])) {
+            boolean marked = false;
+            if (o instanceof forge.game.card.CounterType ct) {
+                marked = target.getCounters(ct) > 0 || target.hasKeyword(ct.getName());
+            } else if (o instanceof String s) {
+                marked = target.hasKeyword(s);
+            }
+            if (marked) {
+                has.add(i);
+            }
+            i++;
+        }
+        if (!has.isEmpty()) {
+            call.add("has", has);
+        }
     }
 
     /** The card that is entering with a choice pending, as a prompt source: {card, name, kind}; null for none. */
