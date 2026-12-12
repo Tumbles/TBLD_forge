@@ -182,6 +182,8 @@
   .exiled-with .card { margin-left: calc(var(--ch) * -.31); cursor: default; }
   .exiled-with .card:first-child { margin-left: 0; }
   .exiled-with .card:hover { z-index: 3; }
+  .exiled-mini .cnts { left: 1px; bottom: 1px; }
+  .exiled-mini .cnt-chip { font-size: 10px; padding: 2px 4px; }
   .card.tapped { width: var(--ch); }
   .card.tapped > .face { left: calc(var(--ch) * .142); transform: rotate(90deg); }
   .card .art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
@@ -273,6 +275,8 @@
   .mana-pick { display: none; position: absolute; left: 3%; right: 3%; top: 50%; transform: translateY(-50%); z-index: 8;
     justify-content: center; align-items: center; flex-wrap: wrap; gap: 5px; }
   .card:hover > .mana-pick { display: flex; }
+  .card.mana-spent { pointer-events: none; }
+  .card.mana-spent > .mana-pick { display: none !important; }
   .mana-pick .ms { width: 28px; height: 28px; font-size: 14px; cursor: pointer; border: 2px solid rgba(0, 0, 0, .55);
     box-shadow: 0 2px 5px rgba(0, 0, 0, .8); }
   .mana-pick .ms:hover { transform: scale(1.18); border-color: #fff; }
@@ -852,7 +856,9 @@ function cardEl(c, ctx, extra = {}) {
       const extra = o.cost && !/^\{?T\}?$/.test(o.cost);
       if (extra) b.classList.add("paid");
       b.title = "Tap for " + o.c + (extra ? " (" + o.cost + ")" : "");
-      b.onclick = e => { e.stopPropagation(); send({ t: "act", m: "manaPick", id: c.id, sa: o.sa, c: o.c }); };
+      // The used card lets the pointer through at once, so the next card of a stack shows its symbols without waiting for the
+      // server (Brett, 2026-12-12: clicking through a stack of lands had a delay after each click)
+      b.onclick = e => { e.stopPropagation(); manaSpent(d); send({ t: "act", m: "manaPick", id: c.id, sa: o.sa, c: o.c }); };
       mp.append(b);
     }
     d.append(mp);
@@ -865,16 +871,34 @@ function cardEl(c, ctx, extra = {}) {
     for (const x of c.exiledCards) {
       const m = cardEl(x, ""); // a click on it is a click on the exiled card itself
       m.classList.add("exiled-mini");
+      // Its counters, so a suspended card's time counters show at a glance (Brett, 2026-12-12)
+      if (x.counters && Object.keys(x.counters).length) {
+        const b = el("div", "badges"), cnts = el("div", "cnts");
+        for (const [k, v] of Object.entries(x.counters)) cnts.append(counterChip(k, v));
+        b.append(cnts);
+        m.append(b);
+      }
       // Back from a small card onto the permanent itself: still inside it, so no mouseenter comes for it
       m.addEventListener("mouseleave", e => { if (e.relatedTarget && d.contains(e.relatedTarget) && !m.contains(e.relatedTarget)) { previewNode = d; showPreview(c, e); } });
       stack.append(m);
     }
     d.append(stack);
   }
-  if (!extra.noClick) d.onclick = e => { e.stopPropagation(); act("card", c.id); };
+  if (!extra.noClick) d.onclick = e => {
+    e.stopPropagation();
+    // Tapping an untapped mana source (a land in a stack): the next one under the pointer takes clicks at once
+    if (ctx === "bf" && manaNow && !c.tapped && selection && selection.paying) manaSpent(d);
+    act("card", c.id);
+  };
   hoverable(d, c);
   if (ctx) cardCache.set(cacheKey, { key, el: d });
   return d;
+}
+
+/** A mana source just used: it lets the pointer through until the server's answer redraws it (or a second and a half). */
+function manaSpent(d) {
+  d.classList.add("mana-spent");
+  setTimeout(() => d.classList.remove("mana-spent"), 1500);
 }
 
 /** The eye on a card in this player's hand that another player knows. */
@@ -1897,6 +1921,8 @@ function costSym(tok) {
   if (MANA_GLYPH[t]) return manaSym(t);
   const parts = t.split("/");
   if (parts.length === 2 && parts[1] === "P" && COST_COLOR[parts[0]]) { const m = manaSym(parts[0]); m.classList.add("ms-phy"); m.querySelector("svg") && m.querySelector("svg").remove(); m.textContent = "\u03A6"; return m; }
+  // Generic Phyrexian {1/P} (Brett's H: one mana of any type or 2 life): the Phyrexian symbol on grey (Brett, 2026-12-12)
+  if (parts.length === 2 && parts[1] === "P") { const m = el("span", "ms ms-gen ms-phy", "\u03A6"); m.title = "Pay 1 mana or 2 life"; return m; }
   if (parts.length === 2) {
     const m = el("span", "ms ms-hyb", parts.join("/"));
     m.style.setProperty("--h1", COST_COLOR[parts[0]] || "#cfc8c4");

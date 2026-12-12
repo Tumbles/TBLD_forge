@@ -18,6 +18,15 @@ import forge.util.Lang;
 import forge.util.Localizer;
 
 public class ActivateAbilityEffect extends SpellAbilityEffect {
+
+    /**
+     * TBLD (Brett, 2026-12-12): Spirited lists the abilities with a button for choosing none, so the person isn't first asked
+     * whether to use Spirited.
+     */
+    @Override
+    public boolean choosingIncludesDeclining(final SpellAbility sa, final Player decider) {
+        return sa.hasParam("Spirited") && decider.getController().choosingIncludesDeclining();
+    }
     public static final String[] OPTIONAL_PARAMS = {
         "Defined", "ManaAbility", "Type", "Spirited", "Equip",
     };
@@ -98,7 +107,8 @@ public class ActivateAbilityEffect extends SpellAbilityEffect {
             return;
         }
         final SpellAbility chosen = p.getController().chooseSingleSpellForEffect(abilities, sa,
-                "Choose an ability of " + host.getName() + " to activate without paying its cost", ImmutableMap.of());
+                "Choose an ability of " + host.getName() + " to activate without paying its cost",
+                sa.hasParam("Optional") ? ImmutableMap.of("Optional", Boolean.TRUE) : ImmutableMap.of());
         if (chosen == null) {
             return;
         }

@@ -920,7 +920,9 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
     @Override
     public SpellAbility chooseSingleSpellForEffect(final List<SpellAbility> spells, final SpellAbility sa,
                                                    final String title, Map<String, Object> params) {
-        if (spells.size() < 2) {
+        // TBLD (Brett, 2026-12-12, Spirited): an optional choice lists the abilities with a button for choosing none
+        final boolean optional = params != null && Boolean.TRUE.equals(params.get("Optional"));
+        if (spells.isEmpty() || (spells.size() < 2 && !optional)) {
             return Iterables.getFirst(spells, null);
         }
 
@@ -929,7 +931,11 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
 
         // create a mapping between a spell's view and the spell itself
         Map<SpellAbilityView, SpellAbility> spellViewCache = SpellAbilityView.getMap(spells);
-        Object choice = getGui().one(title, Lists.newArrayList(spellViewCache.keySet()));
+        Object choice = optional ? getGui().oneOrNone(title, Lists.newArrayList(spellViewCache.keySet()))
+                : getGui().one(title, Lists.newArrayList(spellViewCache.keySet()));
+        if (choice == null) {
+            return null;
+        }
 
         // Human is supposed to read the message and understand from it what to choose
         return spellViewCache.get(choice);
@@ -2202,6 +2208,13 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
                 labels = ImmutableList.copyOf(kindOfChoice.toString().split("Or"));
         }
 
+        if (Boolean.FALSE.equals(defaultVal) && labels.size() == 2) {
+            // TBLD (Brett, 2026-12-12): the browser highlights the first button, so the default choice (Untap, for a tapped
+            // permanent) goes first and the answer is turned back
+            final boolean second = InputConfirm.confirm(this, sa, question, true, ImmutableList.of(labels.get(1), labels.get(0)));
+            recordConfirm(sa, !second);
+            return !second;
+        }
         final boolean result = InputConfirm.confirm(this, sa, question, defaultVal == null || defaultVal, labels);
         recordConfirm(sa, result);
         return result;

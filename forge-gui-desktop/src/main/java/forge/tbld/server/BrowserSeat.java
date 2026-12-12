@@ -311,10 +311,13 @@ public final class BrowserSeat implements IRemote {
                     }
                 }
             }
-            if (playable.size() == 1 && !playable.get(0).promptIfOnlyPossibleAbility()) {
-                return playable.get(0);
+            // Identical abilities are offered once (Brett, 2026-12-12: Gold Myr has "{T}: Add {W}" itself and from its own
+            // "Myr you control have"): choosing between them changes nothing
+            final List<SpellAbilityView> distinct = withoutDuplicates(playable);
+            if (distinct.size() == 1 && (distinct.size() < playable.size() || !distinct.get(0).promptIfOnlyPossibleAbility())) {
+                return distinct.get(0);
             }
-            g = new GuiGameEvent(ProtocolMethod.getAbilityToPlay, a[0], playable, a[2]);
+            g = new GuiGameEvent(ProtocolMethod.getAbilityToPlay, a[0], distinct, a[2]);
         }
         if (isHandReveal(g)) {
             for (final Object o : asList(g.getObjects()[3])) {
@@ -340,6 +343,20 @@ public final class BrowserSeat implements IRemote {
                 }
             }
         }
+        if (g.getMethod() == ProtocolMethod.getChoices && g.getObjects().length > 3 && Integer.valueOf(1).equals(g.getObjects()[2])) {
+            // A choice of one among options that read the same (two identical mana abilities): offered once, and not asked
+            // at all when only one is left (Brett, 2026-12-12)
+            final Object[] a = g.getObjects().clone();
+            final List<Object> options = asList(a[3]);
+            final List<Object> distinct = withoutDuplicates(options);
+            if (distinct.size() < options.size()) {
+                if (distinct.size() == 1 && Integer.valueOf(1).equals(a[1])) {
+                    return new ArrayList<>(distinct);
+                }
+                a[3] = distinct;
+                g = new GuiGameEvent(ProtocolMethod.getChoices, a);
+            }
+        }
         final Object auto = autoAnswer(g);
         if (auto != null || AUTO_ANSWERED.contains(g.getMethod())) {
             return auto;
@@ -362,6 +379,21 @@ public final class BrowserSeat implements IRemote {
             pending.remove(rid);
             pendingMessages.remove(rid);
         }
+    }
+
+    /**
+     * The options without those that read exactly like an earlier one. Cards and players are never duplicates of each other
+     * (two Mountains are two choices).
+     */
+    public static <T> List<T> withoutDuplicates(final List<T> options) {
+        final List<T> out = new ArrayList<>();
+        final Set<String> seen = new HashSet<>();
+        for (final T o : options) {
+            if (o instanceof CardView || o instanceof PlayerView || o == null || seen.add(withoutIds(o.toString()))) {
+                out.add(o);
+            }
+        }
+        return out;
     }
 
     private void handleCall(final GuiGameEvent g, final Integer rid) {
@@ -1117,6 +1149,7 @@ public final class BrowserSeat implements IRemote {
             final Object input = getController() instanceof PlayerControllerHuman pch ? pch.getInputQueue().getInput() : null;
             j.addProperty("manaOk", input instanceof forge.gamemodes.match.input.InputPassPriority
                     || input instanceof forge.gamemodes.match.input.InputPayMana);
+            j.addProperty("paying", input instanceof forge.gamemodes.match.input.InputPayMana);
             return j;
         }
         if (o instanceof PaperCard pc) {
@@ -1396,6 +1429,27 @@ public final class BrowserSeat implements IRemote {
                 + URLEncoder.encode(s.getName(), StandardCharsets.UTF_8);
     }
 
+    /**
+     * The picture of what a copy copies, following a copy of a copy back to the first card that isn't one: that card's own
+     * picture (its version), or null when it has none.
+     */
+    public static String copiedImageUrl(final Card copy) {
+        Card from = copy;
+        for (int depth = 0; depth < 8 && from != null && from.isCopy(); depth++) {
+            final Card next = from.isCloned() ? from.getClonedFrom() : from.getCopiedPermanent();
+            if (next == null || next == from) {
+                break;
+            }
+            from = next;
+        }
+        if (from == null || from == copy) {
+            return null;
+        }
+        final CardView fv = from.getView();
+        final String own = imageUrl(fv, fv.getCurrentState(), true);
+        return own != null ? own : TbldPictures.urlFor(from.getName(), 0);
+    }
+
     /** The art index in a card image key such as "c:Mountain|TBLD|69", or 0. */
     static int artIndex(final String imageKey) {
         if (imageKey == null) {
@@ -1570,9 +1624,15 @@ public final class BrowserSeat implements IRemote {
         // A permanent that is a copy of another card says what it copies (the client marks it a clone)
         if ((cv.isCloned() || cv.isToken()) && cv.getZone() == ZoneType.Battlefield && getController() instanceof PlayerControllerHuman pch
                 && pch.getGame() != null) {
-            final String copied = copiedName(pch.getGame().findById(cv.getId()));
+            final Card copy = pch.getGame().findById(cv.getId());
+            final String copied = copiedName(copy);
             if (copied != null) {
                 j.addProperty("clone", copied);
+                // A clone or a token copy shows the picture of the card it copies (Brett, 2026-12-12)
+                final String img = copiedImageUrl(copy);
+                if (img != null && !cv.isFaceDown()) {
+                    j.addProperty("img", img);
+                }
             }
         }
         // A face-down card this player may look at (their foretold card in exile, a morph they control) shows its real face when

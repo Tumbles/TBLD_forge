@@ -24,6 +24,16 @@ import forge.util.Lang;
 import forge.util.Localizer;
 
 public class ChooseCardEffect extends SpellAbilityEffect {
+
+    /**
+     * TBLD (Brett, 2026-12-12): an optional choice of cards lists them with a button for choosing none, so a "you may" trigger
+     * that leads to it doesn't first ask whether to use it. Only a single-step choice, so nothing after it runs without a card.
+     */
+    @Override
+    public boolean choosingIncludesDeclining(final SpellAbility sa, final Player decider) {
+        return !sa.hasParam("Mandatory") && !sa.hasParam("WithTotalPower") && !sa.hasParam("AtRandom") && (!sa.hasParam("Defined") || "You".equals(sa.getParam("Defined")))
+                && sa.getSubAbility() == null && decider.getController().choosingIncludesDeclining();
+    }
     @Override
     protected String getStackDescription(SpellAbility sa) {
         final StringBuilder sb = new StringBuilder();

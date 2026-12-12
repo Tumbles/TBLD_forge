@@ -952,7 +952,9 @@ public class ChangeZoneEffect extends SpellAbilityEffect {
             return false;
         }
         final List<ZoneType> origin = ZoneType.listValueOf(sa.getParam("Origin"));
-        return !origin.isEmpty() && !origin.contains(ZoneType.Library) && !origin.contains(ZoneType.Sideboard);
+        // Searching a library is included since 2026-12-12 (Brett: every "you may choose one of these" is one prompt with a
+        // button for choosing none)
+        return !origin.isEmpty() && !origin.contains(ZoneType.Sideboard);
     }
 
     private void changeHiddenOriginResolve(final SpellAbility sa) {

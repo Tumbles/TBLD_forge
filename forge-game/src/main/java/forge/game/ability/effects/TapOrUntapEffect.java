@@ -67,7 +67,8 @@ public class TapOrUntapEffect extends SpellAbilityEffect {
             } else {
                 // all cards using this are optional, so don't need to worry about impossible choice
                 tap = pc.chooseBinary(sa, Localizer.getInstance().getMessage("lblTapOrUntapTarget", gameCard.getTranslatedName()), PlayerController.BinaryChoiceType.TapOrUntap,
-                        !gameCard.getController().equals(tapper));
+                        // TBLD (Brett, 2026-12-12): a person sees the option that changes it highlighted; the AI keeps its hint
+                        pc.isAI() ? !gameCard.getController().equals(tapper) : !gameCard.isTapped());
             }
             if (tap) {
                 if (gameCard.tap(sa, tapper)) tapped.add(gameCard);

@@ -61,7 +61,10 @@ public class TapOrUntapAllEffect extends SpellAbilityEffect {
         }
         sb.append("?");
 
-        boolean toTap = activator.getController().chooseBinary(sa, sb.toString(), PlayerController.BinaryChoiceType.TapOrUntap);
+        // TBLD (Brett, 2026-12-12): the highlighted option is the one that changes most of them
+        final long untappedCount = validCards.stream().filter(c -> !c.isTapped()).count();
+        boolean toTap = activator.getController().chooseBinary(sa, sb.toString(), PlayerController.BinaryChoiceType.TapOrUntap,
+                activator.getController().isAI() ? null : untappedCount * 2 >= validCards.size());
 
         CardCollection tapped = new CardCollection();
         CardCollection untapped = new CardCollection();

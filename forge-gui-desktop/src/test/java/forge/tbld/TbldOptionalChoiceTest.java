@@ -200,21 +200,6 @@ public class TbldOptionalChoiceTest extends AITest {
     }
 
     @Test
-    public void searchingALibraryStillAsksFirst() {
-        final Game game = initAndCreateGame();
-        final Player me = game.getPlayers().get(1);
-        final Person person = person(game, me);
-        addCardToZone("Mountain", me, ZoneType.Library);
-        final SpellAbility sa = AbilityFactory.getAbility("DB$ ChangeZone | Origin$ Library | Destination$ Hand"
-                + " | ChangeType$ Land | ChangeNum$ 1 | Optional$ True | ShuffleNonMandatory$ True",
-                addCardToZone("Fell Stinger", me, ZoneType.Battlefield));
-        sa.setActivatingPlayer(me);
-        sa.resolve();
-        AssertJUnit.assertTrue("declining to search is not looking at the library, so it is asked first: " + person.confirms,
-                !person.confirms.isEmpty() && person.confirms.get(0).startsWith("Search your library"));
-    }
-
-    @Test
     public void triggeredExileFromHandIsNotConfirmedFirst() {
         final Game game = initAndCreateGame();
         final Player me = game.getPlayers().get(1);

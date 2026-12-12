@@ -1,0 +1,235 @@
+package forge.tbld;
+
+import forge.ai.AiAttackController;
+import forge.ai.AITest;
+import forge.game.Game;
+import forge.game.ability.AbilityFactory;
+import forge.game.card.Card;
+import forge.game.combat.Combat;
+import forge.game.mana.Mana;
+import forge.game.mana.ManaCostBeingPaid;
+import forge.game.phase.PhaseType;
+import forge.game.player.Player;
+import forge.game.player.PlayerActionConfirmMode;
+import forge.game.player.PlayerController;
+import forge.game.spellability.SpellAbility;
+import forge.game.spellability.SpellAbilityView;
+import forge.game.trigger.Trigger;
+import forge.game.trigger.WrappedAbility;
+import forge.game.zone.ZoneType;
+import forge.gamemodes.match.input.InputPayManaOfCostPayment;
+import forge.player.PlayerControllerHuman;
+import forge.card.mana.ManaAtom;
+import forge.tbld.server.BrowserSeat;
+import org.testng.AssertJUnit;
+import org.testng.annotations.Test;
+
+import forge.gui.interfaces.IGuiGame;
+
+import java.lang.reflect.Proxy;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Brett's prompt fixes of 2026-12-12: Spirited lists the abilities with a button for choosing none (no "use Spirited?" first),
+ * a library search is one prompt too, Tap or Untap highlights the option that changes the permanent, identical options are
+ * offered once, a copy shows the picture of what it copies, the AI always attacks with Emrakul, and floating mana isn't spent
+ * by itself on a cost with Phyrexian mana.
+ */
+public class TbldChoicePromptsTest extends AITest {
+
+    /** A person who records what they were asked. */
+    private static final class Person extends PlayerControllerHuman {
+        final List<String> confirms = new ArrayList<>();
+        final List<String> spellChoices = new ArrayList<>();
+        Boolean binaryDefault;
+
+        Person(final Game game, final Player p) {
+            super(game, p, p.getLobbyPlayer());
+        }
+
+        @Override
+        public boolean confirmAction(final SpellAbility sa, final PlayerActionConfirmMode mode, final String message,
+                final List<String> options, final Card cardToShow, final Map<String, Object> params) {
+            confirms.add(message);
+            return true;
+        }
+
+        @Override
+        public boolean confirmTrigger(final WrappedAbility wrapper) {
+            confirms.add("trigger of " + wrapper.getHostCard());
+            return true;
+        }
+
+        @Override
+        public SpellAbility chooseSingleSpellForEffect(final List<SpellAbility> spells, final SpellAbility sa, final String title,
+                final Map<String, Object> params) {
+            spellChoices.add((params != null && Boolean.TRUE.equals(params.get("Optional")) ? "optional " : "required ") + spells.size());
+            return null; // the button for choosing none
+        }
+
+        @Override
+        public boolean chooseBinary(final SpellAbility sa, final String question, final PlayerController.BinaryChoiceType kind,
+                final Boolean defaultVal) {
+            binaryDefault = defaultVal;
+            return defaultVal == null || defaultVal;
+        }
+    }
+
+    /** A client that answers nothing (false, 0 or null to everything). */
+    private static IGuiGame silentGui() {
+        return (IGuiGame) Proxy.newProxyInstance(IGuiGame.class.getClassLoader(), new Class<?>[] { IGuiGame.class }, (proxy, method, args) -> {
+            final Class<?> type = method.getReturnType();
+            if (type == boolean.class) {
+                return false;
+            }
+            if (type == int.class) {
+                return 0;
+            }
+            return null;
+        });
+    }
+
+    private Person person(final Game game, final Player me) {
+        final Person person = new Person(game, me);
+        person.setGui(silentGui());
+        me.dangerouslySetController(person);
+        return person;
+    }
+
+    @Test
+    public void spiritedListsTheAbilitiesWithoutAskingFirst() {
+        final Game game = initAndCreateGame();
+        final Player me = game.getPlayers().get(1);
+        final Person person = person(game, me);
+        final Card akki = addCard("Akki Rockspeaker", me);
+        final Trigger trigger = akki.getTriggers().stream().filter(t -> t.hasParam("OptionalDecider")).findFirst()
+                .orElseThrow(() -> new AssertionError("Akki Rockspeaker has no Spirited trigger"));
+        final SpellAbility sa = trigger.ensureAbility().copy(akki, me, false, true);
+        sa.setActivatingPlayer(me);
+        sa.setTrigger(trigger);
+        new WrappedAbility(trigger, sa, me).resolve();
+        AssertJUnit.assertTrue("a person was asked " + person.confirms, person.confirms.isEmpty());
+        AssertJUnit.assertEquals("one choice of its abilities, with none allowed: " + person.spellChoices, List.of("optional 1"), person.spellChoices);
+        AssertJUnit.assertTrue("mana was added although none was chosen", me.getManaPool().isEmpty());
+    }
+
+    @Test
+    public void searchingALibraryIsOnePrompt() {
+        final Game game = initAndCreateGame();
+        final Player me = game.getPlayers().get(1);
+        final Person person = person(game, me);
+        addCardToZone("Mountain", me, ZoneType.Library);
+        final SpellAbility sa = AbilityFactory.getAbility("DB$ ChangeZone | Origin$ Library | Destination$ Hand"
+                + " | ChangeType$ Land | ChangeNum$ 1 | Optional$ True | ShuffleNonMandatory$ True",
+                addCard("Fell Stinger", me));
+        sa.setActivatingPlayer(me);
+        sa.resolve();
+        AssertJUnit.assertTrue("a person was asked " + person.confirms, person.confirms.isEmpty());
+    }
+
+    @Test
+    public void tapOrUntapHighlightsTheOptionThatChangesIt() {
+        final Game game = initAndCreateGame();
+        final Player me = game.getPlayers().get(1);
+        final Person person = person(game, me);
+        final Card thoctar = addCard("Woolly Thoctar", me);
+        final SpellAbility sa = AbilityFactory.getAbility("DB$ TapOrUntap | Defined$ Self", thoctar);
+        sa.setActivatingPlayer(me);
+        thoctar.setTapped(true);
+        sa.resolve();
+        AssertJUnit.assertEquals("untap is the default for a tapped permanent", Boolean.FALSE, person.binaryDefault);
+        thoctar.setTapped(false);
+        sa.resolve();
+        AssertJUnit.assertEquals("tap is the default for an untapped permanent", Boolean.TRUE, person.binaryDefault);
+    }
+
+    @Test
+    public void identicalAbilitiesAreOfferedOnce() {
+        final Game game = initAndCreateGame();
+        final Player me = game.getPlayers().get(1);
+        final Card myr = addCard("Gold Myr", me);
+        addCard("Gold Myr", me);
+        game.getAction().checkStaticAbilities();
+        final List<SpellAbilityView> views = new ArrayList<>();
+        for (final SpellAbility sa : myr.getManaAbilities()) {
+            views.add(sa.getView());
+        }
+        AssertJUnit.assertEquals("two Gold Myrs give each Myr two identical mana abilities: " + views, 2, views.size());
+        AssertJUnit.assertEquals(1, BrowserSeat.withoutDuplicates(views).size());
+        final Card other = addCard("Woolly Thoctar", me);
+        AssertJUnit.assertEquals("two cards are two choices", 2, BrowserSeat.withoutDuplicates(List.of(myr.getView(), other.getView())).size());
+    }
+
+    @Test
+    public void copiesShowThePictureOfWhatTheyCopy() {
+        final Game game = initAndCreateGame();
+        final Player me = game.getPlayers().get(1);
+        final Card thoctar = addCard("Woolly Thoctar", me);
+        final Card stinger = addCard("Fell Stinger", me);
+        stinger.addRemembered(thoctar);
+        final SpellAbility clone = AbilityFactory.getAbility("DB$ Clone | Defined$ Remembered", stinger);
+        clone.setActivatingPlayer(me);
+        clone.resolve();
+        final Card cloned = game.getCardState(stinger);
+        AssertJUnit.assertEquals("Woolly Thoctar", cloned.getName());
+        final String url = BrowserSeat.copiedImageUrl(cloned);
+        AssertJUnit.assertTrue("the clone shows " + url, url != null && url.contains("Woolly"));
+
+        final SpellAbility copy = AbilityFactory.getAbility("DB$ CopyPermanent | Defined$ Self", thoctar);
+        copy.setActivatingPlayer(me);
+        copy.resolve();
+        final Card token = me.getCardsIn(ZoneType.Battlefield).stream().filter(Card::isToken).findFirst()
+                .orElseThrow(() -> new AssertionError("no token copy"));
+        final String tokenUrl = BrowserSeat.copiedImageUrl(token);
+        AssertJUnit.assertTrue("the token copy shows " + tokenUrl, tokenUrl != null && tokenUrl.contains("Woolly"));
+        AssertJUnit.assertNull("a card that isn't a copy has no copied picture", BrowserSeat.copiedImageUrl(thoctar));
+    }
+
+    @Test
+    public void theAiAlwaysAttacksWithEmrakul() {
+        final Game game = initAndCreateGame();
+        final Player ai = game.getPlayers().get(1);
+        final Player opp = game.getPlayers().get(0);
+        final Card emrakul = addCard("Emrakul Unfathomable Will", ai);
+        emrakul.setSickness(false);
+        addCard("Woolly Thoctar", opp).setSickness(false);
+        game.getPhaseHandler().devModeSet(PhaseType.COMBAT_DECLARE_ATTACKERS, ai);
+        game.getAction().checkStateEffects(true);
+        final Combat combat = new Combat(ai);
+        new AiAttackController(ai).declareAttackers(combat);
+        AssertJUnit.assertTrue("Emrakul (0/14) didn't attack", combat.isAttacking(emrakul));
+    }
+
+    @Test
+    public void floatingManaIsNotSpentByItselfOnPhyrexianMana() {
+        final Game game = initAndCreateGame();
+        final Player me = game.getPlayers().get(1);
+        final PlayerControllerHuman controller = new PlayerControllerHuman(game, me, me.getLobbyPlayer());
+        controller.setGui(silentGui());
+        me.dangerouslySetController(controller);
+        final Card myr = addCardToZone("Twisted Myr", me, ZoneType.Hand); // {3}{H}{H}
+        final SpellAbility cast = myr.getFirstSpellAbility();
+        cast.setActivatingPlayer(me);
+        for (int i = 0; i < 5; i++) {
+            me.getManaPool().addMana(new Mana((byte) ManaAtom.COLORLESS, myr, null, me));
+        }
+        final ManaCostBeingPaid cost = new ManaCostBeingPaid(myr.getManaCost());
+        new InputPayManaOfCostPayment(controller, cost, cast, me, null, false);
+        AssertJUnit.assertFalse("the floating mana paid the cost by itself", cost.isPaid());
+        AssertJUnit.assertEquals("floating mana was spent", 5, me.getManaPool().totalMana());
+
+        // A cost without Phyrexian mana is still paid from the pool at once
+        final Card thoctar = addCardToZone("Woolly Thoctar", me, ZoneType.Hand);
+        me.getManaPool().clearPool(false);
+        for (final byte c : new byte[] { (byte) ManaAtom.RED, (byte) ManaAtom.GREEN, (byte) ManaAtom.WHITE }) {
+            me.getManaPool().addMana(new Mana(c, thoctar, null, me));
+        }
+        final SpellAbility cast2 = thoctar.getFirstSpellAbility();
+        cast2.setActivatingPlayer(me);
+        final ManaCostBeingPaid cost2 = new ManaCostBeingPaid(thoctar.getManaCost());
+        new InputPayManaOfCostPayment(controller, cost2, cast2, me, null, false);
+        AssertJUnit.assertTrue("Woolly Thoctar's cost wasn't paid from the pool", cost2.isPaid());
+    }
+}
