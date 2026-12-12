@@ -138,9 +138,14 @@ async function loadBanked() {
   try { bankedInfo = await (await fetch("/api/banked")).json(); } catch (e) { return; }
   const b = bankedInfo, el = document.getElementById("banked"), parts = [["new", "new"], ["edit", "edit"], ["remove", "removal"], ["tags", "tag edit"]].filter(([k]) => b[k]).map(([k, w]) => b[k] + " " + w + (b[k] === 1 ? "" : "s"));
   document.getElementById("major").disabled = !b.total;
-  const list = b.entries.map((e) => '<li>' + esc(e.name) + ' <span class="subtle">(' + (e.kind === "new" ? "new card" : e.kind === "edit" ? "edit" : e.kind === "remove" ? "removal" : "tags") + (e.notReady ? ", its game script still needs Claude" : "") + ')</span></li>').join("");
+  const list = b.entries.map((e) => '<li>' + esc(e.name) + ' <button class="unbank" data-n="' + esc(e.name) + '" style="padding:0 6px;font-size:12px" title="Takes it out of the next version and puts it back on this page, unticked">Take out</button> <span class="subtle">(' + (e.kind === "new" ? "new card" : e.kind === "edit" ? "edit" : e.kind === "remove" ? "removal" : "tags") + (e.notReady ? ", its game script still needs Claude" : "") + ')</span></li>').join("");
   const live = b.liveEntries.length ? '<div class="subtle">Also in this version, already live as patches: ' + esc([...new Set(b.liveEntries.map((l) => l.name))].join(", ")) + '</div>' : "";
   el.innerHTML = '<b>Banked for the next version:</b> ' + (b.total ? b.total + ' waiting (' + parts.join(", ") + '). Nothing here is on the website yet.' : 'nothing waiting.') + live + (b.total ? '<details><summary class="subtle">Show the list</summary><ul style="margin:4px 0 0 18px">' + list + '</ul></details>' : '');
+  el.querySelectorAll(".unbank").forEach((x) => (x.onclick = async () => {
+    if (!confirm("Take " + x.dataset.n + " out of the next version? Its change goes back on this page, unticked.")) return;
+    const r = await fetch("/api/unbank", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: x.dataset.n }) });
+    if (!r.ok) alert((await r.json()).error); await load(); loadBanked();
+  }));
 }
 function showJob(d, out) {
   const lead = d.running ? "Working (" + d.cmd + "), " + d.seconds + "s so far" + (d.quietSeconds > 60 ? ". No new output for " + d.quietSeconds + "s; the website step can be slow" : "") + "\n\n"

@@ -158,3 +158,13 @@ export function finishMajor(archiveDir) {
   for (const sub of ["deltas", "pictures"]) { const from = path.join(BANK, sub); if (fs.existsSync(from)) fs.cpSync(from, path.join(archiveDir, sub), { recursive: true }); fs.rmSync(from, { recursive: true, force: true }); }
   save({ entries: [], deltas: [], live: [] });
 }
+
+/** Takes a card out of the bank (Brett's "remove from next version"). Returns its items (the card's change and any tag edit), or []. */
+export function removeEntry(b, name) {
+  const k = key(name);
+  const gone = b.entries.filter((e) => key(e.item.name) === k || (e.item.oldName && key(e.item.oldName) === k));
+  if (!gone.length) return [];
+  b.entries = b.entries.filter((e) => !gone.includes(e));
+  excludeEverywhere(b, gone.flatMap((e) => [e.item.name, e.item.oldName]));
+  return gone.map((e) => e.item);
+}

@@ -738,6 +738,11 @@ function review(args) {
       }
       if (req.method === "GET" && u.pathname === "/api/job") return send(res, 200, jobView());
       if (req.method === "GET" && u.pathname === "/api/banked") return send(res, 200, Bank.summary());
+      if (req.method === "POST" && u.pathname === "/api/unbank") {
+        if (job?.running) return send(res, 409, { error: "Busy with " + job.cmd + "; try again when it finishes." });
+        const b = await body(req), r = spawnSync(process.execPath, [path.join(HERE, "patch.mjs"), "unbank", String(b.name ?? "")], { cwd: ROOT, encoding: "utf8", windowsHide: true });
+        return send(res, r.status === 0 ? 200 : 400, r.status === 0 ? { ok: true } : { error: (r.stdout + r.stderr).trim() });
+      }
       if (req.method === "POST" && ["/api/stage", "/api/launch", "/api/bank", "/api/major"].includes(u.pathname)) {
         // runs in the background so the page can show progress: the page polls /api/job for the output so far
         const cmd = u.pathname.slice(5);
@@ -890,12 +895,24 @@ async function launch(args, ctx = {}) {
     try { applyToPool(cards, tokens, it); done.push(it); } catch (e) { failed.push([it, e.message]); }
   }
   for (const it of done) { const bad = verifyPoolItem(it, cards); if (bad) die(`Stopped before writing anything: ${it.name}: ${bad}.`); }
-  const allow = allowedNames(done);
+  // a major update starts the ADDED / CHANGED / NEW tags afresh (Brett, 2026-12-12): only cards added or changed in this version keep them
+  // (the banked cards and the patches launched since the last major update); every other card loses them
+  const cleared = [];
+  if (major) {
+    const keep = new Set([...done.flatMap((i) => [i.name, i.oldName]), ...Bank.load().live.flatMap((l) => [l.name, l.oldName])].filter(Boolean).map(key));
+    for (const e of cards.values()) {
+      if (keep.has(key(e.name))) continue;
+      const t = (e.f.tags ?? "").split(/\s+/).filter(Boolean), n = t.filter((x) => !["ADDED", "CHANGED", "NEW"].includes(x));
+      if (n.length !== t.length) { e.f.tags = n.join(" "); cleared.push(e.name); }
+    }
+  }
+  const allow = [...allowedNames(done), ...cleared];
   const line = (it) => `${it.kind === "new" ? "add   " : it.kind === "remove" ? "remove" : it.kind === "tags" ? "tags  " : "edit  "} ${it.oldName && it.oldName !== it.name ? `${it.oldName} -> ` : ""}${it.name}${changedFields(it).length ? ` (${changedFields(it).join(", ")})` : ""}`;
   const stamp = new Date().toISOString().slice(0, 19).replace(/[-:]/g, "").replace("T", "-");
   console.log(`${auto ? "Pictures" : "Patch " + patch.id}: ${done.length} item(s) to apply, ${failed.length} that can't be applied, ${patch.items.length - todo.length} left for later.`);
   done.forEach((it) => console.log("  " + line(it)));
   failed.forEach(([it, why]) => console.log(`  CAN'T APPLY ${it.name}: ${why}`));
+  if (cleared.length) console.log(`  New version: ADDED / CHANGED / NEW taken off ${cleared.length} other card(s).`);
 
   // the guard (Brett, 2026-12-09): before anything is written, the new card list is compared with the website's; any change
   // to a card outside this patch stops the launch
@@ -1296,6 +1313,20 @@ switch (cmd) {
     const b = Bank.load();
     if (!b.entries.length) die("Nothing is banked for the next version.");
     await launch(rest, { major: true, items: b.entries.map((e) => ({ ...e.item })) });
+    break;
+  }
+  case "unbank": { // unbank NAME: takes the card out of the next version and puts its change back on the review page, unticked
+    const b = Bank.load(), items = Bank.removeEntry(b, rest.filter((x) => !x.startsWith("--")).join(" ").replace(/^TBLD\s+/i, "").trim());
+    if (!items.length) die("That card isn't banked.");
+    const patch = loadPatch();
+    for (const it of items) {
+      if (it.image && exists(path.join(Bank.PICS, it.image))) { mkdir(path.dirname(path.join(cfg().pending, it.image))); moveFile(path.join(Bank.PICS, it.image), path.join(cfg().pending, it.image)); }
+      addItem(patch, { ...it, approved: false, notReady: undefined });
+    }
+    save(patch); Bank.save(b);
+    const g = (a) => run("git", a, { cwd: ROOT });
+    if (!rest.includes("--skip-site")) { g(["add", "-A", "tbld-pool/banked"]); g(["commit", "-m", `Taken out of the next version: ${items.map((i) => i.name).join(", ")}`]); g(["push", "origin", "HEAD"]); }
+    console.log(`Taken out of the next version: ${items.map((i) => i.name).join(", ")}. It is back on the review page, unticked.`);
     break;
   }
   case "banked": console.log(JSON.stringify(Bank.summary(), null, 1)); break;

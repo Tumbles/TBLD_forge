@@ -54,3 +54,5 @@ Above the big button is a switch. It decides what the button does with everythin
 The "Banked for the next version" strip shows what is waiting. **Launch Major Update** sends every banked card to the website and the game in one go (text, pictures, scripts, game restart). It shows counts and asks once. It does no scripting, because that was done at banking time; it stops before sending anything if a banked card has no working script or if any other card would change.
 
 Command line: `node tbld-pool/patch/patch.mjs launch --bank` (add to next version), `major [--dry-run]`, `banked` (list). The banked changes live in `tbld-pool/banked/` (see `bank.mjs`).
+
+Each banked card in the list has a **Take out** button: it leaves the next version and its change returns to the review page, unticked. After a **major update**, ADDED / CHANGED / NEW stay only on the cards added or changed in that version (its banked cards and the patches launched since the last major update); every other card loses them.
