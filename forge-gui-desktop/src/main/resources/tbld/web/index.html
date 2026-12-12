@@ -756,7 +756,10 @@ const cardCache = new Map();
 function cardEl(c, ctx, extra = {}) {
   const chosen = chosenCardIds().has(c.id);
   const selectable = !chosen && selectableCardIds().has(c.id);
-  const key = JSON.stringify([c, chosen, selectable, extra.noClick || false]);
+  // Mana symbols only while a mana ability can be used: when the engine marks the card as one to act on (priority, paying a cost),
+  // not while choosing targets or answering another question
+  const manaNow = !!(c.mana && selection && (selection.actionable || []).includes(c.id));
+  const key = JSON.stringify([c, chosen, selectable, extra.noClick || false, manaNow]);
   const cacheKey = ctx + ":" + c.id;
   const cached = ctx ? cardCache.get(cacheKey) : null;
   if (cached && cached.key === key) return cached.el;
@@ -820,7 +823,7 @@ function cardEl(c, ctx, extra = {}) {
     if (c.tapped) tags.append(el("span", "tag tapped-tag", "tapped"));
     d.append(tags);
   }
-  if (ctx === "bf" && !c.hidden && c.mana && c.mana.length > 1) {
+  if (ctx === "bf" && !c.hidden && manaNow && c.mana.length > 1) {
     // One symbol for each colour a mana ability can make (a dot marks one that costs more than tapping)
     const mp = el("div", "mana-pick");
     for (const o of c.mana) {
