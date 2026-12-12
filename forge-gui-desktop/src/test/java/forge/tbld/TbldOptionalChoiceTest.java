@@ -42,11 +42,24 @@ public class TbldOptionalChoiceTest extends AITest {
         final List<String> picks = new ArrayList<>();
         /** What the person chooses; null for nothing. */
         Card choose = null;
+        /** Spells a play effect cast. */
+        final List<Card> cast = new ArrayList<>();
         /** Whether this controller bundles the question into the choice (a person's does; false acts as the AI's). */
         boolean bundles = true;
 
         Person(final Game game, final Player p) {
             super(game, p, p.getLobbyPlayer());
+        }
+
+        @Override
+        public SpellAbility getAbilityToPlay(final Card hostCard, final List<SpellAbility> abilities, final forge.util.ITriggerEvent triggerEvent) {
+            return abilities.get(0);
+        }
+
+        @Override
+        public boolean playSaFromPlayEffect(final SpellAbility tgtSA) {
+            cast.add(tgtSA.getHostCard());
+            return forge.ai.ComputerUtil.playStack(tgtSA, player, getGame());
         }
 
         @Override
@@ -218,6 +231,35 @@ public class TbldOptionalChoiceTest extends AITest {
         AssertJUnit.assertEquals(1, person.picks.size());
         AssertJUnit.assertTrue(person.picks.get(0), person.picks.get(0).startsWith("optional "));
         AssertJUnit.assertTrue("the card was not exiled", current(spell).isInZone(ZoneType.Exile));
+    }
+
+    @Test
+    public void isochronScepterCopiesAPersonsImprintedCard() {
+        final Game game = initAndCreateGame();
+        final Player me = game.getPlayers().get(1);
+        final Person person = person(game, me);
+        final Card scepter = addCardToZone("Isochron Scepter", me, ZoneType.Battlefield);
+        final Card spell = addCardToZone("Eladamris Call", me, ZoneType.Hand);
+        final Trigger trigger = scepter.getTriggers().stream().filter(t -> t.hasParam("OptionalDecider")).findFirst().get();
+        final SpellAbility imprint = trigger.ensureAbility().copy(scepter, me, false, true);
+        imprint.setActivatingPlayer(me);
+        imprint.setTrigger(trigger);
+        person.choose = spell;
+        new WrappedAbility(trigger, imprint, me).resolve();
+        AssertJUnit.assertTrue("exiled", current(spell).isInZone(ZoneType.Exile));
+        AssertJUnit.assertEquals("imprinted", 1, current(scepter).getImprintedCards().size());
+        for (int i = 0; i < 2; i++) {
+            final SpellAbility play = current(scepter).getSpellAbilities().stream().filter(a -> a.isAbility()).findFirst().get();
+            play.setActivatingPlayer(me);
+            person.choose = current(spell);
+            person.cast.clear();
+            play.resolve();
+            AssertJUnit.assertEquals("cast " + person.cast + " (activation " + i + ")", 1, person.cast.size());
+            AssertJUnit.assertTrue("a copy was cast", person.cast.get(0).getId() != spell.getId());
+            game.getStack().resolveStack();
+            AssertJUnit.assertTrue("the original stays exiled, is in " + current(spell).getZone(), current(spell).isInZone(ZoneType.Exile));
+            AssertJUnit.assertEquals("still imprinted", 1, current(scepter).getImprintedCards().size());
+        }
     }
 
     @Test
