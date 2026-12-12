@@ -229,5 +229,14 @@ export async function restartGame(log = () => {}) {
 export async function checkLive(added, removed) {
   const j = await (await fetch(LIVE_URL + "/cards.json", { signal: AbortSignal.timeout(30000) })).json();
   const names = new Set(j.cards.map((c) => c.name.toLowerCase()));
-  return [...added.filter((n) => !names.has(n.toLowerCase())).map((n) => n + " is missing"), ...removed.filter((n) => names.has(n.toLowerCase())).map((n) => n + " is still listed")];
+  // A new basic land picture ("Wastes4", "Swamp37") is a version of its basic land card, not a card of its own: it shows when
+  // that card lists the picture file.
+  const files = new Set(j.cards.flatMap((c) => (c.basicVersions ?? []).map((v) => (c.name + "|" + v.pictureFile).toLowerCase())));
+  const shown = (n) => {
+    const m = /^(Plains|Island|Swamp|Mountain|Forest|Wastes)(\d*)$/i.exec(n);
+    if (!m) return names.has(n.toLowerCase());
+    const base = m[1][0].toUpperCase() + m[1].slice(1).toLowerCase();
+    return files.has((base + "|TBLD " + n + ".jpg").toLowerCase()) || files.has((base + "|TBLD " + n + ".png").toLowerCase());
+  };
+  return [...added.filter((n) => !shown(n)).map((n) => n + " is missing"), ...removed.filter((n) => shown(n)).map((n) => n + " is still listed")];
 }
