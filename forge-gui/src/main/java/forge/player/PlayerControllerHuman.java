@@ -223,13 +223,8 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
      * to play
      */
     @Override
-    public SpellAbility getAbilityToPlay(final Card hostCard, final List<SpellAbility> abilities,
+    public SpellAbility getAbilityToPlay(final Card hostCard, List<SpellAbility> abilities,
                                          final ITriggerEvent triggerEvent) {
-        spellViewCache = SpellAbilityView.getMap(abilities);
-        if (getPlayer().isControlled() && getPlayer().getControllingPlayer().getController() instanceof PlayerControllerHuman pch) {
-            // need to transfer to original controller or menu selection fails
-            pch.spellViewCache = spellViewCache;
-        }
         for (SpellAbility sa : abilities) {
             sa.getView().updateCanPlay(sa);
             // TBLD (Brett, 2026-12-11, Victory Scene): an ability whose mana can't be paid isn't offered, so a land with a spell on
@@ -238,6 +233,30 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
                     && sa.getPayCosts().hasManaCost() && !ComputerUtilMana.canPayManaCost(sa, getPlayer(), 0, false)) {
                 sa.getView().setCanPlay(false);
             }
+        }
+        if (triggerEvent != null) {
+            // TBLD: the web client's protocol drops the click, so the unplayable abilities are removed here; a lone one is then used
+            // without asking (Brett, 2026-12-12, Fastwater Brook)
+            abilities = Lists.newArrayList(Iterables.filter(abilities, sa -> sa.getView().canPlay()));
+            if (abilities.isEmpty()) {
+                return null;
+            }
+        }
+        for (SpellAbility sa : abilities) {
+            // the face's name leads a spell or ability of a card with two faces (Brett, 2026-12-12)
+            final CardState face = sa.getCardState();
+            if (face != null && hostCard.hasAlternateState() && !sa.isLandAbility() && !sa.isManaAbility()) {
+                final String text = sa.getView().getDescription();
+                final String lead = face.getName() + ": ";
+                if (text != null && !text.startsWith(lead)) {
+                    sa.getView().setDescription(lead + text);
+                }
+            }
+        }
+        spellViewCache = SpellAbilityView.getMap(abilities);
+        if (getPlayer().isControlled() && getPlayer().getControllingPlayer().getController() instanceof PlayerControllerHuman pch) {
+            // need to transfer to original controller or menu selection fails
+            pch.spellViewCache = spellViewCache;
         }
         final SpellAbilityView resultView = getGui().getAbilityToPlay(CardView.get(hostCard),
                 Lists.newArrayList(spellViewCache.keySet()), triggerEvent);

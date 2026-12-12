@@ -69,6 +69,11 @@ public class SpellAbilityView extends TrackableObject implements IHasCardView {
         set(TrackableProperty.CanPlay, value);
     }
 
+    /** TBLD: the text a chooser shows for this ability (a face name leads a spell of a double-faced card). */
+    public void setDescription(final String value) {
+        set(TrackableProperty.Description, value);
+    }
+
     public boolean promptIfOnlyPossibleAbility() {
         return get(TrackableProperty.PromptIfOnlyPossibleAbility);
     }
