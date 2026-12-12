@@ -1362,6 +1362,33 @@ public final class BrowserSeat implements IRemote {
      * It is the same for identical copies and differs once one has gained something (such as flying until
      * end of turn), so the client keeps those apart when it stacks identical permanents.
      */
+    /** What was chosen for a permanent as it entered or since (a number, colors, creature types, a player, a named card), as [label, value] pairs. */
+    static JsonArray chosenValues(final CardView cv) {
+        final JsonArray out = new JsonArray();
+        final java.util.function.BiConsumer<String, String> add = (label, value) -> {
+            if (value != null && !value.isEmpty()) {
+                final JsonArray pair = new JsonArray();
+                pair.add(label);
+                pair.add(value);
+                out.add(pair);
+            }
+        };
+        add.accept("Number", cv.getChosenNumber());
+        if (cv.getChosenColors() != null && !cv.getChosenColors().isEmpty()) {
+            add.accept("Color", String.join(", ", cv.getChosenColors()));
+        }
+        add.accept("Type", cv.getChosenType());
+        add.accept("Type", cv.getChosenType2());
+        if (cv.getChosenPlayer() != null) {
+            add.accept("Player", cv.getChosenPlayer().getName());
+        }
+        if (cv.getNamedCard() != null && !cv.getNamedCard().isEmpty()) {
+            add.accept("Name", String.join(", ", cv.getNamedCard()));
+        }
+        add.accept("Mode", cv.getChosenMode());
+        return out;
+    }
+
     public static String effectsKey(final CardView cv) {
         final CardStateView s = cv.getCurrentState();
         final String text = s == null || s.getAbilityText() == null ? "" : s.getAbilityText();
@@ -1700,6 +1727,12 @@ public final class BrowserSeat implements IRemote {
                 counters.addProperty(ct.getName(), cv.getCounters().count(ct));
             }
             j.add("counters", counters);
+        }
+        if (cv.getZone() == ZoneType.Battlefield) {
+            final JsonArray choices = chosenValues(cv);
+            if (!choices.isEmpty()) {
+                j.add("choices", choices);
+            }
         }
         if (cv.getAttachedTo() != null) {
             j.addProperty("attachedTo", cv.getAttachedTo().getId());
