@@ -215,4 +215,13 @@ public class TbldExileMarksTest extends TbldCardTest {
         AssertJUnit.assertEquals(1, kept.size());
         AssertJUnit.assertTrue(kept.get(0).getPayCosts().getCostParts().stream().noneMatch(p -> p instanceof forge.game.cost.CostSacrifice));
     }
+
+    /** The Auto button never discards or exiles cards from the hand for mana (Mox Bismuth, 2026-12-12). */
+    @Test
+    public void autoPaymentSkipsManaAbilitiesThatExileOrDiscardFromHand() {
+        newGame();
+        final Card mox = addCardToZone("Mox Bismuth", me, ZoneType.Battlefield);
+        AssertJUnit.assertEquals(1, forge.ai.ComputerUtilMana.getAIPlayableMana(mox).size());
+        AssertJUnit.assertTrue(forge.ai.ComputerUtilMana.sparingPersonsEmblems(() -> forge.ai.ComputerUtilMana.getAIPlayableMana(mox)).isEmpty());
+    }
 }

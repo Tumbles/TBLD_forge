@@ -2613,6 +2613,12 @@ public class ComputerUtilMana {
      *
      * @return a {@link java.util.List} object.
      */
+    /** Whether the cost discards a card or exiles one from the hand. */
+    private static boolean costsCardsFromHand(final Cost cost) {
+        return cost.getCostParts().stream().anyMatch(p -> p instanceof forge.game.cost.CostDiscard
+                || (p instanceof forge.game.cost.CostExile && ((forge.game.cost.CostExile) p).getFrom().contains(ZoneType.Hand)));
+    }
+
     public static List<SpellAbility> getAIPlayableMana(Card c) {
         final List<SpellAbility> res = new ArrayList<>();
         for (final SpellAbility a : c.getManaAbilities()) {
@@ -2630,6 +2636,10 @@ public class ComputerUtilMana {
             // TBLD: a person's Auto button never uses a mana ability whose cost sacrifices a permanent (Treasure, Outpost Treefort), like the Player Two emblem
             if (SPARE_PERSONS_EMBLEMS.get()
                     && cost.getCostParts().stream().anyMatch(p -> p instanceof forge.game.cost.CostSacrifice)) {
+                continue;
+            }
+            // TBLD: nor one whose cost discards or exiles cards from the hand (Mox Bismuth, a Spirit Guide); only the player picks those
+            if (SPARE_PERSONS_EMBLEMS.get() && costsCardsFromHand(cost)) {
                 continue;
             }
             if (a.getRestrictions() != null && a.getRestrictions().isInstantSpeed()) {

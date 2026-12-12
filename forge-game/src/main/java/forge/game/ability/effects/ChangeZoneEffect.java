@@ -1282,7 +1282,7 @@ public class ChangeZoneEffect extends SpellAbilityEffect {
                         final int num = Math.min(fetchList.size(), changeNum - i);
                         String message = Localizer.getInstance().getMessage("lblCancelSearchUpToSelectNumCards", String.valueOf(num));
 
-                        if (fetchList.isEmpty() || sa.hasParam("SkipCancelPrompt") || (sa.hasParam("Optional") && choosingIncludesDeclining(sa, decider)) ||
+                        if (fetchList.isEmpty() || sa.hasParam("SkipCancelPrompt") || choosingIncludesDeclining(sa, decider) || // TBLD: choosing none already is the decline, so no second question
                                 decider.getController().confirmAction(sa, PlayerActionConfirmMode.ChangeZoneGeneral, message, null)) {
                             break;
                         }
