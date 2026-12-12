@@ -1687,7 +1687,7 @@ function render() {
     for (const c of p.exile || []) {
       const host = c.exiledWith !== undefined ? byId.get(c.exiledWith) : null;
       if (host) { (host.exiledCards = host.exiledCards || []).push(c); continue; }
-      const m = (c.exileMarks || []).find(x => x.holder);
+      const m = (c.exileMarks || []).find(x => x.kind === "adventure") || (c.exileMarks || []).find(x => x.holder);
       if (!m) continue;
       if (!holders.has(m.holder)) {
         const h = { id: "holder:" + p.id + ":" + m.holder, name: m.holder, type: "", holder: true, exiledCards: [] };

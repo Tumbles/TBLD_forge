@@ -69,6 +69,12 @@ final class ExileMarks {
         if (card == null || card.getGame() == null) {
             return marks;
         }
+        // A card on an adventure is held by the Adventure holder whatever else remembers it (Brett, 2026-12-12: Inkfathom Angler
+        // showed under Temporarily Exiled)
+        if (card.isOnAdventure()) {
+            add(marks, "adventure", "On an adventure: you may cast it later as the creature");
+            return marks;
+        }
         // Rebound, or a card that comes back later: the delayed trigger says what will happen
         for (final Trigger t : card.getGame().getTriggerHandler().getDelayedTriggersRemembering(card)) {
             final String description = t.getParamOrDefault("TriggerDescription", "");

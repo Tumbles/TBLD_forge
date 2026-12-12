@@ -339,4 +339,19 @@ public class TbldExileMarksTest extends TbldCardTest {
             }
         }
     }
+    @Test
+    public void anAdventureCardIsAlwaysHeldByTheAdventureHolder() {
+        newGame();
+        lands("Swamp", 1, me);
+        lands("Island", 1, opp);
+        final Card angler = hand("Inkfathom Angler", me);
+        final forge.game.spellability.SpellAbility adv = current(angler).getAllPossibleAbilities(me, false).stream()
+                .filter(sa -> sa.isSpell() && sa.getCardState().getName().equals("Abyssal Light")).findFirst().orElseThrow();
+        cast(me, adv, targeting(opp));
+        final Card exiled = me.getCardsIn(ZoneType.Exile).getFirst();
+        AssertJUnit.assertEquals("Inkfathom Angler", exiled.getName());
+        final JsonArray marks = ExileMarks.of(exiled);
+        AssertJUnit.assertEquals("only the adventure mark: " + marks, 1, marks.size());
+        AssertJUnit.assertTrue("not held by On An Adventure: " + marks, has(marks, "adventure", "adventure"));
+    }
 }
