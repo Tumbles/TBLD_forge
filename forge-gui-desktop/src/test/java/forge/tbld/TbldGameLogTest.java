@@ -53,6 +53,25 @@ public class TbldGameLogTest extends TbldCardTest {
     }
 
     @Test
+    public void aColorAndACreatureChosenForAnEffectAreLogged() {
+        newGame();
+        final Card source = creature("Woolly Thoctar", me);
+        final Card other = creature("Woolly Thoctar", opp);
+        final forge.game.spellability.SpellAbility sa = source.getSpellAbilities().isEmpty()
+                ? new forge.game.spellability.AbilityStatic(source, forge.game.cost.Cost.Zero, null) { @Override public void resolve() { } }
+                : source.getFirstSpellAbility();
+        sa.setActivatingPlayer(me);
+        final byte color = me.getController().chooseColor("Choose a color", sa, forge.card.ColorSet.fromNames("W", "U"));
+        final forge.game.card.CardCollection both = new forge.game.card.CardCollection();
+        both.add(source);
+        both.add(other);
+        final Card picked = me.getController().chooseSingleEntityForEffect(both, null, sa, "Choose a creature", false, null, null);
+        final String log = joined(lines());
+        AssertJUnit.assertTrue(log, log.contains(me + " chose " + (color == forge.card.MagicColor.WHITE ? "white" : "blue")));
+        AssertJUnit.assertTrue(log, log.contains(me + " chose " + picked.getName() + " (Woolly Thoctar)"));
+    }
+
+    @Test
     public void counterCodesReadAsPeopleWriteThem() {
         AssertJUnit.assertEquals("Put a +1/+1 counter and a -1/-1 counter", GameLogClean.clean("Put a P1P1 counter and a M1M1 counter"));
     }

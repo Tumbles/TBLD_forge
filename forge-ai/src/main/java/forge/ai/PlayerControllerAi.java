@@ -377,6 +377,12 @@ public class PlayerControllerAi extends PlayerController {
 
     @Override
     public CardCollectionView chooseCardsForEffect(CardCollectionView sourceList, SpellAbility sa, String title, int min, int max, boolean isOptional, Map<String, Object> params) {
+        final CardCollectionView chosen = chooseCardsForEffectRaw(sourceList, sa, title, min, max, isOptional, params);
+        logChoice(sa, sourceList.size(), "chooseCardsForEffect", chosen);
+        return chosen;
+    }
+
+    private CardCollectionView chooseCardsForEffectRaw(CardCollectionView sourceList, SpellAbility sa, String title, int min, int max, boolean isOptional, Map<String, Object> params) {
         return brains.chooseCardsForEffect(sourceList, sa, min, max, isOptional, params);
     }
 
@@ -428,6 +434,12 @@ public class PlayerControllerAi extends PlayerController {
 
     @Override
     public <T extends GameEntity> T chooseSingleEntityForEffect(FCollectionView<T> optionList, DelayedReveal delayedReveal, SpellAbility sa, String title, boolean isOptional, Player targetedPlayer, Map<String, Object> params) {
+        final T chosen = chooseSingleEntityForEffectRaw(optionList, delayedReveal, sa, title, isOptional, targetedPlayer, params);
+        logChoice(sa, optionList.size(), "chooseSingleEntityForEffect", chosen);
+        return chosen;
+    }
+
+    private <T extends GameEntity> T chooseSingleEntityForEffectRaw(FCollectionView<T> optionList, DelayedReveal delayedReveal, SpellAbility sa, String title, boolean isOptional, Player targetedPlayer, Map<String, Object> params) {
         if (delayedReveal != null) {
             reveal(delayedReveal);
         }
@@ -435,7 +447,13 @@ public class PlayerControllerAi extends PlayerController {
     }
 
     @Override
-    public <T extends GameEntity> List<T> chooseEntitiesForEffect(
+    public <T extends GameEntity> List<T> chooseEntitiesForEffect(FCollectionView<T> optionList, int min, int max, DelayedReveal delayedReveal, SpellAbility sa, String title, Player targetedPlayer, Map<String, Object> params) {
+        final List<T> chosen = chooseEntitiesForEffectRaw(optionList, min, max, delayedReveal, sa, title, targetedPlayer, params);
+        logChoice(sa, optionList.size(), "chooseEntitiesForEffect", chosen);
+        return chosen;
+    }
+
+    private <T extends GameEntity> List<T> chooseEntitiesForEffectRaw(
             FCollectionView<T> optionList, int min, int max, DelayedReveal delayedReveal, SpellAbility sa, String title,
             Player targetedPlayer, Map<String, Object> params) {
         if (delayedReveal != null) {
@@ -815,6 +833,12 @@ public class PlayerControllerAi extends PlayerController {
 
     @Override
     public String chooseSomeType(String kindOfType, SpellAbility sa, Collection<String> validTypes, boolean isOptional) {
+        final String chosen = chooseSomeTypeRaw(kindOfType, sa, validTypes, isOptional);
+        logChoice(sa, validTypes.size(), "chooseSomeType", chosen);
+        return chosen;
+    }
+
+    private String chooseSomeTypeRaw(String kindOfType, SpellAbility sa, Collection<String> validTypes, boolean isOptional) {
         String chosen = ComputerUtil.chooseSomeType(player, kindOfType, sa, validTypes);
         if (StringUtils.isBlank(chosen) && !validTypes.isEmpty()) {
             chosen = validTypes.iterator().next();
@@ -1116,16 +1140,34 @@ public class PlayerControllerAi extends PlayerController {
 
     @Override
     public int chooseNumber(SpellAbility sa, String title, int min, int max) {
+        final int chosen = chooseNumberRaw(sa, title, min, max);
+        logChoice(sa, -1, "chooseNumber", chosen);
+        return chosen;
+    }
+
+    private int chooseNumberRaw(SpellAbility sa, String title, int min, int max) {
         return brains.chooseNumber(sa, title, min, max);
     }
 
     @Override
     public int chooseNumber(SpellAbility sa, String string, int min, int max, Map<String, Object> params) {
+        final int chosen = chooseNumberRaw(sa, string, min, max, params);
+        logChoice(sa, -1, "chooseNumber", chosen);
+        return chosen;
+    }
+
+    private int chooseNumberRaw(SpellAbility sa, String string, int min, int max, Map<String, Object> params) {
         return SpellApiToAi.Converter.get(sa).chooseNumber(player, sa, min, max, params);
     }
 
     @Override
     public int chooseNumber(SpellAbility sa, String title, List<Integer> options, Player relatedPlayer) {
+        final int chosen = chooseNumberRaw(sa, title, options, relatedPlayer);
+        logChoice(sa, options.size(), "chooseNumber", chosen);
+        return chosen;
+    }
+
+    private int chooseNumberRaw(SpellAbility sa, String title, List<Integer> options, Player relatedPlayer) {
         return brains.chooseNumber(sa, title, options, relatedPlayer);
     }
 
@@ -1275,6 +1317,12 @@ public class PlayerControllerAi extends PlayerController {
 
     @Override
     public byte chooseColor(String message, SpellAbility sa, ColorSet colors) {
+        final byte chosen = chooseColorRaw(message, sa, colors);
+        logChoice(sa, colors.countColors(), "chooseColor", chosen);
+        return chosen;
+    }
+
+    private byte chooseColorRaw(String message, SpellAbility sa, ColorSet colors) {
         if (colors.countColors() < 2) {
             return Iterables.getFirst(colors, MagicColor.Color.WHITE).getColorMask();
         }
@@ -1297,6 +1345,12 @@ public class PlayerControllerAi extends PlayerController {
 
     @Override
     public ColorSet chooseColors(String message, SpellAbility sa, int min, int max, ColorSet options) {
+        final ColorSet chosen = chooseColorsRaw(message, sa, min, max, options);
+        logChoice(sa, options.countColors(), "chooseColors", chosen);
+        return chosen;
+    }
+
+    private ColorSet chooseColorsRaw(String message, SpellAbility sa, int min, int max, ColorSet options) {
         return ColorSet.fromNames(ComputerUtilCard.chooseColor(sa, min, max, options.stream().map(MagicColor.Color::getName).collect(Collectors.toList())));
     }
 
@@ -1307,7 +1361,13 @@ public class PlayerControllerAi extends PlayerController {
      * forge.game.spellability.SpellAbility, java.lang.String, java.util.Map)
      */
     @Override
-    public CounterType chooseCounterType(List<CounterType> options, SpellAbility sa, String prompt,
+    public CounterType chooseCounterType(List<CounterType> options, SpellAbility sa, String prompt, Map<String, Object> params) {
+        final CounterType chosen = chooseCounterTypeRaw(options, sa, prompt, params);
+        logChoice(sa, options.size(), "chooseCounterType", chosen);
+        return chosen;
+    }
+
+    private CounterType chooseCounterTypeRaw(List<CounterType> options, SpellAbility sa, String prompt,
             Map<String, Object> params) {
         // short cut if there is no options to choose
         if (options.size() <= 1) {
@@ -1318,6 +1378,12 @@ public class PlayerControllerAi extends PlayerController {
 
     @Override
     public String chooseKeywordForPump(final List<String> options, final SpellAbility sa, final String prompt, final Card tgtCard) {
+        final String chosen = chooseKeywordForPumpRaw(options, sa, prompt, tgtCard);
+        logChoice(sa, options.size(), "chooseKeywordForPump", chosen);
+        return chosen;
+    }
+
+    private String chooseKeywordForPumpRaw(final List<String> options, final SpellAbility sa, final String prompt, final Card tgtCard) {
         if (options.size() <= 1) {
             return Iterables.getFirst(options, null);
         }
@@ -1394,6 +1460,12 @@ public class PlayerControllerAi extends PlayerController {
 
     @Override
     public String chooseProtectionType(SpellAbility sa, List<String> choices) {
+        final String chosen = chooseProtectionTypeRaw(sa, choices);
+        logChoice(sa, choices.size(), "chooseProtectionType", chosen);
+        return chosen;
+    }
+
+    private String chooseProtectionTypeRaw(SpellAbility sa, List<String> choices) {
         String choice = choices.get(0);
         SpellAbility hostsa = null;     //for Protect sub-ability
         if (getGame().stack.size() > 1) {
@@ -1670,6 +1742,12 @@ public class PlayerControllerAi extends PlayerController {
 
     @Override
     public boolean chooseCardsPile(SpellAbility sa, CardCollectionView pile1, CardCollectionView pile2, String faceUp) {
+        final boolean chosen = chooseCardsPileRaw(sa, pile1, pile2, faceUp);
+        logChoice(sa, -1, "chooseCardsPile", chosen);
+        return chosen;
+    }
+
+    private boolean chooseCardsPileRaw(SpellAbility sa, CardCollectionView pile1, CardCollectionView pile2, String faceUp) {
         if (faceUp.equals("True")) {
             // AI will choose the first pile if it is larger or the same
             // TODO Improve this to be slightly more random to not be so predictable

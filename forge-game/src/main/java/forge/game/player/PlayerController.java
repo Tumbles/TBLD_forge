@@ -207,6 +207,69 @@ public abstract class PlayerController {
         player.getGame().fireEvent(new forge.game.event.GameEventAddLog(GameLogEntryType.STACK_RESOLVE, line));
     }
 
+    /**
+     * TBLD: tells the game log what this player chose for an effect (a creature, a player, a color, a number, a pile), when
+     * everyone may know it. Nothing is told when there was nothing to choose between, or when the choice is of cards in a
+     * hidden zone.
+     */
+    protected final void logChoice(final SpellAbility sa, final int optionCount, final String method, final Object chosen) {
+        if (chosen == null || optionCount == 0 || optionCount == 1 || player == null || player.getGame() == null) {
+            return;
+        }
+        final String what = describeChoice(method, chosen);
+        if (what == null || what.isEmpty()) {
+            return;
+        }
+        final String host = sa == null || sa.getHostCard() == null ? "" : " (" + sa.getHostCard().getName() + ")";
+        player.getGame().fireEvent(new forge.game.event.GameEventAddLog(GameLogEntryType.STACK_RESOLVE, player + " chose " + what + host));
+    }
+
+    private static String describeChoice(final String method, final Object chosen) {
+        if (chosen instanceof Card c) {
+            if (c.getZone() != null && c.getZone().getZoneType().isHidden()) {
+                return null;
+            }
+            return c.isFaceDown() ? null : c.getName();
+        }
+        if (chosen instanceof Player || chosen instanceof forge.game.GameEntity) {
+            return chosen.toString();
+        }
+        if (chosen instanceof Byte b) {
+            return b == 0 ? "colorless" : forge.card.MagicColor.toLongString(b);
+        }
+        if (chosen instanceof ColorSet cs) {
+            final List<String> colors = new java.util.ArrayList<>();
+            for (final forge.card.MagicColor.Color color : cs) {
+                colors.add(color.getName());
+            }
+            return String.join(" and ", colors);
+        }
+        if (chosen instanceof Integer n) {
+            return "the number " + n;
+        }
+        if (chosen instanceof Boolean pile) {
+            return "chooseCardsPile".equals(method) ? (pile ? "the first pile" : "the second pile") : null;
+        }
+        if (chosen instanceof CounterType ct) {
+            return ct.getName();
+        }
+        if (chosen instanceof String str) {
+            return str;
+        }
+        if (chosen instanceof Iterable<?> items) {
+            final List<String> parts = new java.util.ArrayList<>();
+            for (final Object o : items) {
+                final String part = describeChoice(method, o);
+                if (part == null) {
+                    return null;
+                }
+                parts.add(part);
+            }
+            return parts.isEmpty() ? null : String.join(", ", parts);
+        }
+        return null;
+    }
+
     public final boolean confirmAction(SpellAbility sa, PlayerActionConfirmMode mode, String message, Map<String, Object> params) {
         return confirmAction(sa, mode, message, Lists.newArrayList(), null, params);
     }

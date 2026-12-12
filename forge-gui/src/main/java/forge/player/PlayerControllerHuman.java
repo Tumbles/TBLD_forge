@@ -600,7 +600,13 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
     }
 
     @Override
-    public CardCollectionView chooseCardsForEffect(final CardCollectionView sourceList, final SpellAbility sa,
+    public CardCollectionView chooseCardsForEffect(final CardCollectionView sourceList, final SpellAbility sa, final String title, final int min, final int max, final boolean isOptional, Map<String, Object> params) {
+        final CardCollectionView chosen = chooseCardsForEffectRaw(sourceList, sa, title, min, max, isOptional, params);
+        logChoice(sa, sourceList.size(), "chooseCardsForEffect", chosen);
+        return chosen;
+    }
+
+    private CardCollectionView chooseCardsForEffectRaw(final CardCollectionView sourceList, final SpellAbility sa,
                                                    final String title, final int min, final int max, final boolean isOptional, Map<String, Object> params) {
         // If only one card to choose, use a dialog box.
         // Otherwise, use the order dialog to be able to grab multiple cards in one shot
@@ -746,7 +752,13 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
     }
 
     @Override
-    public <T extends GameEntity> T chooseSingleEntityForEffect(final FCollectionView<T> optionList,
+    public <T extends GameEntity> T chooseSingleEntityForEffect(final FCollectionView<T> optionList, final DelayedReveal delayedReveal, final SpellAbility sa, final String title, final boolean isOptional, final Player targetedPlayer, Map<String, Object> params) {
+        final T chosen = chooseSingleEntityForEffectRaw(optionList, delayedReveal, sa, title, isOptional, targetedPlayer, params);
+        logChoice(sa, optionList.size(), "chooseSingleEntityForEffect", chosen);
+        return chosen;
+    }
+
+    private <T extends GameEntity> T chooseSingleEntityForEffectRaw(final FCollectionView<T> optionList,
                                                                 final DelayedReveal delayedReveal, final SpellAbility sa, final String title, final boolean isOptional,
                                                                 final Player targetedPlayer, Map<String, Object> params) {
         asking = sa;
@@ -804,7 +816,13 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
     }
 
     @Override
-    public <T extends GameEntity> List<T> chooseEntitiesForEffect(final FCollectionView<T> optionList, final int min, final int max,
+    public <T extends GameEntity> List<T> chooseEntitiesForEffect(final FCollectionView<T> optionList, final int min, final int max, final DelayedReveal delayedReveal, final SpellAbility sa, final String title, final Player targetedPlayer, Map<String, Object> params) {
+        final List<T> chosen = chooseEntitiesForEffectRaw(optionList, min, max, delayedReveal, sa, title, targetedPlayer, params);
+        logChoice(sa, optionList.size(), "chooseEntitiesForEffect", chosen);
+        return chosen;
+    }
+
+    private <T extends GameEntity> List<T> chooseEntitiesForEffectRaw(final FCollectionView<T> optionList, final int min, final int max,
                                                                   final DelayedReveal delayedReveal, final SpellAbility sa, final String title, final Player targetedPlayer, Map<String, Object> params) {
         asking = sa;
         try {
@@ -859,6 +877,12 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
 
     @Override
     public int chooseNumber(final SpellAbility sa, final String title, final int min, final int max) {
+        final int chosen = chooseNumberRaw(sa, title, min, max);
+        logChoice(sa, -1, "chooseNumber", chosen);
+        return chosen;
+    }
+
+    private int chooseNumberRaw(final SpellAbility sa, final String title, final int min, final int max) {
         if (min >= max) {
             return min;
         }
@@ -882,7 +906,13 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
     }
 
     @Override
-    public int chooseNumber(final SpellAbility sa, final String title, final List<Integer> choices,
+    public int chooseNumber(final SpellAbility sa, final String title, final List<Integer> choices, final Player relatedPlayer) {
+        final int chosen = chooseNumberRaw(sa, title, choices, relatedPlayer);
+        logChoice(sa, choices.size(), "chooseNumber", chosen);
+        return chosen;
+    }
+
+    private int chooseNumberRaw(final SpellAbility sa, final String title, final List<Integer> choices,
                             final Player relatedPlayer) {
         return getGui().one(title, choices);
     }
@@ -1534,6 +1564,12 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
      */
     @Override
     public String chooseSomeType(final String kindOfType, final SpellAbility sa, final Collection<String> validTypes, final boolean isOptional) {
+        final String chosen = chooseSomeTypeRaw(kindOfType, sa, validTypes, isOptional);
+        logChoice(sa, validTypes.size(), "chooseSomeType", chosen);
+        return chosen;
+    }
+
+    private String chooseSomeTypeRaw(final String kindOfType, final SpellAbility sa, final Collection<String> validTypes, final boolean isOptional) {
         final List<String> types = Lists.newArrayList(validTypes);
         if (kindOfType.equals("Creature")) {
             sortCreatureTypes(types);
@@ -2292,11 +2328,23 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
 
     @Override
     public ColorSet chooseColors(final String message, final SpellAbility sa, final int min, final int max, ColorSet options) {
+        final ColorSet chosen = chooseColorsRaw(message, sa, min, max, options);
+        logChoice(sa, options.countColors(), "chooseColors", chosen);
+        return chosen;
+    }
+
+    private ColorSet chooseColorsRaw(final String message, final SpellAbility sa, final int min, final int max, ColorSet options) {
         return ColorSet.fromEnums(getGui().getChoices(message, min, max, Lists.newArrayList(options.getOrderedColors())));
     }
 
     @Override
     public byte chooseColor(final String message, final SpellAbility sa, final ColorSet colors) {
+        final byte chosen = chooseColorRaw(message, sa, colors);
+        logChoice(sa, colors.countColors(), "chooseColor", chosen);
+        return chosen;
+    }
+
+    private byte chooseColorRaw(final String message, final SpellAbility sa, final ColorSet colors) {
         final int cntColors = colors.countColors();
         switch (cntColors) {
             case 0:
@@ -2382,7 +2430,13 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
     }
 
     @Override
-    public CounterType chooseCounterType(final List<CounterType> options, final SpellAbility sa, final String prompt,
+    public CounterType chooseCounterType(final List<CounterType> options, final SpellAbility sa, final String prompt, Map<String, Object> params) {
+        final CounterType chosen = chooseCounterTypeRaw(options, sa, prompt, params);
+        logChoice(sa, options.size(), "chooseCounterType", chosen);
+        return chosen;
+    }
+
+    private CounterType chooseCounterTypeRaw(final List<CounterType> options, final SpellAbility sa, final String prompt,
                                          Map<String, Object> params) {
         if (options.size() <= 1) {
             return Iterables.getFirst(options, null);
@@ -2402,6 +2456,12 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
 
     @Override
     public String chooseKeywordForPump(final List<String> options, final SpellAbility sa, final String prompt, final Card tgtCard) {
+        final String chosen = chooseKeywordForPumpRaw(options, sa, prompt, tgtCard);
+        logChoice(sa, options.size(), "chooseKeywordForPump", chosen);
+        return chosen;
+    }
+
+    private String chooseKeywordForPumpRaw(final List<String> options, final SpellAbility sa, final String prompt, final Card tgtCard) {
         if (options.size() <= 1) {
             return Iterables.getFirst(options, null);
         }
@@ -2569,6 +2629,12 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
 
     @Override
     public String chooseProtectionType(final SpellAbility sa, final List<String> choices) {
+        final String chosen = chooseProtectionTypeRaw(sa, choices);
+        logChoice(sa, choices.size(), "chooseProtectionType", chosen);
+        return chosen;
+    }
+
+    private String chooseProtectionTypeRaw(final SpellAbility sa, final List<String> choices) {
         return getGui().one(Localizer.getInstance().getMessage("lblChooseAProtection"), choices);
     }
 
@@ -2896,7 +2962,13 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
     }
 
     @Override
-    public boolean chooseCardsPile(final SpellAbility sa, final CardCollectionView pile1,
+    public boolean chooseCardsPile(final SpellAbility sa, final CardCollectionView pile1, final CardCollectionView pile2, final String faceUp) {
+        final boolean chosen = chooseCardsPileRaw(sa, pile1, pile2, faceUp);
+        logChoice(sa, -1, "chooseCardsPile", chosen);
+        return chosen;
+    }
+
+    private boolean chooseCardsPileRaw(final SpellAbility sa, final CardCollectionView pile1,
                                    final CardCollectionView pile2, final String faceUp) {
         // TBLD: the piles are offered as two options naming their cards, so every client (the browser too) shows them; a
         // face-down pile (FaceDown$ One: pile 1, True: both) names only how many cards it has
