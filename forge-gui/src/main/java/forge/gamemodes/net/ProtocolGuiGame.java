@@ -432,6 +432,20 @@ public class ProtocolGuiGame extends NetworkGuiGame implements IHasForgeLog {
         return syncAndSendAndWait(ProtocolMethod.getChoices, message, min, max, choices, selected, display);
     }
 
+    /** A number from {@code min} to {@code max}: the client chooses it with its own control, not a list of numbers. */
+    @Override
+    public Integer getInteger(final String message, final int min, final int max, final boolean sortDesc) {
+        if (max <= min) {
+            return min;
+        }
+        return syncAndSendAndWait(ProtocolMethod.getInteger, message, min, max, sortDesc);
+    }
+
+    @Override
+    public Integer getInteger(final String message, final int min, final int max, final int cutoff) {
+        return getInteger(message, min, max, false);
+    }
+
     @Override
     public <T> IGuiGame.OrderResult<T> order(final String title, final String top, final int remainingObjectsMin, final int remainingObjectsMax, final List<T> sourceChoices, final List<T> destChoices, final CardView referenceCard, final boolean sideboardingMode, final boolean showRememberCheckbox) {
         return syncAndSendAndWait(ProtocolMethod.order, title, top, remainingObjectsMin, remainingObjectsMax, sourceChoices, destChoices, referenceCard, sideboardingMode, showRememberCheckbox);

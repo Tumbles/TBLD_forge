@@ -93,7 +93,7 @@ public final class BrowserSeat implements IRemote {
     /** Questions about a choice: the browser is told which card and ability ask them ({@code source}) and how to word declining. */
     private static final java.util.Set<ProtocolMethod> CHOICE_DIALOGS = java.util.EnumSet.of(
             ProtocolMethod.getChoices, ProtocolMethod.chooseEntitiesForEffect, ProtocolMethod.chooseSingleEntityForEffect,
-            ProtocolMethod.showOptionDialog, ProtocolMethod.showInputDialog);
+            ProtocolMethod.showOptionDialog, ProtocolMethod.showInputDialog, ProtocolMethod.getInteger);
 
     /** Logs prompts, buttons and selections to standard output. Set with -Dtbld.debug=true. */
     private static final boolean DEBUG = Boolean.getBoolean("tbld.debug");
@@ -764,6 +764,14 @@ public final class BrowserSeat implements IRemote {
                 return none ? -1 : v.getAsInt();
             case showInputDialog:
                 return none ? null : v.getAsString();
+            case getInteger: {
+                if (none) {
+                    return null;
+                }
+                // Only a number that is legal for the effect is accepted
+                final int n = v.getAsInt();
+                return n >= (Integer) a[1] && n <= (Integer) a[2] ? Integer.valueOf(n) : null;
+            }
             case getChoices:
                 return pick(asList(a[3]), v);
             case chooseEntitiesForEffect:

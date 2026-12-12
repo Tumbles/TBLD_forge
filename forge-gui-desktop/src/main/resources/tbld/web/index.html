@@ -495,6 +495,12 @@
   .popup .piles2.arrange .pile-box { flex: 1 1 auto; min-width: 0; }
   .popup .piles2.arrange .choices { --ch: 180px; flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; padding-bottom: 36px; }
   /* Dividing combat damage among blockers */
+  .popup .num-pick { display: flex; align-items: center; justify-content: center; gap: 18px; margin: 6px 0; }
+  .popup .num-pick .num-val { min-width: 90px; text-align: center; font-size: 38px; font-weight: 700; }
+  .popup .num-pick .btn { font-size: 22px; padding: 6px 18px; }
+  .popup .num-type { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 8px; }
+  .popup .num-type input { width: 140px; text-align: center; font-size: 20px; }
+  .popup .num-range { text-align: center; color: var(--muted); font-size: 12px; }
   .popup .dmg-list { display: flex; flex-direction: column; gap: 8px; min-width: 440px; }
   .popup .dmg-row { display: flex; align-items: center; gap: 14px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255, 255, 255, .02); }
   .popup .dmg-row.defender { border-color: rgba(255, 110, 110, .5); }
@@ -2503,6 +2509,58 @@ function showDialog() {
       break;
     }
     case "order": (d.arrange ? arrangeDialog : orderDialog)(a, answer); break;
+    case "getInteger": {
+      // A number from min to max: a value with arrows to change it, and a way to type one (Brett, 2026-12-12)
+      const min = a[1], max = a[2], unbounded = max >= 2147483647;
+      let val = min;
+      setTitle(a[0]);
+      const row = el("div", "num-pick");
+      const down = el("button", "btn", "\u25C0"), up = el("button", "btn", "\u25B6");
+      down.title = "Less"; up.title = "More";
+      const shown = el("div", "num-val", String(val));
+      row.append(down, shown, up);
+      body.append(row);
+      body.append(el("div", "num-range", unbounded ? "From " + min : min + " to " + max));
+      const typeBox = el("div", "num-type");
+      const set = n => {
+        val = Math.max(min, Math.min(max, n));
+        shown.textContent = String(val);
+        down.disabled = val <= min; up.disabled = val >= max;
+        if (inp) inp.value = String(val);
+      };
+      let inp = null;
+      down.onclick = () => set(val - 1);
+      up.onclick = () => set(val + 1);
+      const typeBtn = addButton("Type a choice", () => {
+        typeBtn.style.display = "none";
+        inp = el("input");
+        inp.type = "text"; inp.inputMode = "numeric"; inp.autocomplete = "off";
+        inp.value = String(val);
+        let last = inp.value;
+        // Only whole numbers, and none above the largest legal one; a number below the smallest cannot be confirmed
+        inp.addEventListener("input", () => {
+          const t = inp.value;
+          const ok = t === "" || (min < 0 && t === "-") || (/^-?\d+$/.test(t) && Number(t) <= max && (min < 0 || !t.startsWith("-")));
+          if (!ok) { inp.value = last; return; }
+          last = t;
+          const n = Number(t);
+          if (t !== "" && t !== "-" && n >= min && n <= max) { val = n; shown.textContent = String(n); down.disabled = n <= min; up.disabled = n >= max; }
+          okBtn.disabled = !(t !== "" && t !== "-" && n >= min && n <= max);
+        });
+        inp.addEventListener("keydown", e => {
+          if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); if (!okBtn.disabled) answer(val); }
+          else if (e.key === "Escape") { e.stopPropagation(); }
+        });
+        typeBox.append(inp);
+        setTimeout(() => { inp.focus(); inp.select(); }, 0);
+      });
+      typeBox.append(typeBtn);
+      body.append(typeBox);
+      addButton(d.decline || "Choose none", () => answer(null));
+      const okBtn = addButton("Confirm", () => answer(val), true);
+      set(val);
+      break;
+    }
     case "assignCombatDamage": damageDialog(a, answer); break;
     default:
       setTitle("Unsupported request: " + d.kind);
