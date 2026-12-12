@@ -425,8 +425,9 @@ function fromImage(file, t, db, hash, mf) {
   const byTitle = t.name ? db.find(dropPunct(t.name)) : null;
   if (byTitle && !hit && fileName) flags.push(`The picture's title is "${t.name}", an existing card, but the file is called "${file}". If this is an edit of ${byTitle.name}, put its name in "Matched to".`);
   else if (fileName && t.name && lev(key(fileName), key(dropPunct(t.name))) > 2) flags.push(`The picture says "${t.name}" but the file is called "${file}".`);
-  if (t.confidence && t.confidence !== "high") flags.push(`Transcription confidence ${t.confidence}${t.notes ? ": " + t.notes : ""}. Check the text against the picture.`);
-  else if (t.notes) flags.push(t.notes);
+  if (t.confidence && t.confidence !== "high") flags.push(`Transcription confidence ${t.confidence}${t.notes && !/flavou?r|instruction|omit/i.test(t.notes) ? ": " + t.notes : ""}. Check the text against the picture.`);
+  else if (t.notes && !/flavou?r|instruction|omit/i.test(t.notes)) flags.push(t.notes); // a note about flavor text or the reader's own instructions is noise, not a warning
+  if (t.flavor && t.text) { const fl = String(t.flavor).replace(/\s+/g, " ").trim().replace(/^\(|\)$/g, ""); t = { ...t, text: String(t.text).split("\n").filter((l) => !fl || l.replace(/\s+/g, " ").trim().replace(/^\(|\)$/g, "") !== fl).join("\n") }; } // flavor text never enters rules text
   const nw = { cost: (t.cost ?? "").trim(), type: normType(t.type ?? ""), pt: (t.pt ?? "").trim(), text: curly(normText(t.text ?? "")), rarity: "" };
   if (!nw.type) flags.push("No type line was read.");
   if (t.multi && hit && nw.cost.includes("//")) { // a half's small cost symbol is the part the transcriber misses most: keep the pool's cost for a half it left blank
