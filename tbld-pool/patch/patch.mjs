@@ -28,6 +28,7 @@ import crypto from "node:crypto";
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { objectiveTags, judgmentTags, landColors, colorField, markNewChanged } from "./tagrules.mjs";
+import * as Bank from "./bank.mjs";
 import { transcribe, backend, saveKey, startSignIn, findClaude, MODEL } from "./transcribe.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -736,7 +737,8 @@ function review(args) {
         return send(res, 200, { ok: true });
       }
       if (req.method === "GET" && u.pathname === "/api/job") return send(res, 200, jobView());
-      if (req.method === "POST" && (u.pathname === "/api/stage" || u.pathname === "/api/launch")) {
+      if (req.method === "GET" && u.pathname === "/api/banked") return send(res, 200, Bank.summary());
+      if (req.method === "POST" && ["/api/stage", "/api/launch", "/api/bank", "/api/major"].includes(u.pathname)) {
         // runs in the background so the page can show progress: the page polls /api/job for the output so far
         const cmd = u.pathname.slice(5);
         if (job?.running && job.cmd === cmd) return send(res, 409, { error: "Already running: " + job.cmd + "." });
@@ -745,7 +747,7 @@ function review(args) {
         if (job?.running) return send(res, 409, { error: "Still busy with " + job.cmd + "; try again in a minute." });
         const t0 = Date.now();
         job = { cmd, running: true, out: "", started: t0, last: t0 };
-        const child = spawn(process.execPath, [path.join(HERE, "patch.mjs"), cmd], { cwd: ROOT, windowsHide: true });
+        const child = spawn(process.execPath, [path.join(HERE, "patch.mjs"), ...(cmd === "bank" ? ["launch", "--bank"] : [cmd])], { cwd: ROOT, windowsHide: true });
         const add = (d) => { job.out += d; job.last = Date.now(); };
         child.stdout.on("data", add); child.stderr.on("data", add);
         child.on("error", (e) => { add("Could not start: " + e.message); job.running = false; });
@@ -852,17 +854,37 @@ function run(cmd, args, opts) {
   return { code: r.status ?? 1, out: (r.stdout ?? "") + (r.stderr ?? ""), stdout: r.stdout ?? "" };
 }
 
-async function launch(args) {
+async function launch(args, ctx = {}) {
+  const bankMode = args.includes("--bank"), major = !!ctx.major;
   const C = cfg(), dry = args.includes("--dry-run"), auto = false; // the picture-only shortcut (launch --auto, run by stage) is gone: launching is only ever started by Brett
   if (args.includes("--auto")) die("launch --auto no longer exists: stage never launches anything.");
-  const patch = loadPatch();
-  const todo = patch.items.filter((i) => i.approved && i.kind !== "other" && (!auto || i.auto));
+  const patch = major ? { id: "major", items: ctx.items, dropCorrections: [] } : loadPatch();
+  const todo = major ? patch.items.slice() : patch.items.filter((i) => i.approved && i.kind !== "other" && (!auto || i.auto));
   for (const t of todo.filter((i) => i.kind === "tags")) { const ed = todo.find((e) => e.kind === "edit" && e.oldName === t.name && e.name !== e.oldName); if (ed) t.name = ed.name; } // a tag edit follows its card's rename
   const drop = auto ? [] : patch.dropCorrections ?? [];
   if (!todo.length && !drop.length) { if (auto) return console.log("No picture-only items waiting."); die("Nothing is approved in the pending patch."); }
   // the card list the website has (the repository's pool), changed by the approved items only; Brett's XML is not read
+  let bankBase = null;
+  if (bankMode || major) {
+    // the working tree must be clean where a launch writes: it is put back to the last commit when the run ends (or fails)
+    const d = Bank.dirty();
+    if (d.length) die("STOPPED, nothing was changed: these files have uncommitted changes, so the " + (major ? "major update" : "bank") + " can't run safely:\n  " + d.slice(0, 15).join("\n  "));
+    Bank.armRestore();
+    const b = Bank.load();
+    if (bankMode) { // work on top of everything already banked: its pool changes, then its scripts, tests and pictures
+      const bc = readPool(CARDS_POOL), bt = readPool(TOKENS_POOL), order = ["remove", "edit", "new", "tags"];
+      for (const it of b.entries.map((e) => e.item).sort((x, y) => order.indexOf(x.kind) - order.indexOf(y.kind))) { try { applyToPool(bc, bt, it); } catch (e) { die(`STOPPED, nothing was changed: banked ${it.name}: ${e.message}`); } }
+      fs.writeFileSync(CARDS_POOL, poolText(POOL_WHAT.cards, bc)); fs.writeFileSync(TOKENS_POOL, poolText(POOL_WHAT.tokens, bt));
+    }
+    const bad = Bank.applyDeltas(b);
+    if (bad) die("STOPPED, nothing was changed: " + bad);
+    if (bankMode) bankBase = Bank.snapshot();
+  }
   const beforeCards = read(CARDS_POOL), beforeTokens = read(TOKENS_POOL);
   const cards = readPool(CARDS_POOL), tokens = readPool(TOKENS_POOL);
+  if (bankMode) for (const it of todo) { // a card already banked as new is an edit of it now
+    if (it.kind === "new" && cards.has(it.name.toLowerCase())) { it.kind = "edit"; it.oldName = it.name; it.old = it.old ?? pick(poolDb(cards).find(it.name)); }
+  }
   const done = [], failed = [];
   for (const it of [...todo].sort((a, b) => ["remove", "edit", "new", "tags"].indexOf(a.kind) - ["remove", "edit", "new", "tags"].indexOf(b.kind))) {
     try { applyToPool(cards, tokens, it); done.push(it); } catch (e) { failed.push([it, e.message]); }
@@ -877,7 +899,7 @@ async function launch(args) {
 
   // the guard (Brett, 2026-12-09): before anything is written, the new card list is compared with the website's; any change
   // to a card outside this patch stops the launch
-  if (!args.includes("--skip-site")) {
+  if (!args.includes("--skip-site") && !bankMode) {
     console.log("\nComparing with the website's card list...");
     let unasked;
     try { unasked = await simulate(cards, tokens, allow); } catch (e) { die("STOPPED, nothing was changed: could not compare with the website's card list: " + e.message); }
@@ -887,9 +909,9 @@ async function launch(args) {
   if (dry) return console.log("(dry run: nothing written)");
 
   // new games stay blocked (banner on the Play Online page) from here until the launch ends, script rewriting included
-  if (!args.includes("--skip-site") && done.some((i) => i.kind !== "tags")) (await import("./publish-site.mjs")).holdPauseForLaunch((l) => console.log("  " + l));
+  if (!args.includes("--skip-site") && !bankMode && done.some((i) => i.kind !== "tags")) (await import("./publish-site.mjs")).holdPauseForLaunch((l) => console.log("  " + l));
 
-  const dir = path.join(C.archive, auto ? "pictures-" + stamp : "patch-" + pad(patch.id)), replaced = path.join(dir, "replaced");
+  const dir = path.join(C.archive, auto ? "pictures-" + stamp : bankMode ? "bank-" + stamp : major ? "major-" + stamp : "patch-" + pad(patch.id)), replaced = path.join(dir, "replaced");
   mkdir(replaced);
   fs.writeFileSync(path.join(dir, "pool-cards.before.txt"), beforeCards);
   fs.writeFileSync(path.join(dir, "pool-tokens.before.txt"), beforeTokens);
@@ -899,7 +921,7 @@ async function launch(args) {
 
   // Brett's card XML is only a Cockatrice copy now: the patch's changes are written into it so it stays usable, nothing is read back
   const xmlNotes = [];
-  if (C.xml && exists(C.xml)) {
+  if (C.xml && exists(C.xml) && !bankMode) {
     const xml0 = read(C.xml), eol = xml0.includes("\r\n") ? "\r\n" : "\n";
     let xml = xml0;
     for (const it of done) {
@@ -915,18 +937,30 @@ async function launch(args) {
   mkdir(C.live);
   const liveOf = (name) => fs.readdirSync(C.live).filter((f) => f.replace(IMG, "").toLowerCase() === `tbld ${name}`.toLowerCase() && IMG.test(f));
   const shelve = (name) => liveOf(name).forEach((f) => moveFile(path.join(C.live, f), path.join(replaced, f)));
+  const imgDir = major ? Bank.PICS : C.pending, tempLive = [];
+  const restoreLive = () => { // banking only borrows the Pictures folder for the import; put it back as it was
+    while (tempLive.length) { const t = tempLive.pop(); try { fs.rmSync(t.dest, { force: true }); for (const [f, b] of t.had) fs.copyFileSync(b, path.join(C.live, f)); } catch {} }
+  };
+  if (bankMode) process.on("exit", restoreLive);
   for (const it of done) {
-    if (it.kind === "remove") { shelve(it.oldName); continue; }
+    if (it.kind === "remove") { if (!bankMode) shelve(it.oldName); continue; }
     if (it.image) {
+      const dest = path.join(C.live, `TBLD ${it.name}${path.extname(it.image)}`);
+      if (bankMode) {
+        mkdir(replaced);
+        const had = liveOf(it.name).map((f) => { const b = path.join(replaced, "live-" + f); fs.copyFileSync(path.join(C.live, f), b); fs.rmSync(path.join(C.live, f)); return [f, b]; });
+        fs.copyFileSync(path.join(imgDir, it.image), dest); tempLive.push({ dest, had });
+        continue;
+      }
       if (it.oldName && it.oldName !== it.name) shelve(it.oldName);
       shelve(it.name);
-      moveFile(path.join(C.pending, it.image), path.join(C.live, `TBLD ${it.name}${path.extname(it.image)}`));
+      if (major) fs.copyFileSync(path.join(imgDir, it.image), dest); else moveFile(path.join(imgDir, it.image), dest);
     }
   }
 
   // corrections.txt: lines for a card that was applied (or rejected) must go, or they would overrule the XML again
   const keys = new Set([...done.flatMap((i) => [i.oldName, i.name]), ...drop].filter(Boolean).map(key));
-  if (exists(CORRECTIONS)) {
+  if (exists(CORRECTIONS) && !bankMode && !major) {
     const txt = read(CORRECTIONS), nl = txt.includes("\r\n") ? "\r\n" : "\n";
     const kept = txt.split(/\r?\n/).filter((l) => !l.trim() || l.startsWith("#") || !keys.has(key(l.split("|")[0].trim())));
     fs.writeFileSync(CORRECTIONS, kept.join(nl));
@@ -947,6 +981,7 @@ async function launch(args) {
     fs.writeFileSync(pf, done.filter((i) => i.kind !== "remove" && i.kind !== "tags").map((i) => i.name).join("\n") + "\n");
     const imp = run(C.java, ["tbld-pool/TbldPool.java", "import", "--pool", "--pictures-of", pf], { cwd: ROOT });
     fs.writeFileSync(path.join(dir, "import.log"), imp.out);
+    restoreLive();
     importLog = imp.out.split(/\r?\n/).filter((l) => /^(Cards:|Pictures:|Kept )/.test(l)).join("\n");
     if (imp.code !== 0) {
       fs.writeFileSync(CARDS_POOL, beforeCards); fs.writeFileSync(TOKENS_POOL, beforeTokens);
@@ -971,6 +1006,9 @@ async function launch(args) {
     for (const n of unscripted()) if (!scriptItems.some((x) => x.startsWith(n + ": "))) scriptItems.push(n + ": NEW CARD, no game script exists yet; create it");
   }
 
+  // the major update does no scripting: everything was prepared when the cards were banked
+  if (major && scriptItems.length) die(`STOPPED, nothing was sent: ${scriptItems.length} banked card(s) don't have a matching game script (they were changed after banking, or banking didn't finish): ${scriptItems.map((s) => s.split(": ")[0]).join(", ")}. Tell Claude.`);
+
   // scripts: every card whose text changed gets its game script rewritten by Claude, then the pool check must pass
   let needsClaude = [];
   if (scriptItems.length && !args.includes("--skip-scripts")) {
@@ -989,13 +1027,53 @@ async function launch(args) {
     for (const n of unscripted()) if (!needsClaude.includes(n)) needsClaude.push(n); // still no script after the scripting step
   }
   for (const n of needsClaude) followUps.push(`${n}: its game script still doesn't match the new card (needs Claude)`);
+  if (major && needsClaude.length) die(`STOPPED, nothing was sent: these banked cards' game scripts don't pass the check: ${needsClaude.join(", ")}. Tell Claude.`);
+
+  // Add to next version: nothing goes to the website or the game. What this run changed in scripts, tests and pictures is kept
+  // as a banked change, and the repository is put back as it was.
+  if (bankMode) {
+    const b = Bank.load(), notes = [];
+    for (const it of done) if (needsClaude.some((n) => key(n) === key(it.name))) it.notReady = true;
+    const file = Bank.saveDelta(b, bankBase);
+    mkdir(Bank.PICS);
+    for (const it of done) {
+      if (it.image && exists(path.join(C.pending, it.image))) { mkdir(path.dirname(path.join(Bank.PICS, it.image))); moveFile(path.join(C.pending, it.image), path.join(Bank.PICS, it.image)); }
+      const n = Bank.addItem(b, { ...it, applied: undefined }); if (n) notes.push(n);
+    }
+    Bank.save(b);
+    Bank.restore(); Bank.disarm();
+    patch.items = patch.items.map((i) => (done.includes(i) ? { ...i, applied: true } : i));
+    const left = patch.items.filter((i) => !i.applied);
+    for (const [it, why] of failed) { const l = left.find((x) => x.id === it.id); if (l) { l.approved = false; l.flags = [...(l.flags ?? []), `Not banked: ${why}.`]; } }
+    save({ ...patch, items: left });
+    const g = (a) => run("git", a, { cwd: ROOT });
+    let c = { code: 0, out: "" }, p = { code: 0, out: "" };
+    if (!args.includes("--skip-site")) { // (--skip-site is for tests: nothing is committed or pushed)
+      g(["add", "-A", "tbld-pool/banked"]);
+      c = g(["commit", "-m", `Banked for the next version: ${done.map((i) => i.name).join(", ").slice(0, 300)}`]);
+      p = g(["push", "origin", "HEAD"]);
+    }
+    console.log(`\nBanked ${done.length} item(s) for the next version${file ? "" : " (no script or picture changes were needed)"}.`);
+    notes.forEach((n) => console.log("  Note: " + n));
+    failed.forEach(([it, why]) => console.log(`  NOT BANKED ${it.name}: ${why}`));
+    followUps.forEach((f) => console.log("  Follow-up: " + f));
+    const waiting = Bank.summary(b);
+    console.log("\n=== Result ===\nWebsite: unchanged (banked for the next version)");
+    console.log(`Saved: ${args.includes("--skip-site") ? "not committed (test run)" : p.code === 0 ? "committed and pushed" : c.code !== 0 && !/nothing to commit/.test(c.out) ? "commit failed: " + c.out.slice(-300) : "push failed: " + p.out.slice(-300)}`);
+    console.log(`Waiting for the next major update: ${waiting.total} card change(s).`);
+    if (needsClaude.length) console.log(`Cards whose game script still needs Claude (${needsClaude.length}): ${needsClaude.join(", ")}. The major update will stop until they are done.`);
+    return;
+  }
+
+  // a patch that goes live now replaces any banked version of the same card, and is remembered in the bank as already live
+  if (!major && !dry) { const b = Bank.load(), replaced = Bank.recordLive(b, done, patch.id); Bank.save(b); if (replaced.length) console.log(`Replaced the banked version of: ${replaced.join(", ")}.`); }
 
   // the standing rule: finished work is committed and pushed (the website's game server pulls it)
   let gitLog = "skipped";
   if (!dry && !args.includes("--skip-site")) {
     const g = (a) => run("git", a, { cwd: ROOT });
     g(["add", "-A", "forge-gui/res/tbld", "forge-gui/res/cardsfolder/tbld", "forge-gui/res/editions", "forge-gui-desktop/src/test/java/forge/tbld", "tbld-pool"]);
-    const c = g(["commit", "-m", `Card patch ${auto ? "(pictures)" : patch.id}: ${done.map((i) => i.name).join(", ").slice(0, 300)}`]);
+    const c = g(["commit", "-m", major ? `Major update: ${done.map((i) => i.name).join(", ").slice(0, 300)}` : `Card patch ${auto ? "(pictures)" : patch.id}: ${done.map((i) => i.name).join(", ").slice(0, 300)}`]);
     const p = g(["push", "origin", "HEAD"]);
     gitLog = p.code === 0 ? "committed and pushed" : "push failed: " + p.out.slice(-300);
     if (c.code !== 0 && !/nothing to commit/.test(c.out)) gitLog = "commit failed: " + c.out.slice(-300);
@@ -1033,6 +1111,21 @@ async function launch(args) {
     const art = path.join(RECORDS, "pictures.md");
     fs.appendFileSync(art, `${exists(art) ? "" : "# Picture-only changes, applied without review\n"}\n## ${stamp}\n${done.map((it) => "- " + line(it).replace(/^edit  /, "new art  ").replace(/^add   /, "new basic ")).join("\n")}\n${failed.map(([it, w]) => `- NOT APPLIED ${it.name}: ${w}`).join("\n")}${followUps.length ? "\nFollow-ups:\n" + followUps.map((f) => "- " + f).join("\n") : ""}\nWebsite: ${siteLog}\n`);
     console.log(`\nPicture-only changes applied.` + summary);
+    return;
+  }
+
+  if (major) { // the banked list is used up once the repository holds its cards; a site that didn't update is re-sent with `publish`
+    const committed = /^committed and pushed/.test(gitLog), siteOk = /^published to tumbledmtg.com and checked/.test(siteLog);
+    if (committed) {
+      Bank.finishMajor(path.join(C.archive, "major-" + stamp));
+      mkdir(RECORDS);
+      fs.writeFileSync(path.join(RECORDS, `major-${stamp}.md`), [`# Major update, launched ${today()}`, "", ...done.map((it) => "- " + line(it)), "", `Website: ${siteLog}`, `Archive (Dropbox): Card Patches/Archive/major-${stamp}`, ""].join("\n"));
+      const g = (a) => run("git", a, { cwd: ROOT });
+      g(["add", "-A", "tbld-pool/banked", "tbld-pool/patches"]); g(["commit", "-m", "Major update: banked list archived"]); g(["push", "origin", "HEAD"]);
+      Bank.disarm();
+    }
+    console.log(committed && siteOk ? `\nMajor update launched. ${done.length} card change(s).` + summary : `\nMajor update NOT finished: ${committed ? "the cards are saved but the website did not update; run publish" : "nothing was saved"}.` + summary);
+    if (!(committed && siteOk)) process.exitCode = 1;
     return;
   }
 
@@ -1199,6 +1292,13 @@ switch (cmd) {
     break;
   }
   case "launch": await launch(rest); break;
+  case "major": { // Launch Major Update: sends every banked change to the website (--dry-run: everything but writing and sending)
+    const b = Bank.load();
+    if (!b.entries.length) die("Nothing is banked for the next version.");
+    await launch(rest, { major: true, items: b.entries.map((e) => ({ ...e.item })) });
+    break;
+  }
+  case "banked": console.log(JSON.stringify(Bank.summary(), null, 1)); break;
   case "meta": await meta(rest); break;
   default: console.log(read(fileURLToPath(import.meta.url)).split("*/")[0].replace(/^[#/ *]+/gm, "").trim());
 }

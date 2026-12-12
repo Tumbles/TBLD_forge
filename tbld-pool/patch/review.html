@@ -66,7 +66,11 @@
   <span style="display:inline-flex;gap:6px;align-items:center;white-space:nowrap"><label for="rmname" class="subtle">Card name:</label><input id="rmname" list="names" placeholder="type a card's name, then pick an action" style="width:260px;background:#12141a;color:inherit;border:1px solid #343a46;border-radius:5px;padding:5px 7px" autocomplete="off"><button id="rm" title="Marks this card for removal; Launch then takes it off the website">Remove this card</button><button id="tg" title="Opens this card's tags below; a change goes out on Launch">Edit its tags</button></span>
   <button id="stage" title="Picks up everything in the Drop folder">Stage the drop</button>
   <button id="all">Approve all shown</button>
-  <button id="launch" title="Applies every ticked item">Launch approved changes</button>
+  <span id="modebox" style="display:inline-flex;gap:12px;align-items:center;white-space:nowrap;border:1px solid #343a46;border-radius:6px;padding:3px 9px" title="What the button does with everything ticked">
+    <label><input type="radio" name="mode" value="bank" checked> Add to next version</label>
+    <label><input type="radio" name="mode" value="patch"> Launch as patch (live now)</label></span>
+  <button id="launch" title="Does the chosen thing with every ticked item">Add approved to next version</button>
+  <button id="major" title="Sends everything banked for the next version to the website and the game">Launch Major Update</button>
   <div class="hint">Ticks save as you click. Items you leave unticked wait for the next patch. New text cards need Claude to read their pictures first.</div>
   <div id="outwrap" style="display:none;width:100%">
     <button id="outtog" style="padding:1px 8px;font-size:12px" title="Show or hide the progress details">Show details</button> <button id="outcopy" style="padding:1px 8px;font-size:12px" title="Copies the details text so you can paste it">Copy details</button> <span id="outsum" class="subtle"></span>
@@ -81,6 +85,7 @@
   <div id="keymsg" style="margin-top:4px"></div></details>
 </div>
 <div id="status" style="padding:8px 16px;border-bottom:1px solid #2a2e36;background:#12151a"></div>
+<div id="banked" style="padding:8px 16px;border-bottom:1px solid #2a2e36;background:#14171d"></div>
 <main id="list"></main>
 <datalist id="names"></datalist>
 <datalist id="tagnames"></datalist>
@@ -122,9 +127,26 @@ function outOpen(on) { const o = document.getElementById("out"); o.style.display
 function outSummary(t, warn) { const el = document.getElementById("outsum"); el.textContent = t; el.style.color = warn ? "#fbbf24" : ""; }
 document.addEventListener("DOMContentLoaded", () => { document.getElementById("outcopy").onclick = async () => { const b = document.getElementById("outcopy"); try { await navigator.clipboard.writeText(document.getElementById("out").textContent); b.textContent = "Copied"; } catch (e) { b.textContent = "Could not copy"; } setTimeout(() => (b.textContent = "Copy details"), 2000); }; });
 document.addEventListener("DOMContentLoaded", () => { document.getElementById("outtog").onclick = () => outOpen(document.getElementById("out").style.display === "none"); });
+const mode = () => (document.querySelector('input[name=mode]:checked') || {}).value || "bank";
+function modeLabels() { document.getElementById("launch").textContent = mode() === "bank" ? "Add approved to next version" : "Launch approved as patch"; localStorage.setItem("tbldMode", mode()); }
+document.addEventListener("DOMContentLoaded", () => {
+  const saved = localStorage.getItem("tbldMode"); if (saved) { const r = document.querySelector('input[name=mode][value=' + saved + ']'); if (r) r.checked = true; }
+  document.querySelectorAll("input[name=mode]").forEach((r) => (r.onchange = modeLabels)); modeLabels();
+});
+let bankedInfo = { total: 0, entries: [], liveEntries: [] };
+async function loadBanked() {
+  try { bankedInfo = await (await fetch("/api/banked")).json(); } catch (e) { return; }
+  const b = bankedInfo, el = document.getElementById("banked"), parts = [["new", "new"], ["edit", "edit"], ["remove", "removal"], ["tags", "tag edit"]].filter(([k]) => b[k]).map(([k, w]) => b[k] + " " + w + (b[k] === 1 ? "" : "s"));
+  document.getElementById("major").disabled = !b.total;
+  const list = b.entries.map((e) => '<li>' + esc(e.name) + ' <span class="subtle">(' + (e.kind === "new" ? "new card" : e.kind === "edit" ? "edit" : e.kind === "remove" ? "removal" : "tags") + (e.notReady ? ", its game script still needs Claude" : "") + ')</span></li>').join("");
+  const live = b.liveEntries.length ? '<div class="subtle">Also in this version, already live as patches: ' + esc([...new Set(b.liveEntries.map((l) => l.name))].join(", ")) + '</div>' : "";
+  el.innerHTML = '<b>Banked for the next version:</b> ' + (b.total ? b.total + ' waiting (' + parts.join(", ") + '). Nothing here is on the website yet.' : 'nothing waiting.') + live + (b.total ? '<details><summary class="subtle">Show the list</summary><ul style="margin:4px 0 0 18px">' + list + '</ul></details>' : '');
+}
 function showJob(d, out) {
   const lead = d.running ? "Working (" + d.cmd + "), " + d.seconds + "s so far" + (d.quietSeconds > 60 ? ". No new output for " + d.quietSeconds + "s; the website step can be slow" : "") + "\n\n"
-    : (d.needsKey ? "!! Sign in with the yellow box at the top, then press Stage the drop again.\n\n" : Number(d.needsReading) ? "!! " + d.needsReading + " picture(s) could not be read (see below); press Stage the drop again to retry.\n\n" : d.cmd === "launch" ? (d.code === 0 && /Patch [0-9]+ launched[.]/.test(d.output || "") ? "Launched in " + d.seconds + "s.\n\n" : "!! LAUNCH DID NOT GO THROUGH. Nothing was launched. See below.\n\n") : d.code ? "!! Stage stopped with an error. See below.\n\n" : "Finished in " + d.seconds + "s.\n\n");
+    : (d.needsKey ? "!! Sign in with the yellow box at the top, then press Stage the drop again.\n\n" : Number(d.needsReading) ? "!! " + d.needsReading + " picture(s) could not be read (see below); press Stage the drop again to retry.\n\n" : d.cmd === "bank" ? (d.code === 0 && /Banked [0-9]+ item/.test(d.output || "") ? "Added to the next version in " + d.seconds + "s. The website is unchanged.\n\n" : "!! NOTHING WAS BANKED. See below.\n\n")
+    : d.cmd === "major" ? (d.code === 0 && /Major update launched[.]/.test(d.output || "") ? "Major update launched in " + d.seconds + "s.\n\n" : "!! THE MAJOR UPDATE DID NOT FINISH. See below.\n\n")
+    : d.cmd === "launch" ? (d.code === 0 && /Patch [0-9]+ launched[.]/.test(d.output || "") ? "Launched in " + d.seconds + "s.\n\n" : "!! LAUNCH DID NOT GO THROUGH. Nothing was launched. See below.\n\n") : d.code ? "!! Stage stopped with an error. See below.\n\n" : "Finished in " + d.seconds + "s.\n\n");
   const txt = lead + (d.output || ""); if (out.textContent !== txt) { const atEnd = out.scrollHeight - out.scrollTop - out.clientHeight < 40; out.textContent = txt; if (atEnd) out.scrollTop = out.scrollHeight; } // rewriting identical text every poll made it impossible to select and copy
   const lines = (d.output || "").split("\n").filter((l) => l.trim()), last = lines[lines.length - 1] || "";
   outSummary(d.running ? lead.split("\n")[0] + (last ? ": " + last.slice(0, 110) : "") : lead.trim().split("\n")[0], false);
@@ -135,6 +157,7 @@ function findWarning(t) {
   let m;
   if (/NEEDS KEY/.test(t)) return "Sign in with the yellow box at the top, then press Stage the drop again.";
   if ((m = /NEEDS TRANSCRIPTION \((\d+)\)/.exec(t))) return m[1] + " picture(s) could not be read. Press Stage the drop again to retry.";
+  if (/!! NOTHING WAS BANKED|!! THE MAJOR UPDATE DID NOT FINISH/.test(t)) return "Nothing on the website changed by this step: " + line(/STOPPED|NOT BANKED|NOT finished|rror/).slice(0, 240) + " Tell Claude.";
   if (/!! LAUNCH DID NOT GO THROUGH|STOPPED|NOT PUBLISHED|The pool import failed/.test(t)) return "The launch did not go through and nothing was changed on the website: " + line(/STOPPED|NOT PUBLISHED|The pool import failed|rror/).slice(0, 220) + " Tell Claude.";
   if ((m = /Cards whose game script still needs Claude \((\d+)\): ([^\n]*)/.exec(t))) return "These cards are live but their game scripts still need Claude: " + m[2].slice(0, 200) + ". Ask Claude to script them.";
   if ((m = /published, but the website doesn't show: ([^\n]*)/.exec(t))) return "Published, but the website doesn't show yet: " + m[1].slice(0, 200) + ". Tell Claude.";
@@ -144,19 +167,26 @@ function findWarning(t) {
 }
 async function runAction(kind, btn, quiet, attach) {
   const out = document.getElementById("out");
-  if (kind === "launch" && !attach) {
+  if ((kind === "launch" || kind === "bank") && !attach) {
     const n = state.items.filter((i) => i.approved).length;
-    if (!n) return alert("Nothing is ticked, so there is nothing to launch.");
-    if (!confirm("Launch " + n + " approved change" + (n === 1 ? "" : "s") + " now? This updates the cards on the website.")) return;
+    if (!n) return alert("Nothing is ticked, so there is nothing to " + (kind === "bank" ? "add" : "launch") + ".");
+    if (kind === "launch" && !confirm("Launch " + n + " approved change" + (n === 1 ? "" : "s") + " as a patch now? This updates the cards on the website right away.")) return;
+    if (kind === "bank" && !confirm("Add " + n + " approved change" + (n === 1 ? "" : "s") + " to the next version? The website and the game stay as they are.")) return;
   }
-  const btns = ["stage", "launch"].map((k) => document.getElementById(k));
+  if (kind === "major" && !attach) {
+    await loadBanked(); const b = bankedInfo;
+    if (!b.total) return alert("Nothing is banked for the next version.");
+    const bits = [["new", "new card"], ["edit", "edited card"], ["remove", "removed card"], ["tags", "tag edit"]].filter(([k]) => b[k]).map(([k, w]) => b[k] + " " + w + (b[k] === 1 ? "" : "s"));
+    if (!confirm("Launch the major update now?\n\n" + bits.join(", ") + ".\n\nThis updates the cards on the website and restarts the game server.")) return;
+  }
+  const btns = ["stage", "launch", "major"].map((k) => document.getElementById(k));
   btns.forEach((b) => (b.disabled = true)); const label = btn.textContent; btn.textContent = "Working…";
   document.getElementById("outwrap").style.display = "block"; outSummary("Starting…"); out.textContent = "Starting…";
   try {
     let d = attach ? await (await fetch("/api/job")).json() : await (await fetch("/api/" + kind, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })).json();
     if (d.error) { out.textContent = d.error; outSummary(d.error, true); }
     else while (true) { showJob(d, out); if (!d.running) break; await sleep(1500); d = await (await fetch("/api/job")).json(); }
-    await load(); checkKey();
+    await load(); loadBanked(); checkKey();
     const warn = findWarning(out.textContent);
     outOpen(false); // the log is for troubleshooting only; a real problem is named in the message above it
     if (warn) { outSummary(warn, true); outOpen(false); }
@@ -295,9 +325,9 @@ function statusBar() {
   let h = "";
   if (lr) {
     const when = new Date(lr.at).toLocaleString(), m = /Website: (.*)/.exec(lr.output || ""), bad = /NOT PUBLISHED|STOPPED|CAN'T APPLY|Stopped/.test(lr.output || "") || lr.code;
-    h += `<div style="color:${bad ? "#fbbf24" : "#86efac"}"><b>Last ${lr.cmd === "launch" ? "Launch" : "Stage"} (${when}):</b> ${esc(m ? "Website: " + m[1] : bad ? "did not finish cleanly, see below" : "finished")}${lr.cmd === "launch" && !bad && !m ? " - nothing was launched" : ""}${bad ? `<pre style="white-space:pre-wrap;font-size:12px;margin:4px 0 0;max-height:160px;overflow:auto">${esc((lr.output || "").trim().slice(-1200))}</pre>` : ""}</div>`;
+    h += `<div style="color:${bad ? "#fbbf24" : "#86efac"}"><b>Last ${({ launch: "Launch", bank: "Add to next version", major: "Major update" })[lr.cmd] || "Stage"} (${when}):</b> ${esc(m ? "Website: " + m[1] : bad ? "did not finish cleanly, see below" : "finished")}${(lr.cmd === "launch" || lr.cmd === "major") && !bad && !m ? " - nothing was launched" : ""}${bad ? `<pre style="white-space:pre-wrap;font-size:12px;margin:4px 0 0;max-height:160px;overflow:auto">${esc((lr.output || "").trim().slice(-1200))}</pre>` : ""}</div>`;
   }
-  h += `<div class="subtle">${ok} ticked: these go on the next Launch and leave this page when it finishes. ${left.length} unticked: these stay here until you tick them (or discard them); nothing launches without a tick.</div>`;
+  h += `<div class="subtle">${ok} ticked: these go where the switch at the top says (next version, or live as a patch) when you press the button, and leave this page when it finishes. ${left.length} unticked: these stay here until you tick them (or discard them); nothing launches without a tick.</div>`;
   document.getElementById("status").innerHTML = h;
 }
 function header() {
@@ -399,9 +429,11 @@ async function load() {
 }
 load();
 document.getElementById("stage").onclick = (e) => runAction("stage", e.target);
-document.getElementById("launch").onclick = (e) => runAction("launch", e.target);
+document.getElementById("launch").onclick = (e) => runAction(mode() === "bank" ? "bank" : "launch", e.target);
+document.getElementById("major").onclick = (e) => runAction("major", e.target);
+loadBanked();
 // a launch or stage already running (page reloaded, or started from another window): follow it instead of showing nothing
-fetch("/api/job").then((r) => r.json()).then((d) => { if (d.running) { staged = true; runAction(d.cmd, document.getElementById(d.cmd), false, true); } }).catch(() => {});
+fetch("/api/job").then((r) => r.json()).then((d) => { if (d.running) { staged = true; runAction(d.cmd, document.getElementById(d.cmd === "bank" ? "launch" : d.cmd), false, true); } }).catch(() => {});
 </script>
 </body>
 </html>

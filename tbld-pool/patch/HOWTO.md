@@ -44,3 +44,13 @@ Launch also keeps ADDED, CHANGED and NEW right (measured against the last major 
 ## Editing tags yourself (review page)
 
 Type a card's name in "Edit tags" at the top and press the button (or press "Edit tags" on any staged card, which shows the tags Launch will give it). Click x to remove a tag, type to add one (suggestions come from tags already in the pool), and for a land click W U B R G to set its search color. A change is approved as you make it and goes out on Launch; only that card changes, and a tags-only launch doesn't restart the game. Your tags replace the automatic ones.
+
+## Patch or next version (added 2026-12-12)
+
+Above the big button is a switch. It decides what the button does with everything you ticked:
+- **Add to next version** (the default): the website and the game stay exactly as they are. Claude reads the card, writes its game script and tests it right now, and keeps all of it aside in a "banked" list.
+- **Launch as patch (live now)**: exactly the old Launch. The cards also count as part of the next version; they are already live, so the major update leaves them alone. A patch on a card that was banked replaces the banked version (newest wins).
+
+The "Banked for the next version" strip shows what is waiting. **Launch Major Update** sends every banked card to the website and the game in one go (text, pictures, scripts, game restart). It shows counts and asks once. It does no scripting, because that was done at banking time; it stops before sending anything if a banked card has no working script or if any other card would change.
+
+Command line: `node tbld-pool/patch/patch.mjs launch --bank` (add to next version), `major [--dry-run]`, `banked` (list). The banked changes live in `tbld-pool/banked/` (see `bank.mjs`).
