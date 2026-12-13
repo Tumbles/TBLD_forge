@@ -289,4 +289,22 @@ public class TbldKnownHandCardsTest extends TbldCardTest {
         seat.getGui().reveal("Looking at cards in exile", List.of(exiled.getView()));
         AssertJUnit.assertFalse("a face-up exiled card needs no popup", popupSent());
     }
+
+    /** Brett, 2026-12-13: a card revealed and put on top of a library shows there face up, so no popup. */
+    @Test(timeOut = 60000)
+    public void revealOfTheTopLibraryCardIsNotAPopup() {
+        newGame();
+        final Card topCard = addCardToZone("Woolly Thoctar", me, ZoneType.Library);
+        topCard.getGame().getAction().moveToLibrary(topCard, 0, null);
+        sent.clear();
+        watchAsOpponent();
+        forwarders.forEach(GameEventForwarder::flush);
+        forge.game.tbld.TbldLucid.PUBLIC_REVEAL.set(true);
+        try {
+            seat.getGui().reveal("Looking at cards in library", List.of(topCard.getView()));
+        } finally {
+            forge.game.tbld.TbldLucid.PUBLIC_REVEAL.set(false);
+        }
+        AssertJUnit.assertFalse("a card now on top of a library needs no popup", popupSent());
+    }
 }

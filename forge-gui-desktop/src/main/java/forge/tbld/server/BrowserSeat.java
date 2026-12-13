@@ -60,6 +60,7 @@ import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -334,6 +335,16 @@ public final class BrowserSeat implements IRemote {
                     peer.sendState();
                 }
             }
+            return new ArrayList<>();
+        }
+        if (forge.game.tbld.TbldLucid.PUBLIC_REVEAL.get() && isLibraryTopReveal(g)) {
+            // Cards revealed and now on top of a library (a tutor to the top): the library top shows them face up, so the
+            // popup would repeat it; the log says it (Brett, 2026-12-13)
+            for (final Object o : asList(g.getObjects()[3])) {
+                noteShown((CardView) o);
+            }
+            logPublicReveal(g);
+            sendState();
             return new ArrayList<>();
         }
         if (isPublicReveal(g)) {
@@ -686,6 +697,34 @@ public final class BrowserSeat implements IRemote {
         }
         for (final Object o : cards) {
             if (!(o instanceof CardView cv) || cv.getZone() != ZoneType.Hand) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** A reveal (Forge's {@code getChoices} with no choice to make) of cards that are each the top card of a library. */
+    private static boolean isLibraryTopReveal(final GuiGameEvent g) {
+        final Object[] a = g.getObjects();
+        if (g.getMethod() != ProtocolMethod.getChoices || a.length < 4 || !(a[1] instanceof Integer min) || !(a[2] instanceof Integer max)
+                || min != -1 || max != -1) {
+            return false;
+        }
+        final List<Object> cards = asList(a[3]);
+        if (cards.isEmpty()) {
+            return false;
+        }
+        for (final Object o : cards) {
+            if (!(o instanceof CardView cv) || cv.getZone() != ZoneType.Library) {
+                return false;
+            }
+            final PlayerView owner = cv.getOwner();
+            if (owner == null) {
+                return false;
+            }
+            final Collection<CardView> library = owner.getCards(ZoneType.Library);
+            final Iterator<CardView> top = library == null ? null : library.iterator();
+            if (top == null || !top.hasNext() || top.next().getId() != cv.getId()) {
                 return false;
             }
         }
