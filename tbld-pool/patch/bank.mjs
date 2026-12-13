@@ -123,7 +123,7 @@ export function addItem(b, it) {
     b.entries[i] = { at: new Date().toISOString(), item: { ...it, oldName: prev.oldName ?? it.oldName } };
     return note;
   }
-  if (prev.kind === "new") b.entries[i] = { at: new Date().toISOString(), item: { ...prev, name: it.name, new: it.new, image: it.image ?? prev.image, flags: it.flags } };
+  if (prev.kind === "new") b.entries[i] = { at: new Date().toISOString(), item: { ...prev, name: it.name, new: it.new, image: it.image ?? prev.image, dfc: it.dfc ?? prev.dfc, flags: it.flags } };
   else b.entries[i] = { at: new Date().toISOString(), item: { ...it, oldName: prev.oldName ?? it.oldName, old: prev.old ?? it.old } };
   return note;
 }

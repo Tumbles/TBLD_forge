@@ -41,6 +41,10 @@ Run this on Sonnet (a Sonnet subagent, or the session itself when it already is 
 
 Before writing the file, reread the picture's text once more against your transcription, paragraph by paragraph. A wrong number or a missing clause is the usual error. If the picture is cropped, blurry or in a frame you don't know, set `confidence` to `low` and say so in `notes`.
 
+## The bottom tab of a double-faced picture
+
+A double-faced card (modal or transforming) is dropped as two pictures, one per face. Each picture shows a small tab at the bottom edge with the OTHER face's type line, its mana cost (if any) and its first ability. Copy that tab into `tab` as `{"cost": "4GG", "type": "Sorcery", "text": "T: Add G"}` (cost in the notation above, `type` the tab's type line, `text` whatever ability line the tab shows, or `""`). A picture with no such tab has `"tab": {"cost": "", "type": "", "text": ""}`. The rest of the JSON describes the face the picture itself shows, as for any card (`kind` stays `"card"`, `layout` stays `""`, `faces` stays `[]`); stage pairs the two pictures by their tabs, so do not mention the tab in `notes` or lower `confidence` for it.
+
 ## Not needed
 
 Basic lands whose file name is a basic land plus a number (`TBLD Swamp78.png`) are staged without a transcription. Token and emblem pictures are staged as "needs Claude" and are handled by hand.

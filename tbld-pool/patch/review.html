@@ -243,7 +243,9 @@ const order = (it) => (pinned.has(it.id) ? -5 : 0) + (needsLook(it) ? 0 : 1) + [
 function pics(it) {
   const oldPic = it.picName ? `/pic?old=${q(it.picName)}` : null, newPic = it.image ? `/pic?id=${it.id}` : null;
   const one = (src, label) => (src ? `<figure><img loading="lazy" src="${src}" alt=""><figcaption>${label}</figcaption></figure>` : "");
+  const backNow = it.dfcPicName ? `/pic?old=${q(it.dfcPicName)}` : null, backNew = it.dfc?.image ? `/pic?id=${it.id}&back=1` : null;
   if (it.kind === "remove" || it.kind === "tags" || it.kind === "tokenart") return one(oldPic, "Picture now");
+  if (it.dfc && newPic) return (it.kind === "edit" ? one(oldPic, "Front now") + one(newPic, "Front proposed") + one(backNow, "Back now") + one(backNew, "Back proposed") : one(newPic, "Front") + one(backNew, "Back"));
   if (it.kind === "edit" && newPic) return one(oldPic, "Now") + one(newPic, "Proposed");
   if (newPic) return one(newPic, it.kind === "new" ? "New" : "Picture");
   return one(oldPic, "Picture (it is right; the text changes)");
@@ -305,6 +307,7 @@ function rarityRow(it) {
   const was = it.kind === "edit" && it.old && it.changed.includes("rarity") ? ` <span class="subtle">on the site now: <del>${esc(it.old.rarity || "none")}</del> &rarr; <ins>${esc(cur)}</ins></span>` : "";
   return `<div class="row"><b>Rarity</b><div class="val">${sel}${was}</div></div>`;
 }
+const backRow = (it) => (it.dfc && it.dfc.type ? `<div class="row"><b>Back face</b><div class="val">${esc(it.dfc.name)}: ${esc(it.dfc.type)}${it.dfc.cost ? " (cost " + esc(it.dfc.cost) + ")" : ""}${it.dfc.pt ? " " + esc(it.dfc.pt) : ""}<br>${esc(it.dfc.text).replace(/\n/g, "<br>")}${it.kind === "edit" && it.changed.includes("back face") ? ' <span class="subtle">(changed from the site\'s back face)</span>' : ""}</div></div>` : "");
 function fields(it) {
   if (it.kind === "other") return "";
   if (it.kind === "tags") return tagsEditor(it);
@@ -351,7 +354,7 @@ function itemHtml(it) {
     <div>
       <div class="head"><span class="badge ${it.kind}">${badge}</span><h2>${title}</h2><span class="src">${src}</span></div>
       ${probs ? `<ul class="flags err">${probs}</ul>` : ""}${flags ? `<ul class="flags">${flags}</ul>` : ""}${trace}${match}
-      ${fields(it)}${extra}
+      ${fields(it)}${backRow(it)}${extra}
       <div class="foot">${box}<button id="d-${it.id}" onclick="discard('${it.id}')">Discard</button></div>
     </div></article>`;
 }

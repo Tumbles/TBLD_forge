@@ -184,7 +184,7 @@ function poolDb(m) {
   const cards = new Map(), byKey = new Map();
   for (const e of m.values()) {
     const g = (k) => e.f[k] ?? "";
-    cards.set(e.name.toLowerCase(), { name: e.name, cost: g("cost"), type: g("type"), pt: g("pt"), text: g("text"), rarity: g("rarity"), color: g("color"), layout: g("layout"), tags: g("tags") });
+    cards.set(e.name.toLowerCase(), { name: e.name, cost: g("cost"), type: g("type"), pt: g("pt"), text: g("text"), rarity: g("rarity"), color: g("color"), layout: g("layout"), tags: g("tags"), back: g("back") });
     if (!byKey.has(key(e.name))) byKey.set(key(e.name), e.name.toLowerCase());
   }
   return { cards, find: (n) => cards.get(n.toLowerCase()) ?? cards.get(byKey.get(key(n))) };
@@ -228,8 +228,20 @@ function tokenArtBases(tokens, cardName, text) {
   }
   return out;
 }
-/** Applies one item to the pool (cards and tokens Maps, changed in place); throws if it can't be. */
+/** Applies one item to the pool (cards and tokens Maps, changed in place); throws if it can't be. A double-faced item (it.dfc) also
+ *  writes its back face: layout=double-faced and back=NAME on the front's entry, and the back face's own entry (backface=1) in the tokens file. */
 function applyToPool(cards, tokens, it) {
+  applyToPool1(cards, tokens, it);
+  if (!it.dfc || (it.kind !== "new" && it.kind !== "edit")) return;
+  const lc = (n) => n.toLowerCase(), d = it.dfc, front = cards.get(lc(it.name)), ex = tokens.get(lc(d.name));
+  if (cards.has(lc(d.name))) throw new Error(`the back face's name "${d.name}" is already a card in the card list`);
+  if (ex && !ex.f.backface) throw new Error(`the back face's name "${d.name}" is already a token or emblem`);
+  front.f.layout = "double-faced"; front.f.back = d.name;
+  const isLand = /\bLand\b/.test(d.type ?? "");
+  const color = ex?.f.color || (isLand ? colorField(landColors({ name: d.name, cost: "", type: d.type, text: d.text })) : newColor("", d.cost, d.type, d.text));
+  tokens.set(lc(d.name), { name: d.name, f: { ...(ex?.f ?? {}), type: normType(d.type ?? ""), pt: (d.pt ?? "").trim(), text: normText(d.text ?? ""), color, backface: "1" } });
+}
+function applyToPool1(cards, tokens, it) {
   const lc = (n) => n.toLowerCase();
   if (it.kind === "new") {
     if (cards.has(lc(it.name))) throw new Error("a card with this name is already in the card list");
@@ -288,6 +300,7 @@ function verifyPoolItem(it, cards, tokens) {
   if (it.kind === "remove") return cards.has(it.oldName.toLowerCase()) ? "still in the card list" : null;
   const e = cards.get(it.name.toLowerCase());
   if (!e) return "not found after the change";
+  if (it.dfc) { const b = tokens.get(it.dfc.name.toLowerCase()); if (!b || e.f.back !== it.dfc.name || e.f.layout !== "double-faced") return "back face not linked"; for (const f of ["type", "pt", "text"]) if (norm[f](b.f[f] ?? "") !== norm[f](it.dfc[f] ?? "")) return `back face ${f} reads "${b.f[f] ?? ""}" after the change`; }
   for (const f of [...EDIT_FIELDS, ...(it.kind === "new" || it.new.rarity ? ["rarity"] : [])]) if (norm[f](e.f[f] ?? "") !== norm[f](it.new[f])) return `${f} reads "${e.f[f] ?? ""}" after the change`;
   return null;
 }
@@ -366,10 +379,15 @@ const changedFields = (it) => {
   if (it.kind !== "edit" || !it.old || !it.new) return [];
   const out = EDIT_FIELDS.filter((f) => norm[f](it.new[f]) !== norm[f](it.old[f]));
   if (it.new.rarity && norm.rarity(it.new.rarity) !== norm.rarity(it.old.rarity)) out.push("rarity"); // from the gear on the picture, or Brett's pick
+  if (it.dfc && (!it.dfc.old || ["type", "pt", "text"].some((k) => norm[k](it.dfc[k] ?? "") !== norm[k](it.dfc.old[k] ?? "")))) out.push("back face");
   if (it.name !== it.oldName) out.unshift("name");
   return out;
 };
 
+/** The pictures an item holds in Pending: its own, and a double-faced item's back face. */
+const imagesOf = (it) => [it.image, it.dfc?.image].filter(Boolean);
+/** The faces of an item as [card name, rules text] (a double-faced card makes its tokens from either face). */
+const faceTexts = (it) => (it.dfc ? [[it.name, it.dfc.frontText ?? it.new?.text], [it.dfc.name, it.dfc.text]] : [[it.name, it.new?.text]]);
 /** Adds an item (new id; replaces an item for the same card) and returns it. */
 function addItem(patch, it) {
   it.id = "i" + patch.nextId++;
@@ -378,12 +396,17 @@ function addItem(patch, it) {
   const same = patch.items.findIndex((o) => o.key === it.key);
   if (same >= 0) {
     const o = patch.items[same];
-    if (o.image) fs.rmSync(path.join(cfg().pending, o.image), { force: true });
+    for (const im of imagesOf(o)) fs.rmSync(path.join(cfg().pending, im), { force: true });
     it.flags = [...(it.flags ?? []), `Replaces an earlier staged ${o.source === "corrections" ? "correction" : "item"} for this card.`];
     patch.items.splice(same, 1);
   }
   patch.items.push(it);
   return it;
+}
+function stageBackImage(it, img) {
+  const ext = path.extname(img).toLowerCase(), dest = path.join(cfg().pics, it.id + "b" + ext);
+  moveFile(img, dest);
+  it.dfc.image = "pics/" + it.id + "b" + ext;
 }
 function stageImage(it, img) {
   const ext = path.extname(img).toLowerCase();
@@ -501,6 +524,85 @@ function fromImage(file, t, db, hash, mf) {
   return { ...item, kind: "new", oldName: null, old: null, gear: t.gear || "", new: nw };
 }
 
+// ---------------------------------------------------------------------------------------------------------------
+// Double-faced cards (2026-12-13): the two faces are dropped as two pictures. Each picture's bottom tab shows the OTHER face's
+// type, cost and first ability (the transcriber reports it as "tab"), so two pictures whose tabs describe each other are one card.
+
+const costKey = (c) => (c ?? "").toUpperCase().replace(/[{}\s]/g, "");
+const typeWords = (t) => (t ?? "").toLowerCase().split(/[^a-z]+/).filter(Boolean);
+const hasTab = (t) => !!t && !!(t.tab?.type || t.tab?.cost);
+/** Does a picture's tab ("tab") describe the card shown by the other picture ("o")? The type words must all be on the other face's type line; costs must agree when both were read. */
+function tabFits(tab, o) {
+  const tw = typeWords(tab?.type), ow = typeWords(o?.type);
+  if (!tw.length || !tw.every((w) => ow.includes(w))) return false;
+  return !(tab.cost && o.cost && costKey(tab.cost) !== costKey(o.cost));
+}
+const faceName = (f, t) => { const base = f.replace(IMG, ""); return /^TBLD (.+)$/i.exec(base)?.[1]?.trim() ?? dropPunct(t?.name ?? base); };
+/** Pairs the staged pictures that are the two faces of one card: [{front, back, why}]. entries: [{f, t, name}]. */
+function pairFaces(entries, db) {
+  const free = entries.filter((e) => e.t?.kind === "card"), pairs = [], used = new Set();
+  const poolFront = (a, b) => { const c = db.find(a.name); return !!c?.back && key(c.back) === key(b.name); };
+  for (const a of free) {
+    if (used.has(a)) continue;
+    for (const b of free) {
+      if (b === a || used.has(b)) continue;
+      const pool = poolFront(a, b) || poolFront(b, a), tabs = hasTab(a.t) && hasTab(b.t) && tabFits(a.t.tab, b.t) && tabFits(b.t.tab, a.t);
+      if (!pool && !tabs) continue;
+      let front = a, back = b, why = "the first picture dropped is taken as the front";
+      if (poolFront(b, a)) { front = b; back = a; why = "the pool already has it as the front"; }
+      else if (poolFront(a, b)) why = "the pool already has it as the front";
+      else if (/\bLand\b/.test(b.t.type ?? "") && !/\bLand\b/.test(a.t.type ?? "")) { front = b; back = a; why = "the land face is the front of a modal double-faced card"; }
+      else if (/\bLand\b/.test(a.t.type ?? "") && !/\bLand\b/.test(b.t.type ?? "")) why = "the land face is the front of a modal double-faced card";
+      pairs.push({ front, back, why }); used.add(a); used.add(b);
+      break;
+    }
+  }
+  return pairs;
+}
+/** One double-faced item from the two pictures: the front's pool entry gets "A // B" as its type for a modal card (a transforming creature keeps its front type), both texts joined by "---", and the back face gets its own entry (item.dfc). */
+function fromPair(P, db, mf) {
+  const { front: F, back: B } = P, flags = [];
+  const clean = (t) => {
+    let text = t.text ?? "";
+    if (t.flavor && text) { const fl = String(t.flavor).replace(/\s+/g, " ").trim().replace(/^\(|\)$/g, ""); text = text.split("\n").filter((l) => !fl || l.replace(/\s+/g, " ").trim().replace(/^\(|\)$/g, "") !== fl).join("\n"); }
+    return { cost: (t.cost ?? "").trim(), type: normType(t.type ?? ""), pt: (t.pt ?? "").trim(), text: curly(normText(text)) };
+  };
+  const item = { source: "image", file: F.f, backFile: B.f, name: F.name, flags };
+  const other = (why) => ({ ...item, kind: "other", oldName: null, old: null, new: null, flags: [...flags, why] });
+  for (const E of [F, B]) {
+    if (E.t.confidence && E.t.confidence !== "high") flags.push(`Transcription of "${E.name}" confidence ${E.t.confidence}${E.t.notes && !/flavou?r|instruction|omit/i.test(E.t.notes) ? ": " + E.t.notes : ""}. Check the text against the picture.`);
+    else if (E.t.notes && !/flavou?r|instruction|omit|tab/i.test(E.t.notes)) flags.push(E.t.notes);
+    if (E.t.name && lev(key(E.name), key(dropPunct(E.t.name))) > 2) flags.push(`The picture says "${E.t.name}" but the file is called "${E.f}".`);
+  }
+  const fa = clean(F.t), ba = clean(B.t);
+  if (!fa.type || !ba.type) flags.push("No type line was read for one of the faces.");
+  const modal = !(/Creature/.test(fa.type) && /Creature/.test(ba.type) && !/Land/.test(fa.type + ba.type)); // two creatures: a transforming card, whose front keeps its own type; anything else is modal (Land // Sorcery)
+  const nw = { cost: fa.cost, type: modal ? `${fa.type} // ${ba.type}` : fa.type, pt: fa.pt, text: `${fa.text}\n---\n${ba.text}`, rarity: "" };
+  const dfc = { name: B.name, cost: ba.cost, type: ba.type, pt: ba.pt, text: ba.text, frontText: fa.text, old: null };
+  const tk = readPool(TOKENS_POOL).get(B.name.toLowerCase());
+  if (tk?.f.backface) dfc.old = { type: tk.f.type ?? "", pt: tk.f.pt ?? "", text: tk.f.text ?? "" };
+  if (dfc.old) for (const k of ["type", "pt", "text"]) if (norm[k](dfc[k]) === norm[k](dfc.old[k])) dfc[k] = dfc.old[k]; // formatting-only differences are not edits
+  const bf = db.find(B.name);
+  if (bf) return other(`A card called "${bf.name}" is already in the card pool, but it is the back face of this card. Ask Claude.`);
+  flags.push(`Double-faced card: "${F.name}" is the front and "${B.name}" the back (${P.why}). If that is the wrong way round, tell Claude.`);
+  const hit = db.find(F.name);
+  if (hit) {
+    if (hit.back && key(hit.back) !== key(B.name)) return other(`The pool has "${hit.name}" with the back face "${hit.back}", but these pictures say the back face is "${B.name}". Ask Claude.`);
+    if (!isMulti(hit)) flags.push("The pool has this card as a single-faced card, but there are two pictures now. Check that it is the right card.");
+    const old = pick(hit);
+    for (const f of EDIT_FIELDS) if (norm[f](nw[f]) === norm[f](old[f])) nw[f] = old[f];
+    const gear = F.t.gear || B.t.gear || "";
+    nw.rarity = gear || old.rarity;
+    if (!gear) flags.push(`Couldn't read the rarity from the gear on the picture, so the rarity stays ${old.rarity || "as it is"}. Check it against the picture.`);
+    return { ...item, kind: "edit", name: hit.name, oldName: hit.name, old, gear, new: nw, dfc };
+  }
+  const { close } = near(db, F.name, null);
+  if (close.length) flags.push(`The name is close to ${close.map((c) => `"${c}"`).join(", ")}. If this is an edit of one of them, put its name in "Matched to".`);
+  const gear = F.t.gear || B.t.gear || "";
+  if (gear) nw.rarity = gear; else flags.push("Couldn't read the rarity from the gear on the picture. Pick the rarity on this card before approving it.");
+  return { ...item, kind: "new", oldName: null, old: null, gear, new: nw, dfc };
+}
+
 function stageRemovals(patch, db, names) {
   const missing = [];
   for (const raw of names) {
@@ -545,7 +647,7 @@ async function stage(args = []) {
     try { fs.writeFileSync(img + ".json", JSON.stringify(await transcribe(img), null, 1)); say.push(`${f}: read by Claude`); }
     catch (e) { say.push(`${f}: could not be read (${e.message}); press Stage the drop again to retry`); if (/key|credit|limit|signed in/.test(e.message)) break; }
   }
-  const waiting = [], mf = manifest();
+  const waiting = [], mf = manifest(), entries = [];
   for (const f of fs.readdirSync(C.inbox).filter((f) => IMG.test(f)).sort()) {
     const img = path.join(C.inbox, f), tj = img + ".json";
     const basic = BASIC.test(f.replace(/^TBLD /i, "").replace(IMG, ""));
@@ -555,17 +657,30 @@ async function stage(args = []) {
     } else if (!basic) { waiting.push(img); continue; }
     t = unescapeNewlines(combineFaces(t)); // the reader sometimes double-escapes line breaks: a literal backslash-n must become a real line break
     if (t && t.kind === "card") t.gear = gearRarity(img); // the set symbol's colour, read from the pixels, beats what the transcriber thought
-    const hash = sha16(img), item = fromImage(f, t, db, hash, mf);
-    if (item.kind === "edit" && item.name === item.oldName && !changedFields(item).length && mf.get(`tbld ${item.oldName}.jpg`.toLowerCase())?.hash === hash) {
+    entries.push({ f, img, tj, t, name: faceName(f, t), hash: sha16(img) });
+  }
+  // two pictures whose bottom tabs describe each other are the two faces of one double-faced card
+  const pairs = pairFaces(entries, db), second = new Set(pairs.map((p) => p.back));
+  for (const e of entries) {
+    if (second.has(e)) continue;
+    const { f, img, tj, t, hash } = e, pair = pairs.find((p) => p.front === e);
+    let item;
+    if (pair) item = fromPair(pair, db, mf);
+    else if (hasTab(t) && t.kind === "card") item = { source: "image", file: f, name: e.name, kind: "other", oldName: null, old: null, new: null,
+      flags: [`This looks like one face of a double-faced card (its tab shows "${[t.tab.type, t.tab.cost].filter(Boolean).join(" ")}"), but the picture of the other face isn't in this drop. Drop both pictures together.`] };
+    else item = fromImage(f, t, db, hash, mf);
+    const same = (x) => mf.get(`tbld ${x.name}.jpg`.toLowerCase())?.hash === x.hash;
+    if (item.kind === "edit" && item.name === item.oldName && !changedFields(item).length && same(e) && (!pair || same(pair.back))) {
       say.push(`${f}: unchanged (same picture and text as the pool), skipped`);
-      fs.rmSync(img); fs.rmSync(tj, { force: true });
+      for (const x of pair ? [e, pair.back] : [e]) { fs.rmSync(x.img); fs.rmSync(x.tj, { force: true }); }
       continue;
     }
     const it = addItem(patch, item);
     stageImage(it, img); // before isArtOnly, which needs it.image (until 2026-12-12 new basic versions such as Wastes4 were never ticked)
+    if (pair) { it.dfc ??= { name: pair.back.name }; stageBackImage(it, pair.back.img); } // an item that needs Claude still keeps both pictures
     if (isArtOnly(it)) it.approved = true; // picture-only items come ticked (no review needed); they still go out only when Launch is pressed
-    fs.rmSync(tj, { force: true });
-    say.push(`${f}: ${it.kind}${it.kind === "edit" ? " of " + it.oldName : ""}`);
+    for (const x of pair ? [e, pair.back] : [e]) fs.rmSync(x.tj, { force: true });
+    say.push(`${f}${pair ? " + " + pair.back.f : ""}: ${it.kind}${it.kind === "edit" ? " of " + it.oldName : ""}${pair ? " (double-faced)" : ""}`);
   }
   save(patch);
   say.forEach((s) => console.log(s));
@@ -642,7 +757,8 @@ function enrich(it, db, trace, items = []) {
     out.bases = tokenArtBases(readPool(TOKENS_POOL), p?.oldName ?? it.name, p?.new?.text ?? c?.text);
     return out;
   }
-  if (it.kind === "new" || it.kind === "edit") { out.tokenBases = tokenArtBases(readPool(TOKENS_POOL), it.oldName ?? it.name, it.new?.text); const c = db.find(it.oldName ?? it.name), pr = predicted(it, c); if (pr) { out.autoTags = pr.tags; out.autoColor = pr.color; out.poolTags = c && it.kind === "edit" ? tagList(c.tags) : []; } }
+  if (it.dfc) out.dfcPicName = exists(path.join(POOL_PICS, `TBLD ${it.dfc.name}.jpg`)) ? it.dfc.name : null;
+  if (it.kind === "new" || it.kind === "edit") { out.tokenBases = it.dfc ? faceTexts(it).flatMap(([n, t], i) => tokenArtBases(readPool(TOKENS_POOL), i ? n : it.oldName ?? n, t)) : tokenArtBases(readPool(TOKENS_POOL), it.oldName ?? it.name, it.new?.text); const c = db.find(it.oldName ?? it.name), pr = predicted(it, c); if (pr) { out.autoTags = pr.tags; out.autoColor = pr.color; out.poolTags = c && it.kind === "edit" ? tagList(c.tags) : []; } }
   const other = it.kind === "new" ? db.find(it.name) : it.name !== it.oldName ? db.find(it.name) : null;
   if (it.kind === "new" && other) out.problems.push(`A card called "${other.name}" already exists. If this is an edit of it, put its name in "Matched to".`);
   if (it.kind === "edit" && it.name !== it.oldName && other && other.name !== it.oldName) out.problems.push(`Renaming to "${it.name}" collides with an existing card.`);
@@ -672,7 +788,7 @@ function discard(patch, id) {
   const i = patch.items.findIndex((o) => o.id === id);
   if (i < 0) throw new Error("No such item.");
   const [it] = patch.items.splice(i, 1);
-  if (it.image) fs.rmSync(path.join(cfg().pending, it.image), { force: true });
+  for (const im of imagesOf(it)) fs.rmSync(path.join(cfg().pending, im), { force: true });
   if (it.source === "corrections") (patch.dropCorrections ??= []).push(it.oldName); // its line leaves corrections.txt at launch
 }
 
@@ -716,7 +832,7 @@ function review(args) {
         const id = u.searchParams.get("id"), name = u.searchParams.get("old");
         let file = null;
         if (name) file = path.join(POOL_PICS, path.basename(`TBLD ${name}.jpg`));
-        else if (/^i\d+$/.test(id ?? "")) { const it = loadPatch().items.find((i) => i.id === id); if (it?.image) file = path.join(C.pending, it.image); }
+        else if (/^i\d+$/.test(id ?? "")) { const it = loadPatch().items.find((i) => i.id === id); if (u.searchParams.get("back")) { if (it?.dfc?.image) file = path.join(C.pending, it.dfc.image); } else if (it?.image) file = path.join(C.pending, it.image); }
         if (u.searchParams.get("token")) file = tokPic(path.basename(u.searchParams.get("token")));
         if (!file || !exists(file)) return send(res, 404, "no picture", "text/plain");
         return send(res, 200, fs.readFileSync(file), /\.png$/i.test(file) ? "image/png" : "image/jpeg");
@@ -737,6 +853,7 @@ function review(args) {
         }
         if (typeof b.name === "string" && it.kind !== "remove" && it.kind !== "other" && it.kind !== "tags") { it.name = dropPunct(b.name); it.key = itemKey(it); }
         if (b.new && it.new) for (const f of [...EDIT_FIELDS, "rarity"]) if (typeof b.new[f] === "string") it.new[f] = f === "text" ? normText(b.new[f]) : f === "type" ? normType(b.new[f]) : b.new[f].trim();
+        if (b.new && it.dfc && typeof b.new.text === "string") { const [a, ...r] = it.new.text.split("\n---\n"); it.dfc.frontText = a; if (r.length) it.dfc.text = r.join("\n---\n"); }
         if ("approved" in b) {
           const e = enrich(it, db, traces());
           if (b.approved && it.kind === "other") return send(res, 400, { error: "This item needs Claude; it can't be approved here." });
@@ -962,7 +1079,7 @@ async function launch(args, ctx = {}) {
   // token art is never chosen automatically (Brett, 2026-12-12): a card that makes a token with several pictures needs one picked
   const noArt = [];
   for (const it of done.filter((i) => (i.kind === "new" || i.kind === "edit") && i.new))
-    for (const bs of tokenArtBases(tokens, it.name, it.new.text)) if (!bs.current) noArt.push(`${it.name}: ${bs.base} token`);
+    for (const [nm, tx] of faceTexts(it)) for (const bs of tokenArtBases(tokens, nm, tx)) if (!bs.current) noArt.push(`${nm}: ${bs.base} token`);
   if (noArt.length) die(`STOPPED, nothing was changed: no token art is picked for these cards (open each on the review page and click the picture it should use in its Token art row):\n  ${noArt.join("\n  ")}`);
   for (const it of done) { const bad = verifyPoolItem(it, cards, tokens); if (bad) die(`Stopped before writing anything: ${it.name}: ${bad}.`); }
   // a major update starts the ADDED / CHANGED / NEW tags afresh (Brett, 2026-12-12): only cards added or changed in this version keep them
@@ -1031,17 +1148,17 @@ async function launch(args, ctx = {}) {
   if (bankMode) process.on("exit", restoreLive);
   for (const it of done) {
     if (it.kind === "remove") { if (!bankMode) shelve(it.oldName); continue; }
-    if (it.image) {
-      const dest = path.join(C.live, `TBLD ${it.name}${path.extname(it.image)}`);
+    for (const [nm, im] of [it.image && [it.name, it.image], it.dfc?.image && [it.dfc.name, it.dfc.image]].filter(Boolean)) { // a double-faced card has a picture for each face
+      const dest = path.join(C.live, `TBLD ${nm}${path.extname(im)}`);
       if (bankMode) {
         mkdir(replaced);
-        const had = liveOf(it.name).map((f) => { const b = path.join(replaced, "live-" + f); fs.copyFileSync(path.join(C.live, f), b); fs.rmSync(path.join(C.live, f)); return [f, b]; });
-        fs.copyFileSync(path.join(imgDir, it.image), dest); tempLive.push({ dest, had });
+        const had = liveOf(nm).map((f) => { const b = path.join(replaced, "live-" + f); fs.copyFileSync(path.join(C.live, f), b); fs.rmSync(path.join(C.live, f)); return [f, b]; });
+        fs.copyFileSync(path.join(imgDir, im), dest); tempLive.push({ dest, had });
         continue;
       }
-      if (it.oldName && it.oldName !== it.name) shelve(it.oldName);
-      shelve(it.name);
-      if (major) fs.copyFileSync(path.join(imgDir, it.image), dest); else moveFile(path.join(imgDir, it.image), dest);
+      if (nm === it.name && it.oldName && it.oldName !== it.name) shelve(it.oldName);
+      shelve(nm);
+      if (major) fs.copyFileSync(path.join(imgDir, im), dest); else moveFile(path.join(imgDir, im), dest);
     }
   }
 
@@ -1065,7 +1182,7 @@ async function launch(args, ctx = {}) {
   if (!args.includes("--skip-import")) {
     // the pool files are written; the import takes this patch's pictures (from Card Patches/Pictures only), lists stale scripts, rewrites the edition
     const pf = path.join(dir, "pictures-of.txt");
-    fs.writeFileSync(pf, done.filter((i) => i.kind !== "remove" && i.kind !== "tags" && i.kind !== "tokenart").map((i) => i.name).join("\n") + "\n");
+    fs.writeFileSync(pf, done.filter((i) => i.kind !== "remove" && i.kind !== "tags" && i.kind !== "tokenart").flatMap((i) => [i.name, i.dfc?.name]).filter(Boolean).join("\n") + "\n");
     const imp = run(C.java, ["tbld-pool/TbldPool.java", "import", "--pool", "--pictures-of", pf], { cwd: ROOT });
     fs.writeFileSync(path.join(dir, "import.log"), imp.out);
     restoreLive();
@@ -1124,7 +1241,7 @@ async function launch(args, ctx = {}) {
     const file = Bank.saveDelta(b, bankBase);
     mkdir(Bank.PICS);
     for (const it of done) {
-      if (it.image && exists(path.join(C.pending, it.image))) { mkdir(path.dirname(path.join(Bank.PICS, it.image))); moveFile(path.join(C.pending, it.image), path.join(Bank.PICS, it.image)); }
+      for (const im of imagesOf(it)) if (exists(path.join(C.pending, im))) { mkdir(path.dirname(path.join(Bank.PICS, im))); moveFile(path.join(C.pending, im), path.join(Bank.PICS, im)); }
       const n = Bank.addItem(b, { ...it, applied: undefined }); if (n) notes.push(n);
     }
     Bank.save(b);
@@ -1390,7 +1507,7 @@ switch (cmd) {
     if (!items.length) die("That card isn't banked.");
     const patch = loadPatch();
     for (const it of items) {
-      if (it.image && exists(path.join(Bank.PICS, it.image))) { mkdir(path.dirname(path.join(cfg().pending, it.image))); moveFile(path.join(Bank.PICS, it.image), path.join(cfg().pending, it.image)); }
+      for (const im of imagesOf(it)) if (exists(path.join(Bank.PICS, im))) { mkdir(path.dirname(path.join(cfg().pending, im))); moveFile(path.join(Bank.PICS, im), path.join(cfg().pending, im)); }
       addItem(patch, { ...it, approved: false, notReady: undefined });
     }
     save(patch); Bank.save(b);
