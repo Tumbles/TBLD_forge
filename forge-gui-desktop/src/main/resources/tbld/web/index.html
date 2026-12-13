@@ -1959,6 +1959,12 @@ function renderPbar(bar, p, mine) {
 
   // Lasting effects in the command zone (emblems are shown on the battlefield)
   const effects = (p.command || []).filter(c => !isEmblem(c));
+  // Day or night is the game's, not a player's: shown with the effects of the player at the bottom
+  if (mine && state.daytime) {
+    const night = /night/i.test(state.daytime);
+    effects.push({ id: "daynight", effect: true, name: night ? "Night" : "Day", type: "Effect", colors: "", text: night ? "It is night." : "It is day.",
+      img: "/pics/TBLD%20" + (night ? "Night" : "Day") + "%20Token.jpg" });
+  }
   if (effects.length) {
     const cz = el("div", "command");
     cz.dataset.zone = "Effects";

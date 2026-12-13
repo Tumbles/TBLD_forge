@@ -1998,6 +1998,9 @@ public final class BrowserSeat implements IRemote {
         final Set<CardView> inOtherHands = Collections.newSetFromMap(new IdentityHashMap<>());
 
         j.addProperty("turn", gv.getTurn());
+        if (gui.getDayTime() != null && !gui.getDayTime().isBlank()) {
+            j.addProperty("daytime", gui.getDayTime());
+        }
         j.addProperty("phase", gv.getPhase() == null ? "" : gv.getPhase().nameForUi);
         j.addProperty("phaseId", gv.getPhase() == null ? "" : gv.getPhase().name());
         j.addProperty("activePlayer", gv.getPlayerTurn() == null ? -1 : gv.getPlayerTurn().getId());
