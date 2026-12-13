@@ -184,7 +184,7 @@ withCounters.players[1].battlefield.find(c => c.id === 41).counters = { "+1/+1":
 send({ t: "state", state: withCounters });
 await settle(300);
 const chip = n => page.locator('#half-opp .card[data-id="41"] .cnt-chip[data-counter="' + n + '"]');
-check((await chip("+1/+1").textContent()) === "3 +1/+1" && (await chip("-1/-1").textContent()) === "-1/-1", "+1/+1 and -1/-1 counters are short text with their count");
+check((await chip("+1/+1").textContent()) === "+3/+3" && (await chip("-1/-1").textContent()) === "-1/-1", "+1/+1 and -1/-1 counters are short text with their count");
 check((await chip("Flying").textContent()) === "✈" && (await chip("Flying").getAttribute("data-label")) === "1 Flying counter",
   "a keyword counter is a symbol with its name as the label");
 check((await chip("Charge").textContent()) === "2 CH" && (await chip("Charge").getAttribute("data-label")) === "2 Charge counters",

@@ -788,7 +788,9 @@ function counterChip(name, n) {
   const text = pt || (name.length <= 4 && !symbol);
   const chip = el("div", "cnt-chip" + (name === "+1/+1" ? " pos" : name === "-1/-1" ? " neg" : "") + (text ? "" : " sym"));
   const count = n > 1 ? n + " " : "";
-  if (text) chip.textContent = count + name;
+  // Several +1/+1 (or -1/-1) counters in one chip: "+2/+2", so it fits without covering the power/toughness (Brett, 2026-12-13)
+  if (pt && n > 1) chip.textContent = (name[0] === "+" ? "+" : "-") + n + "/" + (name[0] === "+" ? "+" : "-") + n;
+  else if (text) chip.textContent = count + name;
   else {
     chip.append(count);
     chip.append(el("i", "", symbol || (words.length > 1 ? words[0][0] + words[1][0] : name.slice(0, 2)).toUpperCase()));
