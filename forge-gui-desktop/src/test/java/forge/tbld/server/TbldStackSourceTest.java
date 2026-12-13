@@ -44,4 +44,16 @@ public class TbldStackSourceTest extends TbldCardTest {
         final StackItemView si = delayedTriggerOnStack();
         AssertJUnit.assertTrue("zone " + si.getSourceCard().getZone(), BrowserSeat.stackSourceVisible(si.getSourceCard(), opp.getView()));
     }
+
+    /** Brett, 2026-12-12: declining Rosy Oldwood's draw left its trigger shown on the stack. */
+    @Test
+    public void aDeclinedMayDrawLeavesNothingInTheStackView() {
+        newGame();
+        choices(me).targets = List.of(opp);
+        choices(opp).confirm = false;
+        enter("Rosy Oldwood", me);
+        AssertJUnit.assertTrue(game.getStack().isEmpty());
+        AssertJUnit.assertEquals("view stack " + game.getView().getStack(), 0,
+                game.getView().getStack() == null ? 0 : game.getView().getStack().size());
+    }
 }

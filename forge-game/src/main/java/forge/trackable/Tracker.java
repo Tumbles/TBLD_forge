@@ -32,6 +32,10 @@ import forge.trackable.TrackableTypes.TrackableType;
  */
 public class Tracker {
     private int freezeCounter = 0;
+    /** For each open freeze, how many changes were already queued when it began: a speculative check that clears its own
+     *  queued changes must keep those of the freeze it is nested in (TBLD, 2026-12-12: a stack item and a drawn card's face
+     *  stayed stale in the web view after such a check wiped the outer queue). */
+    private final java.util.ArrayDeque<Integer> freezeMarks = new java.util.ArrayDeque<>();
     private final List<DelayedPropChange> delayedPropChanges = Lists.newArrayList();
 
     private final Table<TrackableType<?>, Integer, Object> objLookups = HashBasedTable.create();
@@ -42,6 +46,7 @@ public class Tracker {
 
     public void freeze() {
         freezeCounter++;
+        freezeMarks.push(delayedPropChanges.size());
     }
 
     // Note: objLookups exist on the tracker and not on the TrackableType because
@@ -60,14 +65,22 @@ public class Tracker {
     }
 
     public void unfreeze() {
-        if (!isFrozen() || --freezeCounter > 0 || delayedPropChanges.isEmpty()) {
+        if (!isFrozen()) {
+            return;
+        }
+        if (!freezeMarks.isEmpty()) {
+            freezeMarks.pop();
+        }
+        if (--freezeCounter > 0 || delayedPropChanges.isEmpty()) {
             return;
         }
         //after being unfrozen, ensure all changes delayed during freeze are now applied
-        for (final DelayedPropChange change : delayedPropChanges) {
+        // Replayed from a copy: a change can set off a view update that freezes again and queues more
+        final List<DelayedPropChange> changes = Lists.newArrayList(delayedPropChanges);
+        delayedPropChanges.clear();
+        for (final DelayedPropChange change : changes) {
             change.object.set(change.prop, change.value);
         }
-        delayedPropChanges.clear();
     }
 
     /**
@@ -106,7 +119,8 @@ public class Tracker {
     }
 
     public void clearDelayed() {
-        delayedPropChanges.clear();
+        final int keep = freezeMarks.isEmpty() ? 0 : Math.min(freezeMarks.peek(), delayedPropChanges.size());
+        delayedPropChanges.subList(keep, delayedPropChanges.size()).clear();
     }
 
     /**
