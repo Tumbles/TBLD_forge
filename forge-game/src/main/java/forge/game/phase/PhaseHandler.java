@@ -90,6 +90,8 @@ public class PhaseHandler implements IHasForgeLog {
     private Player pFirstPriority = null;
     private Combat combat = null;
     private boolean skipDamageSteps = false;
+    // TBLD: CR 508.8, no attackers declared => no priority in declare attackers and the rest of combat is skipped
+    private boolean noAttackersDeclared = false;
     private boolean bRepeatCleanup = false;
 
     /** The need to next phase. */
@@ -266,6 +268,9 @@ public class PhaseHandler implements IHasForgeLog {
             case COMBAT_DECLARE_ATTACKERS:
                 return !getActivePlayers().allMatch(Player::isInGame);
 
+            case COMBAT_END:
+                return noAttackersDeclared;
+
             case COMBAT_DECLARE_BLOCKERS:
                 skipDamageSteps = !inCombat() || combat.getAttackers().isEmpty();
                 //$FALL-THROUGH$
@@ -382,6 +387,7 @@ public class PhaseHandler implements IHasForgeLog {
 
                 case COMBAT_BEGIN:
                     nCombatsThisTurn++;
+                    noAttackersDeclared = false;
                     combat = new Combat(playerTurn);
                     for (final Player active : getActivePlayers()) {
                         game.getBeginOfCombat().executeUntil(active);
@@ -395,7 +401,8 @@ public class PhaseHandler implements IHasForgeLog {
                     declareAttackersTurnBasedAction();
                     game.getStack().unfreezeStack();
 
-                    givePriorityToPlayer = inCombat();
+                    noAttackersDeclared = !inCombat() || combat.getAttackers().isEmpty();
+                    givePriorityToPlayer = !noAttackersDeclared;
                     break;
 
                 case COMBAT_DECLARE_BLOCKERS:
@@ -1125,6 +1132,11 @@ public class PhaseHandler implements IHasForgeLog {
 
     public final boolean beforeFirstPostCombatMainEnd() {
         return nMainsThisTurn <= (is(PhaseType.MAIN2) ? 2 : 1);
+    }
+
+    /** True when the phase just begun is one the players get priority in (TBLD: used by a test of the no-attackers skip). */
+    public final boolean isPriorityPending() {
+        return givePriorityToPlayer;
     }
 
     public final boolean skippedDeclareBlockers() {
