@@ -506,6 +506,87 @@ public final class FlatMonteCarloPicker {
 
     public static Result choose(final Player player, final List<SpellAbility> approved, final List<SpellAbility> extras,
                                 final Config cfg, final Predicate<SpellAbility> revalidate, final Mode mode) {
+        final forge.game.tbld.TbldReplay replay = player.getGame().getTbldReplay();
+        if (replay == null) {
+            return chooseLive(player, approved, extras, cfg, revalidate, mode);
+        }
+        // TBLD: how far the rollouts get depends on the time they have, so a rebuilt game takes the recorded result
+        final List<SpellAbility> all = new ArrayList<>(approved);
+        all.addAll(extras);
+        return replay.decide("mc", () -> chooseLive(player, approved, extras, cfg, revalidate, mode),
+                r -> encodeResult(r, all), d -> decodeResult(d, all, player.getGame()));
+    }
+
+    /** A result as text for a game's record: the chosen play by its place among the plays offered, its target, the attack. */
+    static String encodeResult(final Result r, final List<SpellAbility> offered) {
+        int index = -1;
+        if (r.choice != null) {
+            for (int i = 0; i < offered.size(); i++) {
+                if (offered.get(i) == r.choice) {
+                    index = i;
+                    break;
+                }
+            }
+            if (index < 0) {
+                return null;
+            }
+        }
+        final StringBuilder attack = new StringBuilder();
+        if (r.attackers != null) {
+            attack.append('A');
+            for (final Map.Entry<Card, GameEntity> e : r.attackers.entrySet()) {
+                attack.append(e.getKey().getId()).append('>').append(objectRef(e.getValue())).append(',');
+            }
+        }
+        return index + "|" + r.hold + "|" + r.decidedByRollouts + "|" + r.elapsedNanos + "|" + r.reason + "|"
+                + (r.target == null ? "" : objectRef(r.target)) + "|" + attack;
+    }
+
+    static Result decodeResult(final String data, final List<SpellAbility> offered, final Game game) {
+        final String[] f = data.split("\\|", -1);
+        final int index = Integer.parseInt(f[0]);
+        final SpellAbility choice = index < 0 ? null : offered.get(index);
+        final GameObject target = f[5].isEmpty() ? null : object(f[5], game);
+        final Result r = new Result(choice, Boolean.parseBoolean(f[1]), Boolean.parseBoolean(f[2]), 0, 0,
+                Long.parseLong(f[3]), f[4], 0, target);
+        if (f[6].startsWith("A")) {
+            r.attackers = new LinkedHashMap<>();
+            for (final String pair : f[6].substring(1).split(",")) {
+                if (!pair.isEmpty()) {
+                    final String[] kv = pair.split(">");
+                    final Card attacker = game.findById(Integer.parseInt(kv[0]));
+                    final GameObject defender = object(kv[1], game);
+                    if (attacker == null || !(defender instanceof GameEntity ge)) {
+                        throw new IllegalStateException("attack no longer fits: " + pair);
+                    }
+                    r.attackers.put(attacker, ge);
+                }
+            }
+        }
+        return r;
+    }
+
+    private static String objectRef(final GameObject o) {
+        if (o instanceof Card c) {
+            return "C" + c.getId();
+        }
+        if (o instanceof Player p) {
+            return "P" + p.getId();
+        }
+        throw new IllegalArgumentException("not a card or player: " + o);
+    }
+
+    private static GameObject object(final String ref, final Game game) {
+        final int id = Integer.parseInt(ref.substring(1));
+        final GameObject o = ref.charAt(0) == 'C' ? game.findById(id) : game.getPlayer(id);
+        if (o == null) {
+            throw new IllegalStateException("no " + ref);
+        }
+        return o;
+    }
+
+    private static Result chooseLive(final Player player, final List<SpellAbility> approved, final List<SpellAbility> extras,
+                                final Config cfg, final Predicate<SpellAbility> revalidate, final Mode mode) {
         final long start = System.nanoTime();
         final SpellAbility heuristicChoice = approved.isEmpty() ? null : approved.get(0);
         try {
@@ -1853,6 +1934,15 @@ public final class FlatMonteCarloPicker {
      * @return the verdict; {@link Result#attackers} is the set to attack with when rollouts decided, otherwise null
      */
     public static Result chooseAttack(final Player player, final forge.game.combat.Combat combat, final Config cfg) {
+        final forge.game.tbld.TbldReplay replay = player.getGame().getTbldReplay();
+        if (replay == null) {
+            return chooseAttackLive(player, combat, cfg);
+        }
+        return replay.decide("attack", () -> chooseAttackLive(player, combat, cfg),
+                r -> encodeResult(r, List.of()), d -> decodeResult(d, List.of(), player.getGame()));
+    }
+
+    private static Result chooseAttackLive(final Player player, final forge.game.combat.Combat combat, final Config cfg) {
         final long start = System.nanoTime();
         try {
             final List<Candidate> cands = buildAttackCandidates(player, combat);

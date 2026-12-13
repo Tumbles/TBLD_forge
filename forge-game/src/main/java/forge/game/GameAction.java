@@ -2484,8 +2484,12 @@ public class GameAction {
             return players.get(0);
         }
 
-        boolean isFirstGame = lastGameOutcome == null;
-        if (isFirstGame) {
+        final int resumedLoser = game.getRules().getTbldPreviousLoser();
+        boolean isFirstGame = lastGameOutcome == null && resumedLoser < 0;
+        if (lastGameOutcome == null && resumedLoser >= 0 && resumedLoser < game.getPlayers().size()) {
+            // TBLD: a later game of a match rebuilt after a restart, without the earlier games' outcomes
+            goesFirst = game.getPlayers().get(resumedLoser);
+        } else if (isFirstGame) {
             goesFirst = Aggregates.random(game.getPlayers());
         } else {
             for (Player p : game.getPlayers()) {

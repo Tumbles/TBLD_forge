@@ -72,6 +72,9 @@ public class HostedMatch {
     /** TBLD: told when the game thread dies from an exception, so a host can close the match instead of leaving it hung. */
     private java.util.function.Consumer<Throwable> crashHook = null;
     public void setCrashHook(java.util.function.Consumer<Throwable> hook) { crashHook = hook; }
+    /** TBLD: run on the game thread before each game starts (before the libraries are shuffled): seeds the game's randomness. */
+    private java.util.function.Consumer<Game> gameThreadSetup = null;
+    public void setGameThreadSetup(java.util.function.Consumer<Game> setup) { gameThreadSetup = setup; }
     public void setOnMatchOver(Runnable callback) { onMatchOver = callback; }
 
     private static GameRules getDefaultRules(final GameType gameType) {
@@ -292,6 +295,9 @@ public class HostedMatch {
             // "quit"/"continue" decision via addNextGameDecision -> endCurrentGame())
             // concurrently clears the `game` field while match.startGame() is wrapping up.
             final Game currentGame = game;
+            if (gameThreadSetup != null) {
+                gameThreadSetup.accept(currentGame);
+            }
 
             if (humanCount == 0) {
                 // Create FControlGamePlayback in game thread to allow pausing

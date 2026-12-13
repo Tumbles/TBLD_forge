@@ -1211,6 +1211,10 @@ public class PhaseHandler implements IHasForgeLog {
                     game.getStack().clearUndoStack();
                 }
 
+                // TBLD: settings that came in while nobody was asked apply here, at the same point when a game is replayed
+                if (game.getTbldReplay() != null) {
+                    game.getTbldReplay().beforePriority();
+                }
                 chosenSa = pPlayerPriority.getController().chooseSpellAbilityToPlay();
 
                 if (chosenSa == null) {

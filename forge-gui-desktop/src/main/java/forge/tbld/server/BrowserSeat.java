@@ -151,6 +151,8 @@ public final class BrowserSeat implements IRemote {
      * shows it again ({@link #runEngineTasksUntil}).
      */
     private volatile Object promptShownFor;
+    /** How many prompts have been shown (sent, or made while a game is rebuilt). */
+    private volatile long promptsShown;
     /** Set when a browser connects: the game thread shows the open input's prompt again, so the new page gets it fresh. */
     private volatile boolean reshowWanted;
     /** How long the game waits on an input whose prompt never went out before showing it again, in milliseconds. */
@@ -193,8 +195,19 @@ public final class BrowserSeat implements IRemote {
      */
     private final java.util.concurrent.LinkedBlockingQueue<EngineTask> engineTasks = new java.util.concurrent.LinkedBlockingQueue<>();
 
-    /** A browser action waiting for the game thread; {@code forInput}: it answers the input that is open now, and means nothing once it has ended. */
-    private record EngineTask(Runnable run, boolean forInput) { }
+    /**
+     * A browser action waiting for the game thread, as the message that asks for it ({@link #runOp}); {@code forInput}: it
+     * answers the input that is open now, and means nothing once it has ended.
+     */
+    private record EngineTask(String op, boolean forInput) { }
+
+    /**
+     * The current game's record, which lets the server rebuild it after a restart (null in the playtest). With one, a
+     * setting or yield that comes while this player has no input open waits here and is applied by the game thread at the
+     * next priority step ({@link #onPriorityStep}), so a replay applies it at the same point.
+     */
+    private volatile forge.game.tbld.TbldReplay replay;
+    private final java.util.concurrent.ConcurrentLinkedQueue<String> pendingSettings = new java.util.concurrent.ConcurrentLinkedQueue<>();
 
     /** The actions that answer this player's open input. The rest (yields, settings) also make sense while the game runs on. */
     private static final Set<String> INPUT_ACTIONS = Set.of("ok", "cancel", "card", "player", "stack", "mana", "manaPick", "castPick", "undo");
@@ -312,7 +325,9 @@ public final class BrowserSeat implements IRemote {
     }
 
     private void write(final String json) {
-        if (retired) {
+        final forge.game.tbld.TbldReplay r = replay;
+        if (retired || r != null && r.isReplaying()) {
+            // While a game is rebuilt the browser is sent nothing; it gets the board once the replay is over
             return;
         }
         final Channel c = channel.get();
@@ -433,6 +448,21 @@ public final class BrowserSeat implements IRemote {
         if (retired) {
             future.complete(JsonNull.INSTANCE);
         }
+        final forge.game.tbld.TbldReplay r = replay;
+        if (r != null && r.isReplaying() && !retired) {
+            // A rebuilt game: the answer the player gave
+            sendState();
+            final String data = r.replayNext("reply", seatIndex, null);
+            if (data != null) {
+                pending.remove(rid);
+                final JsonObject d = com.google.gson.JsonParser.parseString(data).getAsJsonObject();
+                if (d.has("top") && d.get("top").isJsonArray()) {
+                    arrangedTop.put(rid, d.getAsJsonArray("top"));
+                }
+                return decodeReply(g, d.has("v") ? d.get("v") : JsonNull.INSTANCE);
+            }
+            // Live from here: ask the browser
+        }
         try {
             handleCall(g, rid);
         } catch (final RuntimeException e) {
@@ -447,7 +477,17 @@ public final class BrowserSeat implements IRemote {
             }
         }
         try {
-            return decodeReply(g, future.get());
+            final JsonElement answer = future.get();
+            if (r != null && !retired) {
+                final JsonObject d = new JsonObject();
+                d.add("v", answer == null ? JsonNull.INSTANCE : answer);
+                final JsonArray top = arrangedTop.get(rid);
+                if (top != null) {
+                    d.add("top", top);
+                }
+                r.record("reply", seatIndex, d.toString(), null);
+            }
+            return decodeReply(g, answer);
         } catch (final InterruptedException e) {
             Thread.currentThread().interrupt();
             return null;
@@ -545,6 +585,7 @@ public final class BrowserSeat implements IRemote {
         } else if (method == ProtocolMethod.showPromptMessage) {
             lastPrompt = callJson;
             promptShownFor = openInput();
+            promptsShown++;
         } else if (method == ProtocolMethod.updateButtons || method == ProtocolMethod.awaitNextInput) {
             lastButtons = callJson;
         } else if (method == ProtocolMethod.setSelection) {
@@ -665,7 +706,7 @@ public final class BrowserSeat implements IRemote {
 
     private void sendState() {
         try {
-            sendStateNow();
+            withOwnRandom(this::sendStateNow);
         } catch (final RuntimeException e) {
             // A snapshot that fails must not stop the call that follows it (a prompt, a question) from reaching the browser
             e.printStackTrace();
@@ -1063,7 +1104,8 @@ public final class BrowserSeat implements IRemote {
         }
         if ("act".equals(t) && !retired) {
             final String m = msg.has("m") ? msg.get("m").getAsString() : "";
-            actions.execute(() -> onEngine(() -> act(msg), INPUT_ACTIONS.contains(m)));
+            final String op = msg.toString();
+            actions.execute(() -> submit(op, INPUT_ACTIONS.contains(m)));
         }
     }
 
@@ -1073,14 +1115,154 @@ public final class BrowserSeat implements IRemote {
      * is dropped (Forge ignores a click with no input as well), any other runs here, as Forge's own client runs it.
      * Called on the seat's thread.
      */
-    private void onEngine(final Runnable task, final boolean forInput) {
+    private void submit(final String op, final boolean forInput) {
         if (retired) {
             return;
         }
+        final forge.game.tbld.TbldReplay r = replay;
+        if (r != null && r.isReplaying()) {
+            // The game is being rebuilt: a click means nothing yet, a setting waits
+            if (!forInput) {
+                pendingSettings.add(op);
+            }
+            return;
+        }
         if (hasOpenInput()) {
-            engineTasks.add(new EngineTask(task, forInput));
+            engineTasks.add(new EngineTask(op, forInput));
         } else if (!forInput) {
-            runLogged(task);
+            if (r != null) {
+                pendingSettings.add(op);
+            } else {
+                runLogged(() -> runOp(op));
+            }
+        }
+    }
+
+    /**
+     * Waits, at most a second, until the open input's prompt has been shown, and shown again since {@code shownBefore} (the
+     * count before the last click on it; -1 for the first click).
+     */
+    private void awaitPrompt(final long shownBefore) throws InterruptedException {
+        final long until = System.currentTimeMillis() + 1000;
+        while (System.currentTimeMillis() < until) {
+            final Object top = openInput();
+            if (top == null || top == promptShownFor && promptsShown > shownBefore) {
+                return;
+            }
+            Thread.sleep(2);
+        }
+    }
+
+    /** How many inputs this player has had in this game (game thread). */
+    private long inputNumber;
+
+    /** Takes the player's settings from the seat this one replaces (a game rebuilt after a crash). */
+    public void copySettingsFrom(final BrowserSeat o) {
+        autoPass = o.autoPass;
+        autoPassCountsMana = o.autoPassCountsMana;
+        holdPriority = o.holdPriority;
+        autoStack = o.autoStack;
+        stopsOwnTurn = o.stopsOwnTurn;
+        stopsOpponentTurn = o.stopsOpponentTurn;
+    }
+
+    /** Sets the current game's record (null for none). Called before the game starts. */
+    public void setReplay(final forge.game.tbld.TbldReplay r) {
+        replay = r;
+        inputNumber = 0;
+        if (r != null) {
+            r.addPriorityHook(this::onPriorityStep);
+        }
+    }
+
+    /**
+     * The game thread is about to give someone priority: the settings that came while this player had no input open are
+     * applied now and written down (or, while a game is rebuilt, the ones written down for this step).
+     */
+    private void onPriorityStep() {
+        final forge.game.tbld.TbldReplay r = replay;
+        if (r == null || retired) {
+            return;
+        }
+        if (r.isReplaying()) {
+            for (final String op : r.replaySettings(seatIndex)) {
+                runLogged(() -> runOp(op));
+            }
+            return;
+        }
+        for (String op; (op = pendingSettings.poll()) != null; ) {
+            final String o = op;
+            r.record("set", seatIndex, o, null);
+            runLogged(() -> runOp(o));
+        }
+    }
+
+    /** The rebuilt game is live: the browser gets the board and, if this player is being asked, the question. Game thread. */
+    public void wentLive() {
+        engineTasks.clear();
+        sendState();
+        if (openInput() != null) {
+            reshowWanted = true;
+        }
+    }
+
+    /** A browser action, as its message: a click or yield ({@code act}) or the player's settings ({@code prefs}). */
+    private void runOp(final String op) {
+        final JsonObject msg = com.google.gson.JsonParser.parseString(op).getAsJsonObject();
+        if ("prefs".equals(msg.has("t") ? msg.get("t").getAsString() : "")) {
+            applied = new Prefs(msg.get("autoPass").getAsBoolean(), msg.get("autoPassCountsMana").getAsBoolean(),
+                    msg.get("holdPriority").getAsBoolean(), msg.get("autoStack").getAsBoolean(),
+                    msg.has("own") ? phases(msg.get("own")) : null, msg.has("own") ? phases(msg.get("opponent")) : null);
+            applyPrefsNow();
+        } else {
+            act(msg);
+        }
+    }
+
+    /**
+     * The settings last applied to the controller, on the game thread (the fields above are the browser's latest, which
+     * reach the controller later, as a message: see {@link #prefsOp}).
+     */
+    private record Prefs(boolean autoPass, boolean countsMana, boolean hold, boolean autoStack, Set<PhaseType> own, Set<PhaseType> opponent) { }
+    private volatile Prefs applied = new Prefs(false, false, true, true, null, null);
+
+    /** The player's settings as they are now, as a message for {@link #runOp}. */
+    private String prefsOp() {
+        final JsonObject o = new JsonObject();
+        o.addProperty("t", "prefs");
+        o.addProperty("autoPass", autoPass);
+        o.addProperty("autoPassCountsMana", autoPassCountsMana);
+        o.addProperty("holdPriority", holdPriority);
+        o.addProperty("autoStack", autoStack);
+        final Set<PhaseType> own = stopsOwnTurn;
+        final Set<PhaseType> opponent = stopsOpponentTurn;
+        if (own != null && opponent != null) {
+            final JsonArray a = new JsonArray();
+            own.forEach(p -> a.add(p.name()));
+            final JsonArray b = new JsonArray();
+            opponent.forEach(p -> b.add(p.name()));
+            o.add("own", a);
+            o.add("opponent", b);
+        }
+        return o.toString();
+    }
+
+    /** The game this seat plays in, or null. */
+    private forge.game.Game game() {
+        return getController() instanceof PlayerControllerHuman pch ? pch.getGame() : null;
+    }
+
+    /**
+     * Runs code that may use Forge's randomness without touching the game's: a rebuilt game must draw the same random
+     * numbers in the same order, and a snapshot or a prompt shown again is made a different number of times.
+     */
+    private static void withOwnRandom(final Runnable code) {
+        final java.util.Random saved = forge.util.MyRandom.getRandom();
+        forge.util.MyRandom.setRandom(new java.util.Random(0));
+        try {
+            code.run();
+        } finally {
+            forge.util.MyRandom.setRandom(saved);
         }
     }
 
@@ -1100,7 +1282,7 @@ public final class BrowserSeat implements IRemote {
             return;
         }
         sendState();
-        runLogged(input::showMessageInitial);
+        withOwnRandom(() -> runLogged(input::showMessageInitial));
     }
 
     private boolean hasOpenInput() {
@@ -1125,12 +1307,31 @@ public final class BrowserSeat implements IRemote {
      * Actions still queued when the input ends were meant for it and are dropped; settings and yields still apply.
      */
     private void runEngineTasksUntil(final java.util.concurrent.CountDownLatch done) throws InterruptedException {
+        // Which of this player's inputs this is: a rebuilt game gives each input the clicks made for it
+        final long input = ++inputNumber;
         if (!retired) {
             sendState();
         }
         reshowWanted = false; // Forge is showing this new input now
         // The input on top can change while this one waits (paying for a spell opens another), so the wait is timed from
         // the last change; Forge shows a new top input on the Swing thread, which takes a moment
+        final forge.game.tbld.TbldReplay r = replay;
+        if (r != null && r.isReplaying()) {
+            // A rebuilt game: the player's clicks for this input, as they made them
+            long shownBefore = -1;
+            while (done.getCount() > 0 && !retired && r.isReplaying()) {
+                // The player clicked once they saw the prompt: Forge shows it on the Swing thread, and showing it can prepare
+                // the input (the payment input's Auto plan), so each click waits for its prompt, as the player did
+                awaitPrompt(shownBefore);
+                shownBefore = promptsShown;
+                final forge.game.Game g = game();
+                final String op = r.replayAct(seatIndex, g == null ? null : forge.game.tbld.TbldReplay.check(g), input);
+                if (op == null) {
+                    break;
+                }
+                runLogged(() -> runOp(op));
+            }
+        }
         Object watched = openInput();
         long began = System.currentTimeMillis();
         int reshows = 0;
@@ -1138,7 +1339,11 @@ public final class BrowserSeat implements IRemote {
             while (done.getCount() > 0 && !retired) {
                 final EngineTask task = engineTasks.poll(50, java.util.concurrent.TimeUnit.MILLISECONDS);
                 if (task != null) {
-                    runLogged(task.run());
+                    if (r != null) {
+                        final forge.game.Game g = game();
+                        r.recordAct(seatIndex, task.op(), g == null ? null : forge.game.tbld.TbldReplay.check(g), input);
+                    }
+                    runLogged(() -> runOp(task.op()));
                 }
                 // The prompt for this input never reached the browser (or a browser has just connected): show it again
                 final Object top = openInput();
@@ -1146,6 +1351,13 @@ public final class BrowserSeat implements IRemote {
                     watched = top;
                     began = System.currentTimeMillis();
                     reshows = 0;
+                }
+                if (r != null && r.isReplaying()) {
+                    // A rebuilt game whose input doesn't end with the clicks recorded for it: the player takes over here
+                    if (System.currentTimeMillis() - began > 2000) {
+                        r.goLive("seat " + seatIndex + "'s input " + input + " is still open after its recorded clicks");
+                    }
+                    continue;
                 }
                 final boolean missing = top != null && top != promptShownFor && reshows < 3
                         && System.currentTimeMillis() - began > promptRetryMillis * (reshows + 1);
@@ -1162,7 +1374,12 @@ public final class BrowserSeat implements IRemote {
         } finally {
             for (EngineTask task; (task = engineTasks.poll()) != null; ) {
                 if (!task.forInput()) {
-                    runLogged(task.run());
+                    if (r != null) {
+                        pendingSettings.add(task.op());
+                    } else {
+                        final EngineTask t = task;
+                        runLogged(() -> runOp(t.op()));
+                    }
                 }
             }
         }
@@ -1179,11 +1396,17 @@ public final class BrowserSeat implements IRemote {
         if (retired) {
             return;
         }
-        actions.execute(() -> onEngine(() -> {
+        actions.execute(() -> submit(prefsOp(), false));
+    }
+
+    /** Applies this seat's preferences to its controller (see {@link #applyPrefsLater}). */
+    private void applyPrefsNow() {
+        {
             final IGameController controller = retired ? null : getController();
             if (controller != null) {
-                setPref(controller, FPref.YIELD_HOLD_PRIORITY, String.valueOf(holdPriority));
-                setPref(controller, FPref.YIELD_AUTO_STACK_ABILITIES, String.valueOf(autoStack));
+                final Prefs p = applied;
+                setPref(controller, FPref.YIELD_HOLD_PRIORITY, String.valueOf(p.hold()));
+                setPref(controller, FPref.YIELD_AUTO_STACK_ABILITIES, String.valueOf(p.autoStack()));
                 // The X of a spell is paid for as the mana goes in, not chosen first (Brett, 2026-11-28)
                 setPref(controller, FPref.YIELD_X_WHILE_PAYING, "true");
                 // A prompt is just its instruction; what the spell or ability says is shown apart from it (Brett, 2026-11-28)
@@ -1197,11 +1420,11 @@ public final class BrowserSeat implements IRemote {
                 // Forge's "auto-pass if no actions": pass priority when nothing can be played or activated.
                 // Forge ignores mana abilities there; the TBLD pref counts them, and is set first so the
                 // sitting prompt is judged with both.
-                setPref(controller, FPref.YIELD_AUTO_PASS_COUNTS_MANA_ABILITIES, String.valueOf(autoPassCountsMana));
-                setPref(controller, FPref.YIELD_AUTO_PASS_NO_ACTIONS, String.valueOf(autoPass));
+                setPref(controller, FPref.YIELD_AUTO_PASS_COUNTS_MANA_ABILITIES, String.valueOf(p.countsMana()));
+                setPref(controller, FPref.YIELD_AUTO_PASS_NO_ACTIONS, String.valueOf(p.autoPass()));
                 applyStops(controller);
             }
-        }, false));
+        }
     }
 
     /**
@@ -1220,8 +1443,8 @@ public final class BrowserSeat implements IRemote {
      * a skipped phase only while the stack is empty, so the player can still respond to spells.
      */
     private void applyStops(final IGameController controller) {
-        final Set<PhaseType> own = stopsOwnTurn;
-        final Set<PhaseType> opponent = stopsOpponentTurn;
+        final Set<PhaseType> own = applied.own();
+        final Set<PhaseType> opponent = applied.opponent();
         if (own == null || opponent == null) {
             return;
         }

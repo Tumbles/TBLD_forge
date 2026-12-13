@@ -225,6 +225,17 @@ public class Game {
         return undoManager;
     }
 
+    /** TBLD: the record that lets an online game be rebuilt after a restart; null when not recorded. */
+    private volatile forge.game.tbld.TbldReplay tbldReplay;
+
+    public forge.game.tbld.TbldReplay getTbldReplay() {
+        return tbldReplay;
+    }
+
+    public void setTbldReplay(final forge.game.tbld.TbldReplay replay) {
+        tbldReplay = replay;
+    }
+
     public void stashGameState() {
         // Take a snapshot of the current state to restore to previous state
         if (EXPERIMENTAL_RESTORE_SNAPSHOT) {

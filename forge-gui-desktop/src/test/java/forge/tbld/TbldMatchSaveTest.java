@@ -31,6 +31,16 @@ public class TbldMatchSaveTest extends AITest {
     private static final String GREEN = "[{\"name\":\"Forest\",\"count\":17,\"art\":11},{\"name\":\"Young Wolf\",\"count\":12},"
             + "{\"name\":\"Sacred Wolf\",\"count\":11}]";
 
+    private static String logOf(final Game g) {
+        final StringBuilder sb = new StringBuilder();
+        final java.util.List<forge.game.GameLogEntry> l = new java.util.ArrayList<>(g.getGameLog().getLogEntries(null));
+        java.util.Collections.reverse(l);
+        for (final forge.game.GameLogEntry e : l) {
+            sb.append(e).append("\n");
+        }
+        return sb.toString();
+    }
+
     @Test(timeOut = 300000)
     public void aGameIsRebuiltAfterARestart() throws Exception {
         final Path dir = Files.createTempDirectory("tbld-saves");
@@ -52,11 +62,12 @@ public class TbldMatchSaveTest extends AITest {
             final String token = TbldSeatToken.sign(new TbldSeatToken.Claims("u1", "SAVE", 1, "u1"), exp - 3600, exp, SECRET);
             bot = new TbldBot(http, port, "SAVE", token, 1);
             final long deadline = System.currentTimeMillis() + 120000;
-            while (System.currentTimeMillis() < deadline && bot.maxTurn < 4 && !bot.gameOver) {
+            while (System.currentTimeMillis() < deadline && bot.maxTurn < 6 && !bot.gameOver) {
                 Thread.sleep(200);
             }
-            AssertJUnit.assertTrue("the game didn't get going\n" + bot.summary(), bot.maxTurn >= 4 && !bot.gameOver);
+            AssertJUnit.assertTrue("the game didn't get going\n" + bot.summary(), bot.maxTurn >= 6 && !bot.gameOver);
 
+            final Game original = server.getOnlineMatch("SAVE").getHostedMatch().getGame();
             // The server stops in the middle of the game; the save stays
             bot.close();
             bot = null;
@@ -87,7 +98,9 @@ public class TbldMatchSaveTest extends AITest {
                 Thread.sleep(100);
             }
             AssertJUnit.assertNotNull("the game wasn't rebuilt", rec);
-            AssertJUnit.assertEquals("the rebuilt game left the record early", "end of the log", rec.getWentLiveWhy());
+            final Game rebuilt = m.getHostedMatch().getGame();
+            AssertJUnit.assertEquals("the rebuilt game left the record early\nORIGINAL\n" + logOf(original) + "\nREBUILT\n" + logOf(rebuilt) + "\nSAVED\n" + saved.getAsJsonArray("log").toString().replace("},{", "},\n{"),
+                    "end of the log", rec.getWentLiveWhy());
             AssertJUnit.assertTrue("not every saved entry was replayed", rec.entries().size() >= logged);
         } finally {
             System.clearProperty("tbld.saveDir");

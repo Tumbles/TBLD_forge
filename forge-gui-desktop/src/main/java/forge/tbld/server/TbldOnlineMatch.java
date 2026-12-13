@@ -13,12 +13,14 @@ import forge.game.GameStage;
 import forge.game.player.GameLossReason;
 import forge.game.player.Player;
 import forge.game.player.RegisteredPlayer;
+import forge.game.tbld.TbldReplay;
 import forge.gamemodes.match.HostedMatch;
 import forge.interfaces.IGameController;
 import forge.item.PaperCard;
 import forge.model.FModel;
 import forge.player.GamePlayerUtil;
 import forge.player.LobbyPlayerHuman;
+import forge.util.MyRandom;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelFutureListener;
 import io.netty.handler.codec.http.websocketx.TextWebSocketFrame;
@@ -27,9 +29,12 @@ import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.file.Path;
+import java.security.SecureRandom;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Random;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -100,7 +105,24 @@ public final class TbldOnlineMatch {
     private final List<Seat> players;
     private final String eventsUrl;
     private final String returnUrl;
-    private final long createdAt = System.currentTimeMillis();
+    private long createdAt = System.currentTimeMillis();
+    /** The {@code POST /internal/matches} body: the save begins with it. */
+    private final JsonObject description;
+    /** The save file, or null when saving is off. */
+    private final TbldMatchSave save;
+    /** The record of the game in progress, or null. */
+    private TbldReplay replay;
+    /** For the next game {@link #startGame} starts: a log to rebuild it from, and its seed; null for a new game. */
+    private List<TbldReplay.Entry> resumeLog;
+    private long resumeSeed;
+    /** How often a crashed game was rebuilt from an action earlier: at most {@link #MAX_CRASH_REBUILDS} times a match. */
+    private int crashRebuilds;
+    private static final int MAX_CRASH_REBUILDS = 3;
+    /** The seat index that lost the last game (it chooses who goes first in the next), or -1. */
+    private int previousLoser = -1;
+    /** Events not yet delivered to the site, in order: saved, and posted again after a restart. */
+    private final List<String> undelivered = new ArrayList<>();
+    private long lastSaved;
 
     /** Each seat's browser connection, indexed by seat number minus one. */
     private final AtomicReferenceArray<Channel> channels;
@@ -158,8 +180,11 @@ public final class TbldOnlineMatch {
 
     private TbldOnlineMatch(final TbldWebServer server, final String id, final int bestOf, final long clockMillis,
             final long disconnectMillis, final long readyMillis, final long sideboardMillis, final List<Seat> players,
-            final String eventsUrl, final String returnUrl) {
+            final String eventsUrl, final String returnUrl, final JsonObject description) {
         this.server = server;
+        this.description = description;
+        final Path saveDir = TbldMatchSave.configuredDir();
+        this.save = saveDir == null ? null : new TbldMatchSave(saveDir, id, this::saveState);
         this.id = id;
         this.bestOf = bestOf;
         this.clockMillis = clockMillis;
@@ -293,7 +318,7 @@ public final class TbldOnlineMatch {
                 }
             }
             return new TbldOnlineMatch(server, id, bestOf, clock, disconnect, readyMillis, sideboardMillis, players,
-                    str(o, "eventsUrl"), str(o, "returnUrl"));
+                    str(o, "eventsUrl"), str(o, "returnUrl"), o.deepCopy());
         } catch (final RuntimeException e) {
             throw new BadMatch("The match description is malformed: " + e.getMessage(), List.of());
         }
@@ -446,6 +471,9 @@ public final class TbldOnlineMatch {
                 return;
             }
             log("game " + game + " crashed in the engine: " + ex);
+            if (rebuildAfterCrash()) {
+                return;
+            }
             endMatch(null, "abandoned", null, "abandoned");
         }
         for (final BrowserSeat s : seats) {
@@ -720,18 +748,55 @@ public final class TbldOnlineMatch {
         Arrays.fill(concessionPending, false);
         Arrays.fill(concededAt, 0L);
         lastRunning = -2;
-        final boolean first = number == 1;
-        if (first) {
+        // A new Forge match for game 1, and for a game rebuilt after a restart or a crash
+        final boolean fresh = hosted == null;
+        if (fresh) {
             hosted = new HostedMatch();
             hosted.setEndGameHook(this::gameEnded);
             hosted.setCrashHook(this::gameCrashed);
         }
         final HostedMatch m = hosted;
+        // The game's randomness comes from a seed, and what else decides it is written down, so it can be rebuilt
+        final boolean rebuilding = resumeLog != null;
+        final long seed = rebuilding ? resumeSeed : new SecureRandom().nextLong();
+        final TbldReplay rec = new TbldReplay(seed, rebuilding ? resumeLog : List.of());
+        resumeLog = null;
+        replay = rec;
+        if (rebuilding) {
+            log("rebuilding game " + number + " from " + rec.remaining() + " saved entries");
+        }
+        rec.setListener(new TbldReplay.Listener() {
+            @Override
+            public void appended(final TbldReplay r) {
+                saveSoon();
+            }
+
+            @Override
+            public void wentLive(final TbldReplay r, final String why) {
+                log("game " + number + " is live again (" + why + ")");
+                for (final BrowserSeat s : seats) {
+                    s.wentLive();
+                }
+            }
+        });
+        for (final BrowserSeat s : seats) {
+            s.setReplay(rec);
+        }
+        m.setGameThreadSetup(g -> {
+            MyRandom.setRandom(new Random(seed));
+            g.setTbldReplay(rec);
+        });
+        final int loser = previousLoser;
+        saveSoon();
         final JsonObject reset = message("reset");
         final Thread t = new Thread(() -> {
             try {
-                if (first) {
-                    TbldWebServer.startHostedMatch(m, seats, registered, bestOf);
+                if (fresh) {
+                    if (number > 1 || rebuilding) {
+                        broadcast(reset);
+                    }
+                    MyRandom.setRandom(new Random(seed));
+                    TbldWebServer.startHostedMatch(m, seats, registered, bestOf, number > 1 ? loser : -1);
                 } else {
                     broadcast(reset);
                     m.continueMatch();
@@ -784,9 +849,12 @@ public final class TbldOnlineMatch {
     private void finishGame(final Integer winner, final String reason, final JsonArray log) {
         log("game " + game + ": " + (winner == null ? "no winner" : "seat " + winner + " wins") + " (" + reason + ")");
         gameRunning = false;
+        replay = null;
         if (winner != null) {
             wins[winner - 1]++;
         }
+        // Forge: the loser chooses who goes first in the next game (after a draw, the first player)
+        previousLoser = winner == null ? 0 : other(winner - 1);
         final JsonObject e = event("game_ended");
         e.addProperty("game", game);
         e.addProperty("winnerSeat", winner);
@@ -799,6 +867,7 @@ public final class TbldOnlineMatch {
         if (!done) {
             lastResult = result(winner, reason, false, null);
             broadcast(lastResult);
+            saveSoon();
             final int next = game + 1;
             server.scheduler().schedule(() -> {
                 synchronized (this) {
@@ -830,6 +899,8 @@ public final class TbldOnlineMatch {
         lastResult = result(gameWinner, gameReason, true, winner);
         lastResult.addProperty("matchReason", reason);
         broadcast(lastResult);
+        replay = null;
+        saveSoon();
     }
 
     private JsonObject result(final Integer winner, final String reason, final boolean matchOver, final Integer matchWinner) {
@@ -925,6 +996,15 @@ public final class TbldOnlineMatch {
         if (gameRunning && forcedLoser >= 0 && now - forcedAt > FORCED_END_GRACE_MILLIS) {
             // The engine didn't end the game after the forfeit; record it anyway
             finishGame(other(forcedLoser) + 1, forcedReason, new JsonArray());
+            return;
+        }
+        if (gameRunning && now - lastSaved >= 10_000) {
+            // The clocks
+            saveSoon();
+        }
+        final TbldReplay rec = replay;
+        if (rec != null && rec.isReplaying()) {
+            // Rebuilding the game takes nobody's time
             return;
         }
         if (clockMillis > 0 && gameRunning && forcedLoser < 0) {
@@ -1030,6 +1110,9 @@ public final class TbldOnlineMatch {
             }
             deleted = true;
         }
+        if (save != null) {
+            save.remove();
+        }
         events.shutdownNow();
         for (int i = 0; i < channels.length(); i++) {
             final Channel c = channels.getAndSet(i, null);
@@ -1040,9 +1123,33 @@ public final class TbldOnlineMatch {
         release(true);
     }
 
+    /**
+     * The server is stopping: the match ends here without a result, its connections close (the browsers try again) and
+     * its save stays, for a server started again.
+     */
+    void shutdown() {
+        synchronized (this) {
+            if (deleted) {
+                return;
+            }
+            deleted = true;
+        }
+        events.shutdownNow();
+        for (int i = 0; i < channels.length(); i++) {
+            final Channel c = channels.getAndSet(i, null);
+            if (c != null) {
+                c.close();
+            }
+        }
+        release(false);
+    }
+
     /** A finished match is dropped once nobody needs it. Holds the lock. */
     private void forget() {
         deleted = true;
+        if (save != null) {
+            save.remove();
+        }
         events.shutdown();
         for (int i = 0; i < channels.length(); i++) {
             final Channel c = channels.getAndSet(i, null);
@@ -1083,6 +1190,232 @@ public final class TbldOnlineMatch {
         t.start();
     }
 
+    // ------------------------------------------------------------------ saving and rebuilding
+
+    /** Writes the save soon, when saving is on. */
+    private void saveSoon() {
+        if (save != null && !deleted) {
+            save.saveSoon();
+        }
+    }
+
+    /**
+     * The match as it is now, for its save: the match description, the score, the clocks, the decks as they are now (after
+     * sideboarding), the events the site hasn't had, and for a game in progress its seed and record.
+     */
+    private synchronized JsonObject saveState() {
+        lastSaved = System.currentTimeMillis();
+        final JsonObject o = new JsonObject();
+        o.addProperty("v", 1);
+        o.add("create", description);
+        o.addProperty("started", started);
+        o.addProperty("game", game);
+        o.addProperty("gameRunning", gameRunning);
+        o.addProperty("over", over);
+        o.addProperty("previousLoser", previousLoser);
+        o.addProperty("matchLoser", matchLoser);
+        o.addProperty("matchLoseReason", matchLoseReason);
+        final JsonArray w = new JsonArray();
+        final JsonArray cl = new JsonArray();
+        final JsonArray ec = new JsonArray();
+        for (int i = 0; i < players.size(); i++) {
+            w.add(wins[i]);
+            cl.add(clockLeft[i]);
+            ec.add(everConnected[i]);
+        }
+        o.add("wins", w);
+        o.add("clockLeft", cl);
+        o.add("everConnected", ec);
+        final JsonArray decks = new JsonArray();
+        for (final RegisteredPlayer rp : registered) {
+            final JsonObject d = new JsonObject();
+            d.add("main", cards(rp.getDeck().getMain()));
+            d.add("side", cards(rp.getDeck().has(DeckSection.Sideboard) ? rp.getDeck().get(DeckSection.Sideboard) : new CardPool()));
+            decks.add(d);
+        }
+        o.add("decks", decks);
+        final JsonArray ev = new JsonArray();
+        synchronized (undelivered) {
+            undelivered.forEach(ev::add);
+        }
+        o.add("events", ev);
+        final TbldReplay r = replay;
+        if (gameRunning && r != null) {
+            o.addProperty("seed", r.getSeed());
+            final JsonArray log = new JsonArray();
+            for (final TbldReplay.Entry e : r.fullLog()) {
+                final JsonObject x = new JsonObject();
+                x.addProperty("k", e.kind());
+                x.addProperty("s", e.seat());
+                x.addProperty("d", e.data());
+                x.addProperty("n", e.draws());
+                x.addProperty("c", e.check());
+                x.addProperty("p", e.step());
+                log.add(x);
+            }
+            o.add("log", log);
+        }
+        return o;
+    }
+
+    private static JsonArray cards(final CardPool pool) {
+        final JsonArray a = new JsonArray();
+        for (final var e : pool) {
+            final JsonArray c = new JsonArray();
+            c.add(e.getKey().getName());
+            c.add(e.getKey().getEdition());
+            c.add(e.getKey().getArtIndex());
+            c.add(e.getValue());
+            a.add(c);
+        }
+        return a;
+    }
+
+    private static void restore(final CardPool pool, final JsonArray cards) {
+        pool.clear();
+        final CardDb db = FModel.getMagicDb().getCommonCards();
+        for (final JsonElement el : cards) {
+            final JsonArray c = el.getAsJsonArray();
+            PaperCard card = db.getCard(c.get(0).getAsString(), c.get(1).getAsString(), c.get(2).getAsInt());
+            if (card == null) {
+                card = card(c.get(0).getAsString(), c.get(2).getAsInt());
+            }
+            if (card == null) {
+                throw new IllegalStateException("the card " + c.get(0).getAsString() + " is no longer known");
+            }
+            pool.add(card, c.get(3).getAsInt());
+        }
+    }
+
+    /**
+     * The match saved in {@code dir} under {@code id}, from its latest save, or if that can't be used from the one before it;
+     * null if neither can. Start it with {@link #resumeAfterRestart}.
+     */
+    static TbldOnlineMatch resume(final TbldWebServer server, final Path dir, final String id) {
+        for (final JsonObject o : TbldMatchSave.load(dir, id)) {
+            try {
+                return fromSave(server, o);
+            } catch (final BadMatch | RuntimeException e) {
+                System.out.println("TBLD match " + id + ": a save can't be used: " + e.getMessage());
+            }
+        }
+        return null;
+    }
+
+    private static TbldOnlineMatch fromSave(final TbldWebServer server, final JsonObject o) throws BadMatch {
+        final TbldOnlineMatch m = parse(server, o.getAsJsonObject("create"));
+        synchronized (m) {
+            m.started = o.get("started").getAsBoolean();
+            m.game = o.get("game").getAsInt();
+            m.gameRunning = o.get("gameRunning").getAsBoolean();
+            m.over = o.get("over").getAsBoolean();
+            m.previousLoser = o.get("previousLoser").getAsInt();
+            m.matchLoser = o.get("matchLoser").getAsInt();
+            m.matchLoseReason = str(o, "matchLoseReason");
+            for (int i = 0; i < m.players.size(); i++) {
+                m.wins[i] = o.getAsJsonArray("wins").get(i).getAsInt();
+                m.clockLeft[i] = o.getAsJsonArray("clockLeft").get(i).getAsLong();
+                m.everConnected[i] = o.getAsJsonArray("everConnected").get(i).getAsBoolean();
+                final JsonObject d = o.getAsJsonArray("decks").get(i).getAsJsonObject();
+                final Deck deck = m.registered.get(i).getDeck();
+                restore(deck.getMain(), d.getAsJsonArray("main"));
+                restore(deck.getOrCreate(DeckSection.Sideboard), d.getAsJsonArray("side"));
+            }
+            for (final JsonElement e : o.getAsJsonArray("events")) {
+                m.undelivered.add(e.getAsString());
+            }
+            if (m.gameRunning && o.has("log")) {
+                m.resumeSeed = o.get("seed").getAsLong();
+                final List<TbldReplay.Entry> log = new ArrayList<>();
+                for (final JsonElement el : o.getAsJsonArray("log")) {
+                    final JsonObject x = el.getAsJsonObject();
+                    log.add(new TbldReplay.Entry(x.get("k").getAsString(), x.get("s").getAsInt(), str(x, "d"),
+                            x.get("n").getAsLong(), str(x, "c"), x.get("p").getAsLong()));
+                }
+                m.resumeLog = log;
+            }
+        }
+        return m;
+    }
+
+    /**
+     * Carries on a match loaded from its save after the server restarted: the game in progress is rebuilt (the players
+     * reconnect into it), sideboarding for the next game starts again, a match not yet started waits for its players, and
+     * the events the site hasn't had are posted. The players have the full disconnect time to come back.
+     */
+    synchronized void resumeAfterRestart() {
+        final long now = System.currentTimeMillis();
+        log("resumed after a restart");
+        if (over) {
+            overAt = now;
+        } else if (!started) {
+            createdAt = now;
+            for (int i = 0; i < players.size(); i++) {
+                if (!players.get(i).ai()) {
+                    disconnectedSince[i] = readyEndsAt();
+                }
+            }
+        } else {
+            for (int i = 0; i < players.size(); i++) {
+                if (!players.get(i).ai()) {
+                    disconnectedSince[i] = now;
+                }
+            }
+            if (gameRunning) {
+                startGame(game);
+                if (matchLoser >= 0) {
+                    forfeit(matchLoser, matchLoseReason);
+                }
+            } else {
+                beginSideboarding(game + 1);
+            }
+        }
+        final List<String> again;
+        synchronized (undelivered) {
+            again = new ArrayList<>(undelivered);
+        }
+        again.forEach(this::send);
+    }
+
+    /**
+     * The game crashed in the engine: it is rebuilt from its record up to before the last thing a person did (Brett,
+     * 2026-12-13: "load the action before that instead"), with new seats, so whatever broke is not done again. A crash in
+     * that game goes back one more action, up to {@link #MAX_CRASH_REBUILDS} times a match. Holds the lock.
+     */
+    private boolean rebuildAfterCrash() {
+        final TbldReplay r = replay;
+        if (r == null || crashRebuilds >= MAX_CRASH_REBUILDS) {
+            return false;
+        }
+        final List<TbldReplay.Entry> played = r.entries();
+        int cut = -1;
+        for (int k = played.size() - 1; k >= 0; k--) {
+            final TbldReplay.Entry e = played.get(k);
+            if (e.seat() >= 0 && ("act".equals(e.kind()) || "reply".equals(e.kind()))) {
+                cut = k;
+                break;
+            }
+        }
+        if (cut < 0) {
+            return false;
+        }
+        crashRebuilds++;
+        log("rebuilding game " + game + " from before its last action (" + cut + " of " + played.size() + " entries)");
+        resumeLog = new ArrayList<>(played.subList(0, cut));
+        resumeSeed = r.getSeed();
+        hosted = null;
+        for (int i = 0; i < seats.size(); i++) {
+            final int index = i;
+            final BrowserSeat old = seats.get(i);
+            final BrowserSeat fresh = new BrowserSeat(i + 1, () -> channels.get(index));
+            fresh.copySettingsFrom(old);
+            seats.set(i, fresh);
+            old.retire();
+        }
+        startGame(game);
+        return true;
+    }
+
     // ------------------------------------------------------------------ events to the site
 
     private void log(final String message) {
@@ -1101,8 +1434,22 @@ public final class TbldOnlineMatch {
             return;
         }
         final String body = event.toString();
+        synchronized (undelivered) {
+            undelivered.add(body);
+        }
+        saveSoon();
+        send(body);
+    }
+
+    private void send(final String body) {
         try {
-            events.execute(() -> deliver(body));
+            events.execute(() -> {
+                deliver(body);
+                synchronized (undelivered) {
+                    undelivered.remove(body);
+                }
+                saveSoon();
+            });
         } catch (final RejectedExecutionException e) {
             // The match was dropped
         }

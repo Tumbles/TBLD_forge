@@ -181,4 +181,16 @@ public class GameRules {
     public void setTbldCopiesIgnoreLegendRule(final boolean on) {
         this.tbldCopiesIgnoreLegendRule = on;
     }
+
+    /**
+     * TBLD: a game after the first of a match, rebuilt after a restart in a new Forge match: the index of the player who
+     * lost the game before it (who chooses who goes first), or -1.
+     */
+    private int tbldPreviousLoser = -1;
+    public int getTbldPreviousLoser() {
+        return tbldPreviousLoser;
+    }
+    public void setTbldPreviousLoser(final int index) {
+        this.tbldPreviousLoser = index;
+    }
 }

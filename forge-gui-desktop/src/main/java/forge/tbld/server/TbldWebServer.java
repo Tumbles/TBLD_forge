@@ -259,6 +259,7 @@ public final class TbldWebServer {
                     }
                 });
         serverChannel = b.bind(port).sync().channel();
+        resumeSavedMatches();
         scheduler.scheduleAtFixedRate(() -> {
             final long now = System.currentTimeMillis();
             for (final TbldOnlineMatch m : matches.values()) {
@@ -272,13 +273,41 @@ public final class TbldWebServer {
         return ((InetSocketAddress) serverChannel.localAddress()).getPort();
     }
 
+    /**
+     * Online play with saving on: the matches saved before a restart (or a crash) carry on (see {@link TbldMatchSave}).
+     */
+    private void resumeSavedMatches() {
+        final java.nio.file.Path dir = TbldMatchSave.configuredDir();
+        if (secret == null || dir == null) {
+            return;
+        }
+        for (final String id : TbldMatchSave.savedIds(dir)) {
+            if (matches.containsKey(id)) {
+                continue;
+            }
+            final TbldOnlineMatch m = TbldOnlineMatch.resume(this, dir, id);
+            if (m == null) {
+                System.out.println("TBLD match " + id + ": no save of it can be used");
+                continue;
+            }
+            matches.put(id, m);
+            try {
+                m.resumeAfterRestart();
+            } catch (final RuntimeException e) {
+                System.out.println("TBLD match " + id + ": resuming failed: " + e);
+                e.printStackTrace();
+            }
+        }
+    }
+
     public void stop() {
         if (serverChannel != null) {
             serverChannel.close();
         }
         scheduler.shutdownNow();
         for (final TbldOnlineMatch m : matches.values()) {
-            m.delete();
+            // Their saves stay: a server started again carries them on
+            m.shutdown();
         }
         boss.shutdownGracefully();
         workers.shutdownGracefully();
@@ -360,6 +389,15 @@ public final class TbldWebServer {
      */
     static void startHostedMatch(final HostedMatch match, final List<BrowserSeat> seats, final List<RegisteredPlayer> players,
             final int gamesPerMatch) {
+        startHostedMatch(match, seats, players, gamesPerMatch, -1);
+    }
+
+    /**
+     * As above; {@code previousLoser}, the index of the player who lost the game before (a later game of a match rebuilt
+     * after a restart), chooses who goes first, or -1.
+     */
+    static void startHostedMatch(final HostedMatch match, final List<BrowserSeat> seats, final List<RegisteredPlayer> players,
+            final int gamesPerMatch, final int previousLoser) {
         // The web client outlines playable cards using the selection's actionable list
         FModel.getPreferences().setPref(FPref.UI_SHOW_ACTIONABLE_HIGHLIGHTS, true);
         // Cards are picked on the board only from the battlefield and the player's own hand. Cards in
@@ -390,6 +428,7 @@ public final class TbldWebServer {
         rules.setTbldFirstLandEntersTapped(true);
         // TBLD: copies (clones, token copies) don't interact with the legend rule
         rules.setTbldCopiesIgnoreLegendRule(true);
+        rules.setTbldPreviousLoser(previousLoser);
         match.startMatch(rules, null, all, guis, null);
     }
 
