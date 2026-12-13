@@ -272,7 +272,7 @@ public class TbldDeckCards8Test extends TbldCardTest {
         library(me, "Arbor Elf");
         choices(me).prefer = c -> named(c, "Arbor Elf");
         final Card t = enter(name, me);
-        AssertJUnit.assertFalse("doesn't enter tapped", current(t).isTapped());
+        AssertJUnit.assertTrue("enters tapped", current(t).isTapped());
         AssertJUnit.assertEquals("four time counters", 4, timeCounters(t));
         AssertJUnit.assertEquals("the card is exiled (face down)", 1, count(me, ZoneType.Exile));
         AssertJUnit.assertEquals(0, countNamed(me, ZoneType.Library, "Arbor Elf"));

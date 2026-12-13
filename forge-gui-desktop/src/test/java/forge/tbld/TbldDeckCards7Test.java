@@ -1094,6 +1094,8 @@ public class TbldDeckCards7Test extends TbldCardTest {
         choices(me).cardNames.add("Seers Divination");
         choices(me).cardNames.add("Giant Growth");
         choices(opp).prefer = c -> c == named2 || c == named1;
+        AssertJUnit.assertTrue("can't be activated at flash speed",
+                ability(current(b2), "Name up to two").getRestrictions().isSorcerySpeed());
         activate(b2, "Name up to two", opp);
         AssertJUnit.assertTrue("discarded the Stinky Bog", in(b2, ZoneType.Graveyard));
         AssertJUnit.assertEquals("discarded one card with a chosen name", 1,
@@ -1208,27 +1210,28 @@ public class TbldDeckCards7Test extends TbldCardTest {
         AssertJUnit.assertTrue("enters tapped", current(rack).isTapped());
         current(rack).setTapped(false);
         opp.getZone(ZoneType.Hand).getCards().forEach(c -> game.getAction().moveToLibrary(c, null));
-        activate(rack, "damage to target player", opp);
+        activate(rack, "damage to target opponent", opp);
         AssertJUnit.assertEquals("3 minus 0 cards", 17, opp.getLife());
         AssertJUnit.assertTrue(current(rack).isTapped());
 
         current(rack).setTapped(false);
         hand("Arbor Elf", opp);
         hand("Arbor Elf", opp);
-        activate(rack, "damage to target player", opp);
+        activate(rack, "damage to target opponent", opp);
         AssertJUnit.assertEquals("3 minus 2 cards", 16, opp.getLife());
 
         current(rack).setTapped(false);
         hand("Arbor Elf", opp);
         hand("Arbor Elf", opp);
-        activate(rack, "damage to target player", opp);
+        activate(rack, "damage to target opponent", opp);
         AssertJUnit.assertEquals("4 cards: nothing", 16, opp.getLife());
 
-        // Any player can be targeted: me with an empty hand
+        // only an opponent can be targeted, not you
         current(rack).setTapped(false);
-        me.getZone(ZoneType.Hand).getCards().forEach(c -> game.getAction().moveToLibrary(c, null));
-        activate(rack, "damage to target player", me);
-        AssertJUnit.assertEquals(17, me.getLife());
+        final SpellAbility ping = ability(current(rack), "damage to target opponent");
+        ping.setActivatingPlayer(me);
+        AssertJUnit.assertFalse("can't target yourself", ping.canTarget(me));
+        AssertJUnit.assertTrue("can target an opponent", ping.canTarget(opp));
     }
 
     @Test

@@ -243,7 +243,7 @@ public class TbldDeckCards20Test extends TbldCardTest {
         choices(me).prefer = x -> named(x, "Ornithopter");
         final Card y = enter("Blossoming Heath", me);
         choices(me).prefer = null;
-        AssertJUnit.assertFalse("doesn't enter tapped", current(y).isTapped());
+        AssertJUnit.assertTrue("enters tapped", current(y).isTapped());
         AssertJUnit.assertEquals(4, current(y).getCounters(CounterEnumType.TIME));
         AssertJUnit.assertEquals("a card exiled face down", 1, count(me, ZoneType.Exile));
         AssertJUnit.assertTrue(me.getCardsIn(ZoneType.Exile).get(0).isFaceDown());

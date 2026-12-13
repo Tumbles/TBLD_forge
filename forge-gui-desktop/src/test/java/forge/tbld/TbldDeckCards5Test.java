@@ -142,7 +142,7 @@ public class TbldDeckCards5Test extends TbldCardTest {
         choices(me).prefer = called("Arbor Elf");
         final Card land = enter("Exotic Habitat", me);
         choices(me).prefer = null;
-        AssertJUnit.assertFalse("doesn't enter tapped", current(land).isTapped());
+        AssertJUnit.assertTrue("enters tapped", current(land).isTapped());
         AssertJUnit.assertEquals("four time counters", 4, current(land).getCounters(CounterEnumType.TIME));
         AssertJUnit.assertEquals("a card exiled", 1, count(me, ZoneType.Exile));
         AssertJUnit.assertTrue(produces(land).contains("U") && produces(land).contains("G"));

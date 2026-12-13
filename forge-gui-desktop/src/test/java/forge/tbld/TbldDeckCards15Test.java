@@ -929,13 +929,18 @@ public class TbldDeckCards15Test extends TbldCardTest {
         crew.setActivatingPlayer(me);
         AssertJUnit.assertFalse("two power isn't crew 3", forge.ai.ComputerUtilCost.canPayCost(crew, me, false));
 
+        // whenever this attacks or blocks, draw a card, then discard a card
         newGame();
-        lands("Island", 2, me);
-        final Card c = hand("Patrol Walker", me);
-        activate(c, "Cycling");
-        AssertJUnit.assertEquals("cycling 2", 1, count(me, ZoneType.Hand));
-        AssertJUnit.assertTrue(in(c, ZoneType.Graveyard));
-        AssertJUnit.assertEquals(2, tapped(me));
+        final Card wa = enter("Patrol Walker", me);
+        creature("Woolly Thoctar", me);
+        activate(wa, "Crew");
+        current(wa).setSickness(false);
+        library(me, "Ornithopter");
+        choices(me).prefer = c -> named(c, "Ornithopter");
+        final int drawn = me.getNumDrawnThisTurn();
+        attack(me, null, current(wa));
+        AssertJUnit.assertEquals("attacking looted: drew one", drawn + 1, me.getNumDrawnThisTurn());
+        AssertJUnit.assertEquals("then discarded the drawn card", 1, countNamed(me, ZoneType.Graveyard, "Ornithopter"));
     }
 
     @Test

@@ -3,6 +3,9 @@ ManaCost:1
 Types:Artifact Vehicle
 PT:4/3
 K:Vigilance
+T:Mode$ Attacks | ValidCard$ Card.Self | TriggerZones$ Battlefield | Execute$ TrigLoot | TriggerDescription$ Whenever this attacks or blocks, draw a card, then discard a card.
+T:Mode$ Blocks | ValidCard$ Card.Self | TriggerZones$ Battlefield | Execute$ TrigLoot | Secondary$ True | TriggerDescription$ Whenever this attacks or blocks, draw a card, then discard a card.
+SVar:TrigLoot:DB$ Draw | Defined$ You | NumCards$ 1 | SubAbility$ DBDiscard
+SVar:DBDiscard:DB$ Discard | Defined$ You | NumCards$ 1 | Mode$ TgtChoose
 K:Crew:3
-K:Cycling:2
-Oracle:Vigilance\nCrew 3 (Tap any number of creatures you control with total power 3 or greater: This becomes an artifact creature this turn.)\nCycling 2 (2, Discard this: Draw a card.)
+Oracle:Vigilance\nWhenever this attacks or blocks, draw a card, then discard a card.\nCrew 3 (Tap any number of creatures you control with total power 3 or greater: This becomes an artifact creature this turn.)

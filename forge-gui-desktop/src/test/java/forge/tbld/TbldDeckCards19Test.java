@@ -426,7 +426,7 @@ public class TbldDeckCards19Test extends TbldCardTest {
         AssertJUnit.assertTrue(current(w).isTapped());
 
         newGame();
-        lands("Wastes", 2, me);
+        lands("Wastes", 1, me);
         final Card w2 = enter("Wand of Vertebrae", me);
         final List<Card> cards = List.of(grave("Arbor Elf", me), grave("Ornithopter", me), grave("Woolly Thoctar", me),
                 grave("Arbor Elf", me), grave("Ornithopter", me));
@@ -435,7 +435,7 @@ public class TbldDeckCards19Test extends TbldCardTest {
         AssertJUnit.assertEquals("four shuffled in", lib2 + 4, count(me, ZoneType.Library));
         AssertJUnit.assertEquals("the fifth stays", 1, count(me, ZoneType.Graveyard));
         AssertJUnit.assertTrue("exiled", in(w2, ZoneType.Exile));
-        AssertJUnit.assertEquals(2, tapped(me));
+        AssertJUnit.assertEquals("cost 1", 1, tapped(me));
     }
 
     @Test

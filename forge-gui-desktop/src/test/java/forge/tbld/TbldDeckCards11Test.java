@@ -157,7 +157,7 @@ public class TbldDeckCards11Test extends TbldCardTest {
         library(me, "Woolly Thoctar", "Arbor Elf");
         choices(me).prefer = x -> named(x, "Arbor Elf");
         final Card land = enter(name, me);
-        AssertJUnit.assertFalse("doesn't enter tapped", current(land).isTapped());
+        AssertJUnit.assertTrue("enters tapped", current(land).isTapped());
         AssertJUnit.assertEquals("four time counters", 4, current(land).getCounters(CounterEnumType.TIME));
         AssertJUnit.assertEquals("one card exiled", 1, count(me, ZoneType.Exile));
         final Card held = me.getCardsIn(ZoneType.Exile).get(0);

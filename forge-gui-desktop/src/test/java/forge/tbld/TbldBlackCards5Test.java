@@ -166,16 +166,6 @@ public class TbldBlackCards5Test extends TbldCardTest {
         cast(hand("Dark Deal", me));
         AssertJUnit.assertEquals("no cards in hand: draw none", 0, count(me, ZoneType.Hand));
         AssertJUnit.assertEquals("one card: draw none", 0, count(opp, ZoneType.Hand));
-
-        // Cycling 2
-        newGame();
-        lands("Swamp", 2, me);
-        final Card c = hand("Dark Deal", me);
-        final SpellAbility cyc = current(c).getAllPossibleAbilities(me, true).stream().filter(SpellAbility::isCycling).findFirst().orElseThrow();
-        cast(me, cyc, null);
-        AssertJUnit.assertEquals("draw a card", 1, count(me, ZoneType.Hand));
-        AssertJUnit.assertTrue(in(c, ZoneType.Graveyard));
-        AssertJUnit.assertEquals(2, tappedLands(me));
     }
 
     @Test

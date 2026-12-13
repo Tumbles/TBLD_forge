@@ -724,7 +724,7 @@ public class TbldDeckCards4Test extends TbldCardTest {
         choices(me).prefer = called("Ornithopter");
         final Card c = enter(name, me);
         choices(me).prefer = null;
-        AssertJUnit.assertFalse("doesn't enter tapped", current(c).isTapped());
+        AssertJUnit.assertTrue("enters tapped", current(c).isTapped());
         AssertJUnit.assertEquals(produced, produces(c));
         AssertJUnit.assertEquals("four time counters", 4, current(c).getCounters(CounterEnumType.TIME));
         AssertJUnit.assertEquals("a card exiled", 1, count(me, ZoneType.Exile));

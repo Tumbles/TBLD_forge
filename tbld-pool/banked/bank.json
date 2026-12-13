@@ -1,0 +1,243 @@
+{
+ "entries": [],
+ "deltas": [],
+ "live": [
+  {
+   "kind": "edit",
+   "name": "Arcbound Worker",
+   "oldName": "Arcbound Worker",
+   "patch": 16,
+   "at": "2026-12-13T19:53:33.797Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Assimilator Slime",
+   "oldName": "Assimilator Slime",
+   "patch": 16,
+   "at": "2026-12-13T19:53:33.797Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Bearer of Silence",
+   "oldName": "Bearer of Silence",
+   "patch": 16,
+   "at": "2026-12-13T19:53:33.797Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Blood Scrivener",
+   "oldName": "Blood Scrivener",
+   "patch": 16,
+   "at": "2026-12-13T19:53:33.797Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Bloodcrazed Paladin",
+   "oldName": "Bloodcrazed Paladin",
+   "patch": 16,
+   "at": "2026-12-13T19:53:33.797Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Blossoming Heath",
+   "oldName": "Blossoming Heath",
+   "patch": 16,
+   "at": "2026-12-13T19:53:33.797Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Ceremonial Boneyard",
+   "oldName": "Ceremonial Boneyard",
+   "patch": 16,
+   "at": "2026-12-13T19:53:33.797Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Classy Theater",
+   "oldName": "Classy Theater",
+   "patch": 16,
+   "at": "2026-12-13T19:53:33.797Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Dark Deal",
+   "oldName": "Dark Deal",
+   "patch": 16,
+   "at": "2026-12-13T19:53:33.797Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Deserted Fairground",
+   "oldName": "Deserted Fairground",
+   "patch": 16,
+   "at": "2026-12-13T19:53:33.797Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Discordant Piper",
+   "oldName": "Discordant Piper",
+   "patch": 16,
+   "at": "2026-12-13T19:53:33.797Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Drossclaw",
+   "oldName": "Drossclaw",
+   "patch": 16,
+   "at": "2026-12-13T19:53:33.797Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Easy Prey",
+   "oldName": "Easy Prey",
+   "patch": 16,
+   "at": "2026-12-13T19:53:33.797Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Exotic Habitat",
+   "oldName": "Exotic Habitat",
+   "patch": 16,
+   "at": "2026-12-13T19:53:33.797Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Funerary Grounds",
+   "oldName": "Funerary Grounds",
+   "patch": 16,
+   "at": "2026-12-13T19:53:33.797Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Ghoulcallers Bell",
+   "oldName": "Ghoulcallers Bell",
+   "patch": 16,
+   "at": "2026-12-13T19:53:33.797Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Heap Doll",
+   "oldName": "Heap Doll",
+   "patch": 16,
+   "at": "2026-12-13T19:53:33.797Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Manifold Key",
+   "oldName": "Manifold Key",
+   "patch": 16,
+   "at": "2026-12-13T19:53:33.797Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Myr Propagator",
+   "oldName": "Myr Propagator",
+   "patch": 16,
+   "at": "2026-12-13T19:53:33.797Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Myr Reprocessors",
+   "oldName": "Myr Reprocessors",
+   "patch": 16,
+   "at": "2026-12-13T19:53:33.797Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Myr Scrapling",
+   "oldName": "Myr Scrapling",
+   "patch": 16,
+   "at": "2026-12-13T19:53:33.797Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Myr Servitor",
+   "oldName": "Myr Servitor",
+   "patch": 16,
+   "at": "2026-12-13T19:53:33.797Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Myr Sire",
+   "oldName": "Myr Sire",
+   "patch": 16,
+   "at": "2026-12-13T19:53:33.797Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Oceanic Trench",
+   "oldName": "Oceanic Trench",
+   "patch": 16,
+   "at": "2026-12-13T19:53:33.797Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Patrol Walker",
+   "oldName": "Patrol Walker",
+   "patch": 16,
+   "at": "2026-12-13T19:53:33.797Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Primitive Den",
+   "oldName": "Primitive Den",
+   "patch": 16,
+   "at": "2026-12-13T19:53:33.797Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Riverside Park",
+   "oldName": "Riverside Park",
+   "patch": 16,
+   "at": "2026-12-13T19:53:33.797Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Root Cavity",
+   "oldName": "Root Cavity",
+   "patch": 16,
+   "at": "2026-12-13T19:53:33.797Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Stinky Bog",
+   "oldName": "Stinky Bog",
+   "patch": 16,
+   "at": "2026-12-13T19:53:33.797Z"
+  },
+  {
+   "kind": "edit",
+   "name": "The Rack",
+   "oldName": "The Rack",
+   "patch": 16,
+   "at": "2026-12-13T19:53:33.797Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Wand of Vertebrae",
+   "oldName": "Wand of Vertebrae",
+   "patch": 16,
+   "at": "2026-12-13T19:53:33.797Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Witchs Oven",
+   "oldName": "Witchs Oven",
+   "patch": 16,
+   "at": "2026-12-13T19:53:33.797Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Sentinel Totem",
+   "oldName": "Sentinel Totem",
+   "patch": 16,
+   "at": "2026-12-13T19:53:33.797Z"
+  },
+  {
+   "kind": "tokenart",
+   "name": "Myr Reprocessors",
+   "patch": 16,
+   "at": "2026-12-13T19:53:33.797Z"
+  }
+ ]
+}

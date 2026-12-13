@@ -754,7 +754,7 @@ public class TbldDeckCards31Test extends TbldCardTest {
         library(me, "Ornithopter");
         choices(me).prefer = called("Ornithopter");
         final Card p = enter("Riverside Park", me);
-        AssertJUnit.assertFalse("doesn't enter tapped", current(p).isTapped());
+        AssertJUnit.assertTrue("enters tapped", current(p).isTapped());
         AssertJUnit.assertEquals(4, current(p).getCounters(CounterEnumType.TIME));
         final Card o = me.getCardsIn(ZoneType.Exile).get(0);
         AssertJUnit.assertTrue("exiled face down", o.isFaceDown());

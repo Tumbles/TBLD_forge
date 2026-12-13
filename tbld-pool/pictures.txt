@@ -91,7 +91,7 @@ TBLD Arcane Whorl.jpg	Next Patch/TBLD Arcane Whorl.png	e48611b3ae935835/jpeg90-3
 TBLD Arcbond.jpg	CUSTOM/TBLD Arcbond.png	d78b720eaa19363b/jpeg90-375
 TBLD Arcbound Bruiser.jpg	CUSTOM/TBLD Arcbound Bruiser.png	8dae405a28dce710/jpeg90-375
 TBLD Arcbound Hydra.jpg	CUSTOM/TBLD Arcbound Hydra.png	62fbf31315c3146a/jpeg90-375
-TBLD Arcbound Worker.jpg	Pictures/TBLD Arcbound Worker.png	66cb3dd222be6448/jpeg90-375
+TBLD Arcbound Worker.jpg	Pictures/TBLD Arcbound Worker.png	34fb723d68de8b50/jpeg90-375
 TBLD Archdemon of Murmers.jpg	Next Patch - Backup/TBLD Archdemon of Murmers.png	7f74567ae1173d70/jpeg90-375
 TBLD Archemages Academy.jpg	CUSTOM/TBLD Archemages Academy.png	0fa97da0634bd2dc/jpeg90-375
 TBLD Archival Analysis.jpg	Next Patch - Backup/TBLD Archival Analysis.png	a4571140d1dfe49b/jpeg90-375
@@ -121,7 +121,7 @@ TBLD Aspect of Hydra.jpg	CUSTOM/TBLD Aspect of Hydra.png	d92988a003116ac8/jpeg90
 TBLD Assassin Squad Ambush.jpg	CUSTOM/TBLD Assassin Squad Ambush.png	e61a5083d6ae4d7d/jpeg90-375
 TBLD Assault Strobe.jpg	Pictures/TBLD Assault Strobe.png	45c00893136ab952/jpeg90-375
 TBLD Assembly-Worker.jpg	CUSTOM/TBLD Assembly-Worker.png	7e27a5f34caaf0f3/jpeg90-375
-TBLD Assimilator Slime.jpg	CUSTOM/TBLD Assimilator Slime.png	b754579362a84223/jpeg90-375
+TBLD Assimilator Slime.jpg	Pictures/TBLD Assimilator Slime.png	7a8f9a08fc0913d3/jpeg90-375
 TBLD Astral Cornucopia.jpg	Next Patch - Backup/TBLD Astral Cornucopia.png	4843e6708b871f2b/jpeg90-375
 TBLD Astral Eye.jpg	Pictures/TBLD Astral Eye.png	23cb7569ed434549/jpeg90-375
 TBLD Astral Gap.jpg	Next Patch - Backup/TBLD Astral Gap.png	d1c3db439c973841/jpeg90-375
@@ -185,7 +185,7 @@ TBLD Bazaar Trademage.jpg	Next Patch - Backup/TBLD Bazaar Trademage.png	0ad24b47
 TBLD Bazaar of Urshad.jpg	CUSTOM/TBLD Bazaar of Urshad.png	73932b7cdee710fb/jpeg90-375
 TBLD Beamsplitter Mage.jpg	CUSTOM/TBLD Beamsplitter Mage.png	dfb1055415a2d18c/jpeg90-375
 TBLD Bear.jpg	CUSTOM/TBLD Bear.png	6944faf18f74e862/jpeg90-375
-TBLD Bearer of Silence.jpg	CUSTOM/TBLD Bearer of Silence.png	7a5b2025352d4de7/jpeg90-375
+TBLD Bearer of Silence.jpg	Pictures/TBLD Bearer of Silence.png	8850d05677d0ec25/jpeg90-375
 TBLD Bearer of the Heavens.jpg	Next Patch - Backup/TBLD Bearer of the Heavens.png	e264837626e6232d/jpeg90-375
 TBLD Beast.jpg	CUSTOM/TBLD Beast.png	4ca02a70abab167c/jpeg90-375
 TBLD Beast2.jpg	CUSTOM/TBLD Beast2.png	ed8e8f172abc842a/jpeg90-375
@@ -240,10 +240,10 @@ TBLD Blood Cult Ritualist.jpg	CUSTOM/TBLD Blood Cult Ritualist.png	9425bc3a99507
 TBLD Blood Fountain.jpg	CUSTOM/TBLD Blood Fountain.png	ca0527566c28f2bb/jpeg90-375
 TBLD Blood Pet.jpg	Next Patch - Backup/TBLD Blood Pet.png	d1de57e381afa69d/jpeg90-375
 TBLD Blood Pit.jpg	Next Patch - Backup/TBLD Blood Pit.png	0ccc7621407f21ff/jpeg90-375
-TBLD Blood Scrivener.jpg	CUSTOM/TBLD Blood Scrivener.png	fe6fd162d740aeb8/jpeg90-375
+TBLD Blood Scrivener.jpg	Pictures/TBLD Blood Scrivener.png	2f06862c3eb3916e/jpeg90-375
 TBLD Blood Spatter Analysis.jpg	CUSTOM/TBLD Blood Spatter Analysis.png	5e369281232f01a1/jpeg90-375
 TBLD Blood.jpg	CUSTOM/TBLD Blood.png	6d94956dff0b6f59/jpeg90-375
-TBLD Bloodcrazed Paladin.jpg	CUSTOM/TBLD Bloodcrazed Paladin.png	75ddee87a3bb1027/jpeg90-375
+TBLD Bloodcrazed Paladin.jpg	Pictures/TBLD Bloodcrazed Paladin.png	49d820576c8a7f22/jpeg90-375
 TBLD Bloodgift Demon.jpg	Next Patch - Backup/TBLD Bloodgift Demon.png	4c43e1d5268d97e9/jpeg90-375
 TBLD Bloodletting Ritual.jpg	CUSTOM/TBLD Bloodletting Ritual.png	d86b1815b7c8c012/jpeg90-375
 TBLD Bloodline Keeper.jpg	CUSTOM/TBLD Bloodline Keeper.png	b396085206145ad6/jpeg90-375
@@ -254,7 +254,7 @@ TBLD Bloodthrone Vampire.jpg	Next Patch - Backup/TBLD Bloodthrone Vampire.png	be
 TBLD Bloodtithe Harvester.jpg	CUSTOM/TBLD Bloodtithe Harvester.png	357c50299066a93e/jpeg90-375
 TBLD Blooming Titan.jpg	CUSTOM/TBLD Blooming Titan.png	5d1afc5b3c525b92/jpeg90-375
 TBLD Blossoming Defense.jpg	CUSTOM/TBLD Blossoming Defense.png	0527f86fdf44bb83/jpeg90-375
-TBLD Blossoming Heath.jpg	Pictures/TBLD Blossoming Heath.png	32952091fe24ae91/jpeg90-375
+TBLD Blossoming Heath.jpg	Pictures/TBLD Blossoming Heath.png	1eb196b586910ca0/jpeg90-375
 TBLD Bludgeon.jpg	CUSTOM/TBLD Bludgeon.png	03eb10e00b78de8b/jpeg90-375
 TBLD Boar Umbra.jpg	CUSTOM/TBLD Boar Umbra.png	e3dcb66438f3e9d5/jpeg90-375
 TBLD Boar.jpg	CUSTOM/TBLD Boar.png	5b2d0eb2460e8d79/jpeg90-375
@@ -357,7 +357,7 @@ TBLD Cemetery Hillock.jpg	Next Patch - Backup/TBLD Cemetery Hillock.png	d6e5a4a8
 TBLD Centaur Battlemaster.jpg	CUSTOM/TBLD Centaur Battlemaster.png	3e9cec9506f0d716/jpeg90-375
 TBLD Centaur.jpg	CUSTOM/TBLD Centaur.png	e0329d6f8eed170b/jpeg90-375
 TBLD Centaur2.jpg	CUSTOM/TBLD Centaur2.png	1e12d545a8809e7a/jpeg90-375
-TBLD Ceremonial Boneyard.jpg	Pictures/TBLD Ceremonial Boneyard.png	f76d432fd62a1537/jpeg90-375
+TBLD Ceremonial Boneyard.jpg	Pictures/TBLD Ceremonial Boneyard.png	69833d7b55216273/jpeg90-375
 TBLD Chain of Lightning.jpg	CUSTOM/TBLD Chain of Lightning.png	8ef0cd56ecaa33a7/jpeg90-375
 TBLD Chamber of Secrets.jpg	Next Patch - Backup/TBLD Chamber of Secrets.png	3a2e34f897fed17d/jpeg90-375
 TBLD Chandra Hotshot Pyromancer.jpg	CUSTOM/TBLD Chandra Hotshot Pyromancer.png	1f559dadb91357d5/jpeg90-375
@@ -389,7 +389,7 @@ TBLD Clachan Unity.jpg	CUSTOM/TBLD Clachan Unity.png	bd6b470b17dc51e3/jpeg90-375
 TBLD Clacking Scarecrow.jpg	CUSTOM/TBLD Clacking Scarecrow.png	d55c8ed5324a94e9/jpeg90-375
 TBLD Claim_Fame.jpg	CUSTOM/TBLD Claim_Fame.png	7ac02fb803af2a3a/jpeg90-375
 TBLD Clan Hunting Grounds.jpg	CUSTOM/TBLD Clan Hunting Grounds.png	ee79929b86053264/jpeg90-375
-TBLD Classy Theater.jpg	Pictures/TBLD Classy Theater.png	c772395a2a17802d/jpeg90-375
+TBLD Classy Theater.jpg	Pictures/TBLD Classy Theater.png	a525afc301379423/jpeg90-375
 TBLD Cleansing Dawn.jpg	CUSTOM/TBLD Cleansing Dawn.png	1f556759b6288323/jpeg90-375
 TBLD Cleaver Skaab.jpg	CUSTOM/TBLD Cleaver Skaab.png	3b8f8e021decfd67/jpeg90-375
 TBLD Cleaving Reaper.jpg	CUSTOM/TBLD Cleaving Reaper.png	a4cd6fd82c38a6ae/jpeg90-375
@@ -530,7 +530,7 @@ TBLD Daggerdrome Imp.jpg	Pictures/TBLD Daggerdrome Imp.png	3d1dc06ef2899edb/jpeg
 TBLD Dakra Isles.jpg	CUSTOM/TBLD Dakra Isles.png	84fc585215f43446/jpeg90-375
 TBLD Dakra Sea Seer.jpg	CUSTOM/TBLD Dakra Sea Seer.png	326ee3921fe2d4ad/jpeg90-375
 TBLD Damnable Pact.jpg	CUSTOM/TBLD Damnable Pact.png	aed207110f7ca04f/jpeg90-375
-TBLD Dark Deal.jpg	CUSTOM/TBLD Dark Deal.png	01b996762f6eefcb/jpeg90-375
+TBLD Dark Deal.jpg	Pictures/TBLD Dark Deal.png	23333ae32ffc556a/jpeg90-375
 TBLD Dark-Dweller Oracle.jpg	CUSTOM/TBLD Dark-Dweller Oracle.png	66f3042fd33a5687/jpeg90-375
 TBLD Darkened Learner.jpg	CUSTOM/TBLD Darkened Learner.png	13076d2c1bb6f837/jpeg90-375
 TBLD Darksteel Forge.jpg	CUSTOM/TBLD Darksteel Forge.png	da1b357bd0c6d854/jpeg90-375
@@ -600,7 +600,7 @@ TBLD Depths of Tizerus.jpg	CUSTOM/TBLD Depths of Tizerus.png	073e3a0c752de078/jp
 TBLD Desecrate.jpg	CUSTOM/TBLD Desecrate.png	a7cc669a821254ad/jpeg90-375
 TBLD Desert Aerie.jpg	CUSTOM/TBLD Desert Aerie.png	245c2e6c5a5e5a16/jpeg90-375
 TBLD Desert Cache.jpg	Pictures/TBLD Desert Cache.png	a849b01d29a310b2/jpeg90-375
-TBLD Deserted Fairground.jpg	Pictures/TBLD Deserted Fairground.png	a276c3376043c2ca/jpeg90-375
+TBLD Deserted Fairground.jpg	Pictures/TBLD Deserted Fairground.png	b619035a2e131dd2/jpeg90-375
 TBLD Desolation Twin.jpg	CUSTOM/TBLD Desolation Twin.png	5429e2524f778349/jpeg90-375
 TBLD Despark.jpg	CUSTOM/TBLD Despark.png	f18af81b407a7f6f/jpeg90-375
 TBLD Despoiler of Souls.jpg	CUSTOM/TBLD Despoiler of Souls.png	8237e4f6b84bcc3d/jpeg90-375
@@ -624,7 +624,7 @@ TBLD Diregraf Wrigglers.jpg	CUSTOM/TBLD Diregraf Wrigglers.png	70dcda617c3a3502/
 TBLD Disciple of the Vault.jpg	CUSTOM/TBLD Disciple of the Vault.png	abb43ada2a5d9277/jpeg90-375
 TBLD Disconcert.jpg	CUSTOM/TBLD Disconcert.png	e9098cf520cc4de1/jpeg90-375
 TBLD Disconnect.jpg	Pictures/TBLD Disconnect.png	81c523344ba88523/jpeg90-375
-TBLD Discordant Piper.jpg	CUSTOM/TBLD Discordant Piper.png	e788578e08094d70/jpeg90-375
+TBLD Discordant Piper.jpg	Pictures/TBLD Discordant Piper.png	687089b430e704c7/jpeg90-375
 TBLD Disdainful Stroke.jpg	Next Patch - Backup/TBLD Disdainful Stroke.png	8132205d25012514/jpeg90-375
 TBLD Disfigure.jpg	CUSTOM/TBLD Disfigure.png	24826e5333ca2ac6/jpeg90-375
 TBLD Disinter.jpg	Next Patch - Backup/TBLD Disinter.png	217dcf73ea8db5c9/jpeg90-375
@@ -678,7 +678,7 @@ TBLD Dregscape Zombie.jpg	CUSTOM/TBLD Dregscape Zombie.png	060fe1cf69d7a0be/jpeg
 TBLD Dregwater Tempest.jpg	CUSTOM/TBLD Dregwater Tempest.png	dc249cec45909148/jpeg90-375
 TBLD Drifting Glacier.jpg	CUSTOM/TBLD Drifting Glacier.png	b555a10d556c3741/jpeg90-375
 TBLD Dross Gorgon.jpg	CUSTOM/TBLD Dross Gorgon.png	3daafee85f0aadcd/jpeg90-375
-TBLD Drossclaw.jpg	Next Patch - Backup/TBLD Drossclaw.png	f5fdd8ebf372bcc6/jpeg90-375
+TBLD Drossclaw.jpg	Pictures/TBLD Drossclaw.png	716072227dfa4308/jpeg90-375
 TBLD Drown in Filth.jpg	CUSTOM/TBLD Drown in Filth.png	a438a935461733a6/jpeg90-375
 TBLD Drowned Secrets.jpg	CUSTOM/TBLD Drowned Secrets.png	995df4f0f4b504fd/jpeg90-375
 TBLD Drowner of Hope.jpg	CUSTOM/TBLD Drowner of Hope.png	80b1484f81fb9dd9/jpeg90-375
@@ -704,7 +704,7 @@ TBLD Dynamo Relic.jpg	Next Patch - Backup/TBLD Dynamo Relic.png	19be3da98b210ea9
 TBLD E-Commerce.jpg	Next Patch - Backup/TBLD E-Commerce.png	80ac5a8ef4131849/jpeg90-375
 TBLD Earthen Bauble.jpg	Pictures/TBLD Earthen Bauble.png	00f063062ebf05a1/jpeg90-375
 TBLD Earthshaker Hulk.jpg	CUSTOM/TBLD Earthshaker Hulk.png	873300c0cbb590c8/jpeg90-375
-TBLD Easy Prey.jpg	CUSTOM/TBLD Easy Prey.png	12e837de34b00be2/jpeg90-375
+TBLD Easy Prey.jpg	Pictures/TBLD Easy Prey.png	03fcbeb756fa00c7/jpeg90-375
 TBLD Easy Score.jpg	Next Patch - Backup/TBLD Easy Score.png	5236d7988fd7d748/jpeg90-375
 TBLD Eater of Virtue.jpg	CUSTOM/TBLD Eater of Virtue.png	6cfc8bfef5bdecd3/jpeg90-375
 TBLD Echo of Eons.jpg	CUSTOM/TBLD Echo of Eons.png	4972bfd157272082/jpeg90-375
@@ -813,7 +813,7 @@ TBLD Exclude.jpg	Next Patch - Backup/TBLD Exclude.png	77344311f5728947/jpeg90-37
 TBLD Execute.jpg	CUSTOM/TBLD Execute.png	cb8533f1e0590c66/jpeg90-375
 TBLD Exhaustion.jpg	Next Patch - Backup/TBLD Exhaustion.png	995f394e3183290c/jpeg90-375
 TBLD Exotic Growth.jpg	CUSTOM/TBLD Exotic Growth.png	a5d30d4353e94da7/jpeg90-375
-TBLD Exotic Habitat.jpg	Pictures/TBLD Exotic Habitat.png	23eebca4c66abd1d/jpeg90-375
+TBLD Exotic Habitat.jpg	Pictures/TBLD Exotic Habitat.png	76a187905d1cf046/jpeg90-375
 TBLD Exotic Orchard.jpg	Next Patch - Backup/TBLD Exotic Orchard.png	84b02003358a722f/jpeg90-375
 TBLD Expansive Tundra.jpg	Next Patch - Backup/TBLD Expansive Tundra.png	c9c96fc0f7aae8e0/jpeg90-375
 TBLD Experimental Frenzy.jpg	CUSTOM/TBLD Experimental Frenzy.png	b22aea30b0efe029/jpeg90-375
@@ -1025,7 +1025,7 @@ TBLD Frothy Surf.jpg	Next Patch - Backup/TBLD Frothy Surf.png	3a7991176b8212f0/j
 TBLD Full Speed Ahead.jpg	Next Patch - Backup/TBLD Full Speed Ahead.png	5273a2183635ab8c/jpeg90-375
 TBLD Full Throttle.jpg	Next Patch - Backup/TBLD Full Throttle.png	a71b5c8c44ef7d06/jpeg90-375
 TBLD Fulminator Mage.jpg	CUSTOM/TBLD Fulminator Mage.png	125ece1909ea67a0/jpeg90-375
-TBLD Funerary Grounds.jpg	Pictures/TBLD Funerary Grounds.png	54ec86e96489ad3f/jpeg90-375
+TBLD Funerary Grounds.jpg	Pictures/TBLD Funerary Grounds.png	d726e57f0650c73d/jpeg90-375
 TBLD Fungal Infection.jpg	CUSTOM/TBLD Fungal Infection.png	a71c8c604b5d51f2/jpeg90-375
 TBLD Fungal Reaches.jpg	Next Patch - Backup/TBLD Fungal Reaches.png	88dc812a4c0d6bdf/jpeg90-375
 TBLD Fungus Gorge.jpg	Next Patch - Backup/TBLD Fungus Gorge.png	8c9e2e242d15f0be/jpeg90-375
@@ -1066,7 +1066,7 @@ TBLD Ghost Ark.jpg	Next Patch - Backup/TBLD Ghost Ark.png	6351e73c21bd26d8/jpeg9
 TBLD Ghostly Flicker.jpg	CUSTOM/TBLD Ghostly Flicker.png	4b2469000923f675/jpeg90-375
 TBLD Ghostly Prison.jpg	CUSTOM/TBLD Ghostly Prison.png	882aebf75674dd85/jpeg90-375
 TBLD Ghostly Wings.jpg	CUSTOM/TBLD Ghostly Wings.png	1a3df5bde39531f9/jpeg90-375
-TBLD Ghoulcallers Bell.jpg	Pictures/TBLD Ghoulcallers Bell.png	f0d4933a18bddac6/jpeg90-375
+TBLD Ghoulcallers Bell.jpg	Pictures/TBLD Ghoulcallers Bell.png	a4506a2ceeeaaa27/jpeg90-375
 TBLD Ghoulraiser.jpg	CUSTOM/TBLD Ghoulraiser.png	a8699f0d86fce04e/jpeg90-375
 TBLD Ghoultree.jpg	CUSTOM/TBLD Ghoultree.png	5c4213e674f0b433/jpeg90-375
 TBLD Giant Growth.jpg	CUSTOM/TBLD Giant Growth.png	71be4dcbb15e736f/jpeg90-375
@@ -1221,7 +1221,7 @@ TBLD Haunted Veldt.jpg	Next Patch - Backup/TBLD Haunted Veldt.png	226af71b4699d6
 TBLD Haunted Woodland.jpg	Next Patch - Backup/TBLD Haunted Woodland.png	dbc5c81e56ff059b/jpeg90-375
 TBLD Havoc Demon.jpg	CUSTOM/TBLD Havoc Demon.png	fe7e7af745807c4e/jpeg90-375
 TBLD Healers Hawk.jpg	CUSTOM/TBLD Healers Hawk.png	568b79d9324defc2/jpeg90-375
-TBLD Heap Doll.jpg	CUSTOM/TBLD Heap Doll.png	66f35046cd0bceae/jpeg90-375
+TBLD Heap Doll.jpg	Pictures/TBLD Heap Doll.png	d2923147335471df/jpeg90-375
 TBLD Heartland Thicket.jpg	CUSTOM/TBLD Heartland Thicket.png	d45748a509ed0246/jpeg90-375
 TBLD Hearts Yearning.jpg	CUSTOM/TBLD Hearts Yearning.png	6a9cc6067ee59416/jpeg90-375
 TBLD Heavy Rain.jpg	CUSTOM/TBLD Heavy Rain.png	47f5e23e4443a3d6/jpeg90-375
@@ -1632,7 +1632,7 @@ TBLD Mana Severance.jpg	CUSTOM/TBLD Mana Severance.png	3be72a6dbd0c3054/jpeg90-3
 TBLD Mandatory Upgrades.jpg	CUSTOM/TBLD Mandatory Upgrades.png	71576cd50f9ef60a/jpeg90-375
 TBLD Mandibular Kite.jpg	Next Patch - Backup/TBLD Mandibular Kite.png	0bed8e7d54e96c3c/jpeg90-375
 TBLD Manifest Token.jpg	CUSTOM/TBLD Manifest Token.png	03bf4e53b387e274/jpeg90-375
-TBLD Manifold Key.jpg	CUSTOM/TBLD Manifold Key.png	ddcd7b720a0356e8/jpeg90-375
+TBLD Manifold Key.jpg	Pictures/TBLD Manifold Key.png	08d5c60145bb5d02/jpeg90-375
 TBLD Mantle Stoker.jpg	CUSTOM/TBLD Mantle Stoker.png	e86c71bfeb049b57/jpeg90-375
 TBLD Map.jpg	CUSTOM/TBLD Map.png	2d94ef5906783baa/jpeg90-375
 TBLD Marauding Blight-Priest.jpg	CUSTOM/TBLD Marauding Blight-Priest.png	90691351f7c588ed/jpeg90-375
@@ -1877,12 +1877,12 @@ TBLD Mycosynth Golem.jpg	Next Patch - Backup/TBLD Mycosynth Golem.png	3b1a9e0e8a
 TBLD Myr Dabblers.jpg	Next Patch - Backup/TBLD Myr Dabblers.png	3e0872c16f942d52/jpeg90-375
 TBLD Myr Enforcer.jpg	CUSTOM/TBLD Myr Enforcer.png	1384a94773459473/jpeg90-375
 TBLD Myr Galvanizer.jpg	CUSTOM/TBLD Myr Galvanizer.png	2105b015134e6730/jpeg90-375
-TBLD Myr Propagator.jpg	CUSTOM/TBLD Myr Propagator.png	7b61ae9d8ba040be/jpeg90-375
-TBLD Myr Reprocessors.jpg	CUSTOM/TBLD Myr Reprocessors.png	50dd7c678a1de8e0/jpeg90-375
+TBLD Myr Propagator.jpg	Pictures/TBLD Myr Propagator.png	bd94eb700ec7a386/jpeg90-375
+TBLD Myr Reprocessors.jpg	Pictures/TBLD Myr Reprocessors.png	801a84b111024a2a/jpeg90-375
 TBLD Myr Retriever.jpg	CUSTOM/TBLD Myr Retriever.png	4e38182b42c5cf60/jpeg90-375
-TBLD Myr Scrapling.jpg	CUSTOM/TBLD Myr Scrapling.png	a0195f4c245b0af9/jpeg90-375
-TBLD Myr Servitor.jpg	CUSTOM/TBLD Myr Servitor.png	a59464466deb3fdc/jpeg90-375
-TBLD Myr Sire.jpg	CUSTOM/TBLD Myr Sire.png	cd132b0e950b826d/jpeg90-375
+TBLD Myr Scrapling.jpg	Pictures/TBLD Myr Scrapling.png	a68f6c4478633fc2/jpeg90-375
+TBLD Myr Servitor.jpg	Pictures/TBLD Myr Servitor.png	d4c0a897ad274ebd/jpeg90-375
+TBLD Myr Sire.jpg	Pictures/TBLD Myr Sire.png	20ac6a82e890b87b/jpeg90-375
 TBLD Myr Superion.jpg	CUSTOM/TBLD Myr Superion.png	039163f98d424c60/jpeg90-375
 TBLD Myr Winnower.jpg	Next Patch - Backup/TBLD Myr Winnower.png	193a134bda2ba404/jpeg90-375
 TBLD Myr.jpg	CUSTOM/TBLD Myr.png	a3a9fedf734934a7/jpeg90-375
@@ -1958,7 +1958,7 @@ TBLD Ob Nixilis the Hateful.jpg	CUSTOM/TBLD Ob Nixilis the Hateful.png	0a56d1d1b
 TBLD Obeka Brute Chronologist.jpg	CUSTOM/TBLD Obeka Brute Chronologist.png	8d3558001c11b033/jpeg90-375
 TBLD Occlude.jpg	CUSTOM/TBLD Occlude.png	0ebce55bd5aaaff8/jpeg90-375
 TBLD Occult Ritual.jpg	CUSTOM/TBLD Occult Ritual.png	3a4fae46eedded74/jpeg90-375
-TBLD Oceanic Trench.jpg	Pictures/TBLD Oceanic Trench.png	80126c4d2795e164/jpeg90-375
+TBLD Oceanic Trench.jpg	Pictures/TBLD Oceanic Trench.png	9e753f7c485c5b08/jpeg90-375
 TBLD Ochran Assassin.jpg	CUSTOM/TBLD Ochran Assassin.png	37e9cec574fb3791/jpeg90-375
 TBLD Official Bribe.jpg	CUSTOM/TBLD Official Bribe.png	8f67e8cbc9c6cb23/jpeg90-375
 TBLD Ojutai Exemplars.jpg	CUSTOM/TBLD Ojutai Exemplars.png	65716518002fe91d/jpeg90-375
@@ -2023,7 +2023,7 @@ TBLD Pardic Dragon.jpg	CUSTOM/TBLD Pardic Dragon.png	48128a01f14a64b0/jpeg90-375
 TBLD Part the Waterveil.jpg	CUSTOM/TBLD Part the Waterveil.png	793f06d189e48826/jpeg90-375
 TBLD Path to Redemption.jpg	CUSTOM/TBLD Path to Redemption.png	563b3028f8fa2c3f/jpeg90-375
 TBLD Patience Charm.jpg	CUSTOM/TBLD Patience Charm.png	2a79e3bc1291ab3c/jpeg90-375
-TBLD Patrol Walker.jpg	Next Patch - Backup/TBLD Patrol Walker.png	ac3fbfdbde186101/jpeg90-375
+TBLD Patrol Walker.jpg	Pictures/TBLD Patrol Walker.png	3893aa4992f4bc27/jpeg90-375
 TBLD Peasant.jpg	CUSTOM/TBLD Peasant.png	b8b18533f4aabb4d/jpeg90-375
 TBLD Peasant2.jpg	CUSTOM/TBLD Peasant2.png	857e6e1132ba711b/jpeg90-375
 TBLD Peasant3.jpg	Next Patch - Backup/TBLD Peasant3.png	50728f1f43e97ba1/jpeg90-375
@@ -2200,7 +2200,7 @@ TBLD Primal Challenge.jpg	CUSTOM/TBLD Primal Challenge.png	6dfcb1b986229076/jpeg
 TBLD Primal Prayers.jpg	CUSTOM/TBLD Primal Prayers.png	f68ca23cbea927a9/jpeg90-375
 TBLD Primeval Hydra.jpg	CUSTOM/TBLD Primeval Hydra.png	17f05a3f2ccc72b7/jpeg90-375
 TBLD Primeval Tar Pit.jpg	Next Patch - Backup/TBLD Primeval Tar Pit.png	8d5c75ffe9293fa5/jpeg90-375
-TBLD Primitive Den.jpg	Pictures/TBLD Primitive Den.png	2970dfcee1827166/jpeg90-375
+TBLD Primitive Den.jpg	Pictures/TBLD Primitive Den.png	4591b49b84e8b390/jpeg90-375
 TBLD Primordial Beat.jpg	CUSTOM/TBLD Primordial Beat.png	b33cb5d17a7bec35/jpeg90-375
 TBLD Primordial Embrace.jpg	Next Patch - Backup/TBLD Primordial Embrace.png	24c40c9edb6fc906/jpeg90-375
 TBLD Prismatic Lens.jpg	CUSTOM/TBLD Prismatic Lens.png	5bb9abf369352bb5/jpeg90-375
@@ -2362,7 +2362,7 @@ TBLD Ritual Site.jpg	CUSTOM/TBLD Ritual Site.png	9164985b9eaa386f/jpeg90-375
 TBLD River Herald Scout.jpg	CUSTOM/TBLD River Herald Scout.png	79503431bf071a17/jpeg90-375
 TBLD River Heralds Boon.jpg	CUSTOM/TBLD River Heralds Boon.png	7c0f637ba0bfa74e/jpeg90-375
 TBLD River Mimeole.jpg	CUSTOM/TBLD River Mimeole.png	41e13756f0f42ecd/jpeg90-375
-TBLD Riverside Park.jpg	Pictures/TBLD Riverside Park.png	b96afa118099473e/jpeg90-375
+TBLD Riverside Park.jpg	Pictures/TBLD Riverside Park.png	c048dbce78991be8/jpeg90-375
 TBLD Riverwise Augur.jpg	CUSTOM/TBLD Riverwise Augur.png	d6a52a92f82319fc/jpeg90-375
 TBLD Roadside Reliquary.jpg	CUSTOM/TBLD Roadside Reliquary.png	1e6d286e288334ea/jpeg90-375
 TBLD Roast.jpg	CUSTOM/TBLD Roast.png	f7d0c359779f886b/jpeg90-375
@@ -2373,7 +2373,7 @@ TBLD Rogue.jpg	CUSTOM/TBLD Rogue.png	394e707303206eaa/jpeg90-375
 TBLD Roil Cartographer.jpg	CUSTOM/TBLD Roil Cartographer.png	c39e6205cd784b84/jpeg90-375
 TBLD Rokna the Primordial.jpg	CUSTOM/TBLD Rokna the Primordial.png	f9e7d17a5f5657d5/jpeg90-375
 TBLD Rooftop Storm.jpg	CUSTOM/TBLD Rooftop Storm.png	3c5e48e7c20ca3f3/jpeg90-375
-TBLD Root Cavity.jpg	Pictures/TBLD Root Cavity.png	1ed27c69d1518f4b/jpeg90-375
+TBLD Root Cavity.jpg	Pictures/TBLD Root Cavity.png	5a098f46e0e89052/jpeg90-375
 TBLD Root Charm.jpg	CUSTOM/TBLD Root Charm.png	3e17baca37f17535/jpeg90-375
 TBLD Root Out.jpg	Next Patch - Backup/TBLD Root Out.png	b37beca5f69920df/jpeg90-375
 TBLD Root Snare.jpg	CUSTOM/TBLD Root Snare.png	0dc05c36c5078584/jpeg90-375
@@ -2521,7 +2521,7 @@ TBLD Sen Fist of the Five Suns.jpg	CUSTOM/TBLD Sen Fist of the Five Suns.png	3f3
 TBLD Senate Courthouse.jpg	CUSTOM/TBLD Senate Courthouse.png	b920afcee7e78422/jpeg90-375
 TBLD Sensational Stunt.jpg	CUSTOM/TBLD Sensational Stunt.png	8ccd7c6e602c5e1e/jpeg90-375
 TBLD Sensor Splicer.jpg	CUSTOM/TBLD Sensor Splicer.png	afc444f3713cdda4/jpeg90-375
-TBLD Sentinel Totem.jpg	CUSTOM/TBLD Sentinel Totem.png	dff99033e3237b57/jpeg90-375
+TBLD Sentinel Totem.jpg	Pictures/TBLD Sentinel Totem.png	fa3e84bd8b7b58eb/jpeg90-375
 TBLD Sentinels Eyes.jpg	CUSTOM/TBLD Sentinels Eyes.png	cf66dfcfc53a1e2f/jpeg90-375
 TBLD Serpent Caller.jpg	CUSTOM/TBLD Serpent Caller.png	a0b38ac532c3167d/jpeg90-375
 TBLD Serrated Scorpion.jpg	CUSTOM/TBLD Serrated Scorpion.png	8386f1bf46bc974c/jpeg90-375
@@ -2754,7 +2754,7 @@ TBLD Stifle.jpg	CUSTOM/TBLD Stifle.png	00f8ddde2eaff14e/jpeg90-375
 TBLD Stillhollow Headhunter.jpg	CUSTOM/TBLD Stillhollow Headhunter.png	c2db675dc8fb7e82/jpeg90-375
 TBLD Stingerfling Spider.jpg	CUSTOM/TBLD Stingerfling Spider.png	d3912f6a9da2680a/jpeg90-375
 TBLD Stinging Floater.jpg	CUSTOM/TBLD Stinging Floater.png	9862fb46ce766d03/jpeg90-375
-TBLD Stinky Bog.jpg	Next Patch - Backup/TBLD Stinky Bog.png	aa15d64137d442e1/jpeg90-375
+TBLD Stinky Bog.jpg	Pictures/TBLD Stinky Bog.png	4feabe6e114d1923/jpeg90-375
 TBLD Stirring Mortuary.jpg	Next Patch - Backup/TBLD Stirring Mortuary.png	1e3e79b4489bfb8b/jpeg90-375
 TBLD Stitch Cadaver.jpg	CUSTOM/TBLD Stitch Cadaver.png	afc45bf31aab2c14/jpeg90-375
 TBLD Stitch in Time Emblem.jpg	Next Patch - Backup/TBLD Stitch in Time Emblem.png	08dc9c8a1e8cdc18/jpeg90-375
@@ -2970,7 +2970,7 @@ TBLD The Iron Throne.jpg	Next Patch - Backup/TBLD The Iron Throne.png	aa071a5a36
 TBLD The Last Ride.jpg	Next Patch - Backup/TBLD The Last Ride.png	3df354812aabe32d/jpeg90-375
 TBLD The Monarch.jpg	CUSTOM/TBLD The Monarch.png	429c910f23b9b33c/jpeg90-375
 TBLD The Morkrut Light.jpg	CUSTOM/TBLD The Morkrut Light.png	e6ccf68e5c5775e4/jpeg90-375
-TBLD The Rack.jpg	CUSTOM/TBLD The Rack.png	b20c51bf0ed2d6e4/jpeg90-375
+TBLD The Rack.jpg	Pictures/TBLD The Rack.png	744c6943d1cc205b/jpeg90-375
 TBLD The Road Ahead.jpg	Next Patch - Backup/TBLD The Road Ahead.png	de59e316e8b6a0c5/jpeg90-375
 TBLD The Tipsy Kobold Inn.jpg	CUSTOM/TBLD The Tipsy Kobold Inn.png	55ff753c3a8f79db/jpeg90-375
 TBLD The Trickster-Gods Heist.jpg	CUSTOM/TBLD The Trickster-Gods Heist.png	0a5de86c9b9274c1/jpeg90-375
@@ -3228,7 +3228,7 @@ TBLD Waking Nightmares.jpg	Next Patch - Backup/TBLD Waking Nightmares.png	d25e18
 TBLD Walking Beanstalk.jpg	Next Patch - Backup/TBLD Walking Beanstalk.png	b11864a3b73e3438/jpeg90-375
 TBLD Wall.jpg	CUSTOM/TBLD Wall.png	50f17cda617edfa9/jpeg90-375
 TBLD Wall2.jpg	CUSTOM/TBLD Wall2.png	fe4b52ec7584e017/jpeg90-375
-TBLD Wand of Vertebrae.jpg	CUSTOM/TBLD Wand of Vertebrae.png	ff9c0e597d5ce63a/jpeg90-375
+TBLD Wand of Vertebrae.jpg	Pictures/TBLD Wand of Vertebrae.png	e531c810691f1c30/jpeg90-375
 TBLD Wanderwine Hub.jpg	CUSTOM/TBLD Wanderwine Hub.png	2654e2cd27a0ad72/jpeg90-375
 TBLD War-Wing Siren.jpg	Next Patch - Backup/TBLD War-Wing Siren.png	5f973196592c39af/jpeg90-375
 TBLD Warhorn Blast.jpg	Next Patch - Backup/TBLD Warhorn Blast.png	a96a813d7e2c7e85/jpeg90-375
@@ -3299,7 +3299,7 @@ TBLD Wish.jpg	CUSTOM/TBLD Wish.png	9cd2d1c96758f2b3/jpeg90-375
 TBLD Wishclaw Talisman.jpg	CUSTOM/TBLD Wishclaw Talisman.png	38046ac018490f64/jpeg90-375
 TBLD Wishing Well of Whimsy.jpg	Next Patch - Backup/TBLD Wishing Well of Whimsy.png	8e6139251c4d7e06/jpeg90-375
 TBLD Wispweaver Angel.jpg	CUSTOM/TBLD Wispweaver Angel.png	1ea7b5e5c780e61e/jpeg90-375
-TBLD Witchs Oven.jpg	CUSTOM/TBLD Witchs Oven.png	4ae7770f540559a4/jpeg90-375
+TBLD Witchs Oven.jpg	Pictures/TBLD Witchs Oven.png	fba06ee0fed3db92/jpeg90-375
 TBLD Withering Wail.jpg	CUSTOM/TBLD Withering Wail.png	aef8562f8bbd0b7d/jpeg90-375
 TBLD Withering Woods.jpg	CUSTOM/TBLD Withering Woods.png	4890f48d2ff5ef0b/jpeg90-375
 TBLD Withstand Death.jpg	CUSTOM/TBLD Withstand Death.png	993c43a4611b4e3b/jpeg90-375

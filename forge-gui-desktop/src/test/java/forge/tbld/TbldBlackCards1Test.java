@@ -129,15 +129,15 @@ public class TbldBlackCards1Test extends TbldCardTest {
     @Test
     public void bearerOfSilence() {
         newGame();
-        swamps(2);
+        swamps(3);
         final Card victim = creature("Woolly Thoctar", opp);
         choices(me).confirm = true;
         choices(me).targets = List.of(opp);
         final Card bearer = hand("Bearer of Silence", me);
         put(me, bearer.getFirstSpellAbility(), null);
-        lands("Wastes", 1, me); // for the cast trigger's C
+        lands("Wastes", 1, me); // for the cast trigger's C (the spare swamp pays the generic 1)
         resolve();
-        AssertJUnit.assertTrue("paying C makes the opponent sacrifice a creature", in(victim, ZoneType.Graveyard));
+        AssertJUnit.assertTrue("paying 1C makes the opponent exile a creature they control", in(victim, ZoneType.Exile));
         final Card b = current(bearer);
         AssertJUnit.assertTrue("devoid", b.getColor().isColorless());
         AssertJUnit.assertTrue(b.hasKeyword(Keyword.FLYING));

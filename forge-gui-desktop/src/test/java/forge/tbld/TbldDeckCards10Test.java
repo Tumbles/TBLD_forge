@@ -714,22 +714,16 @@ public class TbldDeckCards10Test extends TbldCardTest {
     public void myrServitor() {
         newGame();
         creature("Myr Servitor", me);
-        final Card back = grave("Myr Reprocessors", me);
-        final Card orn = grave("Memnite", me);
-        grave("Myr Reprocessors", opp);
-        choices(me).targets = List.of(orn);
+        final Card mine1 = grave("Myr Servitor", me);
+        final Card mine2 = grave("Myr Servitor", me);
+        final Card other = grave("Myr Reprocessors", me);
+        final Card theirs = grave("Myr Servitor", opp);
         playUntil(me, PhaseType.UPKEEP);
-        AssertJUnit.assertTrue("not a Myr", in(orn, ZoneType.Graveyard));
-        newGame();
-        creature("Myr Servitor", me);
-        final Card back2 = grave("Myr Reprocessors", me);
-        final Card theirs = grave("Myr Reprocessors", opp);
-        choices(me).targets = List.of(theirs, back2);
-        playUntil(me, PhaseType.UPKEEP);
-        AssertJUnit.assertTrue("returned", in(back2, ZoneType.Battlefield));
-        AssertJUnit.assertEquals(me, current(back2).getController());
+        AssertJUnit.assertTrue("mine returned", in(mine1, ZoneType.Battlefield));
+        AssertJUnit.assertTrue("mine returned", in(mine2, ZoneType.Battlefield));
+        AssertJUnit.assertEquals(me, current(mine1).getController());
+        AssertJUnit.assertTrue("not named Myr Servitor", in(other, ZoneType.Graveyard));
         AssertJUnit.assertTrue("not the opponent's", in(theirs, ZoneType.Graveyard));
-        AssertJUnit.assertNotNull(back);
     }
 
     @Test
