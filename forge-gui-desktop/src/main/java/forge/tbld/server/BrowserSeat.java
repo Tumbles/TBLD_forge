@@ -625,7 +625,8 @@ public final class BrowserSeat implements IRemote {
                     } else {
                         enteredHandSeen.remove(id);
                     }
-                    if (from == ZoneType.Library) {
+                    // A card put back into the library (Scan puts the one it keeps back on top) is still known
+                    if (from == ZoneType.Library && to != ZoneType.Library) {
                         seenInLibrary.remove(id);
                     }
                 }

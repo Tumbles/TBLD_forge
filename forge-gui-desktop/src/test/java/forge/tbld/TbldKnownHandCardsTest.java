@@ -200,6 +200,9 @@ public class TbldKnownHandCardsTest extends TbldCardTest {
         showTopOfLibrary();
         // Shown to this player once, the top card stays face up on the library until it moves or the library is shuffled
         AssertJUnit.assertTrue("the seen top card is shown on the library", libraryTopShown());
+        // Put back on top (Scan keeps one card there), it is still known
+        game.getAction().moveToLibrary(me.getCardsIn(ZoneType.Library).getFirst(), 0, null);
+        AssertJUnit.assertTrue("a card put back on top stays known", libraryTopShown());
         me.drawCard();
         AssertJUnit.assertFalse(libraryTopShown());
         AssertJUnit.assertEquals(List.of("0:Sightless Ghoul"), known());
