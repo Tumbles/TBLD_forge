@@ -2552,6 +2552,9 @@ function showDialog() {
         for (const o of options) grid.append(isCardRef(o) ? cardEl(asCard(o), null, { noClick: true }) : el("div", "btn", label(o)));
         body.append(grid);
         addButton("OK", () => answer([]), true);
+        // OK above the cards, as in the other pickers (Brett, 2026-12-13)
+        head.after(actions);
+        actions.style.marginTop = "0"; actions.style.marginBottom = "10px";
         break;
       }
       const preset = (a[4] || []).map(s => options.findIndex(o => JSON.stringify(o) === JSON.stringify(s))).filter(i => i >= 0);
@@ -2630,7 +2633,8 @@ function showDialog() {
       });
       typeBox.append(typeBtn);
       body.append(typeBox);
-      addButton(d.decline || "Choose none", () => answer(null));
+      // "Choose none" only where 0 can't be chosen: otherwise Confirm at 0 says the same (Brett, 2026-12-13)
+      if (min > 0 && (d.decline || unbounded)) addButton(d.decline || "Choose none", () => answer(null));
       const okBtn = addButton("Confirm", () => answer(val), true);
       set(val);
       break;

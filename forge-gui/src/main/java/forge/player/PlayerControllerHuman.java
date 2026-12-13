@@ -947,6 +947,10 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
                 return choice;
             else
                 return 0;
+        } else if (getGui() instanceof ProtocolGuiGame) {
+            // TBLD (Brett, 2026-12-13): every "choose a number" uses the number picker (Wealthy Prelate showed a list of 0 to 20)
+            final Integer choice = getGui().getInteger(title, min, max, 9);
+            return choice == null ? min : choice;
         } else {
             final ImmutableList.Builder<Integer> choices = ImmutableList.builder();
             int size = max - min;
@@ -966,6 +970,17 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
 
     private int chooseNumberRaw(final SpellAbility sa, final String title, final List<Integer> choices,
                             final Player relatedPlayer) {
+        // TBLD (Brett, 2026-12-13): consecutive numbers use the number picker in the browser
+        if (getGui() instanceof ProtocolGuiGame && choices.size() > 1) {
+            boolean consecutive = true;
+            for (int i = 1; i < choices.size(); i++) {
+                consecutive &= choices.get(i) == choices.get(i - 1) + 1;
+            }
+            if (consecutive) {
+                final Integer picked = getGui().getInteger(title, choices.get(0), choices.get(choices.size() - 1), 9);
+                return picked == null ? choices.get(0) : picked;
+            }
+        }
         return getGui().one(title, choices);
     }
 
@@ -1546,7 +1561,13 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         for (int i = 0; i <= cardsInGrave; i++) {
             cntChoice.add(i);
         }
-        final int chosenAmount = getGui().one(localizer.getMessage("lblDelveHowManyCards"), cntChoice.build());
+        final int chosenAmount;
+        if (getGui() instanceof ProtocolGuiGame) {
+            final Integer picked = getGui().getInteger(localizer.getMessage("lblDelveHowManyCards"), 0, cardsInGrave, 9);
+            chosenAmount = picked == null ? 0 : picked;
+        } else {
+            chosenAmount = getGui().one(localizer.getMessage("lblDelveHowManyCards"), cntChoice.build());
+        }
 
         GameEntityViewMap<Card, CardView> gameCacheGrave = GameEntityView.getMap(grave);
         for (int i = 0; i < chosenAmount; i++) {
