@@ -199,6 +199,19 @@ public final class BrowserSeat implements IRemote {
             public void awaitInput(final java.util.concurrent.CountDownLatch done) throws InterruptedException {
                 runEngineTasksUntil(done);
             }
+
+            /**
+             * Only the game thread walks the view tracker. Forge shows each prompt on the Swing thread, and its walk
+             * raced the game thread's tracker changes: the ConcurrentModificationException dropped the prompt, so the
+             * player never got priority and the game looked stuck on the AI (Brett, 2026-12-13). The game thread
+             * sends the changes with its next call; the browser builds its own snapshot and needs no delta.
+             */
+            @Override
+            public void updateGameView() {
+                if (forge.util.ThreadUtil.isGameThread()) {
+                    super.updateGameView();
+                }
+            }
         };
         this.actions = Executors.newSingleThreadExecutor(r -> {
             final Thread t = new Thread(r, "tbld-seat-" + seatIndex + "-actions");

@@ -553,6 +553,13 @@ public class AiController {
                     return false;
                 }
             }
+            // a land that sacrifices lands as it enters (City of Ruin) waits until that many of ours are untapped
+            if (c.hasSVar("AIPlayNeedsUntappedLands")) {
+                final int need = Integer.parseInt(c.getSVar("AIPlayNeedsUntappedLands"));
+                if (CardLists.count(battlefield, l -> l.isLand() && l.isUntapped()) < need) {
+                    return false;
+                }
+            }
             return c.getAllPossibleAbilities(player, true).stream().anyMatch(
                     la -> la.isLandAbility() && saSideEffects(c, la).willingToPlay()
             );

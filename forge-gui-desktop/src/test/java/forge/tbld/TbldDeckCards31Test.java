@@ -159,6 +159,27 @@ public class TbldDeckCards31Test extends TbldCardTest {
         AssertJUnit.assertTrue("one was tapped: stays tapped", current(city2).isTapped());
     }
 
+    /** TumbleBot plays City of Ruin only with two untapped lands, and sacrifices untapped ones (Brett, 2026-12-13). */
+    @Test
+    public void testCityOfRuinAi() {
+        newGame();
+        final List<Card> ls = lands("Mountain", 3, me);
+        ls.get(0).setTapped(true);
+        enter("City of Ruin", me);
+        AssertJUnit.assertTrue("the tapped Mountain was sacrificed", current(ls.get(0)).isInPlay());
+        AssertJUnit.assertEquals(2, countNamed(me, ZoneType.Graveyard, "Mountain"));
+
+        newGame();
+        lands("Mountain", 1, me);
+        final Card city = hand("City of Ruin", me);
+        playUntil(me, PhaseType.CLEANUP);
+        AssertJUnit.assertTrue("played with one land", current(city).isInZone(ZoneType.Hand));
+        lands("Mountain", 1, me);
+        playUntil(me, PhaseType.CLEANUP);
+        AssertJUnit.assertTrue("not played with two untapped lands", current(city).isInPlay());
+        AssertJUnit.assertFalse("sacrificed tapped lands", current(city).isTapped());
+    }
+
     @Test
     public void testClimacticEscalation() {
         newGame();

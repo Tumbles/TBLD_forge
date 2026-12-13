@@ -932,6 +932,20 @@ public class ComputerUtil {
             // Otherwise, continue to choose permanents to sacrifice to avoid dying
         }
 
+        if ("UntappedLands".equals(source.getParam("AILogic"))) {
+            // City of Ruin untaps only if both lands it sacrifices were untapped: give it untapped lands other than itself
+            final CardCollection untapped = CardLists.filter(remaining, c -> c.isLand() && c.isUntapped() && !c.equals(host));
+            while (sacrificed.size() < amount && !untapped.isEmpty()) {
+                final Card worst = ComputerUtilCard.getWorstLand(untapped);
+                untapped.remove(worst);
+                remaining.remove(worst);
+                sacrificed.add(worst);
+            }
+            if (sacrificed.size() >= amount) {
+                return sacrificed;
+            }
+        }
+
         if ("Scapeshift".equals(host.getName()) && RampPlan.valakutAccessible(ai)) {
             // Keep the payoff and the existing Mountains needed for the fetched Mountains to trigger it.
             remaining.removeIf(c -> c.getName().startsWith("Valakut"));
@@ -1001,7 +1015,7 @@ public class ComputerUtil {
             });
         }
 
-        int max = Math.min(remaining.size(), amount);
+        int max = Math.min(remaining.size(), amount - sacrificed.size());
         if ("Scapeshift".equals(host.getName()) && RampPlan.valakutAccessible(ai)) {
             max = Math.min(max, RampPlan.scapeshiftLandsToSacrifice(ai));
         }
