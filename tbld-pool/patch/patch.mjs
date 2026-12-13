@@ -220,7 +220,8 @@ function tokenArtBases(tokens, cardName, text) {
     if (list.length < 2) continue;
     const mine = list.find((e) => relatedOf(e).some((r) => key(r) === ck));
     const says = new RegExp("\\b" + base.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b[^.\\n]{0,25}\\btokens?\\b", "i").test(text ?? "");
-    if (!mine && !says) continue;
+    const names = new RegExp("\\b" + base.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i").test(text ?? "");
+    if (!says && !(mine && names)) continue; // a stale "related" entry for a card whose text no longer mentions the token is not a question (Classy Theater, 2026-12-13)
     list.sort((a, b) => (+/\d*$/.exec(a.name)[0] || 0) - (+/\d*$/.exec(b.name)[0] || 0));
     out.push({ base, variants: list.map((e) => ({ name: e.name, pt: e.f.pt ?? "", color: e.f.color ?? "", uses: relatedOf(e) })),
       current: mine?.name ?? null, suggested: mine ? null : list.find((e) => !relatedOf(e).length)?.name ?? null });
