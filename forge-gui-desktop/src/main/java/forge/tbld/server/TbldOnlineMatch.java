@@ -48,10 +48,16 @@ import java.util.concurrent.atomic.AtomicReferenceArray;
  */
 public final class TbldOnlineMatch {
 
-    /** A player from the site: seat (from 1), user id (null for the AI), name and deck; {@code ai} for a seat Forge's AI plays. */
-    public record Seat(int seat, String userId, String name, Deck deck, boolean ai) {
+    /**
+     * A player from the site: seat (from 1), user id (null for the AI), name and deck; {@code ai} for a seat Forge's AI plays;
+     * {@code avatar} the URL of their avatar picture, or null (the client shows their initials).
+     */
+    public record Seat(int seat, String userId, String name, Deck deck, boolean ai, String avatar) {
         public Seat(final int seat, final String userId, final String name, final Deck deck) {
-            this(seat, userId, name, deck, false);
+            this(seat, userId, name, deck, false, null);
+        }
+        public Seat(final int seat, final String userId, final String name, final Deck deck, final boolean ai) {
+            this(seat, userId, name, deck, ai, null);
         }
     }
 
@@ -271,7 +277,9 @@ public final class TbldOnlineMatch {
                     throw new BadMatch("Seat " + seat + "'s deck is empty.", List.of());
                 }
                 final boolean ai = p.has("ai") && !p.get("ai").isJsonNull() && p.get("ai").getAsBoolean();
-                players.add(new Seat(seat, ai ? null : str(p, "userId"), name, deck, ai));
+                final String avatar = str(p, "avatar");
+                players.add(new Seat(seat, ai ? null : str(p, "userId"), name, deck, ai,
+                        avatar != null && avatar.matches("https?://\\S{1,500}") ? avatar : null));
             }
             if (!unknown.isEmpty()) {
                 throw new BadMatch("The game server doesn't have every card in these decks.", List.copyOf(unknown));
@@ -471,6 +479,14 @@ public final class TbldOnlineMatch {
         o.addProperty("clock", clockMillis > 0);
         o.addProperty("ready", readyMillis > 0 && !started);
         o.addProperty("returnUrl", returnUrl);
+        // Avatar pictures by player name, as the game state names players
+        final JsonObject avatars = new JsonObject();
+        for (final Seat p : players) {
+            if (p.avatar() != null) {
+                avatars.addProperty(p.name(), p.avatar());
+            }
+        }
+        o.add("avatars", avatars);
         return o;
     }
 

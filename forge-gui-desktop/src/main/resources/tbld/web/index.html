@@ -49,6 +49,8 @@
   .avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13px;
     background: linear-gradient(135deg, #3b4560, #232838); border: 1px solid #4a5370; }
   .half.me .avatar { background: linear-gradient(135deg, #2d6f68, #1d3a3f); border-color: #3f8f86; }
+  .avatar { overflow: hidden; flex: none; }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .pname { font-weight: 600; }
   .clock { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; padding: 2px 8px; border-radius: 10px;
     background: var(--panel2); color: var(--muted); }
@@ -1860,6 +1862,26 @@ function landStack(group) {
   return st;
 }
 
+/** Pictures that loaded (true) or failed (false), by URL, so a redraw shows a loaded avatar at once. */
+const avatarLoaded = new Map();
+
+/** A player's avatar: their picture from the site (online play's hello names it), else their initials. */
+function avatarEl(p) {
+  const initials = p.name.replace(/[^A-Za-z0-9 ]/g, "").split(" ").map(w => w[0] || "").join("").slice(0, 2).toUpperCase();
+  const d = el("div", "avatar", initials);
+  const url = online && online.avatars && online.avatars[p.name];
+  if (!url || avatarLoaded.get(url) === false) return d;
+  const img = new Image();
+  img.alt = "";
+  img.referrerPolicy = "no-referrer";
+  const show = () => { d.textContent = ""; d.append(img); };
+  img.onload = () => { avatarLoaded.set(url, true); show(); };
+  img.onerror = () => avatarLoaded.set(url, false);
+  img.src = url;
+  if (avatarLoaded.get(url)) show();
+  return d;
+}
+
 function renderPbar(bar, p, mine) {
   const targets = targetIds("player");
   const chosenPlayers = new Set(chosenRefs().filter(o => o && o.player !== undefined).map(o => o.player));
@@ -1868,8 +1890,7 @@ function renderPbar(bar, p, mine) {
   who.dataset.playerName = p.id;
   who.title = "Select " + p.name;
   who.onclick = () => act("player", p.id);
-  const initials = p.name.replace(/[^A-Za-z0-9 ]/g, "").split(" ").map(w => w[0] || "").join("").slice(0, 2).toUpperCase();
-  who.append(el("div", "avatar", initials), el("div", "pname", p.name), el("div", "life" + (p.life <= 5 ? " low" : ""), String(p.life)));
+  who.append(avatarEl(p), el("div", "pname", p.name), el("div", "life" + (p.life <= 5 ? " low" : ""), String(p.life)));
   if (online && online.clock) {
     const clock = el("div", "clock");
     clock.dataset.side = mine ? "mine" : "opp";

@@ -78,6 +78,10 @@ public class TbldOnlineMatchTest extends AITest {
             final Listener first = listen(http, port, "match=m1&token=" + token("u1", "m1", 1, now + 3600, SECRET));
             AssertJUnit.assertTrue(waitFor(() -> first.first("hello") != null, 5));
             AssertJUnit.assertTrue(first.first("hello").get("online").getAsBoolean());
+            // Avatars by player name: Ann has one, Bo none (the client shows initials)
+            final JsonObject avatars = first.first("hello").getAsJsonObject("avatars");
+            AssertJUnit.assertEquals("https://site.test/api/avatars/ann", avatars.get("Ann").getAsString());
+            AssertJUnit.assertFalse(avatars.has("Bo"));
             final Listener second = listen(http, port, "match=m1&token=" + token("u1", "m1", 1, now + 3600, SECRET));
             AssertJUnit.assertTrue(first.closedWithin(5));
             AssertJUnit.assertNotNull(first.first("replaced"));
@@ -596,7 +600,7 @@ public class TbldOnlineMatchTest extends AITest {
         return "{\"matchId\":\"" + id + "\",\"format\":\"standard\",\"bestOf\":" + bestOf
                 + ",\"clock\":" + (clockSeconds == null ? "null" : "{\"seconds\":" + clockSeconds + "}")
                 + ",\"disconnectSeconds\":" + disconnectSeconds
-                + ",\"players\":[{\"seat\":1,\"userId\":\"u1\",\"name\":\"Ann\",\"deck\":{\"main\":" + deck1 + ",\"sideboard\":[]}},"
+                + ",\"players\":[{\"seat\":1,\"userId\":\"u1\",\"name\":\"Ann\",\"avatar\":\"https://site.test/api/avatars/ann\",\"deck\":{\"main\":" + deck1 + ",\"sideboard\":[]}},"
                 + "{\"seat\":2,\"userId\":\"u2\",\"name\":\"Bo\",\"deck\":{\"main\":" + deck2 + ",\"sideboard\":[]}}]"
                 + ",\"eventsUrl\":\"" + eventsUrl + "\",\"returnUrl\":\"https://site.test/matches/" + id + "\"}";
     }

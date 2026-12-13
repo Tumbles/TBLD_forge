@@ -1071,6 +1071,14 @@ public final class BrowserSeat implements IRemote {
                     controller.selectCard(cv, null, LEFT_CLICK);
                 }
             }
+            case "castPick" -> {
+                // A cost or land marker on a card in hand (or graveyard, exile): play exactly that ability, without the choice popup
+                final CardView cv = visibleCards.get(id);
+                if (cv != null) {
+                    presetAbilityId = msg.get("sa").getAsInt();
+                    controller.selectCard(cv, null, LEFT_CLICK);
+                }
+            }
             case "yieldAll" -> {
                 // "Yield all": pass priority for the rest of the turn (End Turn turns it on too); id 0 stops yielding.
                 // Turning it on while the player holds priority passes it now.
@@ -1650,10 +1658,20 @@ public final class BrowserSeat implements IRemote {
         final JsonArray costs = new JsonArray();
         try {
             final java.util.List<SpellAbility> spells = new java.util.ArrayList<>();
+            final JsonArray lands = new JsonArray();
             for (final SpellAbility sa : card.getAllPossibleAbilities(card.getOwner(), true)) {
                 if (sa.isSpell() && sa.getPayCosts() != null && !sa.isCastFaceDown()) {
                     spells.add(sa);
+                } else if (sa.isLandAbility()) {
+                    // A land face that can be played now: a marker on the card plays it with one click
+                    final JsonObject l = new JsonObject();
+                    l.addProperty("sa", sa.getId());
+                    l.addProperty("name", sa.getCardState() != null ? sa.getCardState().getName() : card.getName());
+                    lands.add(l);
                 }
+            }
+            if (!lands.isEmpty()) {
+                j.add("lands", lands);
             }
             int plain = 0;
             for (final SpellAbility sa : spells) {
@@ -1699,6 +1717,7 @@ public final class BrowserSeat implements IRemote {
                     continue;
                 }
                 final JsonObject o = new JsonObject();
+                o.addProperty("sa", sa.getId());
                 o.addProperty("mana", mana);
                 if (!label.isEmpty()) {
                     o.addProperty("alt", label);
