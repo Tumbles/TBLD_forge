@@ -171,11 +171,35 @@ public final class BrowserSeat implements IRemote {
     /** The triggered abilities this player chose "Always yield" for, by Forge's yield key: the source's name and the ability's text. */
     private final Map<String, String[]> alwaysYields = new ConcurrentHashMap<>();
 
+    /**
+     * The game's one rule for threads: only the game thread changes the game. A browser action for this player's open input
+     * (a click, OK, a mana symbol, undo) is put here and run by the game thread itself while it waits for that input
+     * ({@link #runEngineTasksUntil}, Forge's {@code awaitInput}). Until 2026-12-13 the seat's own thread ran them while the
+     * game thread, the Swing thread and the other seat built views at the same time: the view tracker's freeze count and
+     * queue were changed from several threads at once, which left it frozen for good (whole turns auto-passed), threw
+     * ConcurrentModificationException and sent stale cards (a drawn card without its face).
+     */
+    private final java.util.concurrent.LinkedBlockingQueue<EngineTask> engineTasks = new java.util.concurrent.LinkedBlockingQueue<>();
+
+    /** A browser action waiting for the game thread; {@code forInput}: it answers the input that is open now, and means nothing once it has ended. */
+    private record EngineTask(Runnable run, boolean forInput) { }
+
+    /** The actions that answer this player's open input. The rest (yields, settings) also make sense while the game runs on. */
+    private static final Set<String> INPUT_ACTIONS = Set.of("ok", "cancel", "card", "player", "stack", "mana", "manaPick", "castPick", "undo");
+
+    /** What the snapshot asked the engine about each card (mana symbols, cast costs), as last computed on the game thread. */
+    private final Map<Integer, JsonObject> engineFacts = new ConcurrentHashMap<>();
+
     /** {@code channel} supplies this seat's current browser connection, or null while disconnected. */
     public BrowserSeat(final int seatIndex, final Supplier<Channel> channel) {
         this.seatIndex = seatIndex;
         this.channel = channel;
-        this.gui = new ProtocolGuiGame(this);
+        this.gui = new ProtocolGuiGame(this) {
+            @Override
+            public void awaitInput(final java.util.concurrent.CountDownLatch done) throws InterruptedException {
+                runEngineTasksUntil(done);
+            }
+        };
         this.actions = Executors.newSingleThreadExecutor(r -> {
             final Thread t = new Thread(r, "tbld-seat-" + seatIndex + "-actions");
             t.setDaemon(true);
@@ -285,19 +309,17 @@ public final class BrowserSeat implements IRemote {
         }
         GuiGameEvent g = original;
         if (g.getMethod() == ProtocolMethod.getAbilityToPlay) {
-            // As in Forge's desktop client (CMatchUI.getAbilityToPlay). Without a click (a[2] is null)
-            // the engine is putting an ability on the stack itself, such as a triggered ability, which
-            // never counts as playable: a single ability is used as it is. For a click, a single
-            // playable ability is used without asking, and only playable abilities are offered.
+            // A single ability is used without asking. The protocol never carries the click (ProtocolGuiGame sends null), so
+            // for a click PlayerControllerHuman.getAbilityToPlay has already left out the abilities that can't be played; an
+            // ability the engine puts on the stack itself (a trigger) never counts as playable and is used as it is.
             final Object[] a = g.getObjects();
-            final boolean clicked = a[2] != null;
             final List<SpellAbilityView> playable = new ArrayList<>();
             for (final Object o : asList(a[1])) {
-                if (o instanceof SpellAbilityView sav && (!clicked || sav.canPlay())) {
+                if (o instanceof SpellAbilityView sav) {
                     playable.add(sav);
                 }
             }
-            if (!clicked && playable.size() == 1) {
+            if (playable.size() == 1) {
                 return playable.get(0);
             }
             if (playable.isEmpty()) {
@@ -985,14 +1007,69 @@ public final class BrowserSeat implements IRemote {
             return;
         }
         if ("act".equals(t) && !retired) {
-            actions.execute(() -> {
-                try {
-                    act(msg);
-                } catch (final RuntimeException e) {
-                    e.printStackTrace();
-                }
-            });
+            final String m = msg.has("m") ? msg.get("m").getAsString() : "";
+            actions.execute(() -> onEngine(() -> act(msg), INPUT_ACTIONS.contains(m)));
         }
+    }
+
+    /**
+     * Runs a browser action where it is safe (see {@link #engineTasks}). While this player has an input open, the game thread
+     * is waiting for it and runs the action. Otherwise the game is running on, or asking somebody else: an action for an input
+     * is dropped (Forge ignores a click with no input as well), any other runs here, as Forge's own client runs it.
+     * Called on the seat's thread.
+     */
+    private void onEngine(final Runnable task, final boolean forInput) {
+        if (retired) {
+            return;
+        }
+        if (hasOpenInput()) {
+            engineTasks.add(new EngineTask(task, forInput));
+        } else if (!forInput) {
+            runLogged(task);
+        }
+    }
+
+    private boolean hasOpenInput() {
+        try {
+            return getController() instanceof PlayerControllerHuman pch && pch.getInputQueue().getInput() != null;
+        } catch (final RuntimeException e) {
+            return false;
+        }
+    }
+
+    private static void runLogged(final Runnable task) {
+        try {
+            task.run();
+        } catch (final RuntimeException e) {
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * Forge's {@code awaitInput}, on the game thread: until the input is done, runs this player's actions as they arrive. Its
+     * first snapshot is taken here, so what the player sees when asked (castable cards, cost chips) comes from the game thread.
+     * Actions still queued when the input ends were meant for it and are dropped; settings and yields still apply.
+     */
+    private void runEngineTasksUntil(final java.util.concurrent.CountDownLatch done) throws InterruptedException {
+        if (!retired) {
+            sendState();
+        }
+        try {
+            while (done.getCount() > 0 && !retired) {
+                final EngineTask task = engineTasks.poll(50, java.util.concurrent.TimeUnit.MILLISECONDS);
+                if (task != null) {
+                    runLogged(task.run());
+                }
+            }
+        } finally {
+            for (EngineTask task; (task = engineTasks.poll()) != null; ) {
+                if (!task.forInput()) {
+                    runLogged(task.run());
+                }
+            }
+        }
+        // A retired seat answers nothing: the game ends and releases the input
+        done.await();
     }
 
     /**
@@ -1004,7 +1081,7 @@ public final class BrowserSeat implements IRemote {
         if (retired) {
             return;
         }
-        actions.execute(() -> {
+        actions.execute(() -> onEngine(() -> {
             final IGameController controller = retired ? null : getController();
             if (controller != null) {
                 setPref(controller, FPref.YIELD_HOLD_PRIORITY, String.valueOf(holdPriority));
@@ -1024,7 +1101,7 @@ public final class BrowserSeat implements IRemote {
                 setPref(controller, FPref.YIELD_AUTO_PASS_NO_ACTIONS, String.valueOf(autoPass));
                 applyStops(controller);
             }
-        });
+        }, false));
     }
 
     /**
@@ -1659,6 +1736,48 @@ public final class BrowserSeat implements IRemote {
      * click on it activates that ability with that colour. Even for a source with a single colour; a source with none
      * keeps the plain click.
      */
+    /**
+     * What a card can do for this player now: the mana symbols of their permanents and the cast costs of their cards. Asking
+     * runs engine code that changes the game for a moment (checking a cost applies static abilities and freezes the view
+     * tracker), so only the game thread asks; a snapshot built on another thread (the Swing thread's prompt, a yield setting)
+     * repeats what the game thread last found.
+     */
+    private void addEngineFacts(final JsonObject j, final CardView cv, final PlayerView me) {
+        if (me == null) {
+            return;
+        }
+        final boolean mine = cv.getController() != null && cv.getController().getId() == me.getId();
+        final boolean mana = cv.getZone() == ZoneType.Battlefield && mine;
+        final boolean cast = cv.getZone() == ZoneType.Hand || cv.getZone() == ZoneType.Graveyard || cv.getZone() == ZoneType.Exile
+                || cv.getZone() == ZoneType.Command;
+        if (!mana && !cast) {
+            return;
+        }
+        final JsonObject facts;
+        if (forge.util.ThreadUtil.isGameThread()) {
+            if (!(getController() instanceof PlayerControllerHuman pch) || pch.getGame() == null) {
+                return;
+            }
+            final Card card = pch.getGame().findById(cv.getId());
+            facts = new JsonObject();
+            if (mana) {
+                addManaOptions(facts, card);
+            }
+            if (cast) {
+                addCastCosts(facts, card, me.getId());
+            }
+            engineFacts.put(cv.getId(), facts);
+        } else {
+            facts = engineFacts.get(cv.getId());
+            if (facts == null) {
+                return;
+            }
+        }
+        for (final Map.Entry<String, JsonElement> e : facts.entrySet()) {
+            j.add(e.getKey(), e.getValue().deepCopy());
+        }
+    }
+
     private static void addManaOptions(final JsonObject j, final Card card) {
         if (card == null) {
             return;
@@ -1886,14 +2005,7 @@ public final class BrowserSeat implements IRemote {
             addExiledWith(j, ExileMarks.host(found));
         }
         j.addProperty("tapped", cv.isTapped());
-        if (cv.getZone() == ZoneType.Battlefield && me != null && cv.getController() != null && cv.getController().getId() == me.getId()
-                && getController() instanceof PlayerControllerHuman pch && pch.getGame() != null) {
-            addManaOptions(j, pch.getGame().findById(cv.getId()));
-        }
-        if (me != null && (cv.getZone() == ZoneType.Hand || cv.getZone() == ZoneType.Graveyard || cv.getZone() == ZoneType.Exile
-                || cv.getZone() == ZoneType.Command) && getController() instanceof PlayerControllerHuman pch && pch.getGame() != null) {
-            addCastCosts(j, pch.getGame().findById(cv.getId()), me.getId());
-        }
+        addEngineFacts(j, cv, me);
         j.addProperty("sick", cv.isSick());
         if (cv.isDetained()) {
             j.addProperty("detained", true);
