@@ -2013,6 +2013,12 @@ public final class BrowserSeat implements IRemote {
         j.addProperty("damage", cv.getDamage());
         j.addProperty("faceDown", cv.isFaceDown());
         j.addProperty("fx", effectsKey(cv));
+        final JsonArray effectMarks = permanentEffectMarks.get(cv.getId());
+        if (effectMarks != null && cv.getZone() == ZoneType.Battlefield) {
+            j.add("effectMarks", effectMarks);
+            // The picture is kept while the marks are the same: the key changes with them
+            j.addProperty("fx", effectsKey(cv) + effectMarks.toString().hashCode());
+        }
         final JsonArray granted = grantedKeywords(cv);
         if (!granted.isEmpty()) {
             j.add("granted", granted);
@@ -2153,10 +2159,71 @@ public final class BrowserSeat implements IRemote {
         return arr;
     }
 
+    /** Effects that are about particular permanents, by permanent id, as the marks those permanents show; set each snapshot. */
+    private volatile Map<Integer, JsonArray> permanentEffectMarks = Collections.emptyMap();
+    /** The effect cards those marks replace: they are not listed with the other effects. */
+    private volatile Set<Integer> markedEffectIds = Collections.emptySet();
+
+    /**
+     * An effect that remembers permanents on the battlefield and does something to them (Melting Timberlands doesn't untap
+     * during your next untap step) is shown as a mark on each of them, with what it does on hover, in place of a card of its
+     * own in the Effects area (Brett, 2026-12-13). Effects about the game or a player stay in the Effects area.
+     */
+    private void findPermanentEffects() {
+        final Map<Integer, JsonArray> marks = new HashMap<>();
+        final Set<Integer> hidden = new HashSet<>();
+        if (getController() instanceof PlayerControllerHuman pch && pch.getGame() != null) {
+            for (final forge.game.player.Player owner : pch.getGame().getPlayers()) {
+                for (final Card effect : owner.getZone(ZoneType.Command).getCards()) {
+                    final CardView ev = effect.getView();
+                    if (!ev.isImmutable() || ev.isEmblem()) {
+                        continue;
+                    }
+                    final List<Card> targets = new ArrayList<>();
+                    boolean onlyPermanents = true;
+                    for (final Object o : effect.getRemembered()) {
+                        if (o instanceof Card c && c.isInPlay()) {
+                            targets.add(c);
+                        } else {
+                            onlyPermanents = false;
+                        }
+                    }
+                    if (!onlyPermanents || targets.isEmpty()) {
+                        continue;
+                    }
+                    boolean noUntap = false;
+                    for (final forge.game.replacement.ReplacementEffect re : effect.getReplacementEffects()) {
+                        noUntap |= re.getMode() == forge.game.replacement.ReplacementType.Untap;
+                    }
+                    final CardStateView es = ev.getCurrentState();
+                    String text = es == null ? null : es.getOracleText();
+                    if (text == null || text.isBlank()) {
+                        text = es == null ? null : es.getAbilityText();
+                    }
+                    if (text == null || text.isBlank()) {
+                        text = shownName(es == null ? ev.getName() : es.getName());
+                    }
+                    for (final Card c : targets) {
+                        final JsonObject m = new JsonObject();
+                        m.addProperty("kind", noUntap ? "nountap" : "effect");
+                        m.addProperty("label", text);
+                        marks.computeIfAbsent(c.getId(), k -> new JsonArray()).add(m);
+                    }
+                    hidden.add(ev.getId());
+                }
+            }
+        }
+        permanentEffectMarks = marks;
+        markedEffectIds = hidden;
+    }
+
     private JsonArray zone(final Collection<CardView> cards, final CombatView combat, final Map<Integer, CardView> seen) {
         final JsonArray arr = new JsonArray();
         if (cards != null) {
             for (final CardView cv : cards) {
+                if (markedEffectIds.contains(cv.getId())) {
+                    continue;
+                }
                 arr.add(cardJson(cv, combat, seen));
             }
         }
@@ -2182,6 +2249,7 @@ public final class BrowserSeat implements IRemote {
         if (gv == null) {
             return j;
         }
+        findPermanentEffects();
         final Map<Integer, CardView> cards = new LinkedHashMap<>();
         final Map<Integer, PlayerView> players = new LinkedHashMap<>();
         final Map<Integer, StackItemView> stack = new LinkedHashMap<>();

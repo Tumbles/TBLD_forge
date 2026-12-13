@@ -820,6 +820,16 @@ function cloneChip(name) {
   return chip;
 }
 
+/** What an effect that is about this permanent does to it (it doesn't untap next turn): a mark, with the effect's text on hover. */
+const EFFECT_MARK_SYMBOLS = { nountap: "\u23F8", effect: "\u25C8" };
+function effectMarkChip(m) {
+  const chip = el("div", "cnt-chip sym kw");
+  chip.append(el("i", "", EFFECT_MARK_SYMBOLS[m.kind] || EFFECT_MARK_SYMBOLS.effect));
+  chip.dataset.mark = m.kind;
+  chip.dataset.label = chip.title = m.label;
+  return chip;
+}
+
 /** A keyword an effect has given a card: its symbol (the initials when it has none), with its name on hover. */
 function keywordChip(name) {
   const chip = el("div", "cnt-chip sym kw");
@@ -910,8 +920,9 @@ function cardEl(c, ctx, extra = {}) {
     if (c.choices) for (const [label, value] of c.choices.slice(0, 3)) { const ch = el("div", "badge choice", value); ch.title = "Chosen " + label.toLowerCase() + ": " + value; b.append(ch); }
     if (ctx === "bf" && c.sick && isCreature) { const s = el("div", "badge sick", "zZ"); s.title = "Summoning sick"; b.append(s); }
     if (ctx === "bf" && c.detained) { const d = el("div", "badge detained", "\u2696"); d.title = "Detained: can't attack or block, and its activated abilities can't be activated, until its detainer's next turn"; b.append(d); }
-    if (ctx === "bf" && (c.clone || (c.granted && c.granted.length))) {
+    if (ctx === "bf" && (c.clone || (c.granted && c.granted.length) || (c.effectMarks && c.effectMarks.length))) {
       const kws = el("div", "kws");
+      for (const m of c.effectMarks || []) kws.append(effectMarkChip(m));
       if (c.clone) kws.append(cloneChip(c.clone));
       for (const k of c.granted || []) kws.append(keywordChip(k));
       b.append(kws);
@@ -1047,6 +1058,7 @@ function showPreview(c, e) {
     for (const [label, value] of c.choices || []) extra.push("Chosen " + label.toLowerCase() + ": " + value);
     if (c.clone) extra.push("Copy of " + c.clone);
     for (const k of c.granted || []) extra.push(k);
+    for (const m of c.effectMarks || []) extra.push(m.label);
     for (const m of c.exileMarks || []) extra.push(m.label);
     if (c.counters) for (const [k, v] of Object.entries(c.counters)) extra.push(v + " " + k + " counter" + (v > 1 ? "s" : ""));
     note.textContent = extra.join("\n");
@@ -1072,6 +1084,7 @@ function showPreview(c, e) {
   for (const [label, value] of c.choices || []) lines.push("Chosen " + label.toLowerCase() + ": " + value);
   if (c.clone) lines.push("Copy of " + c.clone);
   for (const k of c.granted || []) lines.push(k);
+  for (const m of c.effectMarks || []) lines.push(m.label);
   for (const m of c.exileMarks || []) lines.push(m.label);
   if (c.counters) for (const [k, v] of Object.entries(c.counters)) lines.push(v + " " + k + " counter" + (v > 1 ? "s" : ""));
   if (c.token) lines.push("Token");
