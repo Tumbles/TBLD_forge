@@ -342,38 +342,33 @@ public final class BrowserSeat implements IRemote {
             }
             g = new GuiGameEvent(ProtocolMethod.getAbilityToPlay, a[0], distinct, a[2]);
         }
-        if (isHandReveal(g)) {
-            for (final Object o : asList(g.getObjects()[3])) {
-                noteShown((CardView) o);
-            }
-            if (forge.game.tbld.TbldLucid.PUBLIC_REVEAL.get()) {
-                // Shown to every player: the log says it too; a look that only this player gets stays private (Brett, 2026-12-12)
-                logPublicReveal(g);
-            }
-            sendState();
-            // The owner of the revealed cards sees at once that they are known
-            for (final BrowserSeat peer : peers) {
-                if (peer != this && !peer.retired) {
-                    peer.sendState();
+        if (isReveal(g)) {
+            // A reveal is information, not a question: it goes in the game log and the cards show where they are, never a
+            // popup with OK (Brett, 2026-12-13, after asking several times: "Forge AI picked card(s) from Forge AI's library").
+            // The one popup left is a private look at cards that nothing else on screen shows (deep in a library).
+            final boolean shownToAll = forge.game.tbld.TbldLucid.PUBLIC_REVEAL.get() || isPublicReveal(g);
+            final boolean shownInPlace = isHandReveal(g) || isLibraryTopReveal(g);
+            if (shownToAll || shownInPlace) {
+                for (final Object o : asList(g.getObjects()[3])) {
+                    if (o instanceof CardView cv) {
+                        noteShown(cv);
+                    }
                 }
+                if (shownToAll) {
+                    // A look that only this player gets stays out of the shared log (Brett, 2026-12-12)
+                    logPublicReveal(g);
+                }
+                sendState();
+                if (isHandReveal(g)) {
+                    // The owner of the revealed cards sees at once that they are known
+                    for (final BrowserSeat peer : peers) {
+                        if (peer != this && !peer.retired) {
+                            peer.sendState();
+                        }
+                    }
+                }
+                return new ArrayList<>();
             }
-            return new ArrayList<>();
-        }
-        if (forge.game.tbld.TbldLucid.PUBLIC_REVEAL.get() && isLibraryTopReveal(g)) {
-            // Cards revealed and now on top of a library (a tutor to the top): the library top shows them face up, so the
-            // popup would repeat it; the log says it (Brett, 2026-12-13)
-            for (final Object o : asList(g.getObjects()[3])) {
-                noteShown((CardView) o);
-            }
-            logPublicReveal(g);
-            sendState();
-            return new ArrayList<>();
-        }
-        if (isPublicReveal(g)) {
-            // A reveal of cards everyone already sees (a card just exiled, a permanent, a graveyard card): the log says it, a
-            // popup with OK would only repeat what the board shows (Brett, 2026-12-12: Outpost Treefort's exiled Forest)
-            logPublicReveal(g);
-            return new ArrayList<>();
         }
         if (presetAbilityId >= 0 && g.getMethod() == ProtocolMethod.getChoices) {
             // "Choose a mana ability" while paying: the one whose colour symbol was clicked
@@ -703,6 +698,13 @@ public final class BrowserSeat implements IRemote {
         }
     }
 
+    /** A reveal: Forge's {@code getChoices} with no choice to make (no minimum or maximum) and cards to show. */
+    private static boolean isReveal(final GuiGameEvent g) {
+        final Object[] a = g.getObjects();
+        return g.getMethod() == ProtocolMethod.getChoices && a.length >= 4 && a[1] instanceof Integer min && a[2] instanceof Integer max
+                && min == -1 && max == -1 && !asList(a[3]).isEmpty();
+    }
+
     /**
      * A reveal (Forge's {@code getChoices} with no choice to make) of cards that are all in hands, such as the Zombie that
      * Ghoulraiser returns. The client shows revealed cards face up in the hand instead of in a popup.
@@ -785,7 +787,7 @@ public final class BrowserSeat implements IRemote {
             if (names.length() > 0) {
                 names.append(", ");
             }
-            names.append(((CardView) o).getName());
+            names.append(o instanceof CardView cv ? cv.getName() : String.valueOf(o));
         }
         final String title = a[0] instanceof String t ? t.trim() : "";
         final String message = (title.isEmpty() ? "Revealed" : title) + ": " + names;

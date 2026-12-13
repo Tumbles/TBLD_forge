@@ -3,7 +3,6 @@ package forge.tbld;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import forge.game.card.Card;
 import forge.game.zone.ZoneType;
 import forge.gamemodes.net.ProtocolGuiGame;
@@ -192,7 +191,7 @@ public class TbldKnownHandCardsTest extends TbldCardTest {
     }
 
     @Test(timeOut = 60000)
-    public void aCardSeenInTheLibraryIsKnownWhenDrawnUnlessTheLibraryWasShuffled() throws Exception {
+    public void aCardSeenInTheLibraryIsKnownWhenDrawnUnlessTheLibraryWasShuffled() {
         newGame();
         library(me, "Sightless Ghoul");
         watchAsOpponent();
@@ -239,23 +238,13 @@ public class TbldKnownHandCardsTest extends TbldCardTest {
         AssertJUnit.assertEquals("the other player's seat agrees", List.of("1:Sightless Ghoul"), known());
     }
 
-    /** Reveals the top card of {@code me}'s library to {@code opp}'s seat, as a popup that the test closes. */
-    private void showTopOfLibrary() throws Exception {
+    /** Reveals the top card of {@code me}'s library to {@code opp}'s seat; it shows face up on the library, with no popup. */
+    private void showTopOfLibrary() {
         final Card top = me.getCardsIn(ZoneType.Library).getFirst();
         top.addMayLookTemp(opp);
         sent.clear();
-        final Thread t = new Thread(() -> seat.getGui().reveal("Top of library", List.of(top.getView())));
-        t.start();
-        String call = null;
-        while (call == null) {
-            Thread.sleep(20);
-            call = sent.stream().filter(m -> m.contains("\"m\":\"getChoices\"")).findFirst().orElse(null);
-        }
-        final JsonObject reply = new JsonObject();
-        reply.addProperty("t", "reply");
-        reply.addProperty("rid", JsonParser.parseString(call).getAsJsonObject().get("rid").getAsInt());
-        seat.receive(reply);
-        t.join();
+        seat.getGui().reveal("Top of library", List.of(top.getView()));
+        AssertJUnit.assertFalse("a look at the top card opened a popup", popupSent());
         top.removeMayLookTemp(opp);
     }
 
@@ -306,5 +295,25 @@ public class TbldKnownHandCardsTest extends TbldCardTest {
             forge.game.tbld.TbldLucid.PUBLIC_REVEAL.set(false);
         }
         AssertJUnit.assertFalse("a card now on top of a library needs no popup", popupSent());
+    }
+
+    /** Brett, 2026-12-13: "Forge AI picked card(s) from Forge AI's library" (Spirit Journey) was an OK popup; it is a log line. */
+    @Test(timeOut = 60000)
+    public void revealOfACardPickedFromALibraryIsNotAPopup() {
+        newGame();
+        final Card picked = addCardToZone("Woolly Thoctar", me, ZoneType.Library);
+        addCardToZone("Sightless Ghoul", me, ZoneType.Library);
+        sent.clear();
+        watchAsOpponent();
+        forwarders.forEach(GameEventForwarder::flush);
+        forge.game.tbld.TbldLucid.PUBLIC_REVEAL.set(true);
+        try {
+            seat.getGui().reveal("Forge AI picked card(s) from Forge AI's library", List.of(picked.getView()));
+        } finally {
+            forge.game.tbld.TbldLucid.PUBLIC_REVEAL.set(false);
+        }
+        AssertJUnit.assertFalse("a reveal shown to every player opened a popup", popupSent());
+        AssertJUnit.assertTrue("the log names the card", game.getGameLog().getLogEntries(null).stream()
+                .anyMatch(e -> e.message().contains("Woolly Thoctar")));
     }
 }
