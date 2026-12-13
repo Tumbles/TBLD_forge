@@ -367,6 +367,19 @@ send({ t: "state", state: withKnown });
 await settle(150);
 await knownCard.hover();
 check(await visible("#preview") && (await page.locator("#preview img").count()) === 1, "hovering a known card in the other hand shows it large");
+// in a small window the preview shrinks so it never covers the card pointed at
+await page.setViewportSize({ width: 640, height: 700 });
+await settle(200);
+await knownCard.hover();
+await settle(100);
+const overlap = await page.evaluate(() => {
+  const a = document.getElementById("preview").getBoundingClientRect(), b = document.querySelector("#half-opp .handbacks .card.known").getBoundingClientRect();
+  return !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
+});
+check(!overlap, "the preview doesn't cover the card pointed at in a small window");
+await page.setViewportSize({ width: 1400, height: 1000 });
+await settle(200);
+await knownCard.hover();
 await page.screenshot({ path: path.join(here, "out/ui-known-hand.png") });
 await page.mouse.move(700, 495);
 await knownCard.click();

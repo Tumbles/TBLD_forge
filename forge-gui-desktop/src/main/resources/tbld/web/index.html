@@ -1092,14 +1092,25 @@ function movePreview(e) {
   // Beside a popup if the card is in one; otherwise on the side of the table away from the pointer,
   // so the preview never covers what is being pointed at
   const popup = e.target && e.target.closest && e.target.closest(".popup");
-  let x = e.clientX < tableRight / 2 ? tableRight - w - 16 : 16;
+  const onRight = e.clientX < tableRight / 2;
+  // Shrunk as far as needed that it doesn't cover the card pointed at (a small window), and fits the window's height
+  let scale = 1;
+  const node = !popup && previewNode && previewNode.isConnected ? previewNode.getBoundingClientRect() : null;
+  if (node) {
+    const space = onRight ? tableRight - 16 - (node.right + 8) : node.left - 8 - 16;
+    scale = Math.min(1, Math.max(.25, space / w));
+  }
+  scale = Math.min(scale, (window.innerHeight - 16) / h);
+  pv.style.transformOrigin = "0 0";
+  pv.style.transform = scale < 1 ? "scale(" + scale + ")" : "";
+  let x = onRight ? tableRight - w * scale - 16 : 16;
   if (popup) {
     const r = popup.getBoundingClientRect();
     if (r.left - w - 12 >= 4) x = r.left - w - 12;
     else if (r.right + 12 + w <= window.innerWidth - 4) x = r.right + 12;
     else x = e.clientX < window.innerWidth / 2 ? window.innerWidth - w - 8 : 8;
   }
-  const y = Math.max(8, Math.min(window.innerHeight - h - 8, e.clientY - h / 2));
+  const y = Math.max(8, Math.min(window.innerHeight - h * scale - 8, e.clientY - h * scale / 2));
   pv.style.left = x + "px";
   pv.style.top = y + "px";
 }
