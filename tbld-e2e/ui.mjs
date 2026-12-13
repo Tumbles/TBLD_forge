@@ -353,6 +353,18 @@ check(await knownCard.evaluate(c => parseFloat(c.style.animationDelay)) <= delay
 check((await knownCard.evaluate(c => getComputedStyle(c).animationIterationCount)) === "1, 1", "the card turns over once and glows once");
 await settle(1700);
 check(!(await knownCard.evaluate(c => c.classList.contains("revealing"))), "the reveal animation ends");
+// the hand and the library sit at the right of the bar with their counts under them; a library top this player may see is face up
+check((await page.locator("#half-opp .zones-right .zone-box .zone-count").allTextContents()).join() === "5,31", "the hand and library counts are under their zones");
+check(await count("#half-opp .libpile .card.back") === 3 && await count("#half-opp .libpile .top-known") === 0, "a library is a stack of card backs");
+const withTop = makeState();
+withTop.players[1].libraryTop = card(71, "Sightless Ghoul", "Creature - Zombie Soldier", { set: "TBLD", cost: "{3}{B}", colors: "B", power: 2, toughness: 2,
+  img: "/pics/" + encodeURIComponent("TBLD Sightless Ghoul.jpg") });
+send({ t: "state", state: withTop });
+await settle(150);
+check(await count("#half-opp .libpile .top-known img") === 1 && await count("#half-opp .libpile .card.back") === 2, "a known top card of the library is face up on the stack");
+await page.screenshot({ path: path.join(here, "out/ui-library-top.png"), clip: { x: 0, y: 0, width: 1400, height: 120 } });
+send({ t: "state", state: withKnown });
+await settle(150);
 await knownCard.hover();
 check(await visible("#preview") && (await page.locator("#preview img").count()) === 1, "hovering a known card in the other hand shows it large");
 await page.screenshot({ path: path.join(here, "out/ui-known-hand.png") });

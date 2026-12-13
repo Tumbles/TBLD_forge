@@ -244,6 +244,25 @@ public class TbldKnownHandCardsTest extends TbldCardTest {
         top.removeMayLookTemp(opp);
     }
 
+    /** Brett, 2026-12-12: a reveal of cards in a hand goes in the log as well, when everyone is shown them. */
+    @Test(timeOut = 60000)
+    public void aPublicRevealFromTheHandIsInTheLog() {
+        newGame();
+        final Card revealed = hand("Sightless Ghoul", me);
+        watchAsOpponent();
+        forwarders.forEach(GameEventForwarder::flush);
+        sent.clear();
+        forge.game.tbld.TbldLucid.PUBLIC_REVEAL.set(true);
+        try {
+            seat.getGui().reveal("Revealing", List.of(revealed.getView()));
+        } finally {
+            forge.game.tbld.TbldLucid.PUBLIC_REVEAL.set(false);
+        }
+        AssertJUnit.assertFalse("a reveal from the hand opened a popup", popupSent());
+        AssertJUnit.assertTrue("the log names the card", game.getGameLog().getLogEntries(null).stream()
+                .anyMatch(e -> e.message().contains("Sightless Ghoul")));
+    }
+
     /** Brett, 2026-12-12: Outpost Treefort's exiled Forest was shown in an OK popup although it sits face up in exile. */
     @Test(timeOut = 60000)
     public void revealOfCardsInPublicZonesIsNotAPopup() {

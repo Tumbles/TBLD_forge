@@ -85,8 +85,18 @@
     background: var(--panel); border: 1px solid var(--line); white-space: nowrap; }
   .pcounter.energy { color: #ffd84a; border-color: rgba(255, 216, 74, .6); }
   .pcounter.poison { color: #8fe36b; border-color: rgba(143, 227, 107, .6); }
-  .counts { display: flex; gap: 10px; color: var(--muted); font-size: 12px; }
-  .counts b { color: var(--text); font-weight: 600; }
+  /* The hand (another player's, as card backs) and the library, at the right of the bar, each with its count underneath */
+  .zones-right { display: flex; align-items: flex-start; gap: 18px; margin-left: auto; }
+  .zone-box { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .zone-count { font-size: 13px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; line-height: 1; }
+  .zone-count.zero { color: var(--muted); font-weight: 500; }
+  .libpile { --ch: var(--pile-h); position: relative; width: calc(var(--pile-h) * .716 + 8px); height: calc(var(--pile-h) + 4px); }
+  .libpile > .card { position: absolute; cursor: default; }
+  .libpile .layer { box-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+  .libpile .layer:nth-child(1) { left: 0; top: 4px; transform: rotate(-4deg); }
+  .libpile .layer:nth-child(2) { left: 3px; top: 2px; transform: rotate(0deg); }
+  .libpile .layer:nth-child(3) { left: 6px; top: 0; transform: rotate(4deg); }
+  .libpile .top-known { left: 6px; top: 0; transform: rotate(4deg); box-shadow: 0 0 0 1px rgba(63, 210, 192, .7), 0 1px 4px rgba(0, 0, 0, .7); }
   .piles { display: flex; gap: 8px; }
   .pile { --ch: var(--pile-h); position: relative; width: calc(var(--pile-h) * .716); height: var(--pile-h); border-radius: 4px;
     border: 1px dashed #3c4252; cursor: pointer; }
@@ -110,7 +120,7 @@
   .pool .ms { cursor: pointer; width: 26px; height: 26px; font-size: 13px; }
   .pool .ms .n { position: absolute; right: -5px; bottom: -5px; font-size: 10px; background: #0d0f14; color: var(--text);
     border-radius: 8px; padding: 0 4px; border: 1px solid var(--line); }
-  .handbacks { display: flex; margin-left: auto; --ch: 40px; }
+  .handbacks { display: flex; --ch: 40px; }
   .handbacks .card { margin-left: -16px; cursor: default; }
   .handbacks .card:first-child { margin-left: 0; }
   /* A card in another player's hand that this player knows is face up, apart from the backs; hovering shows it.
@@ -779,9 +789,7 @@ function counterChip(name, n) {
   const text = pt || (name.length <= 4 && !symbol);
   const chip = el("div", "cnt-chip" + (name === "+1/+1" ? " pos" : name === "-1/-1" ? " neg" : "") + (text ? "" : " sym"));
   const count = n > 1 ? n + " " : "";
-  // Several +1/+1 (or -1/-1) counters in one chip: "+2/+2", so it fits without covering the power/toughness (Brett, 2026-12-13)
-  if (pt && n > 1) chip.textContent = (name[0] === "+" ? "+" : "-") + n + "/" + (name[0] === "+" ? "+" : "-") + n;
-  else if (text) chip.textContent = count + name;
+  if (text) chip.textContent = count + name;
   else {
     chip.append(count);
     chip.append(el("i", "", symbol || (words.length > 1 ? words[0][0] + words[1][0] : name.slice(0, 2)).toUpperCase()));
@@ -1387,7 +1395,7 @@ function fxLayer() {
 function fxTracked() {
   const m = new Map();
   for (const c of document.querySelectorAll("#half-opp .card[data-id], #half-me .card[data-id], #stack .stack-item.spell > .card[data-id]")) {
-    if (c.classList.contains("back") && c.closest(".handbacks")) continue;
+    if (c.classList.contains("back") && c.closest(".handbacks, .libpile")) continue;
     if (!m.has(c.dataset.id)) m.set(c.dataset.id, c);
   }
   for (const s of document.querySelectorAll("#stack .stack-item")) m.set("s" + s.dataset.stack, s);
@@ -1408,7 +1416,7 @@ function fxSnapshot() {
 }
 /** Where a card is: its half and the row, hand, pile or panel it is in. */
 function fxZone(n) {
-  const z = n.closest(".hand, .row, .pile, .handbacks, #stack, .command, .emblem-slot");
+  const z = n.closest(".hand, .row, .pile, .handbacks, .libpile, #stack, .command, .emblem-slot");
   return (n.closest(".half")?.id || "") + "|" + (z ? z.id || z.dataset.row || z.dataset.zone || z.className : "");
 }
 function fxCountsNow() {
@@ -1419,7 +1427,7 @@ function fxCountsNow() {
 function fxHalfOf(pid) { return document.querySelector('.half[data-player="' + pid + '"]'); }
 function fxAnchor(half, what) {
   if (!half) return null;
-  const n = what === "hand" ? (half.querySelector(".handbacks") || half.querySelector(".hand")) : half.querySelector(".pbar .counts > span:nth-child(2)");
+  const n = what === "hand" ? (half.querySelector(".handbacks") || half.querySelector(".hand")) : half.querySelector(".pbar .libpile");
   return n ? n.getBoundingClientRect() : null;
 }
 /** A copy of {@code n} fixed at {@code r} on the animation layer, sized as it was. */
@@ -1944,11 +1952,7 @@ function renderPbar(bar, p, mine) {
     nodes.push(box);
   }
 
-  const counts = el("div", "counts");
   const handCount = Array.isArray(p.hand) ? p.hand.length : p.hand;
-  counts.append(countEl("Hand", handCount), countEl("Library", p.library));
-  nodes.push(counts);
-
   const piles = el("div", "piles");
   piles.append(pileEl(p, "Graveyard", p.graveyard), pileEl(p, "Exile", p.exile));
   nodes.push(piles);
@@ -1975,7 +1979,11 @@ function renderPbar(bar, p, mine) {
   nodes.push(pool);
   if (mine) nodes.push(payBox());
 
-  if (!mine) nodes.push(otherHand(p, handCount));
+  // At the right: the hand of another player (card backs, the known ones face up) and the library, each with its count
+  const right = el("div", "zones-right");
+  if (!mine) right.append(zoneBox(otherHand(p, handCount), handCount, "Hand"));
+  right.append(zoneBox(libraryEl(p), p.library, "Library"));
+  nodes.push(right);
   bar.replaceChildren(...nodes);
 }
 
@@ -2075,7 +2083,35 @@ function effectEl(c) {
   hoverable(d, c);
   return d;
 }
-function countEl(label, n) { const s = el("span"); s.append(label + " ", el("b", "", String(n))); return s; }
+/** A zone's picture with its card count under it. */
+function zoneBox(node, n, label) {
+  const box = el("div", "zone-box");
+  const count = el("div", "zone-count" + (n ? "" : " zero"), String(n));
+  count.title = label + " (" + n + ")";
+  box.append(node, count);
+  return box;
+}
+/** A library: a small stack of card backs, with the top card face up on it when this player may see it. */
+function libraryEl(p) {
+  const pile = el("div", "libpile");
+  pile.dataset.zone = "Library";
+  pile.title = "Library (" + p.library + ")";
+  const layers = Math.min(3, p.library);
+  const top = p.libraryTop;
+  for (let i = 0; i < layers - (top ? 1 : 0); i++) {
+    const b = cardEl({ id: "libback" + p.id + "-" + i, hidden: true }, "back", { noClick: true });
+    b.classList.add("layer");
+    pile.append(b);
+  }
+  if (top && p.library > 0) {
+    const t = cardEl(top, "pile", { noClick: true });
+    t.classList.add("top-known");
+    t.style.pointerEvents = "auto";
+    t.title = "Top of the library";
+    pile.append(t);
+  }
+  return pile;
+}
 
 function pileEl(p, zone, cards) {
   const pile = el("div", "pile");

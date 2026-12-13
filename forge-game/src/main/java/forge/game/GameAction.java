@@ -2281,11 +2281,16 @@ public class GameAction {
         if (!cards.isEmpty()) {
             forge.game.tbld.TbldLucid.revealed(cardOwner);
         }
-        for (Player p : game.getPlayers()) {
-            if (dontRevealToOwner && cardOwner == p) {
-                continue;
+        forge.game.tbld.TbldLucid.PUBLIC_REVEAL.set(true);
+        try {
+            for (Player p : game.getPlayers()) {
+                if (dontRevealToOwner && cardOwner == p) {
+                    continue;
+                }
+                p.getController().reveal(cards, zt, cardOwner, messagePrefix, msgAddSuffix);
             }
-            p.getController().reveal(cards, zt, cardOwner, messagePrefix, msgAddSuffix);
+        } finally {
+            forge.game.tbld.TbldLucid.PUBLIC_REVEAL.set(false);
         }
     }
 

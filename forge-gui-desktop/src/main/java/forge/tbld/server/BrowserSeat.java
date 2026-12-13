@@ -323,6 +323,10 @@ public final class BrowserSeat implements IRemote {
             for (final Object o : asList(g.getObjects()[3])) {
                 noteShown((CardView) o);
             }
+            if (forge.game.tbld.TbldLucid.PUBLIC_REVEAL.get()) {
+                // Shown to every player: the log says it too; a look that only this player gets stays private (Brett, 2026-12-12)
+                logPublicReveal(g);
+            }
             sendState();
             // The owner of the revealed cards sees at once that they are known
             for (final BrowserSeat peer : peers) {
@@ -703,7 +707,9 @@ public final class BrowserSeat implements IRemote {
 
     /** Puts a public reveal in the game log (once, even though both players are told). */
     private void logPublicReveal(final GuiGameEvent g) {
-        if (!(getController() instanceof PlayerControllerHuman pch) || pch.getGame() == null) {
+        final GameView view = gui.getGameView();
+        final forge.game.Game game = view == null ? null : view.getGame();
+        if (game == null) {
             return;
         }
         final Object[] a = g.getObjects();
@@ -716,9 +722,9 @@ public final class BrowserSeat implements IRemote {
         }
         final String title = a[0] instanceof String t ? t.trim() : "";
         final String message = (title.isEmpty() ? "Revealed" : title) + ": " + names;
-        final List<forge.game.GameLogEntry> logged = pch.getGame().getGameLog().getLogEntries(null);
+        final List<forge.game.GameLogEntry> logged = game.getGameLog().getLogEntries(null);
         if (logged.isEmpty() || !message.equals(logged.get(0).message())) {
-            pch.getGame().fireEvent(new forge.game.event.GameEventAddLog(forge.game.GameLogEntryType.STACK_RESOLVE, message));
+            game.fireEvent(new forge.game.event.GameEventAddLog(forge.game.GameLogEntryType.STACK_RESOLVE, message));
         }
     }
 
@@ -2015,6 +2021,14 @@ public final class BrowserSeat implements IRemote {
                     p.add("counters", counters);
                 }
                 p.addProperty("library", size(pv.getCards(ZoneType.Library)));
+                // The top card of the library, when this player may see it (played with the top card revealed, a look at it)
+                final Collection<CardView> libraryCards = pv.getCards(ZoneType.Library);
+                if (me != null && libraryCards != null && !libraryCards.isEmpty()) {
+                    final CardView libraryTop = libraryCards.iterator().next();
+                    if (libraryTop.canBeShownTo(me)) {
+                        p.add("libraryTop", cardJson(libraryTop, combat, cards));
+                    }
+                }
                 final boolean mine = me != null && pv.getId() == me.getId();
                 if (mine) {
                     final JsonArray hand = zone(pv.getCards(ZoneType.Hand), combat, cards);

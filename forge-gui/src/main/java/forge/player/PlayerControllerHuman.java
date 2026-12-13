@@ -1271,7 +1271,9 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
             final boolean revealInPrompt = zone == ZoneType.Hand
                     && owner != getLocalPlayerView()
                     && FModel.getPreferences().getPrefBoolean(FPref.UI_SELECT_FROM_CARD_DISPLAYS)
-                    && !getGui().isLibgdxPort();
+                    && !getGui().isLibgdxPort()
+                    // The browser client shows revealed hand cards face up in the hand and puts the reveal in the log (Brett, 2026-12-12)
+                    && !(getGui() instanceof ProtocolGuiGame);
             if (revealInPrompt) {
                 final InputConfirm inp = new InputConfirm(this, fm,
                         localizer.getMessage("lblOK"), localizer.getMessage("lblEndTurn"), true);

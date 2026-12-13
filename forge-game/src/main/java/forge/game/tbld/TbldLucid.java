@@ -17,6 +17,9 @@ public final class TbldLucid {
         }
     }
 
+    /** True on the game thread while a reveal goes to every player (not a look that only one player gets). */
+    public static final ThreadLocal<Boolean> PUBLIC_REVEAL = ThreadLocal.withInitial(() -> false);
+
     /** {@code revealer} revealed cards from any zone. */
     public static void revealed(final Player revealer) {
         if (revealer != null) {
