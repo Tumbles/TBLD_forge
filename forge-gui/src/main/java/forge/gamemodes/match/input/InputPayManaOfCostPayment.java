@@ -54,9 +54,12 @@ public class InputPayManaOfCostPayment extends InputPayMana {
         // with five mana floating); Auto still pays it all with mana.
         if (!effect && !xAsTheyPay && !manaCost.isPaid() && !payer.getManaPool().isEmpty() && !manaCost.containsPhyrexianMana()) {
             List<Mana> test = new ArrayList<>();
-            boolean covered = payer.getManaPool().payManaCostFromPool(new ManaCostBeingPaid(manaCost), spellAbility, true, test);
+            // not a test payment: that one refunds the mana itself and reports nothing about what it spent
+            boolean covered = payer.getManaPool().payManaCostFromPool(new ManaCostBeingPaid(manaCost), spellAbility, false, test);
+            // the pool now holds only what would be left over
+            final boolean choiceMatters = covered && floatingChoiceMatters(payer, test);
             payer.getManaPool().refundMana(test);
-            if (covered) {
+            if (covered && !choiceMatters) {
                 payer.getManaPool().payManaCostFromPool(manaCost, spellAbility, false, spellAbility.getPayingMana());
             }
         }
@@ -79,13 +82,7 @@ public class InputPayManaOfCostPayment extends InputPayMana {
         }
         final List<Mana> left = new ArrayList<>();
         for (final Mana m : payer.getManaPool()) {
-            boolean used = false;
-            for (final Mana u : spent) {
-                if (u == m) { used = true; break; }
-            }
-            if (!used) {
-                left.add(m);
-            }
+            left.add(m);
         }
         for (final Mana u : spent) {
             if (u.getColor() == forge.card.MagicColor.COLORLESS || u.getColor() == forge.card.mana.ManaAtom.COLORLESS) {

@@ -10,6 +10,8 @@ import forge.game.GameStage;
 import forge.game.GameType;
 import forge.game.Match;
 import forge.game.card.Card;
+import forge.card.mana.ManaAtom;
+import forge.game.mana.Mana;
 import forge.game.mana.ManaCostBeingPaid;
 import forge.game.phase.PhaseType;
 import forge.game.player.Player;
@@ -109,6 +111,34 @@ public class TbldAutoPayAfterEmblemTest extends AITest {
         }
         AssertJUnit.assertTrue("the emblem was not used", person.getCardsIn(ZoneType.Command).isEmpty());
         AssertJUnit.assertTrue("Auto stayed disabled after the emblem paid its part (" + pay + "); buttons: " + describe(), lastAutoEnabled());
+    }
+
+    /** Brett, 2026-12-13: {3} with W, W, W, G and C floating must ask, not spend W, W, C by itself. */
+    @Test(timeOut = 60000)
+    public void mixedFloatingManaIsNotSpentWithoutAsking() throws Exception {
+        initAndCreateGame();
+        final List<RegisteredPlayer> players = Lists.newArrayList(
+                new RegisteredPlayer(new Deck()).setPlayer(new LobbyPlayerHuman("person")),
+                new RegisteredPlayer(new Deck()).setPlayer(new LobbyPlayerAi("ai", null)));
+        final GameRules rules = new GameRules(GameType.Constructed);
+        final Game game = new Game(players, rules, new Match(rules, players, "Test"));
+        game.setAge(GameStage.Play);
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN1, game.getPlayers().get(0));
+        game.getPhaseHandler().onStackResolved();
+        final Player person = game.getPlayers().get(0);
+        final PlayerControllerHuman controller = (PlayerControllerHuman) person.getController();
+        controller.setGui(recordingGui());
+        final Card src = addCardToZone("Plains", person, ZoneType.Battlefield);
+        for (final byte c : new byte[] { ManaAtom.WHITE, ManaAtom.WHITE, ManaAtom.WHITE, ManaAtom.GREEN, ManaAtom.COLORLESS }) {
+            person.getManaPool().addMana(new Mana(c, src, null, person));
+        }
+        final Card spell = addCardToZone("Rodeo Pyromancers", person, ZoneType.Hand);
+        final SpellAbility cast = spell.getFirstSpellAbility();
+        cast.setActivatingPlayer(person);
+        final ManaCostBeingPaid cost = new ManaCostBeingPaid(forge.card.mana.ManaCost.get(3));
+        new InputPayManaOfCostPayment(controller, cost, cast, person, null, false);
+        AssertJUnit.assertFalse("the pool paid the cost by itself", cost.isPaid());
+        AssertJUnit.assertEquals("floating mana was spent without asking", 5, person.getManaPool().totalMana());
     }
 
     private String describe() {
