@@ -469,6 +469,31 @@ function combineFaces(t) {
     text: `${f(a, "text")}\n---\n${f(b, "text")}` };
 }
 
+/**
+ * A side-by-side picture of the two faces of a double-faced card (MSE's export) is cut at the empty strip between them into two
+ * pictures, named "TBLD ~half1 ..." and "TBLD ~half2 ..." until they are read (renamed to their card names then). Returns true when it was split.
+ */
+function splitCombined(dir, f) {
+  if (process.platform !== "win32") return false;
+  const stem = f.replace(IMG, ""), img = path.join(dir, f), a = path.join(dir, `TBLD ~half1 ${stem}.png`), b = path.join(dir, `TBLD ~half2 ${stem}.png`);
+  const r = spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", path.join(HERE, "split.ps1"), img, a, b], { encoding: "utf8", windowsHide: true, timeout: 60e3 });
+  if (r.status !== 0 || !/^split /m.test(r.stdout ?? "") || !exists(a) || !exists(b)) return false;
+  fs.rmSync(img); fs.rmSync(img + ".json", { force: true });
+  return true;
+}
+/** Gives a picture cut from a combined one the name of the card it shows, once it has been read. */
+function nameHalves(dir) {
+  for (const f of fs.readdirSync(dir).filter((x) => /^TBLD ~half\d /.test(x) && IMG.test(x))) {
+    const tj = path.join(dir, f + ".json");
+    if (!exists(tj)) continue;
+    let n = ""; try { n = dropPunct(String(JSON.parse(read(tj)).name ?? "").replace(/\*/g, "")).replace(/[\\/:?"<>|]/g, ""); } catch {}
+    if (!n) continue;
+    const to = path.join(dir, `TBLD ${n}${path.extname(f)}`);
+    fs.rmSync(to, { force: true }); fs.rmSync(to + ".json", { force: true });
+    fs.renameSync(path.join(dir, f), to); fs.renameSync(tj, to + ".json");
+  }
+}
+
 /** Builds an item from a dropped picture and its transcription (null for a basic land, which needs none). */
 function fromImage(file, t, db, hash, mf) {
   if (t && typeof t.name === "string" && t.name.includes("*")) t = { ...t, name: t.name.replace(/\s*\*+\s*/g, " ").trim() }; // the stored name never has the asterisk; it says nothing about rarity (commons can have one)
@@ -639,6 +664,9 @@ async function stage(args = []) {
       try { moveFile(p, path.join(C.inbox, f)); fs.rmSync(path.join(C.inbox, f + ".json"), { force: true }); } catch (e) { say.push(`could not move ${f} (${e.code}); run stage again`); }
     }
   }
+  for (const f of fs.readdirSync(C.inbox).filter((f) => IMG.test(f) && !exists(path.join(C.inbox, f + ".json")) && !/^TBLD ~half/.test(f) && !BASIC.test(f.replace(/^TBLD /i, "").replace(IMG, "")))) {
+    if (splitCombined(C.inbox, f)) say.push(`${f}: two card faces side by side, cut into two pictures`);
+  }
   // pictures that need reading are read through the Claude API when a key is saved (transcribe.mjs)
   const toRead = fs.readdirSync(C.inbox).filter((f) => IMG.test(f) && !exists(path.join(C.inbox, f + ".json")) && !BASIC.test(f.replace(/^TBLD /i, "").replace(IMG, ""))).sort();
   if (toRead.length && !backend()) console.log("NEEDS KEY: " + toRead.length + " picture(s) need reading, and Claude Code is not signed in (and no Anthropic API key is saved).");
@@ -647,6 +675,7 @@ async function stage(args = []) {
     try { fs.writeFileSync(img + ".json", JSON.stringify(await transcribe(img), null, 1)); say.push(`${f}: read by Claude`); }
     catch (e) { say.push(`${f}: could not be read (${e.message}); press Stage the drop again to retry`); if (/key|credit|limit|signed in/.test(e.message)) break; }
   }
+  nameHalves(C.inbox);
   const waiting = [], mf = manifest(), entries = [];
   for (const f of fs.readdirSync(C.inbox).filter((f) => IMG.test(f)).sort()) {
     const img = path.join(C.inbox, f), tj = img + ".json";
