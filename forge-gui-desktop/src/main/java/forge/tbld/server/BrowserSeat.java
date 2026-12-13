@@ -1682,6 +1682,9 @@ public final class BrowserSeat implements IRemote {
             for (final SpellAbility sa : card.getAllPossibleAbilities(card.getOwner(), true)) {
                 if (sa.isSpell() && sa.getPayCosts() != null && !sa.isCastFaceDown()) {
                     spells.add(sa);
+                } else if (sa.isActivatedAbility() && !sa.isLandAbility() && !sa.isManaAbility() && sa.getPayCosts() != null) {
+                    // Cycling, channel, bloodrush, ninjutsu, unearth ...: used from where the card is, listed beside its costs (Brett, 2026-12-13)
+                    spells.add(sa);
                 } else if (sa.isLandAbility()) {
                     // A land face that can be played now: a marker on the card plays it with one click
                     final JsonObject l = new JsonObject();
@@ -1710,6 +1713,9 @@ public final class BrowserSeat implements IRemote {
                     if (part instanceof forge.game.cost.CostPartMana) {
                         continue;
                     }
+                    if (!sa.isSpell() && part instanceof forge.game.cost.CostDiscard && "CARDNAME".equals(part.getType())) {
+                        continue; // "discard this card" is what using the ability from hand means
+                    }
                     if (extra.length() > 0) {
                         extra.append(", ");
                     }
@@ -1726,7 +1732,10 @@ public final class BrowserSeat implements IRemote {
                     }
                 }
                 final String label;
-                if (sa.getAlternativeCost() != null) {
+                final boolean ability = !sa.isSpell();
+                if (ability) {
+                    label = abilityLabel(sa);
+                } else if (sa.getAlternativeCost() != null) {
                     label = sa.getAlternativeCost().name();
                 } else if (plain > 1 && sa.getCardState() != null) {
                     label = sa.getCardState().getName();
@@ -1742,6 +1751,9 @@ public final class BrowserSeat implements IRemote {
                 if (!label.isEmpty()) {
                     o.addProperty("alt", label);
                 }
+                if (ability) {
+                    o.addProperty("ab", true);
+                }
                 if (extra.length() > 0) {
                     o.addProperty("extra", extra.toString());
                 }
@@ -1753,6 +1765,19 @@ public final class BrowserSeat implements IRemote {
         if (!costs.isEmpty()) {
             j.add("costs", costs);
         }
+    }
+
+    /** What an ability used from hand, graveyard or exile is called on its cost chip: its keyword (Cycling), else the word before the dash in its text (Channel). */
+    private static String abilityLabel(final SpellAbility sa) {
+        if (sa.getKeyword() != null && sa.getKeyword().getKeyword() != null) {
+            return sa.getKeyword().getKeyword().toString();
+        }
+        final String d = sa.getDescription() == null ? "" : sa.getDescription();
+        final int dash = d.indexOf(" \u2014 ");
+        if (dash > 0 && dash <= 24) {
+            return d.substring(0, dash);
+        }
+        return "Ability";
     }
 
     /** The mana ability the player clicked on a card's colour symbol, until their next action (-1: none). */

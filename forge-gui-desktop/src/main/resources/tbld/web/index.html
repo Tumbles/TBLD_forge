@@ -289,16 +289,11 @@
   /* Each cost is a button: a click casts that way (Brett, 2026-12-13) */
   .cost-tip .ct-row.pick { pointer-events: auto; cursor: pointer; }
   .cost-tip .ct-row.pick:hover { background: rgba(40, 52, 84, .95); box-shadow: 0 0 0 2px #fff, 0 1px 4px rgba(0, 0, 0, .7); }
-  /* A land face that can be played now, on the card while it is hovered */
-  .land-pick { display: none; position: absolute; left: 3%; right: 3%; top: 50%; transform: translateY(-50%); z-index: 8;
-    justify-content: center; align-items: center; flex-wrap: wrap; gap: 5px; pointer-events: none; }
-  .card:hover > .land-pick { display: flex; }
-  .land-pick .land-btn { pointer-events: auto; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px 3px 5px;
-    border-radius: 14px; border: 2px solid rgba(0, 0, 0, .55); background: #9fd3ad; color: #12301b; font-size: 11px; font-weight: 800;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, .8); max-width: 100%; }
-  .land-pick .land-btn:hover { transform: scale(1.08); border-color: #fff; }
-  .land-pick .land-btn svg { width: 15px; height: 15px; fill: #12301b; flex: none; }
-  .land-pick .land-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cost-tip .ct-row.land { background: rgba(40, 110, 62, .92); }
+  .cost-tip .ct-row.land .ct-note { font-weight: 800; color: #eaffef; }
+  /* An ability used from the hand (Cycling, Channel): set apart from a cost to cast */
+  .cost-tip .ct-row.ab { background: rgba(70, 40, 110, .9); border: 1px dashed rgba(200, 170, 255, .7); }
+  .cost-tip .ct-row.ab .ct-note:first-child { font-weight: 800; color: #eadcff; }
   .cost-tip .ct-row { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; padding: 3px 5px; border-radius: 9px;
     background: rgba(12, 14, 20, .82); box-shadow: 0 1px 4px rgba(0, 0, 0, .7); }
   .cost-tip .ct-mana { display: flex; gap: 2px; justify-content: flex-end; flex-wrap: wrap; }
@@ -943,19 +938,7 @@ function cardEl(c, ctx, extra = {}) {
     }
     d.append(mp);
   }
-  if (!c.hidden && c.costs && c.costs.length && ctx !== "stack") d.append(costTip(c.costs, c.id));
-  if (!c.hidden && c.lands && c.lands.length && ctx !== "stack") {
-    const lp = el("div", "land-pick");
-    for (const l of c.lands) {
-      const b = el("button", "land-btn");
-      b.innerHTML = '<svg viewBox="0 0 16 16"><path d="M0 14L5.5 3l3 6 2-3L16 14z"/></svg>';
-      b.append(el("span", "", c.lands.length > 1 || c.costs ? "Play " + l.name : "Play land"));
-      b.title = "Play " + l.name + " as a land";
-      b.onclick = e => { e.stopPropagation(); send({ t: "act", m: "castPick", id: c.id, sa: l.sa }); };
-      lp.append(b);
-    }
-    d.append(lp);
-  }
+  if (!c.hidden && ((c.costs && c.costs.length) || (c.lands && c.lands.length)) && ctx !== "stack") d.append(costTip(c.costs || [], c.id, c.lands || []));
   if (ctx === "hand" && c.known) d.append(seenEye());
   if (ctx === "bf" && c.exiledCards && c.exiledCards.length) {
     d.classList.add("has-exiled");
@@ -2060,13 +2043,22 @@ function richText(str) {
   });
 }
 /** The cost overlay of a castable card: its cost now (the engine's, after reductions and taxes), then each alternative cost. */
-function costTip(costs, cardId) {
+function costTip(costs, cardId, lands) {
   const tip = el("div", "cost-tip");
+  // Playing a land face comes first, as a chip labeled "Land" (Brett, 2026-12-13)
+  for (const l of lands) {
+    const row = el("div", "ct-row pick land");
+    row.title = "Play " + l.name + " as a land";
+    row.onclick = e => { e.stopPropagation(); send({ t: "act", m: "castPick", id: cardId, sa: l.sa }); };
+    row.append(el("div", "ct-note", lands.length > 1 ? "Land: " + l.name : "Land"));
+    tip.append(row);
+  }
   for (const c of costs) {
     const row = el("div", "ct-row");
+    if (c.ab) row.classList.add("ab");
     if (c.sa != null) {
       row.classList.add("pick");
-      row.title = "Cast this way";
+      row.title = c.ab ? "Use this ability" : "Cast this way";
       row.onclick = e => { e.stopPropagation(); send({ t: "act", m: "castPick", id: cardId, sa: c.sa }); };
     }
     if (c.alt) row.append(el("div", "ct-note", c.alt));
