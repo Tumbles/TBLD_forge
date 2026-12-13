@@ -20877,6 +20877,7 @@ type=Enchantment
 text=You may play an additional land on each of your turns.\nWhenever a land enters under your control, you may pay 1. When you do, journey. (Exile the top card of your library. Whenever a creature you control deals combat damage to an opponent, put a journeyed card into your hand.)
 rarity=Rare
 color=G
+tags=RAMP
 
 [The Tipsy Kobold Inn]
 type=Legendary Land
