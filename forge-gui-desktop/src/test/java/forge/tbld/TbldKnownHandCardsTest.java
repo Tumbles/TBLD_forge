@@ -111,6 +111,15 @@ public class TbldKnownHandCardsTest extends TbldCardTest {
         return result;
     }
 
+    private boolean libraryTopShown() {
+        for (final JsonElement p : seat.state().getAsJsonArray("players")) {
+            if (p.getAsJsonObject().get("id").getAsInt() == me.getId()) {
+                return p.getAsJsonObject().has("libraryTop");
+            }
+        }
+        return false;
+    }
+
     private boolean popupSent() {
         return sent.stream().anyMatch(m -> m.contains("\"m\":\"getChoices\""));
     }
@@ -189,7 +198,10 @@ public class TbldKnownHandCardsTest extends TbldCardTest {
         watchAsOpponent();
 
         showTopOfLibrary();
+        // Shown to this player once, the top card stays face up on the library until it moves or the library is shuffled
+        AssertJUnit.assertTrue("the seen top card is shown on the library", libraryTopShown());
         me.drawCard();
+        AssertJUnit.assertFalse(libraryTopShown());
         AssertJUnit.assertEquals(List.of("0:Sightless Ghoul"), known());
 
         library(me, "Ghoulraiser");

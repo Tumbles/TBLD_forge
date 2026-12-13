@@ -652,11 +652,16 @@ public final class BrowserSeat implements IRemote {
     private void noteShown(final CardView cv) {
         final PlayerView me = player;
         final PlayerView owner = cv.getController() != null ? cv.getController() : cv.getOwner();
-        if (me == null || owner == null || owner.getId() == me.getId() || cv.getZone() == null) {
+        if (me == null || owner == null || cv.getZone() == null) {
             return;
         }
         synchronized (knownInHand) {
-            if (cv.getZone() == ZoneType.Hand) {
+            if (owner.getId() == me.getId()) {
+                // A card of this player's own library that they were shown (scry, a look): it shows on top while it is there
+                if (cv.getZone() == ZoneType.Library) {
+                    seenInLibrary.put(cv.getId(), owner.getId());
+                }
+            } else if (cv.getZone() == ZoneType.Hand) {
                 knownInHand.add(cv);
             } else if (cv.getZone() == ZoneType.Library) {
                 seenInLibrary.put(cv.getId(), owner.getId());
@@ -846,6 +851,11 @@ public final class BrowserSeat implements IRemote {
                 final List<Object> source = asList(a[4]);
                 final List<Object> all = new ArrayList<>(source);
                 all.addAll(asList(a[5]));
+                for (final Object o : all) {
+                    if (o instanceof CardView cv && cv.getZone() == ZoneType.Library) {
+                        noteShown(cv);
+                    }
+                }
                 final List<Object> ordered = none ? source : pick(all, v);
                 final JsonArray top = arrangedTop.remove(g.getId());
                 if (top != null) {
@@ -2032,8 +2042,12 @@ public final class BrowserSeat implements IRemote {
                 final Collection<CardView> libraryCards = pv.getCards(ZoneType.Library);
                 if (me != null && libraryCards != null && !libraryCards.isEmpty()) {
                     final CardView libraryTop = libraryCards.iterator().next();
-                    if (libraryTop.canBeShownTo(me)) {
-                        p.add("libraryTop", cardJson(libraryTop, combat, cards));
+                    final boolean shownBefore;
+                    synchronized (knownInHand) {
+                        shownBefore = seenInLibrary.containsKey(libraryTop.getId());
+                    }
+                    if (libraryTop.canBeShownTo(me) || shownBefore) {
+                        p.add("libraryTop", cardJson(libraryTop, combat, cards, true));
                     }
                 }
                 final boolean mine = me != null && pv.getId() == me.getId();
