@@ -62,6 +62,44 @@ public class InputPayManaOfCostPayment extends InputPayMana {
         }
     }
 
+    /**
+     * TBLD: whether paying from the pool would have to pick which colored floating mana to spend: a generic or hybrid part of the
+     * cost was paid with colored mana while floating mana of another color is left over. Then the player pays (pool click or Auto)
+     * (Brett, 2026-12-12). Spending only colorless mana, or all of the pool, or mana the cost names exactly, needs no choice.
+     */
+    private boolean floatingChoiceMatters(final Player payer, final List<Mana> spent) {
+        boolean flexible = false;
+        for (final forge.card.mana.ManaCostShard shard : manaCost.getUnpaidShards()) {
+            if (shard.isGeneric() || shard.isHybrid() || shard.isOr2Generic() || shard.isMultiColor()) {
+                flexible = true;
+            }
+        }
+        if (!flexible) {
+            return false;
+        }
+        final List<Mana> left = new ArrayList<>();
+        for (final Mana m : payer.getManaPool()) {
+            boolean used = false;
+            for (final Mana u : spent) {
+                if (u == m) { used = true; break; }
+            }
+            if (!used) {
+                left.add(m);
+            }
+        }
+        for (final Mana u : spent) {
+            if (u.getColor() == forge.card.MagicColor.COLORLESS || u.getColor() == forge.card.mana.ManaAtom.COLORLESS) {
+                continue;
+            }
+            for (final Mana m : left) {
+                if (m.getColor() != u.getColor()) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     /** The cost without the mana for X. */
     private ManaCostBeingPaid withoutX() {
         final ManaCostBeingPaid fixed = new ManaCostBeingPaid(manaCost);
