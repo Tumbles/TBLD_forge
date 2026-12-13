@@ -289,11 +289,12 @@
   /* Each cost is a button: a click casts that way (Brett, 2026-12-13) */
   .cost-tip .ct-row.pick { pointer-events: auto; cursor: pointer; }
   .cost-tip .ct-row.pick:hover { background: rgba(40, 52, 84, .95); box-shadow: 0 0 0 2px #fff, 0 1px 4px rgba(0, 0, 0, .7); }
-  .cost-tip .ct-row.land { background: rgba(40, 110, 62, .92); }
-  .cost-tip .ct-row.land .ct-note { font-weight: 800; color: #eaffef; }
-  /* An ability used from the hand (Cycling, Channel): set apart from a cost to cast */
-  .cost-tip .ct-row.ab { background: rgba(70, 40, 110, .9); border: 1px dashed rgba(200, 170, 255, .7); }
-  .cost-tip .ct-row.ab .ct-note:first-child { font-weight: 800; color: #eadcff; }
+  .cost-tip { max-width: 94%; }
+  /* A labeled cost (Land, Cycling, Dash ...): label and cost side by side on one line, never wider than the card */
+  .cost-tip .ct-row.lab { flex-direction: row; align-items: center; gap: 5px; max-width: 100%; box-sizing: border-box; }
+  .cost-tip .ct-row.lab .ct-note { max-width: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .cost-tip .ct-row.lab .ct-mana { flex-wrap: nowrap; flex: none; }
+  .cost-tip .ct-row svg.ct-land { width: 14px; height: 14px; fill: #cfe9d6; flex: none; }
   .cost-tip .ct-row { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; padding: 3px 5px; border-radius: 9px;
     background: rgba(12, 14, 20, .82); box-shadow: 0 1px 4px rgba(0, 0, 0, .7); }
   .cost-tip .ct-mana { display: flex; gap: 2px; justify-content: flex-end; flex-wrap: wrap; }
@@ -2047,15 +2048,16 @@ function costTip(costs, cardId, lands) {
   const tip = el("div", "cost-tip");
   // Playing a land face comes first, as a chip labeled "Land" (Brett, 2026-12-13)
   for (const l of lands) {
-    const row = el("div", "ct-row pick land");
+    const row = el("div", "ct-row pick lab");
     row.title = "Play " + l.name + " as a land";
     row.onclick = e => { e.stopPropagation(); send({ t: "act", m: "castPick", id: cardId, sa: l.sa }); };
+    row.insertAdjacentHTML("beforeend", '<svg class="ct-land" viewBox="0 0 16 16"><path d="M0 14L5.5 3l3 6 2-3L16 14z"/></svg>');
     row.append(el("div", "ct-note", lands.length > 1 ? "Land: " + l.name : "Land"));
     tip.append(row);
   }
   for (const c of costs) {
     const row = el("div", "ct-row");
-    if (c.ab) row.classList.add("ab");
+    if (c.alt) row.classList.add("lab");
     if (c.sa != null) {
       row.classList.add("pick");
       row.title = c.ab ? "Use this ability" : "Cast this way";
