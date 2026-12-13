@@ -622,7 +622,7 @@ related=Angel of Finality|Warhorn Blast|Depart the Realm|Shared Summons|Poison t
 
 [Gather for the Feast]
 type=Sorcery
-text=Search your library for up to two basic-typed land cards and put them into play tapped.\nCreate a Food token. (It’s an artifact with “2, T, Sacrifice this: Gain 3 life.”)
+text=Search your library for up to three basic-typed land cards and put them into play tapped.\nCreate a Food token. (It’s an artifact with “2, T, Sacrifice this: Gain 3 life.”)
 color=G
 backface=1
 

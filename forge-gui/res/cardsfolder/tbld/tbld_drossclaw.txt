@@ -7,4 +7,4 @@ T:Mode$ Attacks | ValidCard$ Card.EquippedBy | Execute$ TrigLoseLife | TriggerDe
 SVar:TrigLoseLife:DB$ LoseLife | Defined$ Player.Opponent | LifeAmount$ 1
 K:Equip:1
 SVar:PlayMain1:TRUE
-Oracle:Living weapon (When this Equipment enters, create a 0/0 black Phyrexian Germ creature token, then attach this to it.)\nEquipped creature gets +1/+1.\nWhenever equipped creature attacks, each opponent loses 1 life.\nEquip 1
+Oracle:Living weapon (When this enters, create a 0/0 black Phyrexian Germ token, then attach this to it.)\nEquipped creature gets +1/+1.\nWhenever equipped creature attacks, each opponent loses 1 life.\nEquip 1

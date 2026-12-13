@@ -678,7 +678,7 @@ TBLD Dregscape Zombie.jpg	CUSTOM/TBLD Dregscape Zombie.png	060fe1cf69d7a0be/jpeg
 TBLD Dregwater Tempest.jpg	CUSTOM/TBLD Dregwater Tempest.png	dc249cec45909148/jpeg90-375
 TBLD Drifting Glacier.jpg	CUSTOM/TBLD Drifting Glacier.png	b555a10d556c3741/jpeg90-375
 TBLD Dross Gorgon.jpg	CUSTOM/TBLD Dross Gorgon.png	3daafee85f0aadcd/jpeg90-375
-TBLD Drossclaw.jpg	Pictures/TBLD Drossclaw.png	716072227dfa4308/jpeg90-375
+TBLD Drossclaw.jpg	Pictures/TBLD Drossclaw.png	2fbc17da17c3a490/jpeg90-375
 TBLD Drown in Filth.jpg	CUSTOM/TBLD Drown in Filth.png	a438a935461733a6/jpeg90-375
 TBLD Drowned Secrets.jpg	CUSTOM/TBLD Drowned Secrets.png	995df4f0f4b504fd/jpeg90-375
 TBLD Drowner of Hope.jpg	CUSTOM/TBLD Drowner of Hope.png	80b1484f81fb9dd9/jpeg90-375
@@ -1041,7 +1041,7 @@ TBLD Gamblers Bauble.jpg	Next Patch - Backup/TBLD Gamblers Bauble.png	e748ddc745
 TBLD Garrison Guildmage.jpg	CUSTOM/TBLD Garrison Guildmage.png	7fe3ea40ee313e12/jpeg90-375
 TBLD Garruk Savage Hunter.jpg	CUSTOM/TBLD Garruk Savage Hunter.png	46f63e3ff9acfead/jpeg90-375
 TBLD Garruks Command.jpg	CUSTOM/TBLD Garruks Command.png	7342b41b6f568950/jpeg90-375
-TBLD Gather for the Feast.jpg	CUSTOM/TBLD Gather for the Feast.png	d83919e5a98bd330/jpeg90-375
+TBLD Gather for the Feast.jpg	Pictures/TBLD Gather for the Feast.png	f32b661615ff168d/jpeg90-375
 TBLD Gatstaf Grave Digger.jpg	CUSTOM/TBLD Gatstaf Grave Digger.png	fb35a496c2134246/jpeg90-375
 TBLD Gaze of Adamaro.jpg	Next Patch - Backup/TBLD Gaze of Adamaro.png	176186e807c6ec7f/jpeg90-375
 TBLD Gelatinous Genesis.jpg	CUSTOM/TBLD Gelatinous Genesis.png	27dbe8a97d710128/jpeg90-375
@@ -1677,7 +1677,7 @@ TBLD Mecha Vengeant.jpg	Next Patch - Backup/TBLD Mecha Vengeant.png	e9093d69b951
 TBLD Mechashredder.jpg	CUSTOM/TBLD Mechashredder.png	5c600bcfd8633e75/jpeg90-375
 TBLD Meeting of Minds.jpg	Next Patch - Backup/TBLD Meeting of Minds.png	7cd325fdb538184a/jpeg90-375
 TBLD Megrim.jpg	CUSTOM/TBLD Megrim.png	c3311d2fc61c3294/jpeg90-375
-TBLD Melting Timberlands.jpg	CUSTOM/TBLD Melting Timberlands.png	6cc991dfc33ecb2c/jpeg90-375
+TBLD Melting Timberlands.jpg	Pictures/TBLD Melting Timberlands.png	0252babd101377b9/jpeg90-375
 TBLD Memnite.jpg	Next Patch - Backup/TBLD Memnite.png	4a23fa4d053b3270/jpeg90-375
 TBLD Memorial.jpg	CUSTOM/TBLD Memorial.png	96705c47bbc7b63a/jpeg90-375
 TBLD Memorialize.jpg	Next Patch - Backup/TBLD Memorialize.png	e95023691c98a8ef/jpeg90-375

@@ -238,6 +238,20 @@
    "name": "Myr Reprocessors",
    "patch": 16,
    "at": "2026-12-13T19:53:33.797Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Drossclaw",
+   "oldName": "Drossclaw",
+   "patch": 17,
+   "at": "2026-12-13T22:39:35.597Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Melting Timberlands",
+   "oldName": "Melting Timberlands",
+   "patch": 17,
+   "at": "2026-12-13T22:39:35.597Z"
   }
  ]
 }

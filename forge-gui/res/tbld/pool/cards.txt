@@ -4987,7 +4987,7 @@ tags=WIPE
 [Drossclaw]
 cost=1B
 type=Artifact - Equipment
-text=Living weapon (When this Equipment enters, create a 0/0 black Phyrexian Germ creature token, then attach this to it.)\nEquipped creature gets +1/+1.\nWhenever equipped creature attacks, each opponent loses 1 life.\nEquip 1
+text=Living weapon (When this enters, create a 0/0 black Phyrexian Germ token, then attach this to it.)\nEquipped creature gets +1/+1.\nWhenever equipped creature attacks, each opponent loses 1 life.\nEquip 1
 rarity=Uncommon
 color=B
 tags=ADDED NEW
@@ -11898,7 +11898,7 @@ type=Land // Sorcery
 text=When this enters, it doesn't untap during your next untap step.\nT: Add G.\n---\nSearch your library for up to three basic-typed land cards and put them into play tapped.\nCreate a Food token. (It’s an artifact with “2, T, Sacrifice this: Gain 3 life.”)
 rarity=Rare
 color=G
-tags=CHANGED NEW RAMP UTILITY
+tags=CHANGED NEW RAMP SPLIT UTILITY
 layout=double-faced
 back=Gather for the Feast
 
