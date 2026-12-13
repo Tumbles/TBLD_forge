@@ -202,6 +202,7 @@ public class InputPayManaOfCostPayment extends InputPayMana {
     @Override
     protected void onCancel() {
         saPaidFor.setXPaidAsTheyPay(-1);
+        untapTappedToPay();
         stop();
     }
 

@@ -11,6 +11,12 @@ import forge.game.GameActionUtil;
 import forge.game.card.Card;
 import forge.game.card.CardView;
 import forge.game.card.CardCollection;
+import forge.game.card.CardPredicates;
+import forge.card.mana.ManaCostShard;
+import forge.game.ability.AbilityKey;
+import forge.game.keyword.Keyword;
+import forge.game.trigger.TriggerType;
+import forge.game.zone.ZoneType;
 import forge.game.mana.ManaCostBeingPaid;
 import forge.game.player.PlaySpellAbility;
 import forge.game.player.Player;
@@ -50,12 +56,24 @@ public abstract class InputPayMana extends InputSyncronizedBase {
 
     private boolean locked = false;
 
+    /** TBLD: creatures (convoke) and artifacts (improvise) the player may tap in this prompt to pay part of the cost. */
+    private final boolean tapCreatures;
+    private final boolean tapArtifacts;
+    /** TBLD: what this prompt tapped that way, untapped again if the payment is cancelled. */
+    protected final CardCollection tappedToPay = new CardCollection();
+
     protected InputPayMana(final PlayerControllerHuman controller, final SpellAbility saPaidFor0, final Player player0, final boolean effect) {
         super(controller);
         player = player0;
         game = player.getGame();
         saPaidFor = saPaidFor0;
         this.effect = effect;
+
+        // TBLD: convoke and improvise are paid here, beside the lands (PlayerControllerHuman.tapsToPayWhilePaying)
+        final boolean tapping = !effect && controller.tapsToPayWhilePaying() && saPaidFor0 != null && saPaidFor0.getHostCard() != null;
+        final Card host = tapping ? saPaidFor0.getHostCard() : null;
+        tapCreatures = tapping && ((saPaidFor0.isSpell() && host.hasKeyword(Keyword.CONVOKE)) || saPaidFor0.hasParam("TapCreaturesForMana"));
+        tapArtifacts = tapping && saPaidFor0.isSpell() && host.hasKeyword(Keyword.IMPROVISE);
 
         //if player is floating mana, show mana pool to make it easier to use that mana
         wasFloatingMana = !player.getManaPool().isEmpty();
@@ -98,6 +116,21 @@ public abstract class InputPayMana extends InputSyncronizedBase {
         }
 
         List<SpellAbility> manaAbilities = getAllManaAbilities(card);
+        if (canTapToPay(card)) {
+            // TBLD: a creature (convoke) or artifact (improvise) pays part of the cost. Only when it could also tap for mana
+            // is the player asked which they mean.
+            if (manaAbilities.isEmpty()) {
+                return tapToPay(card);
+            }
+            final String tapIt = tapToPayLabel();
+            final String choice = getController().getGui().one(card.getName(), Lists.newArrayList(tapIt, "Tap for mana"));
+            if (choice == null) {
+                return false;
+            }
+            if (tapIt.equals(choice)) {
+                return tapToPay(card);
+            }
+        }
         // Desktop Forge floating menu functionality
         if (manaAbilities.size() == 1) {
             return activateManaAbility(card, manaAbilities.get(0));
@@ -111,6 +144,139 @@ public abstract class InputPayMana extends InputSyncronizedBase {
 
     protected List<SpellAbility> getAllManaAbilities(Card card) {
         return getAllManaAbilities(card, player);
+    }
+
+    /** TBLD: whether this prompt pays part of its cost by tapping creatures or artifacts (convoke, improvise). */
+    protected final boolean tapsToPay() {
+        return tapCreatures || tapArtifacts;
+    }
+
+    private String tapToPayLabel() {
+        return tapCreatures && saPaidFor.getHostCard().hasKeyword(Keyword.CONVOKE) ? "Convoke" : tapCreatures ? "Tap to pay" : "Improvise";
+    }
+
+    /** TBLD: whether clicking {@code card} now taps it to pay part of the cost. */
+    protected boolean canTapToPay(final Card card) {
+        if (!tapsToPay() || card == null || card.getController() != player || !card.isInPlay() || !CardPredicates.CAN_TAP.test(card)
+                || tappedToPay.contains(card) || manaCost == null || manaCost.isPaid()) {
+            return false;
+        }
+        if (!((tapCreatures && card.isCreature()) || (tapArtifacts && card.isArtifact()))) {
+            return false;
+        }
+        final ManaCostBeingPaid test = new ManaCostBeingPaid(manaCost);
+        return test.payManaViaConvoke(tapToPayColor(card, test, false)) != null;
+    }
+
+    /** The mana a tapped card pays as: colorless for improvise, else its color (a choice among several only when {@code ask}). */
+    private byte tapToPayColor(final Card card, final ManaCostBeingPaid cost, final boolean ask) {
+        if (!(tapCreatures && card.isCreature())) {
+            return ManaCostShard.COLORLESS.getColorMask();
+        }
+        ColorSet colors = card.getColor();
+        if (colors.isMulticolor()) {
+            final ColorSet useful = ColorSet.fromMask(colors.getColor() & cost.getUnpaidColors());
+            colors = useful.isColorless() ? colors : useful;
+        }
+        if (colors.isMulticolor()) {
+            if (ask) {
+                return player.getController().chooseColorAllowColorless(tapToPayLabel() + " " + card.getName() + " for which color?", card, colors);
+            }
+            for (final byte c : ManaAtom.MANACOLORS) {
+                if (colors.hasAnyColor(c)) {
+                    return c;
+                }
+            }
+        }
+        return colors.getColor();
+    }
+
+    /** TBLD: taps {@code card} to pay one mana of the cost (convoke or improvise), on the game thread. */
+    protected boolean tapToPay(final Card card) {
+        if (locked) {
+            return false;
+        }
+        locked = true;
+        game.getAction().invoke(() -> {
+            try {
+                tapNowToPay(card, true);
+                invalidateAutoPayManaSources();
+            } finally {
+                showMessage();
+            }
+        });
+        return true;
+    }
+
+    private boolean tapNowToPay(final Card card, final boolean ask) {
+        if (!canTapToPay(card)) {
+            return false;
+        }
+        final ManaCostShard shard = manaCost.payManaViaConvoke(tapToPayColor(card, manaCost, ask));
+        if (shard == null) {
+            return false;
+        }
+        tappedToPay.add(card);
+        if (tapCreatures && card.isCreature()) {
+            saPaidFor.addTappedForConvoke(card); // untapped again if the spell is cancelled; "the creatures that convoked it"
+        }
+        if (card.tap(saPaidFor, player)) {
+            final Map<AbilityKey, Object> runParams = AbilityKey.newMap();
+            runParams.put(AbilityKey.Cards, new CardCollection(card));
+            game.getTriggerHandler().runTrigger(TriggerType.TapAll, runParams, false);
+        }
+        return true;
+    }
+
+    /** TBLD: a payment that was cancelled untaps what this prompt tapped to pay. */
+    protected void untapTappedToPay() {
+        for (final Card c : tappedToPay) {
+            c.setTapped(false);
+        }
+        tappedToPay.clear();
+    }
+
+    /**
+     * TBLD: what Auto taps to pay with convoke or improvise: nothing when the mana sources pay it all, else the fewest creatures
+     * (or artifacts) without mana abilities, weakest first, until the mana sources pay the rest; null when even that can't.
+     * {@code cost} is changed to what is left.
+     */
+    private List<Card> planTapToPay(final ManaCostBeingPaid cost) {
+        final List<Card> picked = new ArrayList<>();
+        if (!tapsToPay() || sourcesFor(cost) != null) {
+            return picked;
+        }
+        final List<Card> candidates = new ArrayList<>();
+        for (final Card c : player.getCardsIn(ZoneType.Battlefield)) {
+            if (canTapToPay(c) && c.getManaAbilities().isEmpty()) {
+                candidates.add(c);
+            }
+        }
+        candidates.sort(Comparator.comparingInt(Card::getNetPower).thenComparingInt(Card::getNetToughness));
+        for (final Card c : candidates) {
+            if (cost.payManaViaConvoke(tapToPayColor(c, cost, false)) != null) {
+                picked.add(c);
+                if (cost.isPaid() || sourcesFor(cost) != null) {
+                    return picked;
+                }
+            }
+        }
+        return null;
+    }
+
+    private CardCollection sourcesFor(final ManaCostBeingPaid cost) {
+        if (cost.isPaid()) {
+            return new CardCollection();
+        }
+        final ManaCostBeingPaid copy = new ManaCostBeingPaid(cost);
+        final Evaluator<CardCollection> proc = new Evaluator<>() {
+            @Override
+            public CardCollection evaluate() {
+                return ComputerUtilMana.sparingPersonsEmblems(() -> ComputerUtilMana.getManaSourcesToPayCost(copy, saPaidFor, player, effect));
+            }
+        };
+        runAsAi(proc);
+        return proc.getResult();
     }
 
     /**
@@ -140,6 +306,9 @@ public abstract class InputPayMana extends InputSyncronizedBase {
 
     @Override
     public String getActivateAction(Card card) {
+        if (canTapToPay(card)) {
+            return tapToPayLabel();
+        }
         for (SpellAbility sa : getAllManaAbilities(card)) {
             if (sa.canPlay()) {
                 return Localizer.getInstance().getMessage("lblPayManaWithCard");
@@ -403,6 +572,13 @@ public abstract class InputPayMana extends InputSyncronizedBase {
             final Runnable proc = () -> ComputerUtilMana.sparingPersonsEmblems(() -> ComputerUtilMana.payManaCost(manaCost, saPaidFor, player, effect));
             //must run in game thread as certain payment actions can only be automated there
             game.getAction().invoke(() -> {
+                // TBLD: convoke or improvise for what the mana sources can't pay
+                final List<Card> toTap = planTapToPay(new ManaCostBeingPaid(manaCost));
+                if (toTap != null) {
+                    for (final Card c : toTap) {
+                        tapNowToPay(c, false);
+                    }
+                }
                 runAsAi(proc);
                 restoreAfterAuto(held);
                 onStateChanged();
@@ -496,12 +672,32 @@ public abstract class InputPayMana extends InputSyncronizedBase {
         };
         runAsAi(proc);
         autoPayManaSources = proc.getResult();
+        if (autoPayManaSources == null && tapsToPay()) {
+            // TBLD: Auto convokes (or improvises) for what the mana sources can't pay
+            final ManaCostBeingPaid rest = new ManaCostBeingPaid(costCopy);
+            final List<Card> toTap = planTapToPay(rest);
+            if (toTap != null) {
+                final CardCollection sources = sourcesFor(rest);
+                if (sources != null) {
+                    sources.addAll(toTap);
+                    autoPayManaSources = sources;
+                }
+            }
+        }
         autoPayManaSourcesKnown = true;
     }
 
     @Override
     protected List<CardView> getActionable() {
-        return getController().getActionableCards(true, getAutoTapPreviewViews());
+        final List<CardView> actionable = new ArrayList<>(getController().getActionableCards(true, getAutoTapPreviewViews()));
+        if (tapsToPay()) {
+            for (final Card c : player.getCardsIn(ZoneType.Battlefield).threadSafeIterable()) {
+                if (canTapToPay(c) && !actionable.contains(c.getView())) {
+                    actionable.add(c.getView());
+                }
+            }
+        }
+        return actionable;
     }
 
     /** Cards the Auto button would tap, for emphasized highlighting; null when unavailable. */

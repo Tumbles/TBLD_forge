@@ -1092,6 +1092,8 @@ public final class BrowserSeat implements IRemote {
                 setPref(controller, FPref.YIELD_X_WHILE_PAYING, "true");
                 // A prompt is just its instruction; what the spell or ability says is shown apart from it (Brett, 2026-11-28)
                 setPref(controller, FPref.YIELD_SEPARATE_ABILITY_TEXT, "true");
+                // Convoke and improvise are paid in the payment prompt, beside the lands and Auto (Brett, 2026-12-13)
+                setPref(controller, FPref.YIELD_TAP_TO_PAY_WHILE_PAYING, "true");
                 // "Yield all" passes everything until the end of the turn: an opponent's spell or attack does not
                 // end it (Forge's defaults do); the player switches it off to respond
                 setPref(controller, FPref.YIELD_INTERRUPT_ON_OPPONENT_SPELL, "false");

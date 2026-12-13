@@ -783,6 +783,15 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         return yieldController.getBoolPref(FPref.YIELD_SEPARATE_ABILITY_TEXT);
     }
 
+    /**
+     * TBLD: whether convoke and improvise are paid in the payment prompt itself (Brett, 2026-12-13, from Conclave Stone-Seeder,
+     * whose own "tap creatures" prompt came before the payment and left out the lands): {@link #chooseCardsForConvokeOrImprovise}
+     * then chooses nothing, and {@code InputPayMana} lets the player click a creature (or artifact) to pay part of the cost.
+     */
+    public boolean tapsToPayWhilePaying() {
+        return yieldController.getBoolPref(FPref.YIELD_TAP_TO_PAY_WHILE_PAYING);
+    }
+
     /** TBLD: what the spell or ability that the next prompt is for says, set by the input that shows the prompt. */
     public void setPromptAbout(final String about) {
         promptAbout = about;
@@ -3173,6 +3182,9 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
     @Override
     public Map<Card, ManaCostShard> chooseCardsForConvokeOrImprovise(final SpellAbility sa, final ManaCost manaCost,
                                                                      final CardCollectionView untappedCards, boolean artifacts, boolean creatures, Integer maxReduction) {
+        if (maxReduction == null && artifacts != creatures && tapsToPayWhilePaying()) {
+            return new HashMap<>(); // paid in the payment prompt (InputPayMana.tapToPay)
+        }
         final InputSelectCardsForConvokeOrImprovise inp = new InputSelectCardsForConvokeOrImprovise(this, player,
                 sa, manaCost, untappedCards, artifacts, creatures, maxReduction);
         inp.showAndWait();

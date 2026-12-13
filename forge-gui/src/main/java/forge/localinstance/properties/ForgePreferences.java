@@ -157,6 +157,8 @@ public class ForgePreferences extends AbstractPreferences<ForgePreferences.FPref
         YIELD_X_WHILE_PAYING ("false"),
         // TBLD: on, a prompt is just the instruction ("Select target creature you control"); what the spell or ability says is sent apart from it
         YIELD_SEPARATE_ABILITY_TEXT ("false"),
+        // TBLD: on, convoke and improvise are paid in the payment prompt (click a creature or artifact there), not in a prompt of their own
+        YIELD_TAP_TO_PAY_WHILE_PAYING ("false"),
         YIELD_AVAILABLE_ACTIONS_BUDGET_MS ("0"),
         YIELD_SKIP_PHASE_DELAY ("false"),
         YIELD_SKIP_RESOLVE_DELAY ("false"),
