@@ -202,13 +202,13 @@ export async function restartGame(log = () => {}) {
   try {
     for (let i = 0; i < 18; i++) {
       const h = ssh(health);
-      const m = /"matches":(d+)/.exec(h);
-      if (!m || m[1] === "0") {
+      const m = /"matches":(\d+)/.exec(h);
+      if (m ? m[1] === "0" : /down/.test(h)) { // the regex once lacked its backslash, so it never matched and games in progress were ended
         log("Restarting the game server so it uses the new cards...");
         ssh("cd /opt/tumbledmtg/deploy && docker compose restart game");
-        for (let j = 0; j < 12; j++) { // back when it answers its health check
+        for (let j = 0; j < 48; j++) { // back when it answers its health check (startup loads every card: a minute or two)
           await new Promise((r) => setTimeout(r, 5000));
-          if (/"matches":d+/.test(ssh(health))) break;
+          if (/"matches":\d+/.test(ssh(health))) break;
         }
         return true;
       }
