@@ -1233,8 +1233,17 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         }
         final String fm = MessageUtil.formatMessage(message, getLocalPlayerView(), owner);
         if (cards.isEmpty()) {
-            getGui().message(MessageUtil.formatMessage(localizer.getMessage("lblThereNoCardInPlayerZone", "{player's}", zone.getTranslatedName().toLowerCase()),
-                    getLocalPlayerView(), owner), fm);
+            final String none = MessageUtil.formatMessage(localizer.getMessage("lblThereNoCardInPlayerZone", "{player's}", zone.getTranslatedName().toLowerCase()),
+                    getLocalPlayerView(), owner);
+            if (getGui() instanceof ProtocolGuiGame) {
+                // The browser client: nothing to look at is a log line, not an OK popup (Brett, 2026-12-12)
+                final List<GameLogEntry> logged = getGame().getGameLog().getLogEntries(null);
+                if (logged.isEmpty() || !none.equals(logged.get(0).message())) {
+                    getGame().fireEvent(new GameEventAddLog(GameLogEntryType.STACK_RESOLVE, none));
+                }
+            } else {
+                getGui().message(none, fm);
+            }
         } else {
             tempShowCards(cards);
             TrackableCollection<CardView> collection = CardView.getCollection(cards);

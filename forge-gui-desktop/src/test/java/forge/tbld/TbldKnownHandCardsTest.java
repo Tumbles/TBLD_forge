@@ -249,6 +249,7 @@ public class TbldKnownHandCardsTest extends TbldCardTest {
     public void revealOfCardsInPublicZonesIsNotAPopup() {
         newGame();
         final Card exiled = addCardToZone("Woolly Thoctar", me, ZoneType.Exile);
+        sent.clear();
         watchAsOpponent();
         forwarders.forEach(GameEventForwarder::flush);
         seat.getGui().reveal("Looking at cards in exile", List.of(exiled.getView()));
