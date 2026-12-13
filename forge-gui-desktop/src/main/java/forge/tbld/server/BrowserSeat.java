@@ -1755,7 +1755,11 @@ public final class BrowserSeat implements IRemote {
                     o.addProperty("ab", true);
                 }
                 if (extra.length() > 0) {
-                    o.addProperty("extra", extra.toString());
+                    if (ability) {
+                        o.addProperty("dot", true); // other costs than mana: a red dot, not their text
+                    } else {
+                        o.addProperty("extra", extra.toString());
+                    }
                 }
                 costs.add(o);
             }

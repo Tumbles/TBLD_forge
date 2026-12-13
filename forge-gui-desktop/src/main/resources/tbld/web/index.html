@@ -294,6 +294,9 @@
   .cost-tip .ct-row.lab { flex-direction: row; align-items: center; gap: 5px; max-width: 100%; box-sizing: border-box; }
   .cost-tip .ct-row.lab .ct-note { max-width: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
   .cost-tip .ct-row.lab .ct-mana { flex-wrap: nowrap; flex: none; }
+  .cost-tip .ct-row.dotted { position: relative; }
+  .cost-tip .ct-row.dotted::after { content: ""; position: absolute; right: -3px; top: -3px; width: 9px; height: 9px; border-radius: 50%;
+    background: #e0526a; border: 1px solid #fff; box-sizing: border-box; }
   .cost-tip .ct-row svg.ct-land { width: 14px; height: 14px; fill: #cfe9d6; flex: none; }
   .cost-tip .ct-row { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; padding: 3px 5px; border-radius: 9px;
     background: rgba(12, 14, 20, .82); box-shadow: 0 1px 4px rgba(0, 0, 0, .7); }
@@ -2067,6 +2070,7 @@ function costTip(costs, cardId, lands) {
     const toks = (c.mana || "").match(/\{[^}]+\}/g) || [];
     if (toks.length) { const m = el("div", "ct-mana"); for (const t of toks) m.append(costSym(t)); row.append(m); }
     if (c.extra) row.append(el("div", "ct-note", c.extra));
+    if (c.dot) { row.classList.add("dotted"); row.title += " (has other costs)"; }
     tip.append(row);
   }
   return tip;
