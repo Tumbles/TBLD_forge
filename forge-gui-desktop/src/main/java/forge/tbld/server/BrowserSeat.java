@@ -332,6 +332,12 @@ public final class BrowserSeat implements IRemote {
             }
             return new ArrayList<>();
         }
+        if (isPublicReveal(g)) {
+            // A reveal of cards everyone already sees (a card just exiled, a permanent, a graveyard card): the log says it, a
+            // popup with OK would only repeat what the board shows (Brett, 2026-12-12: Outpost Treefort's exiled Forest)
+            logPublicReveal(g);
+            return new ArrayList<>();
+        }
         if (presetAbilityId >= 0 && g.getMethod() == ProtocolMethod.getChoices) {
             // "Choose a mana ability" while paying: the one whose colour symbol was clicked
             for (final Object o : asList(g.getObjects()[3])) {
@@ -674,6 +680,46 @@ public final class BrowserSeat implements IRemote {
             }
         }
         return true;
+    }
+
+    /** A reveal (Forge's {@code getChoices} with no choice to make) of cards that are all in zones everyone sees. */
+    private static boolean isPublicReveal(final GuiGameEvent g) {
+        final Object[] a = g.getObjects();
+        if (g.getMethod() != ProtocolMethod.getChoices || a.length < 4 || !(a[1] instanceof Integer min) || !(a[2] instanceof Integer max)
+                || min != -1 || max != -1) {
+            return false;
+        }
+        final List<Object> cards = asList(a[3]);
+        if (cards.isEmpty()) {
+            return false;
+        }
+        for (final Object o : cards) {
+            if (!(o instanceof CardView cv) || !isPublic(cv.getZone(), cv)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Puts a public reveal in the game log (once, even though both players are told). */
+    private void logPublicReveal(final GuiGameEvent g) {
+        if (!(getController() instanceof PlayerControllerHuman pch) || pch.getGame() == null) {
+            return;
+        }
+        final Object[] a = g.getObjects();
+        final StringBuilder names = new StringBuilder();
+        for (final Object o : asList(a[3])) {
+            if (names.length() > 0) {
+                names.append(", ");
+            }
+            names.append(((CardView) o).getName());
+        }
+        final String title = a[0] instanceof String t ? t.trim() : "";
+        final String message = (title.isEmpty() ? "Revealed" : title) + ": " + names;
+        final List<forge.game.GameLogEntry> logged = pch.getGame().getGameLog().getLogEntries(null);
+        if (logged.isEmpty() || !message.equals(logged.get(0).message())) {
+            pch.getGame().fireEvent(new forge.game.event.GameEventAddLog(forge.game.GameLogEntryType.STACK_RESOLVE, message));
+        }
     }
 
     /**
@@ -1554,6 +1600,7 @@ public final class BrowserSeat implements IRemote {
         final String[] colors = {"W", "U", "B", "R", "G", "C"};
         final SpellAbility[] best = new SpellAbility[colors.length];
         final int[] bestScore = new int[colors.length];
+        final int[] bestAmount = new int[colors.length];
         for (final SpellAbility sa : card.getManaAbilities()) {
             if (sa.getManaPart() == null || !sa.canPlay()) {
                 continue;
@@ -1562,10 +1609,17 @@ public final class BrowserSeat implements IRemote {
             if (sa.getPayCosts() != null) {
                 score = sa.getPayCosts().getCostParts().size() * 10 + sa.getPayCosts().getTotalMana().getCMC();
             }
+            // Of two abilities at the same cost, the one that adds more mana (Nessian Wilds: {T}: Add {G}{G} beside the land's own {T}: Add {G})
+            int tokens = 0;
+            for (final String p : sa.getManaPart().getOrigProduced().split(" ")) {
+                tokens += p.isEmpty() ? 0 : 1;
+            }
+            final int amount = Math.max(1, tokens) * Math.max(1, sa.getManaPart().amountIfChosen(sa, (byte) 0));
             for (int k = 0; k < colors.length; k++) {
-                if (sa.canProduce(colors[k]) && (best[k] == null || score < bestScore[k])) {
+                if (sa.canProduce(colors[k]) && (best[k] == null || score < bestScore[k] || (score == bestScore[k] && amount > bestAmount[k]))) {
                     best[k] = sa;
                     bestScore[k] = score;
+                    bestAmount[k] = amount;
                 }
             }
         }

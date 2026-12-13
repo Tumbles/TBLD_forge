@@ -243,4 +243,15 @@ public class TbldKnownHandCardsTest extends TbldCardTest {
         t.join();
         top.removeMayLookTemp(opp);
     }
+
+    /** Brett, 2026-12-12: Outpost Treefort's exiled Forest was shown in an OK popup although it sits face up in exile. */
+    @Test(timeOut = 60000)
+    public void revealOfCardsInPublicZonesIsNotAPopup() {
+        newGame();
+        final Card exiled = addCardToZone("Woolly Thoctar", me, ZoneType.Exile);
+        watchAsOpponent();
+        forwarders.forEach(GameEventForwarder::flush);
+        seat.getGui().reveal("Looking at cards in exile", List.of(exiled.getView()));
+        AssertJUnit.assertFalse("a face-up exiled card needs no popup", popupSent());
+    }
 }
