@@ -1413,7 +1413,11 @@ public final class BrowserSeat implements IRemote {
         if (effect) {
             j.addProperty("effect", true);
         }
-        final String img = effect ? sourceImageUrl(s.getImageKey()) : imageUrl(cv, s, real);
+        String img = effect ? sourceImageUrl(s.getImageKey()) : imageUrl(cv, s, real);
+        if (effect && img == null) {
+            // The game's own effects (The Monarch, City's Blessing) have TBLD pictures named after them
+            img = TbldPictures.urlFor(s.getName().replace("'", ""), 0);
+        }
         if (img != null) {
             j.addProperty("img", img);
         }
