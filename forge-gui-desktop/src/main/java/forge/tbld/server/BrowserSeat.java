@@ -145,6 +145,18 @@ public final class BrowserSeat implements IRemote {
     private volatile String lastButtons;
     private volatile String lastState;
     private volatile String lastSelection;
+    /**
+     * The open input whose prompt last reached the browser, by identity. When the game waits on an input whose prompt never
+     * went out (an exception while it was shown: Brett's turn-12 game, 2026-12-13, looked stuck on the AI), the game thread
+     * shows it again ({@link #runEngineTasksUntil}).
+     */
+    private volatile Object promptShownFor;
+    /** Set when a browser connects: the game thread shows the open input's prompt again, so the new page gets it fresh. */
+    private volatile boolean reshowWanted;
+    /** How long the game waits on an input whose prompt never went out before showing it again, in milliseconds. */
+    public static volatile long promptRetryMillis = 3000;
+    /** Tests only: this many prompts fail as they are shown, as the turn-12 one did. */
+    public static final java.util.concurrent.atomic.AtomicInteger FAIL_PROMPTS_FOR_TEST = new java.util.concurrent.atomic.AtomicInteger();
 
     /** Objects in the last snapshot, by id, for resolving the browser's clicks. */
     private volatile Map<Integer, CardView> visibleCards = Map.of();
@@ -253,6 +265,9 @@ public final class BrowserSeat implements IRemote {
         }
         for (final String m : pendingMessages.values()) {
             write(m);
+        }
+        if (openInput() != null) {
+            reshowWanted = true;
         }
     }
 
@@ -418,7 +433,19 @@ public final class BrowserSeat implements IRemote {
         if (retired) {
             future.complete(JsonNull.INSTANCE);
         }
-        handleCall(g, rid);
+        try {
+            handleCall(g, rid);
+        } catch (final RuntimeException e) {
+            // A question that failed to go out would leave the game waiting for an answer nobody was asked: try once more
+            e.printStackTrace();
+            try {
+                handleCall(g, rid);
+            } catch (final RuntimeException again) {
+                pending.remove(rid);
+                pendingMessages.remove(rid);
+                throw again;
+            }
+        }
         try {
             return decodeReply(g, future.get());
         } catch (final InterruptedException e) {
@@ -450,6 +477,9 @@ public final class BrowserSeat implements IRemote {
     private void handleCall(final GuiGameEvent g, final Integer rid) {
         final ProtocolMethod method = g.getMethod();
         final Object[] args = g.getObjects();
+        if (method == ProtocolMethod.showPromptMessage && FAIL_PROMPTS_FOR_TEST.get() > 0 && FAIL_PROMPTS_FOR_TEST.getAndDecrement() > 0) {
+            throw new IllegalStateException("test: the prompt failed as it was shown");
+        }
 
         if (method == ProtocolMethod.openView && args.length > 0 && args[0] instanceof TrackableCollection<?> players) {
             for (final Object o : players) {
@@ -514,6 +544,7 @@ public final class BrowserSeat implements IRemote {
             pendingMessages.put(rid, callJson);
         } else if (method == ProtocolMethod.showPromptMessage) {
             lastPrompt = callJson;
+            promptShownFor = openInput();
         } else if (method == ProtocolMethod.updateButtons || method == ProtocolMethod.awaitNextInput) {
             lastButtons = callJson;
         } else if (method == ProtocolMethod.setSelection) {
@@ -633,6 +664,15 @@ public final class BrowserSeat implements IRemote {
     }
 
     private void sendState() {
+        try {
+            sendStateNow();
+        } catch (final RuntimeException e) {
+            // A snapshot that fails must not stop the call that follows it (a prompt, a question) from reaching the browser
+            e.printStackTrace();
+        }
+    }
+
+    private void sendStateNow() {
         final JsonObject state = new JsonObject();
         state.addProperty("t", "state");
         state.add("state", snapshot());
@@ -1044,6 +1084,25 @@ public final class BrowserSeat implements IRemote {
         }
     }
 
+    /** This player's open input, or null. */
+    private forge.gamemodes.match.input.Input openInput() {
+        try {
+            return getController() instanceof PlayerControllerHuman pch ? pch.getInputQueue().getInput() : null;
+        } catch (final RuntimeException e) {
+            return null;
+        }
+    }
+
+    /** Shows the open input's prompt again, on the game thread (which is waiting for it, so nothing else changes the game). */
+    private void reshowInput() {
+        final forge.gamemodes.match.input.Input input = openInput();
+        if (input == null) {
+            return;
+        }
+        sendState();
+        runLogged(input::showMessageInitial);
+    }
+
     private boolean hasOpenInput() {
         try {
             return getController() instanceof PlayerControllerHuman pch && pch.getInputQueue().getInput() != null;
@@ -1069,11 +1128,35 @@ public final class BrowserSeat implements IRemote {
         if (!retired) {
             sendState();
         }
+        reshowWanted = false; // Forge is showing this new input now
+        // The input on top can change while this one waits (paying for a spell opens another), so the wait is timed from
+        // the last change; Forge shows a new top input on the Swing thread, which takes a moment
+        Object watched = openInput();
+        long began = System.currentTimeMillis();
+        int reshows = 0;
         try {
             while (done.getCount() > 0 && !retired) {
                 final EngineTask task = engineTasks.poll(50, java.util.concurrent.TimeUnit.MILLISECONDS);
                 if (task != null) {
                     runLogged(task.run());
+                }
+                // The prompt for this input never reached the browser (or a browser has just connected): show it again
+                final Object top = openInput();
+                if (top != watched) {
+                    watched = top;
+                    began = System.currentTimeMillis();
+                    reshows = 0;
+                }
+                final boolean missing = top != null && top != promptShownFor && reshows < 3
+                        && System.currentTimeMillis() - began > promptRetryMillis * (reshows + 1);
+                if ((missing || reshowWanted) && done.getCount() > 0 && !retired) {
+                    if (missing) {
+                        reshows++;
+                        System.out.println("[tbld] seat " + seatIndex + ": prompt for " + top.getClass().getSimpleName()
+                                + " never reached the browser; showing it again");
+                    }
+                    reshowWanted = false;
+                    reshowInput();
                 }
             }
         } finally {
