@@ -35,4 +35,22 @@ public class TrackerNestedFreezeTest {
         tracker.unfreeze();
         Assert.assertEquals(thing.get(TrackableProperty.Name), "");
     }
+
+    /** Brett, 2026-12-13: a web seat sending its state from its own thread left the tracker frozen for good. */
+    @Test
+    public void applyDelayedNowFromAnotherThreadLeavesTheGameThreadsFreezeAlone() throws Exception {
+        final Tracker tracker = new Tracker();
+        final Thing thing = new Thing(tracker);
+        tracker.freeze();
+        thing.set(TrackableProperty.Name, "queued");
+        final Thread other = new Thread(tracker::applyDelayedNow);
+        other.start();
+        other.join();
+        Assert.assertEquals(thing.get(TrackableProperty.Name), "");
+        tracker.applyDelayedNow();
+        Assert.assertEquals(thing.get(TrackableProperty.Name), "queued");
+        Assert.assertTrue(tracker.isFrozen());
+        tracker.unfreeze();
+        Assert.assertFalse(tracker.isFrozen());
+    }
 }

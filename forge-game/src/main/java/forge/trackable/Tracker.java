@@ -44,7 +44,13 @@ public class Tracker {
         return freezeCounter > 0;
     }
 
+    /** The thread that opened the outermost freeze: the game thread. */
+    private volatile Thread freezeOwner;
+
     public void freeze() {
+        if (freezeCounter == 0) {
+            freezeOwner = Thread.currentThread();
+        }
         freezeCounter++;
         freezeMarks.push(delayedPropChanges.size());
     }
@@ -89,7 +95,10 @@ public class Tracker {
      * before it asks its player a question.
      */
     public void applyDelayedNow() {
-        if (delayedPropChanges.isEmpty()) {
+        // Only on the thread that froze it. From another thread (a web seat sending its state after a click) setting the
+        // counter to 0 and restoring it raced the game thread's own freeze and unfreeze: the tracker stayed frozen for
+        // good, no view updated any more, and a player with cards to play was auto-passed through whole turns (Brett, 2026-12-13)
+        if (delayedPropChanges.isEmpty() || freezeOwner != Thread.currentThread()) {
             return;
         }
         final int saved = freezeCounter;
