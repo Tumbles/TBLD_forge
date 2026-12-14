@@ -958,6 +958,7 @@ public class PhaseHandler implements IHasForgeLog {
     public void restart() {
         extraPhases.clear();
         extraTurns.clear();
+        updateExtraTurnsBanked();
         turn = 0;
     }
 
@@ -999,6 +1000,7 @@ public class PhaseHandler implements IHasForgeLog {
         boolean isExtraTurn = !extraTurns.isEmpty();
 
         nextPlayer.setExtraTurnCount(getExtraTurnForPlayer(nextPlayer));
+        updateExtraTurnsBanked();
 
         // CR 805.8: a turn that any player of the team skips is skipped by the whole team
         ReplacementResult repres = ReplacementResult.NotReplaced;
@@ -1059,6 +1061,7 @@ public class PhaseHandler implements IHasForgeLog {
         for (final Player p : game.getPlayers()) {
             p.setExtraTurnCount(getExtraTurnForPlayer(p));
         }
+        updateExtraTurnsBanked();
 
         // get all players where the view should be updated
         List<Player> toUpdate = Lists.newArrayList(player);
@@ -1498,6 +1501,23 @@ public class PhaseHandler implements IHasForgeLog {
      * @param p
      * @return int
      */
+    /** The extra turns this player has waiting to be taken (the bottom of the stack is the normal turn, not an extra one). */
+    public int getExtraTurnsBanked(final Player p) {
+        int count = 0;
+        for (int i = 1; i < extraTurns.size(); i++) {
+            if (extraTurns.get(i).getPlayer().equals(p)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private void updateExtraTurnsBanked() {
+        for (final Player p : game.getPlayers()) {
+            p.getView().setExtraTurnsBanked(getExtraTurnsBanked(p));
+        }
+    }
+
     public int getExtraTurnForPlayer(final Player p) {
         if (this.extraTurns.isEmpty() || this.extraTurns.size() < 2) {
             return 0;

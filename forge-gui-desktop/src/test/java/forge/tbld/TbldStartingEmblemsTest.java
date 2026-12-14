@@ -217,6 +217,25 @@ public class TbldStartingEmblemsTest extends AITest {
     }
 
     @Test
+    public void bankedExtraTurnsAreCountedForTheClientMarker() {
+        final Game game = game(2);
+        final Player one = game.getPlayers().get(0);
+        final Player two = game.getPlayers().get(1);
+        fillLibrary(one, 10);
+        fillLibrary(two, 10);
+        AssertJUnit.assertEquals(0, one.getView().getExtraTurnsBanked());
+        game.getPhaseHandler().addExtraTurn(one);
+        game.getPhaseHandler().addExtraTurn(one);
+        AssertJUnit.assertEquals(2, one.getView().getExtraTurnsBanked());
+        AssertJUnit.assertEquals(0, two.getView().getExtraTurnsBanked());
+        final int turn = game.getPhaseHandler().getTurn();
+        do {
+            game.getPhaseHandler().mainLoopStep();
+        } while (!game.isGameOver() && game.getPhaseHandler().getTurn() == turn);
+        AssertJUnit.assertEquals("one extra turn was taken", 1, one.getView().getExtraTurnsBanked());
+    }
+
+    @Test
     public void playerFourCountersASpellAndCantBeCountered() {
         final Game game = game(2);
         final Player one = game.getPlayers().get(0);

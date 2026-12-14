@@ -2638,6 +2638,9 @@ public final class BrowserSeat implements IRemote {
                     p.add("counters", counters);
                 }
                 p.addProperty("library", size(pv.getCards(ZoneType.Library)));
+                if (pv.getExtraTurnsBanked() > 0) {
+                    p.addProperty("extraTurns", pv.getExtraTurnsBanked());
+                }
                 // The top card of the library, when this player may see it (played with the top card revealed, a look at it)
                 final Collection<CardView> libraryCards = pv.getCards(ZoneType.Library);
                 if (me != null && libraryCards != null && !libraryCards.isEmpty()) {

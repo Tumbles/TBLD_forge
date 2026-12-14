@@ -222,6 +222,14 @@ public class PlayerView extends GameEntityView {
         set(TrackableProperty.IsExtraTurn, val);
     }
 
+    /** How many extra turns this player has waiting to be taken. */
+    public int getExtraTurnsBanked() {
+        return get(TrackableProperty.ExtraTurnsBanked);
+    }
+    public void setExtraTurnsBanked(final int val) {
+        set(TrackableProperty.ExtraTurnsBanked, val);
+    }
+
     public int getExtraTurnCount() {
         return get(TrackableProperty.ExtraTurnCount);
     }
