@@ -1190,7 +1190,19 @@ public final class BrowserSeat implements IRemote {
             }
             return;
         }
+        // A settings message waiting here was written when it was sent, and newer settings may have been applied since (the
+        // view opened before the browser sent its settings, which then came while the mulligan was asked): applying the old
+        // copy turned auto-pass off and hold priority on (Brett, 2026-12-14). Every waiting settings message becomes the
+        // player's settings as they are now, applied once.
+        boolean prefsApplied = false;
         for (String op; (op = pendingSettings.poll()) != null; ) {
+            if (isPrefsOp(op)) {
+                if (prefsApplied) {
+                    continue;
+                }
+                prefsApplied = true;
+                op = prefsOp();
+            }
             final String o = op;
             r.record("set", seatIndex, o, null);
             runLogged(() -> runOp(o));
@@ -1225,6 +1237,15 @@ public final class BrowserSeat implements IRemote {
      */
     private record Prefs(boolean autoPass, boolean countsMana, boolean hold, boolean autoStack, Set<PhaseType> own, Set<PhaseType> opponent) { }
     private volatile Prefs applied = new Prefs(false, false, true, true, null, null);
+
+    private static boolean isPrefsOp(final String op) {
+        try {
+            final JsonObject msg = com.google.gson.JsonParser.parseString(op).getAsJsonObject();
+            return msg.has("t") && "prefs".equals(msg.get("t").getAsString());
+        } catch (final RuntimeException e) {
+            return false;
+        }
+    }
 
     /** The player's settings as they are now, as a message for {@link #runOp}. */
     private String prefsOp() {
