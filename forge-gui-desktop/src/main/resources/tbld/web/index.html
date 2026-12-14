@@ -193,6 +193,8 @@
   /* A permanent with cards exiled with it (Lazav's): they are shown small, stacked behind it and peeking out at its side, each one
      larger and in full on hover. The permanent is raised above its neighbours so they don't cover the stack. */
   .card.has-exiled { isolation: isolate; z-index: 6; }
+  /* The room the small cards take beside it is kept free (--exn of them), so a neighbour never covers them, whatever it holds itself */
+  .card.has-exiled { margin-right: calc(var(--bf-h) * (.44 * (.716 + (var(--exn) - 1) * .406) - .02)); }
   .exiled-with { position: absolute; left: calc(100% - var(--bf-h) * .04); top: calc(var(--bf-h) * .05); z-index: -1; display: flex;
     --ch: calc(var(--bf-h) * .44); }
   .exiled-with { pointer-events: auto; }
