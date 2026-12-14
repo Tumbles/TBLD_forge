@@ -1,5 +1,5 @@
 Name:Phantom Carriage
-ManaCost:3 U U
+ManaCost:2 U U
 Types:Flash Creature Spirit
 PT:4/4
 K:Flying
