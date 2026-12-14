@@ -238,6 +238,19 @@ public class TbldKnownHandCardsTest extends TbldCardTest {
         AssertJUnit.assertEquals("the other player's seat agrees", List.of("1:Sightless Ghoul"), known());
     }
 
+    /** Brett, 2026-12-14: a card he saw on top of his own library (scan) and then drew had the "opponent knows" eye. */
+    @Test(timeOut = 60000)
+    public void aCardSeenOnlyInYourOwnLibraryIsNotMarkedKnownWhenDrawn() {
+        newGame();
+        library(me, "Sightless Ghoul");
+        watchBothHands();
+        final Card top = me.getCardsIn(ZoneType.Library).getFirst();
+        ownerSeat.getGui().reveal("Top of library", List.of(top.getView()));
+        me.drawCard();
+        AssertJUnit.assertEquals(List.of(), ownKnown());
+        AssertJUnit.assertEquals("the other player doesn't know it either", List.of(), known());
+    }
+
     /** Reveals the top card of {@code me}'s library to {@code opp}'s seat; it shows face up on the library, with no popup. */
     private void showTopOfLibrary() {
         final Card top = me.getCardsIn(ZoneType.Library).getFirst();

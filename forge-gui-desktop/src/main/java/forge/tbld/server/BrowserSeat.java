@@ -741,7 +741,11 @@ public final class BrowserSeat implements IRemote {
                     final int id = move.card().getId();
                     final ZoneType from = move.from() == null ? null : move.from().zoneType();
                     final ZoneType to = move.to() == null ? null : move.to().zoneType();
-                    final boolean seen = isPublic(from, move.card()) || from == ZoneType.Library && seenInLibrary.containsKey(id);
+                    // A card this player saw in their own library (a scan, a scry) is known only to them: drawing it doesn't
+                    // make it known to anyone else (Brett, 2026-12-14, Myr Galvanizer marked with the eye after a scan)
+                    final Integer libraryOwner = seenInLibrary.get(id);
+                    final boolean seenInOthersLibrary = libraryOwner != null && (player == null || libraryOwner != player.getId());
+                    final boolean seen = isPublic(from, move.card()) || from == ZoneType.Library && seenInOthersLibrary;
                     if (to == ZoneType.Hand && seen) {
                         enteredHandSeen.add(id);
                     } else {
