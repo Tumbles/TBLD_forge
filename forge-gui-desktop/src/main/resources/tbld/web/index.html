@@ -621,7 +621,7 @@
       </div>
       <div class="set-row">
         <button class="btn" id="yields" disabled title="Stop passing priority automatically for every triggered ability you set to Always yield.">Cancel always yields</button>
-        <button class="btn" id="confirm-key" title="The key or mouse button that presses OK / pass priority. Click, then press the key or mouse button you want (not left click). Escape cancels.">Confirm: spacebar</button>
+        <button class="btn" id="confirm-key" title="The key or mouse button that presses OK / pass priority. Click, then press the key or mouse button you want (not left click). Escape cancels.">Confirm: right click</button>
       </div>
       <div class="set-row" id="concede-row" style="display: none"><button class="btn" id="concede" title="Lose this game now">Concede game</button> <button class="btn" id="concede-match" title="Forfeit the whole match">Concede match</button></div>
     </div>
@@ -1373,10 +1373,10 @@ function isTyping(e) {
   const t = e.target;
   return t && ((t.tagName === "INPUT" && t.type !== "checkbox") || t.tagName === "TEXTAREA" || t.isContentEditable);
 }
-// The confirm key or mouse button (Brett, 2026-12-14): the space bar by default, set from the settings panel and
+// The confirm key or mouse button (Brett, 2026-12-14): right click by default, set from the settings panel and
 // remembered per seat. A mouse button is never the left one; if it is the right one, the context menu is off.
 const confirmKeyKey = "tbld.confirmKey.seat" + seat;
-let confirmBind = { type: "key", key: " " };
+let confirmBind = { type: "mouse", button: 2 };
 try { const b = JSON.parse(localStorage.getItem(confirmKeyKey)); if (b && (b.type === "key" || (b.type === "mouse" && b.button > 0))) confirmBind = b; } catch (e) {}
 const confirmBtn = document.getElementById("confirm-key");
 const MOUSE_NAMES = { 1: "middle click", 2: "right click", 3: "back button", 4: "forward button" };
