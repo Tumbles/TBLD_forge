@@ -4416,11 +4416,14 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
                 || yieldController.isAutoPassingNoActions(getLocalPlayerView()));
     }
 
-    /** TBLD: mana in the player's pool counts as a stop in the current step, on either player's turn, over every auto-pass,
+    /** TBLD: mana in the pool (or Hold priority on, with an empty stack) counts as a stop in the current step, on either player's turn, over every auto-pass,
      *  yield and skipped phase, so floating mana is never passed away unseen. The pool empties between steps. */
     public boolean holdsFloatingMana() {
         final forge.game.player.Player p = player;
-        return p != null && !p.getManaPool().isEmpty();
+        if (p == null) return false;
+        if (!p.getManaPool().isEmpty()) return true;
+        // Hold priority on: the same stop while the stack is empty
+        return yieldController.getBoolPref(FPref.YIELD_HOLD_PRIORITY) && getGame().getStack().isEmpty();
     }
 
     /** An auto-yielded ability on top of the stack, or a phase set to be skipped with the stack empty.

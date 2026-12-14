@@ -22,6 +22,7 @@ public class TbldFloatingManaStopTest extends AITest {
         final Game game = initAndCreateGame();
         final Player me = game.getPlayers().get(1);
         final PlayerControllerHuman person = new PlayerControllerHuman(game, me, me.getLobbyPlayer());
+        person.getYieldController().setPref(forge.localinstance.properties.ForgePreferences.FPref.YIELD_HOLD_PRIORITY, "false");
         person.getYieldController().setAutoPassUntilEndOfTurn(true);
         AssertJUnit.assertTrue("yielding with an empty pool passes", person.mayAutoPass());
 
@@ -33,5 +34,17 @@ public class TbldFloatingManaStopTest extends AITest {
         me.getManaPool().clearPool(false);
         AssertJUnit.assertFalse(person.holdsFloatingMana());
         AssertJUnit.assertTrue("passing did not resume once the pool was empty", person.mayAutoPass());
+    }
+
+    @Test
+    public void holdPriorityStopsLikeFloatingMana() {
+        final Game game = initAndCreateGame();
+        final Player me = game.getPlayers().get(1);
+        final PlayerControllerHuman person = new PlayerControllerHuman(game, me, me.getLobbyPlayer());
+        person.getYieldController().setAutoPassUntilEndOfTurn(true);
+        person.getYieldController().setPref(forge.localinstance.properties.ForgePreferences.FPref.YIELD_HOLD_PRIORITY, "true");
+        AssertJUnit.assertFalse("a yield passed priority with Hold priority on", person.mayAutoPass());
+        person.getYieldController().setPref(forge.localinstance.properties.ForgePreferences.FPref.YIELD_HOLD_PRIORITY, "false");
+        AssertJUnit.assertTrue(person.mayAutoPass());
     }
 }
