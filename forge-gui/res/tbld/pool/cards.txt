@@ -14476,7 +14476,7 @@ color=UC
 tags=CHANGED NEW 2BRID
 
 [Phantom Carriage]
-cost=3UU
+cost=2UU
 type=Flash Creature - Spirit
 pt=4/4
 text=Flying\nThis can’t block creatures without flying.\nWhen this enters, search your library for a card and put it into your graveyard.
