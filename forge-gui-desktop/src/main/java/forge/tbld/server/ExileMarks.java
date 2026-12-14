@@ -188,6 +188,27 @@ final class ExileMarks {
         return null;
     }
 
+    /**
+     * The permanent in play that lets its controller play this card from the graveyard (Resurgent Dryad's lands), or null: the
+     * client shows the card small behind that permanent, as for Emrakul's exiled cards, so it can be clicked there.
+     */
+    static Card graveyardPlayHost(final Card card) {
+        if (card == null || card.getGame() == null || !card.isInZone(ZoneType.Graveyard)) {
+            return null;
+        }
+        for (final forge.game.staticability.StaticAbility sta : card.getMayPlay().keySet()) {
+            final Card source = inPlay(card, sta.getHostCard());
+            if (source != null) {
+                return source;
+            }
+            final Card behind = effectSourceInPlay(card, sta.getHostCard());
+            if (behind != null) {
+                return behind;
+            }
+        }
+        return null;
+    }
+
     private static Card inPlay(final Card card, final Card maybe) {
         final Card source = maybe == null ? null : card.getGame().findById(maybe.getId());
         return source != null && source.isInPlay() && !source.isEmblem() && !source.equals(card) ? source : null;

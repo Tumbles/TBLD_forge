@@ -2327,6 +2327,13 @@ public final class BrowserSeat implements IRemote {
             }
             addExiledWith(j, ExileMarks.host(found));
         }
+        // A card in the graveyard that a permanent lets its controller play (Resurgent Dryad's lands) is shown behind that permanent
+        if (cv.getZone() == ZoneType.Graveyard && getController() instanceof PlayerControllerHuman pch && pch.getGame() != null) {
+            final Card host = ExileMarks.graveyardPlayHost(pch.getGame().findById(cv.getId()));
+            if (host != null) {
+                j.addProperty("playableFrom", host.getId());
+            }
+        }
         j.addProperty("tapped", cv.isTapped());
         addEngineFacts(j, cv, me);
         j.addProperty("sick", cv.isSick());

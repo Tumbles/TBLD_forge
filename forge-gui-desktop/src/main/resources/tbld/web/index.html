@@ -785,6 +785,7 @@ function face(c, upright) {
 const COUNTER_SYMBOLS = { "Flying": "✈", "First Strike": "⚔", "Double Strike": "⚔⚔", "Deathtouch": "☠", "Decayed": "☣", "Exalted": "★",
   "Haste": "»", "Hexproof": "◈", "Indestructible": "▣", "Lifelink": "♥", "Menace": "⋔", "Reach": "⇑", "Shadow": "◐", "Trample": "≫",
   "Vigilance": "◉" };
+const COUNTER_LABELS = { "Finality": "FN" };
 /**
  * A counter chip: "3 +1/+1" and other names of up to four letters as text; everything else as a symbol
  * (the initials when there is none), with the full label on hover.
@@ -801,7 +802,7 @@ function counterChip(name, n) {
   else if (text) chip.textContent = count + name;
   else {
     chip.append(count);
-    chip.append(el("i", "", symbol || (words.length > 1 ? words[0][0] + words[1][0] : name.slice(0, 2)).toUpperCase()));
+    chip.append(el("i", "", COUNTER_LABELS[name] || symbol || (words.length > 1 ? words[0][0] + words[1][0] : name.slice(0, 2)).toUpperCase()));
   }
   chip.dataset.counter = name;
   chip.dataset.label = chip.title = n + " " + name + " counter" + (n > 1 ? "s" : "");
@@ -1757,6 +1758,11 @@ function render() {
         holders.set(m.holder, h);
       }
       holders.get(m.holder).exiledCards.push(c);
+    }
+    // A graveyard card a permanent lets you play (Resurgent Dryad's lands) is also shown small behind that permanent, clickable there
+    for (const c of p.graveyard || []) {
+      const host = c.playableFrom !== undefined ? byId.get(c.playableFrom) : null;
+      if (host) (host.exiledCards = host.exiledCards || []).push(c);
     }
     p.holders = [...holders.values()];
   }
