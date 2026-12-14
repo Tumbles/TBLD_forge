@@ -24,7 +24,7 @@ public class TbldDeckCards27Test extends TbldCardTest {
 
     /** The cards whose abilities this test plays. */
     public static final List<String> VERIFIED = List.of(
-            "Anulling Authority", "Arizoa Tender", "Breakbot", "Curse of Malware", "Darkened Learner", "Emphatic Beat",
+            "Anulling Authority", "Arizoa Tender", "Breakbot", "Curse of Malware", "Emphatic Beat",
             "Flying Crane Technique", "Homunculus Blade", "Ivory Pillar", "Wipe Away");
 
     private static final CounterType VIRUS = CounterType.getType("VIRUS");
@@ -97,27 +97,6 @@ public class TbldDeckCards27Test extends TbldCardTest {
 
         playUntil(opp, PhaseType.MAIN2);
         AssertJUnit.assertEquals("only at your own combat", 1, tokens(me).size());
-    }
-
-    @Test
-    public void testDarkenedLearner() {
-        newGame();
-        final Card c = enter("Darkened Learner", me);
-        AssertJUnit.assertTrue(c.hasKeyword(Keyword.MENACE));
-        playUntil(opp, PhaseType.UPKEEP);
-        AssertJUnit.assertEquals("not lucid: no draw", 0, count(me, ZoneType.Hand));
-        AssertJUnit.assertEquals(20, me.getLife());
-
-        newGame();
-        enter("Darkened Learner", me);
-        playUntil(me, PhaseType.MAIN2);
-        final Card shown = hand("Woolly Thoctar", me);
-        game.getAction().reveal(new CardCollection(shown), me); // a reveal from anywhere
-        playUntil(opp, PhaseType.UPKEEP);
-        AssertJUnit.assertEquals("lucid: drew a card", 2, count(me, ZoneType.Hand));
-        AssertJUnit.assertEquals("and lost 1 life", 19, me.getLife());
-        playUntil(me, PhaseType.UPKEEP);
-        AssertJUnit.assertEquals("not at the opponent's end step", 1, count(opp, ZoneType.Hand));
     }
 
     // ---------------------------------------------------------------- amp it up

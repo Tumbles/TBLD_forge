@@ -2421,7 +2421,6 @@ Type=Custom_Set
 2462 R Arizoa Tender
 2463 R Breakbot
 2464 R Curse of Malware
-2465 R Darkened Learner
 2466 R Emphatic Beat
 2467 U Flying Crane Technique
 2468 R Homunculus Blade

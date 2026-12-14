@@ -1394,7 +1394,7 @@ public class TbldDeckCards3Test extends TbldCardTest {
         AssertJUnit.assertEquals("under my control", me, current(dead).getController());
         AssertJUnit.assertEquals("with a +1/+1 counter", 1, p1p1(current(dead)));
         playUntil(me, PhaseType.END_OF_TURN);
-        AssertJUnit.assertEquals("at my end step, lose 2 life", 18, me.getLife());
+        AssertJUnit.assertEquals("at my end step, lose 1 life", 19, me.getLife());
     }
 
     @Test

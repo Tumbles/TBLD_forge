@@ -340,15 +340,15 @@ public class TbldDeckCards30Test extends TbldCardTest {
         cast(me, alternative(mox, SpellAbility::isForetold), null);
         AssertJUnit.assertTrue("cast from exile for 0", in(mox, ZoneType.Battlefield));
         AssertJUnit.assertEquals(0, tapped(me));
-        // mana abilities of the opponents' lands
-        AssertJUnit.assertTrue(current(mox).getManaAbilities().isEmpty());
+        // one mana ability: a color a land an opponent controls could produce
+        AssertJUnit.assertEquals(1, current(mox).getManaAbilities().size());
         lands("Forest", 1, opp);
         lands("Island", 1, me);
         resolve();
-        mana(current(mox), "{G}");
-        AssertJUnit.assertEquals(1, pool(me, (byte) ManaAtom.GREEN));
+        mana(current(mox), null);
+        AssertJUnit.assertEquals("green, from the opponent's Forest", 1, pool(me, (byte) ManaAtom.GREEN));
+        AssertJUnit.assertEquals("not blue from my own Island", 0, pool(me, (byte) ManaAtom.BLUE));
         AssertJUnit.assertTrue(current(mox).isTapped());
-        AssertJUnit.assertTrue("not my own lands'", current(mox).getManaAbilities().stream().noneMatch(m -> m.getDescription().contains("{U}")));
     }
 
     @Test

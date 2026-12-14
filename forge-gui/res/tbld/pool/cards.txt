@@ -3386,7 +3386,7 @@ tags=REANIMATE 2BRID
 [Corpsebind]
 cost=1B
 type=Enchantment
-text=When this enters, if it’s in play, put target creature card from a graveyard into play under your control with a +1/+1 counter. When this leaves play, sacrifice that creature. When that creature leaves play, sacrifice this.\nAt your end step, lose 2 life.
+text=When this enters, if it’s in play, put target creature card from a graveyard into play under your control with a +1/+1 counter. When this leaves play, sacrifice that creature. When that creature leaves play, sacrifice this.\nAt your end step, lose 1 life.
 rarity=Rare
 color=B
 tags=CHANGED NEW PLUSCOUNTER REANIMATE
@@ -3894,14 +3894,6 @@ text=1, Sacrifice a creature: Exile the top card of your library. You may play t
 rarity=Common
 color=R
 tags=GOBLIN SACOUTLET
-
-[Darkened Learner]
-cost=1B
-type=Creature - Elemental Horror
-pt=2/1
-text=Menace (This can't be blocked except by two or more creatures.)\nAt your end step, if you're lucid, draw a card and lose 1 life. (You're lucid as long as an effect caused you to look at a card from your library or reveal a card from anywhere this turn.)
-rarity=Rare
-color=B
 
 [Darksteel Forge]
 cost=9
@@ -13000,7 +12992,7 @@ tags=CHANGED NEW RAMP
 [Mox Crystal]
 cost=0
 type=Legendary Artifact
-text=You can’t cast this from your hand.\nThis has all mana abilities of lands your opponents control.\nForetell 0 (During your turn, you may pay 2 and exile this from your hand face down. Cast it on a later turn for its foretell cost.)
+text=You can’t cast this from your hand.\nT: Add one mana of any color that a land an opponent controls could produce.\nForetell 0 (During your turn, you may pay 2 and exile this from your hand face down. Cast it on a later turn for its foretell cost.)
 rarity=Rare
 color=C
 tags=CHANGED NEW RAMP

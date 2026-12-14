@@ -317,7 +317,7 @@ TBLD Burning-Tree Bloodcrow.jpg	CUSTOM/TBLD Burning-Tree Bloodcrow.png	853d85b6d
 TBLD Bustling Port.jpg	Next Patch - Backup/TBLD Bustling Port.png	e83dcae05bc44816/jpeg90-375
 TBLD Busy Boughs.jpg	CUSTOM/TBLD Busy Boughs.png	307ba0197b41f542/jpeg90-375
 TBLD Butcher of the Horde.jpg	CUSTOM/TBLD Butcher of the Horde.png	ce215c92833c9370/jpeg90-375
-TBLD Butchers Due.jpg	CUSTOM/TBLD Butchers Due.png	1b6dda3deb794911/jpeg90-375
+TBLD Butchers Due.jpg	Pictures/TBLD Butchers Due.png	b08030ae5b38fdda/jpeg90-375
 TBLD Cabal Therapist.jpg	CUSTOM/TBLD Cabal Therapist.png	f331a80f3bc87816/jpeg90-375
 TBLD Cackling Corsair.jpg	Next Patch - Backup/TBLD Cackling Corsair.png	7026b0e7dce0186e/jpeg90-375
 TBLD Cackling Toady.jpg	CUSTOM/TBLD Cackling Toady.png	1329657d22c803c7/jpeg90-375
@@ -462,7 +462,7 @@ TBLD Coral Barrens.jpg	Next Patch - Backup/TBLD Coral Barrens.png	24901d32ae402b
 TBLD Core Zealot.jpg	Next Patch - Backup/TBLD Core Zealot.png	406a7d75b7a5a04b/jpeg90-375
 TBLD Coretapper.jpg	CUSTOM/TBLD Coretapper.png	9e7592f20173a4f6/jpeg90-375
 TBLD Corpse Enlistment.jpg	CUSTOM/TBLD Corpse Enlistment.png	2d22e54638171850/jpeg90-375
-TBLD Corpsebind.jpg	Next Patch - Backup/TBLD Corpsebind.png	ddff0ca27ddb89eb/jpeg90-375
+TBLD Corpsebind.jpg	Pictures/TBLD Corpsebind.png	5bffe3ab80407f95/jpeg90-375
 TBLD Corpsejack Menace.jpg	CUSTOM/TBLD Corpsejack Menace.png	0a5d69d73ae8e01a/jpeg90-375
 TBLD Corpseyard Howler.jpg	CUSTOM/TBLD Corpseyard Howler.png	bf4d1f1fdf5c9814/jpeg90-375
 TBLD Corpus Manipulator.jpg	Next Patch - Backup/TBLD Corpus Manipulator.png	fce2605f134b3ec0/jpeg90-375
@@ -532,7 +532,6 @@ TBLD Dakra Sea Seer.jpg	CUSTOM/TBLD Dakra Sea Seer.png	326ee3921fe2d4ad/jpeg90-3
 TBLD Damnable Pact.jpg	Pictures/TBLD Damnable Pact.png	6df9e0a8d4625214/jpeg90-375
 TBLD Dark Deal.jpg	Pictures/TBLD Dark Deal.png	23333ae32ffc556a/jpeg90-375
 TBLD Dark-Dweller Oracle.jpg	CUSTOM/TBLD Dark-Dweller Oracle.png	66f3042fd33a5687/jpeg90-375
-TBLD Darkened Learner.jpg	CUSTOM/TBLD Darkened Learner.png	13076d2c1bb6f837/jpeg90-375
 TBLD Darksteel Forge.jpg	CUSTOM/TBLD Darksteel Forge.png	da1b357bd0c6d854/jpeg90-375
 TBLD Darksteel Ingot.jpg	Next Patch - Backup/TBLD Darksteel Ingot.png	576b6477ecf43463/jpeg90-375
 TBLD Darksteel Juggernaut.jpg	CUSTOM/TBLD Darksteel Juggernaut.png	e26328bb11e6824e/jpeg90-375
@@ -1854,7 +1853,7 @@ TBLD Mountain80.jpg	Next Patch - Backup/TBLD Mountain80.png	f828c55c343b605a/jpe
 TBLD Mountain9.jpg	CUSTOM/TBLD Mountain9.png	19e3919b5ad379a6/jpeg90-375
 TBLD Mox Amber.jpg	Next Patch - Backup/TBLD Mox Amber.png	e66905b38c17dfae/jpeg90-375
 TBLD Mox Bismuth.jpg	Next Patch - Backup/TBLD Mox Bismuth.png	6107c559bb1af197/jpeg90-375
-TBLD Mox Crystal.jpg	Next Patch - Backup/TBLD Mox Crystal.png	35e2d509df74655e/jpeg90-375
+TBLD Mox Crystal.jpg	Pictures/TBLD Mox Crystal.png	5b4a82f46024b6e9/jpeg90-375
 TBLD Mox Lazotep.jpg	Pictures/TBLD Mox Lazotep.png	1b2e608ad4b252ac/jpeg90-375
 TBLD Mox Pyrite.jpg	Next Patch - Backup/TBLD Mox Pyrite.png	e6c973ab4cb9581b/jpeg90-375
 TBLD Mox Tantalite.jpg	Next Patch - Backup/TBLD Mox Tantalite.png	86d73d28c288dc24/jpeg90-375

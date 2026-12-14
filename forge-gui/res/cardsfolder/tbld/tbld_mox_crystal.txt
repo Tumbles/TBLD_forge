@@ -2,6 +2,6 @@ Name:Mox Crystal
 ManaCost:0
 Types:Legendary Artifact
 S:Mode$ CantBeCast | ValidCard$ Card.Self | Origin$ Hand | EffectZone$ All | Description$ You can't cast this from your hand.
-S:Mode$ Continuous | Affected$ Card.Self | GainsAbilitiesOf$ Land.OppCtrl | GainsValidAbilities$ Activated.ManaAbility | Description$ This has all mana abilities of lands your opponents control.
+A:AB$ ManaReflected | Cost$ T | ColorOrType$ Color | Valid$ Land.OppCtrl | ReflectProperty$ Produce | SpellDescription$ Add one mana of any color that a land an opponent controls could produce.
 K:Foretell:0
-Oracle:You can’t cast this from your hand.\nThis has all mana abilities of lands your opponents control.\nForetell 0 (During your turn, you may pay 2 and exile this from your hand face down. Cast it on a later turn for its foretell cost.)
+Oracle:You can’t cast this from your hand.\nT: Add one mana of any color that a land an opponent controls could produce.\nForetell 0 (During your turn, you may pay 2 and exile this from your hand face down. Cast it on a later turn for its foretell cost.)

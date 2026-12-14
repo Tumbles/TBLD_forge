@@ -272,6 +272,34 @@
    "oldName": "Mana Cylix",
    "patch": 20,
    "at": "2026-12-14T06:34:29.238Z"
+  },
+  {
+   "kind": "remove",
+   "name": "Darkened Learner",
+   "oldName": "Darkened Learner",
+   "patch": 21,
+   "at": "2026-12-14T19:44:04.276Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Mox Crystal",
+   "oldName": "Mox Crystal",
+   "patch": 21,
+   "at": "2026-12-14T19:44:04.276Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Butchers Due",
+   "oldName": "Butchers Due",
+   "patch": 21,
+   "at": "2026-12-14T19:44:04.276Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Corpsebind",
+   "oldName": "Corpsebind",
+   "patch": 21,
+   "at": "2026-12-14T19:44:04.276Z"
   }
  ]
 }
