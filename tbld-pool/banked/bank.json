@@ -265,6 +265,13 @@
    "oldName": "Kheru Temple",
    "patch": 19,
    "at": "2026-12-14T05:15:07.830Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Mana Cylix",
+   "oldName": "Mana Cylix",
+   "patch": 20,
+   "at": "2026-12-14T06:34:29.238Z"
   }
  ]
 }

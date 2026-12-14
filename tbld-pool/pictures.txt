@@ -1624,7 +1624,7 @@ TBLD Makindi Chieftain.jpg	CUSTOM/TBLD Makindi Chieftain.png	530fd8b6206f4879/jp
 TBLD Malignant Pact.jpg	CUSTOM/TBLD Malignant Pact.png	87f9d37f6c902c14/jpeg90-375
 TBLD Mammoth Growth.jpg	CUSTOM/TBLD Mammoth Growth.png	5efa5e3891960c03/jpeg90-375
 TBLD Mammoth Umbra.jpg	CUSTOM/TBLD Mammoth Umbra.png	3aa99de5bdc1851a/jpeg90-375
-TBLD Mana Cylix.jpg	Next Patch - Backup/TBLD Mana Cylix.png	d691a2fe0c398926/jpeg90-375
+TBLD Mana Cylix.jpg	Pictures/TBLD Mana Cylix.png	bdfa59abdc521147/jpeg90-375
 TBLD Mana Flare.jpg	CUSTOM/TBLD Mana Flare.png	b7f08fc3e7a91db3/jpeg90-375
 TBLD Mana Leak.jpg	Next Patch - Backup/TBLD Mana Leak.png	7da2d66078d066ef/jpeg90-375
 TBLD Mana Rite.jpg	CUSTOM/TBLD Mana Rite.png	9c1992171e225ee5/jpeg90-375
