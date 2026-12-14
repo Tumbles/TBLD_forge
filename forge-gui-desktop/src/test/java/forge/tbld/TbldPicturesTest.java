@@ -55,6 +55,18 @@ public class TbldPicturesTest extends AITest {
         }
     }
 
+    @Test
+    public void aStrayPictureOfAnotherKindIsNotShown() throws Exception {
+        // The website shows "TBLD Mountain37.jpg"; a leftover .png of the same name (old art) must not replace it in games
+        final java.nio.file.Path stray = TbldPictures.file("TBLD Mountain37.jpg").resolveSibling("TBLD Mountain37.png");
+        Files.write(stray, new byte[] {1});
+        try {
+            AssertJUnit.assertEquals("/pics/TBLD%20Mountain37.jpg", TbldPictures.urlFor("Mountain", 37));
+        } finally {
+            Files.delete(stray);
+        }
+    }
+
     private static HttpResponse<byte[]> get(final HttpClient http, final int port, final String path) throws Exception {
         return http.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + path)).build(),
                 HttpResponse.BodyHandlers.ofByteArray());

@@ -41,17 +41,18 @@ public final class TbldPictures {
 
     /**
      * The URL of the picture of a TBLD card's version {@code artIndex}: its own file if it has one,
-     * otherwise the card's file without a number. Null if there is neither.
+     * otherwise the card's file without a number. Null if there is neither. Only the ".jpg" file is
+     * used: it is the file the website imports and shows, so the game shows the same picture. Another
+     * file of the same name (stray "TBLD Mountain37.png" copies on the server showed old art in games,
+     * Brett 2026-12-13) is never used in its place.
      */
     public static String urlFor(final String name, final int artIndex) {
         final String base0 = "TBLD " + name.replace(" // ", "_");
         final List<String> bases = artIndex > 0 ? List.of(base0 + artIndex, base0) : List.of(base0);
         for (final String base : bases) {
-            for (final String ext : EXTENSIONS) {
-                final String fileName = base + ext;
-                if (file(fileName) != null) {
-                    return URL_PREFIX + URLEncoder.encode(fileName, StandardCharsets.UTF_8).replace("+", "%20");
-                }
+            final String fileName = base + ".jpg";
+            if (file(fileName) != null) {
+                return URL_PREFIX + URLEncoder.encode(fileName, StandardCharsets.UTF_8).replace("+", "%20");
             }
         }
         return null;
