@@ -220,7 +220,7 @@ public class TbldChoicePromptsTest extends AITest {
         AssertJUnit.assertFalse("the floating mana paid the cost by itself", cost.isPaid());
         AssertJUnit.assertEquals("floating mana was spent", 5, me.getManaPool().totalMana());
 
-        // A cost without Phyrexian mana is still paid from the pool at once
+        // Nor on any other cost (Brett, 2026-12-14): floating mana waits for a click
         final Card thoctar = addCardToZone("Woolly Thoctar", me, ZoneType.Hand);
         me.getManaPool().clearPool(false);
         for (final byte c : new byte[] { (byte) ManaAtom.RED, (byte) ManaAtom.GREEN, (byte) ManaAtom.WHITE }) {
@@ -230,6 +230,7 @@ public class TbldChoicePromptsTest extends AITest {
         cast2.setActivatingPlayer(me);
         final ManaCostBeingPaid cost2 = new ManaCostBeingPaid(thoctar.getManaCost());
         new InputPayManaOfCostPayment(controller, cost2, cast2, me, null, false);
-        AssertJUnit.assertTrue("Woolly Thoctar's cost wasn't paid from the pool", cost2.isPaid());
+        AssertJUnit.assertFalse("Woolly Thoctar's cost was paid from the pool by itself", cost2.isPaid());
+        AssertJUnit.assertEquals(3, me.getManaPool().totalMana());
     }
 }

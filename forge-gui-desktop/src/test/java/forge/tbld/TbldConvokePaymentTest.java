@@ -87,6 +87,50 @@ public class TbldConvokePaymentTest extends AITest {
         AssertJUnit.assertEquals(2, person.getCardsIn(ZoneType.Battlefield).stream().filter(c -> c.isLand() && c.isTapped()).count());
     }
 
+    /**
+     * Brett, 2026-12-14 (the sixth report): casting Conclave Stone-Seeder with GGGG floating and creatures out spent the pool by
+     * itself. Floating mana waits for a click: the prompt opens with the pool untouched, and a pool click pays.
+     */
+    @Test(timeOut = 60000)
+    public void floatingManaWaitsForAClick() throws Exception {
+        initAndCreateGame();
+        final List<RegisteredPlayer> players = Lists.newArrayList(
+                new RegisteredPlayer(new Deck()).setPlayer(new LobbyPlayerHuman("person")),
+                new RegisteredPlayer(new Deck()).setPlayer(new LobbyPlayerAi("ai", null)));
+        final GameRules rules = new GameRules(GameType.Constructed);
+        final Game game = new Game(players, rules, new Match(rules, players, "Test"));
+        game.setAge(GameStage.Play);
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN1, game.getPlayers().get(0));
+        game.getPhaseHandler().onStackResolved();
+        final Player person = game.getPlayers().get(0);
+        final PlayerControllerHuman controller = (PlayerControllerHuman) person.getController();
+        controller.setGui((IGuiGame) Proxy.newProxyInstance(IGuiGame.class.getClassLoader(), new Class<?>[] { IGuiGame.class }, (proxy, method, args) -> {
+            final Class<?> type = method.getReturnType();
+            return type == boolean.class ? false : type == int.class ? 0 : null;
+        }));
+        controller.getYieldController().setPref(FPref.YIELD_TAP_TO_PAY_WHILE_PAYING, "true");
+
+        addCardToZone("Woolly Thoctar", person, ZoneType.Battlefield);
+        addCardToZone("Woolly Thoctar", person, ZoneType.Battlefield);
+        final Card seeder = addCardToZone("Conclave Stone-Seeder", person, ZoneType.Hand);
+        for (int i = 0; i < 4; i++) {
+            person.getManaPool().addMana(new forge.game.mana.Mana((byte) forge.card.mana.ManaAtom.GREEN, seeder, null, person));
+        }
+        final SpellAbility cast = seeder.getFirstSpellAbility();
+        cast.setActivatingPlayer(person);
+        final ManaCostBeingPaid cost = new ManaCostBeingPaid(seeder.getManaCost());
+        final InputPayManaOfCostPayment pay = new InputPayManaOfCostPayment(controller, cost, cast, person, null, false);
+        pay.showMessageInitial();
+        SwingUtilities.invokeAndWait(() -> { });
+        AssertJUnit.assertFalse("the floating mana paid the cost by itself", cost.isPaid());
+        AssertJUnit.assertEquals("floating mana was spent without a click", 4, person.getManaPool().totalMana());
+
+        pay.useManaFromPool((byte) forge.card.mana.ManaAtom.GREEN);
+        AssertJUnit.assertEquals("a pool click pays one mana", 3, person.getManaPool().totalMana());
+        AssertJUnit.assertEquals(3, cost.getConvertedManaCost());
+        pay.selectButtonCancel();
+    }
+
     private static void waitFor(final java.util.function.BooleanSupplier done) throws Exception {
         final long deadline = System.currentTimeMillis() + 8000;
         while (!done.getAsBoolean() && System.currentTimeMillis() < deadline) {

@@ -58,9 +58,9 @@ public class TbldPriorityAndPaymentTest extends AITest {
             final String report = "\n" + bot1.summary() + "\n" + bot2.summary();
             AssertJUnit.assertTrue("errors: " + bot1.errors + bot2.errors + report, bot1.errors.isEmpty() && bot2.errors.isEmpty());
 
-            // Floating mana that covers the cost is spent without a payment prompt
+            // Floating mana that covers the cost still waits for the payment prompt (Brett, 2026-12-14)
             AssertJUnit.assertTrue("seat 1 never cast a spell with mana in its pool" + report, bot1.floatCasts >= 1);
-            AssertJUnit.assertEquals("seat 1 was asked to pay although its pool covered the cost" + report, 0, bot1.paymentPromptsAfterFloat);
+            AssertJUnit.assertTrue("seat 1 wasn't asked to pay with mana floating" + report, bot1.paymentPromptsAfterFloat >= 1);
 
             // The optional-cost question comes only when the player could pay for an optional cost
             for (final TbldBot b : List.of(bot1, bot2)) {

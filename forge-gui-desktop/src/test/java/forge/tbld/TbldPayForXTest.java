@@ -180,8 +180,8 @@ public class TbldPayForXTest extends AITest {
     }
 
     /**
-     * Floating mana that covers the cost of a spell is spent without asking, but not for a payment for an effect (extort, "you may
-     * pay"): mana that was already floating isn't spent unless the player pays (Brett, 2026-11-28).
+     * Floating mana isn't spent unless the player pays: not for a payment for an effect (extort, "you may pay"; Brett, 2026-11-28),
+     * and not for a spell either (Brett, 2026-12-14).
      */
     @Test(timeOut = 60000)
     public void floatingManaIsNotSpentOnAPaymentForAnEffect() throws Exception {
@@ -204,8 +204,8 @@ public class TbldPayForXTest extends AITest {
 
         final ManaCostBeingPaid forSpell = new ManaCostBeingPaid(forge.card.mana.ManaCost.get(1));
         final InputPayManaOfCostPayment spell = new InputPayManaOfCostPayment(controller, forSpell, sa, person, null, false);
-        AssertJUnit.assertTrue("floating mana that covers a spell's cost is still spent without asking", forSpell.isPaid());
-        AssertJUnit.assertEquals(0, person.getManaPool().totalMana());
+        AssertJUnit.assertFalse("floating mana that covers a spell's cost was spent without asking", forSpell.isPaid());
+        AssertJUnit.assertEquals(1, person.getManaPool().totalMana());
         spell.selectButtonCancel();
     }
 }
