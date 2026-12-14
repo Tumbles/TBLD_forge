@@ -1,0 +1,37 @@
+package forge.tbld;
+
+import forge.ai.AITest;
+import forge.card.mana.ManaAtom;
+import forge.game.Game;
+import forge.game.card.Card;
+import forge.game.mana.Mana;
+import forge.game.player.Player;
+import forge.game.zone.ZoneType;
+import forge.player.PlayerControllerHuman;
+import org.testng.AssertJUnit;
+import org.testng.annotations.Test;
+
+/**
+ * Mana in a player's pool is a stop in the current step: no auto-pass or yield skips the player's priority while it floats
+ * (Brett, 2026-12-14), and passing resumes once the pool is empty.
+ */
+public class TbldFloatingManaStopTest extends AITest {
+
+    @Test
+    public void floatingManaStopsAutoPass() {
+        final Game game = initAndCreateGame();
+        final Player me = game.getPlayers().get(1);
+        final PlayerControllerHuman person = new PlayerControllerHuman(game, me, me.getLobbyPlayer());
+        person.getYieldController().setAutoPassUntilEndOfTurn(true);
+        AssertJUnit.assertTrue("yielding with an empty pool passes", person.mayAutoPass());
+
+        final Card src = addCardToZone("Plains", me, ZoneType.Battlefield);
+        me.getManaPool().addMana(new Mana((byte) ManaAtom.WHITE, src, null, me));
+        AssertJUnit.assertTrue(person.holdsFloatingMana());
+        AssertJUnit.assertFalse("a yield passed priority with mana floating", person.mayAutoPass());
+
+        me.getManaPool().clearPool(false);
+        AssertJUnit.assertFalse(person.holdsFloatingMana());
+        AssertJUnit.assertTrue("passing did not resume once the pool was empty", person.mayAutoPass());
+    }
+}

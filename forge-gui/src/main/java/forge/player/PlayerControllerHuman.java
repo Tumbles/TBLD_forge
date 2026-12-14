@@ -4411,15 +4411,23 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
     /** True while the player is auto-passing. Deliberately does not cover a skipped phase or an auto-yielded
      *  stack top: {@link #autoPassCancel} runs every cleanup, and cleanup is a skipped phase for most players. */
     public boolean mayAutoPass() {
-        return !isMacroActive()
+        return !isMacroActive() && !holdsFloatingMana()
                 && (yieldController.shouldAutoYield()
                 || yieldController.isAutoPassingNoActions(getLocalPlayerView()));
+    }
+
+    /** TBLD: mana in the player's pool counts as a stop in the current step, on either player's turn, over every auto-pass,
+     *  yield and skipped phase, so floating mana is never passed away unseen. The pool empties between steps. */
+    public boolean holdsFloatingMana() {
+        final forge.game.player.Player p = player;
+        return p != null && !p.getManaPool().isEmpty();
     }
 
     /** An auto-yielded ability on top of the stack, or a phase set to be skipped with the stack empty.
      *  Reads the view, not the engine, because this also runs on network threads. */
     private boolean skipsPromptForStackOrPhase() {
         if (macros != null && macros.isReplaying()) return false;
+        if (holdsFloatingMana()) return false;
         final GameView gameView = getGui().getGameView();
         if (gameView == null) return false;
         final StackItemView top = gameView.peekStack();
