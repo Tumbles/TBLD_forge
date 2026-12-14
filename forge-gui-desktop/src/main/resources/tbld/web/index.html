@@ -455,13 +455,8 @@
     color: #b9a2ff; background: transparent; border: 1px solid rgba(170, 140, 255, .55); }
   .ayield:hover { background: rgba(170, 140, 255, .14); }
   .ayield.on { color: #120d22; background: #b9a2ff; border-color: #b9a2ff; font-weight: 700; }
-  #yields { display: none; flex-wrap: wrap; align-items: center; gap: 5px; }
-  #yields.some { display: flex; }
-  #yields .yl { color: var(--muted); margin-right: 2px; }
-  #yields .ychip { font: inherit; font-size: 11px; padding: 2px 4px 2px 8px; border-radius: 10px; cursor: pointer; color: var(--text);
-    background: rgba(150, 110, 255, .16); border: 1px solid rgba(170, 140, 255, .55); display: flex; align-items: center; gap: 4px; }
-  #yields .ychip .x { color: #b9a2ff; font-weight: 700; padding: 0 3px; }
-  #yields .ychip:hover .x { color: #fff; }
+  #settings .btn:disabled { opacity: .4; cursor: default; }
+  #confirm-key.capturing { border-color: var(--accent); color: var(--text); }
 
   /* ---- hover preview ---- */
   #preview { position: fixed; z-index: 100; pointer-events: none; display: none; width: min(300px, 26vw); }
@@ -624,7 +619,10 @@
           <input type="checkbox" id="sfx-on"> Sound</label>
         <input type="range" id="sfx-vol" min="0" max="100" step="5" title="Sound volume">
       </div>
-      <div class="set-row" id="yields"></div>
+      <div class="set-row">
+        <button class="btn" id="yields" disabled title="Stop passing priority automatically for every triggered ability you set to Always yield.">Cancel always yields</button>
+        <button class="btn" id="confirm-key" title="The key or mouse button that presses OK / pass priority. Click, then press the key or mouse button you want (not left click). Escape cancels.">Confirm: spacebar</button>
+      </div>
       <div class="set-row" id="concede-row" style="display: none"><button class="btn" id="concede" title="Lose this game now">Concede game</button> <button class="btn" id="concede-match" title="Forfeit the whole match">Concede match</button></div>
     </div>
   </aside>
@@ -1375,10 +1373,61 @@ function isTyping(e) {
   const t = e.target;
   return t && ((t.tagName === "INPUT" && t.type !== "checkbox") || t.tagName === "TEXTAREA" || t.isContentEditable);
 }
+// The confirm key or mouse button (Brett, 2026-12-14): the space bar by default, set from the settings panel and
+// remembered per seat. A mouse button is never the left one; if it is the right one, the context menu is off.
+const confirmKeyKey = "tbld.confirmKey.seat" + seat;
+let confirmBind = { type: "key", key: " " };
+try { const b = JSON.parse(localStorage.getItem(confirmKeyKey)); if (b && (b.type === "key" || (b.type === "mouse" && b.button > 0))) confirmBind = b; } catch (e) {}
+const confirmBtn = document.getElementById("confirm-key");
+const MOUSE_NAMES = { 1: "middle click", 2: "right click", 3: "back button", 4: "forward button" };
+function confirmName(b) {
+  if (b.type === "mouse") return MOUSE_NAMES[b.button] || "mouse button " + (b.button + 1);
+  return b.key === " " ? "spacebar" : b.key.length === 1 ? b.key.toUpperCase() : b.key;
+}
+function showConfirmBtn() { confirmBtn.textContent = "Confirm: " + confirmName(confirmBind); confirmBtn.classList.remove("capturing"); }
+showConfirmBtn();
+let capturingConfirm = false;
+function endCapture(bind) {
+  capturingConfirm = false;
+  if (bind) { confirmBind = bind; localStorage.setItem(confirmKeyKey, JSON.stringify(bind)); }
+  showConfirmBtn();
+  confirmBtn.blur();
+}
+confirmBtn.onclick = () => {
+  if (capturingConfirm) return;
+  capturingConfirm = true;
+  confirmBtn.textContent = "Press a key or mouse button...";
+  confirmBtn.classList.add("capturing");
+};
+function keyIsConfirm(e) { return confirmBind.type === "key" && (confirmBind.key === " " ? e.key === " " : e.key.toLowerCase() === confirmBind.key.toLowerCase()); }
+window.addEventListener("keydown", e => {
+  if (!capturingConfirm) return;
+  e.preventDefault(); e.stopPropagation();
+  if (["Shift", "Control", "Alt", "Meta", "AltGraph", "CapsLock", "OS"].includes(e.key)) return;
+  endCapture(e.key === "Escape" ? null : { type: "key", key: e.key });
+}, true);
+window.addEventListener("mousedown", e => {
+  if (capturingConfirm) {
+    if (e.target === confirmBtn) return;
+    e.preventDefault(); e.stopPropagation();
+    endCapture(e.button === 0 ? null : { type: "mouse", button: e.button });
+    return;
+  }
+  if (confirmBind.type === "mouse" && e.button === confirmBind.button && !isTyping(e)) { e.preventDefault(); confirmPress(); }
+}, true);
+for (const ev of ["mouseup", "auxclick"]) window.addEventListener(ev, e => {
+  if (e.button !== 0 && ((capturingConfirm && e.target !== confirmBtn) || (confirmBind.type === "mouse" && e.button === confirmBind.button))) e.preventDefault();
+}, true);
+window.addEventListener("contextmenu", e => {
+  if (capturingConfirm || (confirmBind.type === "mouse" && confirmBind.button === 2)) e.preventDefault();
+}, true);
 document.addEventListener("keydown", e => {
-  if (e.key !== " " || isTyping(e) || e.ctrlKey || e.altKey || e.metaKey) return;
+  if (!keyIsConfirm(e) || isTyping(e) || e.ctrlKey || e.altKey || e.metaKey) return;
   e.preventDefault();
   if (e.repeat) return;
+  confirmPress();
+});
+function confirmPress() {
   const dlg = document.getElementById("dialog");
   if (dlg.style.display === "block") {
     // A hidden popup is shown again first, so nothing is confirmed unseen
@@ -1390,9 +1439,9 @@ document.addEventListener("keydown", e => {
   if (document.getElementById("viewer").style.display === "block") return;
   const ok = document.querySelector("button.dbtn.primary");
   if (ok && !ok.disabled) ok.click();
-});
+}
 // A focused button would also be pressed by the space bar when the key comes up
-document.addEventListener("keyup", e => { if (e.key === " " && !isTyping(e)) e.preventDefault(); });
+document.addEventListener("keyup", e => { if ((e.key === " " || keyIsConfirm(e)) && !isTyping(e)) e.preventDefault(); });
 
 // ------------------------------------------------------------------ board
 
@@ -2371,19 +2420,11 @@ function setAlwaysYield(key, on, name, text) {
 }
 
 function renderYields() {
-  const box = document.getElementById("yields");
-  const list = state.alwaysYields || [];
-  box.classList.toggle("some", list.length > 0);
-  if (!list.length) { box.replaceChildren(); return; }
-  box.replaceChildren(el("span", "yl", "Always yield:"), ...list.map(y => {
-    const c = el("button", "ychip");
-    c.dataset.key = y.key;
-    c.title = (y.text || y.name) + "\nClick to stop yielding to it.";
-    c.append(el("span", "", y.name || "Ability"), el("span", "x", "×"));
-    c.onclick = () => setAlwaysYield(y.key, false);
-    return c;
-  }));
+  document.getElementById("yields").disabled = !(state.alwaysYields || []).length;
 }
+document.getElementById("yields").onclick = () => {
+  for (const y of [...(state.alwaysYields || [])]) setAlwaysYield(y.key, false);
+};
 
 function renderStack() {
   const st = document.getElementById("stack");
