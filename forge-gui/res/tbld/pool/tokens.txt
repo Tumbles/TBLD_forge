@@ -292,7 +292,7 @@ color=U
 related=Auroras Invitation
 
 [Damnable Pact]
-type=Flash Sorcery
+type=Sorcery
 text=Target player draws X cards and loses X life.
 color=B
 backface=1

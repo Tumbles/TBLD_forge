@@ -10347,11 +10347,11 @@ layout=double-faced
 back=Flameheart Werewolf
 
 [Kheru Temple]
-type=Land // Flash Sorcery
+type=Land // Sorcery
 text=When this enters, it doesn't untap during your next untap step.\nT: Add B.\n---\nTarget player draws X cards and loses X life.
 rarity=Uncommon
 color=B
-tags=CHANGED NEW UTILITY XCOST
+tags=CHANGED NEW SPLIT UTILITY XCOST
 layout=double-faced
 back=Damnable Pact
 

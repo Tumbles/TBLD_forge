@@ -258,6 +258,13 @@
    "name": "The Road Ahead",
    "patch": 18,
    "at": "2026-12-13T23:12:29.780Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Kheru Temple",
+   "oldName": "Kheru Temple",
+   "patch": 19,
+   "at": "2026-12-14T05:15:07.830Z"
   }
  ]
 }

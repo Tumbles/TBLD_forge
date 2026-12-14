@@ -529,7 +529,7 @@ TBLD Dack Greatest Thief in the Multiverse.jpg	CUSTOM/TBLD Dack Greatest Thief i
 TBLD Daggerdrome Imp.jpg	Pictures/TBLD Daggerdrome Imp.png	3d1dc06ef2899edb/jpeg90-375
 TBLD Dakra Isles.jpg	CUSTOM/TBLD Dakra Isles.png	84fc585215f43446/jpeg90-375
 TBLD Dakra Sea Seer.jpg	CUSTOM/TBLD Dakra Sea Seer.png	326ee3921fe2d4ad/jpeg90-375
-TBLD Damnable Pact.jpg	CUSTOM/TBLD Damnable Pact.png	aed207110f7ca04f/jpeg90-375
+TBLD Damnable Pact.jpg	Pictures/TBLD Damnable Pact.png	6df9e0a8d4625214/jpeg90-375
 TBLD Dark Deal.jpg	Pictures/TBLD Dark Deal.png	23333ae32ffc556a/jpeg90-375
 TBLD Dark-Dweller Oracle.jpg	CUSTOM/TBLD Dark-Dweller Oracle.png	66f3042fd33a5687/jpeg90-375
 TBLD Darkened Learner.jpg	CUSTOM/TBLD Darkened Learner.png	13076d2c1bb6f837/jpeg90-375
@@ -1480,7 +1480,7 @@ TBLD Karoo.jpg	CUSTOM/TBLD Karoo.png	f6644a2605662f86/jpeg90-375
 TBLD Kavu Climber.jpg	CUSTOM/TBLD Kavu Climber.png	51f5ac19b45419b6/jpeg90-375
 TBLD Keeper of Antiquities.jpg	CUSTOM/TBLD Keeper of Antiquities.png	b79f8ceeae62d060/jpeg90-375
 TBLD Kessig Forgemaster.jpg	CUSTOM/TBLD Kessig Forgemaster.png	4a649f603cb99f73/jpeg90-375
-TBLD Kheru Temple.jpg	CUSTOM/TBLD Kheru Temple.png	8efbd91ae37fbd89/jpeg90-375
+TBLD Kheru Temple.jpg	Pictures/TBLD Kheru Temple.png	79df94f784728c00/jpeg90-375
 TBLD Kiki-Jiki Mirror Breaker.jpg	CUSTOM/TBLD Kiki-Jiki Mirror Breaker.png	f10fb6f620a671f6/jpeg90-375
 TBLD Kiln Fiend.jpg	CUSTOM/TBLD Kiln Fiend.png	4de17d724fe486ea/jpeg90-375
 TBLD Kings Guard.jpg	CUSTOM/TBLD Kings Guard.png	0ee38cc2ef04d999/jpeg90-375
