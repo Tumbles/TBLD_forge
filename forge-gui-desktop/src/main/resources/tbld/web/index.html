@@ -722,16 +722,24 @@ function chosenRefs() { return (selection && selection.chosen) || []; }
 function chosenCardIds() { return new Set(chosenRefs().filter(o => o && o.card !== undefined).map(o => o.card)); }
 /** Cards the prompt asks you to choose (as opposed to cards you may cast or play). */
 function pickCardIds() { return new Set(selection ? selection.cards || [] : []); }
-/** The word shown on cards being chosen, taken from the prompt ("Discard a card" -> DISCARD). */
-function pickWord() {
-  const WORDS = ["discard", "exile", "sacrifice", "return", "reveal", "destroy", "tap", "untap", "put", "target", "attack", "block"];
-  // The prompt first; a bare "Select a card from your hand" falls back to what the ability says (Corroded Hollow: "exiles a card")
-  const stackText = document.querySelector(".stack-item .si-text");
-  for (const src of [document.getElementById("prompt"), document.getElementById("about"), stackText]) {
-    const t = ((src && src.textContent) || "").toLowerCase();
-    for (const w of WORDS) if (t.includes(w)) return w.toUpperCase();
-  }
+/**
+ * The word shown on cards being chosen. It comes only from the instruction itself ("Select a card to discard" -> DISCARD,
+ * "Sacrifice a creature" -> SACRIFICE), never from the ability's text, which names other actions too (Skittering Infestor's
+ * "return a land" also says "Sacrifice this: Add C."); when the instruction names no action, the word is CHOOSE (Brett, 2026-12-14).
+ */
+function pickWordFor(prompt, sourceName) {
+  const VERBS = "discard|exile|sacrifice|return|reveal|destroy|tap|untap|put|attack|block";
+  // Only the instruction's first line; targeting prompts may start with the source's name ("Return to Dust - Choose target ...")
+  let t = String(prompt || "").split("\n")[0].trim().toLowerCase();
+  const name = String(sourceName || "").toLowerCase();
+  if (name && t.startsWith(name + " - ")) t = t.slice(name.length + 3);
+  const m = t.match(new RegExp("\\bto (" + VERBS + ")\\b")) || t.match(new RegExp("^(" + VERBS + ")\\b"));
+  if (m) return m[1].toUpperCase();
+  if (/\btargets?\b/.test(t)) return "TARGET";
   return "CHOOSE";
+}
+function pickWord() {
+  return pickWordFor((document.getElementById("prompt") || {}).textContent, promptCard && promptCard.name);
 }
 function selectableCardIds() { return new Set(selection ? [...(selection.cards || []), ...(selection.actionable || [])] : []); }
 function targetIds(kind) { return new Set(((selection && selection.targets) || []).filter(o => o && o[kind] !== undefined).map(o => o[kind])); }
