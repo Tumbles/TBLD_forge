@@ -125,10 +125,16 @@
   .effect.plain-art { background-size: cover; background-position: center; }
   /* A holder marker with the cards it holds beside it, overlapping a little; hovering one brings it forward */
   .holder-group { display: flex; align-items: center; gap: 4px; flex: none; }
+  /* More than two held cards are crammed into the room of two (--cs is each card's step, set in script); hovering the group unfurls them
+     in full, over whatever is beside them. Brett, 2026-12-15 */
+  .holder-group { position: relative; }
+  .holder-group:hover { z-index: 60; }
   .holder-cards { --ch: var(--pile-h); display: flex; }
-  .holder-cards .card { margin-left: calc(var(--ch) * -.31); cursor: default; }
+  .holder-cards.crammed { width: calc(var(--ch) * 1.122); }
+  .holder-cards .card { flex: none; margin-left: calc(var(--ch) * (var(--cs, .406) - .716)); cursor: default; }
   .holder-cards .card:first-child { margin-left: 0; }
   .holder-cards .card:hover { z-index: 3; }
+  .holder-group:hover .holder-cards .card:not(:first-child) { margin-left: calc(var(--ch) * -.31); }
   .effect .effect-count { position: absolute; top: 2px; right: 2px; min-width: 16px; padding: 2px 5px; border-radius: 9px; box-sizing: border-box;
     background: rgba(12, 14, 20, .85); border: 1px solid rgba(255, 255, 255, .5); color: #fff; font-size: 12px; font-weight: 700; line-height: 1.1; text-align: center;
     font-variant-numeric: tabular-nums; pointer-events: none; }
@@ -208,13 +214,16 @@
   /* A permanent with cards exiled with it (Lazav's): they are shown small, stacked behind it and peeking out at its side, each one
      larger and in full on hover. The permanent is raised above its neighbours so they don't cover the stack. */
   .card.has-exiled { isolation: isolate; z-index: 6; }
+  .card.has-exiled:hover { z-index: 60; }
   /* The room the small cards take beside it is kept free (--exn of them), so a neighbour never covers them, whatever it holds itself */
   .card.has-exiled { margin-right: calc(var(--bf-h) * (.44 * (.716 + (var(--exn) - 1) * .406) - .02)); }
   .exiled-with { position: absolute; left: calc(100% - var(--bf-h) * .04); top: calc(var(--bf-h) * .05); z-index: -1; display: flex;
     --ch: calc(var(--bf-h) * .44); }
   .exiled-with { pointer-events: auto; }
-  .exiled-with .card { margin-left: calc(var(--ch) * -.31); cursor: default; }
+  /* More than two cards are crammed into the room of two (--cs is each card's step, set in script) and unfurl in full on hover */
+  .exiled-with .card { flex: none; margin-left: calc(var(--ch) * (var(--cs, .406) - .716)); cursor: default; }
   .exiled-with .card:first-child { margin-left: 0; }
+  .card.has-exiled:hover .exiled-with .card:not(:first-child), .exiled-with:hover .card:not(:first-child) { margin-left: calc(var(--ch) * -.31); }
   .exiled-with .card:hover { z-index: 3; }
   .exiled-mini .cnts { left: 1px; bottom: 1px; }
   .exiled-mini .cnt-chip { font-size: 10px; padding: 2px 4px; }
@@ -1057,8 +1066,9 @@ function cardEl(c, ctx, extra = {}) {
   if (ctx === "hand" && c.known) d.append(seenEye());
   if (ctx === "bf" && c.exiledCards && c.exiledCards.length) {
     d.classList.add("has-exiled");
-    d.style.setProperty("--exn", c.exiledCards.length); // the room kept beside it (see .card.has-exiled)
+    d.style.setProperty("--exn", Math.min(c.exiledCards.length, 2)); // the room kept beside it (see .card.has-exiled)
     const stack = el("div", "exiled-with");
+    if (c.exiledCards.length > 2) stack.style.setProperty("--cs", (.406 / (c.exiledCards.length - 1)).toFixed(4));
     for (const x of c.exiledCards) {
       const m = cardEl(x, ""); // a click on it is a click on the exiled card itself
       m.classList.add("exiled-mini");
@@ -2114,6 +2124,7 @@ function holderGroup(c) {
   g.dataset.holder = c.name;
   g.append(effectEl(c));
   const cards = el("div", "holder-cards");
+  if (c.exiledCards.length > 2) { cards.classList.add("crammed"); cards.style.setProperty("--cs", (.406 / (c.exiledCards.length - 1)).toFixed(4)); }
   for (const x of c.exiledCards) cards.append(cardEl(x, "")); // a click on it is a click on the held card itself
   g.append(cards);
   return g;
