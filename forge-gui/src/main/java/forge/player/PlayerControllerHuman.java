@@ -4458,14 +4458,15 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
      *  Reads the view, not the engine, because this also runs on network threads. */
     private boolean skipsPromptForStackOrPhase() {
         if (macros != null && macros.isReplaying()) return false;
-        if (holdsFloatingMana()) return false;
         final GameView gameView = getGui().getGameView();
         if (gameView == null) return false;
         final StackItemView top = gameView.peekStack();
         if (top != null) {
+            // An ability set to Always yield passes even with mana floating: the pool stays for the step
             return !isMacroActive() && top.isAbility() && (shouldAutoYield(top.getKey())
                     || top.getSourceCard() != null && shouldAutoYield(yieldNameKey(top.getSourceCard().getName(), top.getKey())));
         }
+        if (holdsFloatingMana()) return false;
         final PlayerView turnPlayer = gameView.getPlayerTurn();
         final PhaseType phase = gameView.getPhase();
         return turnPlayer != null && phase != null && isUiSetToSkipPhase(turnPlayer, phase);
