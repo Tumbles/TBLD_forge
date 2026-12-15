@@ -391,6 +391,8 @@
   .btn.primary { background: var(--accent); color: #062420; border-color: var(--accent); }
   .btn.primary:hover:not(:disabled) { filter: brightness(1.1); }
   .btn:disabled { opacity: .4; cursor: default; }
+  /* First-run hint on the Confirm key button: the same cyan glow as a castable card, until it has been hovered for a second or clicked */
+  .btn.hint { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent), 0 0 14px rgba(63, 210, 192, .6); }
   #chosen { margin-top: 10px; --ch: 78px; }
   #chosen:empty { display: none; }
   #chosen .chosen-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
@@ -653,10 +655,13 @@
         <input type="range" id="sfx-vol" min="0" max="100" step="5" title="Sound volume">
       </div>
       <div class="set-row">
-        <button class="btn" id="yields" disabled title="Stop passing priority automatically for every triggered ability you set to Always yield.">Cancel always yields</button>
         <button class="btn" id="confirm-key" title="The key or mouse button that presses OK / pass priority. Click, then press the key or mouse button you want (not left click). Escape cancels.">Confirm: right click</button>
+        <button class="btn concede-btn" id="concede" style="display: none" title="Lose this game now">Concede game</button>
       </div>
-      <div class="set-row" id="concede-row" style="display: none"><button class="btn" id="concede" title="Lose this game now">Concede game</button> <button class="btn" id="concede-match" title="Forfeit the whole match">Concede match</button></div>
+      <div class="set-row">
+        <button class="btn" id="yields" disabled title="Stop passing priority automatically for every triggered ability you set to Always yield.">Cancel always yields</button>
+        <button class="btn concede-btn" id="concede-match" style="display: none" title="Forfeit the whole match">Concede match</button>
+      </div>
     </div>
   </aside>
 </div>
@@ -1445,6 +1450,16 @@ function confirmName(b) {
 }
 function showConfirmBtn() { confirmBtn.textContent = "Confirm: " + confirmName(confirmBind); confirmBtn.classList.remove("capturing"); }
 showConfirmBtn();
+// The glow goes away for good, per account (the seat token's user; the seat in a local test), once hovered a full second or clicked.
+const hintKey = "tbld.confirmHint." + (() => { try { return JSON.parse(atob(onlineToken.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub || "seat" + seat; } catch (e) { return "seat" + seat; } })();
+let hintTimer = null;
+function dismissConfirmHint() { clearTimeout(hintTimer); hintTimer = null; confirmBtn.classList.remove("hint"); localStorage.setItem(hintKey, "done"); }
+if (localStorage.getItem(hintKey) !== "done") {
+  confirmBtn.classList.add("hint");
+  confirmBtn.addEventListener("mouseenter", () => { clearTimeout(hintTimer); hintTimer = setTimeout(dismissConfirmHint, 1000); });
+  confirmBtn.addEventListener("mouseleave", () => { clearTimeout(hintTimer); hintTimer = null; });
+  confirmBtn.addEventListener("click", dismissConfirmHint);
+}
 let capturingConfirm = false;
 function endCapture(bind) {
   capturingConfirm = false;
@@ -3571,7 +3586,7 @@ if (!onlineMatch && !seat) {
   document.getElementById("lobby").innerHTML = '<h2>TBLD test table</h2><p>Open one seat in each of two tabs. The game starts when both seats are connected.</p><a href="?seat=1">Seat 1</a><a href="?seat=2">Seat 2</a>';
 }
 if (onlineMatch) {
-  document.getElementById("concede-row").style.display = "";
+  for (const b of document.querySelectorAll(".concede-btn")) b.style.display = "";
   document.getElementById("lobby").innerHTML = "<h2>TBLD match</h2><p>Connecting...</p>";
   if (!onlineToken) notice("This link has no seat token. Open the match from the site.");
 }
