@@ -78,6 +78,10 @@
   .sb-card .moved { color: var(--accent); font-size: 12px; margin-left: auto; }
   #prematch.done .sb-card { cursor: default; opacity: .7; }
   #notice a, #notice button { color: var(--accent); margin-left: 10px; }
+  #notice .pills { display: flex; gap: 8px; margin-top: 10px; justify-content: center; }
+  #notice .pills a { margin: 0; flex: 1 1 0; min-height: 40px; display: flex; align-items: center; justify-content: center; text-align: center;
+    line-height: 1.2; font-size: 12.5px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--accent); text-decoration: none; white-space: nowrap; }
+  #notice .pills a:hover { background: rgba(63, 210, 192, .14); }
   .life { font-size: 22px; font-weight: 800; min-width: 34px; text-align: center; font-variant-numeric: tabular-nums; }
   .life.low { color: var(--danger); }
   .pcounters { display: flex; gap: 4px; }
@@ -3461,6 +3465,25 @@ function notice(text, label, action) {
   }
 }
 
+/** Under the match-over message: pill buttons to the match summary, Play Online and the deckbuilder with either deck. */
+function endLinks() {
+  const url = (online && online.returnUrl) || sessionStorage.getItem("tbld.return." + onlineMatch);
+  if (!url || !onlineMatch) return;
+  const base = url.replace(/\/$/, ""), m = encodeURIComponent(onlineMatch);
+  const row = el("div", "pills");
+  const pill = (href, a, b) => {
+    const x = el("a", "", "");
+    x.href = href;
+    if (b) { x.append(a, document.createElement("br"), b); } else x.textContent = a;
+    row.append(x);
+  };
+  pill(base + "/matches/" + m, "Match Summary");
+  pill(base + "/play", "Play Online");
+  pill(base + "/matches/" + m + "/deck?who=mine", "Deckbuilder", "(your deck)");
+  pill(base + "/matches/" + m + "/deck?who=opponent", "Deckbuilder", "(opponent's deck)");
+  document.getElementById("notice").append(row);
+}
+
 /** The label and address of the link back to the site, for notice(). */
 function backLink() {
   const url = (online && online.returnUrl) || sessionStorage.getItem("tbld.return." + onlineMatch);
@@ -3505,7 +3528,7 @@ function resultText(r) {
 
 function showResult() {
   if (!matchResult) return;
-  if (matchResult.matchOver) notice("Match over. " + resultText(matchResult), ...backLink());
+  if (matchResult.matchOver) { notice("Match over. " + resultText(matchResult)); endLinks(); }
   else notice(resultText(matchResult));
 }
 
