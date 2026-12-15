@@ -2129,7 +2129,9 @@ public final class BrowserSeat implements IRemote {
                     facts.add("lastAb", o);
                 }
             }
-            if (cast) {
+            // Costs are only shown while this player is asked for priority: during a choice for an effect (discard, sacrifice,
+            // targets, paying) nothing in hand can be cast, even a card with flash (Brett, 2026-12-15)
+            if (cast && openInput() instanceof forge.gamemodes.match.input.InputPassPriority) {
                 addCastCosts(facts, card, me.getId());
             }
             engineFacts.put(cv.getId(), facts);
