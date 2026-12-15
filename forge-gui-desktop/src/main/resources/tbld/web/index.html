@@ -979,6 +979,7 @@ function cardEl(c, ctx, extra = {}) {
   if (ctx === "hand" && c.known) d.append(seenEye());
   if (ctx === "bf" && c.exiledCards && c.exiledCards.length) {
     d.classList.add("has-exiled");
+    d.style.setProperty("--exn", c.exiledCards.length); // the room kept beside it (see .card.has-exiled)
     const stack = el("div", "exiled-with");
     for (const x of c.exiledCards) {
       const m = cardEl(x, ""); // a click on it is a click on the exiled card itself
@@ -2342,18 +2343,24 @@ function fitOnce(row) {
   const items = all.filter(x => !x.classList.contains("spacer"));
   if (items.length < 2) return false;
   const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
-  const total = all.reduce((s, x) => s + x.offsetWidth, 0) + gap * (all.length - 1);
+  // The room kept beside a card that holds small cards (its margin-right) is never overlapped by the next card
+  const reserve = x => parseFloat(getComputedStyle(x).marginRight) || 0;
+  const total = all.reduce((s, x) => s + x.offsetWidth + reserve(x), 0) + gap * (all.length - 1);
   const avail = row.clientWidth;
   if (total <= avail) return false;
   const minVisible = 26;
   const maxOverlap = Math.min(...items.map(x => x.offsetWidth)) - minVisible;
-  const wanted = (total - avail) / (items.length - 1);
+  // Nothing is pulled over the cards held with a permanent: not into the room beside it, nor into a group of attached cards
+  const canOverlap = (x, i) => i > 0 && reserve(items[i - 1]) === 0 && !x.classList.contains("attach-group");
+  const joints = items.filter(canOverlap).length;
+  if (!joints) return false;
+  const wanted = (total - avail) / joints;
   const overlap = Math.min(wanted, maxOverlap);
-  items.forEach((x, i) => { if (i > 0) x.style.marginLeft = (-overlap) + "px"; });
+  items.forEach((x, i) => { if (canOverlap(x, i)) x.style.marginLeft = (-overlap) + "px"; });
   if (wanted <= maxOverlap + 0.5) return false;
   if (!row.classList.contains("row")) return false;
   const ch = parseFloat(getComputedStyle(row.querySelector(".card") || row).getPropertyValue("--ch")) || row.clientHeight;
-  const left = total - overlap * (items.length - 1);
+  const left = total - overlap * joints;
   row.style.setProperty("--ch", Math.max(ch * 0.4, ch * (avail / left) * 0.97) + "px");
   return true;
 }

@@ -692,6 +692,25 @@ send({ t: "state", state: makeState() });
 await settle();
 check(await count('.exiled-with') === 0, "the stack goes when the cards leave exile");
 
+// in a crowded row the next creature never covers the small cards held by a permanent (Emrakul with its attached cards, 2026-12-15)
+const crowd = makeState();
+for (let i = 0; i < 9; i++) crowd.players[0].battlefield.push(creature(200 + i, "Myr " + i, 1, 1, { type: "Artifact Creature - Myr" }));
+crowd.players[0].battlefield.splice(3, 0, creature(14, "Emrakul, Unfathomable", 24, 37, { type: "Legendary Creature - Eldrazi" }));
+crowd.players[1].exile = [150, 151, 152].map(i => card(i, "Held " + i, "Sorcery", { exiledWith: 14 }));
+send({ t: "state", state: crowd });
+await settle(400);
+check(await page.evaluate(() => {
+  const minis = [...document.querySelectorAll('#half-me .card[data-id="14"] .exiled-with .card')];
+  return minis.length === 3 && minis.every(m => {
+    const r = m.getBoundingClientRect();
+    const at = document.elementFromPoint(r.right - 3, r.top + r.height / 2);
+    return !!at && !!at.closest('.exiled-with');
+  });
+}), "in a crowded row no neighbour covers the small cards");
+await page.screenshot({ path: path.join(here, "out/ui-crowd-held.png") });
+send({ t: "state", state: makeState() });
+await settle();
+
 // a question about a choice names the card and ability it comes from, and an optional one words the button that chooses nothing
 const lazavChoice = [card(150, "Woolly Thoctar", "Creature - Beast", { cost: "{R}{G}{W}" }), card(151, "Hill Giant", "Creature - Giant", { cost: "{3}{R}" })];
 send({ t: "call", m: "chooseSingleEntityForEffect", rid: 80, a: ["Choose a creature card for Lazav Wearer of Faces to become a copy of", lazavChoice.map(ref), null, true],
