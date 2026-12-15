@@ -323,6 +323,10 @@
   .mana-pick .ms { width: 28px; height: 28px; font-size: 14px; cursor: pointer; border: 2px solid rgba(0, 0, 0, .55);
     box-shadow: 0 2px 5px rgba(0, 0, 0, .8); }
   .mana-pick .ms:hover { transform: scale(1.18); border-color: #fff; }
+  .mana-pick .mp-break { flex-basis: 100%; height: 0; }
+  .mana-pick .ability-pick { cursor: pointer; font: 700 12px/1 system-ui, sans-serif; color: #fff; background: #3d4a6b; padding: 5px 12px;
+    border: 2px solid rgba(0, 0, 0, .55); border-radius: 12px; box-shadow: 0 2px 5px rgba(0, 0, 0, .8); }
+  .mana-pick .ability-pick:hover { background: #55689a; border-color: #fff; }
   .mana-pick .ms.paid::after { content: ""; position: absolute; right: -3px; top: -3px; width: 9px; height: 9px; border-radius: 50%;
     background: #e0526a; border: 1px solid #fff; }
 
@@ -886,18 +890,20 @@ function cardEl(c, ctx, extra = {}) {
   // Mana symbols only while a mana ability can be used: while this player has priority or is paying a cost (the server says so in
   // manaOk), not while choosing targets or answering another question
   const manaNow = !!(c.mana && selection && selection.manaOk);
+  const abilNow = !!(c.lastAb && selection && selection.manaOk);
   // Cards held by this one (exiled with it, or castable from exile) are drawn inside it, so whether each is playable is part of its look
   const sel = selectableCardIds();
   const heldLit = (c.exiledCards || []).map(x => sel.has(x.id));
   const combatPick = selectable && ctx === "bf" && /^COMBAT_DECLARE_(ATTACKERS|BLOCKERS)$/.test((state && state.phaseId) || "")
     && /declare|attack|block/i.test((document.getElementById("prompt") || {}).textContent || "");
-  const key = JSON.stringify([c, chosen, selectable, extra.noClick || false, manaNow, heldLit, word, combatPick]);
+  const key = JSON.stringify([c, chosen, selectable, extra.noClick || false, manaNow, abilNow, heldLit, word, combatPick]);
   const cacheKey = ctx + ":" + c.id;
   const cached = ctx ? cardCache.get(cacheKey) : null;
   if (cached && cached.key === key) return cached.el;
 
   const d = el("div", "card");
   d.dataset.id = c.id;
+  if (ctx === "bf") { if (c.lastAb) lastAbById.set(c.id, c.lastAb.sa); else lastAbById.delete(c.id); }
   d._card = c;
   if (c.hidden) {
     d.classList.add("back");
@@ -960,10 +966,10 @@ function cardEl(c, ctx, extra = {}) {
     if (c.tapped) tags.append(el("span", "tag tapped-tag", "tapped"));
     d.append(tags);
   }
-  if (ctx === "bf" && !c.hidden && manaNow && c.mana.length >= 1) {
+  if (ctx === "bf" && !c.hidden && ((manaNow && c.mana.length >= 1) || abilNow)) {
     // One symbol for each colour a mana ability can make (a dot marks one that costs more than tapping)
     const mp = el("div", "mana-pick");
-    for (const o of c.mana) {
+    for (const o of manaNow ? c.mana : []) {
       const b = manaSym(o.c);
       const extra = o.cost && !/^\{?T\}?$/.test(o.cost);
       if (extra) b.classList.add("paid");
@@ -972,6 +978,14 @@ function cardEl(c, ctx, extra = {}) {
       // server (Brett, 2026-12-12: clicking through a stack of lands had a delay after each click)
       b.onclick = e => { e.stopPropagation(); manaSpent(d); send({ t: "act", m: "manaPick", id: c.id, sa: o.sa, c: o.c }); };
       mp.append(b);
+    }
+    if (abilNow) {
+      // The ability last activated from this permanent that is not a mana ability: one click does it again (Brett, 2026-12-15)
+      if (mp.firstChild) mp.append(el("span", "mp-break"));
+      const ab = el("button", "ability-pick", "Ability");
+      ab.title = c.lastAb.text || "Activate the ability used last";
+      ab.onclick = e => { e.stopPropagation(); manaSpent(d); send({ t: "act", m: "castPick", id: c.id, sa: c.lastAb.sa }); };
+      mp.append(ab);
     }
     d.append(mp);
   }
@@ -1186,7 +1200,7 @@ const stackBox = document.getElementById("autostack");
 stackBox.checked = localStorage.getItem(stackKey) !== "false";
 stackBox.onchange = () => { localStorage.setItem(stackKey, String(stackBox.checked)); sendPrefs(); };
 // Yield all is the game's own state (End Turn turns it on too), shown from each snapshot
-const lastAbility = new Map();   // the ability last chosen from a permanent with several, by card
+const lastAbById = new Map();   // card id -> the non-mana ability last activated from it (the server sends it as lastAb)
 const yieldBox = document.getElementById("yieldall");
 yieldBox.onchange = () => act("yieldAll", yieldBox.checked ? 1 : 0);
 
@@ -2735,11 +2749,11 @@ function showDialog() {
       box.dataset.need = "1";
       const list = el("div", "list");
       // The ability used last from this permanent is highlighted and is the one the confirm key picks (Brett, 2026-12-15)
-      const abKey = a[0] && a[0].id != null ? "c" + a[0].id : (a[0] && a[0].name ? "n" + a[0].name : "");
+      const lastSa = a[0] && a[0].card != null ? lastAbById.get(a[0].card) : undefined;
       (a[1] || []).forEach((o, i) => {
         const b = el("button", "btn opt"); b.append(...richText(label(o))); b.dataset.index = i;
-        b.onclick = () => { if (abKey) lastAbility.set(abKey, label(o)); answer(i); };
-        if (abKey && lastAbility.get(abKey) === label(o)) b.classList.add("primary");
+        b.onclick = () => answer(i);
+        if (lastSa !== undefined && o && o.sa === lastSa) b.classList.add("primary");
         list.append(b);
       });
       body.append(list);

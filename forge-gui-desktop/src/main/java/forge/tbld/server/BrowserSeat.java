@@ -2110,6 +2110,15 @@ public final class BrowserSeat implements IRemote {
             facts = new JsonObject();
             if (mana) {
                 addManaOptions(facts, card);
+                // The ability last activated from this permanent (not a mana ability): the "Ability" button and the highlight
+                // in the list of abilities (Brett, 2026-12-15)
+                final SpellAbility last = pch.getLastActivatedAbility(card);
+                if (last != null && last.canPlay()) {
+                    final JsonObject o = new JsonObject();
+                    o.addProperty("sa", last.getId());
+                    o.addProperty("text", last.getDescription());
+                    facts.add("lastAb", o);
+                }
             }
             if (cast) {
                 addCastCosts(facts, card, me.getId());

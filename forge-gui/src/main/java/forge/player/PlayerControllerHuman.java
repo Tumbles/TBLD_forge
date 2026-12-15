@@ -259,8 +259,31 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         }
         final SpellAbilityView resultView = getGui().getAbilityToPlay(CardView.get(hostCard),
                 Lists.newArrayList(spellViewCache.keySet()), triggerEvent);
-        return resultView == null ? null : spellViewCache.get(resultView);
+        final SpellAbility chosen = resultView == null ? null : spellViewCache.get(resultView);
+        // TBLD (Brett, 2026-12-15): the last activated ability of a permanent that is not a mana ability, for the web client's
+        // "Ability" hover button and the highlight in the ability list. Keyed by the card's id and its timestamp, so a card that
+        // changed zones starts afresh.
+        if (chosen != null && !chosen.isManaAbility() && chosen.isActivatedAbility() && !chosen.isSpell() && !chosen.isLandAbility()
+                && hostCard.isInZone(ZoneType.Battlefield)) {
+            lastActivated.put(hostCard.getId(), new long[] { hostCard.getGameTimestamp(), chosen.getId() });
+        }
+        return chosen;
     }
+
+    /** TBLD: the non-mana ability last activated from this permanent by this player, or null if none (or it left and came back). */
+    public SpellAbility getLastActivatedAbility(final Card card) {
+        final long[] last = lastActivated.get(card.getId());
+        if (last == null || last[0] != card.getGameTimestamp()) {
+            return null;
+        }
+        for (final SpellAbility sa : card.getAllSpellAbilities()) {
+            if (sa.getId() == last[1] && !sa.isManaAbility() && sa.isActivatedAbility()) {
+                return sa;
+            }
+        }
+        return null;
+    }
+    private final Map<Integer, long[]> lastActivated = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** TBLD: the text of an option in the "choose an ability" prompt: the face's name, then the cost (the engine's, after reductions), then what it does. */
     private String optionLabel(final SpellAbility sa, final Card hostCard, final String text) {
