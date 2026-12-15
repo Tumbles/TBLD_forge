@@ -233,4 +233,29 @@ public class TbldChoicePromptsTest extends AITest {
         AssertJUnit.assertFalse("Woolly Thoctar's cost was paid from the pool by itself", cost2.isPaid());
         AssertJUnit.assertEquals(3, me.getManaPool().totalMana());
     }
+
+    @Test
+    public void autopaySwitchPaysFromFloatingManaOnlyWhenOn() {
+        final Game game = initAndCreateGame();
+        final Player me = game.getPlayers().get(1);
+        final PlayerControllerHuman controller = new PlayerControllerHuman(game, me, me.getLobbyPlayer());
+        controller.setGui(silentGui());
+        me.dangerouslySetController(controller);
+        final Card thoctar = addCardToZone("Woolly Thoctar", me, ZoneType.Hand); // {R}{G}{W}
+        final SpellAbility cast = thoctar.getFirstSpellAbility();
+        cast.setActivatingPlayer(me);
+        for (final byte c : new byte[] { (byte) ManaAtom.RED, (byte) ManaAtom.GREEN, (byte) ManaAtom.WHITE }) {
+            me.getManaPool().addMana(new Mana(c, thoctar, null, me));
+        }
+        // Autopay is off by default: the pool waits for a click
+        final ManaCostBeingPaid off = new ManaCostBeingPaid(thoctar.getManaCost());
+        new InputPayManaOfCostPayment(controller, off, cast, me, null, false);
+        AssertJUnit.assertFalse("paid by itself with Autopay off", off.isPaid());
+        // On: the pool covers the cost, so it pays it
+        controller.getYieldController().setPref(forge.localinstance.properties.ForgePreferences.FPref.YIELD_AUTOPAY_FROM_POOL, "true");
+        final ManaCostBeingPaid on = new ManaCostBeingPaid(thoctar.getManaCost());
+        new InputPayManaOfCostPayment(controller, on, cast, me, null, false);
+        AssertJUnit.assertTrue("Autopay on didn't pay from the pool", on.isPaid());
+        AssertJUnit.assertEquals(0, me.getManaPool().totalMana());
+    }
 }

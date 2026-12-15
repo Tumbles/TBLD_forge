@@ -113,6 +113,8 @@ public final class BrowserSeat implements IRemote {
     private volatile boolean holdPriority = true;
     /** "Auto stack abilities": simultaneous triggers go on the stack in the order they triggered, without asking. */
     private volatile boolean autoStack = true;
+    /** The Autopay switch: floating mana that covers a cost pays it without a click (default off). */
+    private volatile boolean autoPay;
     /**
      * The phases in which this player stops to get priority while the stack is empty: on their own
      * turn, and on an opponent's turn. In the other phases they pass. Null until the browser sends
@@ -1087,6 +1089,9 @@ public final class BrowserSeat implements IRemote {
             if (msg.has("autoStack")) {
                 autoStack = msg.get("autoStack").getAsBoolean();
             }
+            if (msg.has("autoPay")) {
+                autoPay = msg.get("autoPay").getAsBoolean();
+            }
             if (msg.has("stops") && msg.get("stops").isJsonObject()) {
                 final JsonObject stops = msg.getAsJsonObject("stops");
                 stopsOwnTurn = phases(stops.get("own"));
@@ -1166,6 +1171,7 @@ public final class BrowserSeat implements IRemote {
         autoPassCountsMana = o.autoPassCountsMana;
         holdPriority = o.holdPriority;
         autoStack = o.autoStack;
+        autoPay = o.autoPay;
         stopsOwnTurn = o.stopsOwnTurn;
         stopsOpponentTurn = o.stopsOpponentTurn;
     }
@@ -1228,6 +1234,7 @@ public final class BrowserSeat implements IRemote {
         if ("prefs".equals(msg.has("t") ? msg.get("t").getAsString() : "")) {
             applied = new Prefs(msg.get("autoPass").getAsBoolean(), msg.get("autoPassCountsMana").getAsBoolean(),
                     msg.get("holdPriority").getAsBoolean(), msg.get("autoStack").getAsBoolean(),
+                    msg.has("autoPay") && msg.get("autoPay").getAsBoolean(),
                     msg.has("own") ? phases(msg.get("own")) : null, msg.has("own") ? phases(msg.get("opponent")) : null);
             applyPrefsNow();
         } else {
@@ -1239,8 +1246,8 @@ public final class BrowserSeat implements IRemote {
      * The settings last applied to the controller, on the game thread (the fields above are the browser's latest, which
      * reach the controller later, as a message: see {@link #prefsOp}).
      */
-    private record Prefs(boolean autoPass, boolean countsMana, boolean hold, boolean autoStack, Set<PhaseType> own, Set<PhaseType> opponent) { }
-    private volatile Prefs applied = new Prefs(false, false, true, true, null, null);
+    private record Prefs(boolean autoPass, boolean countsMana, boolean hold, boolean autoStack, boolean autoPay, Set<PhaseType> own, Set<PhaseType> opponent) { }
+    private volatile Prefs applied = new Prefs(false, false, true, true, false, null, null);
 
     private static boolean isPrefsOp(final String op) {
         try {
@@ -1259,6 +1266,7 @@ public final class BrowserSeat implements IRemote {
         o.addProperty("autoPassCountsMana", autoPassCountsMana);
         o.addProperty("holdPriority", holdPriority);
         o.addProperty("autoStack", autoStack);
+        o.addProperty("autoPay", autoPay);
         final Set<PhaseType> own = stopsOwnTurn;
         final Set<PhaseType> opponent = stopsOpponentTurn;
         if (own != null && opponent != null) {
@@ -1432,6 +1440,7 @@ public final class BrowserSeat implements IRemote {
                 final Prefs p = applied;
                 setPref(controller, FPref.YIELD_HOLD_PRIORITY, String.valueOf(p.hold()));
                 setPref(controller, FPref.YIELD_AUTO_STACK_ABILITIES, String.valueOf(p.autoStack()));
+                setPref(controller, FPref.YIELD_AUTOPAY_FROM_POOL, String.valueOf(p.autoPay()));
                 // The X of a spell is paid for as the mana goes in, not chosen first (Brett, 2026-11-28)
                 setPref(controller, FPref.YIELD_X_WHILE_PAYING, "true");
                 // A prompt is just its instruction; what the spell or ability says is shown apart from it (Brett, 2026-11-28)
