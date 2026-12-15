@@ -1428,6 +1428,20 @@ function flash() {
 /** The Auto (pay) button's place: in this player's bar, between their hand and their lands. */
 let payBoxEl = null;
 function payBox() { if (!payBoxEl) { payBoxEl = el("div", "paybtn"); payBoxEl.id = "paybtn"; } return payBoxEl; }
+// The Auto button sits centred in the player bar; when the window is narrow it would cover the floating mana, so it moves
+// right of the mana instead (Brett, 2026-12-15)
+function placePayBox() {
+  const box = document.getElementById("paybtn");
+  if (!box || !box.isConnected) return;
+  box.style.left = ""; box.style.transform = "";
+  requestAnimationFrame(() => {
+    const pool = box.parentElement && box.parentElement.querySelector(".pool");
+    if (!pool || !pool.children.length) return;
+    const bar = box.parentElement.getBoundingClientRect(), p = pool.getBoundingClientRect(), b = box.getBoundingClientRect();
+    if (b.width && b.left < p.right + 8) { box.style.left = (p.right + 8 - bar.left) + "px"; box.style.transform = "none"; }
+  });
+}
+window.addEventListener("resize", placePayBox);
 function clearButtons() { document.getElementById("buttons").replaceChildren(); payBox().replaceChildren(); }
 
 let spentTimer = null;
@@ -1442,6 +1456,7 @@ function renderButtons(l1, l2, en1, en2) {
     const x = el("button", "btn dbtn" + (l1 === "Decline" ? "" : " primary"), l1); x.disabled = !en1; x.onclick = () => press("ok");
     (paying ? payBox() : b).append(x);
   }
+  if (paying) placePayBox();
   // Cancel (or Decline, for a payment for an effect) is beside Auto too, as well as in the decision panel (Brett, 2026-11-29)
   if (paying && l2) { const x = el("button", "btn dbtn", l2); x.disabled = !en2; x.onclick = () => press("cancel"); payBox().append(x); }
   // While an action can be undone, Forge's priority prompt shows Undo in End Turn's place. End Turn
@@ -2211,6 +2226,7 @@ function renderPbar(bar, p, mine) {
   right.append(zoneBox(libraryEl(p), p.library, "Library"));
   nodes.push(right);
   bar.replaceChildren(...nodes);
+  placePayBox();
 }
 
 // When each card in another player's hand was first shown as known, by id, for its reveal animation

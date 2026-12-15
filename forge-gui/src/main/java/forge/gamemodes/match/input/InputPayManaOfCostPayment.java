@@ -65,6 +65,30 @@ public class InputPayManaOfCostPayment extends InputPayMana {
                 payer.runWithController(() -> payer.getManaPool().payManaCostFromPool(toPay, sa, false, sa.getPayingMana()),
                         new forge.ai.PlayerControllerAi(payer.getGame(), payer, payer.getOriginalLobbyPlayer()));
             }
+        } else if (!effect && !xAsTheyPay && !manaCost.isPaid() && !payer.getManaPool().isEmpty()) {
+            payGenericWithFloatingColorless(payer, spellAbility);
+        }
+    }
+
+    // Brett, 2026-12-15: with Autopay off, a cost of only generic mana that the floating colorless mana alone covers is paid
+    // from it, since there is no choice to make. Anything else (a colored part, too little colorless) opens the prompt.
+    private void payGenericWithFloatingColorless(final Player payer, final SpellAbility spellAbility) {
+        for (final ManaCostShard shard : manaCost.getUnpaidShards()) {
+            if (shard != ManaCostShard.GENERIC) {
+                return;
+            }
+        }
+        final List<Mana> spent = new ArrayList<>();
+        final ManaCostBeingPaid trial = new ManaCostBeingPaid(manaCost);
+        while (!trial.isPaid() && payer.getManaPool().tryPayCostWithColor((byte) ManaAtom.COLORLESS, spellAbility, trial, spent)) {
+            continue;
+        }
+        payer.getManaPool().refundMana(spent);
+        if (!trial.isPaid()) {
+            return;
+        }
+        while (!manaCost.isPaid() && payer.getManaPool().tryPayCostWithColor((byte) ManaAtom.COLORLESS, spellAbility, manaCost, spellAbility.getPayingMana())) {
+            continue;
         }
     }
 

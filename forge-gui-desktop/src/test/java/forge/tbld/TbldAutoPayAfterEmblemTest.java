@@ -142,6 +142,36 @@ public class TbldAutoPayAfterEmblemTest extends AITest {
     }
 
 
+    /** Brett, 2026-12-15: with Autopay off, a generic-only cost that floating colorless mana covers is paid from it; colored mana is left. */
+    @Test(timeOut = 60000)
+    public void floatingColorlessPaysGenericCostEvenWithAutopayOff() throws Exception {
+        initAndCreateGame();
+        final List<RegisteredPlayer> players = Lists.newArrayList(
+                new RegisteredPlayer(new Deck()).setPlayer(new LobbyPlayerHuman("person")),
+                new RegisteredPlayer(new Deck()).setPlayer(new LobbyPlayerAi("ai", null)));
+        final GameRules rules = new GameRules(GameType.Constructed);
+        final Game game = new Game(players, rules, new Match(rules, players, "Test"));
+        game.setAge(GameStage.Play);
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN1, game.getPlayers().get(0));
+        game.getPhaseHandler().onStackResolved();
+        final Player person = game.getPlayers().get(0);
+        final PlayerControllerHuman controller = (PlayerControllerHuman) person.getController();
+        controller.setGui(recordingGui());
+        final Card src = addCardToZone("Plains", person, ZoneType.Battlefield);
+        for (final byte c : new byte[] { ManaAtom.WHITE, ManaAtom.COLORLESS }) {
+            person.getManaPool().addMana(new Mana(c, src, null, person));
+        }
+        final Card spell = addCardToZone("Rodeo Pyromancers", person, ZoneType.Hand);
+        final SpellAbility cast = spell.getFirstSpellAbility();
+        cast.setActivatingPlayer(person);
+        final ManaCostBeingPaid cost = new ManaCostBeingPaid(forge.card.mana.ManaCost.get(1));
+        new InputPayManaOfCostPayment(controller, cost, cast, person, null, false);
+        AssertJUnit.assertTrue("the colorless mana did not pay", cost.isPaid());
+        AssertJUnit.assertEquals("only the colorless mana was spent", 1, person.getManaPool().getAmountOfColor((byte) ManaAtom.WHITE));
+        AssertJUnit.assertEquals(1, person.getManaPool().totalMana());
+    }
+
+
     /** Brett, 2026-12-15: Autopay must pay Myr Galvanizer's {1},{T} from one floating mana, tapping the Myr. */
     @Test(timeOut = 60000)
     public void autopayPaysAbilityWithTapCost() throws Exception {
