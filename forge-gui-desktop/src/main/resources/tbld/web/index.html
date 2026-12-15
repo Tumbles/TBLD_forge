@@ -811,7 +811,13 @@ function counterChip(name, n) {
   }
   chip.dataset.counter = name;
   chip.dataset.label = chip.title = n + " " + name + " counter" + (n > 1 ? "s" : "");
-  return chip;
+  // A chip that shows only a number says nothing but how many counters there are, which the other chips already show (Brett, 2026-12-14)
+  return /[^\d\s]/.test(chip.textContent) ? chip : null;
+}
+
+/** Adds a chip for each kind of counter to {@code box}. */
+function appendCounterChips(box, counters) {
+  for (const [k, v] of Object.entries(counters)) { const chip = counterChip(k, v); if (chip) box.append(chip); }
 }
 
 /** What marks a card in exile as one that comes back or can still be used: a symbol, with the label on hover. */
@@ -919,7 +925,7 @@ function cardEl(c, ctx, extra = {}) {
     }
     if (c.counters) {
       const cnts = el("div", "cnts");
-      for (const [k, v] of Object.entries(c.counters)) cnts.append(counterChip(k, v));
+      appendCounterChips(cnts, c.counters);
       b.append(cnts);
     }
     d.append(b);
@@ -945,7 +951,7 @@ function cardEl(c, ctx, extra = {}) {
     }
     if (c.counters) {
       const cnts = el("div", "cnts");
-      for (const [k, v] of Object.entries(c.counters)) cnts.append(counterChip(k, v));
+      appendCounterChips(cnts, c.counters);
       b.append(cnts);
     }
     d.append(b);
@@ -980,7 +986,7 @@ function cardEl(c, ctx, extra = {}) {
       // Its counters, so a suspended card's time counters show at a glance (Brett, 2026-12-12)
       if (x.counters && Object.keys(x.counters).length) {
         const b = el("div", "badges"), cnts = el("div", "cnts");
-        for (const [k, v] of Object.entries(x.counters)) cnts.append(counterChip(k, v));
+        appendCounterChips(cnts, x.counters);
         b.append(cnts);
         m.append(b);
       }
