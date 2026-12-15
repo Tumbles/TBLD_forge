@@ -2726,7 +2726,7 @@ function showDialog() {
       (a[1] || []).forEach((o, i) => {
         const b = el("button", "btn opt"); b.append(...richText(label(o))); b.dataset.index = i;
         b.onclick = () => { if (abKey) lastAbility.set(abKey, label(o)); answer(i); };
-        if (abKey && lastAbility.get(abKey) === label(o)) b.classList.add("primary", "picked");
+        if (abKey && lastAbility.get(abKey) === label(o)) b.classList.add("primary");
         list.append(b);
       });
       body.append(list);
