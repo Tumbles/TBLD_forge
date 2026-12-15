@@ -1,0 +1,39 @@
+// Holders (Uploaded Cards and the like) are effect markers in the Effects bar, with their cards beside them (Brett, 2026-12-15).
+// Run: node tbld-e2e/holder-test.mjs   (loads the client with a stubbed WebSocket and feeds it one state)
+import { chromium } from "playwright";
+import fs from "fs";
+import assert from "assert";
+
+const html = fs.readFileSync(new URL("../forge-gui-desktop/src/main/resources/tbld/web/index.html", import.meta.url), "utf8");
+const card = (id, name, extra = {}) => ({ id, name, type: "Creature", cost: "", colors: "", text: "", ...extra });
+const mk = (id, name, exile) => ({ id, name, life: 20, library: 30, hand: [], battlefield: [], graveyard: [], exile, command: [], mana: {}, counters: {} });
+const mark = (holder, holderImg, holderPlain) => [{ kind: "uploaded", label: "Uploaded: pay 2", holder, ...(holderImg ? { holderImg } : {}), ...(holderPlain ? { holderPlain: true } : {}) }];
+const state = {
+  me: 1, activePlayer: 1, turn: 3, phase: "Main 1", phaseId: "MAIN1", stack: [], log: [],
+  players: [
+    mk(1, "A", [card(10, "Bear", { exileMarks: mark("Uploaded Cards", "/pics/TBLD%20Uploaded%20Cards.jpg", false) }), card(11, "Elk", { exileMarks: mark("Uploaded Cards", "/pics/TBLD%20Uploaded%20Cards.jpg", false) })]),
+    mk(2, "B", [card(12, "Wolf", { exileMarks: mark("Temporarily Exiled", "/pics/x.png", true) })]),
+  ],
+};
+const b = await chromium.launch();
+const pg = await b.newPage({ viewport: { width: 1500, height: 900 } });
+await pg.addInitScript(() => { window.WebSocket = class { constructor() { window.__ws = this; } send() {} close() {} }; });
+pg.on("pageerror", e => console.log("PAGEERR", e.message));
+await pg.route("http://t.test/", r => r.fulfill({ body: html, contentType: "text/html" }));
+await pg.route(/\/pics\//, r => r.fulfill({ status: 404, body: "" }));
+await pg.goto("http://t.test/");
+await pg.evaluate(s => { connect(); ws.onmessage({ data: JSON.stringify({ t: "state", state: s }) }); }, state);
+const r = await pg.evaluate(() => [...document.querySelectorAll(".holder-group")].map(g => {
+  const e = g.querySelector(".effect"), box = e.getBoundingClientRect();
+  return { holder: g.dataset.holder, ratio: +(box.width / box.height).toFixed(3), plain: e.classList.contains("plain-art"), cards: g.querySelectorAll(".holder-cards .card").length,
+    inEffects: !!g.closest('[data-zone="Effects"]'), count: (g.querySelector(".effect-count") || {}).textContent, inBack: !!g.closest('[data-row="back"]') };
+}));
+console.log(JSON.stringify(r));
+assert.equal(r.length, 2);
+const up = r.find(x => x.holder === "Uploaded Cards"), te = r.find(x => x.holder === "Temporarily Exiled");
+assert(up.inEffects && te.inEffects && !up.inBack);
+assert.equal(up.cards, 2); assert.equal(up.count, "2"); assert(!up.plain); assert(te.plain);
+assert(Math.abs(up.ratio - 631 / 462) < 0.02);
+await pg.screenshot({ path: "out/holder.png" });
+await b.close();
+console.log("holder markers: ok");

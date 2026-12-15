@@ -24,7 +24,20 @@ final class ExileMarks {
         final String holder = HOLDERS.get(kind);
         if (holder != null) {
             m.addProperty("holder", holder);
-            final String img = TbldPictures.urlFor(holder, 0);
+            // The holder is an effect marker (Brett, 2026-12-15): his cropped "TBLD <holder> Marker" picture fills it as it is;
+            // until there is one, the holder's card picture is cropped to the marker's art box
+            String img = null;
+            for (final String ext : new String[] {".png", ".jpg"}) {
+                final String file = "TBLD " + holder + " Marker" + ext;
+                if (TbldPictures.file(file) != null) {
+                    img = TbldPictures.URL_PREFIX + java.net.URLEncoder.encode(file, java.nio.charset.StandardCharsets.UTF_8).replace("+", "%20");
+                    m.addProperty("holderPlain", true);
+                    break;
+                }
+            }
+            if (img == null) {
+                img = TbldPictures.urlFor(holder, 0);
+            }
             if (img != null) {
                 m.addProperty("holderImg", img);
             }
