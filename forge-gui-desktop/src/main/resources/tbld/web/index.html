@@ -1205,9 +1205,9 @@ stackBox.checked = localStorage.getItem(stackKey) !== "false";
 stackBox.onchange = () => { localStorage.setItem(stackKey, String(stackBox.checked)); sendPrefs(); };
 // Autopay (off by default): floating mana that covers a cost pays it without a click
 const payKey = "tbld.autoPay.seat" + seat;
-const payBox = document.getElementById("autopay");
-payBox.checked = localStorage.getItem(payKey) === "true";
-payBox.onchange = () => { localStorage.setItem(payKey, String(payBox.checked)); sendPrefs(); };
+const autopayBox = document.getElementById("autopay");
+autopayBox.checked = localStorage.getItem(payKey) === "true";
+autopayBox.onchange = () => { localStorage.setItem(payKey, String(autopayBox.checked)); sendPrefs(); };
 // Yield all is the game's own state (End Turn turns it on too), shown from each snapshot
 const lastAbById = new Map();   // card id -> the non-mana ability last activated from it (the server sends it as lastAb)
 const yieldBox = document.getElementById("yieldall");
@@ -1234,7 +1234,7 @@ function loadStops() {
 }
 function expand(set) { return PHASES.filter(p => set.has(p.id)).flatMap(p => [p.id, ...(p.also || [])]); }
 function sendPrefs() {
-  send({ t: "pref", autoPass: autoPassBox.value, holdPriority: holdBox.checked, autoStack: stackBox.checked, autoPay: payBox.checked, stops: { own: expand(stops.own), opponent: expand(stops.opponent) } });
+  send({ t: "pref", autoPass: autoPassBox.value, holdPriority: holdBox.checked, autoStack: stackBox.checked, autoPay: autopayBox.checked, stops: { own: expand(stops.own), opponent: expand(stops.opponent) } });
 }
 function toggleStop(which, id) {
   const s = stops[which];
