@@ -1276,7 +1276,7 @@ function confirmHasOtherAction() {
     const p = dlg.querySelector(".popup .btn.primary");
     return !!(p && !p.disabled);
   }
-  if (document.getElementById("viewer").style.display === "block") return false;
+  if (document.getElementById("viewer").style.display === "block") return true;   // it closes a pile the player opened; for a prompt's own viewer it does nothing
   const ok = document.querySelector("button.dbtn.primary");
   return !!(ok && !ok.disabled);
 }
@@ -1591,7 +1591,11 @@ function confirmPress() {
     const primary = dlg.querySelector(".popup .btn.primary");
     if (primary && !primary.disabled) { primary.click(); return; }
   } else {
-    if (document.getElementById("viewer").style.display === "block") return;
+    if (document.getElementById("viewer").style.display === "block") {
+      // The Confirm key closes a graveyard or exile pile the player opened; nothing else open in the viewer is touched
+      if (viewerView && !viewerView.auto && !logOpen) closeViewer(true);
+      return;
+    }
     const ok = document.querySelector("button.dbtn.primary");
     if (ok && !ok.disabled) { ok.click(); return; }
   }
@@ -2462,7 +2466,9 @@ function renderViewer() {
   const pop = el("div", "popup");
   const head = el("div", "p-head");
   head.append(el("div", "p-title", sections.map(x => x.title + " (" + x.cards.length + ")").join(" and ")));
-  const close = el("button", "btn", "Close");
+  // A viewer the player opened is closed by the Confirm key, so its Close button is the highlighted one; an automatic viewer
+  // (a prompt offering graveyard cards) belongs to the prompt, and the Confirm key never closes it (Brett, 2026-12-15)
+  const close = el("button", viewerView.auto ? "btn" : "btn primary", "Close");
   close.onclick = () => closeViewer(true);
   head.append(close);
   pop.append(head);
