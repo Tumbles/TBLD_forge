@@ -8,7 +8,7 @@
     --bg: #121419; --panel: #1c1f27; --panel2: #242833; --line: #333847; --text: #e7e9ef; --muted: #959cad;
     --accent: #3fd2c0; --accent-soft: rgba(63, 210, 192, .18); --gold: #f2c14e; --pick: #ff9f43; --danger: #ff6b6b; --block: #6cb6ff;
     --turn: #8aa8ff; --their: #ff9f6b;
-    --bf-h: clamp(76px, 12vh, 150px); --hand-h: clamp(96px, 15.5vh, 200px); --pile-h: 46px; --side-w: 340px;
+    --bf-h: clamp(76px, 12vh, 150px); --hand-h: clamp(96px, 15.5vh, 200px); --pile-h: 46px; --side-w: 300px;
   }
   * { box-sizing: border-box; }
   body { font-family: system-ui, "Segoe UI", sans-serif; margin: 0; background: var(--bg); color: var(--text); font-size: 14px; overflow: hidden; }
@@ -453,6 +453,10 @@
     border-radius: 6px; padding: 3px 4px; cursor: pointer; }
   #settings .btn { padding: 4px 12px; font-size: 12px; }
   #sfx-vol { flex: 1; min-width: 0; accent-color: var(--accent); cursor: pointer; }
+  #sfx-btn { padding: 3px 9px; display: inline-flex; align-items: center; margin-left: auto; }
+  #sfx-pop { position: fixed; z-index: 60; display: flex; flex-direction: column; gap: 8px; width: 170px; font-size: 12px; color: var(--muted);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, .5); }
+  #sfx-pop label { cursor: pointer; display: flex; align-items: center; gap: 6px; }
   #sfx-vol:disabled { opacity: .4; cursor: default; }
   /* On/off switches */
   .switch input { appearance: none; -webkit-appearance: none; margin: 0; width: 28px; height: 16px; border-radius: 8px; flex: none;
@@ -642,17 +646,20 @@
       <div class="set-row">
         <label class="switch" id="hold-label" title="Keep priority after you cast a spell or activate an ability. Off: priority passes to your opponent.">
           <input type="checkbox" id="holdpriority"> Hold priority</label>
+        <button class="btn" id="sfx-btn" aria-label="Sound" title="Sound">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path id="sfx-waves" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line id="sfx-slash" x1="3" y1="21" x2="21" y2="3" stroke="#8a90a0" stroke-width="2.4" stroke-linecap="round" style="display:none"/></svg>
+        </button>
+      </div>
+      <div id="sfx-pop" class="panel" style="display:none">
+        <label class="switch" id="sfx-label" title="Short, quiet sounds for draws, spells, permanents entering, tapping, deaths, exile, life changes and the start of your turn.">
+          <input type="checkbox" id="sfx-mute"> Mute</label>
+        <input type="range" id="sfx-vol" min="0" max="100" step="5" title="Sound volume">
       </div>
       <div class="set-row">
         <label class="switch" id="autopay-label" title="When the mana you have floating is enough to pay for a spell or ability, pay for it with that mana automatically. Off: you always pay yourself.">
           <input type="checkbox" id="autopay"> Autopay</label>
         <label class="switch" id="autostack-label" title="Put your simultaneous triggered abilities on the stack in a default order, without asking. Off: you choose the order each time.">
           <input type="checkbox" id="autostack"> Auto stack abilities</label>
-      </div>
-      <div class="set-row">
-        <label class="switch" id="sfx-label" title="Short, quiet sounds for draws, spells, permanents entering, tapping, deaths, exile, life changes and the start of your turn.">
-          <input type="checkbox" id="sfx-on"> Sound</label>
-        <input type="range" id="sfx-vol" min="0" max="100" step="5" title="Sound volume">
       </div>
       <div class="set-row">
         <button class="btn" id="confirm-key" title="The key or mouse button that presses OK / pass priority. Click, then press the key or mouse button you want (not left click). Escape cancels.">Confirm: right click</button>
@@ -1231,6 +1238,7 @@ const payKey = "tbld.autoPay.seat" + seat;
 const autopayBox = document.getElementById("autopay");
 autopayBox.checked = localStorage.getItem(payKey) === "true";
 autopayBox.onchange = () => { localStorage.setItem(payKey, String(autopayBox.checked)); sendPrefs(); };
+function autoPayOff() { autopayBox.checked = false; localStorage.setItem(payKey, "false"); }
 // Yield all is the game's own state (End Turn turns it on too), shown from each snapshot
 const lastAbById = new Map();   // card id -> the non-mana ability last activated from it (the server sends it as lastAb)
 const yieldBox = document.getElementById("yieldall");
@@ -1306,6 +1314,7 @@ function renderPhaseBar() {
 
 // ------------------------------------------------------------------ messages
 
+let lastStepKey = null;
 function handle(msg) {
   if (msg.t === "hello") {
     if (msg.online) {
@@ -1316,6 +1325,10 @@ function handle(msg) {
     } else {
       document.getElementById("status").textContent = "Seat " + msg.seat + ". Waiting for the other player...";
     }
+    // Autopay switches itself off at the start of every game (not on a reconnect to the same game)
+    const gk = "tbld.autoPayGame.seat" + seat, gid = msg.game ? (onlineMatch || "") + ":" + msg.game : "";
+    if (!gid || localStorage.getItem(gk) !== gid) autoPayOff();
+    if (gid) localStorage.setItem(gk, gid);
     sendPrefs();
     return;
   }
@@ -1333,7 +1346,15 @@ function handle(msg) {
   if (msg.t === "sideboard_refused") { const e = document.querySelector("#prematch .err"); if (e) e.textContent = msg.text; return; }
   if (msg.t === "sideboard_over") { closePrematch(); return; }
   if (msg.t === "result") { matchResult = msg; showResult(); renderDecision(); return; }
-  if (msg.t === "state") { state = msg.state; render(); return; }
+  if (msg.t === "state") {
+    // Hold priority switches itself off whenever the step, phase or turn changes
+    const stepKey = msg.state.turn + "/" + msg.state.phaseId;
+    if (lastStepKey !== null && stepKey !== lastStepKey && holdBox.checked) {
+      holdBox.checked = false; localStorage.setItem(holdKey, "false"); sendPrefs();
+    }
+    lastStepKey = stepKey;
+    state = msg.state; render(); return;
+  }
   if (msg.t === "reset") {
     matchResult = null; notice("");
     dialogQueue = []; selection = null; promptCard = null; promptAbout = "";
@@ -1345,6 +1366,8 @@ function handle(msg) {
     bfSeen.clear();
     fxCounts = null;
     sfxPrev = null;
+    lastStepKey = null;
+    autoPayOff();
     renderDecision();
     sendPrefs();
     return;
@@ -1720,10 +1743,27 @@ function fxMove(k, n, r, to, inStack, ch, raise = true) {
  * sounds at most once per update. The sound switch and volume are remembered in this browser for every seat.
  */
 const sfxOnKey = "tbld.sfx.on", sfxVolKey = "tbld.sfx.volume";
-const sfxOnBox = document.getElementById("sfx-on"), sfxVolBox = document.getElementById("sfx-vol");
+const sfxMuteBox = document.getElementById("sfx-mute"), sfxVolBox = document.getElementById("sfx-vol");
 function sfxGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function sfxSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-sfxOnBox.checked = sfxGet(sfxOnKey) !== "false";
+const sfxOnBox = { checked: sfxGet(sfxOnKey) !== "false" };   // sound is on unless muted
+sfxMuteBox.checked = !sfxOnBox.checked;
+const sfxBtn = document.getElementById("sfx-btn"), sfxPop = document.getElementById("sfx-pop");
+function sfxShowMute() {
+  document.getElementById("sfx-slash").style.display = sfxOnBox.checked ? "none" : "";
+  document.getElementById("sfx-waves").style.opacity = sfxOnBox.checked ? "1" : ".35";
+  sfxBtn.title = sfxOnBox.checked ? "Sound" : "Sound (muted)";
+}
+sfxShowMute();
+sfxBtn.onclick = e => {
+  e.stopPropagation();
+  if (sfxPop.style.display !== "none") { sfxPop.style.display = "none"; return; }
+  sfxPop.style.display = "flex";
+  const r = sfxBtn.getBoundingClientRect();
+  sfxPop.style.left = Math.max(4, Math.min(innerWidth - 178, r.right - 170)) + "px";
+  sfxPop.style.top = (r.bottom + 6) + "px";
+};
+document.addEventListener("pointerdown", e => { if (!sfxPop.contains(e.target) && !sfxBtn.contains(e.target)) sfxPop.style.display = "none"; });
 sfxVolBox.value = sfxGet(sfxVolKey) || "50";
 sfxVolBox.disabled = !sfxOnBox.checked;
 let sfxCtx = null, sfxOut = null, sfxPrev = null;
@@ -1743,7 +1783,7 @@ function sfxUnlock() {
 window.addEventListener("pointerdown", sfxUnlock, true);
 window.addEventListener("keydown", sfxUnlock, true);
 function sfxApplyLevel() { if (sfxOut) sfxOut.gain.setTargetAtTime(sfxLevel(), sfxCtx.currentTime, 0.02); }
-sfxOnBox.onchange = () => { sfxSet(sfxOnKey, String(sfxOnBox.checked)); sfxVolBox.disabled = !sfxOnBox.checked; sfxApplyLevel(); if (sfxOnBox.checked) sfxPlay(["cast"]); };
+sfxMuteBox.onchange = () => { sfxOnBox.checked = !sfxMuteBox.checked; sfxShowMute(); sfxSet(sfxOnKey, String(sfxOnBox.checked)); sfxVolBox.disabled = !sfxOnBox.checked; sfxApplyLevel(); if (sfxOnBox.checked) sfxPlay(["cast"]); };
 sfxVolBox.oninput = () => { sfxSet(sfxVolKey, sfxVolBox.value); sfxApplyLevel(); };
 sfxVolBox.onchange = () => sfxPlay(["cast"]);
 
