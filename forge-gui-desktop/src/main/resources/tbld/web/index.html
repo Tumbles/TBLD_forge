@@ -1002,12 +1002,12 @@ function cardEl(c, ctx, extra = {}) {
       mp.append(b);
     }
     if (abilNow) {
-      // The ability last activated from this permanent that is not a mana ability: one click does it again (Brett, 2026-12-15)
-      if (mp.firstChild) mp.append(el("span", "mp-break"));
+      // The ability last activated from this permanent that is not a mana ability: one click does it again, above the mana symbols (Brett, 2026-12-15)
       const ab = el("button", "ability-pick", "Ability");
       ab.title = c.lastAb.text || "Activate the ability used last";
       ab.onclick = e => { e.stopPropagation(); manaSpent(d); send({ t: "act", m: "castPick", id: c.id, sa: c.lastAb.sa }); };
-      mp.append(ab);
+      mp.prepend(ab);
+      if (ab.nextSibling) ab.after(el("span", "mp-break"));
     }
     d.append(mp);
   }
