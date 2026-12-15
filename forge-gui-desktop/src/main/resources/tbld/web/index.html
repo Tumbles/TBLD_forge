@@ -1314,7 +1314,7 @@ function renderPhaseBar() {
 
 // ------------------------------------------------------------------ messages
 
-let lastStepKey = null;
+let lastStepKey = null, lastTurn = null, lastActive = null;
 function handle(msg) {
   if (msg.t === "hello") {
     if (msg.online) {
@@ -1347,9 +1347,12 @@ function handle(msg) {
   if (msg.t === "sideboard_over") { closePrematch(); return; }
   if (msg.t === "result") { matchResult = msg; showResult(); renderDecision(); return; }
   if (msg.t === "state") {
-    // Hold priority switches itself off whenever the step, phase or turn changes
+    // Hold priority switches itself off when any player's turn begins and when one of my own steps or phases ends
     const stepKey = msg.state.turn + "/" + msg.state.phaseId;
-    if (lastStepKey !== null && stepKey !== lastStepKey && holdBox.checked) {
+    const newTurn = lastStepKey !== null && msg.state.turn !== lastTurn;
+    const myStepEnded = lastStepKey !== null && stepKey !== lastStepKey && lastActive === msg.state.me;
+    lastTurn = msg.state.turn; lastActive = msg.state.activePlayer;
+    if ((newTurn || myStepEnded) && holdBox.checked) {
       holdBox.checked = false; localStorage.setItem(holdKey, "false"); sendPrefs();
     }
     lastStepKey = stepKey;
