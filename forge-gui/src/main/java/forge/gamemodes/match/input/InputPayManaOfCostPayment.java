@@ -50,50 +50,22 @@ public class InputPayManaOfCostPayment extends InputPayMana {
         // TBLD rule (Brett, 2026-12-14, after the sixth report): nothing is paid from the mana pool until the player clicks,
         // unless the player has switched Autopay on (default off, Brett 2026-12-15): then a cost the floating mana alone covers
         // is paid from it. Not for a payment for an effect (extort, "you may pay", "unless you pay"), nor X as they pay, nor
-        // Phyrexian mana (life or mana is their choice), nor when which colored mana to spend would matter: those open the prompt.
+        // Phyrexian mana (life or mana is their choice): those open the prompt. Mixed floating mana is paid with a best guess.
         if (controller.autoPaysFromPool() && !effect && !xAsTheyPay && !manaCost.isPaid() && !payer.getManaPool().isEmpty()
                 && !manaCost.containsPhyrexianMana()) {
             List<Mana> test = new ArrayList<>();
             // not a test payment: that one refunds the mana itself and reports nothing about what it spent
             boolean covered = payer.getManaPool().payManaCostFromPool(new ManaCostBeingPaid(manaCost), spellAbility, false, test);
-            // the pool now holds only what would be left over
-            final boolean choiceMatters = covered && floatingChoiceMatters(payer, test);
             payer.getManaPool().refundMana(test);
-            if (covered && !choiceMatters) {
-                payer.getManaPool().payManaCostFromPool(manaCost, spellAbility, false, spellAbility.getPayingMana());
+            if (covered) {
+                // Brett, 2026-12-15: with Autopay on, mixed floating mana is paid with the engine's best guess (the AI chooses
+                // which floating mana to spend), never a prompt
+                final ManaCostBeingPaid toPay = manaCost;
+                final SpellAbility sa = spellAbility;
+                payer.runWithController(() -> payer.getManaPool().payManaCostFromPool(toPay, sa, false, sa.getPayingMana()),
+                        new forge.ai.PlayerControllerAi(payer.getGame(), payer, payer.getOriginalLobbyPlayer()));
             }
         }
-    }
-
-    /**
-     * TBLD: whether paying from the pool would have to pick which colored floating mana to spend: a generic or hybrid part of the
-     * cost was paid with colored mana while floating mana of another color is left over. Then the player pays (pool click or Auto).
-     */
-    private boolean floatingChoiceMatters(final Player payer, final List<Mana> spent) {
-        boolean flexible = false;
-        for (final forge.card.mana.ManaCostShard shard : manaCost.getUnpaidShards()) {
-            if (shard.isGeneric() || shard.isHybrid() || shard.isOr2Generic() || shard.isMultiColor()) {
-                flexible = true;
-            }
-        }
-        if (!flexible) {
-            return false;
-        }
-        final List<Mana> left = new ArrayList<>();
-        for (final Mana m : payer.getManaPool()) {
-            left.add(m);
-        }
-        for (final Mana u : spent) {
-            if (u.getColor() == forge.card.MagicColor.COLORLESS || u.getColor() == forge.card.mana.ManaAtom.COLORLESS) {
-                continue;
-            }
-            for (final Mana m : left) {
-                if (m.getColor() != u.getColor()) {
-                    return true;
-                }
-            }
-        }
-        return false;
     }
 
     /** The cost without the mana for X. */

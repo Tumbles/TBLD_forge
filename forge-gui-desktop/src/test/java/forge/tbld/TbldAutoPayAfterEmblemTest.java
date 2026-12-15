@@ -160,13 +160,15 @@ public class TbldAutoPayAfterEmblemTest extends AITest {
         controller.getYieldController().setPref(forge.localinstance.properties.ForgePreferences.FPref.YIELD_AUTOPAY_FROM_POOL, "true");
         final Card myr = addCardToZone("Myr Galvanizer", person, ZoneType.Battlefield);
         myr.setSickness(false);
-        person.getManaPool().addMana(new Mana((byte) ManaAtom.GREEN, myr, null, person));
+        for (final byte c : new byte[] { ManaAtom.GREEN, ManaAtom.GREEN, ManaAtom.BLUE, ManaAtom.BLUE }) {
+            person.getManaPool().addMana(new Mana(c, myr, null, person));
+        }
         final SpellAbility ab = myr.getAllSpellAbilities().stream().filter(SpellAbility::isActivatedAbility).findFirst().get();
         ab.setActivatingPlayer(person);
         final boolean played = controller.playChosenSpellAbility(ab);
         AssertJUnit.assertTrue("not played", played);
         AssertJUnit.assertTrue("Myr not tapped", myr.isTapped());
-        AssertJUnit.assertEquals("pool not spent", 0, person.getManaPool().totalMana());
+        AssertJUnit.assertEquals("exactly one mana spent", 3, person.getManaPool().totalMana());
     }
     private String describe() {
         final StringBuilder sb = new StringBuilder();
