@@ -1127,7 +1127,7 @@ function showPreview(c, e) {
     if (c.img) art.style.backgroundImage = 'url("' + c.img + '")';
     if (c.plain) art.classList.add("plain-art");
     const about = el("div", "pv-info");
-    about.append(el("div", "pv-name", c.name || "Effect"), el("div", "", c.text || ""));
+    about.append(el("div", "pv-name", c.name || "Effect")); if (c.text) about.append(el("div", "", c.text));
     pv.replaceChildren(art, about);
     pv.style.display = "block";
     movePreview(e);
@@ -2077,10 +2077,23 @@ function emblemSlot(c, mine) {
  * A holder (Uploaded Cards and the like) is an effect marker in its owner's Effects bar, like the Extra turn marker (Brett,
  * 2026-12-15), with the cards it holds in a row beside it; only those cards can be clicked.
  */
+// What every card a holder holds has in common, shown on the holder; what differs from card to card (Temporarily Exiled) is on
+// each card instead (Brett, 2026-12-15)
+const HOLDER_RULES = {
+  "Uploaded Cards": "Its owner may pay 2 during their turn to download it into their hand.",
+  "Journeyed Cards": "Whenever a creature its owner controls deals combat damage to an opponent, they put a journeyed card into their hand.",
+  "On An Adventure": "Its owner may cast it later as the creature.",
+  "Plotted Cards": "Its owner may cast it without paying its mana cost on a later turn.",
+  "Foretell Cards": "Its owner may cast it for its foretell cost on a later turn.",
+  "Rebounding Cards": "Its owner casts it at the beginning of their next upkeep.",
+  "Suspended Cards": "It is cast when its last time counter is removed.",
+  "Tribunal Hierarch Exile": "It returns when its owner controls no creatures.",
+  "Higure Exile": "Its owner may activate its ninjutsu abilities as if it were in their hand.",
+  "Playable from Exile": "Its owner may play it from exile.",
+};
 function holderEffect(h) {
-  const label = ((h.exiledCards[0].exileMarks || []).find(x => x.holder === h.name) || {}).label || "";
   return { id: h.id, effect: true, holder: true, name: h.name, type: "Effect", colors: "", plain: !!h.plain, img: h.img, count: h.exiledCards.length,
-    text: (label ? label + ". " : "") + h.exiledCards.length + (h.exiledCards.length === 1 ? " card." : " cards."), exiledCards: h.exiledCards };
+    text: HOLDER_RULES[h.name] || "", exiledCards: h.exiledCards };
 }
 function holderGroup(c) {
   const g = el("div", "holder-group");

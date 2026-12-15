@@ -33,6 +33,7 @@ assert.equal(r.length, 2);
 const up = r.find(x => x.holder === "Uploaded Cards"), te = r.find(x => x.holder === "Temporarily Exiled");
 assert(up.inEffects && te.inEffects && !up.inBack);
 assert.equal(up.cards, 2); assert.equal(up.count, "2"); assert(!up.plain); assert(te.plain);
+assert.equal(await pg.evaluate(() => holderEffect({ name: "Temporarily Exiled", exiledCards: [] }).text), "");
 assert(Math.abs(up.ratio - 631 / 462) < 0.02);
 await pg.screenshot({ path: "out/holder.png" });
 await b.close();
