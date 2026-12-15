@@ -113,7 +113,7 @@ public final class BrowserSeat implements IRemote {
     private volatile boolean holdPriority = true;
     /** "Auto stack abilities": simultaneous triggers go on the stack in the order they triggered, without asking. */
     private volatile boolean autoStack = true;
-    /** The Autopay switch: floating mana that covers a cost pays it without a click (default off). */
+    /** The Autopay switch: every payment prompt is answered by Auto (floating mana, then sources) (default off). */
     private volatile boolean autoPay;
     /**
      * The phases in which this player stops to get priority while the stack is empty: on their own

@@ -676,7 +676,7 @@
         <input type="range" id="sfx-vol" min="0" max="100" step="5" title="Sound volume">
       </div>
       <div class="set-row">
-        <label class="switch" id="autopay-label" title="When the mana you have floating is enough to pay for a spell or ability, pay for it with that mana automatically. Off: you always pay yourself.">
+        <label class="switch" id="autopay-label" title="Press Auto for you every time you are asked to pay a cost: floating mana first, then your lands and other mana sources. Off: you always pay yourself.">
           <input type="checkbox" id="autopay"> Autopay</label>
         <label class="switch" id="autostack-label" title="Put your simultaneous triggered abilities on the stack in a default order, without asking. Off: you choose the order each time.">
           Auto stack abilities <input type="checkbox" id="autostack"></label>
@@ -1037,7 +1037,16 @@ function cardEl(c, ctx, extra = {}) {
       // The ability last activated from this permanent that is not a mana ability: one click does it again, above the mana symbols (Brett, 2026-12-15)
       const ab = el("button", "ability-pick", "Ability");
       ab.title = c.lastAb.text || "Activate the ability used last";
-      ab.onclick = e => { e.stopPropagation(); manaSpent(d); send({ t: "act", m: "castPick", id: c.id, sa: c.lastAb.sa }); };
+      ab.onclick = e => {
+        e.stopPropagation();
+        // The first time an account ever clicks it, it only explains itself (Brett, 2026-12-15)
+        if (localStorage.getItem(abilityInfoKey) !== "done") {
+          localStorage.setItem(abilityInfoKey, "done");
+          queueDialog({ kind: "message", title: "One time info popup:", text: "The 'Ability' button you just selected reactivates the last non-mana ability of that particular permanent you activated previously." });
+          return;
+        }
+        manaSpent(d); send({ t: "act", m: "castPick", id: c.id, sa: c.lastAb.sa });
+      };
       // With mana symbols it floats above them, so the symbols stay where they are without an Ability button
       if (mp.children.length) ab.classList.add("above");
       mp.prepend(ab);
@@ -1254,7 +1263,7 @@ const stackKey = "tbld.autoStack.seat" + seat;
 const stackBox = document.getElementById("autostack");
 stackBox.checked = localStorage.getItem(stackKey) !== "false";
 stackBox.onchange = () => { localStorage.setItem(stackKey, String(stackBox.checked)); sendPrefs(); };
-// Autopay (off by default): floating mana that covers a cost pays it without a click
+// Autopay (off by default): every payment prompt is answered by Auto
 const payKey = "tbld.autoPay.seat" + seat;
 const autopayBox = document.getElementById("autopay");
 autopayBox.checked = localStorage.getItem(payKey) === "true";
@@ -1533,6 +1542,7 @@ function confirmName(b) {
 function showConfirmBtn() { confirmBtn.textContent = "Confirm: " + confirmName(confirmBind); confirmBtn.classList.remove("capturing"); }
 showConfirmBtn();
 // The glow goes away for good, per account (the seat token's user; the seat in a local test), once hovered a full second or clicked.
+const abilityInfoKey = "tbld.abilityInfo." + (() => { try { return JSON.parse(atob(onlineToken.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub || "seat" + seat; } catch (e) { return "seat" + seat; } })();
 const hintKey = "tbld.confirmHint." + (() => { try { return JSON.parse(atob(onlineToken.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub || "seat" + seat; } catch (e) { return "seat" + seat; } })();
 let hintTimer = null;
 function dismissConfirmHint() { clearTimeout(hintTimer); hintTimer = null; confirmBtn.classList.remove("hint"); localStorage.setItem(hintKey, "done"); }

@@ -209,4 +209,40 @@ public class TbldAutoPayAfterEmblemTest extends AITest {
         }
         return sb.toString();
     }
+
+    /** Brett, 2026-12-15: Copper Myr and Silver Myr give every Myr "T: Add G" and "T: Add U"; Auto is enabled for Myr Dabblers' {1}, and with Autopay on the prompt is answered by tapping the Myr. */
+    @Test(timeOut = 60000)
+    public void autopayTapsGrantedManaAbilitiesAndAutoIsEnabled() throws Exception {
+        initAndCreateGame();
+        final List<RegisteredPlayer> players = Lists.newArrayList(
+                new RegisteredPlayer(new Deck()).setPlayer(new LobbyPlayerHuman("person")),
+                new RegisteredPlayer(new Deck()).setPlayer(new LobbyPlayerAi("ai", null)));
+        final GameRules rules = new GameRules(GameType.Constructed);
+        final Game game = new Game(players, rules, new Match(rules, players, "Test"));
+        game.setAge(GameStage.Play);
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN1, game.getPlayers().get(0));
+        game.getPhaseHandler().onStackResolved();
+        final Player person = game.getPlayers().get(0);
+        final PlayerControllerHuman controller = (PlayerControllerHuman) person.getController();
+        controller.setGui(recordingGui());
+        final Card myr = addCardToZone("Copper Myr", person, ZoneType.Battlefield);
+        myr.setSickness(false);
+        final Card myr2 = addCardToZone("Silver Myr", person, ZoneType.Battlefield);
+        myr2.setSickness(false);
+        myr2.tap(true, null, null);
+        game.getAction().checkStaticAbilities();
+        final Card spell = addCardToZone("Myr Dabblers", person, ZoneType.Hand);
+        final SpellAbility cast = spell.getFirstSpellAbility();
+        cast.setActivatingPlayer(person);
+        final InputPayManaOfCostPayment pay = new InputPayManaOfCostPayment(controller, new ManaCostBeingPaid(spell.getManaCost()), cast, person, null, false);
+        pay.showMessageInitial();
+        flushEdt();
+        AssertJUnit.assertTrue("Auto is disabled although Copper Myr can pay; buttons: " + describe(), lastAutoEnabled());
+        AssertJUnit.assertFalse("paid without Autopay", myr.isTapped());
+        controller.getYieldController().setPref(forge.localinstance.properties.ForgePreferences.FPref.YIELD_AUTOPAY_FROM_POOL, "true");
+        final ManaCostBeingPaid cost = new ManaCostBeingPaid(spell.getManaCost());
+        new InputPayManaOfCostPayment(controller, cost, cast, person, null, false);
+        AssertJUnit.assertTrue("Autopay did not pay the cost", cost.isPaid());
+        AssertJUnit.assertTrue("Autopay did not tap Copper Myr", myr.isTapped());
+    }
 }

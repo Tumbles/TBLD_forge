@@ -48,16 +48,18 @@ public class InputPayManaOfCostPayment extends InputPayMana {
         saPaidFor.setManaCostBeingPaid(manaCost);
 
         // TBLD rule (Brett, 2026-12-14, after the sixth report): nothing is paid from the mana pool until the player clicks,
-        // unless the player has switched Autopay on (default off, Brett 2026-12-15): then a cost the floating mana alone covers
-        // is paid from it. Not for a payment for an effect (extort, "you may pay", "unless you pay"), nor X as they pay, nor
+        // unless the player has switched Autopay on (default off, Brett 2026-12-15): then the prompt
+        // is answered by Auto (floating mana first, then lands and other sources). Not for a payment for an effect (extort, "you may pay", "unless you pay"), nor X as they pay, nor
         // Phyrexian mana (life or mana is their choice): those open the prompt. Mixed floating mana is paid with a best guess.
-        if (controller.autoPaysFromPool() && !effect && !xAsTheyPay && !manaCost.isPaid() && !payer.getManaPool().isEmpty()
-                && !manaCost.containsPhyrexianMana()) {
+        if (controller.autoPaysFromPool() && !effect && !xAsTheyPay && !manaCost.isPaid() && !manaCost.containsPhyrexianMana()) {
             List<Mana> test = new ArrayList<>();
             // not a test payment: that one refunds the mana itself and reports nothing about what it spent
-            boolean covered = payer.getManaPool().payManaCostFromPool(new ManaCostBeingPaid(manaCost), spellAbility, false, test);
+            boolean covered = !payer.getManaPool().isEmpty() && payer.getManaPool().payManaCostFromPool(new ManaCostBeingPaid(manaCost), spellAbility, false, test);
             payer.getManaPool().refundMana(test);
-            if (covered) {
+            if (!covered) {
+                // Brett, 2026-12-15: Autopay is the Auto button pressed for him at every payment prompt: it taps sources too
+                autoPayNow();
+            } else {
                 // Brett, 2026-12-15: with Autopay on, mixed floating mana is paid with the engine's best guess (the AI chooses
                 // which floating mana to spend), never a prompt
                 final ManaCostBeingPaid toPay = manaCost;

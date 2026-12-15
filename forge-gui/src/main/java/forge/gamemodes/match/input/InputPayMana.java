@@ -586,6 +586,30 @@ public abstract class InputPayMana extends InputSyncronizedBase {
         }
     }
 
+    /**
+     * TBLD (Brett, 2026-12-15): the Autopay switch. Does what pressing Auto does, at once and on the game thread: pays with the
+     * floating mana and taps the sources (and convokers) Auto would. Returns false, having done nothing, when Auto is not
+     * possible (the prompt then opens as usual).
+     */
+    protected boolean autoPayNow() {
+        if (!supportAutoPay() || locked || manaCost.isPaid()) {
+            return false;
+        }
+        ensureAutoPayManaSources();
+        if (autoPayManaSources == null) {
+            return false;
+        }
+        final List<Card> toTap = planTapToPay(new ManaCostBeingPaid(manaCost));
+        if (toTap != null) {
+            for (final Card c : toTap) {
+                tapNowToPay(c, false);
+            }
+        }
+        runAsAi(() -> ComputerUtilMana.sparingPersonsEmblems(() -> ComputerUtilMana.payManaCost(manaCost, saPaidFor, player, effect)));
+        invalidateAutoPayManaSources();
+        return true;
+    }
+
     /** TBLD: what Auto must leave unpaid (the mana for X while X is paid for as the mana goes in); it is restored afterwards. */
     protected int holdBackFromAuto() {
         return 0;
