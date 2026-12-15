@@ -315,7 +315,7 @@
   .ms.ms-phy { font-size: 12px; font-weight: 900; }
 
   /* The colours a permanent can make, on the card while it is hovered: a click on one activates the ability with that colour */
-  .mana-pick { display: none; position: absolute; left: 3%; right: 3%; top: 50%; transform: translateY(-50%); z-index: 8;
+  .mana-pick { display: none; position: absolute; left: 3%; right: 3%; top: 28%; transform: translateY(-50%); z-index: 8;
     justify-content: center; align-items: center; flex-wrap: wrap; gap: 5px; }
   .card:hover > .mana-pick { display: flex; }
   .card.mana-spent { pointer-events: none; }
@@ -1179,6 +1179,7 @@ const stackBox = document.getElementById("autostack");
 stackBox.checked = localStorage.getItem(stackKey) !== "false";
 stackBox.onchange = () => { localStorage.setItem(stackKey, String(stackBox.checked)); sendPrefs(); };
 // Yield all is the game's own state (End Turn turns it on too), shown from each snapshot
+const lastAbility = new Map();   // the ability last chosen from a permanent with several, by card
 const yieldBox = document.getElementById("yieldall");
 yieldBox.onchange = () => act("yieldAll", yieldBox.checked ? 1 : 0);
 
@@ -1356,8 +1357,10 @@ function renderButtons(l1, l2, en1, en2) {
   // While an action can be undone, Forge's priority prompt shows Undo in End Turn's place. End Turn
   // stays in its usual place (it turns on Yield all) and Undo comes after it.
   const undo = l2 && /^Undo\b/.test(l2);
-  if (undo) { const x = el("button", "btn dbtn", "End Turn"); x.onclick = () => press("yieldAll", 1); b.append(x); }
-  if (l2) { const x = el("button", "btn dbtn", l2); x.disabled = !en2; x.onclick = () => press("cancel"); b.append(x); }
+  if (undo) { const x = el("button", "btn dbtn", "End Turn"); x.onclick = () => { yieldBox.checked = true; press("yieldAll", 1); }; b.append(x); }
+  // End Turn is the Yield all switch turning on, so switching it off again cancels it (Brett, 2026-12-15)
+  if (l2) { const x = el("button", "btn dbtn", l2); x.disabled = !en2;
+    x.onclick = () => { if (/^End Turn\b/.test(l2)) yieldBox.checked = true; press("cancel"); }; b.append(x); }
   renderDecision();
 }
 /**
@@ -2718,7 +2721,14 @@ function showDialog() {
       ref(a[0]);
       box.dataset.need = "1";
       const list = el("div", "list");
-      (a[1] || []).forEach((o, i) => { const b = el("button", "btn opt"); b.append(...richText(label(o))); b.dataset.index = i; b.onclick = () => answer(i); list.append(b); });
+      // The ability used last from this permanent is highlighted and is the one the confirm key picks (Brett, 2026-12-15)
+      const abKey = a[0] && a[0].id != null ? "c" + a[0].id : (a[0] && a[0].name ? "n" + a[0].name : "");
+      (a[1] || []).forEach((o, i) => {
+        const b = el("button", "btn opt"); b.append(...richText(label(o))); b.dataset.index = i;
+        b.onclick = () => { if (abKey) lastAbility.set(abKey, label(o)); answer(i); };
+        if (abKey && lastAbility.get(abKey) === label(o)) b.classList.add("primary", "picked");
+        list.append(b);
+      });
       body.append(list);
       addButton("Cancel", () => answer(null));
       break;
