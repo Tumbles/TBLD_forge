@@ -141,6 +141,33 @@ public class TbldAutoPayAfterEmblemTest extends AITest {
         AssertJUnit.assertEquals("floating mana was spent without asking", 5, person.getManaPool().totalMana());
     }
 
+
+    /** Brett, 2026-12-15: Autopay must pay Myr Galvanizer's {1},{T} from one floating mana, tapping the Myr. */
+    @Test(timeOut = 60000)
+    public void autopayPaysAbilityWithTapCost() throws Exception {
+        initAndCreateGame();
+        final List<RegisteredPlayer> players = Lists.newArrayList(
+                new RegisteredPlayer(new Deck()).setPlayer(new LobbyPlayerHuman("person")),
+                new RegisteredPlayer(new Deck()).setPlayer(new LobbyPlayerAi("ai", null)));
+        final GameRules rules = new GameRules(GameType.Constructed);
+        final Game game = new Game(players, rules, new Match(rules, players, "Test"));
+        game.setAge(GameStage.Play);
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN1, game.getPlayers().get(0));
+        game.getPhaseHandler().onStackResolved();
+        final Player person = game.getPlayers().get(0);
+        final PlayerControllerHuman controller = (PlayerControllerHuman) person.getController();
+        controller.setGui(recordingGui());
+        controller.getYieldController().setPref(forge.localinstance.properties.ForgePreferences.FPref.YIELD_AUTOPAY_FROM_POOL, "true");
+        final Card myr = addCardToZone("Myr Galvanizer", person, ZoneType.Battlefield);
+        myr.setSickness(false);
+        person.getManaPool().addMana(new Mana((byte) ManaAtom.GREEN, myr, null, person));
+        final SpellAbility ab = myr.getAllSpellAbilities().stream().filter(SpellAbility::isActivatedAbility).findFirst().get();
+        ab.setActivatingPlayer(person);
+        final boolean played = controller.playChosenSpellAbility(ab);
+        AssertJUnit.assertTrue("not played", played);
+        AssertJUnit.assertTrue("Myr not tapped", myr.isTapped());
+        AssertJUnit.assertEquals("pool not spent", 0, person.getManaPool().totalMana());
+    }
     private String describe() {
         final StringBuilder sb = new StringBuilder();
         synchronized (buttons) {
