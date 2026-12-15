@@ -336,6 +336,7 @@
   .mana-pick .mp-break { flex-basis: 100%; height: 0; }
   .mana-pick .ability-pick { cursor: pointer; font: 700 12px/1 system-ui, sans-serif; color: #fff; background: #3d4a6b; padding: 5px 12px;
     border: 2px solid rgba(0, 0, 0, .55); border-radius: 12px; box-shadow: 0 2px 5px rgba(0, 0, 0, .8); }
+  .mana-pick .ability-pick.above { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 5px; white-space: nowrap; }
   .mana-pick .ability-pick:hover { background: #55689a; border-color: #fff; }
   .mana-pick .ms.paid::after { content: ""; position: absolute; right: -3px; top: -3px; width: 9px; height: 9px; border-radius: 50%;
     background: #e0526a; border: 1px solid #fff; }
@@ -1027,8 +1028,9 @@ function cardEl(c, ctx, extra = {}) {
       const ab = el("button", "ability-pick", "Ability");
       ab.title = c.lastAb.text || "Activate the ability used last";
       ab.onclick = e => { e.stopPropagation(); manaSpent(d); send({ t: "act", m: "castPick", id: c.id, sa: c.lastAb.sa }); };
+      // With mana symbols it floats above them, so the symbols stay where they are without an Ability button
+      if (mp.children.length) ab.classList.add("above");
       mp.prepend(ab);
-      if (ab.nextSibling) ab.after(el("span", "mp-break"));
     }
     d.append(mp);
   }
