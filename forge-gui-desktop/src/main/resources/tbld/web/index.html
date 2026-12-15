@@ -59,6 +59,11 @@
   #notice { display: none; position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 1000; max-width: 560px;
     padding: 12px 18px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 6px 24px rgba(0,0,0,.5); }
   #notice.shown { display: block; }
+  /* The match-over popup: centered on the screen, centered text, 1.5 times the size of the other notices (Brett, 2026-12-15) */
+  #notice.end { top: 50%; transform: translate(-50%, -50%); max-width: 840px; width: max-content; padding: 18px 27px; border-radius: 15px;
+    font-size: 150%; text-align: center; }
+  #notice.end .pills { gap: 12px; margin-top: 15px; }
+  #notice.end .pills a { min-height: 60px; font-size: 18.75px; padding: 6px 18px; }
   /* Before game 1 (ready countdown) and between games (sideboarding) */
   #prematch { display: none; position: fixed; inset: 0; z-index: 90; background: rgba(6, 8, 12, .72); align-items: center; justify-content: center; }
   #prematch.shown { display: flex; }
@@ -484,6 +489,12 @@
   .ayield:hover { background: rgba(170, 140, 255, .14); }
   .ayield.on { color: #120d22; background: #b9a2ff; border-color: #b9a2ff; font-weight: 700; }
   #settings .btn:disabled { opacity: .4; cursor: default; }
+  /* Yield all: a toggle pill. Off, like the concede buttons; on, like the match-over buttons; on and the Confirm key would switch it off, like the other buttons the Confirm key presses */
+  #settings .yield-btn { border-radius: 999px; }
+  #settings .yield-btn.on { background: transparent; color: var(--accent); border-color: var(--accent); }
+  #settings .yield-btn.on:hover { background: rgba(63, 210, 192, .14); border-color: var(--accent); }
+  #settings .yield-btn.on.confirm { background: var(--accent); color: #062420; }
+  #settings .yield-btn.on.confirm:hover { filter: brightness(1.1); background: var(--accent); }
   #confirm-key.capturing { border-color: var(--accent); color: var(--text); }
 
   /* ---- hover preview ---- */
@@ -650,8 +661,7 @@
             <option value="manaOnly">If only mana abilities</option>
             <option value="noActions">If no actions</option>
           </select></label>
-        <label class="switch" id="yield-label" title="Pass all priority for the rest of this turn. End Turn turns this on; switch it off to respond again.">
-          <input type="checkbox" id="yieldall"> Yield all</label>
+        <button class="btn yield-btn" id="yieldall" aria-pressed="false" title="Pass all priority for the rest of this turn. End Turn turns this on; switch it off to respond again. While it is on and the Confirm key has nothing else to do, the Confirm key switches it off.">Yield all</button>
       </div>
       <div class="set-row">
         <label class="switch" id="hold-label" title="Keep priority after you cast a spell or activate an ability. Off: priority passes to your opponent.">
@@ -669,7 +679,7 @@
         <label class="switch" id="autopay-label" title="When the mana you have floating is enough to pay for a spell or ability, pay for it with that mana automatically. Off: you always pay yourself.">
           <input type="checkbox" id="autopay"> Autopay</label>
         <label class="switch" id="autostack-label" title="Put your simultaneous triggered abilities on the stack in a default order, without asking. Off: you choose the order each time.">
-          <input type="checkbox" id="autostack"> Auto stack abilities</label>
+          Auto stack abilities <input type="checkbox" id="autostack"></label>
       </div>
       <div class="set-row">
         <button class="btn" id="confirm-key" title="The key or mouse button that presses OK / pass priority. Click, then press the key or mouse button you want (not left click). Escape cancels.">Confirm: right click</button>
@@ -1252,8 +1262,26 @@ autopayBox.onchange = () => { localStorage.setItem(payKey, String(autopayBox.che
 function autoPayOff() { autopayBox.checked = false; localStorage.setItem(payKey, "false"); }
 // Yield all is the game's own state (End Turn turns it on too), shown from each snapshot
 const lastAbById = new Map();   // card id -> the non-mana ability last activated from it (the server sends it as lastAb)
-const yieldBox = document.getElementById("yieldall");
-yieldBox.onchange = () => act("yieldAll", yieldBox.checked ? 1 : 0);
+const yieldBtn = document.getElementById("yieldall");
+const yieldBox = {   // the pill behaves as a switch: .checked reads and sets whether it is on
+  get checked() { return yieldBtn.classList.contains("on"); },
+  set checked(v) { yieldBtn.classList.toggle("on", !!v); yieldBtn.setAttribute("aria-pressed", String(!!v)); refreshYieldBtn(); },
+};
+yieldBtn.onclick = () => { yieldBox.checked = !yieldBox.checked; yieldBtn.blur(); act("yieldAll", yieldBox.checked ? 1 : 0); };
+/** Whether the Confirm key would do something other than switch Yield all off: a popup or decision button it presses. */
+function confirmHasOtherAction() {
+  const dlg = document.getElementById("dialog");
+  if (dlg.style.display === "block") {
+    if (dlg.classList.contains("collapsed")) return true;   // the key shows the hidden popup again
+    const p = dlg.querySelector(".popup .btn.primary");
+    return !!(p && !p.disabled);
+  }
+  if (document.getElementById("viewer").style.display === "block") return false;
+  const ok = document.querySelector("button.dbtn.primary");
+  return !!(ok && !ok.disabled);
+}
+function refreshYieldBtn() { yieldBtn.classList.toggle("confirm", yieldBox.checked && !confirmHasOtherAction()); }
+new MutationObserver(refreshYieldBtn).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "style", "disabled"] });
 
 // ------------------------------------------------------------------ priority stops
 
@@ -1561,12 +1589,14 @@ function confirmPress() {
     // A hidden popup is shown again first, so nothing is confirmed unseen
     if (dlg.classList.contains("collapsed")) { dlg.classList.remove("collapsed"); return; }
     const primary = dlg.querySelector(".popup .btn.primary");
-    if (primary && !primary.disabled) primary.click();
-    return;
+    if (primary && !primary.disabled) { primary.click(); return; }
+  } else {
+    if (document.getElementById("viewer").style.display === "block") return;
+    const ok = document.querySelector("button.dbtn.primary");
+    if (ok && !ok.disabled) { ok.click(); return; }
   }
-  if (document.getElementById("viewer").style.display === "block") return;
-  const ok = document.querySelector("button.dbtn.primary");
-  if (ok && !ok.disabled) ok.click();
+  // The Confirm key has nothing else to do: it switches Yield all off (Brett, 2026-12-15)
+  if (yieldBox.checked) yieldBtn.click();
 }
 // A focused button would also be pressed by the space bar when the key comes up
 document.addEventListener("keyup", e => { if ((e.key === " " || keyIsConfirm(e)) && !isTyping(e)) e.preventDefault(); });
@@ -3492,6 +3522,7 @@ for (const id of ["decision", "stack", "half-me", "half-opp"]) {
 function notice(text, label, action) {
   const box = document.getElementById("notice");
   box.textContent = text;
+  box.classList.remove("end");
   box.classList.toggle("shown", !!text);
   if (text && label) {
     const b = el(typeof action === "string" ? "a" : "button", "", label);
@@ -3504,7 +3535,8 @@ function notice(text, label, action) {
 function endLinks() {
   const url = (online && online.returnUrl) || sessionStorage.getItem("tbld.return." + onlineMatch);
   if (!url || !onlineMatch) return;
-  const base = url.replace(/\/$/, ""), m = encodeURIComponent(onlineMatch);
+  let base; try { base = new URL(url).origin; } catch (e) { return; }   // the return URL is the match page: the site is its origin
+  const m = encodeURIComponent(onlineMatch);
   const row = el("div", "pills");
   const pill = (href, a, b) => {
     const x = el("a", "", "");
@@ -3563,7 +3595,7 @@ function resultText(r) {
 
 function showResult() {
   if (!matchResult) return;
-  if (matchResult.matchOver) { notice("Match over. " + resultText(matchResult)); endLinks(); }
+  if (matchResult.matchOver) { notice("Match over. " + resultText(matchResult)); document.getElementById("notice").classList.add("end"); endLinks(); }
   else notice(resultText(matchResult));
 }
 
