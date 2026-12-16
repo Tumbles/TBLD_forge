@@ -380,7 +380,11 @@ public class PlayerControllerAi extends PlayerController {
 
     @Override
     public CardCollectionView chooseCardsForEffect(CardCollectionView sourceList, SpellAbility sa, String title, int min, int max, boolean isOptional, Map<String, Object> params) {
-        final CardCollectionView chosen = chooseCardsForEffectRaw(sourceList, sa, title, min, max, isOptional, params);
+        CardCollectionView chosen = chooseCardsForEffectRaw(sourceList, sa, title, min, max, isOptional, params);
+        if (sa != null && (sa.getApi() == forge.game.ability.ApiType.Discard || sa.getApi() == forge.game.ability.ApiType.ChangeZone
+                && "Exile".equals(sa.getParam("Destination")) && "Hand".equals(sa.getParam("Origin")))) {
+            chosen = MyrPilotAi.spareEmrakul(player, sourceList, chosen); // an Emrakul in hand stays while a Myr is around
+        }
         logChoice(sa, sourceList.size(), "chooseCardsForEffect", chosen);
         return chosen;
     }
@@ -847,7 +851,7 @@ public class PlayerControllerAi extends PlayerController {
     @Override
     public CardCollection chooseCardsToDiscardFrom(Player p, SpellAbility sa, CardCollection validCards, int min, int max, DelayedReveal delayedReveal) {
         if (p == player) {
-            return brains.getCardsToDiscard(min, max, validCards, sa);
+            return MyrPilotAi.spareEmrakul(player, validCards, brains.getCardsToDiscard(min, max, validCards, sa));
         }
 
         if (delayedReveal != null) {
@@ -875,6 +879,10 @@ public class PlayerControllerAi extends PlayerController {
 
     @Override
     public CardCollectionView chooseCardsToDiscardUnlessType(int num, CardCollectionView hand, String[] uTypes, SpellAbility sa) {
+        return MyrPilotAi.spareEmrakul(player, hand, chooseCardsToDiscardUnlessTypeRaw(num, hand, uTypes, sa));
+    }
+
+    private CardCollectionView chooseCardsToDiscardUnlessTypeRaw(int num, CardCollectionView hand, String[] uTypes, SpellAbility sa) {
         Iterable<Card> cardsOfType = IterableUtil.filter(hand, CardPredicates.restriction(uTypes, sa.getActivatingPlayer(), sa.getHostCard(), sa));
         if (MyrPilotAi.myrDeck(player) && sa.getHostCard() != null && "Myr Dabblers".equals(sa.getHostCard().getName())) {
             // (Brett, 2026-12-16) a single artifact land, otherwise two lands, otherwise the usual choice
@@ -1205,7 +1213,7 @@ public class PlayerControllerAi extends PlayerController {
 
     @Override
     public CardCollectionView chooseCardsToDiscardToMaximumHandSize(int numDiscard) {
-        return brains.getCardsToDiscard(numDiscard, null, null);
+        return MyrPilotAi.spareEmrakul(player, player.getCardsIn(forge.game.zone.ZoneType.Hand), brains.getCardsToDiscard(numDiscard, null, null));
     }
 
     @Override

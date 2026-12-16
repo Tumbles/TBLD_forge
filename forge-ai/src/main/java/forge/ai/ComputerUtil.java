@@ -679,6 +679,16 @@ public class ComputerUtil {
     }
 
     public static CardCollection chooseExileFromList(final Player ai, CardCollection typeList, final Card activate, final int amount, SpellAbility sa, final boolean effect) {
+        final CardCollection original = typeList;
+        final CardCollection chosen = chooseExileFromListRaw(ai, typeList, activate, amount, sa, effect);
+        if (chosen == null) {
+            return null;
+        }
+        // (Brett, 2026-12-16) an Emrakul in hand is spared while a Myr is in the graveyard, hand or on the battlefield
+        return MyrPilotAi.spareEmrakul(ai, CardLists.filter(original, CardPredicates.canExiledBy(sa, effect)), chosen);
+    }
+
+    private static CardCollection chooseExileFromListRaw(final Player ai, CardCollection typeList, final Card activate, final int amount, SpellAbility sa, final boolean effect) {
         typeList = CardLists.filter(typeList, CardPredicates.canExiledBy(sa, effect));
 
         // don't exile the card we're pumping

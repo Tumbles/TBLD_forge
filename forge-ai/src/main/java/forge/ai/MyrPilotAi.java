@@ -152,6 +152,37 @@ public final class MyrPilotAi {
         return myrInHandOrPlay(ai) || any(yard(ai), MyrComboAi::isMyr);
     }
 
+    /**
+     * With a Myr in the graveyard, the hand or on the battlefield, an Emrakul in the hand is never discarded or exiled
+     * from there while another valid card can go instead (Brett, 2026-12-16): the cheapest other valid card takes its place.
+     */
+    public static CardCollection spareEmrakul(final Player ai, final Iterable<Card> valid, final CardCollectionView chosen) {
+        if (chosen == null || valid == null || !isAi(ai) || !any(chosen, MyrPilotAi::isEmrakul) || !myrInHandYardOrPlay(ai)) {
+            return chosen == null ? null : new CardCollection(chosen);
+        }
+        final CardCollection out = new CardCollection(chosen);
+        for (final Card c : chosen) {
+            if (!isEmrakul(c)) {
+                continue;
+            }
+            Card swap = null;
+            for (final Card o : valid) {
+                if (!isEmrakul(o) && !out.contains(o) && (swap == null || o.getCMC() < swap.getCMC())) {
+                    swap = o;
+                }
+            }
+            if (swap != null) {
+                out.remove(c);
+                out.add(swap);
+            }
+        }
+        return out;
+    }
+
+    private static boolean isEmrakul(final Card c) {
+        return c != null && c.getName().startsWith("Emrakul");
+    }
+
     /** The end step of the opponent whose turn comes just before this player's ("the opponent to their right"). */
     public static boolean inRightOpponentsEndStep(final Player ai) {
         final Game game = ai.getGame();

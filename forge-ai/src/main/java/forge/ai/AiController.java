@@ -1397,6 +1397,11 @@ public class AiController {
         return getCardsToDiscard(numDiscard, uTypes, sa, CardCollection.EMPTY);
     }
     public CardCollection getCardsToDiscard(final int numDiscard, final String[] uTypes, final SpellAbility sa, final CardCollectionView exclude) {
+        // (Brett, 2026-12-16) an Emrakul in hand is spared while a Myr is in the graveyard, hand or on the battlefield
+        return MyrPilotAi.spareEmrakul(player, player.getCardsIn(ZoneType.Hand), getCardsToDiscardRaw(numDiscard, uTypes, sa, exclude));
+    }
+
+    private CardCollection getCardsToDiscardRaw(final int numDiscard, final String[] uTypes, final SpellAbility sa, final CardCollectionView exclude) {
         boolean noFiltering = sa != null && "DiscardCMCX".equals(sa.getParam("AILogic")); // list AI logic for which filtering is taken care of elsewhere
         CardCollection hand = new CardCollection(player.getCardsIn(ZoneType.Hand));
         hand.removeAll(exclude);
