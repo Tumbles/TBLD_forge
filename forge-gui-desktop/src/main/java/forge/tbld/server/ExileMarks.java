@@ -75,6 +75,9 @@ final class ExileMarks {
             if (img == null) {
                 // Higure Exile uses Higure's own art (Brett, 2026-12-16)
                 img = TbldPictures.urlFor("ninjutsu".equals(kind) ? "Higure the Still Wind" : holder, 0);
+                if ("ninjutsu".equals(kind)) {
+                    m.addProperty("holderArtist", "Christopher Moeller");
+                }
             }
             if (img != null) {
                 m.addProperty("holderImg", img);
