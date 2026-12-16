@@ -138,6 +138,16 @@ final class TbldBot implements WebSocket.Listener {
     volatile boolean floatManaFirst;
     /** Cast nothing until this player controls this many lands. */
     volatile int castFromLands;
+    /** In the first main phase with this many untapped lands, click every one of them at once ({@code tap} acts), then wait. 0: never. */
+    volatile int tapBurst;
+    private volatile int[] burstIds;
+    private volatile long burstAt;
+    /** The mana pool and the time (ms) once every land of the burst was tapped; -1 while waiting or after a timeout. */
+    volatile int burstPool = -1;
+    volatile long burstMillis = -1;
+    volatile boolean burstFailed;
+    /** Acts the server sent a {@code tapped} message for. */
+    final List<String> tappedMessages = new CopyOnWriteArrayList<>();
     /** Use "Yield all" on opponents' turns (see {@link #decide}). */
     volatile boolean yieldScript;
 
@@ -333,6 +343,7 @@ final class TbldBot implements WebSocket.Listener {
         }
         switch (t) {
             case "clock" -> lastClock = msg;
+            case "tapped" -> tappedMessages.add(msg.toString());
             case "result" -> results.add(msg);
             case "reset" -> {
                 resetReceived = true;
@@ -725,6 +736,45 @@ final class TbldBot implements WebSocket.Listener {
                 act("ok", -1, "keep");
             }
             return;
+        }
+        if (burstIds != null && burstMillis < 0 && !burstFailed) {
+            boolean all = true;
+            for (final int id : burstIds) {
+                final JsonObject c = myCard(id);
+                all &= c != null && c.has("tapped") && c.get("tapped").getAsBoolean();
+            }
+            if (all) {
+                burstPool = pool(me);
+                burstMillis = System.currentTimeMillis() - burstAt;
+            } else if (System.currentTimeMillis() - burstAt > 8000) {
+                burstFailed = true;
+            } else {
+                return;
+            }
+        }
+        if (tapBurst > 0 && burstIds == null && turn() >= 2 && myTurn() && "OK".equals(label1) && okEnabled
+                && state.has("phaseId") && "MAIN1".equals(state.get("phaseId").getAsString()) && pool(me) == 0
+                && state.getAsJsonArray("stack").isEmpty()) {
+            final List<Integer> ids = new java.util.ArrayList<>();
+            for (final JsonElement ce : me.getAsJsonArray("battlefield")) {
+                final JsonObject c = ce.getAsJsonObject();
+                if (isLand(c) && c.has("tapped") && !c.get("tapped").getAsBoolean() && ids.size() < tapBurst) {
+                    ids.add(c.get("id").getAsInt());
+                }
+            }
+            if (ids.size() >= tapBurst) {
+                burstIds = ids.stream().mapToInt(Integer::intValue).toArray();
+                burstAt = System.currentTimeMillis();
+                for (final int id : burstIds) {
+                    actions.add("t" + turn() + " tap " + id);
+                    final JsonObject o = new JsonObject();
+                    o.addProperty("t", "act");
+                    o.addProperty("m", "tap");
+                    o.addProperty("id", id);
+                    send(o);
+                }
+                return;
+            }
         }
         if ("Auto".equals(label1) && okEnabled) {
             act("ok", -1, "auto-pay");

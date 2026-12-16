@@ -356,6 +356,7 @@
     justify-content: center; align-items: center; flex-wrap: wrap; gap: 5px; }
   .card:hover > .mana-pick { display: flex; }
   .card.mana-spent { pointer-events: none; }
+  .card.tap-queued > .face { filter: brightness(.6); }
   .card.mana-spent > .mana-pick, .card.mana-spent > .ability-wrap { display: none !important; }
   /* The Ability button sits as far from the top of the card as the lowest row of mana symbols does from the bottom, whatever the symbols
      (Brett, 2026-12-16); the symbols are anchored by their bottom edge so more of them grow upward, away from it */
@@ -812,6 +813,56 @@ function manaSym(k, extraClass) {
   else m.textContent = k;
   return m;
 }
+// ---- Mana taps while the game is still working out the last one (Brett, 2026-12-16)
+// A click on a mana source never waits for the game: it is shown as tapped at once and sent as a "tap", which the server keeps
+// until the next prompt is up and then plays. Meanwhile the highlights stay as they were, so the player can click every source
+// they want and the game catches up, instead of a pause after each one.
+const tapPending = new Map();   // permanent id -> when it was clicked, until the server says it is over
+let tapGap = false, heldSelection = null, tapGapTimer = null;
+function beginTapGap() {
+  tapGap = true;
+  clearTimeout(tapGapTimer);
+  tapGapTimer = setTimeout(endTapGap, 4000); // whatever happens, the highlights are never held longer than this
+}
+function endTapGap() {
+  tapGap = false;
+  clearTimeout(tapGapTimer);
+  if (heldSelection) { selection = heldSelection; heldSelection = null; if (state) render(); }
+}
+function selectionHasContent(sel) {
+  return !!sel && ((sel.cards || []).length > 0 || (sel.actionable || []).length > 0 || (sel.targets || []).length > 0);
+}
+function tapMana(c, d) {
+  tapPending.set(c.id, Date.now());
+  d.classList.add("mana-spent", "tap-queued"); // dimmed, and the pointer goes through to the next source under it
+  beginTapGap();
+  send({ t: "act", m: "tap", id: c.id });
+}
+/**
+ * What the server did with taps. A dropped one is over at once. A played one is the game thread's click: the source is tapped a
+ * moment later, so it keeps showing as waiting until the board says it is tapped or the next prompt is up (settleTaps(ids, false)).
+ */
+const tapPlayed = new Set();
+function settleTaps(ids, dropped) {
+  let changed = false;
+  for (const id of ids) {
+    if (dropped) changed = tapPending.delete(id) || changed;
+    else tapPlayed.add(id);
+  }
+  return changed;
+}
+function nextPromptSettlesTaps() {
+  let changed = false;
+  for (const id of tapPlayed) changed = tapPending.delete(id) || changed;
+  tapPlayed.clear();
+  return changed;
+}
+function purgeTaps() {
+  const mine = state && state.players ? state.players.find(p => p.id === state.me) : null;
+  const tapped = new Set(mine ? (mine.battlefield || []).filter(c => c.tapped).map(c => c.id) : []);
+  const now = Date.now();
+  for (const [id, at] of tapPending) if (tapped.has(id) || now - at > 6000) { tapPending.delete(id); tapPlayed.delete(id); }
+}
 function act(m, id) { send(id === undefined ? { t: "act", m } : { t: "act", m, id }); }
 function reply(rid, v, extra) { send({ t: "reply", rid, v, ...extra }); }
 /** Replaces the children of a node, unless they are already exactly these nodes. */
@@ -994,7 +1045,8 @@ function cardEl(c, ctx, extra = {}) {
   const heldLit = (c.exiledCards || []).map(x => sel.has(x.id));
   const combatPick = selectable && ctx === "bf" && /^COMBAT_DECLARE_(ATTACKERS|BLOCKERS)$/.test((state && state.phaseId) || "")
     && /declare|attack|block/i.test((document.getElementById("prompt") || {}).textContent || "");
-  const key = JSON.stringify([c, chosen, selectable, extra.noClick || false, extra.cls || "", extra.title || "", manaNow, abilNow, heldLit, word, combatPick]);
+  const queued = ctx === "bf" && tapPending.has(c.id);
+  const key = JSON.stringify([c, chosen, selectable, extra.noClick || false, extra.cls || "", extra.title || "", manaNow, abilNow, heldLit, word, combatPick, queued]);
   const cacheKey = ctx + ":" + c.id;
   const cached = ctx ? cardCache.get(cacheKey) : null;
   if (cached && cached.key === key) return cached.el;
@@ -1011,6 +1063,7 @@ function cardEl(c, ctx, extra = {}) {
     d.dataset.type = c.type || "";
   }
   if (c.tapped) d.classList.add("tapped");
+  if (queued) d.classList.add("mana-spent", "tap-queued");
   if (c.entering) { d.classList.add("entering"); d.title = "Entering the battlefield"; }
   if (chosen) d.classList.add("chosen");
   else if (picking) { d.classList.add("pick"); d.dataset.pick = word; }
@@ -1126,7 +1179,10 @@ function cardEl(c, ctx, extra = {}) {
   }
   if (!extra.noClick) d.onclick = e => {
     e.stopPropagation();
-    // Tapping an untapped mana source (a land in a stack): the next one under the pointer takes clicks at once
+    // Tapping an untapped mana source (a land in a stack): the next one under the pointer takes clicks at once, and the tap
+    // is queued, not waited for (see tapMana). A source with a prompt of its own to answer (choosing among targets) is clicked as usual.
+    const source = ctx === "bf" && c.mana && c.mana.length && !c.tapped && !tapPending.has(c.id);
+    if (source && (tapGap || (manaNow && !pickCardIds().has(c.id)))) { tapMana(c, d); return; }
     if (ctx === "bf" && manaNow && !c.tapped && selection && selection.paying) manaSpent(d);
     act("card", c.id);
   };
@@ -1456,6 +1512,7 @@ function handle(msg) {
   if (msg.t === "sideboard_refused") { const e = document.querySelector("#prematch .err"); if (e) e.textContent = msg.text; return; }
   if (msg.t === "sideboard_over") { closePrematch(); return; }
   if (msg.t === "result") { matchResult = msg; showResult(); renderDecision(); return; }
+  if (msg.t === "tapped") { if (settleTaps(msg.ids || [], !!msg.dropped)) { if (state) render(); } return; }
   if (msg.t === "state") {
     // Hold priority switches itself off when any player's turn begins and when one of my own steps or phases ends
     const stepKey = msg.state.turn + "/" + msg.state.phaseId;
@@ -1466,10 +1523,11 @@ function handle(msg) {
       holdBox.checked = false; localStorage.setItem(holdKey, "false"); sendPrefs();
     }
     lastStepKey = stepKey;
-    state = msg.state; render(); return;
+    state = msg.state; purgeTaps(); render(); return;
   }
   if (msg.t === "reset") {
     matchResult = null; notice("");
+    tapPending.clear(); tapPlayed.clear(); tapGap = false; heldSelection = null; clearTimeout(tapGapTimer);
     dialogQueue = []; selection = null; promptCard = null; promptAbout = "";
     closeDialogBox();
     document.getElementById("prompt").textContent = "";
@@ -1496,13 +1554,14 @@ function handle(msg) {
       renderDecision();
       if (state && selection && selection.cards && selection.cards.length) render();
       break;
-    case "updateButtons": cancelAwait(); waiting = false; renderButtons(a[1], a[2], a[3], a[4]); break;
+    case "updateButtons": cancelAwait(); waiting = false; endTapGap(); if (nextPromptSettlesTaps() && state) render(); renderButtons(a[1], a[2], a[3], a[4]); break;
     case "awaitNextInput":
       // The engine is done with this player's input. Unless a new one arrives at once, the other player is acting.
       cancelAwait();
       awaitTimer = setTimeout(() => {
         awaitTimer = null;
         waiting = true;
+        endTapGap();
         promptCard = null; promptAbout = "";
         document.getElementById("prompt").textContent = "Waiting for opponent...";
         clearButtons();
@@ -1511,7 +1570,11 @@ function handle(msg) {
       break;
     case "message": case "showErrorDialog": queueDialog({ kind: "message", title: a[1], text: a[0] }); break;
     case "flashIncorrectAction": flash(); break;
-    case "setSelection": selection = a[0]; if (state) render(); break;
+    case "setSelection":
+      // Between a mana tap and the next prompt the old highlights stay: only a selection with something to act on replaces them
+      if (tapGap && !selectionHasContent(a[0])) { heldSelection = a[0]; break; }
+      heldSelection = null; tapGap = false; clearTimeout(tapGapTimer);
+      selection = a[0]; if (state) render(); break;
     default:
       if (msg.rid !== undefined) queueDialog({ kind: msg.m, rid: msg.rid, a, arrange: msg.arrange, source: msg.source, decline: msg.decline, has: msg.has });
   }

@@ -1098,9 +1098,133 @@ public final class BrowserSeat implements IRemote {
         }
         if ("act".equals(t) && !retired) {
             final String m = msg.has("m") ? msg.get("m").getAsString() : "";
+            if ("tap".equals(m) && msg.has("id")) {
+                final int id = msg.get("id").getAsInt();
+                actions.execute(() -> queueTap(id));
+                return;
+            }
             final String op = msg.toString();
             actions.execute(() -> submit(op, INPUT_ACTIONS.contains(m)));
         }
+    }
+
+    /**
+     * Mana taps the browser asked for ({@code act tap}), by permanent id, waiting for the game thread. A click on a mana source
+     * while the engine is between two prompts used to be dropped (it answers an input, and none was open), and the highlights
+     * were gone until the next prompt had been worked out: with many permanents a pause after every tap (Brett, 2026-12-16).
+     * Now a tap waits here and the game thread plays it the moment the next priority or payment prompt is up, so the player can
+     * click all the sources they want and the game catches up. Taps that no longer fit (the next prompt is a choice of
+     * targets, say) are dropped and reported.
+     */
+    private final java.util.concurrent.ConcurrentLinkedQueue<long[]> tapQueue = new java.util.concurrent.ConcurrentLinkedQueue<>();
+
+    /** How long a tap may wait for its prompt, in milliseconds: one that waited longer was meant for a game that has moved on. */
+    public static volatile long tapExpiryMillis = 4000;
+
+    /** Wakes the game thread's wait for input so it looks at {@link #tapQueue} at once; it is not an action. */
+    private static final String NUDGE = "{\"t\":\"nudge\"}";
+
+    /** Called on the seat's thread. */
+    private void queueTap(final int id) {
+        if (retired) {
+            return;
+        }
+        final forge.game.tbld.TbldReplay r = replay;
+        if (r != null && r.isReplaying()) {
+            reportTaps(List.of(id), true);
+            return;
+        }
+        tapQueue.add(new long[] { id, System.currentTimeMillis() });
+        if (hasOpenInput()) {
+            engineTasks.add(new EngineTask(NUDGE, true));
+        }
+    }
+
+    /**
+     * Tells the browser what became of taps: played (the game thread has clicked the source; it is tapped a moment later) or
+     * dropped (they no longer fit), so it stops showing dropped ones as waiting.
+     */
+    private void reportTaps(final List<Integer> ids, final boolean dropped) {
+        if (ids.isEmpty()) {
+            return;
+        }
+        final JsonObject o = new JsonObject();
+        o.addProperty("t", "tapped");
+        o.addProperty("dropped", dropped);
+        final JsonArray a = new JsonArray();
+        ids.forEach(a::add);
+        o.add("ids", a);
+        write(o.toString());
+    }
+
+    private void dropTaps() {
+        final List<Integer> dropped = new ArrayList<>();
+        for (long[] tap; (tap = tapQueue.poll()) != null; ) {
+            dropped.add((int) tap[0]);
+        }
+        reportTaps(dropped, true);
+    }
+
+    /**
+     * Plays the next waiting tap if the open input is one a click on a mana source means the same in (this player has priority, or
+     * is paying a cost) and its prompt is up. Game thread. True if a tap was played.
+     */
+    private boolean runQueuedTap(final forge.game.tbld.TbldReplay r, final long input) {
+        if (tapQueue.isEmpty()) {
+            return false;
+        }
+        final Object top = openInput();
+        if (top == null) {
+            return false;
+        }
+        if (!(top instanceof forge.gamemodes.match.input.InputPassPriority || top instanceof forge.gamemodes.match.input.InputPayMana)) {
+            dropTaps();
+            return false;
+        }
+        if (top != promptShownFor) {
+            return false; // as for a click: the prompt has to be showing
+        }
+        final long[] tap = tapQueue.poll();
+        if (tap == null) {
+            return false;
+        }
+        final int id = (int) tap[0];
+        boolean played = false;
+        try {
+            if (System.currentTimeMillis() - tap[1] <= tapExpiryMillis && isManaSource(id)) {
+                final JsonObject click = new JsonObject();
+                click.addProperty("t", "act");
+                click.addProperty("m", "card");
+                click.addProperty("id", id);
+                final String op = click.toString();
+                if (r != null) {
+                    final forge.game.Game g = game();
+                    r.recordAct(seatIndex, op, g == null ? null : forge.game.tbld.TbldReplay.check(g), input);
+                }
+                played = true;
+                runLogged(() -> runOp(op));
+            }
+        } finally {
+            reportTaps(List.of(id), !played);
+        }
+        return true;
+    }
+
+    /** Whether the permanent is one of this player's, untapped, with a mana ability that can be used now. Game thread. */
+    private boolean isManaSource(final int id) {
+        if (!(getController() instanceof PlayerControllerHuman pch) || pch.getGame() == null || !visibleCards.containsKey(id)) {
+            return false;
+        }
+        final Card card = pch.getGame().findById(id);
+        if (card == null || !card.isInZone(ZoneType.Battlefield) || card.getController() != pch.getPlayer()) {
+            return false;
+        }
+        for (final SpellAbility sa : card.getManaAbilities()) {
+            if (sa.getManaPart() != null && sa.canPlay()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -1207,6 +1331,7 @@ public final class BrowserSeat implements IRemote {
     /** The rebuilt game is live: the browser gets the board and, if this player is being asked, the question. Game thread. */
     public void wentLive() {
         engineTasks.clear();
+        dropTaps();
         sendState();
         if (openInput() != null) {
             reshowWanted = true;
@@ -1355,13 +1480,19 @@ public final class BrowserSeat implements IRemote {
         int reshows = 0;
         try {
             while (done.getCount() > 0 && !retired) {
-                final EngineTask task = engineTasks.poll(50, java.util.concurrent.TimeUnit.MILLISECONDS);
-                if (task != null) {
+                // A waiting mana tap is looked at again very soon: the prompt it waits for is on its way
+                final EngineTask task = engineTasks.poll(tapQueue.isEmpty() ? 50 : 5, java.util.concurrent.TimeUnit.MILLISECONDS);
+                if (task != null && NUDGE.equals(task.op())) {
+                    // only a wake-up
+                } else if (task != null) {
                     if (r != null) {
                         final forge.game.Game g = game();
                         r.recordAct(seatIndex, task.op(), g == null ? null : forge.game.tbld.TbldReplay.check(g), input);
                     }
                     runLogged(() -> runOp(task.op()));
+                }
+                if (done.getCount() > 0 && runQueuedTap(r, input)) {
+                    continue;
                 }
                 // The prompt for this input never reached the browser (or a browser has just connected): show it again
                 final Object top = openInput();
