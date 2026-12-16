@@ -2430,6 +2430,12 @@ public class AiController {
             return myrLoop;
         }
 
+        // TBLD (Brett, 2026-12-16): Bestial Uprising's Wolf mode on the stack: every land is tapped for mana first
+        final SpellAbility wolfLands = MyrPilotAi.tapLandsForWolves(player, this::loopApproved);
+        if (wolfLands != null) {
+            return wolfLands;
+        }
+
         final SpellAbility hexmage = sureHexmageImpending(saList);
         if (hexmage != null) {
             return hexmage;

@@ -409,6 +409,41 @@ public final class MyrPilotAi {
         return host.isInZone(ZoneType.Exile) || host.getCastFrom() != null && host.getCastFrom().getZoneType() == ZoneType.Exile;
     }
 
+    /**
+     * Brett, 2026-12-16 (every deck): with the Wolf mode of the AI's own Bestial Uprising on the stack, the AI taps every
+     * untapped land for mana first; the spell untaps them, and the mana waits in the pool for the rest of the phase.
+     */
+    public static SpellAbility tapLandsForWolves(final Player ai, final Predicate<SpellAbility> approve) {
+        if (!isAi(ai) || ai.getGame().getStack().isEmpty()) {
+            return null;
+        }
+        final SpellAbilityStackInstance top = ai.getGame().getStack().peek();
+        final SpellAbility spell = top == null ? null : top.getSpellAbility();
+        if (spell == null || !ai.equals(top.getActivatingPlayer()) || !named(spell.getHostCard(), BESTIAL_UPRISING) || !spell.isSpell()) {
+            return null;
+        }
+        boolean wolves = false;
+        for (SpellAbility s = spell; s != null; s = s.getSubAbility()) {
+            wolves |= s.getApi() == ApiType.Token;
+        }
+        if (!wolves) {
+            return null;
+        }
+        for (final Card c : play(ai)) {
+            if (c.isLand() && !c.isTapped()) {
+                for (final SpellAbility m : c.getManaAbilities()) {
+                    if (m.getPayCosts() != null && m.getPayCosts().hasTapCost() && m.getPayCosts().getTotalMana().getCMC() == 0) {
+                        m.setActivatingPlayer(ai);
+                        if (approve.test(m)) {
+                            return m;
+                        }
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
     /** Whether the hand holds a Myr card the AI could cast now. */
     private static boolean myrSpellCastable(final Player ai) {
         for (final Card c : hand(ai)) {
@@ -454,12 +489,12 @@ public final class MyrPilotAi {
                     untappedLands += c.isTapped() ? 0 : m;
                 }
             }
+            // every untapped land is tapped before the Wolves untap them again: that mana and the lands' mana twice over
             final int other = Math.max(0, now - floating - untappedLands);
             if (untappedLands + other + floating < bestialCost) {
                 return false;
             }
-            final int after = lands + Math.max(0, other - Math.max(0, bestialCost - untappedLands)) + floating;
-            return after >= 14;
+            return untappedLands + other + floating - bestialCost + lands >= 14;
         } catch (final RuntimeException e) {
             return false;
         }
