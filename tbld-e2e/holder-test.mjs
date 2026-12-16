@@ -40,6 +40,7 @@ assert.equal(await pg.textContent("#preview .artist-credit"), "Scott Uminga");
 await pg.hover('[data-holder="Uploaded Cards"] .effect');
 assert.equal(await pg.locator("#preview .artist-credit").count(), 0);
 await pg.hover('[data-holder="Temporarily Exiled"] .effect');
+assert(await pg.evaluate(async () => { await document.fonts.load("600 12px Beleren"); return document.fonts.check("600 12px Beleren"); }));
 await pg.screenshot({ path: "out/holder.png" });
 await b.close();
 console.log("holder markers: ok");
