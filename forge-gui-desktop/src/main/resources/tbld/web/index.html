@@ -909,6 +909,10 @@ function pickWordFor(prompt, sourceName) {
   if (/\btargets?\b/.test(t)) return "TARGET";
   return "CHOOSE";
 }
+/** True while a mulligan asks which cards go on the bottom of the library. */
+function mulliganBottomPrompt() {
+  return !!(state && state.mulligan) && /bottom/i.test((document.getElementById("prompt") || {}).textContent || "");
+}
 function pickWord() {
   return pickWordFor((document.getElementById("prompt") || {}).textContent, promptCard && promptCard.name);
 }
@@ -1050,7 +1054,8 @@ const cardCache = new Map();
  */
 function cardEl(c, ctx, extra = {}) {
   const chosen = chosenCardIds().has(c.id);
-  const picking = !chosen && pickCardIds().has(c.id);
+  // Every card of the hand is orange while choosing which to put on the bottom after a mulligan (Brett, 2026-12-16)
+  const picking = !chosen && (pickCardIds().has(c.id) || (ctx === "hand" && mulliganBottomPrompt()));
   const word = picking ? pickWord() : "";
   const selectable = !chosen && !picking && selectableCardIds().has(c.id);
   // Mana symbols only while a mana ability can be used: while this player has priority or is paying a cost (the server says so in

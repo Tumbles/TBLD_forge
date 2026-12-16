@@ -4521,10 +4521,15 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
 
     @Override
     public void autoPassCancel() {
-        if (!mayAutoPass()) {
+        final boolean passing = mayAutoPass();
+        // Yield all ends with the turn even with mana floating or Hold priority on (they make mayAutoPass false): left on, it
+        // skipped the player's whole next turn (Brett, 2026-12-16)
+        if (!isMacroActive()) {
+            yieldController.clearEndOfTurnYieldAndDispatch();
+        }
+        if (!passing) {
             return;
         }
-        yieldController.clearEndOfTurnYieldAndDispatch();
         PlayerView playerView = getLocalPlayerView();
         getGui().showPromptMessage(playerView, "");
         getGui().updateButtons(playerView, false, false, false);

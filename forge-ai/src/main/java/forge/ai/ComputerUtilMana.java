@@ -262,7 +262,12 @@ public class ComputerUtilMana {
         final int freeMana = orderedCards.stream().map(ComputerUtilMana::getAIPlayableMana)
                 .filter(abilities -> abilities.stream().noneMatch(m -> getManaToActivate(m) > 0))
                 .mapToInt(abilities -> abilities.stream().mapToInt(ComputerUtilMana::mostManaGenerated).max().orElse(0)).sum();
-        final boolean filtersFirst = freeMana < cost.getConvertedManaCost();
+        // A filter only goes first if the free sources can pay for it: Dewy Bramble ({T}: C, or {2},{T}: GWU) with a Forest
+        // couldn't pay {1}{G} (the filter was tried first with one mana to pay its 2), so Brett got no priority holding Graceful
+        // Changeling (2026-12-16)
+        final int cheapestFilter = orderedCards.stream().map(ComputerUtilMana::getAIPlayableMana).flatMap(List::stream)
+                .mapToInt(ComputerUtilMana::getManaToActivate).filter(n -> n > 0).min().orElse(Integer.MAX_VALUE);
+        final boolean filtersFirst = freeMana < cost.getConvertedManaCost() && freeMana >= cheapestFilter;
 
         for (final ManaCostShard shard : sourcesForShards.keySet()) {
             final List<SpellAbility> newAbilities = new ArrayList<>(sourcesForShards.get(shard));

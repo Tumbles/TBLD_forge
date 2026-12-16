@@ -47,4 +47,16 @@ public class TbldFloatingManaStopTest extends AITest {
         person.getYieldController().setPref(forge.localinstance.properties.ForgePreferences.FPref.YIELD_HOLD_PRIORITY, "false");
         AssertJUnit.assertTrue(person.mayAutoPass());
     }
+
+    /** Yield all ends with the turn even when a stop (Hold priority, floating mana) was in force at cleanup (Brett, 2026-12-16). */
+    @Test
+    public void yieldAllEndsWithTheTurnDespiteAStop() {
+        final Game game = initAndCreateGame();
+        final Player me = game.getPlayers().get(1);
+        final PlayerControllerHuman person = new PlayerControllerHuman(game, me, me.getLobbyPlayer());
+        person.getYieldController().setPref(forge.localinstance.properties.ForgePreferences.FPref.YIELD_HOLD_PRIORITY, "true");
+        person.getYieldController().setAutoPassUntilEndOfTurn(true);
+        person.autoPassCancel();
+        AssertJUnit.assertFalse("Yield all stayed on into the next turn", person.getYieldController().autoPassUntilEndOfTurn());
+    }
 }
