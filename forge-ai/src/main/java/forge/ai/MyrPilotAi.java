@@ -408,6 +408,20 @@ public final class MyrPilotAi {
                 && (nonMyrPt2 ? (c.getNetPower() <= 2 || c.getNetToughness() <= 2) : c.getNetPower() <= 1));
     }
 
+    /** Bestial Uprising's one allowed mode (a Myr in hand, graveyard or battlefield, not cast from exile), else null. */
+    public static List<AbilitySub> bestialChoice(final Player ai, final SpellAbility sa, final List<AbilitySub> possible) {
+        if (sa != null && named(sa.getHostCard(), BESTIAL_UPRISING) && possible != null && isAi(ai) && myrInHandYardOrPlay(ai)
+                && !bestialFromExile(sa)) {
+            final int mode = bestialMode(ai, sa);
+            for (final AbilitySub sub : possible) {
+                if (mode == 1 && sub.getApi() == ApiType.Token || mode == 2 && sub.getApi() == ApiType.Draw) {
+                    return Lists.newArrayList(sub);
+                }
+            }
+        }
+        return null;
+    }
+
     private static boolean bestialFromExile(final SpellAbility sa) {
         final Card host = sa.getHostCard();
         return host.isInZone(ZoneType.Exile) || host.getCastFrom() != null && host.getCastFrom().getZoneType() == ZoneType.Exile;
@@ -980,15 +994,9 @@ public final class MyrPilotAi {
      * return the sorcery of the highest mana value. Null for any other charm.
      */
     public static List<AbilitySub> chooseModes(final Player ai, final SpellAbility sa, final List<AbilitySub> possible) {
-        if (sa != null && named(sa.getHostCard(), BESTIAL_UPRISING) && possible != null && isAi(ai) && myrInHandYardOrPlay(ai)
-                && !bestialFromExile(sa)) {
-            final int mode = bestialMode(ai, sa);
-            for (final AbilitySub sub : possible) {
-                if (mode == 1 && sub.getApi() == ApiType.Token || mode == 2 && sub.getApi() == ApiType.Draw) {
-                    return Lists.newArrayList(sub);
-                }
-            }
-            return null;
+        final List<AbilitySub> bestial = bestialChoice(ai, sa, possible);
+        if (bestial != null) {
+            return bestial;
         }
         if (sa != null && named(sa.getHostCard(), INDUSTRY_CHARM) && myrDeck(ai) && possible != null && sa.getChosenList() == null) {
             final Card target = copyTarget(ai, sa, 0);

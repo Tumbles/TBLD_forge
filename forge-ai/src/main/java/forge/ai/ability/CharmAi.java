@@ -70,6 +70,12 @@ public class CharmAi extends SpellAbilityAi {
                     : chooseOptionsAi(sa, choices, ai, timingRight, num, min);
         }
 
+        // TBLD (Brett, 2026-12-16): Bestial Uprising's mode rules; the AI fixes the modes here, before the cast
+        final List<AbilitySub> bestial = forge.ai.MyrPilotAi.bestialChoice(ai, sa, choices);
+        if (bestial != null) {
+            chosenList = bestial;
+        }
+
         if (chosenList.isEmpty()) {
             if (timingRight) {
                 // Set minimum choices for triggers where chooseMultipleOptionsAi() returns null
