@@ -2442,6 +2442,12 @@ public class AiController {
             return sail;
         }
 
+        // TBLD (Brett, 2026-12-16): few cards left in the library: Bestial Uprising's Wolves come first
+        final SpellAbility wolves = MyrPilotAi.wolvesFirst(player, saList, this::loopApproved);
+        if (wolves != null) {
+            return wolves;
+        }
+
         // TBLD (Brett, 2026-12-16): Bestial Uprising's Wolf mode on the stack: every land is tapped for mana first
         final SpellAbility wolfLands = MyrPilotAi.tapLandsForWolves(player, this::loopApproved);
         if (wolfLands != null) {

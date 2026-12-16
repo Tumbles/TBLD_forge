@@ -383,7 +383,9 @@ public final class MyrComboAi {
         final CardCollection others = otherManaMyr(ai);
         final Integer roundTurn = MANA_ROUND.get(ai);
         final boolean inRound = roundTurn != null && roundTurn == ph.getTurn();
-        if (floating < MANA_TARGET || inRound) {
+        final int[] fused = FUSED.get(ai);
+        final boolean fusedActive = fused != null && fused[0] == ph.getTurn();
+        if (floating < MANA_TARGET && !fusedActive || inRound) {
             // a mana round (it starts with less than thirty floating and is finished however much floats by then):
             // tap every other Myr for mana, then untap them all
             for (final Card c : others) {
@@ -398,40 +400,12 @@ public final class MyrComboAi {
             MANA_ROUND.remove(ai);
             return untap(ai, approve);
         }
-        // thirty or more floating: the Dabblers make energy (under 22), or draw and discard an artifact land (22 or more)
-        if (DABBLER_DREW.remove(ai) != null) {
-            final SpellAbility afterDraw = untap(ai, approve, false); // a Galvanizer untaps the drawing Dabbler at once
-            if (afterDraw != null) {
-                return afterDraw;
-            }
-        }
-        final SpellAbility dabbler = dabblerStep(ai, approve);
-        if (dabbler != null) {
-            if (dabbler.getApi() == ApiType.Draw) {
-                DABBLER_DREW.put(ai, Boolean.TRUE);
-            }
-            return dabbler;
-        }
-        if (dabblerWanted(ai) && any(ai.getCardsIn(ZoneType.Battlefield), c -> named(c, "Myr Dabblers") && c.isTapped())) {
-            final SpellAbility untapDabblers = untap(ai, approve, false); // the Galvanizer untaps them at once (Brett, 2026-12-16)
-            if (untapDabblers != null) {
-                return untapDabblers;
-            }
-        }
-        // thirty or more floating at the start of a round: the Propagator copies itself, then it is untapped (no Myr is
-        // tapped for mana in these rounds: the two sections of the combo are separate, Brett 2026-12-16)
-        if (!atMyrLimit(ai)) {
-            for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
-                if (named(c, PROPAGATOR) && c.isCreature() && !c.isSick() && !c.isTapped()) {
-                    final SpellAbility copy = ability(c, ApiType.CopyPermanent);
-                    if (copy != null) {
-                        copy.setActivatingPlayer(ai);
-                        if (!RunawayLoop.exceeded(copy, SAFETY_LIMIT) && approve.test(copy)) {
-                            return copy;
-                        }
-                    }
-                }
-            }
+        // thirty or more floating at the start of a round: one fused round (Brett, 2026-12-16): up to two Propagator copies,
+        // every untapped Dabblers tapped for energy while it is under 22, one Dabblers draw when it passes, then the Galvanizer
+        // untaps every Myr. The mana rounds above stay apart.
+        final SpellAbility fusedStep = fusedRound(ai, approve);
+        if (fusedStep != null) {
+            return fusedStep;
         }
         // the last thing before combat: the Myr are untapped
         for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
@@ -442,35 +416,78 @@ public final class MyrComboAi {
         return null;
     }
 
-    /** The Dabblers' part of the loop (Brett, 2026-12-16), or null. */
-    /** Players whose AI just drew with a Dabblers in the loop: the next step is the Galvanizer's untap. */
-    private static final java.util.Map<Player, Boolean> DABBLER_DREW = new java.util.WeakHashMap<>();
+    /** Per player: {turn, stage 0 copies / 1 energy / 2 draw / 3 untap, copies made, 0} of the fused round in progress. */
+    private static final java.util.Map<Player, int[]> FUSED = new java.util.WeakHashMap<>();
 
-    /** Per player: the turn in which the energy toggle was switched on (Brett, 2026-12-16); a new turn switches it off. */
-    private static final java.util.Map<Player, Integer> ENERGY_TOGGLE = new java.util.WeakHashMap<>();
-
-    /** On below 20 energy, off above 23, and off at the end of the turn it was switched on in. */
-    private static boolean energyToggle(final Player ai) {
-        final int energy = ai.getCounters(forge.game.card.CounterEnumType.ENERGY);
+    private static SpellAbility fusedRound(final Player ai, final Predicate<SpellAbility> approve) {
         final int turn = ai.getGame().getPhaseHandler().getTurn();
-        final Integer on = ENERGY_TOGGLE.get(ai);
-        if (on != null && on != turn) {
-            ENERGY_TOGGLE.remove(ai);
+        int[] st = FUSED.get(ai);
+        if (st == null || st[0] != turn) {
+            st = new int[] {turn, 0, 0, 0};
+            FUSED.put(ai, st);
         }
-        if (energy > 23) {
-            ENERGY_TOGGLE.remove(ai);
-        } else if (energy < 20) {
-            ENERGY_TOGGLE.put(ai, turn);
+        if (st[1] == 0) {
+            if (st[2] < 2 && !atMyrLimit(ai)) {
+                for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
+                    if (named(c, PROPAGATOR) && c.isCreature() && !c.isSick() && !c.isTapped()) {
+                        final SpellAbility copy = ability(c, ApiType.CopyPermanent);
+                        if (copy != null) {
+                            copy.setActivatingPlayer(ai);
+                            if (!RunawayLoop.exceeded(copy, SAFETY_LIMIT) && approve.test(copy)) {
+                                st[2]++;
+                                return copy;
+                            }
+                        }
+                    }
+                }
+            }
+            st[1] = 1;
         }
-        return ENERGY_TOGGLE.containsKey(ai);
+        if (st[1] == 1) {
+            if (ai.getCounters(forge.game.card.CounterEnumType.ENERGY) < 22) {
+                final SpellAbility energy = dabblerAbility(ai, ApiType.PutCounter, approve);
+                if (energy != null) {
+                    return energy;
+                }
+            }
+            st[1] = 2;
+        }
+        if (st[1] == 2) {
+            st[1] = 3;
+            if (drawWanted(ai)) {
+                final SpellAbility draw = dabblerAbility(ai, ApiType.Draw, approve);
+                if (draw != null) {
+                    return draw;
+                }
+            }
+        }
+        // the untap of every Myr ends the round
+        FUSED.remove(ai);
+        if (any(ai.getCardsIn(ZoneType.Battlefield), c -> c.isCreature() && isMyr(c) && !named(c, GALVANIZER) && c.isTapped())) {
+            return untap(ai, approve, false);
+        }
+        return null;
     }
 
-    private static boolean dabblerWanted(final Player ai) {
-        if (energyToggle(ai)) {
-            return true; // make energy
+    private static SpellAbility dabblerAbility(final Player ai, final ApiType api, final Predicate<SpellAbility> approve) {
+        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
+            if (named(c, "Myr Dabblers") && c.isCreature() && !c.isSick() && !c.isTapped()) {
+                final SpellAbility sa = ability(c, api);
+                if (sa != null) {
+                    sa.setActivatingPlayer(ai);
+                    if (!RunawayLoop.exceeded(sa, SAFETY_LIMIT) && approve.test(sa)) {
+                        return sa;
+                    }
+                }
+            }
         }
-        if (ai.getCounters(forge.game.card.CounterEnumType.ENERGY) < 22) {
-            return false;
+        return null;
+    }
+
+    /** The Dabblers' draw: 22 or more energy, more than 12 cards in the library, an artifact land or two lands in hand. */
+    private static boolean drawWanted(final Player ai) {
+        if (ai.getCounters(forge.game.card.CounterEnumType.ENERGY) < 22 || ai.getCardsIn(ZoneType.Library).size() <= 12) {
+            return false; // a draw needs more than 12 cards in the library (Brett, 2026-12-16)
         }
         boolean artifactLand = false;
         int lands = 0;
@@ -488,25 +505,6 @@ public final class MyrComboAi {
             }
         }
         return false;
-    }
-
-    private static SpellAbility dabblerStep(final Player ai, final Predicate<SpellAbility> approve) {
-        if (!dabblerWanted(ai)) {
-            return null;
-        }
-        final boolean draw = !energyToggle(ai);
-        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
-            if (named(c, "Myr Dabblers") && c.isCreature() && !c.isSick() && !c.isTapped()) {
-                final SpellAbility sa = ability(c, draw ? ApiType.Draw : ApiType.PutCounter);
-                if (sa != null) {
-                    sa.setActivatingPlayer(ai);
-                    if (!RunawayLoop.exceeded(sa, SAFETY_LIMIT) && approve.test(sa)) {
-                        return sa;
-                    }
-                }
-            }
-        }
-        return null;
     }
 
     /** The turn in which a player's AI is in the middle of a round of tapping every other Myr for mana. */

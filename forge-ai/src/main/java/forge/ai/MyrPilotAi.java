@@ -355,6 +355,9 @@ public final class MyrPilotAi {
         if (sa.isForetelling()) {
             return BESTIAL_UPRISING.equals(name);
         }
+        if (BESTIAL_UPRISING.equals(name) && sa.isSpell() && smallLibrary(ai)) {
+            return false; // the Wolves, whatever else the Myr rules say
+        }
         if (BESTIAL_UPRISING.equals(name) && sa.isSpell() && !bestialFromExile(sa) && myrInHandYardOrPlay(ai)) {
             return bestialMode(ai, sa) == 0 || myrSpellCastable(ai); // Myr spells first, then only the allowed modes
         }
@@ -413,6 +416,13 @@ public final class MyrPilotAi {
 
     /** Bestial Uprising's one allowed mode (a Myr in hand, graveyard or battlefield, not cast from exile), else null. */
     public static List<AbilitySub> bestialChoice(final Player ai, final SpellAbility sa, final List<AbilitySub> possible) {
+        if (sa != null && named(sa.getHostCard(), BESTIAL_UPRISING) && possible != null && isAi(ai) && smallLibrary(ai)) {
+            for (final AbilitySub sub : possible) {
+                if (sub.getApi() == ApiType.Token) {
+                    return Lists.newArrayList(sub); // only the Wolves, from exile too (Brett, 2026-12-16)
+                }
+            }
+        }
         if (sa != null && named(sa.getHostCard(), BESTIAL_UPRISING) && possible != null && isAi(ai) && myrInHandYardOrPlay(ai)
                 && !bestialFromExile(sa)) {
             final int mode = bestialMode(ai, sa);
@@ -420,6 +430,24 @@ public final class MyrPilotAi {
                 if (mode == 1 && sub.getApi() == ApiType.Token || mode == 2 && sub.getApi() == ApiType.Draw) {
                     return Lists.newArrayList(sub);
                 }
+            }
+        }
+        return null;
+    }
+
+    /** The number of creatures plus 4 is more than the cards in the library: Bestial Uprising makes Wolves, never draws. */
+    static boolean smallLibrary(final Player ai) {
+        return ai.getCreaturesInPlay().size() + 4 > librarySize(ai);
+    }
+
+    /** With a small library, the Wolf mode of Bestial Uprising is cast whenever it can be (any deck). */
+    public static SpellAbility wolvesFirst(final Player ai, final Iterable<SpellAbility> options, final Predicate<SpellAbility> approve) {
+        if (!isAi(ai) || !smallLibrary(ai)) {
+            return null;
+        }
+        for (final SpellAbility sa : options) {
+            if (sa.isSpell() && named(sa.getHostCard(), BESTIAL_UPRISING) && !sa.isForetelling() && approve.test(sa)) {
+                return sa;
             }
         }
         return null;
