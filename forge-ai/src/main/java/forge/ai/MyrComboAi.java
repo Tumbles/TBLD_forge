@@ -341,7 +341,8 @@ public final class MyrComboAi {
         }
         final Game game = ai.getGame();
         final PhaseHandler ph = game.getPhaseHandler();
-        if (!game.getStack().isEmpty() || !ph.isPlayerTurn(ai) || !ph.is(PhaseType.MAIN1) || !infiniteReady(ai)) {
+        // (Brett, 2026-12-16: not dependent on an empty stack; only the loop's own untap or copy waiting on it holds it back)
+        if (ownLoopOnStack(ai) || !ph.isPlayerTurn(ai) || !ph.is(PhaseType.MAIN1) || !infiniteReady(ai)) {
             return null;
         }
         final int floating = ai.getManaPool().totalMana();
@@ -450,6 +451,18 @@ public final class MyrComboAi {
             }
         }
         return only != null && manaFromTap(only, ai) < 2;
+    }
+
+    /** The AI's own Galvanizer untap or Propagator copy is on the stack: its result is waited for. */
+    private static boolean ownLoopOnStack(final Player ai) {
+        for (final forge.game.spellability.SpellAbilityStackInstance si : ai.getGame().getStack()) {
+            final SpellAbility sa = si.getSpellAbility();
+            if (sa != null && ai.equals(si.getActivatingPlayer()) && sa.getHostCard() != null
+                    && ((named(sa.getHostCard(), GALVANIZER) && sa.getApi() == ApiType.UntapAll) || isPropagatorCopy(sa))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** An untapped Galvanizer's untap, or null. */
