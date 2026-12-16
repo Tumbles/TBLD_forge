@@ -356,4 +356,25 @@ public class TbldExileMarksTest extends TbldCardTest {
         AssertJUnit.assertEquals("only the adventure mark: " + marks, 1, marks.size());
         AssertJUnit.assertTrue("not held by On An Adventure: " + marks, has(marks, "adventure", "adventure"));
     }
+
+    /**
+     * Cards that grant additional land plays (Summer Bloom's effect) have no marker of their own in the Effects bar: the
+     * "Additional lands" marker counts them with the normal land drop and The Road Ahead's (Brett, 2026-12-16).
+     */
+    @Test
+    public void landPlayEffectsAreCountedNotShownAsEffects() {
+        newGame();
+        final int normal = me.getMaxLandPlays();
+        lands("Forest", 2, me);
+        cast(hand("Summer Bloom", me));
+        AssertJUnit.assertEquals("up to three more, the normal drop kept", normal + 3, me.getMaxLandPlays());
+        Card grant = null;
+        for (final Card c : me.getZone(forge.game.zone.ZoneType.Command).getCards()) {
+            if (BrowserSeat.grantsLandPlays(c)) {
+                grant = c;
+            }
+        }
+        AssertJUnit.assertNotNull("Summer Bloom leaves an effect that grants land plays", grant);
+        AssertJUnit.assertEquals(normal + 3, me.getView().getMaxLandPlay());
+    }
 }

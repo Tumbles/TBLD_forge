@@ -2152,6 +2152,7 @@ const HOLDER_RULES = {
   "Higure Exile": "Its owner may activate its ninjutsu abilities as if it were in their hand.",
   "Playable from Exile": "Its owner may play it from exile.",
 };
+const landLatch = {};  // player id -> the turn the "Additional lands" marker appeared on
 function holderEffect(h) {
   return { id: h.id, effect: true, holder: true, name: h.name, type: "Effect", colors: "", plain: !!h.plain, img: h.img, count: h.exiledCards.length,
     text: HOLDER_RULES[h.name] || "", artist: h.artist, exiledCards: h.exiledCards };
@@ -2317,6 +2318,20 @@ function renderPbar(bar, p, mine) {
   if (p.extraTurns > 0) {
     effects.push({ id: "extraturns" + p.id, effect: true, name: p.extraTurns > 1 ? "Extra turns" : "Extra turn", type: "Effect", colors: "", plain: true, count: p.extraTurns,
       text: p.name + " will take " + (p.extraTurns > 1 ? p.extraTurns + " extra turns after this one." : "an extra turn after this one."), img: "/pics/TBLD%20Extra%20Turn%20Token.png", artist: "Chris Rahn" });
+  }
+  // Land drops left this turn (the normal one counts). The marker appears once an effect has granted more than one and stays
+  // until none are left or the turn ends, even if what granted them goes away (Brett, 2026-12-16)
+  {
+    const left = Math.max(0, (p.maxLandPlays || 1) - (p.landsPlayed || 0));
+    const mineNow = state.activePlayer === p.id;
+    if (landLatch[p.id] !== state.turn) delete landLatch[p.id];
+    if (mineNow && (p.maxLandPlays || 1) > 1) landLatch[p.id] = state.turn;
+    if (mineNow && landLatch[p.id] === state.turn && left > 0) {
+      const you = p.id === state.me;
+      effects.push({ id: "landdrops" + p.id, effect: true, name: "Additional lands", type: "Effect", colors: "", count: left,
+        text: (you ? "You may" : p.name + " may") + " play " + left + " more land" + (left > 1 ? "s" : "") + " this turn.",
+        img: "/pics/TBLD%20Explore.jpg", artist: "Chernotrav" });
+    }
   }
   for (const h of p.holders || []) effects.push(holderEffect(h));
   if (effects.length) {

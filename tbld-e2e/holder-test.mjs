@@ -41,6 +41,23 @@ await pg.hover('[data-holder="Uploaded Cards"] .effect');
 assert.equal(await pg.locator("#preview .artist-credit").count(), 0);
 await pg.hover('[data-holder="Temporarily Exiled"] .effect');
 assert(await pg.evaluate(async () => { await document.fonts.load("600 12px Beleren"); return document.fonts.check("600 12px Beleren"); }));
+// "Additional lands": only on the active player's turn once an effect has granted a second drop, counting the normal one,
+// kept until none are left (even if the grant goes away) or the turn ends
+const drops = async (maxLandPlays, landsPlayed, turn = 3, activePlayer = 1) => pg.evaluate(([m, l, t, a]) => {
+  const st = JSON.parse(JSON.stringify(window.__st)); st.turn = t; st.activePlayer = a;
+  st.players[0].maxLandPlays = m; st.players[0].landsPlayed = l;
+  ws.onmessage({ data: JSON.stringify({ t: "state", state: st }) });
+  const e = [...document.querySelectorAll('[data-zone="Effects"] .effect')].find(x => /Additional lands/.test(x.textContent + x.dataset.name + (x.title || "")) || x.dataset.name === "Additional lands");
+  return e ? { count: (e.querySelector(".effect-count") || {}).textContent || "1" } : null;
+}, [maxLandPlays, landsPlayed, turn, activePlayer]);
+await pg.evaluate(s => { window.__st = s; }, state);
+assert.equal(await drops(1, 0), null, "a normal land drop alone shows nothing");
+assert.equal((await drops(2, 1)).count, "1", "Explore after the normal land: one more");
+assert.equal((await drops(3, 1)).count, "2", "plural count");
+assert.equal((await drops(1, 0)).count, "1", "the grant went away, the marker stays");
+assert.equal(await drops(1, 1), null, "no drops left: gone");
+assert.equal(await drops(1, 2), null, "none left: gone");
+assert.equal(await drops(3, 0, 4, 2), null, "not their turn");
 await pg.screenshot({ path: "out/holder.png" });
 await b.close();
 console.log("holder markers: ok");

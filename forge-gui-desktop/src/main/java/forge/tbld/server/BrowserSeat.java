@@ -2666,6 +2666,12 @@ public final class BrowserSeat implements IRemote {
                     if (!ev.isImmutable() || ev.isEmblem()) {
                         continue;
                     }
+                    // An effect that grants additional land plays (Explore, Summer Bloom) has no card of its own: the player's
+                    // "Additional lands" marker counts it with every other source (Brett, 2026-12-16)
+                    if (grantsLandPlays(effect)) {
+                        hidden.add(ev.getId());
+                        continue;
+                    }
                     final List<Card> targets = new ArrayList<>();
                     boolean onlyPermanents = true;
                     for (final Object o : effect.getRemembered()) {
@@ -2702,6 +2708,16 @@ public final class BrowserSeat implements IRemote {
         }
         permanentEffectMarks = marks;
         markedEffectIds = hidden;
+    }
+
+    /** Whether an effect card in the command zone grants land plays (an `AdjustLandPlays` static). */
+    static boolean grantsLandPlays(final Card effect) {
+        for (final forge.game.staticability.StaticAbility st : effect.getStaticAbilities()) {
+            if (st.hasParam("AdjustLandPlays")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private JsonArray zone(final Collection<CardView> cards, final CombatView combat, final Map<Integer, CardView> seen) {
@@ -2774,6 +2790,11 @@ public final class BrowserSeat implements IRemote {
                     p.add("counters", counters);
                 }
                 p.addProperty("library", size(pv.getCards(ZoneType.Library)));
+                // Land drops left this turn, normal one included; the client shows them when an effect has granted more (Brett, 2026-12-16)
+                if (!pv.hasUnlimitedLandPlay()) {
+                    p.addProperty("maxLandPlays", pv.getMaxLandPlay());
+                    p.addProperty("landsPlayed", pv.getNumLandThisTurn());
+                }
                 if (pv.getExtraTurnsBanked() > 0) {
                     p.addProperty("extraTurns", pv.getExtraTurnsBanked());
                 }
