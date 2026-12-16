@@ -7,12 +7,12 @@ import assert from "assert";
 const html = fs.readFileSync(new URL("../forge-gui-desktop/src/main/resources/tbld/web/index.html", import.meta.url), "utf8");
 const card = (id, name, extra = {}) => ({ id, name, type: "Creature", cost: "", colors: "", text: "", ...extra });
 const mk = (id, name, exile) => ({ id, name, life: 20, library: 30, hand: [], battlefield: [], graveyard: [], exile, command: [], mana: {}, counters: {} });
-const mark = (holder, holderImg, holderPlain) => [{ kind: "uploaded", label: "Uploaded: pay 2", holder, ...(holderImg ? { holderImg } : {}), ...(holderPlain ? { holderPlain: true } : {}) }];
+const mark = (holder, holderImg, holderPlain, holderArtist) => [{ kind: "uploaded", label: "Uploaded: pay 2", holder, ...(holderImg ? { holderImg } : {}), ...(holderPlain ? { holderPlain: true } : {}), ...(holderArtist ? { holderArtist } : {}) }];
 const state = {
   me: 1, activePlayer: 1, turn: 3, phase: "Main 1", phaseId: "MAIN1", stack: [], log: [],
   players: [
     mk(1, "A", [card(10, "Bear", { exileMarks: mark("Uploaded Cards", "/pics/TBLD%20Uploaded%20Cards.jpg", false) }), card(11, "Elk", { exileMarks: mark("Uploaded Cards", "/pics/TBLD%20Uploaded%20Cards.jpg", false) })]),
-    mk(2, "B", [card(12, "Wolf", { exileMarks: mark("Temporarily Exiled", "/pics/x.png", true) })]),
+    mk(2, "B", [card(12, "Wolf", { exileMarks: mark("Temporarily Exiled", "/pics/x.png", true, "Scott Uminga") })]),
   ],
 };
 const b = await chromium.launch();
@@ -35,6 +35,11 @@ assert(up.inEffects && te.inEffects && !up.inBack);
 assert.equal(up.cards, 2); assert.equal(up.count, "2"); assert(!up.plain); assert(te.plain);
 assert.equal(await pg.evaluate(() => holderEffect({ name: "Temporarily Exiled", exiledCards: [] }).text), "");
 assert(Math.abs(up.ratio - 631 / 462) < 0.02);
+await pg.hover('[data-holder="Temporarily Exiled"] .effect');
+assert.equal(await pg.textContent("#preview .artist-credit"), "Scott Uminga");
+await pg.hover('[data-holder="Uploaded Cards"] .effect');
+assert.equal(await pg.locator("#preview .artist-credit").count(), 0);
+await pg.hover('[data-holder="Temporarily Exiled"] .effect');
 await pg.screenshot({ path: "out/holder.png" });
 await b.close();
 console.log("holder markers: ok");

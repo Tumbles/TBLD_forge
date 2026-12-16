@@ -516,6 +516,9 @@
     padding: 6px 10px; font-size: 12.5px; line-height: 1.45; }
   #preview .pv-info:empty { display: none; }
   #preview .pv-art { height: auto; width: 100%; border-radius: 10px; box-shadow: 0 10px 40px rgba(0, 0, 0, .8); }
+  #preview .pv-art-wrap { position: relative; }
+  #preview .artist-credit { position: absolute; left: 8px; bottom: 6px; display: flex; align-items: center; gap: 5px; color: #fff;
+    font: 600 12px/1 Beleren, "Beleren Bold", "Matrix", "Palatino Linotype", Georgia, serif; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
   #preview .pv-name { font-weight: 700; margin-bottom: 2px; }
 
   /* ---- popups ---- */
@@ -1134,6 +1137,7 @@ document.addEventListener("mousemove", e => {
   if (previewNode && (!previewNode.isConnected || !previewNode.contains(e.target))) hidePreview();
 }, true);
 function hideStalePreview() { if (previewNode && !previewNode.isConnected) hidePreview(); }
+const ARTIST_BRUSH = '<svg viewBox="0 0 28 10" width="26" height="9" aria-hidden="true"><path d="M1 6.5 C6 3.5 12 3 19 4.5 L26 2 L26 3.4 L20 6.2 C14 8 7 8.5 1 6.5Z" fill="currentColor"/></svg>';
 function showPreview(c, e) {
   const pv = document.getElementById("preview");
   // A face-down card this player may look at (their foretold card) is shown as what it is
@@ -1147,7 +1151,16 @@ function showPreview(c, e) {
     if (c.plain) art.classList.add("plain-art");
     const about = el("div", "pv-info");
     about.append(el("div", "pv-name", c.name || "Effect")); if (c.text) about.append(el("div", "", c.text));
-    pv.replaceChildren(art, about);
+    // The artist's credit at the bottom left of the enlarged art, as on a card (a brush and the name)
+    let shown = art;
+    if (c.artist) {
+      shown = el("div", "pv-art-wrap");
+      const credit = el("div", "artist-credit");
+      credit.innerHTML = ARTIST_BRUSH;
+      credit.append(el("span", "", c.artist));
+      shown.append(art, credit);
+    }
+    pv.replaceChildren(shown, about);
     pv.style.display = "block";
     movePreview(e);
     return;
@@ -2002,7 +2015,7 @@ function render() {
       if (!m) continue;
       if (!holders.has(m.holder)) {
         const h = { id: "holder:" + p.id + ":" + m.holder, name: m.holder, type: "", holder: true, exiledCards: [] };
-        if (m.holderImg) { h.img = m.holderImg; h.plain = !!m.holderPlain; }
+        if (m.holderImg) { h.img = m.holderImg; h.plain = !!m.holderPlain; h.artist = m.holderArtist || ""; }
         holders.set(m.holder, h);
       }
       holders.get(m.holder).exiledCards.push(c);
@@ -2117,7 +2130,7 @@ const HOLDER_RULES = {
 };
 function holderEffect(h) {
   return { id: h.id, effect: true, holder: true, name: h.name, type: "Effect", colors: "", plain: !!h.plain, img: h.img, count: h.exiledCards.length,
-    text: HOLDER_RULES[h.name] || "", exiledCards: h.exiledCards };
+    text: HOLDER_RULES[h.name] || "", artist: h.artist, exiledCards: h.exiledCards };
 }
 function holderGroup(c) {
   const g = el("div", "holder-group");
@@ -2268,7 +2281,7 @@ function renderPbar(bar, p, mine) {
   // Extra turns this player has waiting, with how many in the top right when there are 2 or more
   if (p.extraTurns > 0) {
     effects.push({ id: "extraturns" + p.id, effect: true, name: p.extraTurns > 1 ? "Extra turns" : "Extra turn", type: "Effect", colors: "", plain: true, count: p.extraTurns,
-      text: p.name + " will take " + (p.extraTurns > 1 ? p.extraTurns + " extra turns after this one." : "an extra turn after this one."), img: "/pics/TBLD%20Extra%20Turn%20Token.png" });
+      text: p.name + " will take " + (p.extraTurns > 1 ? p.extraTurns + " extra turns after this one." : "an extra turn after this one."), img: "/pics/TBLD%20Extra%20Turn%20Token.png", artist: "Chris Rahn" });
   }
   for (const h of p.holders || []) effects.push(holderEffect(h));
   if (effects.length) {
