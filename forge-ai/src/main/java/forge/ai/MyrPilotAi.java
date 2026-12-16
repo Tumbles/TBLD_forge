@@ -1112,6 +1112,12 @@ public final class MyrPilotAi {
                 && named(sa.getHostCard(), DABBLERS);
     }
 
+    /** Cryptic Lich's exploit is accepted when one of its modes would do something (Brett, 2026-12-16). */
+    public static boolean acceptsLichExploit(final Player ai, final SpellAbility sa) {
+        return isAi(ai) && myrDeck(ai) && sa != null && sa.getApi() == ApiType.Sacrifice && named(sa.getHostCard(), CRYPTIC_LICH)
+                && sa.hasParam("Optional") && lichExploitUseful(ai);
+    }
+
     /** Imprint Industry Charm when the Scepter enters with the Charm in hand. */
     public static boolean imprintsCharm(final Player ai, final SpellAbility sa) {
         return sa != null && named(sa.getHostCard(), SCEPTER) && any(hand(ai), c -> named(c, INDUSTRY_CHARM));

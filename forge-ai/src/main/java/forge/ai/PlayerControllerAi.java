@@ -552,7 +552,7 @@ public class PlayerControllerAi extends PlayerController {
 
     @Override
     public boolean confirmAction(SpellAbility sa, PlayerActionConfirmMode mode, String message, List<String> options, Card cardToShow, Map<String, Object> params) {
-        final boolean answer = getAi().confirmAction(sa, mode, message, params);
+        final boolean answer = MyrPilotAi.acceptsLichExploit(player, sa) || getAi().confirmAction(sa, mode, message, params);
         logConfirmation(sa, message, options, cardToShow, answer);
         return answer;
     }
@@ -577,7 +577,8 @@ public class PlayerControllerAi extends PlayerController {
     public boolean confirmTrigger(WrappedAbility wrapper) {
         final SpellAbility sa = wrapper.getWrappedAbility();
         //final Trigger regtrig = wrapper.getTrigger();
-        if (wrapper.isMandatory() || MyrPilotAi.imprintsCharm(player, sa) || MyrPilotAi.acceptsSpirited(player, sa)) {
+        if (wrapper.isMandatory() || MyrPilotAi.imprintsCharm(player, sa) || MyrPilotAi.acceptsSpirited(player, sa)
+                || MyrPilotAi.acceptsLichExploit(player, sa)) {
             return true;
         }
         // Store/replace target choices more properly to get this SA cleared.

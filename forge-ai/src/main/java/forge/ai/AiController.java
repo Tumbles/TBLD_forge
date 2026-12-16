@@ -2649,7 +2649,8 @@ public class AiController {
         lastFlatMcResult = null;
         if (reactiveMode != null) {
             chosenSa = chooseReactively(reactiveMode, saList, heuristicCounter, cards, top);
-        } else if (usesFlatMonteCarlo(mustRespond)) {
+        } else if (!pretendMain2 && usesFlatMonteCarlo(mustRespond)) {
+            // (a Galvanizer in play before combat: spend now, no rollouts that would hold the spell for the second main phase)
             // Same heuristics as always, but keep the first few plays they approve of and let rollouts compare them.
             final FlatMonteCarloPicker.Config mcCfg = flatMonteCarloConfig();
             final boolean discover = mcCfg != null && mcCfg.discovery && mcCfg.extraCandidates > 0;
