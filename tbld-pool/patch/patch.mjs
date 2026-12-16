@@ -1244,10 +1244,12 @@ async function launch(args, ctx = {}) {
 
   // scripts: every card whose text changed gets its game script rewritten by Claude, then the pool check must pass
   let needsClaude = [];
+  let scriptLimit = false;
   if (scriptItems.length && !args.includes("--skip-scripts")) {
     const { rescript } = await import("./rescript.mjs");
     const r = await rescript(ROOT, scriptItems, path.join(dir, "rescript.log"), console.log);
     if (!r.ran) console.log(r.output);
+    if (r.limit) { scriptLimit = true; console.log("Claude Code hit its monthly spend limit, so it could not write the scripts. Raise the limit at claude.ai/settings/usage and launch again; nothing else is wrong."); }
   }
   if (!args.includes("--skip-import")) {
     const chk = run(C.java, ["tbld-pool/TbldPool.java", "check"], { cwd: ROOT });
@@ -1259,7 +1261,7 @@ async function launch(args, ctx = {}) {
     for (const b of bad) if (!needsClaude.some((n) => scriptName(n) === b)) needsClaude.push(b.replace(/_/g, " "));
     for (const n of unscripted()) if (!needsClaude.includes(n)) needsClaude.push(n); // still no script after the scripting step
   }
-  for (const n of needsClaude) followUps.push(`${n}: its game script still doesn't match the new card (needs Claude)`);
+  for (const n of needsClaude) followUps.push(`${n}: its game script still doesn't match the new card (needs Claude)${scriptLimit ? " - Claude Code's monthly spend limit was reached" : ""}`);
   if (major && needsClaude.length) die(`STOPPED, nothing was sent: these banked cards' game scripts don't pass the check: ${needsClaude.join(", ")}. Tell Claude.`);
 
   // Add to next version: nothing goes to the website or the game. What this run changed in scripts, tests and pictures is kept

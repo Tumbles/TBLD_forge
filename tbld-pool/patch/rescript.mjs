@@ -48,5 +48,6 @@ export async function rescript(root, items, logFile, log = () => {}) {
     output += (await runClaude(claude, root, groups[g], log)) + "\n";
     if (logFile) fs.writeFileSync(logFile, output);
   }
-  return { ran: true, output };
+  const limit = /spend limit|usage limit|limit reached/i.test(output);
+  return { ran: true, output, limit };
 }
