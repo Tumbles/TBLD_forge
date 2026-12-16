@@ -105,6 +105,8 @@
   .zone-box { display: flex; flex-direction: column; align-items: center; gap: 3px; }
   .zone-count { font-size: 13px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; line-height: 1; }
   .zone-count.zero { color: var(--muted); font-weight: 500; }
+  /* Your hand's size, just left of the leftmost card (Brett, 2026-12-16), in the font of the opponent's hand count */
+  #handcount { position: absolute; z-index: 5; pointer-events: none; white-space: nowrap; }
   .libpile { --ch: var(--pile-h); position: relative; width: calc(var(--pile-h) * .716 + 8px); height: calc(var(--pile-h) + 4px); }
   .libpile > .card { position: absolute; cursor: default; }
   .libpile .layer { box-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
@@ -432,6 +434,8 @@
   .btn:hover:not(:disabled) { border-color: var(--text); }
   .btn.primary { background: var(--accent); color: #062420; border-color: var(--accent); }
   .btn.primary:hover:not(:disabled) { filter: brightness(1.1); }
+  /* While declaring attackers or blockers the Ok button is the orange of the creatures that can be declared (Brett, 2026-12-16) */
+  body.combat-declare .btn.dbtn.primary { background: var(--pick); border-color: var(--pick); color: #1a1208; }
   .btn:disabled { opacity: .4; cursor: default; }
   /* First-run hint on the Confirm key button: the same cyan glow as a castable card, until it has been hovered for a second or clicked */
   .btn.hint { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent), 0 0 14px rgba(63, 210, 192, .6); }
@@ -670,6 +674,7 @@
       </div>
       <div class="pbar"></div>
       <div class="hand" data-zone="Hand"></div>
+      <div id="handcount" class="zone-count" title="Cards in your hand"></div>
       <div class="turn-tag">Your turn</div>
     </section>
   </main>
@@ -1531,8 +1536,11 @@ function placePayBox() {
   requestAnimationFrame(() => {
     const pool = box.parentElement && box.parentElement.querySelector(".pool");
     if (!pool || !pool.children.length) return;
-    const bar = box.parentElement.getBoundingClientRect(), p = pool.getBoundingClientRect(), b = box.getBoundingClientRect();
-    if (b.width && b.left < p.right + 8) { box.style.left = (p.right + 8 - bar.left) + "px"; box.style.transform = "none"; }
+    // left is measured from the box's containing block (the player's half), not the bar: they differ by the half's padding
+    const bar = (box.offsetParent || box.parentElement).getBoundingClientRect(), p = pool.getBoundingClientRect(), b = box.getBoundingClientRect();
+    // the count badge on each symbol sticks out 5px past it, so the gap is measured from there (Brett, 2026-12-16: Auto covered a count)
+    const gap = 22;
+    if (b.width && b.left < p.right + gap) { box.style.left = (p.right + gap - bar.left) + "px"; box.style.transform = "none"; }
   });
 }
 window.addEventListener("resize", placePayBox);
@@ -1542,6 +1550,7 @@ let spentTimer = null;
 function renderButtons(l1, l2, en1, en2) {
   if (spentTimer) { clearTimeout(spentTimer); spentTimer = null; }
   lightHand();
+  markCombatDeclare();
   const b = document.getElementById("buttons");
   clearButtons();
   // Auto, and the button that confirms X while it is paid for as the mana goes in ("Confirm X = 2"), sit in the player's bar
@@ -2069,7 +2078,7 @@ function render() {
   hideStalePreview();
   renderLog();
   syncViewer();
-  requestAnimationFrame(() => { fitAll(); fxAnimate(fxBefore); drawArrows(); });
+  requestAnimationFrame(() => { fitAll(); placeHandCount(); markCombatDeclare(); fxAnimate(fxBefore); drawArrows(); });
   sfxUpdate();
 }
 
@@ -2126,6 +2135,8 @@ function handIsLit(p) {
   const inHand = new Set(Array.isArray(p.hand) ? p.hand.map(c => c.id) : []);
   return !!(state && state.mulligan) || (!!selection && (selection.cards || []).some(id => inHand.has(id)));
 }
+/** True while the board offers creatures to declare as attackers or blockers: the Ok button then turns orange. */
+function markCombatDeclare() { document.body.classList.toggle("combat-declare", !!document.querySelector("#half-me .card.combat-pick")); }
 function lightHand() {
   const me = state && state.players ? state.players.find(p => p.id === state.me) : null;
   const hand = document.querySelector("#half-me .hand");
@@ -2641,6 +2652,22 @@ function fitOnce(row) {
   row.style.setProperty("--ch", Math.max(ch * 0.4, ch * (avail / left) * 0.97) + "px");
   return true;
 }
+/** Puts the count of cards in this player's hand just left of the leftmost card (or where it would be, with none). */
+function placeHandCount() {
+  const el_ = document.getElementById("handcount"), hand = document.querySelector("#half-me .hand");
+  const me = state && state.players ? state.players.find(p => p.id === state.me) : null;
+  if (!el_ || !hand || !me || !Array.isArray(me.hand)) return;
+  const n = me.hand.length;
+  el_.textContent = String(n);
+  el_.classList.toggle("zero", !n);
+  const half = hand.parentElement.getBoundingClientRect(), h = hand.getBoundingClientRect();
+  const first = hand.querySelector(".card");
+  const w = el_.offsetWidth;
+  const left = first ? first.getBoundingClientRect().left : h.left + h.width / 2 + w / 2 + 6;
+  el_.style.left = Math.max(2, left - half.left - w - 6) + "px";
+  el_.style.top = (h.bottom - half.top - el_.offsetHeight - 4) + "px";
+}
+window.addEventListener("resize", () => requestAnimationFrame(placeHandCount));
 function fitAll() { document.querySelectorAll(".row, .hand").forEach(fit); }
 window.addEventListener("resize", () => requestAnimationFrame(fitAll));
 
