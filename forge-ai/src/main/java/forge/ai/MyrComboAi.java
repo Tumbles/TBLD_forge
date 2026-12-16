@@ -39,6 +39,8 @@ import forge.game.zone.ZoneType;
  *       tapped for mana; in the first main phase, while less than thirty mana floats, every other Myr is tapped for
  *       mana and a Galvanizer untaps them; with thirty or more, an untapped Myr Propagator copies itself (while fewer
  *       than 67 Myr are in play) and a Galvanizer untaps it. A Galvanizer's untap is the last thing before combat.</li>
+ *   <li><b>Spells before copies</b>: outside that loop, a Myr Propagator copies itself only when the AI casts
+ *       nothing else (AiController leaves the copy out of the first choice).</li>
  *   <li><b>Lands</b> ({@link #artifactLandsFirst}): with a Myr in hand or in play, an artifact land is played before
  *       any other land.</li>
  * </ul>
@@ -279,6 +281,12 @@ public final class MyrComboAi {
             }
         }
         return false;
+    }
+
+    /** Myr Propagator's "create a token that's a copy of this". */
+    public static boolean isPropagatorCopy(final SpellAbility sa) {
+        return sa != null && sa.getHostCard() != null && named(sa.getHostCard(), PROPAGATOR)
+                && sa.getApi() == ApiType.CopyPermanent && sa.isActivatedAbility();
     }
 
     /** A Myr Galvanizer is never tapped for mana while the loop is on the table. */

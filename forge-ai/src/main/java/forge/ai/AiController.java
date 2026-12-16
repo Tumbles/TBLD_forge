@@ -2530,6 +2530,19 @@ public class AiController {
             });
         }
 
+        // TBLD (Brett, 2026-12-16): outside the infinite Galvanizer loop, a Myr Propagator copies itself only when the
+        // AI casts no spell with this priority (spells come first)
+        final List<SpellAbility> propagatorCopies = Lists.newArrayList();
+        if (!MyrComboAi.infiniteReady(player)) {
+            saList.removeIf(sa -> {
+                if (MyrComboAi.isPropagatorCopy(sa)) {
+                    propagatorCopies.add(sa);
+                    return true;
+                }
+                return false;
+            });
+        }
+
         SpellAbility chosenSa;
         lastFlatMcResult = null;
         if (reactiveMode != null) {
@@ -2558,6 +2571,11 @@ public class AiController {
             }
         } else {
             chosenSa = chooseSpellAbilityToPlayFromList(saList, true);
+        }
+
+        if (chosenSa == null && !propagatorCopies.isEmpty()
+                && (lastFlatMcResult == null || !lastFlatMcResult.hold)) {
+            chosenSa = chooseSpellAbilityToPlayFromList(propagatorCopies, true);
         }
 
         if (chosenSa == null && !planarRolls.isEmpty()
