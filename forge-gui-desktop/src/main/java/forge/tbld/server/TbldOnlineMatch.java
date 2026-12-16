@@ -174,6 +174,9 @@ public final class TbldOnlineMatch {
     private long overAt;
     private long lastTick;
     private long lastClockSent;
+    /** Time played so far in a match with no clock, shown counting up (Brett, 2026-12-16). */
+    private long playedMillis;
+    private long lastElapsedSent;
     private int lastRunning = -2;
     /** The last game's result as sent to the browsers, sent again to one that reconnects before the next game. */
     private JsonObject lastResult;
@@ -418,6 +421,8 @@ public final class TbldOnlineMatch {
         }
         if (clockMillis > 0) {
             write(ch, clocks(i, lastRunning));
+        } else {
+            write(ch, elapsedMessage());
         }
         if (readyMillis > 0 && !started) {
             broadcast(readyMessage());
@@ -1007,6 +1012,16 @@ public final class TbldOnlineMatch {
             // Rebuilding the game takes nobody's time
             return;
         }
+        if (clockMillis == 0 && gameRunning && forcedLoser < 0) {
+            playedMillis += dt;
+            if (now - lastElapsedSent >= 1000) {
+                lastElapsedSent = now;
+                final JsonObject e = elapsedMessage();
+                for (int i = 0; i < seats.size(); i++) {
+                    write(channels.get(i), e);
+                }
+            }
+        }
         if (clockMillis > 0 && gameRunning && forcedLoser < 0) {
             int running = -1;
             boolean ranOut = false;
@@ -1031,6 +1046,13 @@ public final class TbldOnlineMatch {
                 }
             }
         }
+    }
+
+    private JsonObject elapsedMessage() {
+        final JsonObject o = message("elapsed");
+        o.addProperty("ms", playedMillis);
+        o.addProperty("running", gameRunning);
+        return o;
     }
 
     private JsonObject clocks(final int seatIndex, final int running) {
@@ -1211,6 +1233,7 @@ public final class TbldOnlineMatch {
         o.addProperty("started", started);
         o.addProperty("game", game);
         o.addProperty("gameRunning", gameRunning);
+        o.addProperty("playedMillis", playedMillis);
         o.addProperty("over", over);
         o.addProperty("previousLoser", previousLoser);
         o.addProperty("matchLoser", matchLoser);
@@ -1308,6 +1331,7 @@ public final class TbldOnlineMatch {
             m.started = o.get("started").getAsBoolean();
             m.game = o.get("game").getAsInt();
             m.gameRunning = o.get("gameRunning").getAsBoolean();
+            m.playedMillis = o.has("playedMillis") ? o.get("playedMillis").getAsLong() : 0;
             m.over = o.get("over").getAsBoolean();
             m.previousLoser = o.get("previousLoser").getAsInt();
             m.matchLoser = o.get("matchLoser").getAsInt();

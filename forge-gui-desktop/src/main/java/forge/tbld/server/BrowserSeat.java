@@ -2484,6 +2484,7 @@ public final class BrowserSeat implements IRemote {
         }
         j.addProperty("tapped", cv.isTapped());
         addEngineFacts(j, cv, me);
+        addActivatedKey(j, cv);
         j.addProperty("sick", cv.isSick());
         if (cv.isDetained()) {
             j.addProperty("detained", true);
