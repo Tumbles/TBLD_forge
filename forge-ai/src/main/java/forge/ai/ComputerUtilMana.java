@@ -1520,7 +1520,7 @@ public class ComputerUtilMana {
         if (isManaSourceReserved(ai, sourceCard)) {
             return false;
         }
-        if (ai.isAI() && MyrComboAi.keepsUntapped(ai, sourceCard)) {
+        if (!SPARE_PERSONS_EMBLEMS.get() && MyrComboAi.keepsUntapped(ai, sourceCard)) {
             return false; // TBLD: a Myr Galvanizer of the infinite-mana loop is never tapped for mana
         }
 
@@ -2251,7 +2251,7 @@ public class ComputerUtilMana {
             if (spareEmblems && !ai.isAI() && c.isEmblem()) {
                 return false;
             }
-            if (ai.isAI() && MyrComboAi.keepsUntapped(ai, c)) {
+            if (!spareEmblems && MyrComboAi.keepsUntapped(ai, c)) {
                 return false; // TBLD (Brett, 2026-12-16): a Myr Galvanizer of the infinite-mana loop is never tapped for mana
             }
             if (ai.isAI() && ComputerUtil.sacrificePunished(ai, c) && c.isInZone(ZoneType.Battlefield)) {

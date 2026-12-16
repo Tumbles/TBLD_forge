@@ -63,8 +63,12 @@ public final class MyrComboAi {
     private MyrComboAi() {
     }
 
+    /**
+     * Whether TumbleBot's AI is deciding for the player: an AI opponent, or a person whose seat the TumbleBot button
+     * handed to the AI (Brett, 2026-12-16: the same rules for both).
+     */
     private static boolean isAi(final Player ai) {
-        return ai != null && ai.isAI() && ai.getController() instanceof PlayerControllerAi;
+        return ai != null && ai.getController() instanceof PlayerControllerAi;
     }
 
     public static boolean isManaMyr(final Card c) {
