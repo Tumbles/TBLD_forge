@@ -2563,6 +2563,13 @@ public class AiController {
             });
         }
 
+        // TBLD (Brett, 2026-12-16): with a Brass Overseer and three artifact creatures, Myr spells, then its counters
+        final SpellAbility overseerPlay = MyrPilotAi.overseerFirst(player, saList,
+                list -> chooseSpellAbilityToPlayFromList(list, true), this::loopApproved);
+        if (overseerPlay != null) {
+            return overseerPlay;
+        }
+
         // TBLD (Brett, 2026-12-16): the Myr Dabblers' abilities come after every spell
         final List<SpellAbility> dabblerAbilities = Lists.newArrayList();
         saList.removeIf(sa -> {

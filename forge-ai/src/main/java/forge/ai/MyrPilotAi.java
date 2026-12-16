@@ -67,6 +67,8 @@ public final class MyrPilotAi {
     static final String ALTAR = "Ancestral Altar";
     static final String ASTRAL_EYE = "Astral Eye";
     static final String SCEPTER = "Isochron Scepter";
+    static final String OVERSEER = "Brass Overseer";
+    static final String UNIT = "Adaptability Unit";
 
     /** Industry Charm: the Myr each one returns to its owner's hand, by the Charm's id. */
     private static final Map<Integer, Set<Integer>> CHARM_RETURNS = new HashMap<>();
@@ -345,6 +347,9 @@ public final class MyrPilotAi {
         }
         if (sa.isForetelling()) {
             return BESTIAL_UPRISING.equals(name);
+        }
+        if (isUnitClone(sa)) {
+            return myrBesides(ai, sa.getHostCard()); // only the listed targets, chosen by priorityPlay
         }
         switch (name) {
             case INDUSTRY_CHARM:
@@ -869,6 +874,147 @@ public final class MyrPilotAi {
         return sa != null && named(sa.getHostCard(), SCEPTER) && any(hand(ai), c -> named(c, INDUSTRY_CHARM));
     }
 
+    // ------------------------------------------------------------------ Brass Overseer and Adaptability Unit
+
+    private static int artifactCreatures(final Player ai) {
+        return count(play(ai), c -> c.isArtifact() && c.isCreature());
+    }
+
+    /** A Myr in hand, graveyard or on the battlefield, not counting {@code except} (the Unit is a changeling). */
+    private static boolean myrBesides(final Player ai, final Card except) {
+        for (final ZoneType z : new ZoneType[] {ZoneType.Hand, ZoneType.Graveyard, ZoneType.Battlefield}) {
+            if (any(ai.getCardsIn(z), c -> c != except && MyrComboAi.isMyr(c))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Brass Overseer's rule is on: it, a Myr, and three artifact creatures (the Overseer counts). */
+    public static boolean overseerRule(final Player ai) {
+        return myrDeck(ai) && any(play(ai), c -> named(c, OVERSEER)) && myrInHandYardOrPlay(ai) && artifactCreatures(ai) >= 3;
+    }
+
+    public static boolean isOverseerCounters(final SpellAbility sa) {
+        return sa != null && named(sa.getHostCard(), OVERSEER) && sa.isActivatedAbility() && sa.getApi() == ApiType.PutCounterAll;
+    }
+
+    /** Myr spells, then the Overseer's +1/+1 counters, then everything else: the first two groups out of {@code saList}. */
+    public static SpellAbility overseerFirst(final Player ai, final List<SpellAbility> saList, final java.util.function.Function<List<SpellAbility>, SpellAbility> chooser,
+            final Predicate<SpellAbility> approve) {
+        if (!overseerRule(ai)) {
+            return null;
+        }
+        final List<SpellAbility> myrSpells = new ArrayList<>();
+        final List<SpellAbility> counters = new ArrayList<>();
+        for (final SpellAbility sa : saList) {
+            if (sa.isSpell() && sa.getHostCard() != null && MyrComboAi.isMyr(sa.getHostCard()) && !sa.getHostCard().isLand()) {
+                myrSpells.add(sa);
+            } else if (isOverseerCounters(sa)) {
+                counters.add(sa);
+            }
+        }
+        saList.removeAll(myrSpells);
+        saList.removeAll(counters);
+        final SpellAbility spell = myrSpells.isEmpty() ? null : chooser.apply(myrSpells);
+        if (spell != null) {
+            return spell;
+        }
+        for (final SpellAbility sa : counters) {
+            if (approve.test(sa)) {
+                return sa;
+            }
+        }
+        return null;
+    }
+
+    /** With four artifact creatures, a tapped Overseer is untapped by the Dabblers as soon as it can be. */
+    private static SpellAbility overseerUntap(final Player ai, final List<SpellAbility> all, final Predicate<SpellAbility> approve) {
+        if (!myrDeck(ai) || artifactCreatures(ai) < 4) {
+            return null;
+        }
+        Card overseer = null;
+        for (final Card c : play(ai)) {
+            if (named(c, OVERSEER) && c.isTapped()) {
+                overseer = c;
+            }
+        }
+        if (overseer == null) {
+            return null;
+        }
+        for (final SpellAbility sa : all) {
+            if (named(sa.getHostCard(), DABBLERS) && sa.getApi() == ApiType.TapOrUntap) {
+                sa.setActivatingPlayer(ai);
+                sa.resetTargets();
+                sa.getTargets().add(overseer);
+                if (approve.test(sa)) {
+                    return sa;
+                }
+                sa.resetTargets();
+            }
+        }
+        return null;
+    }
+
+    /** Where a creature stands in Brett's list of what the Adaptability Unit copies (1 first). */
+    static int unitRank(final Player ai, final Card unit, final Card c) {
+        if (c == unit || !ai.equals(c.getController()) || !c.isCreature()) {
+            return Integer.MAX_VALUE;
+        }
+        if (named(c, MyrComboAi.GALVANIZER) && count(play(ai), x -> named(x, MyrComboAi.GALVANIZER)) == 1) {
+            return 1;
+        }
+        if (MyrComboAi.isMyr(c) && c.getType().isLegendary()) {
+            return 2;
+        }
+        if (named(c, OVERSEER)) {
+            return 3;
+        }
+        if (c.getCurrentState().getBasePower() >= 5) {
+            return 4;
+        }
+        if (c.getCMC() >= 7) {
+            return 5;
+        }
+        return Integer.MAX_VALUE;
+    }
+
+    static Card unitTarget(final Player ai, final Card unit) {
+        Card best = null;
+        int bestRank = Integer.MAX_VALUE;
+        for (final Card c : play(ai)) {
+            final int rank = unitRank(ai, unit, c);
+            if (rank < bestRank) {
+                best = c;
+                bestRank = rank;
+            }
+        }
+        return best;
+    }
+
+    private static boolean isUnitClone(final SpellAbility sa) {
+        return sa != null && named(sa.getHostCard(), UNIT) && sa.isActivatedAbility() && sa.getApi() == ApiType.Clone;
+    }
+
+    private static SpellAbility unitCopy(final Player ai, final List<SpellAbility> all, final Predicate<SpellAbility> approve) {
+        for (final SpellAbility sa : all) {
+            if (!isUnitClone(sa) || !myrBesides(ai, sa.getHostCard())) {
+                continue;
+            }
+            final Card target = unitTarget(ai, sa.getHostCard());
+            if (target != null) {
+                sa.setActivatingPlayer(ai);
+                sa.resetTargets();
+                sa.getTargets().add(target);
+                if (approve.test(sa)) {
+                    return sa;
+                }
+                sa.resetTargets();
+            }
+        }
+        return null;
+    }
+
     // ------------------------------------------------------------------ Industry Charm's copies
 
     /** Where a permanent stands in Brett's list of what Industry Charm copies (1 first), or MAX_VALUE for a card not on it. */
@@ -1059,6 +1205,9 @@ public final class MyrPilotAi {
     private static boolean untapAllowed(final Player ai, final Card c) {
         if (!c.isTapped() || !ai.equals(c.getController()) || !c.isArtifact()) {
             return false;
+        }
+        if (named(c, OVERSEER) && artifactCreatures(ai) >= 4) {
+            return true;
         }
         if (c.isLand() && mostManaFromTap(ai, c) < 3) {
             return false;
@@ -1331,6 +1480,12 @@ public final class MyrPilotAi {
                 return copy;
             }
         }
+        if (top == null) {
+            final SpellAbility untapOverseer = overseerUntap(ai, all, approve);
+            if (untapOverseer != null) {
+                return untapOverseer;
+            }
+        }
         // 5. Jetsam Trove, Ancestral Altar
         for (final SpellAbility sa : all) {
             if (named(sa.getHostCard(), JETSAM_TROVE) && sa.getApi() == ApiType.Token && jetsamAllowed(ai) && approve.test(sa)) {
@@ -1353,6 +1508,12 @@ public final class MyrPilotAi {
                         return twisted;
                     }
                 }
+            }
+        }
+        if (top == null) {
+            final SpellAbility unit = unitCopy(ai, all, approve);
+            if (unit != null) {
+                return unit;
             }
         }
         // 7. Buried Ruin only for Twisted Myr, Myr Propagator or Myr Galvanizer
