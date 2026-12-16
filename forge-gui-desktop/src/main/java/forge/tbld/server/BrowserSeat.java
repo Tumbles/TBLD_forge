@@ -2139,7 +2139,15 @@ public final class BrowserSeat implements IRemote {
                                 && sa.getRestrictions().getZone() != ZoneType.Battlefield) {
                             continue;
                         }
-                        if (sa.isManaAbility() && sa.getSubAbility() == null) {
+                        final String[] produced = sa.isManaAbility() && sa.getManaPart() != null && sa.getManaPart().getOrigProduced() != null
+                                ? sa.getManaPart().getOrigProduced().trim().split("\\s+") : new String[0];
+                        if (sa.isManaAbility() && sa.getSubAbility() == null && produced.length > 1 && !"Combo".equals(produced[0])) {
+                            // Adds several mana at once ("Add RG"): not the same as a choice of R or G, never merged with one
+                            final String[] sorted = produced.clone();
+                            java.util.Arrays.sort(sorted);
+                            parts.add("all " + (sa.getPayCosts() == null ? "" : sa.getPayCosts().toSimpleString()) + " " + String.join(" ", sorted)
+                                    + " x" + Math.max(1, sa.getManaPart().amountIfChosen(sa, (byte) 0)));
+                        } else if (sa.isManaAbility() && sa.getSubAbility() == null) {
                             final String cost = (sa.getPayCosts() == null ? "" : sa.getPayCosts().toSimpleString())
                                     + " x" + Math.max(1, sa.getManaPart().amountIfChosen(sa, (byte) 0));
                             final StringBuilder sb = manaByCost.computeIfAbsent(cost, k -> new StringBuilder());
