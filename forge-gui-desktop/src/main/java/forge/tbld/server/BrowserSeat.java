@@ -2111,6 +2111,47 @@ public final class BrowserSeat implements IRemote {
      * tracker), so only the game thread asks; a snapshot built on another thread (the Swing thread's prompt, a yield setting)
      * repeats what the game thread last found.
      */
+    /** Lands by id: a fingerprint of their activated abilities, worked out on the game thread (see {@link #addActivatedKey}). */
+    private final Map<Integer, String> activatedKeys = new ConcurrentHashMap<>();
+
+    /**
+     * A land on the battlefield says what its activated abilities are (their costs and effects, its own name left out), so the
+     * client stacks lands that do the same things even when their names differ (Brett, 2026-12-16).
+     */
+    private void addActivatedKey(final JsonObject j, final CardView cv) {
+        final CardStateView st = cv.getCurrentState();
+        if (cv.getZone() != ZoneType.Battlefield || st == null || !st.isLand() || st.isCreature() || cv.isFaceDown()) {
+            return;
+        }
+        String key = null;
+        if (forge.util.ThreadUtil.isGameThread()) {
+            if (getController() instanceof PlayerControllerHuman pch && pch.getGame() != null) {
+                final Card card = pch.getGame().findById(cv.getId());
+                if (card != null) {
+                    final String name = card.getName();
+                    final List<String> parts = new ArrayList<>();
+                    for (final SpellAbility sa : card.getSpellAbilities()) {
+                        if (sa.isActivatedAbility() || sa.isManaAbility()) {
+                            String d = String.valueOf(sa.getDescription());
+                            if (name != null && !name.isEmpty()) {
+                                d = d.replace(name, "~");
+                            }
+                            parts.add(d.replace("CARDNAME", "~").replaceAll("\\s+", " ").trim());
+                        }
+                    }
+                    Collections.sort(parts);
+                    key = Integer.toHexString(String.join("\n", parts).hashCode());
+                    activatedKeys.put(cv.getId(), key);
+                }
+            }
+        } else {
+            key = activatedKeys.get(cv.getId());
+        }
+        if (key != null) {
+            j.addProperty("abKey", key);
+        }
+    }
+
     private void addEngineFacts(final JsonObject j, final CardView cv, final PlayerView me) {
         if (me == null) {
             return;

@@ -2180,6 +2180,9 @@ function permanentStacks(cards, attachments) {
     // `mana` is the colour picker's per-card ability ids, not a real difference (Brett, 2026-12-12: Bleak Holds must stack)
     // `lastAb` (the ability last used, sent only while it can be played) is not a difference between permanents: one of two Myr Galvanizers has it, the other never used theirs, and they must still stack (Brett, 2026-12-15, again)
     const { id, tapped, sick, counters, mana, lastAb, ...rest } = c;
+    // Lands with the same activated abilities stack whatever their names (Brett, 2026-12-16): the name, picture, text and the
+    // like are left out of the comparison, and the server's abKey (the land's activated abilities) stands for them
+    if (c.abKey && !isCreature(c)) for (const f of ["name", "cost", "type", "text", "colors", "set", "img", "faces", "artist", "peek", "fx"]) delete rest[f];
     const key = attachments.has(c.id) || c.hidden ? "single:" + c.id
       : JSON.stringify([rest, counters ? Object.entries(counters).sort() : null, isCreature(c) && sick, chosen.has(c.id)]);
     if (!groups.has(key)) groups.set(key, []);
