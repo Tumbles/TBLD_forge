@@ -1027,7 +1027,9 @@ function cardEl(c, ctx, extra = {}) {
       const kws = el("div", "kws");
       for (const m of c.effectMarks || []) kws.append(effectMarkChip(m));
       if (c.clone) kws.append(cloneChip(c.clone));
-      for (const k of c.granted || []) kws.append(keywordChip(k));
+      // A keyword a counter gives (a lifelink counter) is already shown by the counter's own chip (Brett, 2026-12-16)
+      const counterNames = new Set(Object.keys(c.counters || {}).map(n => n.toLowerCase()));
+      for (const k of c.granted || []) if (!counterNames.has(k.toLowerCase())) kws.append(keywordChip(k));
       b.append(kws);
     }
     if (c.counters) {
