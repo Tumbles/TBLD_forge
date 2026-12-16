@@ -2350,6 +2350,11 @@ public final class BrowserSeat implements IRemote {
         }
     }
 
+    /** A face-down card in exile that this player may look at (their own foretold card). */
+    public static boolean ownFaceDownInExile(final CardView cv, final PlayerView me) {
+        return me != null && cv.isFaceDown() && cv.getZone() == ZoneType.Exile && cv.getAlternateState() != null && cv.canBeShownTo(me);
+    }
+
     /** A card's state; {@code known}: a card in another player's hand that this player knows, shown although they may not look at it now. */
     private JsonObject cardJson(final CardView cv, final CombatView combat, final Map<Integer, CardView> seen, final boolean known) {
         seen.put(cv.getId(), cv);
@@ -2368,7 +2373,13 @@ public final class BrowserSeat implements IRemote {
             }
             return j;
         }
-        addFace(j, cv);
+        if (ownFaceDownInExile(cv, me)) {
+            // A face-down card in exile its player may look at (their foretold card) shows its front; the opponent sees a card
+            // back (Brett, 2026-12-16: it showed "no picture")
+            addFace(j, cv, cv.getAlternateState(), true);
+        } else {
+            addFace(j, cv);
+        }
         addCopyPicture(j, cv, false);
         // A permanent that is a copy of another card says what it copies (the client marks it a clone)
         if ((cv.isCloned() || cv.isToken()) && cv.getZone() == ZoneType.Battlefield && getController() instanceof PlayerControllerHuman pch

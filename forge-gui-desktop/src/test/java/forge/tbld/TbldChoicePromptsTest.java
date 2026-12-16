@@ -181,6 +181,16 @@ public class TbldChoicePromptsTest extends AITest {
         final List<SpellAbilityView> playable = List.of(foretellSa.getView());
         AssertJUnit.assertNull(BrowserSeat.clickedAbility(playable, normal.get("sa").getAsInt()));
         AssertJUnit.assertSame(foretellSa.getView(), BrowserSeat.clickedAbility(playable, foretellSa.getId()));
+        // Once foretold, its owner sees its front in exile; the opponent sees a face-down card (Brett, 2026-12-16)
+        foretellSa.setActivatingPlayer(me);
+        foretellSa.resolve();
+        final Card foretold = me.getCardsIn(ZoneType.Exile).getFirst();
+        AssertJUnit.assertTrue("foretold face down", foretold.isFaceDown());
+        AssertJUnit.assertTrue("its owner sees its front", BrowserSeat.ownFaceDownInExile(foretold.getView(), me.getView()));
+        AssertJUnit.assertEquals("Bestial Uprising", foretold.getView().getAlternateState().getName());
+        final Player opp = game.getPlayers().get(0);
+        AssertJUnit.assertFalse("the opponent doesn't", BrowserSeat.ownFaceDownInExile(foretold.getView(), opp.getView()));
+        AssertJUnit.assertFalse("the opponent can't look at it", foretold.getView().canBeShownTo(opp.getView()));
     }
 
     @Test
