@@ -1099,7 +1099,7 @@ public class PlayerControllerAi extends PlayerController {
         final boolean passed = chosen == null || chosen.isEmpty();
         final boolean wait = !passed || waitAfterPass;
         final long floor = waitAfterPass ? MIN_AFTER_PASS_NANOS : MIN_PLAY_NANOS; // a quarter second after a pass
-        waitAfterPass = passed;
+        waitAfterPass = passed && player.getGame().getStack().isEmpty(); // only a pass with the stack empty queues it (Brett, 2026-12-16)
         final long left = floor - (System.nanoTime() - start);
         if (wait && left > 0) {
             try {

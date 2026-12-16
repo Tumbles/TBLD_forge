@@ -342,6 +342,10 @@ public final class MyrPilotAi {
         if (isAi(ai) && MyrComboAi.tapLockForbids(ai, sa)) {
             return true; // the untap before combat was the last: no Myr taps until the phase changes
         }
+        if (sa != null && sa.isSpell() && sa.getHostCard() != null && SAIL.equals(nameOf(sa)) && isAi(ai)
+                && !ai.getGame().getStack().isEmpty()) {
+            return true; // never with anything on the stack (Brett, 2026-12-16)
+        }
         if (sa != null && sa.isSpell() && sa.getHostCard() != null && SAIL.equals(nameOf(sa)) && isAi(ai) && libraryRuleRefusesSail(ai)) {
             return true; // (Brett, 2026-12-16, every deck) a short library and opponents with plenty
         }
@@ -516,7 +520,7 @@ public final class MyrPilotAi {
      * no cards in its library, or a draw on the stack for more cards than its library holds.
      */
     public static SpellAbility sailToSurvive(final Player ai, final CardCollectionView hand, final Predicate<SpellAbility> approve) {
-        if (!isAi(ai) || librarySize(ai) >= 10) {
+        if (!isAi(ai) || librarySize(ai) >= 10 || !ai.getGame().getStack().isEmpty()) {
             return null;
         }
         boolean shortOpponent = false;
