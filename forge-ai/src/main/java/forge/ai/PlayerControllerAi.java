@@ -577,7 +577,7 @@ public class PlayerControllerAi extends PlayerController {
     public boolean confirmTrigger(WrappedAbility wrapper) {
         final SpellAbility sa = wrapper.getWrappedAbility();
         //final Trigger regtrig = wrapper.getTrigger();
-        if (wrapper.isMandatory()) {
+        if (wrapper.isMandatory() || MyrPilotAi.imprintsCharm(player, sa)) {
             return true;
         }
         // Store/replace target choices more properly to get this SA cleared.

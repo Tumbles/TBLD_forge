@@ -66,6 +66,7 @@ public final class MyrPilotAi {
     static final String JETSAM_TROVE = "Jetsam Trove";
     static final String ALTAR = "Ancestral Altar";
     static final String ASTRAL_EYE = "Astral Eye";
+    static final String SCEPTER = "Isochron Scepter";
 
     /** Industry Charm: the Myr each one returns to its owner's hand, by the Charm's id. */
     private static final Map<Integer, Set<Integer>> CHARM_RETURNS = new HashMap<>();
@@ -790,6 +791,19 @@ public final class MyrPilotAi {
      * return the sorcery of the highest mana value. Null for any other charm.
      */
     public static List<AbilitySub> chooseModes(final Player ai, final SpellAbility sa, final List<AbilitySub> possible) {
+        if (sa != null && named(sa.getHostCard(), INDUSTRY_CHARM) && myrDeck(ai) && possible != null && sa.getChosenList() == null) {
+            final Card target = copyTarget(ai, sa, 0);
+            if (target != null) {
+                for (final AbilitySub sub : possible) {
+                    if (sub.getApi() == ApiType.CopyPermanent) {
+                        sub.resetTargets();
+                        sub.getTargets().add(target);
+                        return Lists.newArrayList(sub);
+                    }
+                }
+            }
+            return null;
+        }
         if (sa == null || !named(sa.getHostCard(), CRYPTIC_LICH) || !myrDeck(ai) || possible == null) {
             return null;
         }
@@ -826,19 +840,180 @@ public final class MyrPilotAi {
         return null;
     }
 
-    /** Industry Charm's return mode: the Myr it saves; null leaves the rest. Other abilities: not handled. */
-    public static boolean handlesHiddenChoice(final SpellAbility sa) {
-        return sa != null && named(sa.getHostCard(), INDUSTRY_CHARM) && sa.getApi() == ApiType.ChangeZone
-                && CHARM_RETURNS.containsKey(sa.getHostCard().getId());
-    }
-
+    /** Industry Charm's return mode (the Myr it saves) and Isochron Scepter's imprint (Industry Charm); else null. */
     public static Card hiddenChoice(final SpellAbility sa, final CardCollection fetchList) {
+        if (sa == null || sa.getHostCard() == null) {
+            return null;
+        }
+        if (named(sa.getHostCard(), SCEPTER)) {
+            for (final Card c : fetchList) {
+                if (named(c, INDUSTRY_CHARM)) {
+                    return c;
+                }
+            }
+            return null;
+        }
         final Set<Integer> ids = CHARM_RETURNS.get(sa.getHostCard().getId());
-        if (ids != null) {
+        if (ids != null && named(sa.getHostCard(), INDUSTRY_CHARM) && sa.getApi() == ApiType.ChangeZone) {
             for (final Card c : fetchList) {
                 if (ids.contains(c.getId())) {
                     return c;
                 }
+            }
+        }
+        return null;
+    }
+
+    /** Imprint Industry Charm when the Scepter enters with the Charm in hand. */
+    public static boolean imprintsCharm(final Player ai, final SpellAbility sa) {
+        return sa != null && named(sa.getHostCard(), SCEPTER) && any(hand(ai), c -> named(c, INDUSTRY_CHARM));
+    }
+
+    // ------------------------------------------------------------------ Industry Charm's copies
+
+    /** Where a permanent stands in Brett's list of what Industry Charm copies (1 first), or MAX_VALUE for a card not on it. */
+    static int copyRank(final Player ai, final Card c) {
+        if (!ai.equals(c.getController()) || !c.isArtifact()) {
+            return Integer.MAX_VALUE;
+        }
+        final CardCollectionView mine = play(ai);
+        final String n = c.getName();
+        final int galvanizers = count(mine, x -> named(x, MyrComboAi.GALVANIZER));
+        final int retrievers = count(mine, x -> named(x, "Myr Retriever"));
+        final int palladiums = count(mine, x -> named(x, "Palladium Myr"));
+        final boolean myr = MyrComboAi.isMyr(c);
+        if (named(c, MyrComboAi.GALVANIZER) && galvanizers == 1) {
+            return 1;
+        }
+        if (myr && c.getType().isLegendary()) {
+            return 2;
+        }
+        if (n.equals("Coretapper")) {
+            return 3;
+        }
+        if (n.equals("Myr Superion")) {
+            return 4;
+        }
+        if (n.equals("Myr Retriever") && retrievers == 1) {
+            return 5;
+        }
+        if (n.equals("Palladium Myr") && palladiums <= 2) {
+            return 6;
+        }
+        if (n.equals("Perilous Myr")) {
+            return 7;
+        }
+        if (n.equals("Myr Retriever") && retrievers <= 2) {
+            return 8;
+        }
+        if (n.equals("Shimmer Myr")) {
+            return 9;
+        }
+        if (n.equals("Palladium Myr")) {
+            return 10;
+        }
+        if (n.equals("Alpha Myr")) {
+            return 11;
+        }
+        if (myr && c.getCMC() >= 2 && c.getCMC() <= 4) {
+            boolean own = false;
+            for (final SpellAbility a : c.getSpellAbilities()) {
+                if (a.isActivatedAbility() && a.isIntrinsic()) {
+                    own = true;
+                }
+            }
+            if (!own) {
+                return 12;
+            }
+        }
+        if (n.equals("Lodestone Golem")) {
+            return 13;
+        }
+        if (n.equals(DABBLERS)) {
+            return 14;
+        }
+        return Integer.MAX_VALUE;
+    }
+
+    /** The permanent Industry Charm should copy now, affordable with {@code extra} mana besides, or null. */
+    static Card copyTarget(final Player ai, final SpellAbility charmOrScepter, final int extra) {
+        Card best = null;
+        int bestRank = Integer.MAX_VALUE;
+        for (final Card c : play(ai)) {
+            final int rank = copyRank(ai, c);
+            if (rank < bestRank && canPayWith(ai, charmOrScepter, extra + c.getCMC())) {
+                best = c;
+                bestRank = rank;
+            }
+        }
+        return best;
+    }
+
+    private static Card imprinted(final Card scepter, final String name) {
+        for (final Card c : scepter.getImprintedCards()) {
+            if (named(c, name)) {
+                return c;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Not Myr specific (Brett, 2026-12-16): Industry Charm's copy mode, cast or through an Isochron Scepter, is only
+     * used when the mana to pay the copied artifact's cost is there too. True when the play should not be made.
+     */
+    public static boolean copyUnaffordable(final Player ai, final SpellAbility sa) {
+        if (sa == null || sa.getHostCard() == null) {
+            return false;
+        }
+        final Card host = sa.getHostCard();
+        if (named(host, INDUSTRY_CHARM) && sa.getApi() == ApiType.Charm && sa.getChosenList() != null) {
+            for (final AbilitySub sub : sa.getChosenList()) {
+                if (sub.getApi() == ApiType.CopyPermanent && sub.usesTargeting()) {
+                    for (final Card target : sub.getTargets().getTargetCards()) {
+                        if (!canPayWith(ai, sa, target.getCMC())) {
+                            return true;
+                        }
+                    }
+                }
+            }
+            return false;
+        }
+        if (named(host, SCEPTER) && sa.getApi() == ApiType.Play && imprinted(host, INDUSTRY_CHARM) != null) {
+            boolean artifact = false;
+            for (final Card c : ai.getGame().getCardsIn(ZoneType.Battlefield)) {
+                if (c.isArtifact() && canPayWith(ai, sa, c.getCMC())) {
+                    artifact = true;
+                    break;
+                }
+            }
+            return !artifact;
+        }
+        return false;
+    }
+
+    /** Scepter in hand with the Charm, and the mana Myr condition: the Scepter is cast first. */
+    private static SpellAbility scepterCast(final Player ai, final List<SpellAbility> all, final Predicate<SpellAbility> approve) {
+        if (!any(hand(ai), c -> named(c, SCEPTER)) || !any(hand(ai), c -> named(c, INDUSTRY_CHARM))) {
+            return null;
+        }
+        if (!any(play(ai), MyrComboAi::isManaMyr) && any(hand(ai), MyrComboAi::isManaMyr)) {
+            return null;
+        }
+        for (final SpellAbility sa : all) {
+            if (sa.isSpell() && named(sa.getHostCard(), SCEPTER) && approve.test(sa)) {
+                return sa;
+            }
+        }
+        return null;
+    }
+
+    /** The Scepter that holds Industry Charm, activated to copy the best Myr; or null. */
+    private static SpellAbility scepterCopy(final Player ai, final List<SpellAbility> all, final Predicate<SpellAbility> approve) {
+        for (final SpellAbility sa : all) {
+            if (named(sa.getHostCard(), SCEPTER) && sa.getApi() == ApiType.Play && imprinted(sa.getHostCard(), INDUSTRY_CHARM) != null
+                    && !sa.getHostCard().isTapped() && copyTarget(ai, sa, 0) != null && approve.test(sa)) {
+                return sa;
             }
         }
         return null;
@@ -849,7 +1024,7 @@ public final class MyrPilotAi {
         if (sa == null || !named(sa.getHostCard(), INDUSTRY_CHARM) || sa.getApi() != ApiType.CopyPermanent || !myrDeck(ai)) {
             return null;
         }
-        return any(sa.getTargets().getTargetCards(), c -> named(c, MyrComboAi.GALVANIZER)) ? Boolean.TRUE : null;
+        return any(sa.getTargets().getTargetCards(), c -> copyRank(ai, c) != Integer.MAX_VALUE) ? Boolean.TRUE : null;
     }
 
     /** The Myr Dabblers' tap/untap never taps. Null: not the Dabblers. */
@@ -1068,6 +1243,11 @@ public final class MyrPilotAi {
         final SpellAbility top = game.getStack().isEmpty() ? null : game.getStack().peekAbility();
         final List<SpellAbility> all = Lists.newArrayList(options);
 
+        // 0. Isochron Scepter imprinting Industry Charm, and its copies of the best Myr
+        final SpellAbility scepter = scepterCast(ai, all, approve);
+        if (scepter != null) {
+            return scepter;
+        }
         // 1. Industry Charm returns the Myr an opponent's spell or ability would destroy or exile
         if (top != null && myrInHandOrPlay(ai)) {
             final CardCollection threatened = threatenedMyr(ai, top);
@@ -1143,6 +1323,12 @@ public final class MyrPilotAi {
                         }
                     }
                 }
+            }
+        }
+        if (top == null) {
+            final SpellAbility copy = scepterCopy(ai, all, approve);
+            if (copy != null) {
+                return copy;
             }
         }
         // 5. Jetsam Trove, Ancestral Altar

@@ -1035,6 +1035,9 @@ public class AiController {
         if (canPlay != AiPlayDecision.WillPlay) {
             return canPlay;
         }
+        if (MyrPilotAi.copyUnaffordable(player, sa)) {
+            return AiPlayDecision.CantAfford; // Industry Charm's copy needs the mana for what it copies too
+        }
 
         if (ActivationGuard.tooPainfulToPay(player, sa)) {
             sa.resetTargets();
@@ -4008,8 +4011,11 @@ public class AiController {
             return simPicker.chooseCardToHiddenOriginChangeZone(destination, origin, sa, fetchList, player2, decider);
         }
 
-        if (decider == player && MyrPilotAi.handlesHiddenChoice(sa)) {
-            return MyrPilotAi.hiddenChoice(sa, fetchList); // Industry Charm returns the Myr it was cast to save
+        if (decider == player) {
+            final Card myrChoice = MyrPilotAi.hiddenChoice(sa, fetchList); // the Charm's saved Myr, the Scepter's imprint
+            if (myrChoice != null) {
+                return myrChoice;
+            }
         }
         if (decider == player) {
             // TBLD (Brett, 2026-12-16): the Myr combo deck's choices from the library or graveyard
