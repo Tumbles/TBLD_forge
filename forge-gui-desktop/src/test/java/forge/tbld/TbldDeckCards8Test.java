@@ -274,6 +274,7 @@ public class TbldDeckCards8Test extends TbldCardTest {
         final Card t = enter(name, me);
         AssertJUnit.assertTrue("enters tapped", current(t).isTapped());
         AssertJUnit.assertEquals("four time counters", 4, timeCounters(t));
+        AssertJUnit.assertEquals("one enters replacement, so a person is never asked to order two identical ones", 1, current(t).getReplacementEffects().size());
         AssertJUnit.assertEquals("the card is exiled (face down)", 1, count(me, ZoneType.Exile));
         AssertJUnit.assertEquals(0, countNamed(me, ZoneType.Library, "Arbor Elf"));
         for (int i = 3; i >= 0; i--) {

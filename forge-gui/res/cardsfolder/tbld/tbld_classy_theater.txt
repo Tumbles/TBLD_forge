@@ -1,9 +1,9 @@
 Name:Classy Theater
 ManaCost:no cost
 Types:Land
-K:etbCounter:TIME:4
 R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ ETBTapped | Description$ This enters tapped with four time counters.
-SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True
+SVar:ETBTapped:DB$ Tap | Defined$ Self | ETB$ True | SubAbility$ ETBTime
+SVar:ETBTime:DB$ PutCounter | ETB$ True | Defined$ ReplacedCard | CounterType$ TIME | CounterNum$ 4
 T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigSearch | TriggerDescription$ When this enters, search your library for a card and exile it face down.
 SVar:TrigSearch:DB$ ChangeZone | Origin$ Library | Destination$ Exile | ExileFaceDown$ True | ChangeType$ Card | ChangeNum$ 1 | Mandatory$ True | RememberChanged$ True
 T:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ You | TriggerZones$ Battlefield | IsPresent$ Card.Self+counters_GE1_TIME | Execute$ TrigRemove | TriggerDescription$ At your upkeep, if this has a time counter, remove one. When the last is removed, put the exiled card on top of your library.
