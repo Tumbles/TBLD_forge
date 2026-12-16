@@ -8,5 +8,5 @@ SVar:TrigExile:DB$ ChangeZoneAll | ValidTgts$ Opponent | TgtPrompt$ Select targe
 K:Flying
 K:Eradicator:2
 SVar:MustAttack:True
-S:Mode$ Continuous | Affected$ Card.OppOwn+nonLand | AffectedZone$ Exile | MayPlay$ True | MayPlayWithoutManaCost$ True | Description$ You may cast cards your opponents own from exile without paying their mana costs.
-Oracle:This spell can’t be countered.\nWhen you cast this, exile all cards from target opponent’s hand and graveyard.\nFlying, eradicator 2 (Whenever this attacks, defending player exiles two permanents they control.)\nYou may cast cards your opponents own from exile without paying their mana costs.
+S:Mode$ Continuous | Affected$ Card.OppOwn+nonLand+faceUp | AffectedZone$ Exile | MayPlay$ True | MayPlayWithoutManaCost$ True | Description$ You may cast face up cards your opponents own from exile without paying their mana costs.
+Oracle:This spell can’t be countered.\nWhen you cast this, exile all cards from target opponent’s hand and graveyard.\nFlying, eradicator 2 (Whenever this attacks, defending player exiles two permanents they control.)\nYou may cast face up cards your opponents own from exile without paying their mana costs.
