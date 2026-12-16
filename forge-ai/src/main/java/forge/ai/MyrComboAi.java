@@ -346,19 +346,25 @@ public final class MyrComboAi {
         }
         final int floating = ai.getManaPool().totalMana();
         final CardCollection others = otherManaMyr(ai);
-        if (floating < MANA_TARGET) {
+        final Integer roundTurn = MANA_ROUND.get(ai);
+        final boolean inRound = roundTurn != null && roundTurn == ph.getTurn();
+        if (floating < MANA_TARGET || inRound) {
+            // a mana round (it starts with less than thirty floating and is finished however much floats by then):
             // tap every other Myr for mana, then untap them all
             for (final Card c : others) {
                 if (!c.isTapped()) {
                     final SpellAbility tap = manaAbility(ai, c);
                     if (tap != null && !RunawayLoop.exceeded(tap, SAFETY_LIMIT) && approve.test(tap)) {
+                        MANA_ROUND.put(ai, ph.getTurn());
                         return tap;
                     }
                 }
             }
+            MANA_ROUND.remove(ai);
             return untap(ai, approve);
         }
-        // thirty or more floating: the Propagator copies itself, then it is untapped
+        // thirty or more floating at the start of a round: the Propagator copies itself, then it is untapped (no Myr is
+        // tapped for mana in these rounds: the two sections of the combo are separate, Brett 2026-12-16)
         if (!atMyrLimit(ai)) {
             for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
                 if (named(c, PROPAGATOR) && c.isCreature() && !c.isSick() && !c.isTapped()) {
@@ -380,6 +386,9 @@ public final class MyrComboAi {
         }
         return null;
     }
+
+    /** The turn in which a player's AI is in the middle of a round of tapping every other Myr for mana. */
+    private static final java.util.Map<Player, Integer> MANA_ROUND = new java.util.WeakHashMap<>();
 
     /** Whether this player's AI chooses its first main phase plays as if in the second: it controls a Myr Galvanizer. */
     public static boolean spendsBeforeCombat(final Player ai) {
@@ -416,10 +425,10 @@ public final class MyrComboAi {
                 tappedMyr = true;
             }
         }
-        if (!tappedMyr || pointlessUntap(ai)) {
-            return null;
+        if (!tappedMyr) {
+            return null; // (Brett, 2026-12-16: this untap is exempt from the one-tapped-Myr ban)
         }
-        final SpellAbility sa = untap(ai, approve);
+        final SpellAbility sa = untap(ai, approve, false);
         if (sa != null) {
             LAST_UNTAP_TURN.put(ai, ph.getTurn());
         }
@@ -445,7 +454,11 @@ public final class MyrComboAi {
 
     /** An untapped Galvanizer's untap, or null. */
     private static SpellAbility untap(final Player ai, final Predicate<SpellAbility> approve) {
-        if (pointlessUntap(ai)) {
+        return untap(ai, approve, true);
+    }
+
+    private static SpellAbility untap(final Player ai, final Predicate<SpellAbility> approve, final boolean banPointless) {
+        if (banPointless && pointlessUntap(ai)) {
             return null;
         }
         for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
