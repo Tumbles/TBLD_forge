@@ -1,0 +1,376 @@
+package forge.ai;
+
+import java.util.List;
+import java.util.Set;
+import java.util.function.Predicate;
+
+import com.google.common.collect.ImmutableSet;
+
+import forge.card.MagicColor;
+import forge.game.Game;
+import forge.game.ability.ApiType;
+import forge.game.card.Card;
+import forge.game.card.CardCollection;
+import forge.game.phase.PhaseHandler;
+import forge.game.phase.PhaseType;
+import forge.game.player.Player;
+import forge.game.spellability.SpellAbility;
+import forge.game.zone.ZoneType;
+
+/**
+ * TBLD (Brett, 2026-12-16): how TumbleBot pilots a Myr combo deck. In TBLD the "mana Myr" give every Myr their
+ * controller has their mana ability ("Myr you control have T: Add U"), Myr Galvanizer untaps each other Myr for
+ * {1}, and Myr Propagator copies itself for {3}.
+ * <ul>
+ *   <li><b>Card choices</b> ({@link #pick}): when a card goes from the library or the graveyard to the hand or the
+ *       battlefield, these rules, in this order, say which card is taken:
+ *       <ol>
+ *         <li>no mana Myr and no Twisted Myr in hand or in play, but a mana Myr in the graveyard: Twisted Myr;</li>
+ *         <li>no mana Myr in hand or in play: a mana Myr (onto the battlefield, not over a card of mana value 5 or
+ *             more);</li>
+ *         <li>a mana Myr, and at most one Myr Galvanizer in hand and in play together: Myr Galvanizer (onto the
+ *             battlefield, not over a card of mana value 5 or more, unless exactly one Galvanizer is in play);</li>
+ *         <li>to the hand, with a mana Myr and no Emrakul Unfathomable Will in hand or in play: Emrakul Unfathomable
+ *             Will (mana value 3 or more);</li>
+ *         <li>to the hand, with a mana Myr: a sorcery of mana value 3 or more.</li>
+ *       </ol></li>
+ *   <li><b>Infinite mana</b> ({@link #infiniteReady}, {@link #nextStep}): two Myr Galvanizers without summoning
+ *       sickness, and other Myr without it that tap for two mana or more together. Then the Galvanizers are never
+ *       tapped for mana; in the first main phase, while less than thirty mana floats, every other Myr is tapped for
+ *       mana and a Galvanizer untaps them; with thirty or more, an untapped Myr Propagator copies itself (while fewer
+ *       than 67 Myr are in play) and a Galvanizer untaps it. A Galvanizer's untap is the last thing before combat.</li>
+ *   <li><b>Lands</b> ({@link #artifactLandsFirst}): with a Myr in hand or in play, an artifact land is played before
+ *       any other land.</li>
+ * </ul>
+ */
+public final class MyrComboAi {
+    public static final String GALVANIZER = "Myr Galvanizer";
+    public static final String PROPAGATOR = "Myr Propagator";
+    public static final String TWISTED = "Twisted Myr";
+    public static final String EMRAKUL = "Emrakul Unfathomable Will";
+    public static final Set<String> MANA_MYR = ImmutableSet.of("Copper Myr", "Gold Myr", "Iron Myr", "Leaden Myr",
+            "Silver Myr", "Alloy Myr", "Palladium Myr");
+
+    /** Mana floating before the loop stops making more. */
+    static final int MANA_TARGET = 30;
+    /** Myr in play before the Propagator stops copying itself. */
+    static final int MYR_LIMIT = 67;
+    /** Activations of one ability in a turn before the loop gives up (a loop that does not go round as planned). */
+    static final int SAFETY_LIMIT = 2000;
+    /** A card of this mana value or more is not passed over for a Myr when a card is put onto the battlefield. */
+    static final int HIGH_MANA_VALUE = 5;
+
+    private MyrComboAi() {
+    }
+
+    private static boolean isAi(final Player ai) {
+        return ai != null && ai.isAI() && ai.getController() instanceof PlayerControllerAi;
+    }
+
+    public static boolean isManaMyr(final Card c) {
+        return MANA_MYR.contains(c.getName());
+    }
+
+    public static boolean isMyr(final Card c) {
+        return c.getType().hasCreatureType("Myr");
+    }
+
+    private static boolean named(final Card c, final String name) {
+        return name.equals(c.getName());
+    }
+
+    /** Cards in the player's hand and on the battlefield under their control that match. */
+    private static int countInHandOrPlay(final Player ai, final Predicate<Card> p) {
+        int n = 0;
+        for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
+            if (p.test(c)) {
+                n++;
+            }
+        }
+        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
+            if (p.test(c)) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    private static int countInPlay(final Player ai, final Predicate<Card> p) {
+        int n = 0;
+        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
+            if (p.test(c)) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    // ------------------------------------------------------------------ card choices
+
+    /**
+     * The card the Myr rules take from {@code options} for a card that goes to {@code destination}, or null when no
+     * rule applies (the AI then chooses as it would anyway). Only cards in the library or the graveyard count.
+     */
+    public static Card pick(final Player ai, final Iterable<Card> options, final ZoneType destination) {
+        if (!isAi(ai) || options == null || (destination != ZoneType.Hand && destination != ZoneType.Battlefield)) {
+            return null;
+        }
+        final CardCollection candidates = new CardCollection();
+        for (final Card c : options) {
+            if (c != null && (c.isInZone(ZoneType.Library) || c.isInZone(ZoneType.Graveyard))) {
+                candidates.add(c);
+            }
+        }
+        if (candidates.isEmpty()) {
+            return null;
+        }
+        final boolean toHand = destination == ZoneType.Hand;
+        final boolean hasManaMyr = countInHandOrPlay(ai, MyrComboAi::isManaMyr) > 0;
+
+        // 1. a mana Myr only in the graveyard: Twisted Myr brings it back
+        if (!hasManaMyr && countInHandOrPlay(ai, c -> named(c, TWISTED)) == 0) {
+            boolean inGraveyard = false;
+            for (final Card c : ai.getCardsIn(ZoneType.Graveyard)) {
+                if (isManaMyr(c)) {
+                    inGraveyard = true;
+                    break;
+                }
+            }
+            if (inGraveyard) {
+                final Card twisted = best(candidates, c -> named(c, TWISTED));
+                if (twisted != null) {
+                    return twisted;
+                }
+            }
+        }
+        // 2. no mana Myr: one
+        if (!hasManaMyr) {
+            final Card myr = best(candidates, MyrComboAi::isManaMyr);
+            if (myr != null && (toHand || !highOther(candidates, MyrComboAi::isManaMyr))) {
+                return myr;
+            }
+            return null;
+        }
+        // 3. a mana Myr and at most one Galvanizer: a Galvanizer
+        if (countInHandOrPlay(ai, c -> named(c, GALVANIZER)) <= 1) {
+            final Card galvanizer = best(candidates, c -> named(c, GALVANIZER));
+            if (galvanizer != null && (toHand || !highOther(candidates, c -> named(c, GALVANIZER))
+                    || countInPlay(ai, c -> named(c, GALVANIZER)) == 1)) {
+                return galvanizer;
+            }
+        }
+        if (!toHand) {
+            return null;
+        }
+        // 4. Emrakul Unfathomable Will
+        if (countInHandOrPlay(ai, c -> named(c, EMRAKUL)) == 0) {
+            final Card emrakul = best(candidates, c -> named(c, EMRAKUL) && c.getCMC() >= 3);
+            if (emrakul != null) {
+                return emrakul;
+            }
+        }
+        // 5. a sorcery of mana value 3 or more
+        return best(candidates, c -> c.isSorcery() && c.getCMC() >= 3);
+    }
+
+    /** Whether a card the rule does not ask for has mana value 5 or more. */
+    private static boolean highOther(final CardCollection candidates, final Predicate<Card> asked) {
+        for (final Card c : candidates) {
+            if (!asked.test(c) && c.getCMC() >= HIGH_MANA_VALUE) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static Card best(final CardCollection candidates, final Predicate<Card> p) {
+        final CardCollection matches = new CardCollection();
+        for (final Card c : candidates) {
+            if (p.test(c)) {
+                matches.add(c);
+            }
+        }
+        if (matches.isEmpty()) {
+            return null;
+        }
+        return matches.size() == 1 ? matches.getFirst() : ComputerUtilCard.getBestAI(matches);
+    }
+
+    // ------------------------------------------------------------------ lands
+
+    /** With a Myr in hand or in play, only the artifact lands of {@code lands}, when there is one. */
+    public static CardCollection artifactLandsFirst(final Player ai, final CardCollection lands) {
+        if (!isAi(ai) || lands == null || lands.size() < 2 || countInHandOrPlay(ai, MyrComboAi::isMyr) == 0) {
+            return lands;
+        }
+        final CardCollection artifacts = new CardCollection();
+        for (final Card land : lands) {
+            if (land.isArtifact()) {
+                artifacts.add(land);
+            }
+        }
+        return artifacts.isEmpty() ? lands : artifacts;
+    }
+
+    // ------------------------------------------------------------------ infinite mana
+
+    /** A Myr's mana ability that only taps it, or null. */
+    private static List<SpellAbility> tapManaAbilities(final Card c) {
+        final List<SpellAbility> out = new java.util.ArrayList<>();
+        for (final SpellAbility m : c.getManaAbilities()) {
+            if (m.getPayCosts() != null && m.getPayCosts().hasTapCost() && m.getPayCosts().getTotalMana().getCMC() == 0) {
+                out.add(m);
+            }
+        }
+        return out;
+    }
+
+    private static int manaFromTap(final Card c, final Player ai) {
+        int most = 0;
+        for (final SpellAbility m : tapManaAbilities(c)) {
+            m.setActivatingPlayer(ai);
+            most = Math.max(most, m.amountOfManaGenerated(true));
+        }
+        return most;
+    }
+
+    /** The Myr other than the Galvanizers that can be tapped for mana this turn. */
+    private static CardCollection otherManaMyr(final Player ai) {
+        final CardCollection out = new CardCollection();
+        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
+            if (c.isCreature() && isMyr(c) && !named(c, GALVANIZER) && !c.isSick() && !tapManaAbilities(c).isEmpty()) {
+                out.add(c);
+            }
+        }
+        return out;
+    }
+
+    private static SpellAbility ability(final Card c, final ApiType api) {
+        for (final SpellAbility sa : c.getSpellAbilities()) {
+            if (sa.isActivatedAbility() && !sa.isManaAbility() && sa.getApi() == api) {
+                return sa;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Two Myr Galvanizers without summoning sickness, and other Myr without it that together tap for two mana or
+     * more: each round of untapping makes more mana than the {1} it costs.
+     */
+    public static boolean infiniteReady(final Player ai) {
+        if (!isAi(ai)) {
+            return false;
+        }
+        int galvanizers = 0;
+        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
+            if (named(c, GALVANIZER) && c.isCreature() && !c.isSick() && ability(c, ApiType.UntapAll) != null) {
+                galvanizers++;
+            }
+        }
+        if (galvanizers < 2) {
+            return false;
+        }
+        int mana = 0;
+        for (final Card c : otherManaMyr(ai)) {
+            mana += manaFromTap(c, ai);
+            if (mana >= 2) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** A Myr Galvanizer is never tapped for mana while the loop is on the table. */
+    public static boolean keepsUntapped(final Player ai, final Card source) {
+        return source != null && named(source, GALVANIZER) && source.isInZone(ZoneType.Battlefield)
+                && infiniteReady(ai);
+    }
+
+    /**
+     * The next step of the Galvanizer loop in the AI's first main phase, or null: a Myr tapped for mana, a
+     * Galvanizer's untap, or the Propagator's copy. {@code approve} is the AI's own check that it can be played.
+     */
+    public static SpellAbility nextStep(final Player ai, final Predicate<SpellAbility> approve) {
+        if (!isAi(ai)) {
+            return null;
+        }
+        final Game game = ai.getGame();
+        final PhaseHandler ph = game.getPhaseHandler();
+        if (!game.getStack().isEmpty() || !ph.isPlayerTurn(ai) || !ph.is(PhaseType.MAIN1) || !infiniteReady(ai)) {
+            return null;
+        }
+        final int floating = ai.getManaPool().totalMana();
+        final CardCollection others = otherManaMyr(ai);
+        if (floating < MANA_TARGET) {
+            // tap every other Myr for mana, then untap them all
+            for (final Card c : others) {
+                if (!c.isTapped()) {
+                    final SpellAbility tap = manaAbility(ai, c);
+                    if (tap != null && !RunawayLoop.exceeded(tap, SAFETY_LIMIT) && approve.test(tap)) {
+                        return tap;
+                    }
+                }
+            }
+            return untap(ai, approve);
+        }
+        // thirty or more floating: the Propagator copies itself, then it is untapped
+        if (countInPlay(ai, MyrComboAi::isMyr) < MYR_LIMIT) {
+            for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
+                if (named(c, PROPAGATOR) && c.isCreature() && !c.isSick() && !c.isTapped()) {
+                    final SpellAbility copy = ability(c, ApiType.CopyPermanent);
+                    if (copy != null) {
+                        copy.setActivatingPlayer(ai);
+                        if (!RunawayLoop.exceeded(copy, SAFETY_LIMIT) && approve.test(copy)) {
+                            return copy;
+                        }
+                    }
+                }
+            }
+        }
+        // the last thing before combat: the Myr are untapped
+        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
+            if (c.isTapped() && isMyr(c) && !named(c, GALVANIZER)) {
+                return untap(ai, approve);
+            }
+        }
+        return null;
+    }
+
+    /** An untapped Galvanizer's untap, or null. */
+    private static SpellAbility untap(final Player ai, final Predicate<SpellAbility> approve) {
+        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
+            if (named(c, GALVANIZER) && c.isCreature() && !c.isSick() && !c.isTapped()) {
+                final SpellAbility sa = ability(c, ApiType.UntapAll);
+                if (sa != null) {
+                    sa.setActivatingPlayer(ai);
+                    if (!RunawayLoop.exceeded(sa, SAFETY_LIMIT) && approve.test(sa)) {
+                        return sa;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    /** The Myr's mana ability for the colour the pool has least of (with several mana Myr, each grants one). */
+    private static SpellAbility manaAbility(final Player ai, final Card c) {
+        SpellAbility chosen = null;
+        int fewest = Integer.MAX_VALUE;
+        for (final SpellAbility m : tapManaAbilities(c)) {
+            m.setActivatingPlayer(ai);
+            int have = 0;
+            final String produced = m.getManaPart() == null ? "" : m.getManaPart().getOrigProduced();
+            if (produced.length() == 1 && "WUBRG".contains(produced)) {
+                have = ai.getManaPool().getAmountOfColor(MagicColor.fromName(produced.charAt(0)));
+            } else if (!"C".equals(produced)) {
+                have = Integer.MAX_VALUE - 1; // a choice of colours: when nothing else is offered
+            }
+            if (have < fewest) {
+                fewest = have;
+                chosen = m;
+            }
+        }
+        return chosen;
+    }
+}

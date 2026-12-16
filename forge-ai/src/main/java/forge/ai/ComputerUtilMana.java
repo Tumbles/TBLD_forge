@@ -1520,6 +1520,9 @@ public class ComputerUtilMana {
         if (isManaSourceReserved(ai, sourceCard)) {
             return false;
         }
+        if (ai.isAI() && MyrComboAi.keepsUntapped(ai, sourceCard)) {
+            return false; // TBLD: a Myr Galvanizer of the infinite-mana loop is never tapped for mana
+        }
 
         // a mana ability that discards the hand (Lion's Eye Diamond) is not for paying a spell while the hand holds the
         // finisher or the engine of a storm deck: it was cracked with Tendrils of Agony in hand and the kill was gone
@@ -2247,6 +2250,9 @@ public class ComputerUtilMana {
             // isAI() stays false while a person's payment runs under a temporary AI controller.
             if (spareEmblems && !ai.isAI() && c.isEmblem()) {
                 return false;
+            }
+            if (ai.isAI() && MyrComboAi.keepsUntapped(ai, c)) {
+                return false; // TBLD (Brett, 2026-12-16): a Myr Galvanizer of the infinite-mana loop is never tapped for mana
             }
             if (ai.isAI() && ComputerUtil.sacrificePunished(ai, c) && c.isInZone(ZoneType.Battlefield)) {
                 return false; // a Treasure that gives the AI poison counters when it is sacrificed (Bloodroot Apothecary)

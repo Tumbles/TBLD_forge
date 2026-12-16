@@ -1267,8 +1267,12 @@ public class ChangeZoneAi extends SpellAbilityAi {
 
         while (sa.canAddMoreTarget()) {
             Card choice = null;
+            // TBLD (Brett, 2026-12-16): the Myr combo deck takes the card its rules ask for (MyrComboAi)
+            final Card myrPick = list.isEmpty() ? null : forge.ai.MyrComboAi.pick(ai, list, destination);
 
-            if (!list.isEmpty()) {
+            if (myrPick != null) {
+                choice = myrPick;
+            } else if (!list.isEmpty()) {
                 if (destination.equals(ZoneType.Battlefield) || origin.contains(ZoneType.Battlefield)) {
                     CardCollection originalList = new CardCollection(list);
                     boolean mustTargetFiltered = StaticAbilityMustTarget.filterMustTargetCards(ai, list, sa);

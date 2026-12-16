@@ -383,7 +383,37 @@ public class PlayerControllerAi extends PlayerController {
     }
 
     private CardCollectionView chooseCardsForEffectRaw(CardCollectionView sourceList, SpellAbility sa, String title, int min, int max, boolean isOptional, Map<String, Object> params) {
-        return brains.chooseCardsForEffect(sourceList, sa, min, max, isOptional, params);
+        final CardCollectionView chosen = brains.chooseCardsForEffect(sourceList, sa, min, max, isOptional, params);
+        // TBLD (Brett, 2026-12-16): the Myr combo deck takes the card its rules ask for (MyrComboAi)
+        final Card myr = max >= 1 ? MyrComboAi.pick(player, sourceList, myrDestination(sa)) : null;
+        if (myr == null || (chosen != null && chosen.contains(myr))) {
+            return chosen;
+        }
+        final CardCollection out = chosen == null ? new CardCollection() : new CardCollection(chosen);
+        if (out.size() >= max && !out.isEmpty()) {
+            out.remove(out.get(out.size() - 1));
+        }
+        out.add(myr);
+        return out;
+    }
+
+    /** Where the chosen cards of a zone-changing effect go: the hand, the battlefield, or null. */
+    private static ZoneType myrDestination(final SpellAbility sa) {
+        if (sa == null) {
+            return null;
+        }
+        String dest = sa.getParam("DestinationZone");
+        if (dest == null) {
+            dest = sa.getParam("Destination");
+        }
+        if (dest == null && sa.getApi() == forge.game.ability.ApiType.Dig) {
+            dest = "Hand";
+        }
+        if (dest == null) {
+            return null;
+        }
+        final ZoneType zone = ZoneType.smartValueOf(dest.split(",")[0].trim());
+        return zone == ZoneType.Hand || zone == ZoneType.Battlefield ? zone : null;
     }
 
     @Override
@@ -442,6 +472,21 @@ public class PlayerControllerAi extends PlayerController {
     private <T extends GameEntity> T chooseSingleEntityForEffectRaw(FCollectionView<T> optionList, DelayedReveal delayedReveal, SpellAbility sa, String title, boolean isOptional, Player targetedPlayer, Map<String, Object> params) {
         if (delayedReveal != null) {
             reveal(delayedReveal);
+        }
+        // TBLD (Brett, 2026-12-16): the Myr combo deck takes the card its rules ask for (MyrComboAi)
+        final ZoneType myrDest = myrDestination(sa);
+        if (myrDest != null) {
+            final List<Card> cards = new ArrayList<>();
+            for (final T t : optionList) {
+                if (t instanceof Card c) {
+                    cards.add(c);
+                }
+            }
+            final Card myr = MyrComboAi.pick(player, cards, myrDest);
+            if (myr != null) {
+                @SuppressWarnings("unchecked") final T chosen = (T) myr;
+                return chosen;
+            }
         }
         return SpellApiToAi.Converter.get(sa).chooseSingleEntity(player, sa, optionList, isOptional, targetedPlayer, params);
     }

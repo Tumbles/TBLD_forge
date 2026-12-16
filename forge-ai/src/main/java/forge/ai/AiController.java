@@ -1998,6 +1998,8 @@ public class AiController {
         }
         if (landsWannaPlay != null) {
             landsWannaPlay = filterLandsToPlay(landsWannaPlay);
+            // TBLD (Brett, 2026-12-16): with a Myr in hand or in play, artifact lands come first
+            landsWannaPlay = MyrComboAi.artifactLandsFirst(player, landsWannaPlay);
             if (landsWannaPlay != null && landsWannaPlay.size() > 1) {
                 // a land that makes no mana yet (Temple of the False God with four lands to come) waits for the others
                 final CardCollection working = CardLists.filter(landsWannaPlay,
@@ -2367,6 +2369,12 @@ public class AiController {
 
         if (saList.isEmpty()) {
             saList = ComputerUtilAbility.getSpellAbilities(cards, player);
+        }
+
+        // TBLD (Brett, 2026-12-16): the Myr Galvanizer loop of a Myr combo deck, see MyrComboAi
+        final SpellAbility myrLoop = MyrComboAi.nextStep(player, this::loopApproved);
+        if (myrLoop != null) {
+            return myrLoop;
         }
 
         final SpellAbility hexmage = sureHexmageImpending(saList);
@@ -3947,6 +3955,13 @@ public class AiController {
             return simPicker.chooseCardToHiddenOriginChangeZone(destination, origin, sa, fetchList, player2, decider);
         }
 
+        if (decider == player) {
+            // TBLD (Brett, 2026-12-16): the Myr combo deck's choices from the library or graveyard
+            final Card myr = MyrComboAi.pick(player, fetchList, destination);
+            if (myr != null) {
+                return myr;
+            }
+        }
         if (decider == player && sa.getApi() != ApiType.Learn) {
             // the win card of a cheating spell, the creature to put into the graveyard: what the deck is built for
             final Card tinkered = flatMonteCarloActive() && destination == ZoneType.Battlefield && origin.contains(ZoneType.Library)
