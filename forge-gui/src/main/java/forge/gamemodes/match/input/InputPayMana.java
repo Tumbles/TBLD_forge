@@ -605,8 +605,8 @@ public abstract class InputPayMana extends InputSyncronizedBase {
      * <ol>
      * <li>Floating mana pays every part of the cost only one type of mana can pay: {R} from floating red, {C} from floating
      * colorless. Hybrid parts are not such parts.</li>
-     * <li>Floating colorless mana pays the generic part when it covers all of it and nothing else in the cost could take
-     * colorless mana.</li>
+     * <li>Floating colorless mana pays as much of the generic part as it can, when nothing else in the cost could take
+     * colorless mana (Brett, 2026-12-16: also when it can't pay all of it).</li>
      * <li>With {@code autopay} (the Autopay switch) Auto pays the rest, tapping sources too.</li>
      * </ol>
      * A part that something besides mana could pay (Phyrexian mana, convoke, improvise) is always left for the player, and so
@@ -626,7 +626,7 @@ public abstract class InputPayMana extends InputSyncronizedBase {
                     continue;
                 }
             }
-            if (colorlessCoversGeneric()) {
+            if (colorlessOnlyFitsGeneric()) {
                 while (pool.tryPayShardWithColor((byte) ManaAtom.COLORLESS, ManaCostShard.GENERIC, saPaidFor, manaCost, paying)) {
                     continue;
                 }
@@ -645,22 +645,14 @@ public abstract class InputPayMana extends InputSyncronizedBase {
         }
     }
 
-    /** Whether the floating colorless mana pays all the generic part, and no other part of the cost could use it instead. */
-    private boolean colorlessCoversGeneric() {
-        final ManaPool pool = player.getManaPool();
+    /** Whether no part of the cost but the generic part could take colorless mana. */
+    private boolean colorlessOnlyFitsGeneric() {
         for (final ManaCostShard shard : manaCost.getDistinctShards()) {
-            if (shard != ManaCostShard.GENERIC && pool.canPayForShardWithColor(shard, (byte) ManaAtom.COLORLESS)) {
+            if (shard != ManaCostShard.GENERIC && player.getManaPool().canPayForShardWithColor(shard, (byte) ManaAtom.COLORLESS)) {
                 return false;
             }
         }
-        final ManaCostBeingPaid trial = new ManaCostBeingPaid(manaCost);
-        final List<Mana> spent = new ArrayList<>();
-        while (pool.tryPayShardWithColor((byte) ManaAtom.COLORLESS, ManaCostShard.GENERIC, saPaidFor, trial, spent)) {
-            continue;
-        }
-        final boolean covers = !spent.isEmpty() && trial.getUnpaidShards(ManaCostShard.GENERIC) == 0;
-        pool.refundMana(spent);
-        return covers;
+        return true;
     }
 
     /**

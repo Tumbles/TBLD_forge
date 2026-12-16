@@ -113,7 +113,7 @@ public class TbldAutoPayAfterEmblemTest extends AITest {
         AssertJUnit.assertTrue("Auto stayed disabled after the emblem paid its part (" + pay + "); buttons: " + describe(), lastAutoEnabled());
     }
 
-    /** Brett, 2026-12-13: {3} with W, W, W, G and C floating must ask, not spend W, W, C by itself. */
+    /** Brett, 2026-12-13: {3} with W, W, W, G and C floating must ask, not spend W, W, C by itself; only the C pays (2026-12-16). */
     @Test(timeOut = 60000)
     public void mixedFloatingManaIsNotSpentWithoutAsking() throws Exception {
         initAndCreateGame();
@@ -137,8 +137,8 @@ public class TbldAutoPayAfterEmblemTest extends AITest {
         cast.setActivatingPlayer(person);
         final ManaCostBeingPaid cost = new ManaCostBeingPaid(forge.card.mana.ManaCost.get(3));
         new InputPayManaOfCostPayment(controller, cost, cast, person, null, false);
-        AssertJUnit.assertFalse("the pool paid the cost by itself", cost.isPaid());
-        AssertJUnit.assertEquals("floating mana was spent without asking", 5, person.getManaPool().totalMana());
+        AssertJUnit.assertEquals("the colorless mana should pay one generic, nothing else", "[{1}, {1}]", cost.getUnpaidShards().toString());
+        AssertJUnit.assertEquals("colored floating mana was spent without asking", 4, person.getManaPool().totalMana());
     }
 
 
