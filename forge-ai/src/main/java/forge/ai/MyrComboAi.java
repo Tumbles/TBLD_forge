@@ -446,9 +446,31 @@ public final class MyrComboAi {
     /** Players whose AI just drew with a Dabblers in the loop: the next step is the Galvanizer's untap. */
     private static final java.util.Map<Player, Boolean> DABBLER_DREW = new java.util.WeakHashMap<>();
 
+    /** Per player: the turn in which the energy toggle was switched on (Brett, 2026-12-16); a new turn switches it off. */
+    private static final java.util.Map<Player, Integer> ENERGY_TOGGLE = new java.util.WeakHashMap<>();
+
+    /** On below 20 energy, off above 23, and off at the end of the turn it was switched on in. */
+    private static boolean energyToggle(final Player ai) {
+        final int energy = ai.getCounters(forge.game.card.CounterEnumType.ENERGY);
+        final int turn = ai.getGame().getPhaseHandler().getTurn();
+        final Integer on = ENERGY_TOGGLE.get(ai);
+        if (on != null && on != turn) {
+            ENERGY_TOGGLE.remove(ai);
+        }
+        if (energy > 23) {
+            ENERGY_TOGGLE.remove(ai);
+        } else if (energy < 20) {
+            ENERGY_TOGGLE.put(ai, turn);
+        }
+        return ENERGY_TOGGLE.containsKey(ai);
+    }
+
     private static boolean dabblerWanted(final Player ai) {
+        if (energyToggle(ai)) {
+            return true; // make energy
+        }
         if (ai.getCounters(forge.game.card.CounterEnumType.ENERGY) < 22) {
-            return true;
+            return false;
         }
         boolean artifactLand = false;
         int lands = 0;
@@ -469,10 +491,10 @@ public final class MyrComboAi {
     }
 
     private static SpellAbility dabblerStep(final Player ai, final Predicate<SpellAbility> approve) {
-        final boolean draw = ai.getCounters(forge.game.card.CounterEnumType.ENERGY) >= 22;
         if (!dabblerWanted(ai)) {
             return null;
         }
+        final boolean draw = !energyToggle(ai);
         for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
             if (named(c, "Myr Dabblers") && c.isCreature() && !c.isSick() && !c.isTapped()) {
                 final SpellAbility sa = ability(c, draw ? ApiType.Draw : ApiType.PutCounter);
