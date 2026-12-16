@@ -1465,6 +1465,10 @@ public final class MyrPilotAi {
         if (named(c, OVERSEER) && artifactCreatures(ai) >= 4) {
             return true;
         }
+        if (named(c, MyrComboAi.GALVANIZER)
+                && count(play(ai), g -> g.isCreature() && named(g, MyrComboAi.GALVANIZER) && !g.isSick()) != 1) {
+            return false; // (Brett, 2026-12-16) only while exactly one Galvanizer could use its ability (tapped counts)
+        }
         if (c.isLand() && mostManaFromTap(ai, c) < 3) {
             return false;
         }
