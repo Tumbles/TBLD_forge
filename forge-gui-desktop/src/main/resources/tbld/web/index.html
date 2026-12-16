@@ -359,7 +359,9 @@
      (Brett, 2026-12-16); the symbols are anchored by their bottom edge so more of them grow upward, away from it */
   .ability-wrap { display: none; position: absolute; left: 3%; right: 3%; top: 24%; transform: translateY(-50%); z-index: 8; justify-content: center; }
   .card:hover > .ability-wrap { display: flex; }
-  .mana-pick .ms { width: 28px; height: 28px; font-size: 14px; cursor: pointer; border: 2px solid rgba(0, 0, 0, .55);
+  /* Two symbols always fit side by side, however small the card (a shrunken window made them stack: Brett, 2026-12-16) */
+  .mana-pick { --msz: min(28px, calc((var(--ch) * .716 * .94 - 5px) / 2 - 2px)); }
+  .mana-pick .ms { width: var(--msz); height: var(--msz); font-size: calc(var(--msz) / 2); cursor: pointer; border: 2px solid rgba(0, 0, 0, .55);
     box-shadow: 0 2px 5px rgba(0, 0, 0, .8); }
   .mana-pick .ms:hover { transform: scale(1.18); border-color: #fff; }
   .mana-pick .mp-break { flex-basis: 100%; height: 0; }
