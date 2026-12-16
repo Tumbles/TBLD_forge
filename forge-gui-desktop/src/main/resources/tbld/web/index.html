@@ -2757,12 +2757,28 @@ function placeHandCount() {
   const half = hand.parentElement.getBoundingClientRect(), h = hand.getBoundingClientRect();
   const first = hand.querySelector(".card");
   const w = el_.offsetWidth;
-  const left = first ? first.getBoundingClientRect().left : h.left + h.width / 2 + w / 2 + 6;
+  // Measured from layout alone (widths, margins, the hand's centering), never from a card's own rectangle, which
+  // moves with hover, entry animations and transitions (Brett, 2026-12-16: the counter wandered over or away from the card).
+  let left, mid;
+  const cs = getComputedStyle(hand);
+  if (first) {
+    const kids = [...hand.children].filter(x => x.offsetParent !== null);
+    const gap = parseFloat(cs.columnGap) || 0;
+    const total = kids.reduce((t, x) => { const k = getComputedStyle(x); return t + x.offsetWidth + (parseFloat(k.marginLeft) || 0) + (parseFloat(k.marginRight) || 0); }, 0) + gap * (kids.length - 1);
+    const padL = parseFloat(cs.paddingLeft) || 0, padR = parseFloat(cs.paddingRight) || 0, bL = parseFloat(cs.borderLeftWidth) || 0;
+    const inner = hand.clientWidth - padL - padR;
+    const k0 = getComputedStyle(kids[0]);
+    left = h.left + bL + padL + (inner - total) / 2 + (parseFloat(k0.marginLeft) || 0);
+    const padB = parseFloat(cs.paddingBottom) || 0, bB = parseFloat(cs.borderBottomWidth) || 0;
+    mid = h.bottom - bB - padB - first.offsetHeight / 2;
+  } else {
+    left = h.left + h.width / 2 + w / 2 + 6;
+    mid = h.top + h.height / 2;
+  }
   el_.style.left = Math.max(2, left - half.left - w - 6) + "px";
-  // Vertically centered on the leftmost card (or on the hand row when it is empty).
-  const fr = first ? first.getBoundingClientRect() : h;
-  el_.style.top = (fr.top + fr.height / 2 - half.top - el_.offsetHeight / 2) + "px";
+  el_.style.top = (mid - half.top - el_.offsetHeight / 2) + "px";
 }
+if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(placeHandCount)).observe(document.body);
 window.addEventListener("resize", () => requestAnimationFrame(placeHandCount));
 function fitAll() { document.querySelectorAll(".row, .hand").forEach(fit); }
 window.addEventListener("resize", () => requestAnimationFrame(fitAll));
