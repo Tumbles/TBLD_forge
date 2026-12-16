@@ -2728,7 +2728,9 @@ function placeHandCount() {
   const w = el_.offsetWidth;
   const left = first ? first.getBoundingClientRect().left : h.left + h.width / 2 + w / 2 + 6;
   el_.style.left = Math.max(2, left - half.left - w - 6) + "px";
-  el_.style.top = (h.bottom - half.top - el_.offsetHeight - 4) + "px";
+  // Vertically centered on the leftmost card (or on the hand row when it is empty).
+  const fr = first ? first.getBoundingClientRect() : h;
+  el_.style.top = (fr.top + fr.height / 2 - half.top - el_.offsetHeight / 2) + "px";
 }
 window.addEventListener("resize", () => requestAnimationFrame(placeHandCount));
 function fitAll() { document.querySelectorAll(".row, .hand").forEach(fit); }
