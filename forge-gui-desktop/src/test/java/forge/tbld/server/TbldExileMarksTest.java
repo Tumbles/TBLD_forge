@@ -150,7 +150,9 @@ public class TbldExileMarksTest extends TbldCardTest {
         for (final JsonElement e : marks) {
             if (e.getAsJsonObject().has("holder")) {
                 return e.getAsJsonObject().get("holder").getAsString()
-                        + (e.getAsJsonObject().has("holderImg") ? " " + e.getAsJsonObject().get("holderImg").getAsString() : "");
+                        + (e.getAsJsonObject().has("holderImg") ? " " + e.getAsJsonObject().get("holderImg").getAsString()
+                        // Brett's cropped marker ("TBLD <holder> Marker_<Artist>.png") stands in for the holder's card picture, ".jpg"
+                        .replaceAll("%20Marker(_.*)?\\.(png|jpg)$", "").replaceAll("\\.jpg$", "") : "");
             }
         }
         return null;
@@ -165,16 +167,16 @@ public class TbldExileMarksTest extends TbldCardTest {
         newGame();
         final Card uploaded = addCardToZone("Woolly Thoctar", me, ZoneType.Exile);
         uploaded.setUploaded(true);
-        AssertJUnit.assertEquals("Uploaded Cards /pics/TBLD%20Uploaded%20Cards.jpg", holderOf(ExileMarks.of(uploaded)));
+        AssertJUnit.assertEquals("Uploaded Cards /pics/TBLD%20Uploaded%20Cards", holderOf(ExileMarks.of(uploaded)));
         final Card journeyed = addCardToZone("Woolly Thoctar", me, ZoneType.Exile);
         journeyed.setJourneyed(true);
         AssertJUnit.assertTrue(has(ExileMarks.of(journeyed), "journeyed", "combat damage"));
-        AssertJUnit.assertEquals("Journeyed Cards /pics/TBLD%20Journeyed%20Cards.jpg", holderOf(ExileMarks.of(journeyed)));
+        AssertJUnit.assertEquals("Journeyed Cards /pics/TBLD%20Journeyed%20Cards", holderOf(ExileMarks.of(journeyed)));
         final Card foretold = addCardToZone("Augury Raven", me, ZoneType.Exile);
         foretold.setForetold(true);
-        AssertJUnit.assertEquals("Foretell Cards /pics/TBLD%20Foretell%20Cards.jpg", holderOf(ExileMarks.of(foretold)));
+        AssertJUnit.assertEquals("Foretell Cards /pics/TBLD%20Foretell%20Cards", holderOf(ExileMarks.of(foretold)));
         foretold.turnFaceDown(true);
-        AssertJUnit.assertEquals("the opponent's view of a face-down foretold card has no holder", "Foretell Cards /pics/TBLD%20Foretell%20Cards.jpg",
+        AssertJUnit.assertEquals("the opponent's view of a face-down foretold card has no holder", "Foretell Cards /pics/TBLD%20Foretell%20Cards",
                 holderOf(ExileMarks.publicOf(foretold.getView())));
         final Card plain = addCardToZone("Woolly Thoctar", opp, ZoneType.Exile);
         AssertJUnit.assertNull("a card that is just gone has a holder", holderOf(ExileMarks.of(plain)));
@@ -192,7 +194,7 @@ public class TbldExileMarksTest extends TbldCardTest {
         final Card exiled = opp.getCardsIn(ZoneType.Exile).getFirst();
         AssertJUnit.assertEquals("Woolly Thoctar", exiled.getName());
         AssertJUnit.assertNull("attached to the Hierarch", ExileMarks.host(exiled));
-        AssertJUnit.assertEquals("Tribunal Hierarch Exile /pics/TBLD%20Tribunal%20Hierarch%20Exile.jpg", holderOf(ExileMarks.of(exiled)));
+        AssertJUnit.assertEquals("Exiled Until No Creatures /pics/TBLD%20Exiled%20Until%20No%20Creatures", holderOf(ExileMarks.of(exiled)));
     }
 
     /**

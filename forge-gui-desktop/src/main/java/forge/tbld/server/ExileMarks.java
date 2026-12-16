@@ -98,7 +98,7 @@ final class ExileMarks {
             java.util.Map.entry("rebound", "Rebounding Cards"),
             java.util.Map.entry("suspended", "Suspended Cards"),
             java.util.Map.entry("delayed", "Temporarily Exiled"),
-            java.util.Map.entry("hierarch", "Tribunal Hierarch Exile"),
+            java.util.Map.entry("hierarch", "Exiled Until No Creatures"),
             java.util.Map.entry("ninjutsu", "Higure Exile"),
             java.util.Map.entry("mayplay", "Playable from Exile"));
 
