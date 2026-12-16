@@ -1108,6 +1108,9 @@ public class AiController {
     }
 
     public AiPlayDecision canPlaySa(SpellAbility sa) {
+        if (MyrPilotAi.forbids(player, sa)) {
+            return AiPlayDecision.CantPlayAi; // TBLD (Brett, 2026-12-16): the Myr deck's rules for when a card is played
+        }
         if (hasFailedToCast(sa)) {
             return AiPlayDecision.CantPlayAi; // it could not be put on the stack earlier this turn
         }
@@ -1804,6 +1807,7 @@ public class AiController {
         // is made at declaration time. Remove attackers the AI can't pay for.
         // Correctness-critical and cheap, so it also runs when the deadline fired (outside the armed region).
         removeUnpayableAttackers(attacker, combat);
+        MyrPilotAi.holdBackDabblers(attacker, combat); // TBLD (Brett, 2026-12-16)
 
         // if invalid: just try an attack declaration that we know to be legal
         if (!CombatUtil.validateAttackers(combat)) {
@@ -2000,6 +2004,7 @@ public class AiController {
             landsWannaPlay = filterLandsToPlay(landsWannaPlay);
             // TBLD (Brett, 2026-12-16): with a Myr in hand or in play, artifact lands come first
             landsWannaPlay = MyrComboAi.artifactLandsFirst(player, landsWannaPlay);
+            landsWannaPlay = MyrPilotAi.keepWeald(player, landsWannaPlay); // Depleted Weald kept for Hardy Renewal
             if (landsWannaPlay != null && landsWannaPlay.size() > 1) {
                 // a land that makes no mana yet (Temple of the False God with four lands to come) waits for the others
                 final CardCollection working = CardLists.filter(landsWannaPlay,
@@ -2334,6 +2339,15 @@ public class AiController {
             }
         }
 
+        // TBLD (Brett, 2026-12-16): what a Myr deck plays before anything else (MyrPilotAi)
+        if (MyrPilotAi.myrDeck(player)) {
+            final SpellAbility myrFirst = MyrPilotAi.priorityPlay(player, ComputerUtilAbility.getSpellAbilities(cards, player),
+                    this::loopApproved);
+            if (myrFirst != null) {
+                return myrFirst;
+            }
+        }
+
         // Must respond: cases where the AI should respond to its own triggers or other abilities (need to add negative stuff to be countered here)
         boolean mustRespond = false;
         if (top != null) {
@@ -2546,6 +2560,16 @@ public class AiController {
             });
         }
 
+        // TBLD (Brett, 2026-12-16): the Myr Dabblers' abilities come after every spell
+        final List<SpellAbility> dabblerAbilities = Lists.newArrayList();
+        saList.removeIf(sa -> {
+            if (MyrPilotAi.isDabblerAbility(player, sa)) {
+                dabblerAbilities.add(sa);
+                return true;
+            }
+            return false;
+        });
+
         SpellAbility chosenSa;
         lastFlatMcResult = null;
         if (reactiveMode != null) {
@@ -2579,6 +2603,14 @@ public class AiController {
         if (chosenSa == null && !propagatorCopies.isEmpty()
                 && (lastFlatMcResult == null || !lastFlatMcResult.hold)) {
             chosenSa = chooseSpellAbilityToPlayFromList(propagatorCopies, true);
+        }
+
+        if (chosenSa == null && !dabblerAbilities.isEmpty()
+                && (lastFlatMcResult == null || !lastFlatMcResult.hold)) {
+            chosenSa = MyrPilotAi.dabblerPlay(player, dabblerAbilities, this::loopApproved);
+            if (chosenSa == null) {
+                chosenSa = chooseSpellAbilityToPlayFromList(dabblerAbilities, true);
+            }
         }
 
         if (chosenSa == null && !planarRolls.isEmpty()
@@ -3976,6 +4008,9 @@ public class AiController {
             return simPicker.chooseCardToHiddenOriginChangeZone(destination, origin, sa, fetchList, player2, decider);
         }
 
+        if (decider == player && MyrPilotAi.handlesHiddenChoice(sa)) {
+            return MyrPilotAi.hiddenChoice(sa, fetchList); // Industry Charm returns the Myr it was cast to save
+        }
         if (decider == player) {
             // TBLD (Brett, 2026-12-16): the Myr combo deck's choices from the library or graveyard
             final Card myr = MyrComboAi.pick(player, fetchList, MyrComboAi.ruleZone(sa, destination));
@@ -4095,14 +4130,30 @@ public class AiController {
         if (simPicker != null) {
             return simPicker.chooseModeForAbility(sa, possible, min, num, allowRepeat);
         }
-        return null;
+        return MyrPilotAi.chooseModes(player, sa, possible); // Cryptic Lich's exploit mode (Myr deck), else null
     }
 
     public CardCollectionView chooseSacrificeType(String type, SpellAbility ability, boolean effect, int amount, final CardCollectionView exclude) {
         if (simPicker != null) {
             return simPicker.chooseSacrificeType(type, ability, effect, amount, exclude);
         }
-        return ComputerUtil.chooseSacrificeType(player, type, ability, ability.getTargetCard(), effect, amount, exclude);
+        final CardCollection chosen = ComputerUtil.chooseSacrificeType(player, type, ability, ability.getTargetCard(), effect, amount, exclude);
+        // TBLD (Brett, 2026-12-16): a Myr deck sacrifices in its own order
+        if (chosen != null && !chosen.isEmpty() && MyrPilotAi.myrDeck(player) && !type.contains("+") && !type.contains("CARDNAME")) {
+            try {
+                CardCollection valid = CardLists.getValidCards(player.getCardsIn(ZoneType.Battlefield), type.split(";"),
+                        player, ability.getHostCard(), ability);
+                if (exclude != null) {
+                    valid.removeAll(exclude);
+                }
+                if (valid.containsAll(chosen)) {
+                    return MyrPilotAi.orderSacrifices(player, valid, chosen.size(), chosen);
+                }
+            } catch (final RuntimeException e) {
+                // a type the filter can't read: the AI's own choice
+            }
+        }
+        return chosen;
     }
 
     private boolean checkAiSpecificRestrictions(final SpellAbility sa) {

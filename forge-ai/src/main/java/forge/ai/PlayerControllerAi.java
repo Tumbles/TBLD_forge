@@ -363,7 +363,10 @@ public class PlayerControllerAi extends PlayerController {
 
     @Override
     public CardCollectionView choosePermanentsToSacrifice(SpellAbility sa, int min, int max, CardCollectionView validTargets, String message) {
-        final CardCollectionView sacrificed = ComputerUtil.choosePermanentsToSacrifice(player, validTargets, max, sa, false, min == 0);
+        final CardCollectionView aiChoice = ComputerUtil.choosePermanentsToSacrifice(player, validTargets, max, sa, false, min == 0);
+        // TBLD (Brett, 2026-12-16): a Myr deck sacrifices in its own order (exploit included)
+        final CardCollectionView myrOrder = MyrPilotAi.sacrificeForEffect(player, sa, min, max, validTargets, aiChoice);
+        final CardCollectionView sacrificed = myrOrder != null ? myrOrder : aiChoice;
         if (sacrificed != null && min == 0 && max > 1 && forge.ai.ability.SacrificeWorth.applies(sa)) {
             return forge.ai.ability.MayDecisions.limitSacrifices(player, sa, sacrificed); // "any number": not all of them
         }
@@ -383,6 +386,10 @@ public class PlayerControllerAi extends PlayerController {
     }
 
     private CardCollectionView chooseCardsForEffectRaw(CardCollectionView sourceList, SpellAbility sa, String title, int min, int max, boolean isOptional, Map<String, Object> params) {
+        final CardCollectionView returned = MyrPilotAi.returnChoices(player, sa, sourceList, max); // Sail into the West
+        if (returned != null) {
+            return returned;
+        }
         final CardCollectionView chosen = brains.chooseCardsForEffect(sourceList, sa, min, max, isOptional, params);
         // TBLD (Brett, 2026-12-16): the Myr combo deck takes the card its rules ask for (MyrComboAi)
         final Card myr = max >= 1 ? MyrComboAi.pick(player, sourceList, myrDestination(sa)) : null;
@@ -536,6 +543,10 @@ public class PlayerControllerAi extends PlayerController {
     @Override
     public SpellAbility chooseSingleSpellForEffect(List<SpellAbility> spells, SpellAbility sa, String title,
             Map<String, Object> params) {
+        final SpellAbility spirited = MyrPilotAi.spiritedChoice(player, sa, spells); // the Myr Dabblers' Spirited
+        if (spirited != null) {
+            return spirited;
+        }
         return SpellApiToAi.Converter.get(sa).chooseSingleSpellAbility(player, sa, spells, params);
     }
 
@@ -1246,6 +1257,9 @@ public class PlayerControllerAi extends PlayerController {
     public boolean chooseBinary(SpellAbility sa, String question, BinaryChoiceType kindOfChoice, Boolean defaultVal) {
         switch (kindOfChoice) {
             case TapOrUntap:
+                if (MyrPilotAi.tapOrUntap(player, sa) != null) {
+                    return MyrPilotAi.tapOrUntap(player, sa); // the Myr Dabblers never tap
+                }
                 // the effect says what is natural for the target (tap an opponent's permanent, untap one's own); with no
                 // such hint (Turnabout) the player it is aimed at decides: untap one's own, tap the opponent's
                 if (defaultVal != null) {
@@ -1606,7 +1620,8 @@ public class PlayerControllerAi extends PlayerController {
 
     @Override
     public boolean payCostToPreventEffect(Cost cost, SpellAbility sa, boolean alreadyPaid, FCollectionView<Player> allPayers) {
-        if (SpellApiToAi.Converter.get(sa).willPayUnlessCost(player, sa, cost, alreadyPaid, allPayers)) {
+        final Boolean myrPays = MyrPilotAi.paysUnlessCost(player, sa); // Industry Charm's copy of a Galvanizer
+        if (Boolean.TRUE.equals(myrPays) || SpellApiToAi.Converter.get(sa).willPayUnlessCost(player, sa, cost, alreadyPaid, allPayers)) {
             if (!ComputerUtilCost.canPayCost(cost, sa, player, true)) {
                 return false;
             }
@@ -1776,6 +1791,9 @@ public class PlayerControllerAi extends PlayerController {
 
     @Override
     public boolean chooseTargetsFor(SpellAbility currentAbility) {
+        if (MyrPilotAi.chooseTargets(player, currentAbility)) {
+            return true; // the Myr Dabblers' Spirited untap
+        }
         return brains.doTrigger(currentAbility, true);
     }
 

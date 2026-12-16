@@ -4,6 +4,7 @@ import java.util.List;
 
 import forge.ai.ComputerUtil;
 import forge.ai.MyrComboAi;
+import forge.ai.MyrPilotAi;
 import forge.game.card.Card;
 import forge.game.spellability.SpellAbility;
 import forge.game.zone.ZoneType;
@@ -59,5 +60,21 @@ public class TbldMyrComboAiTest extends TbldCardTest {
         // the opponent's 20 life, no creatures, plus seven
         AssertJUnit.assertEquals("Myr in play", opp.getLife() + opp.getCreaturesInPlay().size() + 7, myr);
         AssertJUnit.assertTrue("mana floating: " + me.getManaPool().totalMana(), me.getManaPool().totalMana() >= 30);
+
+        // the second list of rules: Myr Sire is sacrificed before the Propagator's tokens and the mana Myr; outside the
+        // loop, the Propagator copies itself only in the opponent's end step; Cryptic Lich waits for its moment
+        final Card sire = creature("Myr Sire", me);
+        AssertJUnit.assertEquals(sire, MyrPilotAi.orderSacrifices(me, me.getCreaturesInPlay(), 1, null).getFirst());
+        SpellAbility copy = null;
+        for (final Card c : me.getCardsIn(ZoneType.Battlefield)) {
+            for (final SpellAbility sa : c.getSpellAbilities()) {
+                if (MyrComboAi.isPropagatorCopy(sa)) {
+                    copy = sa;
+                }
+            }
+        }
+        AssertJUnit.assertTrue(MyrPilotAi.forbids(me, copy));
+        final Card lich = hand("Cryptic Lich", me);
+        AssertJUnit.assertTrue(MyrPilotAi.forbids(me, lich.getFirstSpellAbility()));
     }
 }

@@ -1,0 +1,1451 @@
+package forge.ai;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Predicate;
+
+import com.google.common.collect.Lists;
+
+import forge.game.Game;
+import forge.game.GameActionUtil;
+import forge.game.ability.ApiType;
+import forge.game.card.Card;
+import forge.game.card.CardCollection;
+import forge.game.card.CardCollectionView;
+import forge.game.card.CardLists;
+import forge.game.combat.Combat;
+import forge.game.cost.Cost;
+import forge.game.keyword.Keyword;
+import forge.game.phase.PhaseHandler;
+import forge.game.phase.PhaseType;
+import forge.game.player.Player;
+import forge.game.spellability.AbilitySub;
+import forge.game.spellability.OptionalCost;
+import forge.game.spellability.OptionalCostValue;
+import forge.game.spellability.SpellAbility;
+import forge.game.spellability.SpellAbilityStackInstance;
+import forge.game.trigger.Trigger;
+import forge.game.trigger.TriggerType;
+import forge.game.zone.ZoneType;
+
+/**
+ * TBLD (Brett, 2026-12-16, second list): how TumbleBot pilots the cards around a Myr combo deck. {@link MyrComboAi}
+ * has the card choices and the Galvanizer loop; this class has the rest. Every rule applies only to a player whose
+ * deck has a Myr (in the library, hand, graveyard or in play) and whose decisions TumbleBot's AI makes.
+ * <ul>
+ *   <li>{@link #forbids}: when a card may be cast or an ability activated at all (Industry Charm, Outplay, Buried
+ *       Ruin and the Myr Dabblers' tap/untap only through {@link #priorityPlay} and {@link #dabblerPlay}; Myr
+ *       Propagator in the end step of the opponent to the right, outside the loop; Cryptic Lich, Sail into the West,
+ *       Unbidden Recollection, Hardy Renewal, Jetsam Trove and the Dabblers' other abilities on their conditions;
+ *       Bestial Uprising is never foretold).</li>
+ *   <li>{@link #priorityPlay}: what is played before anything else (Industry Charm saving Myr or copying the
+ *       Galvanizer, Outplay, Cryptic Lich, Recollection, Sail, Jetsam Trove, Ancestral Altar, Twisted Myr, Buried
+ *       Ruin).</li>
+ *   <li>Choices: the sacrifice order ({@link #sacrificeRank}), the cards returned by Hardy Renewal, Sail and
+ *       Recollection ({@link #returnRank}), Industry Charm's and Outplay's modes and targets, Cryptic Lich's exploit,
+ *       the Dabblers' Spirited ability, untap target and attacks, Depleted Weald kept for Hardy Renewal.</li>
+ * </ul>
+ * "The opponent to their right" is the player whose turn comes just before this player's.
+ */
+public final class MyrPilotAi {
+    static final String INDUSTRY_CHARM = "Industry Charm";
+    static final String CRYPTIC_LICH = "Cryptic Lich";
+    static final String BURIED_RUIN = "Buried Ruin";
+    static final String BESTIAL_UPRISING = "Bestial Uprising";
+    static final String DEPLETED_WEALD = "Depleted Weald";
+    static final String HARDY_RENEWAL = "Hardy Renewal";
+    static final String SAIL = "Sail into the West";
+    static final String RECOLLECTION = "Unbidden Recollection";
+    static final String OUTPLAY = "Outplay";
+    static final String DABBLERS = "Myr Dabblers";
+    static final String JETSAM_TROVE = "Jetsam Trove";
+    static final String ALTAR = "Ancestral Altar";
+    static final String ASTRAL_EYE = "Astral Eye";
+
+    /** Industry Charm: the Myr each one returns to its owner's hand, by the Charm's id. */
+    private static final Map<Integer, Set<Integer>> CHARM_RETURNS = new HashMap<>();
+    /** A counterspell in the graveyard that Sail into the West returns, by the player's id. */
+    private static final Map<Integer, Integer> SAIL_COUNTER = new HashMap<>();
+
+    private MyrPilotAi() {
+    }
+
+    // ------------------------------------------------------------------ basics
+
+    private static boolean isAi(final Player ai) {
+        return ai != null && ai.getController() instanceof PlayerControllerAi;
+    }
+
+    private static boolean named(final Card c, final String name) {
+        return c != null && name.equals(c.getName());
+    }
+
+    /** The card name an ability belongs to (the face it is on: Hardy Renewal is Depleted Weald's other face). */
+    private static String nameOf(final SpellAbility sa) {
+        if (sa == null) {
+            return "";
+        }
+        if (sa.getCardState() != null) {
+            return sa.getCardState().getName();
+        }
+        return sa.getHostCard() == null ? "" : sa.getHostCard().getName();
+    }
+
+    private static boolean any(final Iterable<Card> cards, final Predicate<Card> p) {
+        for (final Card c : cards) {
+            if (p.test(c)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static int count(final Iterable<Card> cards, final Predicate<Card> p) {
+        int n = 0;
+        for (final Card c : cards) {
+            if (p.test(c)) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    private static CardCollectionView hand(final Player ai) {
+        return ai.getCardsIn(ZoneType.Hand);
+    }
+
+    private static CardCollectionView yard(final Player ai) {
+        return ai.getCardsIn(ZoneType.Graveyard);
+    }
+
+    private static CardCollectionView play(final Player ai) {
+        return ai.getCardsIn(ZoneType.Battlefield);
+    }
+
+    /** A Myr in the library, hand, graveyard or in play: the rules are for a Myr deck. */
+    public static boolean myrDeck(final Player ai) {
+        if (!isAi(ai)) {
+            return false;
+        }
+        for (final ZoneType z : new ZoneType[] {ZoneType.Battlefield, ZoneType.Hand, ZoneType.Graveyard, ZoneType.Library}) {
+            if (any(ai.getCardsIn(z), MyrComboAi::isMyr)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean myrInHandOrPlay(final Player ai) {
+        return any(hand(ai), MyrComboAi::isMyr) || any(play(ai), MyrComboAi::isMyr);
+    }
+
+    private static boolean myrInHandYardOrPlay(final Player ai) {
+        return myrInHandOrPlay(ai) || any(yard(ai), MyrComboAi::isMyr);
+    }
+
+    /** The end step of the opponent whose turn comes just before this player's ("the opponent to their right"). */
+    public static boolean inRightOpponentsEndStep(final Player ai) {
+        final Game game = ai.getGame();
+        final PhaseHandler ph = game.getPhaseHandler();
+        final Player turn = ph.getPlayerTurn();
+        return ph.is(PhaseType.END_OF_TURN) && turn != null && turn.isOpponentOf(ai)
+                && ai.equals(game.getNextPlayerAfter(turn));
+    }
+
+    private static boolean inOwnMainPhase(final Player ai) {
+        final PhaseHandler ph = ai.getGame().getPhaseHandler();
+        return ph.isPlayerTurn(ai) && ph.getPhase() != null && ph.getPhase().isMain();
+    }
+
+    private static boolean canPayMana(final Player ai, final String cost, final SpellAbility context) {
+        try {
+            return ComputerUtilMana.canPayManaCost(new Cost(cost, false), context, ai, 0, false);
+        } catch (final RuntimeException e) {
+            return false;
+        }
+    }
+
+    /** Whether the player can pay {@code sa}'s cost and {@code extra} more mana. */
+    private static boolean canPayWith(final Player ai, final SpellAbility sa, final int extra) {
+        try {
+            sa.setActivatingPlayer(ai);
+            return ComputerUtilMana.canPayManaCost(sa, ai, extra, false);
+        } catch (final RuntimeException e) {
+            return false;
+        }
+    }
+
+    private static List<SpellAbility> chain(final SpellAbility sa) {
+        final List<SpellAbility> out = new ArrayList<>();
+        for (SpellAbility s = sa; s != null; s = s.getSubAbility()) {
+            out.add(s);
+        }
+        return out;
+    }
+
+    private static boolean cardHasApi(final Card c, final ApiType api) {
+        for (final SpellAbility sa : c.getSpellAbilities()) {
+            for (final SpellAbility s : chain(sa)) {
+                if (s.getApi() == api) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static SpellAbility firstSpell(final Card c) {
+        for (final SpellAbility sa : c.getSpellAbilities()) {
+            if (sa.isSpell()) {
+                return sa;
+            }
+        }
+        return null;
+    }
+
+    private static SpellAbility activated(final Card c, final ApiType api) {
+        for (final SpellAbility sa : c.getSpellAbilities()) {
+            if (sa.isActivatedAbility() && !sa.isManaAbility() && sa.getApi() == api) {
+                return sa;
+            }
+        }
+        return null;
+    }
+
+    private static boolean isSorceryOf(final Card c, final int minMv) {
+        return c.isSorcery() && c.getCMC() >= minMv;
+    }
+
+    private static boolean isExtraTurnSpell(final Card c) {
+        return cardHasApi(c, ApiType.AddTurn);
+    }
+
+    private static boolean isFog(final Card c) {
+        return cardHasApi(c, ApiType.Fog);
+    }
+
+    // ------------------------------------------------------------------ the stack
+
+    private static List<SpellAbility> opponentsSorceries(final Player ai, final int minMv) {
+        final List<SpellAbility> out = new ArrayList<>();
+        for (final SpellAbilityStackInstance si : ai.getGame().getStack()) {
+            final SpellAbility s = si.getSpellAbility();
+            if (s != null && s.isSpell() && s.getHostCard() != null && s.getHostCard().isSorcery()
+                    && si.getActivatingPlayer() != null && si.getActivatingPlayer().isOpponentOf(ai)
+                    && s.getHostCard().getCMC() >= minMv) {
+                out.add(s);
+            }
+        }
+        return out;
+    }
+
+    /** A counterspell's spell that can target {@code target}, or null. */
+    private static SpellAbility counterFor(final Player ai, final Card c, final SpellAbility target) {
+        for (final SpellAbility sa : c.getSpellAbilities()) {
+            if (!sa.isSpell() || sa.getApi() != ApiType.Counter || !sa.usesTargeting()) {
+                continue;
+            }
+            sa.setActivatingPlayer(ai);
+            try {
+                if (sa.canTargetSpellAbility(target)) {
+                    return sa;
+                }
+            } catch (final RuntimeException e) {
+                // a target the restrictions can't judge: not this one
+            }
+        }
+        return null;
+    }
+
+    /**
+     * A flash counterspell (a flash sorcery, if {@code sorceryOnly}) in the graveyard that could counter one of the
+     * opponents' sorceries of mana value 3 or more on the stack, and that the player could cast after paying
+     * {@code extra} mana: the card, or null.
+     */
+    private static Card graveyardCounter(final Player ai, final int extra, final boolean sorceryOnly) {
+        for (final SpellAbility target : opponentsSorceries(ai, 3)) {
+            for (final Card c : yard(ai)) {
+                if (!c.hasFlashSupertype() || (sorceryOnly && !c.isSorcery())) {
+                    continue;
+                }
+                final SpellAbility counter = counterFor(ai, c, target);
+                if (counter != null && canPayWith(ai, counter, extra)) {
+                    return c;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static boolean handCanCounter(final Player ai) {
+        for (final SpellAbility target : opponentsSorceries(ai, 3)) {
+            for (final Card c : hand(ai)) {
+                final SpellAbility counter = counterFor(ai, c, target);
+                if (counter != null && canPayWith(ai, counter, 0)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** The Myr of {@code ai} that the spell or ability would destroy or exile. */
+    private static CardCollection threatenedMyr(final Player ai, final SpellAbility top) {
+        final CardCollection out = new CardCollection();
+        if (top == null || top.getActivatingPlayer() == null || !top.getActivatingPlayer().isOpponentOf(ai)) {
+            return out;
+        }
+        final Game game = ai.getGame();
+        for (final SpellAbility s : chain(top)) {
+            final ApiType api = s.getApi();
+            if (api == null) {
+                continue;
+            }
+            final String dest = s.getParamOrDefault("Destination", "");
+            final boolean single = api == ApiType.Destroy || (api == ApiType.ChangeZone && "Exile".equals(dest));
+            final boolean all = api == ApiType.DestroyAll || (api == ApiType.ChangeZoneAll && "Exile".equals(dest));
+            if (single && s.usesTargeting()) {
+                for (final Card c : s.getTargets().getTargetCards()) {
+                    if (ai.equals(c.getController()) && MyrComboAi.isMyr(c) && !out.contains(c)) {
+                        out.add(c);
+                    }
+                }
+            } else if (all) {
+                final String valid = s.hasParam("ValidCards") ? s.getParam("ValidCards") : s.getParam("ChangeType");
+                if (valid == null) {
+                    continue;
+                }
+                for (final Card c : CardLists.getValidCards(game.getCardsIn(ZoneType.Battlefield), valid,
+                        s.getActivatingPlayer(), s.getHostCard(), s)) {
+                    if (ai.equals(c.getController()) && MyrComboAi.isMyr(c) && !out.contains(c)) {
+                        out.add(c);
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
+    // ------------------------------------------------------------------ what may be cast at all
+
+    /** Whether the Myr rules forbid TumbleBot to cast or activate {@code sa} now (checked in AiController.canPlaySa). */
+    public static boolean forbids(final Player ai, final SpellAbility sa) {
+        if (sa == null || sa.getHostCard() == null || !myrDeck(ai)) {
+            return false;
+        }
+        final String name = nameOf(sa);
+        if (MyrComboAi.isPropagatorCopy(sa)) {
+            return !inRightOpponentsEndStep(ai); // the Galvanizer loop plays its copies itself
+        }
+        if (sa.isForetelling()) {
+            return BESTIAL_UPRISING.equals(name);
+        }
+        switch (name) {
+            case INDUSTRY_CHARM:
+                return sa.isSpell() && myrInHandOrPlay(ai); // only the two ways of priorityPlay
+            case OUTPLAY:
+                return sa.isSpell(); // only as priorityPlay decides
+            case BURIED_RUIN:
+                return sa.getApi() == ApiType.ChangeZone; // only as priorityPlay decides
+            case CRYPTIC_LICH:
+                return sa.isSpell() && !lichAllowed(ai);
+            case SAIL:
+                return sa.isSpell() && !sailAllowed(ai, sa);
+            case RECOLLECTION:
+                return sa.isSpell() && recollectionTarget(ai) == null;
+            case HARDY_RENEWAL:
+                return sa.isSpell() && !returnListPresent(ai);
+            case JETSAM_TROVE:
+                return sa.getApi() == ApiType.Token && !jetsamAllowed(ai);
+            case DABBLERS:
+                if (sa.getApi() == ApiType.PutCounter) {
+                    return !inRightOpponentsEndStep(ai);
+                }
+                if (sa.getApi() == ApiType.TapOrUntap) {
+                    return true; // only dabblerPlay, with its own target
+                }
+                if (sa.getApi() == ApiType.Draw) {
+                    return !(canPayMana(ai, "U U G G", sa) && any(hand(ai), Card::isArtifact));
+                }
+                return false;
+            default:
+                return false;
+        }
+    }
+
+    private static boolean lowPowerFodder(final Player ai, final boolean toughnessForManaMyr, final boolean nonMyrPt2) {
+        final CardCollectionView mine = play(ai);
+        if (any(mine, c -> c.isCreature() && MyrComboAi.isMyr(c) && !c.getType().isLegendary()
+                && !MyrComboAi.isManaMyr(c) && c.getNetPower() <= 1)) {
+            return true;
+        }
+        final CardCollection manaMyr = CardLists.filter(mine, c -> c.isCreature() && MyrComboAi.isManaMyr(c));
+        if (manaMyr.size() >= 2 && any(manaMyr, c -> toughnessForManaMyr ? c.getNetToughness() <= 1 : c.getNetPower() <= 1)) {
+            return true;
+        }
+        return any(mine, c -> c.isCreature() && !MyrComboAi.isMyr(c)
+                && (nonMyrPt2 ? (c.getNetPower() <= 2 || c.getNetToughness() <= 2) : c.getNetPower() <= 1));
+    }
+
+    /** Cryptic Lich's conditions. */
+    static boolean lichAllowed(final Player ai) {
+        if (!myrInHandYardOrPlay(ai)) {
+            return true;
+        }
+        if (!opponentsSorceries(ai, 0).isEmpty()) {
+            return true;
+        }
+        if (!inRightOpponentsEndStep(ai)) {
+            return false;
+        }
+        if (any(yard(ai), c -> isSorceryOf(c, 4))) {
+            return true;
+        }
+        boolean weakOpponent = false;
+        for (final Player opp : ai.getOpponents()) {
+            if (!opp.hasLost() && opp.getLife() < 16 && opp.getCreaturesInPlay().size() <= 1) {
+                weakOpponent = true;
+            }
+        }
+        if (weakOpponent && ai.getLife() > 14 && lowPowerFodder(ai, false, false)) {
+            return true;
+        }
+        return ai.getLife() < 13 && lowPowerFodder(ai, true, true);
+    }
+
+    /** Sail into the West: what the hand holds, the graveyard, Recollection first, and when. */
+    static boolean sailAllowed(final Player ai, final SpellAbility sail) {
+        final CardCollectionView hand = hand(ai);
+        if (any(hand, MyrComboAi::isMyr) || any(hand, c -> isSorceryOf(c, 4)) || any(hand, c -> named(c, DEPLETED_WEALD))) {
+            return false;
+        }
+        if (any(hand, c -> named(c, MyrComboAi.EMRAKUL)) && ai.getCreaturesInPlay().size() > 4 && ai.getLife() < 15) {
+            return false;
+        }
+        if (!returnListPresent(ai)) {
+            return false;
+        }
+        // with a sorcery of mana value 4 or more in the graveyard, Unbidden Recollection first
+        if (any(yard(ai), c -> isSorceryOf(c, 4))) {
+            for (final Card c : hand) {
+                if (named(c, RECOLLECTION)) {
+                    final SpellAbility rec = firstSpell(c);
+                    if (rec != null && canPayWith(ai, rec, 0) && recollectionTarget(ai) != null) {
+                        return false;
+                    }
+                }
+            }
+        }
+        SAIL_COUNTER.remove(ai.getId());
+        if (inRightOpponentsEndStep(ai)) {
+            return true;
+        }
+        if (inOwnMainPhase(ai) && canPayMana(ai, "1 U U U G G", sail)) {
+            return true;
+        }
+        final Card counter = graveyardCounter(ai, sail.getPayCosts() == null ? 3 : sail.getPayCosts().getTotalMana().getCMC(), false);
+        if (counter != null) {
+            SAIL_COUNTER.put(ai.getId(), counter.getId());
+            return true;
+        }
+        return false;
+    }
+
+    /** Unbidden Recollection's target when it may be cast now, or null. */
+    static Card recollectionTarget(final Player ai) {
+        if (inRightOpponentsEndStep(ai)) {
+            Card best = null;
+            int bestRank = Integer.MAX_VALUE;
+            for (final Card c : yard(ai)) {
+                if (c.isSorcery()) {
+                    final int rank = returnRank(ai, c);
+                    if (best == null || rank < bestRank || (rank == bestRank && c.getCMC() > best.getCMC())) {
+                        best = c;
+                        bestRank = rank;
+                    }
+                }
+            }
+            if (best != null) {
+                return best;
+            }
+        }
+        if (!opponentsSorceries(ai, 3).isEmpty() && !handCanCounter(ai)) {
+            final Card counter = graveyardCounter(ai, 2, true);
+            if (counter != null) {
+                return counter;
+            }
+        }
+        for (final Card c : yard(ai)) {
+            if (c.isSorcery() && isExtraTurnSpell(c)) {
+                final SpellAbility spell = firstSpell(c);
+                if (spell != null && canPayWith(ai, spell, 2)) {
+                    return c;
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Jetsam Trove: whenever able, unless the player's life is low and the opponent's board threatens it. */
+    static boolean jetsamAllowed(final Player ai) {
+        final int life = ai.getLife();
+        if (life < 8) {
+            return false;
+        }
+        if (life >= 15) {
+            return true;
+        }
+        boolean threat1 = false;
+        boolean threat2 = false;
+        for (final Player opp : ai.getOpponents()) {
+            final CardCollection creatures = opp.getCreaturesInPlay();
+            int power = 0;
+            for (final Card c : creatures) {
+                power += Math.max(0, c.getNetPower());
+                if (c.getNetPower() >= 4 && (c.hasKeyword(Keyword.FLYING) || c.getNetToughness() >= 3)) {
+                    threat1 = true;
+                }
+                if (c.getNetPower() >= 2 && (c.hasKeyword(Keyword.MENACE) || c.hasKeyword(Keyword.FLYING)
+                        || c.getNetToughness() >= 2)) {
+                    threat2 = true;
+                }
+            }
+            if (power >= 5) {
+                threat1 = true;
+            }
+            if (creatures.size() >= 6) {
+                threat2 = true;
+            }
+        }
+        return !(threat1 && threat2);
+    }
+
+    // ------------------------------------------------------------------ the cards to return
+
+    /**
+     * Where a card in the player's graveyard stands in the order Hardy Renewal, Sail into the West and Unbidden
+     * Recollection return cards (1 first), or {@link Integer#MAX_VALUE} for a card not on the list.
+     */
+    static int returnRank(final Player ai, final Card c) {
+        final CardCollectionView mine = play(ai);
+        final CardCollectionView hand = hand(ai);
+        if (named(c, MyrComboAi.GALVANIZER) && count(mine, x -> named(x, MyrComboAi.GALVANIZER)) == 1
+                && !any(hand, x -> named(x, MyrComboAi.GALVANIZER))) {
+            return 1;
+        }
+        if (isExtraTurnSpell(c) && (any(hand, x -> isSorceryOf(x, 4))
+                || count(mine, x -> named(x, MyrComboAi.GALVANIZER)) >= 2
+                || any(mine, x -> named(x, MyrComboAi.PROPAGATOR) || named(x, MyrComboAi.TWISTED)
+                    || (x.isCreature() && x.getNetPower() >= 4)
+                    || (x.isArtifact() && !x.isCreature() && !x.isToken() && x.getManaAbilities().isEmpty())
+                    || named(x, "Myr Winnower") || named(x, "Shimmer Myr") || named(x, "Lodestone Myr")
+                    || (MyrComboAi.isMyr(x) && x.getType().isLegendary())))) {
+            return 2;
+        }
+        if (isSorceryOf(c, 4)) {
+            return 3;
+        }
+        if (named(c, DEPLETED_WEALD)) {
+            return 4;
+        }
+        if (named(c, MyrComboAi.PROPAGATOR) && !any(hand, x -> named(x, MyrComboAi.PROPAGATOR))
+                && !any(mine, x -> named(x, MyrComboAi.PROPAGATOR)) && !any(hand, x -> isSorceryOf(x, 5))
+                && count(mine, MyrComboAi::isMyr) < 3) {
+            return 5;
+        }
+        if (named(c, SAIL)) {
+            return 6;
+        }
+        if (isFog(c)) {
+            return 7;
+        }
+        final CardCollectionView yard = yard(ai);
+        if (named(c, ASTRAL_EYE) && any(yard, MyrComboAi::isMyr)) {
+            return 8;
+        }
+        if (MyrComboAi.isMyr(c) && any(yard, x -> named(x, ASTRAL_EYE))) {
+            return 8;
+        }
+        if (named(c, RECOLLECTION)) {
+            return 9;
+        }
+        return Integer.MAX_VALUE;
+    }
+
+    /** One of the cards on the return list is in the player's graveyard (Hardy Renewal and Sail need one). */
+    static boolean returnListPresent(final Player ai) {
+        return any(yard(ai), c -> returnRank(ai, c) != Integer.MAX_VALUE);
+    }
+
+    private static boolean returnsCards(final SpellAbility sa) {
+        final String name = nameOf(sa);
+        return HARDY_RENEWAL.equals(name) || SAIL.equals(name) || RECOLLECTION.equals(name);
+    }
+
+    /** The card Hardy Renewal or Unbidden Recollection targets next among {@code options}, or null. */
+    public static Card returnTarget(final Player ai, final SpellAbility sa, final Iterable<Card> options) {
+        if (!returnsCards(sa) || !myrDeck(ai)) {
+            return null;
+        }
+        if (RECOLLECTION.equals(nameOf(sa))) {
+            final Card planned = recollectionTarget(ai);
+            if (planned != null) {
+                for (final Card c : options) {
+                    if (c.equals(planned)) {
+                        return c;
+                    }
+                }
+            }
+        }
+        Card best = null;
+        int bestRank = Integer.MAX_VALUE;
+        for (final Card c : options) {
+            if (!ai.equals(c.getOwner()) || sa.getTargets().contains(c)) {
+                continue;
+            }
+            final int rank = returnRank(ai, c);
+            if (rank < bestRank) {
+                best = c;
+                bestRank = rank;
+            }
+        }
+        return best;
+    }
+
+    /** Sail into the West's "up to two cards" to return, in the order of the list; null for another choice. */
+    public static CardCollectionView returnChoices(final Player ai, final SpellAbility sa, final CardCollectionView options, final int max) {
+        if (!SAIL.equals(nameOf(sa)) || sa.getApi() != ApiType.ChooseCard || !myrDeck(ai)) {
+            return null;
+        }
+        final CardCollection ranked = new CardCollection();
+        final Integer counterId = SAIL_COUNTER.remove(ai.getId());
+        if (counterId != null) {
+            for (final Card c : options) {
+                if (c.getId() == counterId) {
+                    ranked.add(c);
+                }
+            }
+        }
+        final List<Card> rest = new ArrayList<>();
+        for (final Card c : options) {
+            if (!ranked.contains(c) && returnRank(ai, c) != Integer.MAX_VALUE) {
+                rest.add(c);
+            }
+        }
+        rest.sort(Comparator.comparingInt(c -> returnRank(ai, c)));
+        ranked.addAll(rest);
+        if (ranked.isEmpty()) {
+            return null;
+        }
+        while (ranked.size() > max) {
+            ranked.remove(ranked.size() - 1);
+        }
+        return ranked;
+    }
+
+    // ------------------------------------------------------------------ sacrifices
+
+    private static boolean hasLeavesPlayTrigger(final Card c) {
+        for (final Trigger t : c.getTriggers()) {
+            if (t.getMode() != TriggerType.ChangesZone) {
+                continue;
+            }
+            final String valid = t.getParamOrDefault("ValidCard", "");
+            final String dest = t.getParamOrDefault("Destination", "");
+            final String origin = t.getParamOrDefault("Origin", "Battlefield");
+            if (valid.contains("Self") && dest.contains("Graveyard") && (origin.contains("Battlefield") || "Any".equals(origin))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Where a permanent stands in the order TumbleBot sacrifices (1 first), or {@link Integer#MAX_VALUE} for one not
+     * on the list (Brett's fifteen kinds).
+     */
+    static int sacrificeRank(final Player ai, final Card c) {
+        final boolean creature = c.isCreature();
+        final boolean artifact = c.isArtifact();
+        final boolean myr = MyrComboAi.isMyr(c);
+        if (named(c, "Myr Servitor")) {
+            return 1;
+        }
+        if (named(c, "Myr Sire")) {
+            return 2;
+        }
+        if (named(c, "Myr Retriever") && any(yard(ai), x -> x.isArtifact() && !x.isLand())) {
+            return 3;
+        }
+        if (artifact && !creature && hasLeavesPlayTrigger(c)) {
+            return 4;
+        }
+        if (named(c, "Perilous Myr")) {
+            return 5;
+        }
+        if (creature && hasLeavesPlayTrigger(c)) {
+            return 6;
+        }
+        if (c.isToken() && !artifact && creature && c.getNetPower() <= 1) {
+            return 7;
+        }
+        if (c.isToken() && artifact && !creature) {
+            return 8;
+        }
+        if (c.isToken() && !artifact && creature && c.getNetPower() + c.getNetToughness() <= 5) {
+            return 9;
+        }
+        if (c.isToken() && myr && creature && c.getNetPower() <= 2) {
+            return 10;
+        }
+        if (artifact && !creature && c.getCMC() <= 1) {
+            return 11;
+        }
+        if (MyrComboAi.isManaMyr(c) && c.getCMC() <= 2 && count(play(ai), MyrComboAi::isManaMyr) >= 2) {
+            return 12;
+        }
+        if (myr && c.getCMC() <= 1) {
+            return 13;
+        }
+        if (creature && c.hasKeyword(Keyword.EXPLOIT)) {
+            return 14;
+        }
+        if (MyrComboAi.isManaMyr(c) && c.getNetPower() <= 1) {
+            return 15;
+        }
+        return Integer.MAX_VALUE;
+    }
+
+    /**
+     * {@code amount} of {@code candidates} in the sacrifice order: the listed kinds first, in order (the worst of a
+     * kind first), then the AI's own picks ({@code fallback}) for the rest.
+     */
+    public static CardCollection orderSacrifices(final Player ai, final Iterable<Card> candidates, final int amount, final Iterable<Card> fallback) {
+        final List<Card> ranked = new ArrayList<>();
+        for (final Card c : candidates) {
+            if (sacrificeRank(ai, c) != Integer.MAX_VALUE) {
+                ranked.add(c);
+            }
+        }
+        ranked.sort(Comparator.<Card>comparingInt(c -> sacrificeRank(ai, c))
+                .thenComparingInt(c -> c.isCreature() ? ComputerUtilCard.evaluateCreature(c) : c.getCMC() * 20));
+        final CardCollection out = new CardCollection();
+        for (final Card c : ranked) {
+            if (out.size() >= amount) {
+                break;
+            }
+            out.add(c);
+        }
+        if (fallback != null) {
+            for (final Card c : fallback) {
+                if (out.size() >= amount) {
+                    break;
+                }
+                if (!out.contains(c)) {
+                    out.add(c);
+                }
+            }
+        }
+        return out;
+    }
+
+    /** The sacrifice choices of an effect (exploit, edicts) in the Myr order; null to keep the AI's own. */
+    public static CardCollectionView sacrificeForEffect(final Player ai, final SpellAbility sa, final int min, final int max,
+            final CardCollectionView valid, final CardCollectionView aiChoice) {
+        if (!myrDeck(ai) || valid == null || valid.isEmpty()) {
+            return null;
+        }
+        final Card host = sa == null ? null : sa.getHostCard();
+        int amount = aiChoice == null ? min : aiChoice.size();
+        if (named(host, CRYPTIC_LICH) && min == 0) {
+            amount = lichExploitUseful(ai) ? 1 : 0; // exploit only for a mode that does something
+        }
+        amount = Math.max(min, Math.min(max, amount));
+        if (amount == 0) {
+            return new CardCollection();
+        }
+        return orderSacrifices(ai, valid, amount, aiChoice);
+    }
+
+    private static boolean lichExploitUseful(final Player ai) {
+        for (final SpellAbilityStackInstance si : ai.getGame().getStack()) {
+            final SpellAbility s = si.getSpellAbility();
+            if (s != null && s.isSpell() && s.getHostCard() != null && !s.getHostCard().isCreature()
+                    && si.getActivatingPlayer() != null && si.getActivatingPlayer().isOpponentOf(ai)) {
+                return true;
+            }
+        }
+        return any(yard(ai), Card::isSorcery);
+    }
+
+    // ------------------------------------------------------------------ modes, choices, targets
+
+    /**
+     * Cryptic Lich's exploit mode: counter an opponent's sorcery (or other noncreature spell) on the stack, otherwise
+     * return the sorcery of the highest mana value. Null for any other charm.
+     */
+    public static List<AbilitySub> chooseModes(final Player ai, final SpellAbility sa, final List<AbilitySub> possible) {
+        if (sa == null || !named(sa.getHostCard(), CRYPTIC_LICH) || !myrDeck(ai) || possible == null) {
+            return null;
+        }
+        SpellAbility toCounter = null;
+        for (final SpellAbilityStackInstance si : ai.getGame().getStack()) {
+            final SpellAbility s = si.getSpellAbility();
+            if (s != null && s.isSpell() && s.getHostCard() != null && !s.getHostCard().isCreature()
+                    && si.getActivatingPlayer() != null && si.getActivatingPlayer().isOpponentOf(ai)) {
+                if (toCounter == null || s.getHostCard().isSorcery() && !toCounter.getHostCard().isSorcery()) {
+                    toCounter = s;
+                }
+            }
+        }
+        for (final AbilitySub sub : possible) {
+            if (toCounter != null && sub.getApi() == ApiType.Counter) {
+                sub.resetTargets();
+                sub.getTargets().add(toCounter);
+                return Lists.newArrayList(sub);
+            }
+        }
+        Card best = null;
+        for (final Card c : yard(ai)) {
+            if (c.isSorcery() && (best == null || c.getCMC() > best.getCMC())) {
+                best = c;
+            }
+        }
+        for (final AbilitySub sub : possible) {
+            if (best != null && sub.getApi() == ApiType.ChangeZone) {
+                sub.resetTargets();
+                sub.getTargets().add(best);
+                return Lists.newArrayList(sub);
+            }
+        }
+        return null;
+    }
+
+    /** Industry Charm's return mode: the Myr it saves; null leaves the rest. Other abilities: not handled. */
+    public static boolean handlesHiddenChoice(final SpellAbility sa) {
+        return sa != null && named(sa.getHostCard(), INDUSTRY_CHARM) && sa.getApi() == ApiType.ChangeZone
+                && CHARM_RETURNS.containsKey(sa.getHostCard().getId());
+    }
+
+    public static Card hiddenChoice(final SpellAbility sa, final CardCollection fetchList) {
+        final Set<Integer> ids = CHARM_RETURNS.get(sa.getHostCard().getId());
+        if (ids != null) {
+            for (final Card c : fetchList) {
+                if (ids.contains(c.getId())) {
+                    return c;
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Industry Charm's copy of a Galvanizer is always paid for when it can be. Null: the AI's own decision. */
+    public static Boolean paysUnlessCost(final Player ai, final SpellAbility sa) {
+        if (sa == null || !named(sa.getHostCard(), INDUSTRY_CHARM) || sa.getApi() != ApiType.CopyPermanent || !myrDeck(ai)) {
+            return null;
+        }
+        return any(sa.getTargets().getTargetCards(), c -> named(c, MyrComboAi.GALVANIZER)) ? Boolean.TRUE : null;
+    }
+
+    /** The Myr Dabblers' tap/untap never taps. Null: not the Dabblers. */
+    public static Boolean tapOrUntap(final Player ai, final SpellAbility sa) {
+        if (sa == null || !named(sa.getHostCard(), DABBLERS) || !myrDeck(ai)) {
+            return null;
+        }
+        return Boolean.FALSE;
+    }
+
+    private static boolean hasTapAbility(final Card c) {
+        for (final SpellAbility a : c.getSpellAbilities()) {
+            if (a.isActivatedAbility() && !a.isManaAbility() && a.getPayCosts() != null && a.getPayCosts().hasTapCost()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static int mostManaFromTap(final Player ai, final Card c) {
+        int most = 0;
+        for (final SpellAbility m : c.getManaAbilities()) {
+            if (m.getPayCosts() != null && m.getPayCosts().hasTapCost()) {
+                m.setActivatingPlayer(ai);
+                most = Math.max(most, m.amountOfManaGenerated(true));
+            }
+        }
+        return most;
+    }
+
+    /** What the Dabblers' tap/untap may untap in the player's main phase (Brett's exclusions). */
+    private static boolean untapAllowed(final Player ai, final Card c) {
+        if (!c.isTapped() || !ai.equals(c.getController()) || !c.isArtifact()) {
+            return false;
+        }
+        if (c.isLand() && mostManaFromTap(ai, c) < 3) {
+            return false;
+        }
+        if (!c.isCreature() && !c.isLand()) {
+            if (!hasTapAbility(c)) {
+                return false; // without a tap ability (only mana abilities counts as none)
+            }
+        }
+        if (c.isCreature() && c.getNetToughness() < 4 && c.getCMC() < 6 && !named(c, MyrComboAi.GALVANIZER)) {
+            return false;
+        }
+        return true;
+    }
+
+    private static boolean blueAvailable(final Player ai) {
+        if (ai.getManaPool().getAmountOfColor(forge.card.MagicColor.BLUE) > 0) {
+            return true;
+        }
+        for (final Card c : play(ai)) {
+            if (c.isTapped()) {
+                continue;
+            }
+            for (final SpellAbility m : c.getManaAbilities()) {
+                if (m.canProduce("U")) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** The Dabblers' untap target in the player's main phase, or null: a tapped Altar first, then by mana value. */
+    static Card untapTarget(final Player ai) {
+        if (!inOwnMainPhase(ai)) {
+            return null;
+        }
+        Card best = null;
+        for (final Card c : play(ai)) {
+            if (named(c, ALTAR) && c.isTapped() && blueAvailable(ai) && altarReady(ai, false)) {
+                return c;
+            }
+            if (untapAllowed(ai, c) && !named(c, ALTAR) && (best == null || c.getCMC() > best.getCMC())) {
+                best = c;
+            }
+        }
+        return best;
+    }
+
+    /** The Spirited untap's target: a tapped noncreature artifact with an ability it can pay for, no mana abilities. */
+    static Card spiritedTarget(final Player ai) {
+        for (final Card c : play(ai)) {
+            if (!c.isTapped() || !c.isArtifact() || c.isCreature() || !c.getManaAbilities().isEmpty()) {
+                continue;
+            }
+            for (final SpellAbility a : c.getSpellAbilities()) {
+                if (a.isActivatedAbility() && !a.isManaAbility() && canPayWith(ai, a, 0)) {
+                    return c;
+                }
+            }
+        }
+        return null;
+    }
+
+    /** The Dabblers' Spirited ability: the untap with a target as above, otherwise the energy. Null: not the Dabblers. */
+    public static SpellAbility spiritedChoice(final Player ai, final SpellAbility sa, final List<SpellAbility> options) {
+        if (sa == null || !named(sa.getHostCard(), DABBLERS) || sa.getApi() != ApiType.ActivateAbility || !myrDeck(ai)) {
+            return null;
+        }
+        final boolean untap = spiritedTarget(ai) != null;
+        for (final SpellAbility o : options) {
+            if (untap && o.getApi() == ApiType.TapOrUntap) {
+                return o;
+            }
+        }
+        for (final SpellAbility o : options) {
+            if (o.getApi() == ApiType.PutCounter) {
+                return o;
+            }
+        }
+        return null;
+    }
+
+    /** Targets for the Dabblers' Spirited untap; false when not handled here. */
+    public static boolean chooseTargets(final Player ai, final SpellAbility sa) {
+        if (sa == null || !named(sa.getHostCard(), DABBLERS) || sa.getApi() != ApiType.TapOrUntap || !myrDeck(ai)) {
+            return false;
+        }
+        final Card target = spiritedTarget(ai);
+        if (target == null) {
+            return false;
+        }
+        sa.resetTargets();
+        sa.getTargets().add(target);
+        return true;
+    }
+
+    /** The Dabblers stay home unless the attack is lethal, the energy can't be made or they have 2 power. */
+    public static void holdBackDabblers(final Player ai, final Combat combat) {
+        if (combat == null || !myrDeck(ai)) {
+            return;
+        }
+        final CardCollection attackers = CardLists.filterControlledBy(combat.getAttackers(), ai);
+        int power = 0;
+        for (final Card c : attackers) {
+            power += Math.max(0, c.getNetCombatDamage());
+        }
+        int life = Integer.MAX_VALUE;
+        for (final Player opp : ai.getOpponents()) {
+            if (!opp.hasLost()) {
+                life = Math.min(life, opp.getLife());
+            }
+        }
+        if (power >= life) {
+            return;
+        }
+        for (final Card c : attackers) {
+            if (!named(c, DABBLERS) || c.getNetPower() >= 2) {
+                continue;
+            }
+            final SpellAbility energy = activated(c, ApiType.PutCounter);
+            if (energy == null) {
+                continue;
+            }
+            energy.setActivatingPlayer(ai);
+            if (ComputerUtilCost.canPayCost(energy, ai, false)) {
+                combat.removeFromCombat(c);
+            }
+        }
+    }
+
+    /** Depleted Weald is kept for Hardy Renewal while the player's permanents can make 1GG (tapped ones count). */
+    public static CardCollection keepWeald(final Player ai, final CardCollection lands) {
+        if (lands == null || lands.isEmpty() || !myrDeck(ai) || !any(lands, c -> named(c, DEPLETED_WEALD))) {
+            return lands;
+        }
+        int sources = 0;
+        int green = 0;
+        for (final Card c : play(ai)) {
+            boolean source = false;
+            boolean g = false;
+            for (final SpellAbility m : c.getManaAbilities()) {
+                source = true;
+                if (m.canProduce("G")) {
+                    g = true;
+                }
+            }
+            if (source) {
+                sources++;
+            }
+            if (g) {
+                green++;
+            }
+        }
+        if (sources < 3 || green < 2) {
+            return lands;
+        }
+        return CardLists.filter(lands, c -> !named(c, DEPLETED_WEALD));
+    }
+
+    // ------------------------------------------------------------------ plays before anything else
+
+    private static boolean altarReady(final Player ai, final boolean untapped) {
+        if (ai.getCardsIn(ZoneType.Library).size() <= 12 || !myrInHandYardOrPlay(ai)) {
+            return false;
+        }
+        if (untapped && !any(play(ai), c -> named(c, ALTAR) && !c.isTapped())) {
+            return false;
+        }
+        return any(play(ai), c -> c.isCreature() && sacrificeRank(ai, c) <= 13);
+    }
+
+    /**
+     * What TumbleBot plays before anything else (AiController.getSpellAbilityToPlay asks first), or null.
+     * {@code approve} checks it can be played and paid for.
+     */
+    public static SpellAbility priorityPlay(final Player ai, final Iterable<SpellAbility> options, final Predicate<SpellAbility> approve) {
+        if (!myrDeck(ai)) {
+            return null;
+        }
+        final Game game = ai.getGame();
+        final SpellAbility top = game.getStack().isEmpty() ? null : game.getStack().peekAbility();
+        final List<SpellAbility> all = Lists.newArrayList(options);
+
+        // 1. Industry Charm returns the Myr an opponent's spell or ability would destroy or exile
+        if (top != null && myrInHandOrPlay(ai)) {
+            final CardCollection threatened = threatenedMyr(ai, top);
+            if (threatened.size() >= 2) {
+                for (final SpellAbility sa : all) {
+                    if (named(sa.getHostCard(), INDUSTRY_CHARM) && sa.isSpell() && sa.getApi() == ApiType.Charm) {
+                        final AbilitySub ret = choice(sa, ApiType.ChangeZone);
+                        if (ret != null && approve.test(sa)) {
+                            final Set<Integer> ids = new HashSet<>();
+                            for (final Card c : threatened) {
+                                if (!c.isToken()) {
+                                    ids.add(c.getId());
+                                }
+                            }
+                            CHARM_RETURNS.put(sa.getHostCard().getId(), ids);
+                            sa.setChosenList(Lists.newArrayList(ret));
+                            return sa;
+                        }
+                    }
+                }
+            }
+        }
+        // 2. Outplay
+        if (top != null && top.isSpell()) {
+            for (final SpellAbility sa : all) {
+                if (named(sa.getHostCard(), OUTPLAY) && sa.isSpell() && sa.getApi() == ApiType.Charm) {
+                    final SpellAbility play = outplay(ai, sa, top, approve);
+                    if (play != null) {
+                        return play;
+                    }
+                }
+            }
+        }
+        // 3. Cryptic Lich, Unbidden Recollection (before Sail), Sail into the West
+        for (final SpellAbility sa : all) {
+            if (sa.isSpell() && named(sa.getHostCard(), CRYPTIC_LICH) && myrInHandYardOrPlay(ai) && lichAllowed(ai)
+                    && approve.test(sa)) {
+                return sa;
+            }
+        }
+        for (final SpellAbility sa : all) {
+            if (sa.isSpell() && RECOLLECTION.equals(nameOf(sa))) {
+                final Card target = recollectionTarget(ai);
+                if (target != null) {
+                    sa.resetTargets();
+                    sa.getTargets().add(target);
+                    if (approve.test(sa)) {
+                        return sa;
+                    }
+                    sa.resetTargets();
+                }
+            }
+        }
+        for (final SpellAbility sa : all) {
+            if (sa.isSpell() && SAIL.equals(nameOf(sa)) && sailAllowed(ai, sa) && approve.test(sa)) {
+                return sa;
+            }
+        }
+        // 4. Industry Charm copies the only Galvanizer in the end step of the opponent to the right
+        if (inRightOpponentsEndStep(ai) && top == null) {
+            final CardCollection galvanizers = CardLists.filter(play(ai), c -> named(c, MyrComboAi.GALVANIZER));
+            if (galvanizers.size() == 1) {
+                final Card galvanizer = galvanizers.getFirst();
+                for (final SpellAbility sa : all) {
+                    if (named(sa.getHostCard(), INDUSTRY_CHARM) && sa.isSpell() && sa.getApi() == ApiType.Charm
+                            && canPayWith(ai, sa, Math.max(2, galvanizer.getCMC()))) {
+                        final AbilitySub copy = choice(sa, ApiType.CopyPermanent);
+                        if (copy != null && approve.test(sa)) {
+                            copy.resetTargets();
+                            copy.getTargets().add(galvanizer);
+                            sa.setChosenList(Lists.newArrayList(copy));
+                            return sa;
+                        }
+                    }
+                }
+            }
+        }
+        // 5. Jetsam Trove, Ancestral Altar
+        for (final SpellAbility sa : all) {
+            if (named(sa.getHostCard(), JETSAM_TROVE) && sa.getApi() == ApiType.Token && jetsamAllowed(ai) && approve.test(sa)) {
+                return sa;
+            }
+        }
+        if (altarReady(ai, true)) {
+            for (final SpellAbility sa : all) {
+                if (named(sa.getHostCard(), ALTAR) && sa.getApi() == ApiType.Draw && approve.test(sa)) {
+                    return sa;
+                }
+            }
+        }
+        // 6. Twisted Myr returns a Myr before the mana goes anywhere else
+        if (top == null && inOwnMainPhase(ai)) {
+            for (final SpellAbility sa : all) {
+                if (named(sa.getHostCard(), MyrComboAi.TWISTED) && sa.isActivatedAbility() && sa.getApi() == ApiType.ChangeZone) {
+                    final SpellAbility twisted = twistedReturn(ai, sa, approve);
+                    if (twisted != null) {
+                        return twisted;
+                    }
+                }
+            }
+        }
+        // 7. Buried Ruin only for Twisted Myr, Myr Propagator or Myr Galvanizer
+        if (top == null && (inOwnMainPhase(ai) || inRightOpponentsEndStep(ai))) {
+            final Card wanted = buriedRuinTarget(ai);
+            if (wanted != null) {
+                for (final SpellAbility sa : all) {
+                    if (named(sa.getHostCard(), BURIED_RUIN) && sa.getApi() == ApiType.ChangeZone) {
+                        sa.resetTargets();
+                        sa.getTargets().add(wanted);
+                        if (approve.test(sa)) {
+                            return sa;
+                        }
+                        sa.resetTargets();
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    private static AbilitySub choice(final SpellAbility charm, final ApiType api) {
+        for (final AbilitySub sub : charm.getAdditionalAbilityList("Choices")) {
+            if (sub.getApi() == api) {
+                return sub;
+            }
+        }
+        return null;
+    }
+
+    private static Card buriedRuinTarget(final Player ai) {
+        final CardCollectionView yard = yard(ai);
+        for (final Card c : yard) {
+            if (named(c, MyrComboAi.TWISTED)) {
+                return c;
+            }
+        }
+        for (final Card c : yard) {
+            if (named(c, MyrComboAi.PROPAGATOR)) {
+                return c;
+            }
+        }
+        final boolean galvanizerOk = any(hand(ai), c -> named(c, INDUSTRY_CHARM))
+                || any(hand(ai), c -> named(c, MyrComboAi.GALVANIZER)) || any(play(ai), c -> named(c, MyrComboAi.GALVANIZER));
+        if (galvanizerOk) {
+            for (final Card c : yard) {
+                if (named(c, MyrComboAi.GALVANIZER)) {
+                    return c;
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Twisted Myr's return of the best Myr it can pay for, X set to its mana value. */
+    private static SpellAbility twistedReturn(final Player ai, final SpellAbility sa, final Predicate<SpellAbility> approve) {
+        final List<Card> myr = new ArrayList<>();
+        for (final Card c : yard(ai)) {
+            if (MyrComboAi.isMyr(c) && c.isArtifact() && c.isCreature()) {
+                myr.add(c);
+            }
+        }
+        final Card preferred = MyrComboAi.pick(ai, myr, ZoneType.Battlefield);
+        if (preferred != null) {
+            myr.remove(preferred);
+            myr.add(0, preferred);
+        }
+        for (final Card c : myr) {
+            sa.setActivatingPlayer(ai);
+            sa.setXManaCostPaid(c.getCMC());
+            sa.resetTargets();
+            sa.getTargets().add(c);
+            if (approve.test(sa)) {
+                return sa;
+            }
+        }
+        sa.resetTargets();
+        sa.setXManaCostPaid(null);
+        return null;
+    }
+
+    // ------------------------------------------------------------------ Outplay
+
+    private static boolean damagesOrRemoves(final SpellAbility s) {
+        final ApiType api = s.getApi();
+        if (api == ApiType.Destroy || api == ApiType.DestroyAll || api == ApiType.DealDamage || api == ApiType.DamageAll) {
+            return true;
+        }
+        return (api == ApiType.ChangeZone || api == ApiType.ChangeZoneAll) && "Exile".equals(s.getParam("Destination"))
+                && s.getParamOrDefault("Origin", "Battlefield").contains("Battlefield");
+    }
+
+    /** Destroys, exiles or deals damage to two or more permanents. */
+    private static boolean hitsTwoOrMore(final SpellAbility spell) {
+        int hits = 0;
+        for (final SpellAbility s : chain(spell)) {
+            if (!damagesOrRemoves(s)) {
+                continue;
+            }
+            if (s.getApi() == ApiType.DestroyAll || s.getApi() == ApiType.DamageAll || s.getApi() == ApiType.ChangeZoneAll) {
+                return true;
+            }
+            hits += s.usesTargeting() ? s.getTargets().getTargetCards().size() : 1;
+        }
+        return hits >= 2;
+    }
+
+    /** A spell whose effects treat every player alike: copying or entwining it gains nothing. */
+    private static boolean symmetrical(final SpellAbility spell) {
+        boolean anyEffect = false;
+        for (final SpellAbility s : chain(spell)) {
+            if (s.getApi() == null) {
+                continue;
+            }
+            anyEffect = true;
+            final String apiName = s.getApi().name();
+            final String defined = s.getParamOrDefault("Defined", "");
+            final boolean everyone = apiName.endsWith("All") || "Player".equals(defined)
+                    || "Player".equals(s.getParamOrDefault("ValidPlayers", ""));
+            if (!everyone) {
+                return false;
+            }
+        }
+        return anyEffect;
+    }
+
+    private static boolean targetsPlayerOrTheirs(final SpellAbility spell, final Player ai) {
+        for (final SpellAbility s : chain(spell)) {
+            if (!s.usesTargeting()) {
+                continue;
+            }
+            if (com.google.common.collect.Iterables.contains(s.getTargets().getTargetPlayers(), ai)) {
+                return true;
+            }
+            for (final Card c : s.getTargets().getTargetCards()) {
+                if (ai.equals(c.getController())) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean copyWanted(final Player ai, final SpellAbility spell) {
+        final Card c = spell.getHostCard();
+        final boolean opponents = spell.getActivatingPlayer() != null && spell.getActivatingPlayer().isOpponentOf(ai);
+        if (named(c, MyrComboAi.GALVANIZER)) {
+            return opponents || !any(play(ai), x -> named(x, MyrComboAi.GALVANIZER));
+        }
+        if (c.isSorcery() && c.getCMC() >= 4) {
+            boolean harmless = true;
+            for (final SpellAbility s : chain(spell)) {
+                if (damagesOrRemoves(s)) {
+                    harmless = false;
+                }
+            }
+            if (harmless && !targetsPlayerOrTheirs(spell, ai)) {
+                return true;
+            }
+        }
+        if (MyrComboAi.isMyr(c) && c.getCMC() >= 3) {
+            final String text = c.getOracleText() == null ? "" : c.getOracleText().toLowerCase();
+            if (!text.contains("metalcraft")) {
+                return true;
+            }
+        }
+        return opponents && c.isArtifact() && c.getCMC() >= 4;
+    }
+
+    private static boolean counterWanted(final Player ai, final SpellAbility spell) {
+        final Card c = spell.getHostCard();
+        if (spell.getActivatingPlayer() == null || !spell.getActivatingPlayer().isOpponentOf(ai) || c.getCMC() <= 2) {
+            return false;
+        }
+        // a nonsorcery spell that becomes a permanent with its own mana ability is never countered
+        return c.isSorcery() || !c.isPermanent() || c.getManaAbilities().isEmpty();
+    }
+
+    /** Outplay's play against the spell on top of the stack, with its modes and targets set; or null. */
+    private static SpellAbility outplay(final Player ai, final SpellAbility outplay, final SpellAbility top, final Predicate<SpellAbility> approve) {
+        if (top.getHostCard() == null || top.getHostCard().equals(outplay.getHostCard())) {
+            return null;
+        }
+        final boolean symmetric = symmetrical(top);
+        final boolean copy = copyWanted(ai, top) && !symmetric;
+        final boolean counter = counterWanted(ai, top);
+        final boolean opponents = top.getActivatingPlayer() != null && top.getActivatingPlayer().isOpponentOf(ai);
+        boolean entwine = false;
+        if (counter && !symmetric) {
+            if (copy) {
+                entwine = opponents && !hitsTwoOrMore(top);
+            } else {
+                entwine = !top.getHostCard().isSorcery(); // countering a nonsorcery spell: copy it too if affordable
+            }
+        }
+        if (entwine) {
+            final SpellAbility entwined = entwined(ai, outplay);
+            if (entwined != null && targetAll(entwined, top) && approve.test(entwined)) {
+                return entwined;
+            }
+        }
+        final ApiType mode = copy ? ApiType.CopySpellAbility : counter ? ApiType.Counter : null;
+        if (mode == null) {
+            return null;
+        }
+        final AbilitySub sub = choice(outplay, mode);
+        if (sub == null) {
+            return null;
+        }
+        sub.setActivatingPlayer(ai);
+        if (!sub.canTargetSpellAbility(top)) {
+            return null;
+        }
+        sub.resetTargets();
+        sub.getTargets().add(top);
+        if (!approve.test(outplay)) {
+            sub.resetTargets();
+            return null;
+        }
+        outplay.setChosenList(Lists.newArrayList(sub));
+        return outplay;
+    }
+
+    private static SpellAbility entwined(final Player ai, final SpellAbility sa) {
+        sa.setActivatingPlayer(ai);
+        final List<OptionalCostValue> entwine = new ArrayList<>();
+        for (final OptionalCostValue v : GameActionUtil.getOptionalCostValues(sa)) {
+            if (v.getType() == OptionalCost.Entwine) {
+                entwine.add(v);
+            }
+        }
+        if (entwine.isEmpty()) {
+            return null;
+        }
+        final SpellAbility out = GameActionUtil.addOptionalCosts(sa, entwine);
+        out.setActivatingPlayer(ai);
+        return out;
+    }
+
+    private static boolean targetAll(final SpellAbility charm, final SpellAbility top) {
+        final List<AbilitySub> subs = charm.getAdditionalAbilityList("Choices");
+        if (subs.isEmpty()) {
+            return false;
+        }
+        for (final AbilitySub sub : subs) {
+            sub.setActivatingPlayer(charm.getActivatingPlayer());
+            if (!sub.canTargetSpellAbility(top)) {
+                return false;
+            }
+            sub.resetTargets();
+            sub.getTargets().add(top);
+        }
+        return true;
+    }
+
+    // ------------------------------------------------------------------ the Dabblers' abilities
+
+    /** Whether an ability is one of the Myr Dabblers' (they come after every spell). */
+    public static boolean isDabblerAbility(final Player ai, final SpellAbility sa) {
+        return sa != null && sa.isActivatedAbility() && named(sa.getHostCard(), DABBLERS) && myrDeck(ai);
+    }
+
+    /** The Dabblers' untap, with its target, in the player's main phase; or null. */
+    public static SpellAbility dabblerPlay(final Player ai, final Iterable<SpellAbility> dabblers, final Predicate<SpellAbility> approve) {
+        final Card target = untapTarget(ai);
+        if (target == null) {
+            return null;
+        }
+        for (final SpellAbility sa : dabblers) {
+            if (sa.getApi() == ApiType.TapOrUntap) {
+                sa.setActivatingPlayer(ai);
+                sa.resetTargets();
+                sa.getTargets().add(target);
+                if (approve.test(sa)) {
+                    return sa;
+                }
+                sa.resetTargets();
+            }
+        }
+        return null;
+    }
+}

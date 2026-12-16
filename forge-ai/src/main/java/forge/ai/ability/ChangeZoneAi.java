@@ -1268,7 +1268,10 @@ public class ChangeZoneAi extends SpellAbilityAi {
         while (sa.canAddMoreTarget()) {
             Card choice = null;
             // TBLD (Brett, 2026-12-16): the Myr combo deck takes the card its rules ask for (MyrComboAi)
-            final Card myrPick = list.isEmpty() ? null : forge.ai.MyrComboAi.pick(ai, list, forge.ai.MyrComboAi.ruleZone(sa, destination));
+            Card myrPick = list.isEmpty() ? null : forge.ai.MyrPilotAi.returnTarget(ai, sa, list); // Hardy Renewal, Recollection
+            if (myrPick == null && !list.isEmpty()) {
+                myrPick = forge.ai.MyrComboAi.pick(ai, list, forge.ai.MyrComboAi.ruleZone(sa, destination));
+            }
 
             if (myrPick != null) {
                 choice = myrPick;
