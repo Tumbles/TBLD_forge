@@ -339,6 +339,17 @@ public final class MyrPilotAi {
 
     /** Whether the Myr rules forbid TumbleBot to cast or activate {@code sa} now (checked in AiController.canPlaySa). */
     public static boolean forbids(final Player ai, final SpellAbility sa) {
+        if (sa != null && isAi(ai) && ai.getGame().getPhaseHandler().getExtraTurnsBanked(ai) >= 13) {
+            for (SpellAbility s = sa; s != null; s = s.getSubAbility()) {
+                if (s.getApi() == ApiType.AddTurn) {
+                    return true; // (Brett, 2026-12-16) thirteen extra turns banked: no more extra turn spells
+                }
+            }
+        }
+        if (sa != null && sa.isSpell() && sa.getHostCard() != null && BESTIAL_UPRISING.equals(nameOf(sa)) && isAi(ai)
+                && smallLibrary(ai) && wolvesAtLimit(ai)) {
+            return true; // no Wolves (enough of them) and no draw (short library): nothing to cast it for
+        }
         if (isAi(ai) && MyrComboAi.tapLockForbids(ai, sa)) {
             return true; // the untap before combat was the last: no Myr taps until the phase changes
         }
@@ -360,10 +371,11 @@ public final class MyrPilotAi {
             return BESTIAL_UPRISING.equals(name);
         }
         if (BESTIAL_UPRISING.equals(name) && sa.isSpell() && smallLibrary(ai)) {
-            return false; // the Wolves, whatever else the Myr rules say
+            return wolvesAtLimit(ai); // the Wolves, whatever else the Myr rules say, unless there are enough of them
         }
         if (BESTIAL_UPRISING.equals(name) && sa.isSpell() && !bestialFromExile(sa) && myrInHandYardOrPlay(ai)) {
-            return bestialMode(ai, sa) == 0 || myrSpellCastable(ai); // Myr spells first, then only the allowed modes
+            final int mode = bestialMode(ai, sa);
+            return mode == 0 || mode == 1 && wolvesAtLimit(ai) || myrSpellCastable(ai); // Myr spells first, then only the allowed modes
         }
         if (named(sa.getHostCard(), MyrComboAi.GALVANIZER) && sa.isActivatedAbility() && sa.getApi() == ApiType.UntapAll) {
             return !galvanizerMayUntap(ai); // the loop in MyrComboAi.nextStep untaps; the AI's own logic only after every Myr is tapped
@@ -420,6 +432,17 @@ public final class MyrPilotAi {
 
     /** Bestial Uprising's one allowed mode (a Myr in hand, graveyard or battlefield, not cast from exile), else null. */
     public static List<AbilitySub> bestialChoice(final Player ai, final SpellAbility sa, final List<AbilitySub> possible) {
+        if (sa != null && named(sa.getHostCard(), BESTIAL_UPRISING) && possible != null && isAi(ai) && wolvesAtLimit(ai)) {
+            // (Brett, 2026-12-16) as many Wolves as the Myr limit allows: never the Wolf mode again
+            if (!myrInHandYardOrPlay(ai) || bestialFromExile(sa) || bestialMode(ai, sa) == 2) {
+                for (final AbilitySub sub : possible) {
+                    if (sub.getApi() == ApiType.Draw) {
+                        return Lists.newArrayList(sub);
+                    }
+                }
+            }
+            return null;
+        }
         if (sa != null && named(sa.getHostCard(), BESTIAL_UPRISING) && possible != null && isAi(ai) && smallLibrary(ai)) {
             for (final AbilitySub sub : possible) {
                 if (sub.getApi() == ApiType.Token) {
@@ -439,6 +462,11 @@ public final class MyrPilotAi {
         return null;
     }
 
+    /** The AI controls as many Wolf tokens as {@link MyrComboAi#myrLimit} (the Propagator's limit, counting Wolves). */
+    static boolean wolvesAtLimit(final Player ai) {
+        return count(play(ai), c -> c.isToken() && "Wolf".equals(c.getName())) >= MyrComboAi.myrLimit(ai);
+    }
+
     /** The number of creatures plus 4 is more than the cards in the library: Bestial Uprising makes Wolves, never draws. */
     static boolean smallLibrary(final Player ai) {
         return ai.getCreaturesInPlay().size() + 4 > librarySize(ai);
@@ -446,7 +474,7 @@ public final class MyrPilotAi {
 
     /** With a small library, the Wolf mode of Bestial Uprising is cast whenever it can be (any deck). */
     public static SpellAbility wolvesFirst(final Player ai, final Iterable<SpellAbility> options, final Predicate<SpellAbility> approve) {
-        if (!isAi(ai) || !smallLibrary(ai)) {
+        if (!isAi(ai) || !smallLibrary(ai) || wolvesAtLimit(ai)) {
             return null;
         }
         for (final SpellAbility sa : options) {
