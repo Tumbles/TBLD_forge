@@ -1758,7 +1758,7 @@ function fxAnimate(before) {
       const a = fxPlay(n, n._fx.frames, n._fx.opts, to);
       a.currentTime = running.get(n);
       if (n._fx.raise) n.style.zIndex = "30";
-      n.classList.add("fx-moving");
+      if (n._fx.raise) n.classList.add("fx-moving");
       a.onfinish = a.oncancel = () => { n.style.zIndex = ""; n.classList.remove("fx-moving"); };
       continue;
     }
@@ -1836,10 +1836,10 @@ function fxMove(k, n, r, to, inStack, ch, raise = true) {
     a.oncancel = () => { n.style.visibility = ""; };
     return;
   }
-  // A card sliding within its row or stack (a land tapped to the back of its stack) stays at its new depth and can't be
-  // clicked on the way, so quick clicks land on the card that is now under the pointer
-  if (raise) n.style.zIndex = "30";
-  n.classList.add("fx-moving");
+  // A card sliding within its row or stack (a land tapped to the back of its stack, or the next one shifting up) is only
+  // flair: it takes clicks and hovers as it goes, so the next land can be tapped at once (Brett, 2026-12-16). Only a card
+  // arriving from another zone is raised and let through while it flies.
+  if (raise) { n.style.zIndex = "30"; n.classList.add("fx-moving"); }
   const a = fxPlay(n, frames, { duration: FX_MOVE_MS, easing: FX_EASE }, to);
   n._fx.raise = raise;
   a.onfinish = a.oncancel = () => { n.style.zIndex = ""; n.classList.remove("fx-moving"); };
