@@ -339,19 +339,23 @@
   .ms.ms-phy { font-size: 12px; font-weight: 900; }
 
   /* The colours a permanent can make, on the card while it is hovered: a click on one activates the ability with that colour */
-  .mana-pick { display: none; position: absolute; left: 3%; right: 3%; top: 76%; transform: translateY(-50%); z-index: 8;
+  .mana-pick { display: none; position: absolute; left: 3%; right: 3%; bottom: calc(24% - 14px); z-index: 8;
     justify-content: center; align-items: center; flex-wrap: wrap; gap: 5px; }
   .card:hover > .mana-pick { display: flex; }
   .card.mana-spent { pointer-events: none; }
-  .card.mana-spent > .mana-pick { display: none !important; }
+  .card.mana-spent > .mana-pick, .card.mana-spent > .ability-wrap { display: none !important; }
+  /* The Ability button sits as far from the top of the card as the lowest row of mana symbols does from the bottom, whatever the symbols
+     (Brett, 2026-12-16); the symbols are anchored by their bottom edge so more of them grow upward, away from it */
+  .ability-wrap { display: none; position: absolute; left: 3%; right: 3%; top: 24%; transform: translateY(-50%); z-index: 8; justify-content: center; }
+  .card:hover > .ability-wrap { display: flex; }
   .mana-pick .ms { width: 28px; height: 28px; font-size: 14px; cursor: pointer; border: 2px solid rgba(0, 0, 0, .55);
     box-shadow: 0 2px 5px rgba(0, 0, 0, .8); }
   .mana-pick .ms:hover { transform: scale(1.18); border-color: #fff; }
   .mana-pick .mp-break { flex-basis: 100%; height: 0; }
-  .mana-pick .ability-pick { cursor: pointer; font: 700 12px/1 system-ui, sans-serif; color: #fff; background: #3d4a6b; padding: 5px 12px;
+  .ability-wrap .ability-pick { cursor: pointer; font: 700 12px/1 system-ui, sans-serif; color: #fff; background: #3d4a6b; padding: 5px 12px;
     border: 2px solid rgba(0, 0, 0, .55); border-radius: 12px; box-shadow: 0 2px 5px rgba(0, 0, 0, .8); }
-  .mana-pick .ability-pick.above { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 5px; white-space: nowrap; }
-  .mana-pick .ability-pick:hover { background: #55689a; border-color: #fff; }
+  .ability-wrap .ability-pick { white-space: nowrap; }
+  .ability-wrap .ability-pick:hover { background: #55689a; border-color: #fff; }
   .mana-pick .ms.paid::after { content: ""; position: absolute; right: -3px; top: -3px; width: 9px; height: 9px; border-radius: 50%;
     background: #e0526a; border: 1px solid #fff; }
 
@@ -1062,11 +1066,12 @@ function cardEl(c, ctx, extra = {}) {
         }
         manaSpent(d); send({ t: "act", m: "castPick", id: c.id, sa: c.lastAb.sa });
       };
-      // With mana symbols it floats above them, so the symbols stay where they are without an Ability button
-      if (mp.children.length) ab.classList.add("above");
-      mp.prepend(ab);
+      // Its own place near the top of the card, whether or not there are mana symbols
+      const aw = el("div", "ability-wrap");
+      aw.append(ab);
+      d.append(aw);
     }
-    d.append(mp);
+    if (mp.children.length) d.append(mp);
   }
   if (!c.hidden && ((c.costs && c.costs.length) || (c.lands && c.lands.length)) && ctx !== "stack") d.append(costTip(c.costs || [], c.id, c.lands || []));
   if (ctx === "hand" && c.known) d.append(seenEye());
