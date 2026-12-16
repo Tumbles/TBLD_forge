@@ -98,7 +98,7 @@ final class ExileMarks {
             java.util.Map.entry("journeyed", "Journeyed Cards"),
             java.util.Map.entry("adventure", "On An Adventure"),
             java.util.Map.entry("plotted", "Plotted Cards"),
-            java.util.Map.entry("foretold", "Foretell Cards"),
+            java.util.Map.entry("foretold", "Foretold Cards"),
             java.util.Map.entry("rebound", "Rebounding Cards"),
             java.util.Map.entry("suspended", "Suspended Cards"),
             java.util.Map.entry("delayed", "Temporarily Exiled"),

@@ -174,9 +174,9 @@ public class TbldExileMarksTest extends TbldCardTest {
         AssertJUnit.assertEquals("Journeyed Cards /pics/TBLD%20Journeyed%20Cards", holderOf(ExileMarks.of(journeyed)));
         final Card foretold = addCardToZone("Augury Raven", me, ZoneType.Exile);
         foretold.setForetold(true);
-        AssertJUnit.assertEquals("Foretell Cards /pics/TBLD%20Foretell%20Cards", holderOf(ExileMarks.of(foretold)));
+        AssertJUnit.assertEquals("Foretold Cards /pics/TBLD%20Foretold%20Cards", holderOf(ExileMarks.of(foretold)));
         foretold.turnFaceDown(true);
-        AssertJUnit.assertEquals("the opponent's view of a face-down foretold card has no holder", "Foretell Cards /pics/TBLD%20Foretell%20Cards",
+        AssertJUnit.assertEquals("the opponent's view of a face-down foretold card has no holder", "Foretold Cards /pics/TBLD%20Foretold%20Cards",
                 holderOf(ExileMarks.publicOf(foretold.getView())));
         final Card plain = addCardToZone("Woolly Thoctar", opp, ZoneType.Exile);
         AssertJUnit.assertNull("a card that is just gone has a holder", holderOf(ExileMarks.of(plain)));
