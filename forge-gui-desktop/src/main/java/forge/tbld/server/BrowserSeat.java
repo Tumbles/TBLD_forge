@@ -1902,6 +1902,15 @@ public final class BrowserSeat implements IRemote {
             // The game's own effects (The Monarch, City's Blessing) have TBLD pictures named after them
             img = TbldPictures.urlFor(s.getName().replace("'", ""), 0);
         }
+        // Brett cropped marker picture for the effect (TBLD The Monarch Marker_Alex Stone.png): fills the marker, with its artist credit
+        final String[] marker = effect ? ExileMarks.markerFile(s.getName().replace("'", "")) : null;
+        if (marker != null) {
+            img = TbldPictures.URL_PREFIX + java.net.URLEncoder.encode(marker[0], java.nio.charset.StandardCharsets.UTF_8).replace("+", "%20");
+            j.addProperty("plain", true);
+            if (!marker[1].isEmpty()) {
+                j.addProperty("artist", marker[1]);
+            }
+        }
         if (img != null) {
             j.addProperty("img", img);
         }
