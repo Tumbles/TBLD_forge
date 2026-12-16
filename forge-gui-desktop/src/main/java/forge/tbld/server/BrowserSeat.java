@@ -2519,6 +2519,11 @@ public final class BrowserSeat implements IRemote {
         addEngineFacts(j, cv, me);
         addActivatedKey(j, cv);
         j.addProperty("sick", cv.isSick());
+        // A permanent its owner doesn't control says whose it is (Brett, 2026-12-16)
+        if (cv.getZone() == ZoneType.Battlefield && cv.getOwner() != null && cv.getController() != null
+                && cv.getOwner().getId() != cv.getController().getId()) {
+            j.addProperty("ownedBy", cv.getOwner().getName());
+        }
         if (cv.isDetained()) {
             j.addProperty("detained", true);
         }

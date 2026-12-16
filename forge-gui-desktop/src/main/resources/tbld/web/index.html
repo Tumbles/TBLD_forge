@@ -301,6 +301,7 @@
   .tag.attacking { background: var(--danger); color: #1a0808; }
   .tag.blocking, .tag.blocked { background: var(--block); color: #07121e; }
   .tag.tapped-tag { display: none; }
+  .tag.owned { background: #3a3f52; color: #e6e9f2; }
 
   /* a card without a picture (or while its picture loads): a plain placeholder with the name, not a drawn card */
   .nopic { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4cqw;
@@ -957,6 +958,7 @@ function statusTags(c) {
   if (c.attacking !== undefined) tags.push(["attacking", "attacking", "attacking" + (c.attacking ? " " + c.attacking : "")]);
   if (c.blockedBy) tags.push(["blocked", "blocked", "blocked by " + c.blockedBy.join(", ")]);
   if (c.blocking !== undefined) tags.push(["blocking", "blocking", "blocking " + c.blocking]);
+  if (c.ownedBy) tags.push(["owned", "Owned by " + c.ownedBy, "owned by " + c.ownedBy]);
   return tags;
 }
 
