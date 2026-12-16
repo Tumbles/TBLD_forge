@@ -201,6 +201,25 @@ public class TbldChoicePromptsTest extends AITest {
                 .filter(SpellAbility::isForetold).findFirst().orElseThrow(() -> new AssertionError("no foretold cast"));
         fromExile.setActivatingPlayer(me);
         AssertJUnit.assertEquals(2, forge.game.ability.AbilityUtils.calculateAmount(foretold, fromExile.getParam("CharmNum"), fromExile));
+        // Its chip names the same ability the engine offers when the card is clicked (Brett, 2026-12-16: the chip did nothing)
+        addCard("Forest", me);
+        addCard("Forest", me);
+        addCard("Forest", me);
+        final com.google.gson.JsonObject fj = new com.google.gson.JsonObject();
+        BrowserSeat.addCastCosts(fj, foretold, me.getId());
+        AssertJUnit.assertTrue("a foretold card has a cost chip: " + fj, fj.has("costs"));
+        final List<SpellAbilityView> offered = new ArrayList<>();
+        for (final SpellAbility sa : foretold.getAllPossibleAbilities(me, true)) {
+            offered.add(sa.getView());
+        }
+        // The engine makes a new copy of a Foretold cast each time it is asked, so the chip's id is not among them: the chip's
+        // cost finds it (the options are worded "<cost>: text")
+        final com.google.gson.JsonObject chip = fj.getAsJsonArray("costs").get(0).getAsJsonObject();
+        AssertJUnit.assertNull(BrowserSeat.clickedAbility(offered, chip.get("sa").getAsInt()));
+        final SpellAbilityView labelled = offered.get(0);
+        labelled.setDescription(chip.get("mana").getAsString() + ": " + labelled.getDescription());
+        AssertJUnit.assertSame(labelled, BrowserSeat.clickedAltCost(offered, chip.get("mana").getAsString()));
+        AssertJUnit.assertNull(BrowserSeat.clickedAltCost(offered, "{1}{W}"));
     }
 
     @Test

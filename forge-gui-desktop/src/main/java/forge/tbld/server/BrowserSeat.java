@@ -368,7 +368,10 @@ public final class BrowserSeat implements IRemote {
             // another of the card's abilities (Brett, 2026-12-16: Bestial Uprising's 3GG chip, unaffordable, foretold it for 2)
             final int preset = presetAbilityId;
             if (preset >= 0) {
-                final SpellAbilityView picked = clickedAbility(playable, preset);
+                SpellAbilityView picked = clickedAbility(playable, preset);
+                if (picked == null && !presetAltMana.isEmpty()) {
+                    picked = clickedAltCost(playable, presetAltMana);
+                }
                 if (picked != null || presetCast) {
                     presetAbilityId = -1;
                     return picked;
@@ -1532,6 +1535,7 @@ public final class BrowserSeat implements IRemote {
         final int id = msg.has("id") ? msg.get("id").getAsInt() : -1;
         presetAbilityId = -1;
         presetCast = false;
+        presetAltMana = "";
         if (controller instanceof PlayerControllerHuman pch) {
             pch.presetManaChoice(-1, (byte) 0);
         }
@@ -1574,6 +1578,7 @@ public final class BrowserSeat implements IRemote {
                 if (cv != null) {
                     presetAbilityId = msg.get("sa").getAsInt();
                     presetCast = true;
+                    presetAltMana = msg.has("altMana") ? msg.get("altMana").getAsString() : "";
                     controller.selectCard(cv, null, LEFT_CLICK);
                 }
             }
@@ -2420,6 +2425,19 @@ public final class BrowserSeat implements IRemote {
     private volatile int presetAbilityId = -1;
     /** The preset came from a cost chip: when that ability can't be played now, nothing is played (never another way to cast it). */
     private volatile boolean presetCast;
+    /** The cost of the alternative-cost chip clicked (Foretold, Flashback): the engine makes a new copy of such an ability each time it is asked, so its id never matches. */
+    private volatile String presetAltMana = "";
+
+    /** The playable alternative-cost ability whose cost is {@code mana} (its option text starts with the cost), or null. */
+    public static SpellAbilityView clickedAltCost(final List<SpellAbilityView> playable, final String mana) {
+        for (final SpellAbilityView sav : playable) {
+            final String d = sav.getDescription();
+            if (d != null && d.startsWith(mana + ": ")) {
+                return sav;
+            }
+        }
+        return null;
+    }
 
     /** A card in exile linked to a permanent ("exiled with" Lazav) says which: the client shows it small behind that permanent. */
     private static void addExiledWith(final JsonObject j, final Card host) {

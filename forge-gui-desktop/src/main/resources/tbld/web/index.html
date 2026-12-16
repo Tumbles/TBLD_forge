@@ -2449,7 +2449,7 @@ function costTip(costs, cardId, lands) {
     else if (c.sa != null) {
       row.classList.add("pick");
       row.title = c.ab ? "Use this ability" : "Cast this way";
-      row.onclick = e => { e.stopPropagation(); send({ t: "act", m: "castPick", id: cardId, sa: c.sa }); };
+      row.onclick = e => { e.stopPropagation(); send({ t: "act", m: "castPick", id: cardId, sa: c.sa, altMana: c.alt && !c.ab ? c.mana || "" : "" }); };
     }
     if (c.alt) row.append(el("div", "ct-note", c.alt));
     const toks = (c.mana || "").match(/\{[^}]+\}/g) || [];
@@ -2495,7 +2495,7 @@ function libraryEl(p) {
     pile.append(b);
   }
   if (top && p.library > 0) {
-    const t = cardEl(top, "pile", { noClick: true });
+    const t = cardEl(top, "libtop", { noClick: true });
     t.classList.add("top-known");
     t.style.pointerEvents = "auto";
     t.title = "Top of the library";
