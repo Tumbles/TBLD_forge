@@ -182,6 +182,10 @@ public class TbldChoicePromptsTest extends AITest {
         AssertJUnit.assertNull(BrowserSeat.clickedAbility(playable, normal.get("sa").getAsInt()));
         AssertJUnit.assertSame(foretellSa.getView(), BrowserSeat.clickedAbility(playable, foretellSa.getId()));
         // Once foretold, its owner sees its front in exile; the opponent sees a face-down card (Brett, 2026-12-16)
+        // From the hand: one mode, counted as the person chooses them (before the card moves to the stack)
+        final SpellAbility fromHand = uprising.getFirstSpellAbility();
+        fromHand.setActivatingPlayer(me);
+        AssertJUnit.assertEquals(1, forge.game.ability.AbilityUtils.calculateAmount(uprising, fromHand.getParam("CharmNum"), fromHand));
         foretellSa.setActivatingPlayer(me);
         foretellSa.resolve();
         final Card foretold = me.getCardsIn(ZoneType.Exile).getFirst();
@@ -191,6 +195,12 @@ public class TbldChoicePromptsTest extends AITest {
         final Player opp = game.getPlayers().get(0);
         AssertJUnit.assertFalse("the opponent doesn't", BrowserSeat.ownFaceDownInExile(foretold.getView(), opp.getView()));
         AssertJUnit.assertFalse("the opponent can't look at it", foretold.getView().canBeShownTo(opp.getView()));
+        // Cast from exile for its foretell cost: both modes may be chosen, counted the same way (Brett, 2026-12-16)
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN1, me, 3);
+        final SpellAbility fromExile = foretold.getAllPossibleAbilities(me, false).stream()
+                .filter(SpellAbility::isForetold).findFirst().orElseThrow(() -> new AssertionError("no foretold cast"));
+        fromExile.setActivatingPlayer(me);
+        AssertJUnit.assertEquals(2, forge.game.ability.AbilityUtils.calculateAmount(foretold, fromExile.getParam("CharmNum"), fromExile));
     }
 
     @Test

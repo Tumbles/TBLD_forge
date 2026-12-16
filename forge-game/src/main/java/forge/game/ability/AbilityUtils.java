@@ -2174,6 +2174,14 @@ public class AbilityUtils implements IHasForgeParams {
             boolean zonesMatch = c.getCastFrom() != null && c.getCastFrom().getZoneType() == ZoneType.smartValueOf(strZone)
                     && (!byYou || player.equals(c.getCastSA().getActivatingPlayer()))
                     && (!your || c.getCastFrom().getPlayer().equals(player));
+            // TBLD (Brett, 2026-12-16, foretold Bestial Uprising offered one mode): a person chooses a spell's modes before its
+            // card moves to the stack, so while that spell is being cast it counts as cast from the zone the card is in
+            if (ctb instanceof SpellAbility casting && casting.isSpell() && casting.getHostCard() == c && c.getZone() != null
+                    && !c.isInZone(ZoneType.Stack) && casting.getActivatingPlayer() != null) {
+                zonesMatch = c.getZone().getZoneType() == ZoneType.smartValueOf(strZone)
+                        && (!byYou || player.equals(casting.getActivatingPlayer()))
+                        && (!your || c.getZone().getPlayer().equals(player));
+            }
             return doXMath(calculateAmount(c, sq[zonesMatch ? 1 : 2], ctb), expr, c, ctb);
         }
 
