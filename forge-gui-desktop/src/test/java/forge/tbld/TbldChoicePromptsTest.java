@@ -21,6 +21,7 @@ import forge.gamemodes.match.input.InputPayManaOfCostPayment;
 import forge.player.PlayerControllerHuman;
 import forge.card.mana.ManaAtom;
 import forge.tbld.server.BrowserSeat;
+import forge.tbld.server.CardOptions;
 import org.testng.AssertJUnit;
 import org.testng.annotations.Test;
 
@@ -174,13 +175,15 @@ public class TbldChoicePromptsTest extends AITest {
         AssertJUnit.assertNotNull("foretell has its own chip: " + j, foretell);
         AssertJUnit.assertTrue("3GG can't be paid with two Forests: " + normal, normal.has("off"));
         AssertJUnit.assertFalse("foretell's 2 can be paid: " + foretell, foretell.has("off"));
-        // The engine can play only foretell now: the 3GG chip's ability is not among them, so nothing is played
-        final SpellAbility foretellSa = uprising.getAllPossibleAbilities(me, true).stream()
-                .filter(SpellAbility::isForetelling).findFirst().orElseThrow();
-        AssertJUnit.assertEquals(foretell.get("sa").getAsInt(), foretellSa.getId());
-        final List<SpellAbilityView> playable = List.of(foretellSa.getView());
-        AssertJUnit.assertNull(BrowserSeat.clickedAbility(playable, normal.get("sa").getAsInt()));
-        AssertJUnit.assertSame(foretellSa.getView(), BrowserSeat.clickedAbility(playable, foretellSa.getId()));
+        // Each chip names exactly its own way: the 3GG chip finds the 3GG spell, which can't be paid (a click does nothing)
+        final SpellAbility foretellSa = CardOptions.find(uprising, me, foretell.get("key").getAsString());
+        AssertJUnit.assertNotNull("the foretell chip finds foretelling", foretellSa);
+        AssertJUnit.assertTrue(foretellSa.isForetelling());
+        final SpellAbility normalSa = CardOptions.find(uprising, me, normal.get("key").getAsString());
+        AssertJUnit.assertNotNull("the 3GG chip finds the 3GG spell", normalSa);
+        AssertJUnit.assertTrue(normalSa.isSpell() && normalSa.getAlternativeCost() == null);
+        AssertJUnit.assertFalse(CardOptions.payable(normalSa, me));
+        AssertJUnit.assertNull("a chip the card doesn't offer finds nothing", CardOptions.find(uprising, me, "nope"));
         // Once foretold, its owner sees its front in exile; the opponent sees a face-down card (Brett, 2026-12-16)
         // From the hand: one mode, counted as the person chooses them (before the card moves to the stack)
         final SpellAbility fromHand = uprising.getFirstSpellAbility();
@@ -201,25 +204,82 @@ public class TbldChoicePromptsTest extends AITest {
                 .filter(SpellAbility::isForetold).findFirst().orElseThrow(() -> new AssertionError("no foretold cast"));
         fromExile.setActivatingPlayer(me);
         AssertJUnit.assertEquals(2, forge.game.ability.AbilityUtils.calculateAmount(foretold, fromExile.getParam("CharmNum"), fromExile));
-        // Its chip names the same ability the engine offers when the card is clicked (Brett, 2026-12-16: the chip did nothing)
-        addCard("Forest", me);
-        addCard("Forest", me);
-        addCard("Forest", me);
+        // Its chip finds the foretold cast (Brett, 2026-12-16: the chip did nothing). The engine makes that cast afresh, with a
+        // new id, every time it is asked; the chip's key names it all the same.
+        for (int i = 0; i < 6; i++) {
+            addCard("Forest", me);
+        }
         final com.google.gson.JsonObject fj = new com.google.gson.JsonObject();
         BrowserSeat.addCastCosts(fj, foretold, me.getId());
-        AssertJUnit.assertTrue("a foretold card has a cost chip: " + fj, fj.has("costs"));
-        final List<SpellAbilityView> offered = new ArrayList<>();
-        for (final SpellAbility sa : foretold.getAllPossibleAbilities(me, true)) {
-            offered.add(sa.getView());
+        final com.google.gson.JsonObject chip = onlyChip(fj, "Foretold");
+        AssertJUnit.assertFalse("6GG can be paid with eight Forests: " + chip, chip.has("off"));
+        final SpellAbility first = CardOptions.find(foretold, me, chip.get("key").getAsString());
+        final SpellAbility again = CardOptions.find(foretold, me, chip.get("key").getAsString());
+        AssertJUnit.assertNotNull("the foretold chip finds the foretold cast", first);
+        AssertJUnit.assertTrue(first.isForetold());
+        AssertJUnit.assertTrue("a new copy each time", first != again && first.getId() != again.getId());
+        AssertJUnit.assertTrue(CardOptions.payable(first, me));
+    }
+
+    /** The only chip with this label (its "alt"), failing the test if there is none or several. */
+    private static com.google.gson.JsonObject onlyChip(final com.google.gson.JsonObject j, final String label) {
+        com.google.gson.JsonObject found = null;
+        for (final com.google.gson.JsonElement e : j.has("costs") ? j.getAsJsonArray("costs") : new com.google.gson.JsonArray()) {
+            final com.google.gson.JsonObject o = e.getAsJsonObject();
+            if (o.has("alt") && o.get("alt").getAsString().startsWith(label)) {
+                AssertJUnit.assertNull("two " + label + " chips: " + j, found);
+                found = o;
+            }
         }
-        // The engine makes a new copy of a Foretold cast each time it is asked, so the chip's id is not among them: the chip's
-        // cost finds it (the options are worded "<cost>: text")
-        final com.google.gson.JsonObject chip = fj.getAsJsonArray("costs").get(0).getAsJsonObject();
-        AssertJUnit.assertNull(BrowserSeat.clickedAbility(offered, chip.get("sa").getAsInt()));
-        final SpellAbilityView labelled = offered.get(0);
-        labelled.setDescription(chip.get("mana").getAsString() + ": " + labelled.getDescription());
-        AssertJUnit.assertSame(labelled, BrowserSeat.clickedAltCost(offered, chip.get("mana").getAsString()));
-        AssertJUnit.assertNull(BrowserSeat.clickedAltCost(offered, "{1}{W}"));
+        AssertJUnit.assertNotNull("no " + label + " chip: " + j, found);
+        return found;
+    }
+
+    /**
+     * Every button on a card names its option by a key made from what the option is, never by an engine id (Brett, 2026-12-16:
+     * "take abilities like cycling into account"): cycling from the hand, flashback from the graveyard (made afresh each time,
+     * like foretold), a land's mana symbols. The key is the same when the engine is asked again and differs between options.
+     */
+    @Test
+    public void buttonsOnCardsFindTheirOption() {
+        final Game game = initAndCreateGame();
+        final Player me = game.getPlayers().get(1);
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN1, me);
+        for (int i = 0; i < 9; i++) {
+            addCard("Forest", me);
+        }
+        // Cycling from the hand, beside the card's own cost
+        final Card banners = addCardToZone("Banners Raised", me, ZoneType.Hand);
+        addCard("Mountain", me);
+        final com.google.gson.JsonObject bj = new com.google.gson.JsonObject();
+        BrowserSeat.addCastCosts(bj, banners, me.getId());
+        final com.google.gson.JsonObject cycling = onlyChip(bj, "Cycling");
+        final SpellAbility cycle = CardOptions.find(banners, me, cycling.get("key").getAsString());
+        AssertJUnit.assertNotNull("the cycling chip finds cycling", cycle);
+        AssertJUnit.assertTrue("cycling: " + cycle, cycle.isCycling());
+        com.google.gson.JsonObject cast = null;
+        for (final com.google.gson.JsonElement e : bj.getAsJsonArray("costs")) {
+            if (!e.getAsJsonObject().has("alt")) {
+                cast = e.getAsJsonObject();
+            }
+        }
+        AssertJUnit.assertNotNull("the R chip: " + bj, cast);
+        AssertJUnit.assertFalse("cycling and casting have different keys", cast.get("key").getAsString().equals(cycling.get("key").getAsString()));
+        AssertJUnit.assertTrue(CardOptions.find(banners, me, cast.get("key").getAsString()).isSpell());
+        // Flashback from the graveyard: a new copy each time the engine is asked, the same key
+        final Card renaissance = addCardToZone("Creeping Renaissance", me, ZoneType.Graveyard);
+        final com.google.gson.JsonObject rj = new com.google.gson.JsonObject();
+        BrowserSeat.addCastCosts(rj, renaissance, me.getId());
+        final String flashback = onlyChip(rj, "Flashback").get("key").getAsString();
+        final SpellAbility fb1 = CardOptions.find(renaissance, me, flashback);
+        final SpellAbility fb2 = CardOptions.find(renaissance, me, flashback);
+        AssertJUnit.assertNotNull("the flashback chip finds flashback", fb1);
+        AssertJUnit.assertTrue(fb1.isFlashback() && fb2.isFlashback() && fb1.getId() != fb2.getId());
+        AssertJUnit.assertEquals(flashback, CardOptions.key(fb2));
+        // A land's mana symbol: its mana ability
+        final Card forest = me.getCardsIn(ZoneType.Battlefield).stream().filter(c -> c.getName().equals("Forest")).findFirst().orElseThrow();
+        final SpellAbility tap = forest.getManaAbilities().getFirst();
+        AssertJUnit.assertSame(tap, CardOptions.find(forest, me, CardOptions.key(tap)));
     }
 
     @Test

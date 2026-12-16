@@ -217,7 +217,7 @@ public class TbldOnlineMatchTest extends AITest {
 
     private static final String PINES = "[{\"name\":\"Elder Pines\",\"count\":40}]";
 
-    /** The first {"sa", "c"} mana option the board offers on a permanent (the colour symbols on the card), or null. */
+    /** The first {"key", "c"} mana option the board offers on a permanent (the colour symbols on the card), or null. */
     private static JsonObject manaOption(final com.google.gson.JsonElement e, final String color) {
         if (e.isJsonObject()) {
             final JsonObject o = e.getAsJsonObject();
@@ -269,11 +269,15 @@ public class TbldOnlineMatchTest extends AITest {
             o.addProperty("t", "act");
             o.addProperty("m", "manaPick");
             o.addProperty("id", opt.get("card").getAsInt());
-            o.addProperty("sa", opt.get("sa").getAsInt());
+            o.addProperty("key", opt.get("key").getAsString());
             o.addProperty("c", "U");
-            bot.sendMessage(o);
+            // A click counts only while the bot has a prompt open (the bot passes within a moment, and on the AI's turn it has
+            // none): send it until one lands
             AssertJUnit.assertTrue("no blue mana in the pool\n" + bot.summary() + "\n" + bot.prompt,
-                    waitFor(() -> bot.state.toString().contains("\"mana\":{\"U\":1}"), 20));
+                    waitFor(() -> {
+                        bot.sendMessage(o);
+                        return bot.state.toString().contains("\"mana\":{\"U\":1}");
+                    }, 30));
             bot.concede();
         } finally {
             if (p1 != null) {

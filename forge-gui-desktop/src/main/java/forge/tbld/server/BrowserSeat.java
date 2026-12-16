@@ -364,19 +364,6 @@ public final class BrowserSeat implements IRemote {
                     playable.add(sav);
                 }
             }
-            // A clicked cost chip or colour symbol plays exactly that ability, or nothing when it can't be played now; never
-            // another of the card's abilities (Brett, 2026-12-16: Bestial Uprising's 3GG chip, unaffordable, foretold it for 2)
-            final int preset = presetAbilityId;
-            if (preset >= 0) {
-                SpellAbilityView picked = clickedAbility(playable, preset);
-                if (picked == null && !presetAltMana.isEmpty()) {
-                    picked = clickedAltCost(playable, presetAltMana);
-                }
-                if (picked != null || presetCast) {
-                    presetAbilityId = -1;
-                    return picked;
-                }
-            }
             if (playable.size() == 1) {
                 return playable.get(0);
             }
@@ -417,17 +404,6 @@ public final class BrowserSeat implements IRemote {
                     }
                 }
                 return new ArrayList<>();
-            }
-        }
-        if (presetAbilityId >= 0 && g.getMethod() == ProtocolMethod.getChoices) {
-            // "Choose a mana ability" while paying: the one whose colour symbol was clicked
-            for (final Object o : asList(g.getObjects()[3])) {
-                if (o instanceof SpellAbilityView sav && sav.getId() == presetAbilityId) {
-                    presetAbilityId = -1;
-                    final List<Object> answer = new ArrayList<>();
-                    answer.add(sav);
-                    return answer;
-                }
             }
         }
         if (g.getMethod() == ProtocolMethod.getChoices && g.getObjects().length > 3 && Integer.valueOf(1).equals(g.getObjects()[2])) {
@@ -1533,9 +1509,6 @@ public final class BrowserSeat implements IRemote {
         }
         final String m = msg.get("m").getAsString();
         final int id = msg.has("id") ? msg.get("id").getAsInt() : -1;
-        presetAbilityId = -1;
-        presetCast = false;
-        presetAltMana = "";
         if (controller instanceof PlayerControllerHuman pch) {
             pch.presetManaChoice(-1, (byte) 0);
         }
@@ -1562,24 +1535,16 @@ public final class BrowserSeat implements IRemote {
             }
             case "mana" -> controller.useMana((byte) id);
             case "manaPick" -> {
-                // A colour symbol on a permanent: activate that mana ability and make its colour choice in one click
-                final CardView cv = visibleCards.get(id);
-                if (cv != null) {
-                    presetAbilityId = msg.get("sa").getAsInt();
-                    if (controller instanceof PlayerControllerHuman pch) {
-                        pch.presetManaChoice(id, MagicColor.fromName(msg.get("c").getAsString()));
-                    }
-                    controller.selectCard(cv, null, LEFT_CLICK);
+                // A colour symbol on a permanent: that mana ability, its colour chosen by the click
+                if (controller instanceof PlayerControllerHuman pch && visibleCards.containsKey(id) && msg.has("c")) {
+                    pch.presetManaChoice(id, MagicColor.fromName(msg.get("c").getAsString()));
+                    useOption(pch, id, msg);
                 }
             }
             case "castPick" -> {
-                // A cost or land marker on a card in hand (or graveyard, exile): play exactly that ability, without the choice popup
-                final CardView cv = visibleCards.get(id);
-                if (cv != null) {
-                    presetAbilityId = msg.get("sa").getAsInt();
-                    presetCast = true;
-                    presetAltMana = msg.has("altMana") ? msg.get("altMana").getAsString() : "";
-                    controller.selectCard(cv, null, LEFT_CLICK);
+                // A button on a card: a way to cast it, its land face, an ability (cycling, the "Ability" button)
+                if (controller instanceof PlayerControllerHuman pch && visibleCards.containsKey(id)) {
+                    useOption(pch, id, msg);
                 }
             }
             case "yieldAll" -> {
@@ -1688,6 +1653,13 @@ public final class BrowserSeat implements IRemote {
             final JsonObject j = new JsonObject();
             j.addProperty("sa", sa.getId());
             j.addProperty("text", sa.getDescription());
+            // What it is, as the buttons on cards name it (the ability list highlights the one the "Ability" button uses)
+            if (getController() instanceof PlayerControllerHuman pch) {
+                final SpellAbility ability = pch.getSpellForView(sa);
+                if (ability != null) {
+                    j.addProperty("key", CardOptions.key(ability));
+                }
+            }
             return j;
         }
         if (o instanceof StackItemView si) {
@@ -2219,7 +2191,7 @@ public final class BrowserSeat implements IRemote {
                 final SpellAbility last = pch.getLastActivatedAbility(card);
                 if (last != null && last.canPlay()) {
                     final JsonObject o = new JsonObject();
-                    o.addProperty("sa", last.getId());
+                    o.addProperty("key", CardOptions.key(last));
                     o.addProperty("text", last.getDescription());
                     facts.add("lastAb", o);
                 }
@@ -2277,7 +2249,7 @@ public final class BrowserSeat implements IRemote {
         for (int k = 0; k < colors.length; k++) {
             if (best[k] != null) {
                 final JsonObject o = new JsonObject();
-                o.addProperty("sa", best[k].getId());
+                o.addProperty("key", CardOptions.key(best[k]));
                 o.addProperty("c", colors[k]);
                 o.addProperty("cost", best[k].getPayCosts() == null ? "" : best[k].getPayCosts().toSimpleString());
                 opts.add(o);
@@ -2311,7 +2283,7 @@ public final class BrowserSeat implements IRemote {
                 } else if (sa.isLandAbility()) {
                     // A land face that can be played now: a marker on the card plays it with one click
                     final JsonObject l = new JsonObject();
-                    l.addProperty("sa", sa.getId());
+                    l.addProperty("key", CardOptions.key(sa));
                     l.addProperty("name", sa.getCardState() != null ? sa.getCardState().getName() : card.getName());
                     lands.add(l);
                 }
@@ -2369,7 +2341,7 @@ public final class BrowserSeat implements IRemote {
                     continue;
                 }
                 final JsonObject o = new JsonObject();
-                o.addProperty("sa", sa.getId());
+                o.addProperty("key", CardOptions.key(sa));
                 o.addProperty("mana", mana);
                 if (!label.isEmpty()) {
                     o.addProperty("alt", label);
@@ -2377,8 +2349,7 @@ public final class BrowserSeat implements IRemote {
                 if (ability) {
                     o.addProperty("ab", true);
                 }
-                if (sa.getPayCosts().hasManaCost()
-                        && !forge.ai.ComputerUtilMana.canPayManaCost(sa, card.getOwner(), 0, false)) {
+                if (!CardOptions.payable(sa, card.getOwner())) {
                     o.addProperty("off", true); // can't be paid now: dimmed, and a click on it does nothing
                 }
                 if (extra.length() > 0) {
@@ -2398,14 +2369,29 @@ public final class BrowserSeat implements IRemote {
         }
     }
 
-    /** The ability a cost chip names among those the engine says can be played now, or null when it isn't one of them. */
-    public static SpellAbilityView clickedAbility(final List<SpellAbilityView> playable, final int saId) {
-        for (final SpellAbilityView sav : playable) {
-            if (sav.getId() == saId) {
-                return sav;
-            }
+    /**
+     * A button on a card was clicked: it plays exactly the option it names ({@link CardOptions#key}), or nothing when the card
+     * doesn't offer it now or its mana can't be paid; never another way to use the card (Brett, 2026-12-16: Bestial Uprising's
+     * unaffordable 3GG button foretold it instead). Spells and abilities need the priority prompt; a mana ability can also be
+     * used while paying.
+     */
+    private void useOption(final PlayerControllerHuman pch, final int cardId, final JsonObject msg) {
+        final forge.game.Game game = pch.getGame();
+        if (game == null || !msg.has("key")) {
+            return;
         }
-        return null;
+        final forge.game.player.Player me = pch.getPlayer();
+        final SpellAbility sa = CardOptions.find(game.findById(cardId), me, msg.get("key").getAsString());
+        if (sa == null) {
+                return;
+        }
+        final forge.gamemodes.match.input.Input input = openInput();
+        final boolean now = input instanceof forge.gamemodes.match.input.InputPassPriority
+                ? sa.isManaAbility() || CardOptions.payable(sa, me)
+                : input instanceof forge.gamemodes.match.input.InputPayMana && sa.isManaAbility();
+        if (now) {
+            pch.getInputProxy().selectAbility(sa);
+        }
     }
 
     /** What an ability used from hand, graveyard or exile is called on its cost chip: its keyword (Cycling), else the word before the dash in its text (Channel). */
@@ -2421,23 +2407,6 @@ public final class BrowserSeat implements IRemote {
         return "Ability";
     }
 
-    /** The mana ability the player clicked on a card's colour symbol, until their next action (-1: none). */
-    private volatile int presetAbilityId = -1;
-    /** The preset came from a cost chip: when that ability can't be played now, nothing is played (never another way to cast it). */
-    private volatile boolean presetCast;
-    /** The cost of the alternative-cost chip clicked (Foretold, Flashback): the engine makes a new copy of such an ability each time it is asked, so its id never matches. */
-    private volatile String presetAltMana = "";
-
-    /** The playable alternative-cost ability whose cost is {@code mana} (its option text starts with the cost), or null. */
-    public static SpellAbilityView clickedAltCost(final List<SpellAbilityView> playable, final String mana) {
-        for (final SpellAbilityView sav : playable) {
-            final String d = sav.getDescription();
-            if (d != null && d.startsWith(mana + ": ")) {
-                return sav;
-            }
-        }
-        return null;
-    }
 
     /** A card in exile linked to a permanent ("exiled with" Lazav) says which: the client shows it small behind that permanent. */
     private static void addExiledWith(final JsonObject j, final Card host) {

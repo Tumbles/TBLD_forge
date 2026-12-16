@@ -231,6 +231,16 @@ public abstract class SpellAbility extends CardTraitBase implements ISpellAbilit
     public final int getId() {
         return id;
     }
+
+    /**
+     * TBLD: the ability this one was made from. Ways to cast a card that the engine works out when asked (flashback, foretold,
+     * escape, "you may cast it from exile" ...) are new copies with new ids every time; they all keep the ability they were
+     * copied from here (clone() copies this field), so a person's choice of one of them can be found again.
+     */
+    private SpellAbility optionOrigin = this;
+    public final SpellAbility getOptionOrigin() {
+        return optionOrigin;
+    }
     private static final int CLASS_HASH = SpellAbility.class.hashCode();
     @Override
     public int hashCode() {

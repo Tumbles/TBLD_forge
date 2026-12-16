@@ -259,18 +259,16 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         }
         final SpellAbilityView resultView = getGui().getAbilityToPlay(CardView.get(hostCard),
                 Lists.newArrayList(spellViewCache.keySet()), triggerEvent);
-        final SpellAbility chosen = resultView == null ? null : spellViewCache.get(resultView);
-        // TBLD (Brett, 2026-12-15): the last activated ability of a permanent that is not a mana ability, for the web client's
-        // "Ability" hover button and the highlight in the ability list. Keyed by the card's id and its timestamp, so a card that
-        // changed zones starts afresh.
-        if (chosen != null && !chosen.isManaAbility() && chosen.isActivatedAbility() && !chosen.isSpell() && !chosen.isLandAbility()
-                && hostCard.isInZone(ZoneType.Battlefield)) {
-            lastActivated.put(hostCard.getId(), new long[] { hostCard.getGameTimestamp(), chosen.getId() });
-        }
-        return chosen;
+        return resultView == null ? null : spellViewCache.get(resultView);
     }
 
     /** TBLD: the non-mana ability last activated from this permanent by this player, or null if none (or it left and came back). */
+    /** TBLD: the ability behind an option of the "which ability?" question now open, or null. */
+    public SpellAbility getSpellForView(final SpellAbilityView view) {
+        final Map<SpellAbilityView, SpellAbility> cache = spellViewCache;
+        return cache == null ? null : cache.get(view);
+    }
+
     public SpellAbility getLastActivatedAbility(final Card card) {
         final long[] last = lastActivated.get(card.getId());
         if (last == null || last[0] != card.getGameTimestamp()) {
@@ -2186,6 +2184,14 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
 
     @Override
     public boolean playChosenSpellAbility(final SpellAbility chosenSa) {
+        // TBLD (Brett, 2026-12-15): the last activated ability of a permanent that is not a mana ability, for the web client's
+        // "Ability" hover button and the highlight in the ability list. Keyed by the card's id and its timestamp, so a card that
+        // changed zones starts afresh. Recorded here, where every ability a person chose is played, however they chose it.
+        final Card host = chosenSa.getHostCard();
+        if (!chosenSa.isManaAbility() && chosenSa.isActivatedAbility() && !chosenSa.isSpell() && !chosenSa.isLandAbility()
+                && host != null && host.isInZone(ZoneType.Battlefield)) {
+            lastActivated.put(host.getId(), new long[] { host.getGameTimestamp(), chosenSa.getOptionOrigin().getId() });
+        }
         // what targeting marks as chosen stays marked until the cost is paid or the cast is cancelled
         keepTargetsMarked = true;
         final int stackSize = getGame().getStack().size();

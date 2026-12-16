@@ -111,7 +111,7 @@
   .libpile .layer:nth-child(1) { left: 0; top: 4px; transform: rotate(-4deg); }
   .libpile .layer:nth-child(2) { left: 3px; top: 2px; transform: rotate(0deg); }
   .libpile .layer:nth-child(3) { left: 6px; top: 0; transform: rotate(4deg); }
-  .libpile .top-known { left: 6px; top: 0; transform: rotate(4deg); box-shadow: 0 0 0 1px rgba(63, 210, 192, .7), 0 1px 4px rgba(0, 0, 0, .7); }
+  .libpile .top-known { pointer-events: auto; left: 6px; top: 0; transform: rotate(4deg); box-shadow: 0 0 0 1px rgba(63, 210, 192, .7), 0 1px 4px rgba(0, 0, 0, .7); }
   .piles { display: flex; gap: 8px; }
   .pile { --ch: var(--pile-h); position: relative; width: calc(var(--pile-h) * .716); height: var(--pile-h); border-radius: 4px;
     border: 1px dashed #3c4252; cursor: pointer; }
@@ -970,7 +970,10 @@ const cardCache = new Map();
 
 /**
  * One card. {@code ctx} names where it is shown ("bf", "hand", "pile", "chosen", "stack", "focus");
- * cards are clickable unless {@code noClick}.
+ * cards are clickable unless {@code noClick}. {@code cls} (classes) and {@code title} dress it for where it is shown.
+ * The element is cached by ctx and id and handed out again while the card looks the same, so callers never change it
+ * themselves: what a caller wants on it goes through {@code extra}, which is part of the cache key. (A library's top card,
+ * changed by its caller, kept "Top of the library" and its hover after it went to the graveyard; Brett, 2026-12-16.)
  */
 function cardEl(c, ctx, extra = {}) {
   const chosen = chosenCardIds().has(c.id);
@@ -986,14 +989,15 @@ function cardEl(c, ctx, extra = {}) {
   const heldLit = (c.exiledCards || []).map(x => sel.has(x.id));
   const combatPick = selectable && ctx === "bf" && /^COMBAT_DECLARE_(ATTACKERS|BLOCKERS)$/.test((state && state.phaseId) || "")
     && /declare|attack|block/i.test((document.getElementById("prompt") || {}).textContent || "");
-  const key = JSON.stringify([c, chosen, selectable, extra.noClick || false, manaNow, abilNow, heldLit, word, combatPick]);
+  const key = JSON.stringify([c, chosen, selectable, extra.noClick || false, extra.cls || "", extra.title || "", manaNow, abilNow, heldLit, word, combatPick]);
   const cacheKey = ctx + ":" + c.id;
   const cached = ctx ? cardCache.get(cacheKey) : null;
   if (cached && cached.key === key) return cached.el;
 
-  const d = el("div", "card");
+  const d = el("div", "card" + (extra.cls ? " " + extra.cls : ""));
   d.dataset.id = c.id;
-  if (ctx === "bf") { if (c.lastAb) lastAbById.set(c.id, c.lastAb.sa); else lastAbById.delete(c.id); }
+  if (extra.title) d.title = extra.title;
+  if (ctx === "bf") { if (c.lastAb) lastAbById.set(c.id, c.lastAb.key); else lastAbById.delete(c.id); }
   d._card = c;
   if (c.hidden) {
     d.classList.add("back");
@@ -1068,7 +1072,7 @@ function cardEl(c, ctx, extra = {}) {
       b.title = "Tap for " + o.c + (extra ? " (" + o.cost + ")" : "");
       // The used card lets the pointer through at once, so the next card of a stack shows its symbols without waiting for the
       // server (Brett, 2026-12-12: clicking through a stack of lands had a delay after each click)
-      b.onclick = e => { e.stopPropagation(); manaSpent(d); send({ t: "act", m: "manaPick", id: c.id, sa: o.sa, c: o.c }); };
+      b.onclick = e => { e.stopPropagation(); manaSpent(d); send({ t: "act", m: "manaPick", id: c.id, key: o.key, c: o.c }); };
       mp.append(b);
     }
     if (abilNow) {
@@ -1083,7 +1087,7 @@ function cardEl(c, ctx, extra = {}) {
           queueDialog({ kind: "message", title: "One time info popup:", text: "The 'Ability' button you just selected reactivates the last non-mana ability of that particular permanent you activated previously." });
           return;
         }
-        manaSpent(d); send({ t: "act", m: "castPick", id: c.id, sa: c.lastAb.sa });
+        manaSpent(d); send({ t: "act", m: "castPick", id: c.id, key: c.lastAb.key });
       };
       // Its own place near the top of the card, whether or not there are mana symbols
       const aw = el("div", "ability-wrap");
@@ -2088,7 +2092,7 @@ function renderHalf(sec, p, mine, attachments) {
     const atts = attachments.get(c.id);
     if (!atts) return cardEl(c, "bf");
     const g = el("div", "attach-group");
-    for (const a of atts) { const x = cardEl(a, "bf"); x.classList.add("attached"); g.append(x); }
+    for (const a of atts) g.append(cardEl(a, "bf", { cls: "attached" }));
     g.append(cardEl(c, "bf"));
     return g;
   };
@@ -2440,7 +2444,7 @@ function costTip(costs, cardId, lands) {
   for (const l of lands) {
     const row = el("div", "ct-row pick lab");
     row.title = "Play " + l.name + " as a land";
-    row.onclick = e => { e.stopPropagation(); send({ t: "act", m: "castPick", id: cardId, sa: l.sa }); };
+    row.onclick = e => { e.stopPropagation(); send({ t: "act", m: "castPick", id: cardId, key: l.key }); };
     row.insertAdjacentHTML("beforeend", '<svg class="ct-land" viewBox="0 0 16 16"><path d="M0 14L5.5 3l3 6 2-3L16 14z"/></svg>');
     row.append(el("div", "ct-note", lands.length > 1 ? "Land: " + l.name : "Land"));
     tip.append(row);
@@ -2450,10 +2454,10 @@ function costTip(costs, cardId, lands) {
     if (c.alt) row.classList.add("lab");
     // A cost that can't be paid now is dimmed; a click on it does nothing (never the card's other way to be cast, Brett 2026-12-16)
     if (c.off) { row.classList.add("off", "pick"); row.title = "Can't be paid now"; row.onclick = e => e.stopPropagation(); }
-    else if (c.sa != null) {
+    else if (c.key != null) {
       row.classList.add("pick");
       row.title = c.ab ? "Use this ability" : "Cast this way";
-      row.onclick = e => { e.stopPropagation(); send({ t: "act", m: "castPick", id: cardId, sa: c.sa, altMana: c.alt && !c.ab ? c.mana || "" : "" }); };
+      row.onclick = e => { e.stopPropagation(); send({ t: "act", m: "castPick", id: cardId, key: c.key }); };
     }
     if (c.alt) row.append(el("div", "ct-note", c.alt));
     const toks = (c.mana || "").match(/\{[^}]+\}/g) || [];
@@ -2494,16 +2498,10 @@ function libraryEl(p) {
   const layers = Math.min(3, p.library);
   const top = p.libraryTop;
   for (let i = 0; i < layers - (top ? 1 : 0); i++) {
-    const b = cardEl({ id: "libback" + p.id + "-" + i, hidden: true }, "back", { noClick: true });
-    b.classList.add("layer");
-    pile.append(b);
+    pile.append(cardEl({ id: "libback" + p.id + "-" + i, hidden: true }, "back", { noClick: true, cls: "layer" }));
   }
   if (top && p.library > 0) {
-    const t = cardEl(top, "libtop", { noClick: true });
-    t.classList.add("top-known");
-    t.style.pointerEvents = "auto";
-    t.title = "Top of the library";
-    pile.append(t);
+    pile.append(cardEl(top, "libtop", { noClick: true, cls: "top-known", title: "Top of the library" }));
   }
   return pile;
 }
@@ -3018,7 +3016,7 @@ function showDialog() {
       (a[1] || []).forEach((o, i) => {
         const b = el("button", "btn opt"); b.append(...richText(label(o))); b.dataset.index = i;
         b.onclick = () => answer(i);
-        if (lastSa !== undefined && o && o.sa === lastSa) b.classList.add("primary");
+        if (lastSa !== undefined && o && o.key === lastSa) b.classList.add("primary");
         list.append(b);
       });
       body.append(list);
