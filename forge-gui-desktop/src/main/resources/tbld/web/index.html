@@ -1528,7 +1528,7 @@ function handle(msg) {
   }
   if (msg.t === "cancelled") { stayClosed = true; notice("This match was cancelled.", ...backLink()); return; }
   if (msg.t === "clock") { clocks = msg; renderClocks(); return; }
-  if (msg.t === "elapsed") { elapsed = { ms: msg.ms, at: Date.now(), running: msg.running }; renderElapsed(); return; }
+  if (msg.t === "elapsed") { elapsed = { mine: msg.mine, opp: msg.opp, at: Date.now(), running: msg.running }; renderElapsed(); return; }
   if (msg.t === "ready") { showReady(msg); return; }
   if (msg.t === "ready_over") { closePrematch(); return; }
   if (msg.t === "sideboard") { showSideboard(msg); return; }
@@ -2383,9 +2383,10 @@ function renderPbar(bar, p, mine) {
   who.title = "Select " + p.name;
   who.onclick = () => act("player", p.id);
   who.append(avatarEl(p), el("div", "pname", p.name), el("div", "life" + (p.life <= 5 ? " low" : ""), String(p.life)));
-  if (online && !online.clock && mine) {
+  if (online && !online.clock) {
     const up = el("div", "clock elapsed");
-    up.title = "Time played in this match";
+    up.dataset.side = mine ? "mine" : "opp";
+    up.title = (mine ? "Your" : "Your opponent's") + " time spent deciding in this match";
     who.append(up);
     paintElapsed(up);
   }
@@ -3838,7 +3839,8 @@ function clockText(ms) {
 
 function paintElapsed(c) {
   if (!elapsed) { c.textContent = ""; return; }
-  const ms = elapsed.ms + (elapsed.running ? Date.now() - elapsed.at : 0);
+  const ms = elapsed[c.dataset.side] + (elapsed.running === c.dataset.side ? Date.now() - elapsed.at : 0);
+  c.classList.toggle("running", elapsed.running === c.dataset.side);
   const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
   c.textContent = (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s % 60).padStart(2, "0");
 }

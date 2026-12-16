@@ -206,6 +206,11 @@ public class TbldOnlineMatchTest extends AITest {
                     game.getAsJsonArray("log").toString().contains("Wolf"));
             AssertJUnit.assertNotNull(sink.of("AI", "match_ended").get("winnerSeat"));
             AssertJUnit.assertTrue("errors: " + p1.errors, p1.errors.isEmpty());
+            // No clock: both players get a count-up timer, and the AI's runs while it thinks (Brett, 2026-12-16)
+            final JsonObject up = p1.matchMessages.stream().filter(m -> "elapsed".equals(m.get("t").getAsString()))
+                    .reduce((x, y) -> y).orElse(null);
+            AssertJUnit.assertNotNull("no elapsed message", up);
+            AssertJUnit.assertTrue("the AI's time never counted: " + up, up.get("opp").getAsLong() > 0);
         } finally {
             if (p1 != null) {
                 p1.close();

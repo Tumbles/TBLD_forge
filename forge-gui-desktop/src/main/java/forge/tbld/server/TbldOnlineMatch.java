@@ -176,8 +176,12 @@ public final class TbldOnlineMatch {
     private long overAt;
     private long lastTick;
     private long lastClockSent;
-    /** Time played so far in a match with no clock, shown counting up (Brett, 2026-12-16). */
-    private long playedMillis;
+    /**
+     * Each seat's time spent deciding so far in a match with no clock, shown counting up with the same running rule as
+     * the chess clock (Brett, 2026-12-16).
+     */
+    private final long[] playedMillis;
+    private int lastElapsedRunning = -2;
     private long lastElapsedSent;
     private int lastRunning = -2;
     /** The last game's result as sent to the browsers, sent again to one that reconnects before the next game. */
@@ -212,6 +216,7 @@ public final class TbldOnlineMatch {
         }
         this.everConnected = new boolean[n];
         this.clockLeft = new long[n];
+        this.playedMillis = new long[n];
         Arrays.fill(clockLeft, clockMillis);
         this.wins = new int[n];
         this.concessionPending = new boolean[n];
@@ -424,7 +429,7 @@ public final class TbldOnlineMatch {
         if (clockMillis > 0) {
             write(ch, clocks(i, lastRunning));
         } else {
-            write(ch, elapsedMessage());
+            write(ch, elapsedMessage(i, lastElapsedRunning));
         }
         if (readyMillis > 0 && !started) {
             broadcast(readyMessage());
@@ -1032,12 +1037,29 @@ public final class TbldOnlineMatch {
             return;
         }
         if (clockMillis == 0 && gameRunning && forcedLoser < 0) {
-            playedMillis += dt;
-            if (now - lastElapsedSent >= 1000) {
-                lastElapsedSent = now;
-                final JsonObject e = elapsedMessage();
+            int running = -1;
+            boolean humanDeciding = false;
+            for (int i = 0; i < seats.size(); i++) {
+                if (!players.get(i).ai() && seats.get(i).isDeciding()) {
+                    humanDeciding = true;
+                    running = i;
+                    playedMillis[i] += dt;
+                }
+            }
+            if (!humanDeciding) {
+                // The engine waits for nobody on the browser, so the AI is the one thinking
                 for (int i = 0; i < seats.size(); i++) {
-                    write(channels.get(i), e);
+                    if (players.get(i).ai()) {
+                        running = i;
+                        playedMillis[i] += dt;
+                    }
+                }
+            }
+            if (running != lastElapsedRunning || now - lastElapsedSent >= 1000) {
+                lastElapsedRunning = running;
+                lastElapsedSent = now;
+                for (int i = 0; i < seats.size(); i++) {
+                    write(channels.get(i), elapsedMessage(i, running));
                 }
             }
         }
@@ -1067,10 +1089,11 @@ public final class TbldOnlineMatch {
         }
     }
 
-    private JsonObject elapsedMessage() {
+    private JsonObject elapsedMessage(final int seatIndex, final int running) {
         final JsonObject o = message("elapsed");
-        o.addProperty("ms", playedMillis);
-        o.addProperty("running", gameRunning);
+        o.addProperty("mine", playedMillis[seatIndex]);
+        o.addProperty("opp", playedMillis[other(seatIndex)]);
+        o.addProperty("running", running < 0 ? null : running == seatIndex ? "mine" : "opp");
         return o;
     }
 
@@ -1252,21 +1275,23 @@ public final class TbldOnlineMatch {
         o.addProperty("started", started);
         o.addProperty("game", game);
         o.addProperty("gameRunning", gameRunning);
-        o.addProperty("playedMillis", playedMillis);
         o.addProperty("over", over);
         o.addProperty("previousLoser", previousLoser);
         o.addProperty("matchLoser", matchLoser);
         o.addProperty("matchLoseReason", matchLoseReason);
         final JsonArray w = new JsonArray();
         final JsonArray cl = new JsonArray();
+        final JsonArray pl = new JsonArray();
         final JsonArray ec = new JsonArray();
         for (int i = 0; i < players.size(); i++) {
             w.add(wins[i]);
             cl.add(clockLeft[i]);
+            pl.add(playedMillis[i]);
             ec.add(everConnected[i]);
         }
         o.add("wins", w);
         o.add("clockLeft", cl);
+        o.add("playedMillis", pl);
         o.add("everConnected", ec);
         final JsonArray decks = new JsonArray();
         for (final RegisteredPlayer rp : registered) {
@@ -1350,7 +1375,6 @@ public final class TbldOnlineMatch {
             m.started = o.get("started").getAsBoolean();
             m.game = o.get("game").getAsInt();
             m.gameRunning = o.get("gameRunning").getAsBoolean();
-            m.playedMillis = o.has("playedMillis") ? o.get("playedMillis").getAsLong() : 0;
             m.over = o.get("over").getAsBoolean();
             m.previousLoser = o.get("previousLoser").getAsInt();
             m.matchLoser = o.get("matchLoser").getAsInt();
@@ -1358,6 +1382,9 @@ public final class TbldOnlineMatch {
             for (int i = 0; i < m.players.size(); i++) {
                 m.wins[i] = o.getAsJsonArray("wins").get(i).getAsInt();
                 m.clockLeft[i] = o.getAsJsonArray("clockLeft").get(i).getAsLong();
+                if (o.has("playedMillis") && o.get("playedMillis").isJsonArray()) {
+                    m.playedMillis[i] = o.getAsJsonArray("playedMillis").get(i).getAsLong();
+                }
                 m.everConnected[i] = o.getAsJsonArray("everConnected").get(i).getAsBoolean();
                 final JsonObject d = o.getAsJsonArray("decks").get(i).getAsJsonObject();
                 final Deck deck = m.registered.get(i).getDeck();
