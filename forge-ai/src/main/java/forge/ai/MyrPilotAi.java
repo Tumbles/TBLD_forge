@@ -348,6 +348,9 @@ public final class MyrPilotAi {
         if (sa.isForetelling()) {
             return BESTIAL_UPRISING.equals(name);
         }
+        if (BESTIAL_UPRISING.equals(name) && sa.isSpell() && !bestialFromExile(sa) && myrInHandYardOrPlay(ai)) {
+            return bestialMode(ai, sa) == 0 || myrSpellCastable(ai); // Myr spells first, then only the allowed modes
+        }
         if (named(sa.getHostCard(), MyrComboAi.GALVANIZER) && sa.isActivatedAbility() && sa.getApi() == ApiType.UntapAll) {
             return !galvanizerMayUntap(ai); // the loop in MyrComboAi.nextStep untaps; the AI's own logic only after every Myr is tapped
         }
@@ -399,6 +402,67 @@ public final class MyrPilotAi {
         }
         return any(mine, c -> c.isCreature() && !MyrComboAi.isMyr(c)
                 && (nonMyrPt2 ? (c.getNetPower() <= 2 || c.getNetToughness() <= 2) : c.getNetPower() <= 1));
+    }
+
+    private static boolean bestialFromExile(final SpellAbility sa) {
+        final Card host = sa.getHostCard();
+        return host.isInZone(ZoneType.Exile) || host.getCastFrom() != null && host.getCastFrom().getZoneType() == ZoneType.Exile;
+    }
+
+    /** Whether the hand holds a Myr card the AI could cast now. */
+    private static boolean myrSpellCastable(final Player ai) {
+        for (final Card c : hand(ai)) {
+            if (MyrComboAi.isMyr(c) && !c.isLand()) {
+                for (final SpellAbility s : c.getSpellAbilities()) {
+                    if (s.isSpell() && canPayWith(ai, s, 0)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Bestial Uprising (not cast from exile) with a Myr in hand, graveyard or battlefield: 1 = the Wolf mode (only to afford
+     * Emrakul), 2 = the draw mode (two creatures, or an empty hand and a creature), 0 = neither.
+     */
+    static int bestialMode(final Player ai, final SpellAbility sa) {
+        final CardCollectionView hand = hand(ai);
+        if (any(hand, c -> named(c, MyrComboAi.EMRAKUL)) && wolfAffordsEmrakul(ai, sa.getHostCard().getCMC())) {
+            return 1;
+        }
+        final int creatures = ai.getCreaturesInPlay().size();
+        final boolean emptyHand = !any(hand, c -> !c.isLand() && !named(c, BESTIAL_UPRISING));
+        return creatures >= 2 || emptyHand && creatures >= 1 ? 2 : 0;
+    }
+
+    /** Emrakul can't be paid now, but can after Bestial Uprising's cost and its untap of every land. */
+    private static boolean wolfAffordsEmrakul(final Player ai, final int bestialCost) {
+        try {
+            final int floating = ai.getManaPool().totalMana();
+            final int now = ComputerUtilMana.getAvailableManaEstimate(ai) + floating;
+            if (now >= 14) {
+                return false;
+            }
+            int lands = 0;
+            int untappedLands = 0;
+            for (final Card c : play(ai)) {
+                if (c.isLand()) {
+                    final int m = mostManaFromTap(ai, c);
+                    lands += m;
+                    untappedLands += c.isTapped() ? 0 : m;
+                }
+            }
+            final int other = Math.max(0, now - floating - untappedLands);
+            if (untappedLands + other + floating < bestialCost) {
+                return false;
+            }
+            final int after = lands + Math.max(0, other - Math.max(0, bestialCost - untappedLands)) + floating;
+            return after >= 14;
+        } catch (final RuntimeException e) {
+            return false;
+        }
     }
 
     /** Cryptic Lich's conditions. */
@@ -799,6 +863,16 @@ public final class MyrPilotAi {
      * return the sorcery of the highest mana value. Null for any other charm.
      */
     public static List<AbilitySub> chooseModes(final Player ai, final SpellAbility sa, final List<AbilitySub> possible) {
+        if (sa != null && named(sa.getHostCard(), BESTIAL_UPRISING) && possible != null && isAi(ai) && myrInHandYardOrPlay(ai)
+                && !bestialFromExile(sa)) {
+            final int mode = bestialMode(ai, sa);
+            for (final AbilitySub sub : possible) {
+                if (mode == 1 && sub.getApi() == ApiType.Token || mode == 2 && sub.getApi() == ApiType.Draw) {
+                    return Lists.newArrayList(sub);
+                }
+            }
+            return null;
+        }
         if (sa != null && named(sa.getHostCard(), INDUSTRY_CHARM) && myrDeck(ai) && possible != null && sa.getChosenList() == null) {
             final Card target = copyTarget(ai, sa, 0);
             if (target != null) {

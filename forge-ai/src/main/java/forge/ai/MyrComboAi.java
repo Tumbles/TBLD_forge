@@ -364,6 +364,11 @@ public final class MyrComboAi {
             MANA_ROUND.remove(ai);
             return untap(ai, approve);
         }
+        // thirty or more floating: the Dabblers make energy (under 22), or draw and discard an artifact land (22 or more)
+        final SpellAbility dabbler = dabblerStep(ai, approve);
+        if (dabbler != null) {
+            return dabbler;
+        }
         // thirty or more floating at the start of a round: the Propagator copies itself, then it is untapped (no Myr is
         // tapped for mana in these rounds: the two sections of the combo are separate, Brett 2026-12-16)
         if (!atMyrLimit(ai)) {
@@ -383,6 +388,34 @@ public final class MyrComboAi {
         for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
             if (c.isTapped() && isMyr(c) && !named(c, GALVANIZER)) {
                 return untap(ai, approve);
+            }
+        }
+        return null;
+    }
+
+    /** The Dabblers' part of the loop (Brett, 2026-12-16), or null. */
+    private static SpellAbility dabblerStep(final Player ai, final Predicate<SpellAbility> approve) {
+        final boolean draw = ai.getCounters(forge.game.card.CounterEnumType.ENERGY) >= 22;
+        if (draw) {
+            boolean artifactLand = false;
+            int lands = 0;
+            for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
+                artifactLand |= c.isLand() && c.isArtifact();
+                lands += c.isLand() ? 1 : 0;
+            }
+            if (!artifactLand && lands < 2) {
+                return null; // (Brett, 2026-12-16: an artifact land or two lands in hand)
+            }
+        }
+        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
+            if (named(c, "Myr Dabblers") && c.isCreature() && !c.isSick() && !c.isTapped()) {
+                final SpellAbility sa = ability(c, draw ? ApiType.Draw : ApiType.PutCounter);
+                if (sa != null) {
+                    sa.setActivatingPlayer(ai);
+                    if (!RunawayLoop.exceeded(sa, SAFETY_LIMIT) && approve.test(sa)) {
+                        return sa;
+                    }
+                }
             }
         }
         return null;

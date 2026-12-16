@@ -875,9 +875,25 @@ public class PlayerControllerAi extends PlayerController {
     @Override
     public CardCollectionView chooseCardsToDiscardUnlessType(int num, CardCollectionView hand, String[] uTypes, SpellAbility sa) {
         Iterable<Card> cardsOfType = IterableUtil.filter(hand, CardPredicates.restriction(uTypes, sa.getActivatingPlayer(), sa.getHostCard(), sa));
+        if (MyrPilotAi.myrDeck(player) && sa.getHostCard() != null && "Myr Dabblers".equals(sa.getHostCard().getName())) {
+            // (Brett, 2026-12-16) a single artifact land, otherwise two lands, otherwise the usual choice
+            for (final Card c : hand) {
+                if (c.isLand() && c.isArtifact()) {
+                    return new CardCollection(c);
+                }
+            }
+            final CardCollection lands = new CardCollection();
+            for (final Card c : hand) {
+                if (c.isLand() && lands.size() < num) {
+                    lands.add(c);
+                }
+            }
+            if (lands.size() >= num) {
+                return lands;
+            }
+        }
         if (!Iterables.isEmpty(cardsOfType)) {
-            Card toDiscard = Aggregates.itemWithMin(cardsOfType, Card::getCMC);
-            return new CardCollection(toDiscard);
+            return new CardCollection(Aggregates.itemWithMin(cardsOfType, Card::getCMC));
         }
         return getAi().getCardsToDiscard(num, null, sa);
     }
@@ -1068,7 +1084,7 @@ public class PlayerControllerAi extends PlayerController {
 
     @Override
     public List<SpellAbility> chooseSpellAbilityToPlay() {
-        // TBLD (Brett, 2026-12-16): at most four plays per second. The quarter second runs alongside the AI's own
+        // TBLD (Brett, 2026-12-16): at most five plays per second. The fifth of a second runs alongside the AI's own
         // thinking, so it only slows the plays that would have been quicker.
         final long start = System.nanoTime();
         final List<SpellAbility> chosen = brains.chooseSpellAbilityToPlay();
@@ -1085,7 +1101,7 @@ public class PlayerControllerAi extends PlayerController {
         return chosen;
     }
 
-    private static final long MIN_PLAY_NANOS = 250_000_000L;
+    private static final long MIN_PLAY_NANOS = 200_000_000L;
 
     @Override
     public boolean playChosenSpellAbility(SpellAbility sa) {
