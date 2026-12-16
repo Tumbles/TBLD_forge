@@ -1,0 +1,14 @@
+// Two identical permanents must stack even when only one has a last-used ability (Myr Galvanizers, 2026-12-15).
+// Run: node tbld-e2e/stack-lastab-test.mjs
+import fs from "fs";
+import assert from "assert";
+
+const html = fs.readFileSync(new URL("../forge-gui-desktop/src/main/resources/tbld/web/index.html", import.meta.url), "utf8");
+const src = html.match(/function permanentStacks\([\s\S]*?\n\}\r?\n/)[0];
+const permanentStacks = new Function("bfSeen", "chosenCardIds", "isCreature", src + "; return permanentStacks;")(new Map(), () => new Set(), () => true);
+
+const myr = (id, extra) => ({ id, name: "Myr Galvanizer", tapped: false, sick: false, ...extra });
+const used = { sa: 11, text: "1, T: Untap each other Myr you control." };
+assert.equal(permanentStacks([myr(1, { lastAb: used }), myr(2, {})], new Set()).length, 1, "one used, one not");
+assert.equal(permanentStacks([myr(1, { lastAb: used }), myr(2, { lastAb: { ...used, sa: 12 } })], new Set()).length, 1, "both used");
+console.log("stack last-ability: ok");
