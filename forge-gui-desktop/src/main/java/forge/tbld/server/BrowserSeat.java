@@ -2140,7 +2140,8 @@ public final class BrowserSeat implements IRemote {
                             continue;
                         }
                         if (sa.isManaAbility() && sa.getSubAbility() == null) {
-                            final String cost = sa.getPayCosts() == null ? "" : sa.getPayCosts().toSimpleString();
+                            final String cost = (sa.getPayCosts() == null ? "" : sa.getPayCosts().toSimpleString())
+                                    + " x" + Math.max(1, sa.getManaPart().amountIfChosen(sa, (byte) 0));
                             final StringBuilder sb = manaByCost.computeIfAbsent(cost, k -> new StringBuilder());
                             for (final String col : new String[] {"W", "U", "B", "R", "G", "C"}) {
                                 if (sa.canProduce(col) && sb.indexOf(col) < 0) {
