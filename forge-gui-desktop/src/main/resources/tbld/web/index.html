@@ -501,6 +501,11 @@
   #settings .btn { padding: 4px 12px; font-size: 12px; }
   #sfx-vol { flex: 1; min-width: 0; accent-color: var(--accent); cursor: pointer; }
   #sfx-btn { padding: 3px 9px; display: inline-flex; align-items: center; margin-left: auto; }
+  /* The TumbleBot button: the size of the sound button, left of it. On, it looks like a button the Confirm key presses (the key switches it off) */
+  #bot-btn { padding: 3px 9px; display: inline-flex; align-items: center; margin-left: auto; }
+  #bot-btn + #sfx-btn { margin-left: 6px; }
+  #settings #bot-btn.on { background: var(--accent); color: #062420; border-color: var(--accent); }
+  #settings #bot-btn.on:hover { filter: brightness(1.1); }
   #sfx-pop { position: fixed; z-index: 60; display: flex; flex-direction: column; gap: 8px; width: 170px; font-size: 12px; color: var(--muted);
     box-shadow: 0 6px 24px rgba(0, 0, 0, .5); }
   #sfx-pop label { cursor: pointer; display: flex; align-items: center; gap: 6px; }
@@ -704,6 +709,9 @@
       <div class="set-row">
         <label class="switch" id="hold-label" title="Keep priority after you cast a spell or activate an ability. Off: priority passes to your opponent.">
           <input type="checkbox" id="holdpriority"> Hold priority</label>
+        <button class="btn" id="bot-btn" aria-pressed="false" aria-label="TumbleBot" title="TumbleBot: TumbleBot's AI plays for you while this is on. Click it again or press the Confirm key to take back control.">
+          <svg viewBox="560 490 690 690" width="18" height="18" fill="none" stroke="currentColor" stroke-width="44" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="652" y="664" width="510" height="496" rx="34"/><circle cx="903" cy="556" r="34"/><path d="M905 590v74M608 880h44M1162 878h44M742 798l84-4 2 88-86-4zM990 796l82-2 4 88-86 2zM740 1020l340-4M808 1030v58M906 1030v60M1004 1030v58"/></svg>
+        </button>
         <button class="btn" id="sfx-btn" aria-label="Sound" title="Sound">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path id="sfx-waves" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line id="sfx-slash" x1="3" y1="21" x2="21" y2="3" stroke="#8a90a0" stroke-width="2.4" stroke-linecap="round" style="display:none"/></svg>
         </button>
@@ -1404,7 +1412,23 @@ function confirmHasOtherAction() {
   const ok = document.querySelector("button.dbtn.primary");
   return !!(ok && !ok.disabled);
 }
-function refreshYieldBtn() { yieldBtn.classList.toggle("confirm", yieldBox.checked && !confirmHasOtherAction()); }
+function refreshYieldBtn() { yieldBtn.classList.toggle("confirm", yieldBox.checked && !botIsOn() && !confirmHasOtherAction()); }
+// The TumbleBot button (Brett, 2026-12-16): while it is on, TumbleBot's AI plays for this player. The server says whether it is on;
+// each game starts with it off. The Confirm key always switches it off. The first click an account ever makes only explains it.
+const botBtn = document.getElementById("bot-btn");
+let botWant = null;   // what the player last asked for, shown until the server's state agrees
+function showBot(on) { botBtn.classList.toggle("on", !!on); botBtn.setAttribute("aria-pressed", String(!!on)); }
+function botIsOn() { return botBtn.classList.contains("on"); }
+function setBot(on) { botWant = on; showBot(on); act("bot", on ? 1 : 0); refreshYieldBtn(); }
+botBtn.onclick = () => {
+  botBtn.blur();
+  if (localStorage.getItem(botInfoKey) !== "done") {
+    localStorage.setItem(botInfoKey, "done");
+    queueDialog({ kind: "message", title: "One time info popup:", text: "The 'TumbleBot Button' you just selected lets TumbleBot's AI play for you. While it is on, TumbleBot makes all of your plays and choices. Click it again, or press your Confirm key, to take back control. It is switched off at the start of each game. Click it again to turn it on." });
+    return;
+  }
+  setBot(!botIsOn());
+};
 new MutationObserver(refreshYieldBtn).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "style", "disabled"] });
 
 // ------------------------------------------------------------------ priority stops
@@ -1527,6 +1551,7 @@ function handle(msg) {
   }
   if (msg.t === "reset") {
     matchResult = null; notice("");
+    botWant = null; showBot(false);   // each game starts with TumbleBot off
     tapPending.clear(); tapPlayed.clear(); tapGap = false; heldSelection = null; clearTimeout(tapGapTimer);
     dialogQueue = []; selection = null; promptCard = null; promptAbout = "";
     closeDialogBox();
@@ -1670,6 +1695,7 @@ function showConfirmBtn() { confirmBtn.textContent = "Confirm: " + confirmName(c
 showConfirmBtn();
 // The glow goes away for good, per account (the seat token's user; the seat in a local test), once hovered a full second or clicked.
 const abilityInfoKey = "tbld.abilityInfo." + (() => { try { return JSON.parse(atob(onlineToken.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub || "seat" + seat; } catch (e) { return "seat" + seat; } })();
+const botInfoKey = abilityInfoKey.replace("tbld.abilityInfo.", "tbld.botInfo.");
 const hintKey = "tbld.confirmHint." + (() => { try { return JSON.parse(atob(onlineToken.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub || "seat" + seat; } catch (e) { return "seat" + seat; } })();
 let hintTimer = null;
 function dismissConfirmHint() { clearTimeout(hintTimer); hintTimer = null; confirmBtn.classList.remove("hint"); localStorage.setItem(hintKey, "done"); }
@@ -1721,6 +1747,8 @@ document.addEventListener("keydown", e => {
   confirmPress();
 });
 function confirmPress() {
+  // While TumbleBot plays for this player, the Confirm key only ever switches it off (Brett, 2026-12-16)
+  if (botIsOn()) { setBot(false); return; }
   const dlg = document.getElementById("dialog");
   if (dlg.style.display === "block") {
     // A hidden popup is shown again first, so nothing is confirmed unseen
@@ -2094,6 +2122,8 @@ function render() {
   const me = state.players.find(p => p.id === state.me) || state.players[0];
   const opp = state.players.find(p => p !== me);
   yieldBox.checked = !!state.yieldAll;
+  if (botWant !== null && !!state.bot === botWant) botWant = null;
+  showBot(botWant !== null ? botWant : state.bot);
 
   // Auras and equipment are shown with the permanent they are attached to
   const onBattlefield = new Set(state.players.flatMap(p => p.battlefield.map(c => c.id)));

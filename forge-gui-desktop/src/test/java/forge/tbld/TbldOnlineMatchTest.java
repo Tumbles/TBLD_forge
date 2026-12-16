@@ -289,6 +289,67 @@ public class TbldOnlineMatchTest extends AITest {
     }
 
     /** Whether a wolf is on the AI's battlefield in the bot's latest board. */
+    /** The TumbleBot button: while on, the AI plays for the person (their lands keep coming); switched off, it gives the seat back. */
+    @Test(timeOut = 300000)
+    public void tumbleBotButtonPlaysForThePerson() throws Exception {
+        final Sink sink = new Sink(0);
+        final TbldWebServer server = new TbldWebServer(2, seat -> TbldWebServer.testDeck(), SECRET, false);
+        final int port = server.start(0);
+        final HttpClient http = HttpClient.newHttpClient();
+        TbldBot p1 = null;
+        try {
+            final String spec = spec("TB", 1, null, 180, RED, GREEN, sink.url())
+                    .replace("{\"seat\":2,\"userId\":\"u2\",\"name\":\"Bo\"", "{\"seat\":2,\"ai\":true,\"name\":\"TumbleBot\"");
+            AssertJUnit.assertEquals(201, call(http, port, "POST", "/internal/matches", spec, SECRET).statusCode());
+            p1 = new TbldBot(http, port, "TB", token("u1", "TB", 1, System.currentTimeMillis() / 1000 + 3600, SECRET), 1);
+            final TbldBot bot = p1;
+            AssertJUnit.assertTrue("events: " + sink.events, waitFor(() -> bot.state != null && bot.state.has("players"), 60));
+            final JsonObject on = new JsonObject();
+            on.addProperty("t", "act");
+            on.addProperty("m", "bot");
+            on.addProperty("id", 1);
+            bot.sendMessage(on);
+            AssertJUnit.assertTrue("TumbleBot never switched on\n" + bot.summary(), waitFor(() -> bot.state.has("bot") && bot.state.get("bot").getAsBoolean(), 60));
+            // The person's bot only answers prompts, and gets none now: four lands are TumbleBot's doing
+            final boolean played = waitFor(() -> sink.of("TB", "game_ended") != null || lands(bot.state, true) >= 4, 200);
+            AssertJUnit.assertTrue("TumbleBot didn't play the person's lands\n" + bot.summary() + threads(), played);
+            if (sink.of("TB", "game_ended") == null) {
+                final JsonObject off = on.deepCopy();
+                off.addProperty("id", 0);
+                bot.sendMessage(off);
+                AssertJUnit.assertTrue("TumbleBot never switched off\n" + bot.summary(), waitFor(() -> sink.of("TB", "game_ended") != null || !bot.state.get("bot").getAsBoolean(), 60));
+                bot.concede();
+            }
+            AssertJUnit.assertTrue("events: " + sink.events, waitFor(() -> sink.of("TB", "match_ended") != null, 30));
+            AssertJUnit.assertTrue("errors: " + p1.errors, p1.errors.isEmpty());
+        } finally {
+            if (p1 != null) {
+                p1.close();
+            }
+            server.stop();
+            sink.stop();
+        }
+    }
+
+    /** How many lands this seat's player (or the opponent) has on the battlefield in a snapshot. */
+    private static int lands(final JsonObject st, final boolean mine) {
+        int n = 0;
+        if (st != null && st.has("players")) {
+            for (final com.google.gson.JsonElement pe : st.getAsJsonArray("players")) {
+                final JsonObject p = pe.getAsJsonObject();
+                if ((p.get("id").getAsInt() == st.get("me").getAsInt()) == mine) {
+                    for (final com.google.gson.JsonElement ce : p.getAsJsonArray("battlefield")) {
+                        final JsonObject c = ce.getAsJsonObject();
+                        if (c.has("type") && c.get("type").getAsString().contains("Land")) {
+                            n++;
+                        }
+                    }
+                }
+            }
+        }
+        return n;
+    }
+
     private static boolean aiCastAWolf(final TbldBot bot) {
         final JsonObject st = bot.state;
         return st != null && st.toString().contains("Wolf");

@@ -214,6 +214,14 @@ public final class BrowserSeat implements IRemote {
     private volatile forge.game.tbld.TbldReplay replay;
     private final java.util.concurrent.ConcurrentLinkedQueue<String> pendingSettings = new java.util.concurrent.ConcurrentLinkedQueue<>();
 
+    /**
+     * The TumbleBot button (Brett, 2026-12-16): while on, TumbleBot's AI plays for this player. The AI's controller is added
+     * to the player as a controller with this timestamp (-1: off), as Mindslaver adds one, so a later Mindslaver still wins.
+     * Changed on the game thread only; a new game starts with it off.
+     */
+    private long botTs = -1;
+    private volatile boolean botOn;
+
     /** The actions that answer this player's open input. The rest (yields, settings) also make sense while the game runs on. */
     private static final Set<String> INPUT_ACTIONS = Set.of("ok", "cancel", "card", "player", "stack", "mana", "manaPick", "castPick", "undo");
 
@@ -1294,6 +1302,8 @@ public final class BrowserSeat implements IRemote {
     public void setReplay(final forge.game.tbld.TbldReplay r) {
         replay = r;
         inputNumber = 0;
+        botTs = -1;
+        botOn = false;
         if (r != null) {
             r.addPriorityHook(this::onPriorityStep);
         }
@@ -1751,8 +1761,42 @@ public final class BrowserSeat implements IRemote {
             }
             case "undo" -> controller.undoLastAction();
             case "concede" -> controller.concede();
+            case "bot" -> setBot(controller, id == 1);
             default -> { }
         }
+    }
+
+    /**
+     * Switches TumbleBot on or off for this player (see {@link #botTs}). Game thread: the setting comes as an action within an
+     * open input, or waits for the next priority step. A priority prompt open now ends without a pass, so the game asks again
+     * and TumbleBot answers; any other prompt open now is still the player's to answer.
+     */
+    private void setBot(final IGameController controller, final boolean on) {
+        if (!(controller instanceof PlayerControllerHuman pch) || pch.getGame() == null || on == (botTs >= 0)) {
+            return;
+        }
+        final forge.game.Game g = pch.getGame();
+        final forge.game.player.Player p = pch.getPlayer();
+        if (on) {
+            if (g.isGameOver()) {
+                return;
+            }
+            final forge.game.player.PlayerController[] ai = new forge.game.player.PlayerController[1];
+            // The AI's profile is TumbleBot's (the one an AI opponent gets); making it draws no random number of the game's
+            withOwnRandom(() -> ai[0] = ((forge.ai.LobbyPlayerAi) forge.player.GamePlayerUtil.createAiPlayer(p.getName(), 0, 0))
+                    .createMindSlaveController(p, p));
+            botTs = g.getNextTimestamp();
+            p.addController(botTs, p, ai[0], false);
+            botOn = true;
+            if (openInput() instanceof forge.gamemodes.match.input.InputPassPriority ipp) {
+                ipp.restartPrompt();
+            }
+        } else {
+            p.removeController(botTs, false);
+            botTs = -1;
+            botOn = false;
+        }
+        sendState();
     }
 
     private static final ITriggerEvent LEFT_CLICK = new ITriggerEvent() {
@@ -2949,6 +2993,8 @@ public final class BrowserSeat implements IRemote {
         // This player is passing priority until the end of the turn ("Yield all", or End Turn)
         final IGameController controller = getController();
         j.addProperty("yieldAll", controller != null && controller.getYieldController().autoPassUntilEndOfTurn());
+        // TumbleBot is playing for this player
+        j.addProperty("bot", botOn);
 
         final JsonArray ps = new JsonArray();
         if (gv.getPlayers() != null) {
