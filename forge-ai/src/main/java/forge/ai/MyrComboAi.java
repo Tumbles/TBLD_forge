@@ -327,8 +327,42 @@ public final class MyrComboAi {
 
     /** A Myr Galvanizer is never tapped for mana while the loop is on the table. */
     public static boolean keepsUntapped(final Player ai, final Card source) {
+        if (source != null && !named(source, GALVANIZER) && isMyr(source) && source.isCreature()
+                && source.isInZone(ZoneType.Battlefield) && tapLocked(ai)) {
+            return true; // after the untap before combat no other Myr is tapped (Brett, 2026-12-16)
+        }
         return source != null && named(source, GALVANIZER) && source.isInZone(ZoneType.Battlefield)
                 && infiniteReady(ai);
+    }
+
+    /** Per player: {turn, 0 chosen / 1 on the stack or resolved} for the untap before combat. */
+    private static final java.util.Map<Player, int[]> FINAL_LOCK = new java.util.WeakHashMap<>();
+
+    /** From the moment the untap before combat is paid until the phase changes, no Myr but the Galvanizers taps. */
+    public static boolean tapLocked(final Player ai) {
+        final int[] lock = FINAL_LOCK.get(ai);
+        if (lock == null) {
+            return false;
+        }
+        final PhaseHandler ph = ai.getGame().getPhaseHandler();
+        if (lock[0] != ph.getTurn() || ph.getRealPhase() != PhaseType.MAIN1) {
+            FINAL_LOCK.remove(ai);
+            return false;
+        }
+        if (lock[1] == 0 && ownLoopOnStack(ai)) {
+            lock[1] = 1;
+        }
+        return lock[1] == 1;
+    }
+
+    /** Whether the Myr rules forbid {@code sa}: a tap ability of a Myr (not a Galvanizer) while the lock holds. */
+    public static boolean tapLockForbids(final Player ai, final SpellAbility sa) {
+        return sa != null && sa.isActivatedAbility() && sa.getHostCard() != null && keepsUntappedByLock(ai, sa.getHostCard())
+                && sa.getPayCosts() != null && sa.getPayCosts().hasTapCost();
+    }
+
+    private static boolean keepsUntappedByLock(final Player ai, final Card c) {
+        return !named(c, GALVANIZER) && isMyr(c) && c.isCreature() && c.isInZone(ZoneType.Battlefield) && tapLocked(ai);
     }
 
     /**
@@ -342,7 +376,7 @@ public final class MyrComboAi {
         final Game game = ai.getGame();
         final PhaseHandler ph = game.getPhaseHandler();
         // (Brett, 2026-12-16: not dependent on an empty stack; only the loop's own untap or copy waiting on it holds it back)
-        if (ownLoopOnStack(ai) || !ph.isPlayerTurn(ai) || !ph.is(PhaseType.MAIN1) || !infiniteReady(ai)) {
+        if (ownLoopOnStack(ai) || !ph.isPlayerTurn(ai) || !ph.is(PhaseType.MAIN1) || !infiniteReady(ai) || tapLocked(ai)) {
             return null;
         }
         final int floating = ai.getManaPool().totalMana();
@@ -478,6 +512,9 @@ public final class MyrComboAi {
         if (!game.getStack().isEmpty() || !ph.isPlayerTurn(ai) || ph.getPhase() != PhaseType.MAIN1) {
             return null;
         }
+        if (tapLocked(ai)) {
+            return null;
+        }
         boolean tappedMyr = false;
         for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
             if (c.isCreature() && isMyr(c) && !named(c, GALVANIZER) && c.isTapped()) {
@@ -487,7 +524,11 @@ public final class MyrComboAi {
         if (!tappedMyr) {
             return null; // (Brett, 2026-12-16: this untap is exempt from the one-tapped-Myr ban)
         }
-        return untap(ai, approve, false);
+        final SpellAbility last = untap(ai, approve, false);
+        if (last != null) {
+            FINAL_LOCK.put(ai, new int[] {ph.getTurn(), 0});
+        }
+        return last;
     }
 
     /**

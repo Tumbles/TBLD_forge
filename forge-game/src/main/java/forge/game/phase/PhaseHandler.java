@@ -118,6 +118,11 @@ public class PhaseHandler implements IHasForgeLog {
         }
     }
 
+    /** The phase the game is really in (getPhase() can show the first main phase as the second to the AI's chooser). */
+    public final PhaseType getRealPhase() {
+        return phase;
+    }
+
     public final PhaseType getPhase() {
         return phase == PhaseType.MAIN1 && Boolean.TRUE.equals(PRETEND_MAIN2.get()) ? PhaseType.MAIN2 : phase;
     }

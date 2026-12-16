@@ -339,6 +339,9 @@ public final class MyrPilotAi {
 
     /** Whether the Myr rules forbid TumbleBot to cast or activate {@code sa} now (checked in AiController.canPlaySa). */
     public static boolean forbids(final Player ai, final SpellAbility sa) {
+        if (isAi(ai) && MyrComboAi.tapLockForbids(ai, sa)) {
+            return true; // the untap before combat was the last: no Myr taps until the phase changes
+        }
         if (sa != null && sa.isSpell() && sa.getHostCard() != null && SAIL.equals(nameOf(sa)) && isAi(ai) && libraryRuleRefusesSail(ai)) {
             return true; // (Brett, 2026-12-16, every deck) a short library and opponents with plenty
         }
