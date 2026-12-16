@@ -2041,9 +2041,10 @@ public class AiController {
         if (landsWannaPlay != null) {
             landsWannaPlay = filterLandsToPlay(landsWannaPlay);
             // TBLD (Brett, 2026-12-16): with a Myr in hand or in play, artifact lands come first
+            // (Brett, 2026-12-16: the turn 1 tapped lands come before the artifact lands, which then choose among them)
+            landsWannaPlay = tappedLandsFirstOnTurnOne(landsWannaPlay);
             landsWannaPlay = MyrComboAi.artifactLandsFirst(player, landsWannaPlay);
             landsWannaPlay = MyrPilotAi.keepWeald(player, landsWannaPlay); // Depleted Weald kept for Hardy Renewal
-            landsWannaPlay = tappedLandsFirstOnTurnOne(landsWannaPlay);
             if (landsWannaPlay != null && landsWannaPlay.size() > 1) {
                 // a land that makes no mana yet (Temple of the False God with four lands to come) waits for the others
                 final CardCollection working = CardLists.filter(landsWannaPlay,
@@ -2428,6 +2429,12 @@ public class AiController {
         final SpellAbility myrLoop = MyrComboAi.nextStep(player, this::loopApproved);
         if (myrLoop != null) {
             return myrLoop;
+        }
+
+        // TBLD (Brett, 2026-12-16): about to lose with a short library against a short library: Sail into the West
+        final SpellAbility sail = MyrPilotAi.sailToSurvive(player, player.getCardsIn(ZoneType.Hand), this::loopApproved);
+        if (sail != null) {
+            return sail;
         }
 
         // TBLD (Brett, 2026-12-16): Bestial Uprising's Wolf mode on the stack: every land is tapped for mana first

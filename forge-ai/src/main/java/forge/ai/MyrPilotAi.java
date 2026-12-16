@@ -13,6 +13,7 @@ import com.google.common.collect.Lists;
 
 import forge.game.Game;
 import forge.game.GameActionUtil;
+import forge.game.ability.AbilityUtils;
 import forge.game.ability.ApiType;
 import forge.game.card.Card;
 import forge.game.card.CardCollection;
@@ -338,6 +339,9 @@ public final class MyrPilotAi {
 
     /** Whether the Myr rules forbid TumbleBot to cast or activate {@code sa} now (checked in AiController.canPlaySa). */
     public static boolean forbids(final Player ai, final SpellAbility sa) {
+        if (sa != null && sa.isSpell() && sa.getHostCard() != null && SAIL.equals(nameOf(sa)) && isAi(ai) && libraryRuleRefusesSail(ai)) {
+            return true; // (Brett, 2026-12-16, every deck) a short library and opponents with plenty
+        }
         if (sa == null || sa.getHostCard() == null || !myrDeck(ai)) {
             return false;
         }
@@ -442,6 +446,84 @@ public final class MyrPilotAi {
             }
         }
         return null;
+    }
+
+    private static int librarySize(final Player p) {
+        return p.getCardsIn(ZoneType.Library).size();
+    }
+
+    /** Fewer than ten cards in the library while every opponent's library holds more than six: Sail into the West is refused. */
+    private static boolean libraryRuleRefusesSail(final Player ai) {
+        if (librarySize(ai) >= 10) {
+            return false;
+        }
+        for (final Player opp : ai.getOpponents()) {
+            if (!opp.hasLost() && librarySize(opp) < 7) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Brett, 2026-12-16 (every deck): with fewer than ten cards in its library and an opponent with fewer than seven in
+     * theirs, the AI casts Sail into the West when it is about to lose: lethal combat damage after blockers, an upkeep with
+     * no cards in its library, or a draw on the stack for more cards than its library holds.
+     */
+    public static SpellAbility sailToSurvive(final Player ai, final CardCollectionView hand, final Predicate<SpellAbility> approve) {
+        if (!isAi(ai) || librarySize(ai) >= 10) {
+            return null;
+        }
+        boolean shortOpponent = false;
+        for (final Player opp : ai.getOpponents()) {
+            shortOpponent |= !opp.hasLost() && librarySize(opp) < 7;
+        }
+        if (!shortOpponent || !aboutToLose(ai)) {
+            return null;
+        }
+        for (final Card c : hand) {
+            if (named(c, SAIL)) {
+                for (final SpellAbility s : c.getSpellAbilities()) {
+                    s.setActivatingPlayer(ai);
+                    if (s.isSpell() && approve.test(s)) {
+                        return s;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    private static boolean aboutToLose(final Player ai) {
+        final Game game = ai.getGame();
+        final PhaseHandler ph = game.getPhaseHandler();
+        if (ph.is(PhaseType.COMBAT_DECLARE_BLOCKERS) && game.getCombat() != null
+                && ComputerUtilCombat.lifeThatWouldRemain(ai, game.getCombat()) <= 0) {
+            return true;
+        }
+        if (ph.is(PhaseType.UPKEEP) && ph.isPlayerTurn(ai) && librarySize(ai) == 0) {
+            return true;
+        }
+        final int library = librarySize(ai);
+        for (final SpellAbilityStackInstance si : game.getStack()) {
+            for (SpellAbility s = si.getSpellAbility(); s != null; s = s.getSubAbility()) {
+                if (s.getApi() == ApiType.Draw && s.getHostCard() != null) {
+                    try {
+                        final int n = AbilityUtils.calculateAmount(s.getHostCard(), s.getParamOrDefault("NumCards", "1"), s);
+                        final Iterable<Player> who = s.usesTargeting() ? s.getTargets().getTargetPlayers()
+                                : AbilityUtils.getDefinedPlayers(s.getHostCard(), s.getParamOrDefault("Defined", "You"), s);
+                        for (final Player p : who) {
+                            if (p.equals(ai) && n > library) {
+                                return true;
+                            }
+                        }
+                    } catch (final RuntimeException e) {
+                        // an amount that can't be read ahead of time
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     /** Whether the hand holds a Myr card the AI could cast now. */
