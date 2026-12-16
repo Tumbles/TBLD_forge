@@ -1072,12 +1072,75 @@ public class CountersPutAi extends CountersAi {
     }
 
     /**
+     * Adaptive Blessing: the counter the AI puts on the enchanted creature. Rules from the owner: never a keyword the
+     * creature already has; never lifelink at 15 or more life; never trample at power 4 or less; reach only with
+     * vigilance and an opposing flyer; vigilance only with lifelink, toughness 4 or more and an opposing creature of
+     * power 2 or more. Prefers lifelink, vigilance, hexproof. If everything is ruled out, takes the least bad option.
+     */
+    public static CounterType chooseAdaptiveBlessingCounter(List<CounterType> options, Card creature, Player ai) {
+        boolean oppFlyer = false;
+        boolean oppPower2 = false;
+        for (final Player o : ai.getOpponents()) {
+            for (final Card c : o.getCreaturesInPlay()) {
+                oppFlyer |= c.hasKeyword(Keyword.FLYING);
+                oppPower2 |= c.getNetPower() >= 2;
+            }
+        }
+        final String[] order = { "Lifelink", "Vigilance", "Hexproof", "P1P1", "Trample", "Reach" };
+        CounterType fallback = null;
+        for (final String name : order) {
+            CounterType type = null;
+            for (final CounterType t : options) {
+                if (t.toString().equalsIgnoreCase(name)) {
+                    type = t;
+                }
+            }
+            if (type == null) {
+                continue;
+            }
+            final boolean allowed;
+            final boolean has = creature.getCounters(type) > 0 && !name.equals("P1P1");
+            switch (name) {
+            case "Lifelink":
+                allowed = !has && !creature.hasKeyword(Keyword.LIFELINK) && ai.getLife() < 15;
+                break;
+            case "Vigilance":
+                allowed = !has && !creature.hasKeyword(Keyword.VIGILANCE) && creature.hasKeyword(Keyword.LIFELINK)
+                        && creature.getNetToughness() >= 4 && oppPower2;
+                break;
+            case "Hexproof":
+                allowed = !has && !creature.hasKeyword(Keyword.HEXPROOF);
+                break;
+            case "Trample":
+                allowed = !has && !creature.hasKeyword(Keyword.TRAMPLE) && creature.getNetPower() > 4;
+                break;
+            case "Reach":
+                allowed = !has && !creature.hasKeyword(Keyword.REACH) && creature.hasKeyword(Keyword.VIGILANCE) && oppFlyer;
+                break;
+            default:
+                allowed = true;
+            }
+            if (allowed) {
+                return type;
+            }
+            if (fallback == null) {
+                fallback = type;
+            }
+        }
+        return fallback != null ? fallback : Iterables.getFirst(options, null);
+    }
+
+    /**
      * used for ExistingCounterType
      */
     @Override
     public CounterType chooseCounterType(List<CounterType> options, SpellAbility sa, Map<String, Object> params) {
         Player ai = sa.getActivatingPlayer();
         GameEntity e = (GameEntity) params.get("Target");
+
+        if (e instanceof Card && sa.getHostCard() != null && "Adaptive Blessing".equals(sa.getHostCard().getName())) {
+            return chooseAdaptiveBlessingCounter(options, (Card) e, ai);
+        }
 
         if (e == null) {
             List<Card> list = AbilityUtils.getDefinedCards(sa.getHostCard(), sa.getParam("Defined"), sa);

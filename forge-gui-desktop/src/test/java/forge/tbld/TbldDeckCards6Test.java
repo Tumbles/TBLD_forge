@@ -1055,6 +1055,24 @@ public class TbldDeckCards6Test extends TbldCardTest {
     }
 
     @Test
+    public void adaptiveBlessingAiChoice() {
+        newGame();
+        final Card c = creature("Arbor Elf", me);
+        final List<forge.game.card.CounterType> all = new ArrayList<>();
+        for (final String n : new String[] { "Hexproof", "Lifelink", "Reach", "Trample", "Vigilance", "P1P1" }) {
+            all.add(forge.game.card.CounterType.getType(n));
+        }
+        final java.util.function.Supplier<String> pick = () ->
+                forge.ai.ability.CountersPutAi.chooseAdaptiveBlessingCounter(all, current(c), me).toString();
+        me.setLife(20, null);
+        AssertJUnit.assertEquals("20 life: no lifelink, hexproof first", "Hexproof", pick.get());
+        current(c).addCounterInternal(forge.game.card.CounterType.getType("Hexproof"), 1, me, false, null, null);
+        AssertJUnit.assertEquals("already hexproof: only +1/+1 is left", "P1P1", pick.get());
+        me.setLife(10, null);
+        AssertJUnit.assertEquals("10 life: lifelink first", "Lifelink", pick.get());
+    }
+
+    @Test
     public void arson() {
         newGame();
         lands("Mountain", 2, me);
