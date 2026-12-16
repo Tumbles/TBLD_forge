@@ -1095,14 +1095,13 @@ public class PlayerControllerAi extends PlayerController {
                 chosen.add(last);
             }
         }
-        if (chosen != null && !chosen.isEmpty()) {
-            final long left = MIN_PLAY_NANOS - (System.nanoTime() - start);
-            if (left > 0) {
-                try {
-                    Thread.sleep(left / 1_000_000L, (int) (left % 1_000_000L));
-                } catch (final InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                }
+        // (Brett, 2026-12-16: passing priority counts as a click too)
+        final long left = MIN_PLAY_NANOS - (System.nanoTime() - start);
+        if (left > 0) {
+            try {
+                Thread.sleep(left / 1_000_000L, (int) (left % 1_000_000L));
+            } catch (final InterruptedException e) {
+                Thread.currentThread().interrupt();
             }
         }
         return chosen;
