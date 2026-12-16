@@ -64,6 +64,10 @@
     font-size: 150%; text-align: center; }
   #notice.end .pills { gap: 12px; margin-top: 15px; }
   #notice.end .pills a { min-height: 60px; font-size: 18.75px; padding: 6px 18px; }
+  /* The two Deckbuilder links share one button slot: one line each, stacked, together as tall as the other buttons */
+  #notice .pills .pair { flex: 1 1 0; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  #notice .pills .pair a { flex: 1 1 0; min-height: 0; font-size: 12px; padding: 0 10px; line-height: 1; }
+  #notice.end .pills .pair a { min-height: 0; font-size: 14.5px; padding: 0 12px; }
   /* Before game 1 (ready countdown) and between games (sideboarding) */
   #prematch { display: none; position: fixed; inset: 0; z-index: 90; background: rgba(6, 8, 12, .72); align-items: center; justify-content: center; }
   #prematch.shown { display: flex; }
@@ -3613,16 +3617,18 @@ function endLinks() {
   let base; try { base = new URL(url).origin; } catch (e) { return; }   // the return URL is the match page: the site is its origin
   const m = encodeURIComponent(onlineMatch);
   const row = el("div", "pills");
-  const pill = (href, a, b) => {
+  const pill = (href, a, b, into) => {
     const x = el("a", "", "");
     x.href = href;
-    if (b) { x.append(a, document.createElement("br"), b); } else x.textContent = a;
-    row.append(x);
+    x.textContent = b ? a + " " + b : a;
+    (into || row).append(x);
   };
   pill(base + "/matches/" + m, "Match Summary");
   pill(base + "/play", "Play Online");
-  pill(base + "/matches/" + m + "/deck?who=mine", "Deckbuilder", "(your deck)");
-  pill(base + "/matches/" + m + "/deck?who=opponent", "Deckbuilder", "(opponent's deck)");
+  const pair = el("div", "pair");
+  pill(base + "/matches/" + m + "/deck?who=mine", "Deckbuilder", "(your deck)", pair);
+  pill(base + "/matches/" + m + "/deck?who=opponent", "Deckbuilder", "(opponent's deck)", pair);
+  row.append(pair);
   document.getElementById("notice").append(row);
 }
 
