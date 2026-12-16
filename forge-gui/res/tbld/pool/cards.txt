@@ -14109,7 +14109,7 @@ color=G
 tags=PLUSCOUNTER
 
 [Overclock]
-cost=5UU
+cost=6UU
 type=Sorcery
 text=Affinity for artifacts (This costs 1 less for each artifact you control.)\nTarget player takes an extra turn after this one.
 rarity=Rare

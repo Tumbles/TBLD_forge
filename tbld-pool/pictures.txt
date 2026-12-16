@@ -1999,7 +1999,7 @@ TBLD Outpost Siege.jpg	CUSTOM/TBLD Outpost Siege.png	9104af8f5e9bd9ad/jpeg90-375
 TBLD Outpost Treefort.jpg	Pictures/TBLD Outpost Treefort.png	bbdc9f417189d2af/jpeg90-375
 TBLD Over the Brink.jpg	Next Patch - Backup/TBLD Over the Brink.png	c396d4ccbb25799d/jpeg90-375
 TBLD Over the Edge.jpg	CUSTOM/TBLD Over the Edge.png	a5c1e52c0f246ee0/jpeg90-375
-TBLD Overclock.jpg	Next Patch - Backup/TBLD Overclock.png	bafcb7bbafee6be4/jpeg90-375
+TBLD Overclock.jpg	Pictures/TBLD Overclock.png	30ebe742b50523e9/jpeg90-375
 TBLD Overgrown Crypt.jpg	Next Patch - Backup/TBLD Overgrown Crypt.png	639f358f2d9b7d27/jpeg90-375
 TBLD Overgrowth.jpg	CUSTOM/TBLD Overgrowth.png	c7e0b6a7e6ff07b2/jpeg90-375
 TBLD Overwhelm.jpg	CUSTOM/TBLD Overwhelm.png	e92937b48d790089/jpeg90-375

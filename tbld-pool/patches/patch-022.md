@@ -1,0 +1,86 @@
+# Patch 22, launched 2026-12-16
+
+- edit   Cemetery Hillock (text)
+- edit   Expansive Tundra (text)
+- edit   Forest34
+- edit   Forest35
+- edit   Forest37
+- edit   Forest38
+- edit   Forest39
+- edit   Forest42
+- edit   Forest46
+- edit   Forest57
+- edit   Forest58
+- edit   Forest60
+- edit   Forest66
+- edit   Forest80
+- edit   Fungus Gorge (text)
+- edit   Grassland Stretch (text)
+- edit   Icy Cave (text)
+- edit   Island26
+- edit   Island31
+- edit   Island32
+- edit   Island33
+- edit   Island34
+- edit   Island35
+- edit   Island37
+- edit   Island38
+- edit   Island39
+- edit   Island40
+- edit   Island41
+- edit   Island42
+- edit   Island46
+- edit   Island48
+- edit   Island56
+- edit   Island57
+- edit   Lush Boskage
+- edit   Mountain32
+- edit   Mountain34
+- edit   Mountain75
+- edit   Mountain76
+- edit   Parched Coulee (text)
+- edit   Plains21
+- edit   Plains22
+- edit   Plains29
+- edit   Plains31
+- edit   Plains32
+- edit   Plains33
+- edit   Plains34
+- edit   Plains35
+- edit   Plains37
+- edit   Plains38
+- edit   Plains39
+- edit   Plains40
+- edit   Plains41
+- edit   Plains42
+- edit   Plains43
+- edit   Plains44
+- edit   Plains48
+- edit   Plains55
+- edit   Plains56
+- edit   Plains66
+- edit   Plains67
+- edit   Plains69
+- edit   Plains78
+- edit   Plains79
+- edit   Scenic Landscape (text)
+- edit   Spoiled Pasture (text)
+- edit   Swamp31
+- edit   Swamp33
+- edit   Swamp34
+- edit   Swamp35
+- edit   Swamp37
+- edit   Swamp42
+- edit   Swamp49
+- edit   Swamp64
+- edit   Timeworn Valley (text)
+- edit   Vibrant Seabed (text)
+- edit   Moltensteel Hellkite
+- edit   Island12
+- add    Wastes5
+- tags   Plains78
+
+No follow-ups.
+
+Website: published to tumbledmtg.com and checked
+Archive (Dropbox): Card Patches/Archive/patch-022
