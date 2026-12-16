@@ -1073,17 +1073,19 @@ public class CountersPutAi extends CountersAi {
 
     /**
      * Adaptive Blessing: the counter the AI puts on the enchanted creature. Rules from the owner: never a keyword the
-     * creature already has; never lifelink at 15 or more life; never trample at power 4 or less; reach only with
+     * creature already has; never lifelink at 15 or more life; never trample at power 4 or less or when the opponent has no untapped creature; reach only with
      * vigilance and an opposing flyer; vigilance only with lifelink, toughness 4 or more and an opposing creature of
      * power 2 or more. Prefers lifelink, vigilance, hexproof. If everything is ruled out, takes the least bad option.
      */
     public static CounterType chooseAdaptiveBlessingCounter(List<CounterType> options, Card creature, Player ai) {
         boolean oppFlyer = false;
         boolean oppPower2 = false;
+        boolean oppUntapped = false;
         for (final Player o : ai.getOpponents()) {
             for (final Card c : o.getCreaturesInPlay()) {
                 oppFlyer |= c.hasKeyword(Keyword.FLYING);
                 oppPower2 |= c.getNetPower() >= 2;
+                oppUntapped |= c.isUntapped();
             }
         }
         final String[] order = { "Lifelink", "Vigilance", "Hexproof", "P1P1", "Trample", "Reach" };
@@ -1112,7 +1114,7 @@ public class CountersPutAi extends CountersAi {
                 allowed = !has && !creature.hasKeyword(Keyword.HEXPROOF);
                 break;
             case "Trample":
-                allowed = !has && !creature.hasKeyword(Keyword.TRAMPLE) && creature.getNetPower() > 4;
+                allowed = !has && !creature.hasKeyword(Keyword.TRAMPLE) && creature.getNetPower() > 4 && oppUntapped;
                 break;
             case "Reach":
                 allowed = !has && !creature.hasKeyword(Keyword.REACH) && creature.hasKeyword(Keyword.VIGILANCE) && oppFlyer;
