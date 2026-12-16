@@ -1596,7 +1596,9 @@ public final class MyrPilotAi {
         if (untapped && !any(play(ai), c -> named(c, ALTAR) && !c.isTapped())) {
             return false;
         }
-        return any(play(ai), c -> c.isCreature() && sacrificeRank(ai, c) <= 13);
+        // entries 14 and 15 count too when the hand holds no creature card of mana value 5 or less (Brett, 2026-12-16)
+        final int worst = any(hand(ai), c -> c.isCreature() && c.getCMC() <= 5) ? 13 : 15;
+        return any(play(ai), c -> c.isCreature() && sacrificeRank(ai, c) <= worst);
     }
 
     /**
