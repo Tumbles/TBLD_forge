@@ -1068,8 +1068,24 @@ public class PlayerControllerAi extends PlayerController {
 
     @Override
     public List<SpellAbility> chooseSpellAbilityToPlay() {
-        return brains.chooseSpellAbilityToPlay();
+        // TBLD (Brett, 2026-12-16): at most four plays per second. The quarter second runs alongside the AI's own
+        // thinking, so it only slows the plays that would have been quicker.
+        final long start = System.nanoTime();
+        final List<SpellAbility> chosen = brains.chooseSpellAbilityToPlay();
+        if (chosen != null && !chosen.isEmpty()) {
+            final long left = MIN_PLAY_NANOS - (System.nanoTime() - start);
+            if (left > 0) {
+                try {
+                    Thread.sleep(left / 1_000_000L, (int) (left % 1_000_000L));
+                } catch (final InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+        }
+        return chosen;
     }
+
+    private static final long MIN_PLAY_NANOS = 250_000_000L;
 
     @Override
     public boolean playChosenSpellAbility(SpellAbility sa) {
