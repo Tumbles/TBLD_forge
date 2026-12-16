@@ -1333,7 +1333,7 @@ async function launch(args, ctx = {}) {
     "=== Result ===",
     `Website: ${siteLog}`,
     `Saved: ${gitLog}`,
-    needsClaude.length ? `Cards whose game script still needs Claude (${needsClaude.length}): ${needsClaude.join(", ")}. Until then they show the new text but play the old way.` : scriptItems.length ? `Game scripts rewritten for: ${scriptItems.map((s) => s.split(": ")[0]).join(", ")}.` : "No game scripts needed changing.",
+    needsClaude.length ? `Cards whose game script still needs Claude (${needsClaude.length}): ${needsClaude.join(", ")}. Until then they show the new text but play the old way. After their scripts are written, run: node tbld-pool/patch/patch.mjs publish --allow "${needsClaude.join(";")}" (the website still marks them unplayable in the deckbuilder until then).` : scriptItems.length ? `Game scripts rewritten for: ${scriptItems.map((s) => s.split(": ")[0]).join(", ")}.` : "No game scripts needed changing.",
   ].join("\n");
 
   if (auto) { // the pending patch keeps its number and everything that was not a picture-only item
