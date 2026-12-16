@@ -1074,6 +1074,12 @@ public final class MyrPilotAi {
         return null;
     }
 
+    /** The Myr Dabblers' Spirited trigger is never declined: its free energy ability is always an option. */
+    public static boolean acceptsSpirited(final Player ai, final SpellAbility sa) {
+        return isAi(ai) && sa != null && sa.getApi() == ApiType.ActivateAbility && sa.hasParam("Spirited")
+                && named(sa.getHostCard(), DABBLERS);
+    }
+
     /** Imprint Industry Charm when the Scepter enters with the Charm in hand. */
     public static boolean imprintsCharm(final Player ai, final SpellAbility sa) {
         return sa != null && named(sa.getHostCard(), SCEPTER) && any(hand(ai), c -> named(c, INDUSTRY_CHARM));
