@@ -74,6 +74,18 @@ public class TbldMyrComboAiTest extends TbldCardTest {
             }
         }
         AssertJUnit.assertTrue(MyrPilotAi.forbids(me, copy));
+        // a Galvanizer's untap is left to the loop while another Myr is untapped
+        SpellAbility untapAb = null;
+        for (final Card c : me.getCardsIn(ZoneType.Battlefield)) {
+            if (MyrComboAi.GALVANIZER.equals(c.getName())) {
+                for (final SpellAbility sa : c.getSpellAbilities()) {
+                    if (sa.isActivatedAbility() && sa.getApi() == forge.game.ability.ApiType.UntapAll) {
+                        untapAb = sa;
+                    }
+                }
+            }
+        }
+        AssertJUnit.assertTrue(MyrPilotAi.forbids(me, untapAb));
         final Card lich = hand("Cryptic Lich", me);
         AssertJUnit.assertTrue(MyrPilotAi.forbids(me, lich.getFirstSpellAbility()));
     }

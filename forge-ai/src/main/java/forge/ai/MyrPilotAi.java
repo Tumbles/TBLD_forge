@@ -348,6 +348,9 @@ public final class MyrPilotAi {
         if (sa.isForetelling()) {
             return BESTIAL_UPRISING.equals(name);
         }
+        if (named(sa.getHostCard(), MyrComboAi.GALVANIZER) && sa.isActivatedAbility() && sa.getApi() == ApiType.UntapAll) {
+            return !galvanizerMayUntap(ai); // the loop in MyrComboAi.nextStep untaps; the AI's own logic only after every Myr is tapped
+        }
         if (isUnitClone(sa)) {
             return myrBesides(ai, sa.getHostCard()); // only the listed targets, chosen by priorityPlay
         }
@@ -888,6 +891,23 @@ public final class MyrPilotAi {
             }
         }
         return false;
+    }
+
+    /**
+     * A Galvanizer's untap outside the loop (Brett, 2026-12-16: the AI tapped one Myr to pay for it and untapped that
+     * Myr again, for nothing): only once every other Myr that taps for mana is tapped and mana floats.
+     */
+    private static boolean galvanizerMayUntap(final Player ai) {
+        if (ai.getManaPool().totalMana() < 1) {
+            return false;
+        }
+        for (final Card c : play(ai)) {
+            if (c.isCreature() && MyrComboAi.isMyr(c) && !named(c, MyrComboAi.GALVANIZER) && !c.isSick() && !c.isTapped()
+                    && !c.getManaAbilities().isEmpty()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** Brass Overseer's rule is on: it, a Myr, and three artifact creatures (the Overseer counts). */
