@@ -3978,7 +3978,7 @@ public class AiController {
 
         if (decider == player) {
             // TBLD (Brett, 2026-12-16): the Myr combo deck's choices from the library or graveyard
-            final Card myr = MyrComboAi.pick(player, fetchList, destination);
+            final Card myr = MyrComboAi.pick(player, fetchList, MyrComboAi.ruleZone(sa, destination));
             if (myr != null) {
                 return myr;
             }

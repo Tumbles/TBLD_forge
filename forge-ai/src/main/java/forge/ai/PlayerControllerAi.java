@@ -397,7 +397,7 @@ public class PlayerControllerAi extends PlayerController {
         return out;
     }
 
-    /** Where the chosen cards of a zone-changing effect go: the hand, the battlefield, or null. */
+    /** Where the chosen cards of a zone-changing effect go: the hand (or the top of the library), the battlefield, or null. */
     private static ZoneType myrDestination(final SpellAbility sa) {
         if (sa == null) {
             return null;
@@ -412,7 +412,7 @@ public class PlayerControllerAi extends PlayerController {
         if (dest == null) {
             return null;
         }
-        final ZoneType zone = ZoneType.smartValueOf(dest.split(",")[0].trim());
+        final ZoneType zone = MyrComboAi.ruleZone(sa, ZoneType.smartValueOf(dest.split(",")[0].trim()));
         return zone == ZoneType.Hand || zone == ZoneType.Battlefield ? zone : null;
     }
 

@@ -23,7 +23,8 @@ import forge.game.zone.ZoneType;
  * {1}, and Myr Propagator copies itself for {3}.
  * <ul>
  *   <li><b>Card choices</b> ({@link #pick}): when a card goes from the library or the graveyard to the hand or the
- *       battlefield, these rules, in this order, say which card is taken:
+ *       battlefield, these rules, in this order, say which card is taken (a card put on top of the library counts as
+ *       one put into the hand, Brett 2026-12-16; see {@link #ruleZone}):
  *       <ol>
  *         <li>no mana Myr and no Twisted Myr in hand or in play, but a mana Myr in the graveyard: Twisted Myr;</li>
  *         <li>no mana Myr in hand or in play: a mana Myr (onto the battlefield, not over a card of mana value 5 or
@@ -198,6 +199,19 @@ public final class MyrComboAi {
             return null;
         }
         return matches.size() == 1 ? matches.getFirst() : ComputerUtilCard.getBestAI(matches);
+    }
+
+    /**
+     * The destination the card-choice rules go by: a card put on top of the library is chosen as if it went to the
+     * hand (Brett, 2026-12-16). ChangeZone puts a card on top unless told otherwise; Dig puts it at the bottom.
+     */
+    public static ZoneType ruleZone(final SpellAbility sa, final ZoneType destination) {
+        if (destination != ZoneType.Library || sa == null) {
+            return destination;
+        }
+        final String pos = sa.getParam("LibraryPosition");
+        final boolean top = pos == null ? sa.getApi() != ApiType.Dig : "0".equals(pos.trim());
+        return top ? ZoneType.Hand : destination;
     }
 
     // ------------------------------------------------------------------ lands
