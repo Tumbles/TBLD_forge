@@ -2280,7 +2280,8 @@ function renderPbar(bar, p, mine) {
   if (mine && state.daytime) {
     const night = /night/i.test(state.daytime);
     effects.push({ id: "daynight", effect: true, name: night ? "Night" : "Day", type: "Effect", colors: "", text: night ? "It is night." : "It is day.",
-      img: "/pics/TBLD%20" + (night ? "Night" : "Day") + "%20Token.jpg" });
+      plain: true, artist: night ? "Ninoslav Stankovi\u0107" : "Matt Mocarski",
+      img: night ? "/pics/TBLD%20Night%20Marker_Ninoslav%20Stankovi%C4%87.png" : "/pics/TBLD%20Day%20Marker_Matt%20Mocarski.png" });
   }
   // Extra turns this player has waiting, with how many in the top right when there are 2 or more
   if (p.extraTurns > 0) {
