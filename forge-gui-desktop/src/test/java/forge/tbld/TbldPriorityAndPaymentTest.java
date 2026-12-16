@@ -58,9 +58,10 @@ public class TbldPriorityAndPaymentTest extends AITest {
             final String report = "\n" + bot1.summary() + "\n" + bot2.summary();
             AssertJUnit.assertTrue("errors: " + bot1.errors + bot2.errors + report, bot1.errors.isEmpty() && bot2.errors.isEmpty());
 
-            // Floating mana that covers the cost still waits for the payment prompt (Brett, 2026-12-14)
+            // Floating red pays Searing Touch's {R} by itself: a part only one type of mana can pay (Brett, 2026-12-15; the payment
+            // rule in CLAUDE.md). The cases where floating mana waits for a click are TbldChoicePromptsTest's.
             AssertJUnit.assertTrue("seat 1 never cast a spell with mana in its pool" + report, bot1.floatCasts >= 1);
-            AssertJUnit.assertTrue("seat 1 wasn't asked to pay with mana floating" + report, bot1.paymentPromptsAfterFloat >= 1);
+            AssertJUnit.assertEquals("seat 1 was asked to pay {R} with red floating" + report, 0, bot1.paymentPromptsAfterFloat);
 
             // The optional-cost question comes only when the player could pay for an optional cost
             for (final TbldBot b : List.of(bot1, bot2)) {
@@ -140,6 +141,10 @@ public class TbldPriorityAndPaymentTest extends AITest {
             bot1.yieldScript = true;
             bot2 = new TbldBot(http, port, 2, true);
             bot2.setPref("autoPass", new JsonPrimitive("manaOnly"));
+            // Hold priority on (a bot's default) stops in every step with the stack empty (Brett, 2026-12-14), as browsers don't
+            for (final TbldBot b : List.of(bot1, bot2)) {
+                b.setPref("holdPriority", new JsonPrimitive(false));
+            }
 
             final long deadline = System.currentTimeMillis() + 240000;
             while (System.currentTimeMillis() < deadline && !bot1.gameOver

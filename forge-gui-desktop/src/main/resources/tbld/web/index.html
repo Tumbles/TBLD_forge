@@ -1428,9 +1428,8 @@ function loadStops() {
 }
 function expand(set) { return PHASES.filter(p => set.has(p.id)).flatMap(p => [p.id, ...(p.also || [])]); }
 function sendPrefs() {
-  // With Hold priority on, "If only mana abilities" behaves as "If no actions"
-  const autoPass = holdBox.checked && autoPassBox.value === "manaOnly" ? "noActions" : autoPassBox.value;
-  send({ t: "pref", autoPass, holdPriority: holdBox.checked, autoStack: stackBox.checked, autoPay: autopayBox.checked, stops: { own: expand(stops.own), opponent: expand(stops.opponent) } });
+  // With Hold priority on, "If only mana abilities" behaves as "If no actions": the server does that (manaAbilityCountsAsAction)
+  send({ t: "pref", autoPass: autoPassBox.value, holdPriority: holdBox.checked, autoStack: stackBox.checked, autoPay: autopayBox.checked, stops: { own: expand(stops.own), opponent: expand(stops.opponent) } });
 }
 function toggleStop(which, id) {
   const s = stops[which];
@@ -1514,7 +1513,8 @@ function handle(msg) {
   if (msg.t === "result") { matchResult = msg; showResult(); renderDecision(); return; }
   if (msg.t === "tapped") { if (settleTaps(msg.ids || [], !!msg.dropped)) { if (state) render(); } return; }
   if (msg.t === "state") {
-    // Hold priority switches itself off when any player's turn begins and when one of my own steps or phases ends
+    // Hold priority switches itself off when any player's turn begins and when one of my own steps or phases ends. The server
+    // does the same for itself at its priority steps (BrowserSeat.resetHoldPriority); this keeps the switch showing it
     const stepKey = msg.state.turn + "/" + msg.state.phaseId;
     const newTurn = lastStepKey !== null && msg.state.turn !== lastTurn;
     const myStepEnded = lastStepKey !== null && stepKey !== lastStepKey && lastActive === msg.state.me;

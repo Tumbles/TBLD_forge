@@ -111,6 +111,9 @@ public final class BrowserSeat implements IRemote {
     private volatile boolean autoPassCountsMana;
     /** Keep priority after casting a spell or activating an ability. Off, priority passes. Set by the browser. */
     private volatile boolean holdPriority = true;
+    /** Whether the browser has sent Hold priority. Only then does it switch itself off (see {@link #resetHoldPriority}): a seat
+     *  that never sends it (a test bot) holds priority throughout. */
+    private volatile boolean holdSent;
     /** "Auto stack abilities": simultaneous triggers go on the stack in the order they triggered, without asking. */
     private volatile boolean autoStack = true;
     /** The Autopay switch: every payment prompt is answered by Auto (floating mana, then sources) (default off). */
@@ -1070,6 +1073,7 @@ public final class BrowserSeat implements IRemote {
             }
             if (msg.has("holdPriority")) {
                 holdPriority = msg.get("holdPriority").getAsBoolean();
+                holdSent = true;
             }
             if (msg.has("autoStack")) {
                 autoStack = msg.get("autoStack").getAsBoolean();
@@ -1279,6 +1283,7 @@ public final class BrowserSeat implements IRemote {
         autoPass = o.autoPass;
         autoPassCountsMana = o.autoPassCountsMana;
         holdPriority = o.holdPriority;
+        holdSent = o.holdSent;
         autoStack = o.autoStack;
         autoPay = o.autoPay;
         stopsOwnTurn = o.stopsOwnTurn;
@@ -1307,6 +1312,7 @@ public final class BrowserSeat implements IRemote {
             for (final String op : r.replaySettings(seatIndex)) {
                 runLogged(() -> runOp(op));
             }
+            resetHoldPriority();
             return;
         }
         // A settings message waiting here was written when it was sent, and newer settings may have been applied since (the
@@ -1326,6 +1332,41 @@ public final class BrowserSeat implements IRemote {
             r.record("set", seatIndex, o, null);
             runLogged(() -> runOp(o));
         }
+        resetHoldPriority();
+    }
+
+    /** The turn and step of the last priority step, and whether it was this player's turn (game thread). */
+    private int holdTurn = -1;
+    private PhaseType holdPhase;
+    private boolean holdStepMine;
+
+    /**
+     * Hold priority switches itself off when any player's turn begins and when one of this player's own steps or phases ends
+     * (Brett, 2026-12-15). Done here, on the game thread before anyone gets priority, from the game's own turn and step, so it
+     * holds the moment the step begins (the browser's own reset arrives later) and a rebuilt game does it at the same points.
+     */
+    private void resetHoldPriority() {
+        final forge.game.Game g = game();
+        if (g == null) {
+            return;
+        }
+        final forge.game.phase.PhaseHandler ph = g.getPhaseHandler();
+        final int turn = ph.getTurn();
+        final PhaseType phase = ph.getPhase();
+        final boolean changed = holdTurn >= 0 && (turn != holdTurn || phase != holdPhase);
+        final boolean reset = changed && (turn != holdTurn || holdStepMine);
+        holdTurn = turn;
+        holdPhase = phase;
+        holdStepMine = getController() instanceof PlayerControllerHuman pch && ph.isPlayerTurn(pch.getPlayer());
+        if (reset && applied.hold() && applied.holdSent()) {
+            holdPriority = false;
+            final Prefs p = applied;
+            applied = new Prefs(p.autoPass(), p.countsMana(), false, true, p.autoStack(), p.autoPay(), p.own(), p.opponent());
+            final IGameController controller = getController();
+            if (controller != null) {
+                setPref(controller, FPref.YIELD_HOLD_PRIORITY, "false");
+            }
+        }
     }
 
     /** The rebuilt game is live: the browser gets the board and, if this player is being asked, the question. Game thread. */
@@ -1343,8 +1384,8 @@ public final class BrowserSeat implements IRemote {
         final JsonObject msg = com.google.gson.JsonParser.parseString(op).getAsJsonObject();
         if ("prefs".equals(msg.has("t") ? msg.get("t").getAsString() : "")) {
             applied = new Prefs(msg.get("autoPass").getAsBoolean(), msg.get("autoPassCountsMana").getAsBoolean(),
-                    msg.get("holdPriority").getAsBoolean(), msg.get("autoStack").getAsBoolean(),
-                    msg.has("autoPay") && msg.get("autoPay").getAsBoolean(),
+                    msg.get("holdPriority").getAsBoolean(), msg.has("holdSent") && msg.get("holdSent").getAsBoolean(),
+                    msg.get("autoStack").getAsBoolean(), msg.has("autoPay") && msg.get("autoPay").getAsBoolean(),
                     msg.has("own") ? phases(msg.get("own")) : null, msg.has("own") ? phases(msg.get("opponent")) : null);
             applyPrefsNow();
         } else {
@@ -1356,8 +1397,8 @@ public final class BrowserSeat implements IRemote {
      * The settings last applied to the controller, on the game thread (the fields above are the browser's latest, which
      * reach the controller later, as a message: see {@link #prefsOp}).
      */
-    private record Prefs(boolean autoPass, boolean countsMana, boolean hold, boolean autoStack, boolean autoPay, Set<PhaseType> own, Set<PhaseType> opponent) { }
-    private volatile Prefs applied = new Prefs(false, false, true, true, false, null, null);
+    private record Prefs(boolean autoPass, boolean countsMana, boolean hold, boolean holdSent, boolean autoStack, boolean autoPay, Set<PhaseType> own, Set<PhaseType> opponent) { }
+    private volatile Prefs applied = new Prefs(false, false, true, false, true, false, null, null);
 
     private static boolean isPrefsOp(final String op) {
         try {
@@ -1375,6 +1416,7 @@ public final class BrowserSeat implements IRemote {
         o.addProperty("autoPass", autoPass);
         o.addProperty("autoPassCountsMana", autoPassCountsMana);
         o.addProperty("holdPriority", holdPriority);
+        o.addProperty("holdSent", holdSent);
         o.addProperty("autoStack", autoStack);
         o.addProperty("autoPay", autoPay);
         final Set<PhaseType> own = stopsOwnTurn;
@@ -1613,9 +1655,9 @@ public final class BrowserSeat implements IRemote {
         }
     }
 
-    /** Always yield covers every card of the source's name with the same ability. */
+    /** Always yield covers every card of the source's name with the same ability, controlled by the same player. */
     private static String nameKey(final StackItemView si) {
-        return PlayerControllerHuman.yieldNameKey(si.getSourceCard() == null ? "" : si.getSourceCard().getName(), si.getKey());
+        return PlayerControllerHuman.yieldNameKey(si.getSourceCard() == null ? "" : si.getSourceCard().getName(), si.getActivatingPlayer(), si.getKey());
     }
 
     /** The phases named in a JSON array. Unknown names are ignored. */
@@ -2314,6 +2356,11 @@ public final class BrowserSeat implements IRemote {
                 return;
             }
             final Card card = pch.getGame().findById(cv.getId());
+            if (card == null) {
+                // A card the game no longer has (the game just ended): every snapshot failed on it, so the browsers never
+                // got the final state and the game looked frozen (TbldFullGameTest, 2026-12-16)
+                return;
+            }
             facts = new JsonObject();
             if (mana) {
                 addManaOptions(facts, card);

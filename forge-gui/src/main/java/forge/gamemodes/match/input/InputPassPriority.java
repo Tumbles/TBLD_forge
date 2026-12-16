@@ -190,7 +190,7 @@ public class InputPassPriority extends InputSyncronizedBase {
     }
 
     private boolean isAlreadyYielding() {
-        return getController().getYieldController().isYieldActive() && !getController().holdsFloatingMana();
+        return getController().getYieldController().isYieldActive() && !getController().stopsInThisStep();
     }
 
     private GameView getGameView() {

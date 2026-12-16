@@ -98,6 +98,11 @@ public class MagicStack /* extends MyObservable */ implements Iterable<SpellAbil
         frozen = frozen0;
     }
 
+    /** TBLD: how many spells were cast and abilities activated onto this stack (not triggers, not copies), so a player can
+     *  tell whether anybody played something since they did (PlayerControllerHuman's pass after playing). */
+    private long playedCount = 0;
+    public long getPlayedCount() { return playedCount; }
+
     private int maxDistinctSources = 0;
     public int getMaxDistinctSources() { return maxDistinctSources; }
     public void resetMaxDistinctSources() { maxDistinctSources = 0; }
@@ -308,6 +313,9 @@ public class MagicStack /* extends MyObservable */ implements Iterable<SpellAbil
         si = si == null ? new SpellAbilityStackInstance(sp, id) : si;
 
         stack.addFirst(si);
+        if (!sp.isTrigger() && !sp.isCopied()) {
+            playedCount++;
+        }
 
         int distinctSources = 0;
         Set<Integer> sources = new TreeSet<>();

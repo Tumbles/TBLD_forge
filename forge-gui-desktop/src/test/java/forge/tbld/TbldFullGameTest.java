@@ -23,6 +23,9 @@ public class TbldFullGameTest extends AITest {
             final HttpClient http = HttpClient.newHttpClient();
             attacker = new TbldBot(http, port, 1, true);
             defender = new TbldBot(http, port, 2, false);
+            // Hold priority off, as in browsers: with it on (a bot's default) both stop in every step and the game is slow
+            attacker.setPref("holdPriority", new com.google.gson.JsonPrimitive(false));
+            defender.setPref("holdPriority", new com.google.gson.JsonPrimitive(false));
 
             final long deadline = System.currentTimeMillis() + 240000;
             while (System.currentTimeMillis() < deadline && !(attacker.gameOver && defender.gameOver)) {

@@ -2,6 +2,7 @@ package forge.tbld;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 import forge.ai.AITest;
 import forge.tbld.server.TbldWebServer;
 import org.testng.AssertJUnit;
@@ -39,6 +40,8 @@ public class TbldWebServerTest extends AITest {
 
             bot1 = new TbldBot(http, port, 1, false, 0);
             bot1.setAutoPass(true);
+            // Hold priority on (a bot's default) stops in every step with the stack empty (Brett, 2026-12-14), as browsers don't
+            bot1.setPref("holdPriority", new JsonPrimitive(false));
             bot2 = new TbldBot(http, port, 2, false, 1);
 
             long deadline = System.currentTimeMillis() + 120000;

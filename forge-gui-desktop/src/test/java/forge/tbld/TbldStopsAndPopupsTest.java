@@ -30,6 +30,8 @@ public class TbldStopsAndPopupsTest extends AITest {
             final HttpClient http = HttpClient.newHttpClient();
             bot1 = new TbldBot(http, port, 1, true);
             bot1.setStops(List.of("MAIN1", "MAIN2"), List.of());
+            // Hold priority on (a bot's default) stops in every step with the stack empty, as browsers (default off) don't
+            bot1.setPref("holdPriority", new com.google.gson.JsonPrimitive(false));
             bot2 = new TbldBot(http, port, 2, false);
 
             final long deadline = System.currentTimeMillis() + 150000;

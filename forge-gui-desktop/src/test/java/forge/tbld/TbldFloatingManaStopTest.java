@@ -28,11 +28,11 @@ public class TbldFloatingManaStopTest extends AITest {
 
         final Card src = addCardToZone("Plains", me, ZoneType.Battlefield);
         me.getManaPool().addMana(new Mana((byte) ManaAtom.WHITE, src, null, me));
-        AssertJUnit.assertTrue(person.holdsFloatingMana());
+        AssertJUnit.assertTrue(person.stopsInThisStep());
         AssertJUnit.assertFalse("a yield passed priority with mana floating", person.mayAutoPass());
 
         me.getManaPool().clearPool(false);
-        AssertJUnit.assertFalse(person.holdsFloatingMana());
+        AssertJUnit.assertFalse(person.stopsInThisStep());
         AssertJUnit.assertTrue("passing did not resume once the pool was empty", person.mayAutoPass());
     }
 

@@ -191,10 +191,29 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         }
     }
 
+    /** TBLD: the cards outside a library this player was shown while they couldn't otherwise see them (another player's hand,
+     *  a face-down card). A card that changes zones is a new object, so it is new information again. */
+    private final Set<Card> seenWhileHidden = Collections.newSetFromMap(new IdentityHashMap<>());
+
+    /**
+     * TBLD (Brett, 2026-12-16): undo is lost whenever the player sees a card they couldn't see before: searching or looking at
+     * a library (a library card always counts, its place being new too), scan, looking at another player's hand unless every
+     * card shown was shown to them before, and so on. Called for every card shown to the player, before it is shown.
+     */
+    private void noteSeeing(final Card c) {
+        if (c == null || c.getView().canBeShownTo(player.getView())) {
+            return;
+        }
+        if (seenWhileHidden.add(c) || c.isInZone(ZoneType.Library)) {
+            getGame().getUndoManager().barrier("Information revealed");
+        }
+    }
+
     private void tempShowCard(final Card c) {
         if (c == null) {
             return;
         }
+        noteSeeing(c);
         tempShownCards.add(c);
         c.addMayLookTemp(player);
     }
@@ -270,6 +289,9 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
     }
 
     public SpellAbility getLastActivatedAbility(final Card card) {
+        if (card == null) {
+            return null;
+        }
         final long[] last = lastActivated.get(card.getId());
         if (last == null || last[0] != card.getGameTimestamp()) {
             return null;
@@ -1274,7 +1296,9 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
     }
 
     protected void reveal(final CardCollectionView cards, final ZoneType zone, final PlayerView owner, String message, boolean addSuffix) {
-        getGame().getUndoManager().barrier("Information revealed");
+        for (final Card c : cards) {
+            noteSeeing(c);
+        }
         yieldController.maybeInterruptOnReveal();
         if (StringUtils.isBlank(message)) {
             message = localizer.getMessage("lblLookCardInPlayerZone", "{player's}", zone.getTranslatedName().toLowerCase());
@@ -1958,16 +1982,9 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
 
     @Override
     public void declareAttackers(final Player attackingPlayer, final Combat combat) {
-        // CombatUtil.canAttack ensures we only get here when the player has a legal attacker
-        // so APINA must never skip - the invocation itself is the available action. User
-        // initiated yields (pass until end of turn) still skip when not-attacking is legal.
-        if (!isMacroActive() && yieldController.shouldAutoYield()) {
-            if (CombatUtil.validateAttackers(combat)) {
-                return;
-            }
-            // if forced to prompt (must-attack/goad) clear the yield like any other interrupt
-            yieldController.applyInterrupt();
-        }
+        // CombatUtil.canAttack ensures we only get here when the player has a legal attacker, so no auto-pass skips this.
+        // TBLD (Brett, 2026-12-16): "Yield all" (pass until end of turn, End Turn) doesn't skip it either: the player is still
+        // asked for attackers, and the yield goes on afterwards. Choosing attackers isn't priority.
 
         // This input should not modify combat object itself, but should return user choice
         final InputAttack inpAttack = new InputAttack(this, attackingPlayer, combat);
@@ -2087,18 +2104,22 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
     public List<SpellAbility> chooseSpellAbilityToPlay() {
         final MagicStack stack = getGame().getStack();
 
-        // TBLD: without "hold priority", casting a spell or activating an ability passes priority,
-        // unless something triggered and went on the stack above it (Crackling Cyclops's trigger, say).
-        // A trigger the player always yields to doesn't count: they pass over it, and over their own
-        // spell once it has resolved.
-        if (passAfterPlay) {
+        // TBLD (Brett, 2026-12-16): without "hold priority", casting a spell or activating an ability passes priority once,
+        // when that spell or ability is on top of the stack. Something it triggered on top of it is as if hold priority were
+        // on (Crackling Cyclops's trigger): no pass. A trigger the player always yields to is passed over, and the pass
+        // waits for their spell. Anybody casting or activating anything meanwhile drops the waiting pass.
+        if (passAfterPlay >= 0) {
             final SpellAbilityStackInstance top = stack.peek();
-            if (!isMacroActive() && top != null && top.isAbility() && shouldAutoYield(yieldNameKey(top.getSpellAbility().getHostCard().getName(), top.getSpellAbility().yieldKey()))) {
-                getGui().awaitNextInput();
-                return null;
-            }
-            passAfterPlay = false;
-            if (!isMacroActive() && top != null && top.getActivatingPlayer() == player && !top.isTrigger()) {
+            if (isMacroActive() || top == null || stack.getPlayedCount() != passAfterPlay) {
+                passAfterPlay = -1;
+            } else if (top.isTrigger()) {
+                if (!shouldAutoYield(yieldNameKey(top.getSpellAbility().getHostCard().getName(), top.getActivatingPlayer(), top.getSpellAbility().yieldKey()))) {
+                    passAfterPlay = -1;
+                }
+                // a trigger the player always yields to is passed over below (skipsPromptForStackOrPhase)
+            } else {
+                // nothing was played since, so this is the player's own spell or ability
+                passAfterPlay = -1;
                 getGui().awaitNextInput();
                 return null;
             }
@@ -2179,8 +2200,9 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         return defaultInput.getChosenSa();
     }
 
-    /** Set when this player put a spell or ability on the stack without holding priority; see {@link #chooseSpellAbilityToPlay}. */
-    private boolean passAfterPlay;
+    /** When this player put a spell or ability on the stack without holding priority, the stack's played count right after it
+     *  (-1: no pass waiting); see {@link #chooseSpellAbilityToPlay}. */
+    private long passAfterPlay = -1;
 
     @Override
     public boolean playChosenSpellAbility(final SpellAbility chosenSa) {
@@ -2199,7 +2221,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
             final boolean played = PlaySpellAbility.playSpellAbility(this, player, chosenSa);
             if (played && getGame().getStack().size() > stackSize
                     && !yieldController.getBoolPref(FPref.YIELD_HOLD_PRIORITY)) {
-                passAfterPlay = true;
+                passAfterPlay = getGame().getStack().getPlayedCount();
             }
             return played;
         } finally {
@@ -4445,14 +4467,14 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
     /** True while the player is auto-passing. Deliberately does not cover a skipped phase or an auto-yielded
      *  stack top: {@link #autoPassCancel} runs every cleanup, and cleanup is a skipped phase for most players. */
     public boolean mayAutoPass() {
-        return !isMacroActive() && !holdsFloatingMana()
+        return !isMacroActive() && !stopsInThisStep()
                 && (yieldController.shouldAutoYield()
                 || yieldController.isAutoPassingNoActions(getLocalPlayerView()));
     }
 
     /** TBLD: mana in the pool (or Hold priority on, with an empty stack) counts as a stop in the current step, on either player's turn, over every auto-pass,
      *  yield and skipped phase, so floating mana is never passed away unseen. The pool empties between steps. */
-    public boolean holdsFloatingMana() {
+    public boolean stopsInThisStep() {
         final forge.game.player.Player p = player;
         if (p == null) return false;
         if (!p.getManaPool().isEmpty()) return true;
@@ -4469,18 +4491,26 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         final StackItemView top = gameView.peekStack();
         if (top != null) {
             // An ability set to Always yield passes even with mana floating: the pool stays for the step
-            return !isMacroActive() && top.isAbility() && (shouldAutoYield(top.getKey())
-                    || top.getSourceCard() != null && shouldAutoYield(yieldNameKey(top.getSourceCard().getName(), top.getKey())));
+            return !isMacroActive() && top.isAbility() && top.getSourceCard() != null
+                    && shouldAutoYield(yieldNameKey(top.getSourceCard().getName(), top.getActivatingPlayer(), top.getKey()));
         }
-        if (holdsFloatingMana()) return false;
+        if (stopsInThisStep()) return false;
         final PlayerView turnPlayer = gameView.getPlayerTurn();
         final PhaseType phase = gameView.getPhase();
         return turnPlayer != null && phase != null && isUiSetToSkipPhase(turnPlayer, phase);
     }
 
-    /** TBLD "Always yield" key: a source's name and its ability, for every card of that name (Forge's own keys name one card). */
-    public static String yieldNameKey(final String sourceName, final String yieldKey) {
-        return sourceName + ": " + AutoYieldStore.abilitySuffix(yieldKey);
+    /** TBLD "Always yield" key: a source's name, the player controlling the ability and the ability, so it covers every card of
+     *  that name of that player and no other player's (Brett, 2026-12-16; Forge's own keys name one card). Never contains
+     *  "): ", which AutoYieldStore.abilitySuffix would cut at, dropping the name and player. */
+    public static String yieldNameKey(final String sourceName, final int controllerId, final String yieldKey) {
+        return sourceName + " [player " + controllerId + "]: " + AutoYieldStore.abilitySuffix(yieldKey);
+    }
+    public static String yieldNameKey(final String sourceName, final Player controller, final String yieldKey) {
+        return yieldNameKey(sourceName, controller == null ? -1 : controller.getId(), yieldKey);
+    }
+    public static String yieldNameKey(final String sourceName, final PlayerView controller, final String yieldKey) {
+        return yieldNameKey(sourceName, controller == null ? -1 : controller.getId(), yieldKey);
     }
 
     public void autoPassUntilEndOfTurn() {
@@ -4614,7 +4644,8 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
      * activate (an untapped land, say) is something to do, so "auto-pass if no actions" does not pass.
      */
     private boolean manaAbilityCountsAsAction() {
-        if (!yieldController.getBoolPref(FPref.YIELD_AUTO_PASS_COUNTS_MANA_ABILITIES)) {
+        // Hold priority on: "If only mana abilities" acts as "If no actions" (Brett, 2026-12-15)
+        if (!yieldController.getBoolPref(FPref.YIELD_AUTO_PASS_COUNTS_MANA_ABILITIES) && !yieldController.getBoolPref(FPref.YIELD_HOLD_PRIORITY)) {
             return false;
         }
         for (final ZoneType zone : ACTIONABLE_PAYMENT_ZONES) {
