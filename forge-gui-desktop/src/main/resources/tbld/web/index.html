@@ -1124,7 +1124,7 @@ function cardEl(c, ctx, extra = {}) {
     }
     d.append(b);
     const tags = el("div", "tags");
-    for (const [cls, text, full] of statusTags(c)) { const t = el("span", "tag " + cls, text); t.title = full; tags.append(t); }
+    for (const [cls, text, full] of statusTags(c)) { if (cls === "owned") continue; const t = el("span", "tag " + cls, text); t.title = full; tags.append(t); }
     if (c.tapped) tags.append(el("span", "tag tapped-tag", "tapped"));
     d.append(tags);
   }
