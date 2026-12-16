@@ -401,7 +401,7 @@ public final class MyrComboAi {
             return untap(ai, approve);
         }
         // thirty or more floating at the start of a round: one fused round (Brett, 2026-12-16): up to two Propagator copies,
-        // every untapped Dabblers tapped for energy while it is under 22, one Dabblers draw when it passes, then the Galvanizer
+        // every untapped Dabblers tapped for energy while it is under 13, one Dabblers draw when it passes, then the Galvanizer
         // untaps every Myr. The mana rounds above stay apart.
         final SpellAbility fusedStep = fusedRound(ai, approve);
         if (fusedStep != null) {
@@ -444,7 +444,7 @@ public final class MyrComboAi {
             st[1] = 1;
         }
         if (st[1] == 1) {
-            if (ai.getCounters(forge.game.card.CounterEnumType.ENERGY) < 22) {
+            if (ai.getCounters(forge.game.card.CounterEnumType.ENERGY) < 13) {
                 final SpellAbility energy = dabblerAbility(ai, ApiType.PutCounter, approve);
                 if (energy != null) {
                     return energy;
@@ -484,9 +484,9 @@ public final class MyrComboAi {
         return null;
     }
 
-    /** The Dabblers' draw: 22 or more energy, more than 12 cards in the library, an artifact land or two lands in hand. */
+    /** The Dabblers' draw: 13 or more energy, more than 12 cards in the library, an artifact land or two lands in hand. */
     private static boolean drawWanted(final Player ai) {
-        if (ai.getCounters(forge.game.card.CounterEnumType.ENERGY) < 22 || ai.getCardsIn(ZoneType.Library).size() <= 12) {
+        if (ai.getCounters(forge.game.card.CounterEnumType.ENERGY) < 13 || ai.getCardsIn(ZoneType.Library).size() <= 12) {
             return false; // a draw needs more than 12 cards in the library (Brett, 2026-12-16)
         }
         boolean artifactLand = false;
