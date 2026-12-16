@@ -898,7 +898,7 @@ public final class MyrPilotAi {
      * Myr again, for nothing): only once every other Myr that taps for mana is tapped and mana floats.
      */
     private static boolean galvanizerMayUntap(final Player ai) {
-        if (ai.getManaPool().totalMana() < 1) {
+        if (ai.getManaPool().totalMana() < 1 || MyrComboAi.pointlessUntap(ai)) {
             return false;
         }
         for (final Card c : play(ai)) {

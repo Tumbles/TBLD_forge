@@ -381,8 +381,28 @@ public final class MyrComboAi {
         return null;
     }
 
+    /**
+     * A Galvanizer's untap is pointless when the only tapped Myr (Galvanizers not counted) cannot tap for two mana
+     * (Brett, 2026-12-16): the {1} it costs is all the untap gives back.
+     */
+    public static boolean pointlessUntap(final Player ai) {
+        Card only = null;
+        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
+            if (c.isCreature() && isMyr(c) && !named(c, GALVANIZER) && c.isTapped()) {
+                if (only != null) {
+                    return false;
+                }
+                only = c;
+            }
+        }
+        return only != null && manaFromTap(only, ai) < 2;
+    }
+
     /** An untapped Galvanizer's untap, or null. */
     private static SpellAbility untap(final Player ai, final Predicate<SpellAbility> approve) {
+        if (pointlessUntap(ai)) {
+            return null;
+        }
         for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
             if (named(c, GALVANIZER) && c.isCreature() && !c.isSick() && !c.isTapped()) {
                 final SpellAbility sa = ability(c, ApiType.UntapAll);
