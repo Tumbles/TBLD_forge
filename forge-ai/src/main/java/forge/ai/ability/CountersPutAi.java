@@ -1088,7 +1088,10 @@ public class CountersPutAi extends CountersAi {
                 oppUntapped |= c.isUntapped();
             }
         }
-        final String[] order = { "Lifelink", "Vigilance", "Hexproof", "P1P1", "Trample", "Reach" };
+        // power 6 or more: trample comes first (when the rules above allow it)
+        final String[] order = creature.getNetPower() >= 6
+                ? new String[] { "Trample", "Lifelink", "Vigilance", "Hexproof", "P1P1", "Reach" }
+                : new String[] { "Lifelink", "Vigilance", "Hexproof", "P1P1", "Trample", "Reach" };
         CounterType fallback = null;
         for (final String name : order) {
             CounterType type = null;
