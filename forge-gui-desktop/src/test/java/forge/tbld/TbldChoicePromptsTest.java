@@ -145,6 +145,44 @@ public class TbldChoicePromptsTest extends AITest {
         AssertJUnit.assertEquals("tap is the default for an untapped permanent", Boolean.TRUE, person.binaryDefault);
     }
 
+    /**
+     * Brett, 2026-12-16: with two lands, Bestial Uprising's 3GG chip cast it for its foretell cost (the only thing the engine
+     * could play). A chip that can't be paid is marked, foretell has its own chip, and a click on the 3GG chip plays nothing.
+     */
+    @Test
+    public void aCostChipPlaysOnlyThatWayToCastIt() {
+        final Game game = initAndCreateGame();
+        final Player me = game.getPlayers().get(1);
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN1, me);
+        addCard("Forest", me);
+        addCard("Forest", me);
+        final Card uprising = addCardToZone("Bestial Uprising", me, ZoneType.Hand);
+        final com.google.gson.JsonObject j = new com.google.gson.JsonObject();
+        BrowserSeat.addCastCosts(j, uprising, me.getId());
+        AssertJUnit.assertTrue("costs: " + j, j.has("costs"));
+        com.google.gson.JsonObject normal = null;
+        com.google.gson.JsonObject foretell = null;
+        for (final com.google.gson.JsonElement e : j.getAsJsonArray("costs")) {
+            final com.google.gson.JsonObject o = e.getAsJsonObject();
+            if (!o.has("alt")) {
+                normal = o;
+            } else if (o.get("alt").getAsString().startsWith("Foretell")) {
+                foretell = o;
+            }
+        }
+        AssertJUnit.assertNotNull("the 3GG cost is listed: " + j, normal);
+        AssertJUnit.assertNotNull("foretell has its own chip: " + j, foretell);
+        AssertJUnit.assertTrue("3GG can't be paid with two Forests: " + normal, normal.has("off"));
+        AssertJUnit.assertFalse("foretell's 2 can be paid: " + foretell, foretell.has("off"));
+        // The engine can play only foretell now: the 3GG chip's ability is not among them, so nothing is played
+        final SpellAbility foretellSa = uprising.getAllPossibleAbilities(me, true).stream()
+                .filter(SpellAbility::isForetelling).findFirst().orElseThrow();
+        AssertJUnit.assertEquals(foretell.get("sa").getAsInt(), foretellSa.getId());
+        final List<SpellAbilityView> playable = List.of(foretellSa.getView());
+        AssertJUnit.assertNull(BrowserSeat.clickedAbility(playable, normal.get("sa").getAsInt()));
+        AssertJUnit.assertSame(foretellSa.getView(), BrowserSeat.clickedAbility(playable, foretellSa.getId()));
+    }
+
     @Test
     public void identicalAbilitiesAreOfferedOnce() {
         final Game game = initAndCreateGame();

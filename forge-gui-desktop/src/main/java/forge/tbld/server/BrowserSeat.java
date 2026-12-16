@@ -364,20 +364,21 @@ public final class BrowserSeat implements IRemote {
                     playable.add(sav);
                 }
             }
+            // A clicked cost chip or colour symbol plays exactly that ability, or nothing when it can't be played now; never
+            // another of the card's abilities (Brett, 2026-12-16: Bestial Uprising's 3GG chip, unaffordable, foretold it for 2)
+            final int preset = presetAbilityId;
+            if (preset >= 0) {
+                final SpellAbilityView picked = clickedAbility(playable, preset);
+                if (picked != null || presetCast) {
+                    presetAbilityId = -1;
+                    return picked;
+                }
+            }
             if (playable.size() == 1) {
                 return playable.get(0);
             }
             if (playable.isEmpty()) {
                 return null;
-            }
-            final int preset = presetAbilityId;
-            if (preset >= 0) {
-                for (final SpellAbilityView sav : playable) {
-                    if (sav.getId() == preset) {
-                        presetAbilityId = -1;
-                        return sav;
-                    }
-                }
             }
             // Identical abilities are offered once (Brett, 2026-12-12: Gold Myr has "{T}: Add {W}" itself and from its own
             // "Myr you control have"): choosing between them changes nothing
@@ -1525,6 +1526,7 @@ public final class BrowserSeat implements IRemote {
         final String m = msg.get("m").getAsString();
         final int id = msg.has("id") ? msg.get("id").getAsInt() : -1;
         presetAbilityId = -1;
+        presetCast = false;
         if (controller instanceof PlayerControllerHuman pch) {
             pch.presetManaChoice(-1, (byte) 0);
         }
@@ -1566,6 +1568,7 @@ public final class BrowserSeat implements IRemote {
                 final CardView cv = visibleCards.get(id);
                 if (cv != null) {
                     presetAbilityId = msg.get("sa").getAsInt();
+                    presetCast = true;
                     controller.selectCard(cv, null, LEFT_CLICK);
                 }
             }
@@ -2207,7 +2210,7 @@ public final class BrowserSeat implements IRemote {
      * the like already applied): the normal cost first, then each alternative (Flashback, Reflex, Evoke, ...). Only the
      * spells that can be cast right now.
      */
-    private static void addCastCosts(final JsonObject j, final Card card, final int meId) {
+    public static void addCastCosts(final JsonObject j, final Card card, final int meId) {
         if (card == null || card.getOwner() == null || card.getOwner().getId() != meId) {
             return;
         }
@@ -2218,7 +2221,8 @@ public final class BrowserSeat implements IRemote {
             for (final SpellAbility sa : card.getAllPossibleAbilities(card.getOwner(), true)) {
                 if (sa.isSpell() && sa.getPayCosts() != null && !sa.isCastFaceDown()) {
                     spells.add(sa);
-                } else if (sa.isActivatedAbility() && !sa.isLandAbility() && !sa.isManaAbility() && sa.getPayCosts() != null) {
+                } else if ((sa.isActivatedAbility() || sa.isForetelling()) && !sa.isLandAbility() && !sa.isManaAbility() && sa.getPayCosts() != null) {
+                    // Foretell is a special action (a static ability in Forge), listed with its own chip (Brett, 2026-12-16)
                     // Cycling, channel, bloodrush, ninjutsu, unearth ...: used from where the card is, listed beside its costs (Brett, 2026-12-13)
                     spells.add(sa);
                 } else if (sa.isLandAbility()) {
@@ -2234,7 +2238,7 @@ public final class BrowserSeat implements IRemote {
             }
             int plain = 0;
             for (final SpellAbility sa : spells) {
-                if (sa.getAlternativeCost() == null) {
+                if (sa.isSpell() && sa.getAlternativeCost() == null) {
                     plain++;
                 }
             }
@@ -2290,6 +2294,10 @@ public final class BrowserSeat implements IRemote {
                 if (ability) {
                     o.addProperty("ab", true);
                 }
+                if (sa.getPayCosts().hasManaCost()
+                        && !forge.ai.ComputerUtilMana.canPayManaCost(sa, card.getOwner(), 0, false)) {
+                    o.addProperty("off", true); // can't be paid now: dimmed, and a click on it does nothing
+                }
                 if (extra.length() > 0) {
                     if (ability) {
                         o.addProperty("dot", true); // other costs than mana: a red dot, not their text
@@ -2307,6 +2315,16 @@ public final class BrowserSeat implements IRemote {
         }
     }
 
+    /** The ability a cost chip names among those the engine says can be played now, or null when it isn't one of them. */
+    public static SpellAbilityView clickedAbility(final List<SpellAbilityView> playable, final int saId) {
+        for (final SpellAbilityView sav : playable) {
+            if (sav.getId() == saId) {
+                return sav;
+            }
+        }
+        return null;
+    }
+
     /** What an ability used from hand, graveyard or exile is called on its cost chip: its keyword (Cycling), else the word before the dash in its text (Channel). */
     private static String abilityLabel(final SpellAbility sa) {
         if (sa.getKeyword() != null && sa.getKeyword().getKeyword() != null) {
@@ -2322,6 +2340,8 @@ public final class BrowserSeat implements IRemote {
 
     /** The mana ability the player clicked on a card's colour symbol, until their next action (-1: none). */
     private volatile int presetAbilityId = -1;
+    /** The preset came from a cost chip: when that ability can't be played now, nothing is played (never another way to cast it). */
+    private volatile boolean presetCast;
 
     /** A card in exile linked to a permanent ("exiled with" Lazav) says which: the client shows it small behind that permanent. */
     private static void addExiledWith(final JsonObject j, final Card host) {

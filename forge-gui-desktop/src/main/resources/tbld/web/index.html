@@ -325,6 +325,8 @@
   .cost-tip .ct-row.lab { flex-direction: row; align-items: center; gap: 5px; max-width: 100%; box-sizing: border-box; }
   .cost-tip .ct-row.lab .ct-note { max-width: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
   .cost-tip .ct-row.lab .ct-mana { flex-wrap: nowrap; flex: none; }
+  .cost-tip .ct-row.off { opacity: .45; filter: grayscale(.6); cursor: not-allowed; }
+  .cost-tip .ct-row.off:hover { background: rgba(12, 14, 20, .82); box-shadow: 0 1px 4px rgba(0, 0, 0, .7); }
   .cost-tip .ct-row.dotted { position: relative; }
   .cost-tip .ct-row.dotted::after { content: ""; position: absolute; right: -3px; top: -3px; width: 9px; height: 9px; border-radius: 50%;
     background: #e0526a; border: 1px solid #fff; box-sizing: border-box; }
@@ -2404,7 +2406,9 @@ function costTip(costs, cardId, lands) {
   for (const c of costs) {
     const row = el("div", "ct-row");
     if (c.alt) row.classList.add("lab");
-    if (c.sa != null) {
+    // A cost that can't be paid now is dimmed; a click on it does nothing (never the card's other way to be cast, Brett 2026-12-16)
+    if (c.off) { row.classList.add("off", "pick"); row.title = "Can't be paid now"; row.onclick = e => e.stopPropagation(); }
+    else if (c.sa != null) {
       row.classList.add("pick");
       row.title = c.ab ? "Use this ability" : "Cast this way";
       row.onclick = e => { e.stopPropagation(); send({ t: "act", m: "castPick", id: cardId, sa: c.sa }); };
