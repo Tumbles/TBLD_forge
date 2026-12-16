@@ -2130,8 +2130,24 @@ public final class BrowserSeat implements IRemote {
                 if (card != null) {
                     final String name = card.getName();
                     final List<String> parts = new ArrayList<>();
+                    // Mana abilities are compared by cost and the mana they can make, merged per cost: Elder Pines's one ability
+                    // ("Add G or U") equals Verdant Falls's two (Forest and Island), whatever their wording (Brett, 2026-12-16)
+                    final Map<String, StringBuilder> manaByCost = new java.util.TreeMap<>();
                     for (final SpellAbility sa : card.getSpellAbilities()) {
-                        if (sa.isActivatedAbility() || sa.isManaAbility()) {
+                        // Abilities used from another zone (discard: scry 2) are not part of what the land does in play
+                        if (sa.getRestrictions() != null && sa.getRestrictions().getZone() != null
+                                && sa.getRestrictions().getZone() != ZoneType.Battlefield) {
+                            continue;
+                        }
+                        if (sa.isManaAbility() && sa.getSubAbility() == null) {
+                            final String cost = sa.getPayCosts() == null ? "" : sa.getPayCosts().toSimpleString();
+                            final StringBuilder sb = manaByCost.computeIfAbsent(cost, k -> new StringBuilder());
+                            for (final String col : new String[] {"W", "U", "B", "R", "G", "C"}) {
+                                if (sa.canProduce(col) && sb.indexOf(col) < 0) {
+                                    sb.append(col);
+                                }
+                            }
+                        } else if (sa.isActivatedAbility() || sa.isManaAbility()) {
                             String d = String.valueOf(sa.getDescription());
                             if (name != null && !name.isEmpty()) {
                                 d = d.replace(name, "~");
@@ -2139,6 +2155,11 @@ public final class BrowserSeat implements IRemote {
                             parts.add(d.replace("CARDNAME", "~").replaceAll("\\s+", " ").trim());
                         }
                     }
+                    manaByCost.forEach((cost, cols) -> {
+                        final char[] cs = cols.toString().toCharArray();
+                        java.util.Arrays.sort(cs);
+                        parts.add("mana " + cost + " " + new String(cs));
+                    });
                     Collections.sort(parts);
                     key = Integer.toHexString(String.join("\n", parts).hashCode());
                     activatedKeys.put(cv.getId(), key);
