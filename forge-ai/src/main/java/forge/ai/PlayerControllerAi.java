@@ -1084,7 +1084,7 @@ public class PlayerControllerAi extends PlayerController {
 
     @Override
     public List<SpellAbility> chooseSpellAbilityToPlay() {
-        // TBLD (Brett, 2026-12-16): at most five plays per second. The fifth of a second runs alongside the AI's own
+        // TBLD (Brett, 2026-12-16): at most six plays per second. The sixth of a second runs alongside the AI's own
         // thinking, so it only slows the plays that would have been quicker.
         final long start = System.nanoTime();
         List<SpellAbility> chosen = brains.chooseSpellAbilityToPlay();
@@ -1095,9 +1095,13 @@ public class PlayerControllerAi extends PlayerController {
                 chosen.add(last);
             }
         }
-        // (Brett, 2026-12-16: passing priority counts as a click too)
-        final long left = MIN_PLAY_NANOS - (System.nanoTime() - start);
-        if (left > 0) {
+        // (Brett, 2026-12-16: a pass is not slowed itself; it queues the wait for the next click, a pause in the new phase)
+        final boolean passed = chosen == null || chosen.isEmpty();
+        final boolean wait = !passed || waitAfterPass;
+        final long floor = waitAfterPass ? MIN_AFTER_PASS_NANOS : MIN_PLAY_NANOS; // a quarter second after a pass
+        waitAfterPass = passed;
+        final long left = floor - (System.nanoTime() - start);
+        if (wait && left > 0) {
             try {
                 Thread.sleep(left / 1_000_000L, (int) (left % 1_000_000L));
             } catch (final InterruptedException e) {
@@ -1107,7 +1111,10 @@ public class PlayerControllerAi extends PlayerController {
         return chosen;
     }
 
-    private static final long MIN_PLAY_NANOS = 200_000_000L;
+    private static final long MIN_PLAY_NANOS = 166_666_667L;
+    private static final long MIN_AFTER_PASS_NANOS = 250_000_000L;
+    /** The last priority decision was a pass: the next click waits the fifth of a second. */
+    private boolean waitAfterPass;
 
     @Override
     public boolean playChosenSpellAbility(SpellAbility sa) {
