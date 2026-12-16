@@ -2274,7 +2274,8 @@ function renderPbar(bar, p, mine) {
   nodes.push(piles);
 
   // Lasting effects in the command zone (emblems are shown on the battlefield)
-  const effects = (p.command || []).filter(c => !isEmblem(c));
+  // The Journey effect is not shown: the Journeyed Cards holder already says its rule (Brett, 2026-12-16)
+  const effects = (p.command || []).filter(c => !isEmblem(c) && c.name !== "Journey");
   // Day or night is the game's, not a player's: shown with the effects of the player at the bottom
   if (mine && state.daytime) {
     const night = /night/i.test(state.daytime);
