@@ -1015,6 +1015,11 @@ public class AiController {
     }
 
     /** The step of a loop (see {@link LoopRunner}): aimed already, so only the cost and an earlier failure are looked at. */
+    /** The last Galvanizer untap before combat (Brett, 2026-12-16), when the AI has nothing else to play; else null. */
+    public SpellAbility lastUntapBeforeCombat() {
+        return MyrComboAi.lastUntapBeforeCombat(player, this::loopApproved);
+    }
+
     private boolean loopApproved(final SpellAbility sa) {
         try {
             sa.setActivatingPlayer(player);
@@ -2686,11 +2691,7 @@ public class AiController {
             return null; // not planning to copy the spell and not marked as something the AI would respond to
         }
 
-        if (chosenSa != null) {
-            return chosenSa;
-        }
-        PhaseHandler.pretendMain2(false); // the real phase for the last check
-        return MyrComboAi.lastUntapBeforeCombat(player, this::loopApproved);
+        return chosenSa;
         } finally {
             if (pretendMain2) {
                 PhaseHandler.pretendMain2(false);

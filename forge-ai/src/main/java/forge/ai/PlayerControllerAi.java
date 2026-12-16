@@ -1087,7 +1087,14 @@ public class PlayerControllerAi extends PlayerController {
         // TBLD (Brett, 2026-12-16): at most five plays per second. The fifth of a second runs alongside the AI's own
         // thinking, so it only slows the plays that would have been quicker.
         final long start = System.nanoTime();
-        final List<SpellAbility> chosen = brains.chooseSpellAbilityToPlay();
+        List<SpellAbility> chosen = brains.chooseSpellAbilityToPlay();
+        if (chosen == null || chosen.isEmpty()) {
+            final SpellAbility last = brains.lastUntapBeforeCombat();
+            if (last != null) {
+                chosen = new java.util.ArrayList<>();
+                chosen.add(last);
+            }
+        }
         if (chosen != null && !chosen.isEmpty()) {
             final long left = MIN_PLAY_NANOS - (System.nanoTime() - start);
             if (left > 0) {

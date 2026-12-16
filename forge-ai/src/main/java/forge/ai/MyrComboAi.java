@@ -365,9 +365,24 @@ public final class MyrComboAi {
             return untap(ai, approve);
         }
         // thirty or more floating: the Dabblers make energy (under 22), or draw and discard an artifact land (22 or more)
+        if (DABBLER_DREW.remove(ai) != null) {
+            final SpellAbility afterDraw = untap(ai, approve, false); // a Galvanizer untaps the drawing Dabbler at once
+            if (afterDraw != null) {
+                return afterDraw;
+            }
+        }
         final SpellAbility dabbler = dabblerStep(ai, approve);
         if (dabbler != null) {
+            if (dabbler.getApi() == ApiType.Draw) {
+                DABBLER_DREW.put(ai, Boolean.TRUE);
+            }
             return dabbler;
+        }
+        if (dabblerWanted(ai) && any(ai.getCardsIn(ZoneType.Battlefield), c -> named(c, "Myr Dabblers") && c.isTapped())) {
+            final SpellAbility untapDabblers = untap(ai, approve, false); // the Galvanizer untaps them at once (Brett, 2026-12-16)
+            if (untapDabblers != null) {
+                return untapDabblers;
+            }
         }
         // thirty or more floating at the start of a round: the Propagator copies itself, then it is untapped (no Myr is
         // tapped for mana in these rounds: the two sections of the combo are separate, Brett 2026-12-16)
@@ -394,18 +409,35 @@ public final class MyrComboAi {
     }
 
     /** The Dabblers' part of the loop (Brett, 2026-12-16), or null. */
+    /** Players whose AI just drew with a Dabblers in the loop: the next step is the Galvanizer's untap. */
+    private static final java.util.Map<Player, Boolean> DABBLER_DREW = new java.util.WeakHashMap<>();
+
+    private static boolean dabblerWanted(final Player ai) {
+        if (ai.getCounters(forge.game.card.CounterEnumType.ENERGY) < 22) {
+            return true;
+        }
+        boolean artifactLand = false;
+        int lands = 0;
+        for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
+            artifactLand |= c.isLand() && c.isArtifact();
+            lands += c.isLand() ? 1 : 0;
+        }
+        return artifactLand || lands >= 2; // (Brett, 2026-12-16: an artifact land or two lands in hand)
+    }
+
+    private static boolean any(final Iterable<Card> cards, final Predicate<Card> p) {
+        for (final Card c : cards) {
+            if (p.test(c)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static SpellAbility dabblerStep(final Player ai, final Predicate<SpellAbility> approve) {
         final boolean draw = ai.getCounters(forge.game.card.CounterEnumType.ENERGY) >= 22;
-        if (draw) {
-            boolean artifactLand = false;
-            int lands = 0;
-            for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
-                artifactLand |= c.isLand() && c.isArtifact();
-                lands += c.isLand() ? 1 : 0;
-            }
-            if (!artifactLand && lands < 2) {
-                return null; // (Brett, 2026-12-16: an artifact land or two lands in hand)
-            }
+        if (!dabblerWanted(ai)) {
+            return null;
         }
         for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
             if (named(c, "Myr Dabblers") && c.isCreature() && !c.isSick() && !c.isTapped()) {
@@ -433,9 +465,6 @@ public final class MyrComboAi {
         return countInPlay(ai, c -> named(c, GALVANIZER) && c.isCreature()) > 0;
     }
 
-    /** The turn in which each player's AI already made its last Galvanizer untap before combat. */
-    private static final java.util.Map<Player, Integer> LAST_UNTAP_TURN = new java.util.WeakHashMap<>();
-
     /**
      * The last thing before combat (Brett, 2026-12-16): with an untapped Galvanizer that can pay for its untap and a
      * tapped Myr, the Galvanizer untaps them once, whatever the combo's state.
@@ -449,24 +478,16 @@ public final class MyrComboAi {
         if (!game.getStack().isEmpty() || !ph.isPlayerTurn(ai) || ph.getPhase() != PhaseType.MAIN1) {
             return null;
         }
-        final Integer done = LAST_UNTAP_TURN.get(ai);
-        if (done != null && done == ph.getTurn()) {
-            return null;
-        }
         boolean tappedMyr = false;
         for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
-            if (c.isCreature() && isMyr(c) && c.isTapped()) {
+            if (c.isCreature() && isMyr(c) && !named(c, GALVANIZER) && c.isTapped()) {
                 tappedMyr = true;
             }
         }
         if (!tappedMyr) {
             return null; // (Brett, 2026-12-16: this untap is exempt from the one-tapped-Myr ban)
         }
-        final SpellAbility sa = untap(ai, approve, false);
-        if (sa != null) {
-            LAST_UNTAP_TURN.put(ai, ph.getTurn());
-        }
-        return sa;
+        return untap(ai, approve, false);
     }
 
     /**
