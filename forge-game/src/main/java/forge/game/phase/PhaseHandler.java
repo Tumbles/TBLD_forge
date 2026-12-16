@@ -104,8 +104,22 @@ public class PhaseHandler implements IHasForgeLog {
         game = game0;
     }
 
+    /**
+     * TBLD (Brett, 2026-12-16): the AI of a player with a Myr Galvanizer chooses its first main phase plays as if it were
+     * the second (it spends its mana before combat instead of waiting). Set on the AI's own thread, only while it chooses.
+     */
+    private static final ThreadLocal<Boolean> PRETEND_MAIN2 = new ThreadLocal<>();
+
+    public static void pretendMain2(final boolean on) {
+        if (on) {
+            PRETEND_MAIN2.set(Boolean.TRUE);
+        } else {
+            PRETEND_MAIN2.remove();
+        }
+    }
+
     public final PhaseType getPhase() {
-        return phase;
+        return phase == PhaseType.MAIN1 && Boolean.TRUE.equals(PRETEND_MAIN2.get()) ? PhaseType.MAIN2 : phase;
     }
     private void setPhase(final PhaseType phase0) {
         if (phase == phase0) { return; }
@@ -1035,10 +1049,10 @@ public class PhaseHandler implements IHasForgeLog {
     }
 
     public final boolean is(final PhaseType phase0, final Player player0) {
-        return phase == phase0 && isPlayerTurn(player0);
+        return getPhase() == phase0 && isPlayerTurn(player0);
     }
     public final boolean is(final PhaseType phase0) {
-        return phase == phase0;
+        return getPhase() == phase0;
     }
 
     public final Player getNextTurn() {

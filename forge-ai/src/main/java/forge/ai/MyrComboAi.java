@@ -381,6 +381,51 @@ public final class MyrComboAi {
         return null;
     }
 
+    /** Whether this player's AI chooses its first main phase plays as if in the second: it controls a Myr Galvanizer. */
+    public static boolean spendsBeforeCombat(final Player ai) {
+        if (!isAi(ai) || !ai.getGame().getStack().isEmpty() || !ai.getGame().getPhaseHandler().isPlayerTurn(ai)
+                || ai.getGame().getPhaseHandler().getPhase() != PhaseType.MAIN1) {
+            return false;
+        }
+        return countInPlay(ai, c -> named(c, GALVANIZER) && c.isCreature()) > 0;
+    }
+
+    /** The turn in which each player's AI already made its last Galvanizer untap before combat. */
+    private static final java.util.Map<Player, Integer> LAST_UNTAP_TURN = new java.util.WeakHashMap<>();
+
+    /**
+     * The last thing before combat (Brett, 2026-12-16): with an untapped Galvanizer that can pay for its untap and a
+     * tapped Myr, the Galvanizer untaps them once, whatever the combo's state.
+     */
+    public static SpellAbility lastUntapBeforeCombat(final Player ai, final Predicate<SpellAbility> approve) {
+        if (!isAi(ai)) {
+            return null;
+        }
+        final Game game = ai.getGame();
+        final PhaseHandler ph = game.getPhaseHandler();
+        if (!game.getStack().isEmpty() || !ph.isPlayerTurn(ai) || ph.getPhase() != PhaseType.MAIN1) {
+            return null;
+        }
+        final Integer done = LAST_UNTAP_TURN.get(ai);
+        if (done != null && done == ph.getTurn()) {
+            return null;
+        }
+        boolean tappedMyr = false;
+        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
+            if (c.isCreature() && isMyr(c) && c.isTapped()) {
+                tappedMyr = true;
+            }
+        }
+        if (!tappedMyr || pointlessUntap(ai)) {
+            return null;
+        }
+        final SpellAbility sa = untap(ai, approve);
+        if (sa != null) {
+            LAST_UNTAP_TURN.put(ai, ph.getTurn());
+        }
+        return sa;
+    }
+
     /**
      * A Galvanizer's untap is pointless when the only tapped Myr (Galvanizers not counted) cannot tap for two mana
      * (Brett, 2026-12-16): the {1} it costs is all the untap gives back.

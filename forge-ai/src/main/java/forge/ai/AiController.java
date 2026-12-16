@@ -568,6 +568,41 @@ public class AiController {
     }
 
     /** Whether the land would enter the battlefield tapped right now (a replacement effect that taps it, with its condition met). */
+    /**
+     * TBLD (Brett, 2026-12-16): on a player's first turn, lands that enter tapped come first (nothing is lost by it):
+     * the ones that always do, then the ones that sometimes do, then the rest.
+     */
+    private CardCollection tappedLandsFirstOnTurnOne(final CardCollection lands) {
+        if (lands == null || lands.size() < 2 || player.getTurn() > 1) {
+            return lands;
+        }
+        final CardCollection always = new CardCollection();
+        final CardCollection sometimes = new CardCollection();
+        for (final Card land : lands) {
+            int kind = 2;
+            for (final ReplacementEffect re : land.getReplacementEffects()) {
+                if (re.getMode() != ReplacementType.Moved) {
+                    continue;
+                }
+                final SpellAbility reSA = re.ensureAbility();
+                if (reSA == null || !ApiType.Tap.equals(reSA.getApi())) {
+                    continue;
+                }
+                final boolean conditional = re.hasParam("Condition") || re.hasParam("ConditionCheckSVar")
+                        || re.hasParam("ConditionPresent") || re.hasParam("CheckSVar") || re.hasParam("Optional")
+                        || reSA.hasParam("ConditionPresent") || reSA.hasParam("ConditionCheckSVar")
+                        || reSA.hasParam("ConditionDefined") || reSA.hasParam("UnlessCost");
+                kind = Math.min(kind, conditional ? 1 : 0);
+            }
+            if (kind == 0) {
+                always.add(land);
+            } else if (kind == 1) {
+                sometimes.add(land);
+            }
+        }
+        return !always.isEmpty() ? always : !sometimes.isEmpty() ? sometimes : lands;
+    }
+
     private boolean landEntersTapped(final Card land) {
         // check replacement effects if land would enter tapped or not
         final Map<AbilityKey, Object> repParams = AbilityKey.mapFromAffected(land);
@@ -2008,6 +2043,7 @@ public class AiController {
             // TBLD (Brett, 2026-12-16): with a Myr in hand or in play, artifact lands come first
             landsWannaPlay = MyrComboAi.artifactLandsFirst(player, landsWannaPlay);
             landsWannaPlay = MyrPilotAi.keepWeald(player, landsWannaPlay); // Depleted Weald kept for Hardy Renewal
+            landsWannaPlay = tappedLandsFirstOnTurnOne(landsWannaPlay);
             if (landsWannaPlay != null && landsWannaPlay.size() > 1) {
                 // a land that makes no mana yet (Temple of the False God with four lands to come) waits for the others
                 final CardCollection working = CardLists.filter(landsWannaPlay,
@@ -2019,7 +2055,7 @@ public class AiController {
             if (landsWannaPlay != null && !landsWannaPlay.isEmpty()) {
                 // TODO search for other land it might want to play?
                 Card land = chooseBestLandToPlay(landsWannaPlay);
-                if (land != null && (!game.getPhaseHandler().is(PhaseType.MAIN1) || !isSafeToHoldLandDropForMain2(land))) {
+                if (land != null && (!game.getPhaseHandler().is(PhaseType.MAIN1) || player.getTurn() <= 1 || !isSafeToHoldLandDropForMain2(land))) {
                     final List<SpellAbility> abilities = land.getAllPossibleAbilities(player, true);
                     // skip non Land Abilities
                     abilities.removeIf(sa -> !sa.isLandAbility());
@@ -2580,6 +2616,11 @@ public class AiController {
             return false;
         });
 
+        final boolean pretendMain2 = MyrComboAi.spendsBeforeCombat(player);
+        if (pretendMain2) {
+            PhaseHandler.pretendMain2(true);
+        }
+        try {
         SpellAbility chosenSa;
         lastFlatMcResult = null;
         if (reactiveMode != null) {
@@ -2632,7 +2673,16 @@ public class AiController {
             return null; // not planning to copy the spell and not marked as something the AI would respond to
         }
 
-        return chosenSa;
+        if (chosenSa != null) {
+            return chosenSa;
+        }
+        PhaseHandler.pretendMain2(false); // the real phase for the last check
+        return MyrComboAi.lastUntapBeforeCombat(player, this::loopApproved);
+        } finally {
+            if (pretendMain2) {
+                PhaseHandler.pretendMain2(false);
+            }
+        }
     }
 
     private SpellAbility chooseSpellAbilityToPlayFromList(final List<SpellAbility> all, boolean skipCounter) {
