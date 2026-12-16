@@ -816,7 +816,7 @@ TBLD Exotic Habitat.jpg	Pictures/TBLD Exotic Habitat.png	76a187905d1cf046/jpeg90
 TBLD Exotic Orchard.jpg	Next Patch - Backup/TBLD Exotic Orchard.png	84b02003358a722f/jpeg90-375
 TBLD Expansive Tundra.jpg	Pictures/TBLD Expansive Tundra.png	b587ba6a08f197dd/jpeg90-375
 TBLD Experimental Frenzy.jpg	CUSTOM/TBLD Experimental Frenzy.png	b22aea30b0efe029/jpeg90-375
-TBLD Explore.jpg	CUSTOM/TBLD Explore.png	ed707af4972413e7/jpeg90-375
+TBLD Explore.jpg	Pictures/TBLD Explore.png	0868649f39a2b176/jpeg90-375
 TBLD Exterminate_Castigate.jpg	CUSTOM/TBLD Exterminate_Castigate.png	4af1c34c1e206485/jpeg90-375
 TBLD Extirpate.jpg	CUSTOM/TBLD Extirpate.png	60da3c0dbc4cbdb7/jpeg90-375
 TBLD Extra Turn.jpg	CUSTOM/TBLD Extra Turn.png	63c4309c04fef818/jpeg90-375

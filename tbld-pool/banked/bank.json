@@ -859,6 +859,13 @@
    "oldName": "Overclock",
    "patch": 23,
    "at": "2026-12-16T04:37:31.187Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Explore",
+   "oldName": "Explore",
+   "patch": 24,
+   "at": "2026-12-16T07:26:03.883Z"
   }
  ]
 }
