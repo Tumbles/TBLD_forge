@@ -12,7 +12,7 @@ import org.testng.annotations.Test;
 
 /**
  * TumbleBot's Myr combo rules (Brett, 2026-12-16): the card choices, and the Myr Galvanizer loop played by the AI's
- * own main-phase choice until 67 Myr are in play, thirty mana floats and the Myr are untapped again.
+ * own main-phase choice until the opponent's life plus their creatures plus seven Myr are in play, thirty mana floats and the Myr are untapped again.
  */
 public class TbldMyrComboAiTest extends TbldCardTest {
 
@@ -56,7 +56,8 @@ public class TbldMyrComboAiTest extends TbldCardTest {
                 }
             }
         }
-        AssertJUnit.assertEquals("Myr in play", 67, myr);
+        // the opponent's 20 life, no creatures, plus seven
+        AssertJUnit.assertEquals("Myr in play", opp.getLife() + opp.getCreaturesInPlay().size() + 7, myr);
         AssertJUnit.assertTrue("mana floating: " + me.getManaPool().totalMana(), me.getManaPool().totalMana() >= 30);
     }
 }

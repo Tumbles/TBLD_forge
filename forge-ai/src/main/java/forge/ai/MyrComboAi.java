@@ -38,7 +38,7 @@ import forge.game.zone.ZoneType;
  *       sickness, and other Myr without it that tap for two mana or more together. Then the Galvanizers are never
  *       tapped for mana; in the first main phase, while less than thirty mana floats, every other Myr is tapped for
  *       mana and a Galvanizer untaps them; with thirty or more, an untapped Myr Propagator copies itself (while fewer
- *       than 67 Myr are in play) and a Galvanizer untaps it. A Galvanizer's untap is the last thing before combat.</li>
+ *       Myr are in play than the opponent's life plus their creatures plus seven: a hard limit, see {@link #atMyrLimit}) and a Galvanizer untaps it. A Galvanizer's untap is the last thing before combat.</li>
  *   <li><b>Spells before copies</b>: outside that loop, a Myr Propagator copies itself only when the AI casts
  *       nothing else (AiController leaves the copy out of the first choice).</li>
  *   <li><b>Lands</b> ({@link #artifactLandsFirst}): with a Myr in hand or in play, an artifact land is played before
@@ -55,8 +55,6 @@ public final class MyrComboAi {
 
     /** Mana floating before the loop stops making more. */
     static final int MANA_TARGET = 30;
-    /** Myr in play before the Propagator stops copying itself. */
-    static final int MYR_LIMIT = 67;
     /** Activations of one ability in a turn before the loop gives up (a loop that does not go round as planned). */
     static final int SAFETY_LIMIT = 2000;
     /** A card of this mana value or more is not passed over for a Myr when a card is put onto the battlefield. */
@@ -283,6 +281,26 @@ public final class MyrComboAi {
         return false;
     }
 
+    /**
+     * Myr in play at which a Myr Propagator never copies itself again (Brett, 2026-12-16): the opponent's life total
+     * plus the creatures they control plus seven (with several opponents, the largest of those numbers).
+     */
+    public static int myrLimit(final Player ai) {
+        int most = 0;
+        for (final Player opp : ai.getOpponents()) {
+            if (opp.hasLost()) {
+                continue;
+            }
+            most = Math.max(most, Math.max(0, opp.getLife()) + opp.getCreaturesInPlay().size());
+        }
+        return most + 7;
+    }
+
+    /** Whether the AI controls as many Myr as {@link #myrLimit}. */
+    public static boolean atMyrLimit(final Player ai) {
+        return countInPlay(ai, MyrComboAi::isMyr) >= myrLimit(ai);
+    }
+
     /** Myr Propagator's "create a token that's a copy of this". */
     public static boolean isPropagatorCopy(final SpellAbility sa) {
         return sa != null && sa.getHostCard() != null && named(sa.getHostCard(), PROPAGATOR)
@@ -323,7 +341,7 @@ public final class MyrComboAi {
             return untap(ai, approve);
         }
         // thirty or more floating: the Propagator copies itself, then it is untapped
-        if (countInPlay(ai, MyrComboAi::isMyr) < MYR_LIMIT) {
+        if (!atMyrLimit(ai)) {
             for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
                 if (named(c, PROPAGATOR) && c.isCreature() && !c.isSick() && !c.isTapped()) {
                     final SpellAbility copy = ability(c, ApiType.CopyPermanent);

@@ -2531,12 +2531,15 @@ public class AiController {
         }
 
         // TBLD (Brett, 2026-12-16): outside the infinite Galvanizer loop, a Myr Propagator copies itself only when the
-        // AI casts no spell with this priority (spells come first)
+        // AI casts no spell with this priority (spells come first); with as many Myr as MyrComboAi.myrLimit, never
         final List<SpellAbility> propagatorCopies = Lists.newArrayList();
-        if (!MyrComboAi.infiniteReady(player)) {
+        final boolean myrLimitReached = MyrComboAi.atMyrLimit(player);
+        if (myrLimitReached || !MyrComboAi.infiniteReady(player)) {
             saList.removeIf(sa -> {
                 if (MyrComboAi.isPropagatorCopy(sa)) {
-                    propagatorCopies.add(sa);
+                    if (!myrLimitReached) {
+                        propagatorCopies.add(sa);
+                    }
                     return true;
                 }
                 return false;
