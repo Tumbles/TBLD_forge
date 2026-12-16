@@ -300,6 +300,558 @@
    "oldName": "Corpsebind",
    "patch": 21,
    "at": "2026-12-14T19:44:04.276Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Cemetery Hillock",
+   "oldName": "Cemetery Hillock",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Expansive Tundra",
+   "oldName": "Expansive Tundra",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Forest34",
+   "oldName": "Forest34",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Forest35",
+   "oldName": "Forest35",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Forest37",
+   "oldName": "Forest37",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Forest38",
+   "oldName": "Forest38",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Forest39",
+   "oldName": "Forest39",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Forest42",
+   "oldName": "Forest42",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Forest46",
+   "oldName": "Forest46",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Forest57",
+   "oldName": "Forest57",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Forest58",
+   "oldName": "Forest58",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Forest60",
+   "oldName": "Forest60",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Forest66",
+   "oldName": "Forest66",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Forest80",
+   "oldName": "Forest80",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Fungus Gorge",
+   "oldName": "Fungus Gorge",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Grassland Stretch",
+   "oldName": "Grassland Stretch",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Icy Cave",
+   "oldName": "Icy Cave",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Island26",
+   "oldName": "Island26",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Island31",
+   "oldName": "Island31",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Island32",
+   "oldName": "Island32",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Island33",
+   "oldName": "Island33",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Island34",
+   "oldName": "Island34",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Island35",
+   "oldName": "Island35",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Island37",
+   "oldName": "Island37",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Island38",
+   "oldName": "Island38",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Island39",
+   "oldName": "Island39",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Island40",
+   "oldName": "Island40",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Island41",
+   "oldName": "Island41",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Island42",
+   "oldName": "Island42",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Island46",
+   "oldName": "Island46",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Island48",
+   "oldName": "Island48",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Island56",
+   "oldName": "Island56",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Island57",
+   "oldName": "Island57",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Lush Boskage",
+   "oldName": "Lush Boskage",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Mountain32",
+   "oldName": "Mountain32",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Mountain34",
+   "oldName": "Mountain34",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Mountain75",
+   "oldName": "Mountain75",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Mountain76",
+   "oldName": "Mountain76",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Parched Coulee",
+   "oldName": "Parched Coulee",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Plains21",
+   "oldName": "Plains21",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Plains22",
+   "oldName": "Plains22",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Plains29",
+   "oldName": "Plains29",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Plains31",
+   "oldName": "Plains31",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Plains32",
+   "oldName": "Plains32",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Plains33",
+   "oldName": "Plains33",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Plains34",
+   "oldName": "Plains34",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Plains35",
+   "oldName": "Plains35",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Plains37",
+   "oldName": "Plains37",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Plains38",
+   "oldName": "Plains38",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Plains39",
+   "oldName": "Plains39",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Plains40",
+   "oldName": "Plains40",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Plains41",
+   "oldName": "Plains41",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Plains42",
+   "oldName": "Plains42",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Plains43",
+   "oldName": "Plains43",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Plains44",
+   "oldName": "Plains44",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Plains48",
+   "oldName": "Plains48",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Plains55",
+   "oldName": "Plains55",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Plains56",
+   "oldName": "Plains56",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Plains66",
+   "oldName": "Plains66",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Plains67",
+   "oldName": "Plains67",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Plains69",
+   "oldName": "Plains69",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Plains78",
+   "oldName": "Plains78",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Plains79",
+   "oldName": "Plains79",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Scenic Landscape",
+   "oldName": "Scenic Landscape",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Spoiled Pasture",
+   "oldName": "Spoiled Pasture",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Swamp31",
+   "oldName": "Swamp31",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Swamp33",
+   "oldName": "Swamp33",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Swamp34",
+   "oldName": "Swamp34",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Swamp35",
+   "oldName": "Swamp35",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Swamp37",
+   "oldName": "Swamp37",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Swamp42",
+   "oldName": "Swamp42",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Swamp49",
+   "oldName": "Swamp49",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Swamp64",
+   "oldName": "Swamp64",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Timeworn Valley",
+   "oldName": "Timeworn Valley",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Vibrant Seabed",
+   "oldName": "Vibrant Seabed",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Moltensteel Hellkite",
+   "oldName": "Moltensteel Hellkite",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Island12",
+   "oldName": "Island12",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "new",
+   "name": "Wastes5",
+   "oldName": null,
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
+  },
+  {
+   "kind": "tags",
+   "name": "Plains78",
+   "patch": 22,
+   "at": "2026-12-16T03:41:30.193Z"
   }
  ]
 }

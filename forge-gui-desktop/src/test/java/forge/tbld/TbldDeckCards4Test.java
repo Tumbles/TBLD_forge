@@ -90,12 +90,15 @@ public class TbldDeckCards4Test extends TbldCardTest {
         AssertJUnit.assertEquals(produced, produces(hand(name, me)));
         final Card first = enter(name, me);
         AssertJUnit.assertTrue("no basic-typed lands: tapped", current(first).isTapped());
-        AssertJUnit.assertEquals("gain 1 life when it enters", 21, me.getLife());
+        AssertJUnit.assertEquals("no life gained when it enters", 20, me.getLife());
         lands("Swamp", 1, me);
         AssertJUnit.assertTrue("one basic land: tapped", current(enter(name, me)).isTapped());
         lands("Forest", 1, me);
-        AssertJUnit.assertFalse("two or more basic-typed lands: untapped", current(enter(name, me)).isTapped());
-        AssertJUnit.assertEquals(23, me.getLife());
+        final Card third = enter(name, me);
+        AssertJUnit.assertFalse("two or more basic-typed lands: untapped", current(third).isTapped());
+        activate(current(third), "Gain 2 life");
+        AssertJUnit.assertEquals("T, Sacrifice this: Gain 2 life", 22, me.getLife());
+        AssertJUnit.assertTrue("sacrificed", in(third, ZoneType.Graveyard));
     }
 
     @Test

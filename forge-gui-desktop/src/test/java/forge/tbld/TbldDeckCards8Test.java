@@ -340,14 +340,20 @@ public class TbldDeckCards8Test extends TbldCardTest {
         lands("Plains", 1, me);
         final Card p = enter("Spoiled Pasture", me);
         AssertJUnit.assertTrue("tapped with one basic-typed land", current(p).isTapped());
-        AssertJUnit.assertEquals("gain 1", 21, me.getLife());
+        AssertJUnit.assertEquals("no life gained when it enters", 20, me.getLife());
         newGame();
         lands("Forest", 2, me);
         final Card p2 = enter("Spoiled Pasture", me);
         AssertJUnit.assertFalse("untapped with two", current(p2).isTapped());
-        AssertJUnit.assertEquals(21, me.getLife());
+        AssertJUnit.assertEquals(20, me.getLife());
         mana(current(p2), null);
         AssertJUnit.assertEquals(1, pool(me, forge.card.MagicColor.WHITE) + pool(me, forge.card.MagicColor.BLACK));
+        newGame();
+        lands("Forest", 2, me);
+        final Card p3 = enter("Spoiled Pasture", me);
+        activate(current(p3), "Gain 2 life");
+        AssertJUnit.assertEquals("T, Sacrifice this: Gain 2 life", 22, me.getLife());
+        AssertJUnit.assertTrue("sacrificed", in(p3, ZoneType.Graveyard));
     }
 
     @Test

@@ -1223,7 +1223,7 @@ public class TbldDeckCards9Test extends TbldCardTest {
         newGame();
         final Card c = enter("Icy Cave", me);
         AssertJUnit.assertTrue("fewer than two basic lands: tapped", current(c).isTapped());
-        AssertJUnit.assertEquals("gain 1 life", 21, me.getLife());
+        AssertJUnit.assertEquals("no life gained when it enters", 20, me.getLife());
         c.setTapped(false);
         mana(current(c), null);
         AssertJUnit.assertEquals("blue or black", 1, pool(me, forge.card.MagicColor.BLUE) + pool(me, forge.card.MagicColor.BLACK));
@@ -1232,7 +1232,10 @@ public class TbldDeckCards9Test extends TbldCardTest {
         lands("Island", 2, me);
         final Card d = enter("Icy Cave", me);
         AssertJUnit.assertFalse("two basic lands: untapped", current(d).isTapped());
-        AssertJUnit.assertEquals(21, me.getLife());
+        AssertJUnit.assertEquals(20, me.getLife());
+        activate(current(d), "Gain 2 life");
+        AssertJUnit.assertEquals("T, Sacrifice this: Gain 2 life", 22, me.getLife());
+        AssertJUnit.assertTrue("sacrificed", in(d, ZoneType.Graveyard));
 
         newGame();
         lands("Island", 1, me);

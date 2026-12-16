@@ -1124,7 +1124,7 @@ public class TbldDeckCards2Test extends TbldCardTest {
         newGame();
         final Card t = enter("Expansive Tundra", me);
         AssertJUnit.assertTrue("no basic-typed lands: tapped", current(t).isTapped());
-        AssertJUnit.assertEquals("gain 1", 21, me.getLife());
+        AssertJUnit.assertEquals("no life gained when it enters", 20, me.getLife());
         AssertJUnit.assertTrue(produces(t).contains("Combo W U"));
 
         newGame();
@@ -1134,7 +1134,11 @@ public class TbldDeckCards2Test extends TbldCardTest {
         newGame();
         enter("Island", me);
         enter("Plains", me);
-        AssertJUnit.assertFalse("two: untapped", current(enter("Expansive Tundra", me)).isTapped());
+        final Card u = enter("Expansive Tundra", me);
+        AssertJUnit.assertFalse("two: untapped", current(u).isTapped());
+        activate(current(u), "Gain 2 life");
+        AssertJUnit.assertEquals("T, Sacrifice this: Gain 2 life", 22, me.getLife());
+        AssertJUnit.assertTrue("sacrificed", in(u, ZoneType.Graveyard));
 
         newGame();
         enter("Overgrown Crypt", me);

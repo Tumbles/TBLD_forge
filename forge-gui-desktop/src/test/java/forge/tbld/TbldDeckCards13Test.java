@@ -1353,7 +1353,7 @@ public class TbldDeckCards13Test extends TbldCardTest {
         newGame();
         final Card l = enter("Grassland Stretch", me);
         AssertJUnit.assertTrue("no basic-typed lands: tapped", current(l).isTapped());
-        AssertJUnit.assertEquals("gain 1 life", 21, me.getLife());
+        AssertJUnit.assertEquals("no life gained when it enters", 20, me.getLife());
         AssertJUnit.assertTrue(produces(l), produces(l).contains("Combo G W"));
 
         newGame();
@@ -1366,7 +1366,10 @@ public class TbldDeckCards13Test extends TbldCardTest {
         lands("Plains", 1, me);
         final Card l3 = enter("Grassland Stretch", me);
         AssertJUnit.assertFalse("two basic-typed lands: untapped", current(l3).isTapped());
-        AssertJUnit.assertEquals(21, me.getLife());
+        AssertJUnit.assertEquals(20, me.getLife());
+        activate(current(l3), "Gain 2 life");
+        AssertJUnit.assertEquals("T, Sacrifice this: Gain 2 life", 22, me.getLife());
+        AssertJUnit.assertTrue("sacrificed", in(l3, ZoneType.Graveyard));
 
         // an opponent's lands don't count; Wastes aren't basic-typed
         newGame();

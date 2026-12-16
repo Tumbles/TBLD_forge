@@ -1289,8 +1289,8 @@ public class TbldDeckCards11Test extends TbldCardTest {
         newGame();
         final Card s = enter("Scenic Landscape", me);
         AssertJUnit.assertTrue("no basics: tapped", current(s).isTapped());
-        AssertJUnit.assertEquals("gain 1 life", 21, me.getLife());
-        AssertJUnit.assertTrue(produces(s), produces(s).contains("R") && produces(s).contains("W"));
+        AssertJUnit.assertEquals("no life gained when it enters", 20, me.getLife());
+        AssertJUnit.assertTrue(produces(s), produces(s).contains("U") && produces(s).contains("W"));
 
         newGame();
         lands("Mountain", 1, me);
@@ -1302,9 +1302,17 @@ public class TbldDeckCards11Test extends TbldCardTest {
         lands("Plains", 1, me);
         final Card s3 = enter("Scenic Landscape", me);
         AssertJUnit.assertFalse("two basic-typed lands: untapped", current(s3).isTapped());
-        AssertJUnit.assertEquals(21, me.getLife());
+        AssertJUnit.assertEquals(20, me.getLife());
         mana(current(s3), "Add");
         AssertJUnit.assertEquals(1, me.getManaPool().totalMana());
+
+        newGame();
+        lands("Mountain", 1, me);
+        lands("Plains", 1, me);
+        final Card s5 = enter("Scenic Landscape", me);
+        activate(current(s5), "Gain 2 life");
+        AssertJUnit.assertEquals("T, Sacrifice this: Gain 2 life", 22, me.getLife());
+        AssertJUnit.assertTrue("sacrificed", in(s5, ZoneType.Graveyard));
 
         newGame();
         lands("Mountain", 2, opp);

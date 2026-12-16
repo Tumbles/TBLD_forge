@@ -2687,7 +2687,7 @@ tags=ADDED NEW
 
 [Cemetery Hillock]
 type=Land
-text=This enters tapped unless you control two or more basic-typed lands.\nWhen this enters, gain 1 life.\nT: Add B or R.
+text=This enters tapped unless you control two or more basic-typed lands.\nT: Add B or R.\nT, Sacrifice this: Gain 2 life. Can’t be activated at flash speed.
 rarity=Rare
 color=MBR
 tags=CHANGED NEW
@@ -5882,7 +5882,7 @@ tags=ADDED NEW
 
 [Expansive Tundra]
 type=Land
-text=This enters tapped unless you control two or more basic-typed lands.\nWhen this enters, gain 1 life.\nT: Add W or U.
+text=This enters tapped unless you control two or more basic-typed lands.\nT: Add W or U.\nT, Sacrifice this: Gain 2 life. Can’t be activated at flash speed.
 rarity=Rare
 color=MWU
 tags=CHANGED NEW
@@ -7200,7 +7200,7 @@ tags=CHANGED NEW RAMP
 
 [Fungus Gorge]
 type=Land
-text=This enters tapped unless you control two or more basic-typed lands.\nWhen this enters, gain 1 life.\nT: Add B or G.
+text=This enters tapped unless you control two or more basic-typed lands.\nT: Add B or G.\nT, Sacrifice this: Gain 2 life. Can’t be activated at flash speed.
 rarity=Rare
 color=MBG
 tags=CHANGED NEW
@@ -8121,7 +8121,7 @@ color=U
 
 [Grassland Stretch]
 type=Land
-text=This enters tapped unless you control two or more basic-typed lands.\nWhen this enters, gain 1 life.\nT: Add G or W.
+text=This enters tapped unless you control two or more basic-typed lands.\nT: Add G or W.\nT, Sacrifice this: Gain 2 life. Can’t be activated at flash speed.
 rarity=Rare
 color=MWG
 tags=ADDED NEW
@@ -9108,7 +9108,7 @@ tags=CHANGED NEW
 
 [Icy Cave]
 type=Land
-text=This enters tapped unless you control two or more basic-typed lands.\nWhen this enters, gain 1 life.\nT: Add U or B.
+text=This enters tapped unless you control two or more basic-typed lands.\nT: Add U or B.\nT, Sacrifice this: Gain 2 life. Can’t be activated at flash speed.
 rarity=Rare
 color=MUB
 tags=CHANGED NEW
@@ -14251,7 +14251,7 @@ tags=CHANGED NEW UTILITY
 
 [Parched Coulee]
 type=Land
-text=This enters tapped unless you control two or more basic-typed lands.\nWhen this enters, gain 1 life.\nT: Add U or R.
+text=This enters tapped unless you control two or more basic-typed lands.\nT: Add U or R.\nT, Sacrifice this: Gain 2 life. Can’t be activated at flash speed.
 rarity=Rare
 color=MUR
 tags=ADDED NEW
@@ -15001,6 +15001,7 @@ color=W
 type=Basic Land - Plains
 rarity=Basic
 color=W
+tags=WEEB
 
 [Plains79]
 type=Basic Land - Plains
@@ -17314,7 +17315,7 @@ tags=ELF WIPE
 
 [Scenic Landscape]
 type=Land
-text=This enters tapped unless you control two or more basic-typed lands.\nWhen this enters, gain 1 life.\nT: Add R or W.
+text=This enters tapped unless you control two or more basic-typed lands.\nT: Add U or W.\nT, Sacrifice this: Gain 2 life. Can’t be activated at flash speed.
 rarity=Rare
 color=MWR
 tags=CHANGED NEW
@@ -19065,7 +19066,7 @@ tags=CHANGED NEW COUNTERSPELL
 
 [Spoiled Pasture]
 type=Land
-text=This enters tapped unless you control two or more basic-typed lands.\nWhen this enters, gain 1 life.\nT: Add W or B.
+text=This enters tapped unless you control two or more basic-typed lands.\nT: Add W or B.\nT, Sacrifice this: Gain 2 life. Can’t be activated at flash speed.
 rarity=Rare
 color=MWB
 tags=CHANGED NEW
@@ -21206,7 +21207,7 @@ tags=CHANGED NEW
 
 [Timeworn Valley]
 type=Land
-text=This enters tapped unless you control two or more basic-typed lands.\nWhen this enters, gain 1 life.\nT: Add R or G.
+text=This enters tapped unless you control two or more basic-typed lands.\nT: Add R or G.\nT, Sacrifice this: Gain 2 life. Can’t be activated at flash speed.
 rarity=Rare
 color=MRG
 tags=CHANGED NEW
@@ -22312,7 +22313,7 @@ tags=CHANGED NEW PLUSCOUNTER
 
 [Vibrant Seabed]
 type=Land
-text=This enters tapped unless you control two or more basic-typed lands.\nWhen this enters, gain 1 life.\nT: Add G or U.
+text=This enters tapped unless you control two or more basic-typed lands.\nT: Add G or U.\nT, Sacrifice this: Gain 2 life. Can’t be activated at flash speed.
 rarity=Rare
 color=MUG
 tags=CHANGED NEW
@@ -22737,6 +22738,11 @@ rarity=Basic
 color=C
 
 [Wastes4]
+type=Basic Land - Wastes
+rarity=Basic
+color=C
+
+[Wastes5]
 type=Basic Land - Wastes
 rarity=Basic
 color=C

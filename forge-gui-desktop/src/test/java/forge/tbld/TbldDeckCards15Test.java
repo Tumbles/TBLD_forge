@@ -893,7 +893,7 @@ public class TbldDeckCards15Test extends TbldCardTest {
         newGame();
         final Card l = enter("Parched Coulee", me);
         AssertJUnit.assertTrue("no basic-typed lands: tapped", current(l).isTapped());
-        AssertJUnit.assertEquals("gain 1 life", 21, me.getLife());
+        AssertJUnit.assertEquals("no life gained when it enters", 20, me.getLife());
         AssertJUnit.assertTrue(produces(l), produces(l).contains("U") && produces(l).contains("R"));
 
         newGame();
@@ -906,7 +906,10 @@ public class TbldDeckCards15Test extends TbldCardTest {
         lands("Mountain", 1, me);
         final Card l2 = enter("Parched Coulee", me);
         AssertJUnit.assertFalse("two basic-typed lands: untapped", current(l2).isTapped());
-        AssertJUnit.assertEquals(21, me.getLife());
+        AssertJUnit.assertEquals(20, me.getLife());
+        activate(current(l2), "Gain 2 life");
+        AssertJUnit.assertEquals("T, Sacrifice this: Gain 2 life", 22, me.getLife());
+        AssertJUnit.assertTrue("sacrificed", in(l2, ZoneType.Graveyard));
     }
 
     @Test

@@ -353,7 +353,7 @@ TBLD Caustic Crawler.jpg	CUSTOM/TBLD Caustic Crawler.png	2522a159580ae45f/jpeg90
 TBLD Caustic Tar.jpg	CUSTOM/TBLD Caustic Tar.png	e84d6f26d527a2c4/jpeg90-375
 TBLD Celestial Purification.jpg	CUSTOM/TBLD Celestial Purification.png	d7452cdbf512627e/jpeg90-375
 TBLD Celestial Tutor.jpg	Next Patch - Backup/TBLD Celestial Tutor.png	aeac59d0f719cda7/jpeg90-375
-TBLD Cemetery Hillock.jpg	Next Patch - Backup/TBLD Cemetery Hillock.png	d6e5a4a8163f6ca2/jpeg90-375
+TBLD Cemetery Hillock.jpg	Pictures/TBLD Cemetery Hillock.png	95cc3b8e8ab61575/jpeg90-375
 TBLD Centaur Battlemaster.jpg	CUSTOM/TBLD Centaur Battlemaster.png	3e9cec9506f0d716/jpeg90-375
 TBLD Centaur.jpg	CUSTOM/TBLD Centaur.png	e0329d6f8eed170b/jpeg90-375
 TBLD Centaur2.jpg	CUSTOM/TBLD Centaur2.png	1e12d545a8809e7a/jpeg90-375
@@ -814,7 +814,7 @@ TBLD Exhaustion.jpg	Next Patch - Backup/TBLD Exhaustion.png	995f394e3183290c/jpe
 TBLD Exotic Growth.jpg	CUSTOM/TBLD Exotic Growth.png	a5d30d4353e94da7/jpeg90-375
 TBLD Exotic Habitat.jpg	Pictures/TBLD Exotic Habitat.png	76a187905d1cf046/jpeg90-375
 TBLD Exotic Orchard.jpg	Next Patch - Backup/TBLD Exotic Orchard.png	84b02003358a722f/jpeg90-375
-TBLD Expansive Tundra.jpg	Next Patch - Backup/TBLD Expansive Tundra.png	c9c96fc0f7aae8e0/jpeg90-375
+TBLD Expansive Tundra.jpg	Pictures/TBLD Expansive Tundra.png	b587ba6a08f197dd/jpeg90-375
 TBLD Experimental Frenzy.jpg	CUSTOM/TBLD Experimental Frenzy.png	b22aea30b0efe029/jpeg90-375
 TBLD Explore.jpg	CUSTOM/TBLD Explore.png	ed707af4972413e7/jpeg90-375
 TBLD Exterminate_Castigate.jpg	CUSTOM/TBLD Exterminate_Castigate.png	4af1c34c1e206485/jpeg90-375
@@ -944,20 +944,20 @@ TBLD Forest30.jpg	Pictures/TBLD Forest30.png	822871deb26a6e70/jpeg90-375
 TBLD Forest31.jpg	Pictures/TBLD Forest31.png	6171687632750946/jpeg90-375
 TBLD Forest32.jpg	Pictures/TBLD Forest32.png	b43906732882746f/jpeg90-375
 TBLD Forest33.jpg	Pictures/TBLD Forest33.png	c62f3ce9f1b22960/jpeg90-375
-TBLD Forest34.jpg	CUSTOM/TBLD Forest34.png	65f5d84f22d962a3/jpeg90-375
-TBLD Forest35.jpg	CUSTOM/TBLD Forest35.png	681d03438c6a0673/jpeg90-375
+TBLD Forest34.jpg	Pictures/TBLD Forest34.png	f4336fdfd9411ec8/jpeg90-375
+TBLD Forest35.jpg	Pictures/TBLD Forest35.png	bf5854d31f78668e/jpeg90-375
 TBLD Forest36.jpg	CUSTOM/TBLD Forest36.png	4b9269575155f441/jpeg90-375
-TBLD Forest37.jpg	CUSTOM/TBLD Forest37.png	b3b6169c2c832a25/jpeg90-375
-TBLD Forest38.jpg	CUSTOM/TBLD Forest38.png	9f7aac07e26ff756/jpeg90-375
-TBLD Forest39.jpg	CUSTOM/TBLD Forest39.png	c4a892abc15cda19/jpeg90-375
+TBLD Forest37.jpg	Pictures/TBLD Forest37.png	b47c11da5932a916/jpeg90-375
+TBLD Forest38.jpg	Pictures/TBLD Forest38.png	f7996fc8226e37a1/jpeg90-375
+TBLD Forest39.jpg	Pictures/TBLD Forest39.png	ced516bc145fc30b/jpeg90-375
 TBLD Forest4.jpg	CUSTOM/TBLD Forest4.png	19d32e16da79d4ee/jpeg90-375
 TBLD Forest40.jpg	CUSTOM/TBLD Forest40.png	4594a02b3da1b8f7/jpeg90-375
 TBLD Forest41.jpg	CUSTOM/TBLD Forest41.png	3e4c80a12c0a1136/jpeg90-375
-TBLD Forest42.jpg	CUSTOM/TBLD Forest42.png	03c776981eed6f1e/jpeg90-375
+TBLD Forest42.jpg	Pictures/TBLD Forest42.png	29155952c24e7866/jpeg90-375
 TBLD Forest43.jpg	CUSTOM/TBLD Forest43.png	2b2f72a0c0fb0905/jpeg90-375
 TBLD Forest44.jpg	CUSTOM/TBLD Forest44.png	17489043865b900c/jpeg90-375
 TBLD Forest45.jpg	CUSTOM/TBLD Forest45.png	ca246d6103059a48/jpeg90-375
-TBLD Forest46.jpg	Next Patch - Backup/TBLD Forest46.png	8fdfdc6b30f07d63/jpeg90-375
+TBLD Forest46.jpg	Pictures/TBLD Forest46.png	18640fe12a928192/jpeg90-375
 TBLD Forest47.jpg	CUSTOM/TBLD Forest47.png	6fa42a65f7a39938/jpeg90-375
 TBLD Forest48.jpg	CUSTOM/TBLD Forest48.png	50d03030ff012f35/jpeg90-375
 TBLD Forest49.jpg	CUSTOM/TBLD Forest49.png	ef32e7408997d10e/jpeg90-375
@@ -969,17 +969,17 @@ TBLD Forest53.jpg	CUSTOM/TBLD Forest53.png	9965e9567ab1c7a3/jpeg90-375
 TBLD Forest54.jpg	CUSTOM/TBLD Forest54.png	04e9f238fdb9f289/jpeg90-375
 TBLD Forest55.jpg	CUSTOM/TBLD Forest55.png	9abae128e49f557c/jpeg90-375
 TBLD Forest56.jpg	CUSTOM/TBLD Forest56.png	d13375d596613b77/jpeg90-375
-TBLD Forest57.jpg	Next Patch - Backup/TBLD Forest57.png	932ec4bd596960a5/jpeg90-375
-TBLD Forest58.jpg	CUSTOM/TBLD Forest58.png	43d27f5f643e3fcf/jpeg90-375
+TBLD Forest57.jpg	Pictures/TBLD Forest57.png	875789f0702ae361/jpeg90-375
+TBLD Forest58.jpg	Pictures/TBLD Forest58.png	43e8fb9485d66dd4/jpeg90-375
 TBLD Forest59.jpg	CUSTOM/TBLD Forest59.png	ee7321730d9f63dc/jpeg90-375
 TBLD Forest6.jpg	CUSTOM/TBLD Forest6.png	a9fecf28b06e64f8/jpeg90-375
-TBLD Forest60.jpg	CUSTOM/TBLD Forest60.png	7f88b173a7e334c3/jpeg90-375
+TBLD Forest60.jpg	Pictures/TBLD Forest60.png	1c4f2d56a50983a0/jpeg90-375
 TBLD Forest61.jpg	CUSTOM/TBLD Forest61.png	d644dff003e1db6e/jpeg90-375
 TBLD Forest62.jpg	CUSTOM/TBLD Forest62.png	8833f7b861d04cfd/jpeg90-375
 TBLD Forest63.jpg	CUSTOM/TBLD Forest63.png	ee6f07fb8c786022/jpeg90-375
 TBLD Forest64.jpg	CUSTOM/TBLD Forest64.png	3315ccde78eefe1b/jpeg90-375
 TBLD Forest65.jpg	Next Patch - Backup/TBLD Forest65.png	33e2a5c0105e42bf/jpeg90-375
-TBLD Forest66.jpg	Pictures/TBLD Forest66.png	795fa19c040eeaf7/jpeg90-375
+TBLD Forest66.jpg	Pictures/TBLD Forest66.png	fafc981cf66015ec/jpeg90-375
 TBLD Forest67.jpg	CUSTOM/TBLD Forest67.png	8e13c2f7e096654e/jpeg90-375
 TBLD Forest68.jpg	CUSTOM/TBLD Forest68.png	ec4ffc2791b24986/jpeg90-375
 TBLD Forest69.jpg	CUSTOM/TBLD Forest69.png	2b3e204086167eb7/jpeg90-375
@@ -995,7 +995,7 @@ TBLD Forest77.jpg	CUSTOM/TBLD Forest77.png	a79db9797cf9ce96/jpeg90-375
 TBLD Forest78.jpg	CUSTOM/TBLD Forest78.png	79cc8dcff9b29092/jpeg90-375
 TBLD Forest79.jpg	CUSTOM/TBLD Forest79.png	34abb2fa2dcf1d0f/jpeg90-375
 TBLD Forest8.jpg	CUSTOM/TBLD Forest8.png	ff8ed40f7a1de0d1/jpeg90-375
-TBLD Forest80.jpg	CUSTOM/TBLD Forest80.png	9381667b9bb74374/jpeg90-375
+TBLD Forest80.jpg	Pictures/TBLD Forest80.png	c0f582b71c9385c1/jpeg90-375
 TBLD Forest9.jpg	CUSTOM/TBLD Forest9.png	87e096762c477789/jpeg90-375
 TBLD Foretell Cards.jpg	CUSTOM/TBLD Foretell Cards.png	94ea4e62ce4dd749/jpeg90-375
 TBLD Forger of Glory.jpg	Next Patch - Backup/TBLD Forger of Glory.png	fecbbed06d616eb0/jpeg90-375
@@ -1027,7 +1027,7 @@ TBLD Fulminator Mage.jpg	CUSTOM/TBLD Fulminator Mage.png	125ece1909ea67a0/jpeg90
 TBLD Funerary Grounds.jpg	Pictures/TBLD Funerary Grounds.png	d726e57f0650c73d/jpeg90-375
 TBLD Fungal Infection.jpg	CUSTOM/TBLD Fungal Infection.png	a71c8c604b5d51f2/jpeg90-375
 TBLD Fungal Reaches.jpg	Next Patch - Backup/TBLD Fungal Reaches.png	88dc812a4c0d6bdf/jpeg90-375
-TBLD Fungus Gorge.jpg	Next Patch - Backup/TBLD Fungus Gorge.png	8c9e2e242d15f0be/jpeg90-375
+TBLD Fungus Gorge.jpg	Pictures/TBLD Fungus Gorge.png	4d0aa7e6e4bfaf51/jpeg90-375
 TBLD Furious Spinesplitter.jpg	CUSTOM/TBLD Furious Spinesplitter.png	5745ca23c9adbe09/jpeg90-375
 TBLD Furnace Fodder.jpg	CUSTOM/TBLD Furnace Fodder.png	ad00988238f00f19/jpeg90-375
 TBLD Fusion Elemental.jpg	Next Patch - Backup/TBLD Fusion Elemental.png	be8069876da4b112/jpeg90-375
@@ -1161,7 +1161,7 @@ TBLD Grapple with the Past.jpg	CUSTOM/TBLD Grapple with the Past.png	b20986158dc
 TBLD Grasp of Darkness.jpg	CUSTOM/TBLD Grasp of Darkness.png	dbf973061077358a/jpeg90-375
 TBLD Grasp of Fate.jpg	CUSTOM/TBLD Grasp of Fate.png	9c1d0bf57ffd0dec/jpeg90-375
 TBLD Grasp of the Undercity.jpg	CUSTOM/TBLD Grasp of the Undercity.png	dc34634a3ca03010/jpeg90-375
-TBLD Grassland Stretch.jpg	Next Patch - Backup/TBLD Grassland Stretch.png	230216d403bf3459/jpeg90-375
+TBLD Grassland Stretch.jpg	Pictures/TBLD Grassland Stretch.png	f8dba794669c4fab/jpeg90-375
 TBLD Grave Scrabbler.jpg	CUSTOM/TBLD Grave Scrabbler.png	514779b5eab7e40b/jpeg90-375
 TBLD Gravitic Punch.jpg	CUSTOM/TBLD Gravitic Punch.png	e148724a51fa0490/jpeg90-375
 TBLD Graviton Pummeler.jpg	CUSTOM/TBLD Graviton Pummeler.png	7e6f6c81b5645a84/jpeg90-375
@@ -1291,7 +1291,7 @@ TBLD Hypersonic Dragon.jpg	CUSTOM/TBLD Hypersonic Dragon.png	d45ea85ac8575114/jp
 TBLD Hypnotic Sprite.jpg	CUSTOM/TBLD Hypnotic Sprite.png	8d31e9c43ea4a078/jpeg90-375
 TBLD Ice Barren Harvester.jpg	CUSTOM/TBLD Ice Barren Harvester.png	c52090b214fe6e5b/jpeg90-375
 TBLD Ice Float.jpg	Next Patch - Backup/TBLD Ice Float.png	c4613fc9df95915f/jpeg90-375
-TBLD Icy Cave.jpg	Next Patch - Backup/TBLD Icy Cave.png	f11c5dd831f3b7d5/jpeg90-375
+TBLD Icy Cave.jpg	Pictures/TBLD Icy Cave.png	d368fd04d8a72c65/jpeg90-375
 TBLD Ideas Unbound.jpg	CUSTOM/TBLD Ideas Unbound.png	a488f471b1b769b7/jpeg90-375
 TBLD Idol of Oblivion.jpg	CUSTOM/TBLD Idol of Oblivion.png	daf871cc1d0e5e04/jpeg90-375
 TBLD Idyllic Tutor.jpg	CUSTOM/TBLD Idyllic Tutor.png	480c93e5b4075c91/jpeg90-375
@@ -1356,7 +1356,7 @@ TBLD Irreverent Revelers.jpg	CUSTOM/TBLD Irreverent Revelers.png	ce655ad0f8ab1ed
 TBLD Island1.jpg	CUSTOM/TBLD Island1.png	b06217fc85df2122/jpeg90-375
 TBLD Island10.jpg	CUSTOM/TBLD Island10.png	223b59fe2ab208a0/jpeg90-375
 TBLD Island11.jpg	CUSTOM/TBLD Island11.png	71bf820cc6859833/jpeg90-375
-TBLD Island12.jpg	CUSTOM/TBLD Island12.png	87ffb52baa56b459/jpeg90-375
+TBLD Island12.jpg	Pictures/TBLD Island12.png	fa7db3d6d89693bc/jpeg90-375
 TBLD Island13.jpg	CUSTOM/TBLD Island13.png	06a3be8f31ab56b0/jpeg90-375
 TBLD Island14.jpg	CUSTOM/TBLD Island14.png	d76a2a2e2a7a2443/jpeg90-375
 TBLD Island15.jpg	CUSTOM/TBLD Island15.png	a1af8e4911597069/jpeg90-375
@@ -1371,31 +1371,31 @@ TBLD Island22.jpg	CUSTOM/TBLD Island22.png	dbb87b1da9c4cb8d/jpeg90-375
 TBLD Island23.jpg	CUSTOM/TBLD Island23.png	85b228679b63e8b4/jpeg90-375
 TBLD Island24.jpg	CUSTOM/TBLD Island24.png	74259e98533b98b6/jpeg90-375
 TBLD Island25.jpg	CUSTOM/TBLD Island25.png	97065355c3a47fa5/jpeg90-375
-TBLD Island26.jpg	CUSTOM/TBLD Island26.png	7499d4d3c3f91f6c/jpeg90-375
+TBLD Island26.jpg	Pictures/TBLD Island26.png	ff7c929ed7ff850b/jpeg90-375
 TBLD Island27.jpg	CUSTOM/TBLD Island27.png	94cb6e67d3bd92c5/jpeg90-375
 TBLD Island28.jpg	CUSTOM/TBLD Island28.png	352edf768a2de15c/jpeg90-375
 TBLD Island29.jpg	CUSTOM/TBLD Island29.png	a16d2fcf0f58e2e8/jpeg90-375
 TBLD Island3.jpg	CUSTOM/TBLD Island3.png	112ec1745b73c2b4/jpeg90-375
 TBLD Island30.jpg	CUSTOM/TBLD Island30.png	7940bdb365a039f3/jpeg90-375
-TBLD Island31.jpg	CUSTOM/TBLD Island31.png	b47e234648bc770e/jpeg90-375
-TBLD Island32.jpg	CUSTOM/TBLD Island32.png	31845846f1ffb6ab/jpeg90-375
-TBLD Island33.jpg	CUSTOM/TBLD Island33.png	f5cc4219e305fa25/jpeg90-375
-TBLD Island34.jpg	CUSTOM/TBLD Island34.png	80e9bbb43b7e54d9/jpeg90-375
-TBLD Island35.jpg	CUSTOM/TBLD Island35.png	b13415e32f1b7d79/jpeg90-375
+TBLD Island31.jpg	Pictures/TBLD Island31.png	4d7ef486f294226b/jpeg90-375
+TBLD Island32.jpg	Pictures/TBLD Island32.png	781fdd70611e8560/jpeg90-375
+TBLD Island33.jpg	Pictures/TBLD Island33.png	af3414746d5e3169/jpeg90-375
+TBLD Island34.jpg	Pictures/TBLD Island34.png	33ae39c3f2ea9337/jpeg90-375
+TBLD Island35.jpg	Pictures/TBLD Island35.png	b0cc34023a51d03e/jpeg90-375
 TBLD Island36.jpg	CUSTOM/TBLD Island36.png	77fc3f97108f078e/jpeg90-375
-TBLD Island37.jpg	Pictures/TBLD Island37.png	bd1e6c34292ae835/jpeg90-375
-TBLD Island38.jpg	CUSTOM/TBLD Island38.png	1d61d702e591f458/jpeg90-375
-TBLD Island39.jpg	CUSTOM/TBLD Island39.png	6540a5d2663eba2b/jpeg90-375
+TBLD Island37.jpg	Pictures/TBLD Island37.png	fbaade21d8e61ac6/jpeg90-375
+TBLD Island38.jpg	Pictures/TBLD Island38.png	f603d895ee5ac031/jpeg90-375
+TBLD Island39.jpg	Pictures/TBLD Island39.png	b92e27110ba3778e/jpeg90-375
 TBLD Island4.jpg	CUSTOM/TBLD Island4.png	5a23516f92ef76a3/jpeg90-375
-TBLD Island40.jpg	CUSTOM/TBLD Island40.png	16ae4fbf4d35bc9e/jpeg90-375
-TBLD Island41.jpg	CUSTOM/TBLD Island41.png	6f8bbbbb89e52026/jpeg90-375
-TBLD Island42.jpg	CUSTOM/TBLD Island42.png	8cc85da1d80e215c/jpeg90-375
+TBLD Island40.jpg	Pictures/TBLD Island40.png	00ad41907db97522/jpeg90-375
+TBLD Island41.jpg	Pictures/TBLD Island41.png	bbfb8b7794f47e9c/jpeg90-375
+TBLD Island42.jpg	Pictures/TBLD Island42.png	5bb86853664edd46/jpeg90-375
 TBLD Island43.jpg	CUSTOM/TBLD Island43.png	1b658bc559187d52/jpeg90-375
 TBLD Island44.jpg	CUSTOM/TBLD Island44.png	ca45e47f01f45d44/jpeg90-375
 TBLD Island45.jpg	CUSTOM/TBLD Island45.png	2cfc189eb8382a8b/jpeg90-375
-TBLD Island46.jpg	CUSTOM/TBLD Island46.png	035b029005be2952/jpeg90-375
+TBLD Island46.jpg	Pictures/TBLD Island46.png	ceb10b633abcf7c2/jpeg90-375
 TBLD Island47.jpg	CUSTOM/TBLD Island47.png	be5e1db6fb81c349/jpeg90-375
-TBLD Island48.jpg	CUSTOM/TBLD Island48.png	f78154770de0d36f/jpeg90-375
+TBLD Island48.jpg	Pictures/TBLD Island48.png	c5ce3bc15b4d2b52/jpeg90-375
 TBLD Island49.jpg	CUSTOM/TBLD Island49.png	dd571c6e30aff6b7/jpeg90-375
 TBLD Island5.jpg	CUSTOM/TBLD Island5.png	1ca4864280caf88c/jpeg90-375
 TBLD Island50.jpg	CUSTOM/TBLD Island50.png	31f72353294b027d/jpeg90-375
@@ -1404,8 +1404,8 @@ TBLD Island52.jpg	CUSTOM/TBLD Island52.png	c12301035eb7b4de/jpeg90-375
 TBLD Island53.jpg	CUSTOM/TBLD Island53.png	f6d9da16c44de6ee/jpeg90-375
 TBLD Island54.jpg	CUSTOM/TBLD Island54.png	f688249ef4447cf1/jpeg90-375
 TBLD Island55.jpg	CUSTOM/TBLD Island55.png	1f75b41adda82f9f/jpeg90-375
-TBLD Island56.jpg	CUSTOM/TBLD Island56.png	62e86dd0787ade02/jpeg90-375
-TBLD Island57.jpg	CUSTOM/TBLD Island57.png	d8928f1b00b8dc54/jpeg90-375
+TBLD Island56.jpg	Pictures/TBLD Island56.png	cc97a4ce1cbdedf8/jpeg90-375
+TBLD Island57.jpg	Pictures/TBLD Island57.png	9fbf0974b344d2a1/jpeg90-375
 TBLD Island58.jpg	CUSTOM/TBLD Island58.png	5166134e47262b4b/jpeg90-375
 TBLD Island59.jpg	CUSTOM/TBLD Island59.png	f9494f76f0a3c31a/jpeg90-375
 TBLD Island6.jpg	CUSTOM/TBLD Island6.png	6c1aad92b7f17c6b/jpeg90-375
@@ -1582,7 +1582,7 @@ TBLD Lunarch Veteran.jpg	CUSTOM/TBLD Lunarch Veteran.png	538768ed90db9302/jpeg90
 TBLD Luoji the Sword Holder.jpg	CUSTOM/TBLD Luoji the Sword Holder.png	459309792d77f67a/jpeg90-375
 TBLD Lurid Vision.jpg	CUSTOM/TBLD Lurid Vision.png	ee1d99039469d15d/jpeg90-375
 TBLD Lurking Terrors.jpg	CUSTOM/TBLD Lurking Terrors.png	9e9c8f3c2cb93bba/jpeg90-375
-TBLD Lush Boskage.jpg	Pictures/TBLD Lush Boskage.png	1aad793840218642/jpeg90-375
+TBLD Lush Boskage.jpg	Pictures/TBLD Lush Boskage.png	62592865b87277df/jpeg90-375
 TBLD Lux Cannon.jpg	Next Patch - Backup/TBLD Lux Cannon.png	cb533b67adbc42b1/jpeg90-375
 TBLD Luxury Suite.jpg	CUSTOM/TBLD Luxury Suite.png	b5e9eb77baa1face/jpeg90-375
 TBLD Lys Alana Huntmaster.jpg	CUSTOM/TBLD Lys Alana Huntmaster.png	996fe7448c7edcd1/jpeg90-375
@@ -1746,7 +1746,7 @@ TBLD Mogiss Chosen.jpg	CUSTOM/TBLD Mogiss Chosen.png	64e7950a7fc890ee/jpeg90-375
 TBLD Moira Agent of the Fates.jpg	Next Patch - Backup/TBLD Moira Agent of the Fates.png	54c67a2d125d1b83/jpeg90-375
 TBLD Moldering Corpus.jpg	Next Patch - Backup/TBLD Moldering Corpus.png	19ebe9ca520e4681/jpeg90-375
 TBLD Molten Slagheap.jpg	Next Patch - Backup/TBLD Molten Slagheap.png	23e7c54d8432f70b/jpeg90-375
-TBLD Moltensteel Hellkite.jpg	CUSTOM/TBLD Moltensteel Hellkite.png	026323eeb7b775bf/jpeg90-375
+TBLD Moltensteel Hellkite.jpg	Pictures/TBLD Moltensteel Hellkite.png	97ff098e31d73358/jpeg90-375
 TBLD Moments Peace.jpg	CUSTOM/TBLD Moments Peace.png	dbedd217e5ef0999/jpeg90-375
 TBLD Monastery Siege.jpg	CUSTOM/TBLD Monastery Siege.png	0b7c8134a771a97d/jpeg90-375
 TBLD Monk.jpg	CUSTOM/TBLD Monk.png	721d9f318a467a0a/jpeg90-375
@@ -1796,9 +1796,9 @@ TBLD Mountain29.jpg	Next Patch - Backup/TBLD Mountain29.png	c8494228b66d3267/jpe
 TBLD Mountain3.jpg	CUSTOM/TBLD Mountain3.png	8733c3ce2a353919/jpeg90-375
 TBLD Mountain30.jpg	CUSTOM/TBLD Mountain30.png	813988dba5dd8f44/jpeg90-375
 TBLD Mountain31.jpg	CUSTOM/TBLD Mountain31.png	f7dd51acdba7495b/jpeg90-375
-TBLD Mountain32.jpg	CUSTOM/TBLD Mountain32.png	5f520a37482bce37/jpeg90-375
+TBLD Mountain32.jpg	Pictures/TBLD Mountain32.png	d0b957f2df7d2d99/jpeg90-375
 TBLD Mountain33.jpg	CUSTOM/TBLD Mountain33.png	2c3987c27eb7e80d/jpeg90-375
-TBLD Mountain34.jpg	CUSTOM/TBLD Mountain34.png	52ff9ec83ffa6e3b/jpeg90-375
+TBLD Mountain34.jpg	Pictures/TBLD Mountain34.png	a1a816a1f8acfe4b/jpeg90-375
 TBLD Mountain35.jpg	CUSTOM/TBLD Mountain35.png	e615727e99c5a52b/jpeg90-375
 TBLD Mountain36.jpg	CUSTOM/TBLD Mountain36.png	53d44935fe6ac8e8/jpeg90-375
 TBLD Mountain37.jpg	Next Patch - Backup/TBLD Mountain37.png	eaa2ef49c67a8f8f/jpeg90-375
@@ -1843,8 +1843,8 @@ TBLD Mountain71.jpg	CUSTOM/TBLD Mountain71.png	b9ccd907c7cb9dba/jpeg90-375
 TBLD Mountain72.jpg	CUSTOM/TBLD Mountain72.png	6f82be9cc38edf78/jpeg90-375
 TBLD Mountain73.jpg	Next Patch - Backup/TBLD Mountain73.png	7998d10ae99f0343/jpeg90-375
 TBLD Mountain74.jpg	Next Patch - Backup/TBLD Mountain74.png	055dba973211db61/jpeg90-375
-TBLD Mountain75.jpg	Next Patch - Backup/TBLD Mountain75.png	60b7b200640e79af/jpeg90-375
-TBLD Mountain76.jpg	Next Patch - Backup/TBLD Mountain76.png	ca043c2caca5baf4/jpeg90-375
+TBLD Mountain75.jpg	Pictures/TBLD Mountain75.png	e4142b987fa8ff5e/jpeg90-375
+TBLD Mountain76.jpg	Pictures/TBLD Mountain76.png	cd3685cd1696b0d3/jpeg90-375
 TBLD Mountain77.jpg	CUSTOM/TBLD Mountain77.png	c53fcf75c9f93a41/jpeg90-375
 TBLD Mountain78.jpg	CUSTOM/TBLD Mountain78.png	d33253f6765e8074/jpeg90-375
 TBLD Mountain79.jpg	CUSTOM/TBLD Mountain79.png	8eddf848da17d3bc/jpeg90-375
@@ -2017,7 +2017,7 @@ TBLD Paragon of Honor.jpg	CUSTOM/TBLD Paragon of Honor.png	1626b973731c9aa0/jpeg
 TBLD Paranoia Charm.jpg	CUSTOM/TBLD Paranoia Charm.png	b56ebad3bd6e8ce4/jpeg90-375
 TBLD Parasitic Contortion.jpg	CUSTOM/TBLD Parasitic Contortion.png	d1c9c7fdf2c2589e/jpeg90-375
 TBLD Parasitic Sprouts.jpg	CUSTOM/TBLD Parasitic Sprouts.png	2b2f656ea7ba60b0/jpeg90-375
-TBLD Parched Coulee.jpg	Next Patch - Backup/TBLD Parched Coulee.png	f88d3e13c391db81/jpeg90-375
+TBLD Parched Coulee.jpg	Pictures/TBLD Parched Coulee.png	bb32255c59165552/jpeg90-375
 TBLD Pardic Dragon.jpg	CUSTOM/TBLD Pardic Dragon.png	48128a01f14a64b0/jpeg90-375
 TBLD Part the Waterveil.jpg	CUSTOM/TBLD Part the Waterveil.png	793f06d189e48826/jpeg90-375
 TBLD Path to Redemption.jpg	CUSTOM/TBLD Path to Redemption.png	563b3028f8fa2c3f/jpeg90-375
@@ -2083,36 +2083,36 @@ TBLD Plains18.jpg	CUSTOM/TBLD Plains18.png	a9de528eb28b0f76/jpeg90-375
 TBLD Plains19.jpg	CUSTOM/TBLD Plains19.png	5781a8ddbcbdff88/jpeg90-375
 TBLD Plains2.jpg	CUSTOM/TBLD Plains2.png	e9474e805b21ad3b/jpeg90-375
 TBLD Plains20.jpg	CUSTOM/TBLD Plains20.png	57dd2061da2729c9/jpeg90-375
-TBLD Plains21.jpg	CUSTOM/TBLD Plains21.png	a50021feaf4ab3e3/jpeg90-375
-TBLD Plains22.jpg	CUSTOM/TBLD Plains22.png	73b2645b81a432ca/jpeg90-375
+TBLD Plains21.jpg	Pictures/TBLD Plains21.png	9fa35bb6e2d880c4/jpeg90-375
+TBLD Plains22.jpg	Pictures/TBLD Plains22.png	29bc9b6f2a18221c/jpeg90-375
 TBLD Plains23.jpg	CUSTOM/TBLD Plains23.png	628dc4695a113356/jpeg90-375
 TBLD Plains24.jpg	CUSTOM/TBLD Plains24.png	ea843b852992be6d/jpeg90-375
 TBLD Plains25.jpg	CUSTOM/TBLD Plains25.png	cb0a661ce3c13d61/jpeg90-375
 TBLD Plains26.jpg	CUSTOM/TBLD Plains26.png	85fa65a978f9827f/jpeg90-375
 TBLD Plains27.jpg	CUSTOM/TBLD Plains27.png	743e222de0f89da6/jpeg90-375
 TBLD Plains28.jpg	CUSTOM/TBLD Plains28.png	b8f15c937db62e78/jpeg90-375
-TBLD Plains29.jpg	CUSTOM/TBLD Plains29.png	46fd275a88249524/jpeg90-375
+TBLD Plains29.jpg	Pictures/TBLD Plains29.png	ee7ed103345c7cd8/jpeg90-375
 TBLD Plains3.jpg	CUSTOM/TBLD Plains3.png	90453cbd4165fc0d/jpeg90-375
 TBLD Plains30.jpg	CUSTOM/TBLD Plains30.png	6837d8afdcb7dcc1/jpeg90-375
-TBLD Plains31.jpg	CUSTOM/TBLD Plains31.png	a234f6c4397f443f/jpeg90-375
-TBLD Plains32.jpg	CUSTOM/TBLD Plains32.png	4596e16c4d635d80/jpeg90-375
-TBLD Plains33.jpg	CUSTOM/TBLD Plains33.png	21cf25b5430715e5/jpeg90-375
-TBLD Plains34.jpg	Next Patch - Backup/TBLD Plains34.png	436d56e677dd679a/jpeg90-375
-TBLD Plains35.jpg	CUSTOM/TBLD Plains35.png	ccd8561314f35cab/jpeg90-375
+TBLD Plains31.jpg	Pictures/TBLD Plains31.png	1e3dd98590089378/jpeg90-375
+TBLD Plains32.jpg	Pictures/TBLD Plains32.png	f63c0e648cc156af/jpeg90-375
+TBLD Plains33.jpg	Pictures/TBLD Plains33.png	69b4f8cc83271e2e/jpeg90-375
+TBLD Plains34.jpg	Pictures/TBLD Plains34.png	2a41caa4acf6eecf/jpeg90-375
+TBLD Plains35.jpg	Pictures/TBLD Plains35.png	4e4e18d68209fe33/jpeg90-375
 TBLD Plains36.jpg	CUSTOM/TBLD Plains36.png	52a6ff17fdc5c6e2/jpeg90-375
-TBLD Plains37.jpg	CUSTOM/TBLD Plains37.png	f7ce43de2eaf6277/jpeg90-375
-TBLD Plains38.jpg	CUSTOM/TBLD Plains38.png	83f3c57bd12eba2b/jpeg90-375
-TBLD Plains39.jpg	Next Patch - Backup/TBLD Plains39.png	8e7edc070a7beafa/jpeg90-375
+TBLD Plains37.jpg	Pictures/TBLD Plains37.png	bf2bee67ca1f3d4a/jpeg90-375
+TBLD Plains38.jpg	Pictures/TBLD Plains38.png	42b32c6f23634218/jpeg90-375
+TBLD Plains39.jpg	Pictures/TBLD Plains39.png	d4cca47d7eac2a38/jpeg90-375
 TBLD Plains4.jpg	CUSTOM/TBLD Plains4.png	f3c518919ee25a31/jpeg90-375
-TBLD Plains40.jpg	Next Patch - Backup/TBLD Plains40.png	99c55297215592b9/jpeg90-375
-TBLD Plains41.jpg	Next Patch - Backup/TBLD Plains41.png	7ea80ae3faa1c89d/jpeg90-375
-TBLD Plains42.jpg	Next Patch - Backup/TBLD Plains42.png	6ba1a40da84cd745/jpeg90-375
-TBLD Plains43.jpg	Next Patch - Backup/TBLD Plains43.png	bdc2b3abc71f5b1f/jpeg90-375
-TBLD Plains44.jpg	Next Patch - Backup/TBLD Plains44.png	6ae982de371f9f04/jpeg90-375
+TBLD Plains40.jpg	Pictures/TBLD Plains40.png	7454d49cf4454867/jpeg90-375
+TBLD Plains41.jpg	Pictures/TBLD Plains41.png	cbc7043908b02d7c/jpeg90-375
+TBLD Plains42.jpg	Pictures/TBLD Plains42.png	428f0f060b899dcc/jpeg90-375
+TBLD Plains43.jpg	Pictures/TBLD Plains43.png	842116053f7a6147/jpeg90-375
+TBLD Plains44.jpg	Pictures/TBLD Plains44.png	f29eaaf9d820e4f3/jpeg90-375
 TBLD Plains45.jpg	CUSTOM/TBLD Plains45.png	afb09536456abca9/jpeg90-375
 TBLD Plains46.jpg	CUSTOM/TBLD Plains46.png	0a83406efa20e8c3/jpeg90-375
 TBLD Plains47.jpg	CUSTOM/TBLD Plains47.png	e6ff949feac70f12/jpeg90-375
-TBLD Plains48.jpg	CUSTOM/TBLD Plains48.png	7498b6050f50edef/jpeg90-375
+TBLD Plains48.jpg	Pictures/TBLD Plains48.png	75d6abb731f02d5c/jpeg90-375
 TBLD Plains49.jpg	CUSTOM/TBLD Plains49.png	373bfd6a5deb6fcb/jpeg90-375
 TBLD Plains5.jpg	CUSTOM/TBLD Plains5.png	a57fbdcd260996eb/jpeg90-375
 TBLD Plains50.jpg	CUSTOM/TBLD Plains50.png	4344846dc4fd721c/jpeg90-375
@@ -2120,8 +2120,8 @@ TBLD Plains51.jpg	CUSTOM/TBLD Plains51.png	be1544bcff0cb292/jpeg90-375
 TBLD Plains52.jpg	CUSTOM/TBLD Plains52.png	12155779b73b94b4/jpeg90-375
 TBLD Plains53.jpg	CUSTOM/TBLD Plains53.png	5b2b81783e891108/jpeg90-375
 TBLD Plains54.jpg	CUSTOM/TBLD Plains54.png	084df91eec036298/jpeg90-375
-TBLD Plains55.jpg	Next Patch - Backup/TBLD Plains55.png	8432285a98e5ef48/jpeg90-375
-TBLD Plains56.jpg	Next Patch - Backup/TBLD Plains56.png	4c7b6eeb8f6c99ca/jpeg90-375
+TBLD Plains55.jpg	Pictures/TBLD Plains55.png	c7d23b85ccc282a7/jpeg90-375
+TBLD Plains56.jpg	Pictures/TBLD Plains56.png	712ff2f6857652db/jpeg90-375
 TBLD Plains57.jpg	Next Patch - Backup/TBLD Plains57.png	876c5b328a7c9c76/jpeg90-375
 TBLD Plains58.jpg	Next Patch - Backup/TBLD Plains58.png	32024a53fbe5e692/jpeg90-375
 TBLD Plains59.jpg	CUSTOM/TBLD Plains59.png	c3e5b187d3663ad3/jpeg90-375
@@ -2132,10 +2132,10 @@ TBLD Plains62.jpg	CUSTOM/TBLD Plains62.png	c580fb3fd529759c/jpeg90-375
 TBLD Plains63.jpg	CUSTOM/TBLD Plains63.png	89cb426081ef55d3/jpeg90-375
 TBLD Plains64.jpg	CUSTOM/TBLD Plains64.png	e6269d0726a2929a/jpeg90-375
 TBLD Plains65.jpg	CUSTOM/TBLD Plains65.png	36749188e4db70dc/jpeg90-375
-TBLD Plains66.jpg	CUSTOM/TBLD Plains66.png	d689d7ddb0e5cca7/jpeg90-375
-TBLD Plains67.jpg	CUSTOM/TBLD Plains67.png	4dc435915a9356bd/jpeg90-375
+TBLD Plains66.jpg	Pictures/TBLD Plains66.png	3897330447173abc/jpeg90-375
+TBLD Plains67.jpg	Pictures/TBLD Plains67.png	8510da1f23ed2f88/jpeg90-375
 TBLD Plains68.jpg	CUSTOM/TBLD Plains68.png	16d4f850cbaaa27a/jpeg90-375
-TBLD Plains69.jpg	CUSTOM/TBLD Plains69.png	613388f6a3a7ca65/jpeg90-375
+TBLD Plains69.jpg	Pictures/TBLD Plains69.png	68606889d1762dcf/jpeg90-375
 TBLD Plains7.jpg	CUSTOM/TBLD Plains7.png	08209629dd2d1121/jpeg90-375
 TBLD Plains70.jpg	CUSTOM/TBLD Plains70.png	fb5d7da6e433146f/jpeg90-375
 TBLD Plains71.jpg	CUSTOM/TBLD Plains71.png	ac85009f650f1cbc/jpeg90-375
@@ -2145,8 +2145,8 @@ TBLD Plains74.jpg	CUSTOM/TBLD Plains74.png	705f41e259a39198/jpeg90-375
 TBLD Plains75.jpg	CUSTOM/TBLD Plains75.png	639fe5e7b6d8660e/jpeg90-375
 TBLD Plains76.jpg	CUSTOM/TBLD Plains76.png	131c8cf5bcefcfb1/jpeg90-375
 TBLD Plains77.jpg	CUSTOM/TBLD Plains77.png	f8016d6270ecfa37/jpeg90-375
-TBLD Plains78.jpg	CUSTOM/TBLD Plains78.png	5da9c8055aea611c/jpeg90-375
-TBLD Plains79.jpg	CUSTOM/TBLD Plains79.png	8394edc845f336be/jpeg90-375
+TBLD Plains78.jpg	Pictures/TBLD Plains78.png	b2f155ee656f7ed4/jpeg90-375
+TBLD Plains79.jpg	Pictures/TBLD Plains79.png	6d396668b997ea87/jpeg90-375
 TBLD Plains8.jpg	CUSTOM/TBLD Plains8.png	5944e01cc702c12e/jpeg90-375
 TBLD Plains80.jpg	Next Patch - Backup/TBLD Plains80.png	cfb8a9c8b10001a8/jpeg90-375
 TBLD Plains9.jpg	CUSTOM/TBLD Plains9.png	8f59054b153d190a/jpeg90-375
@@ -2464,7 +2464,7 @@ TBLD Scab-Clan Mauler.jpg	CUSTOM/TBLD Scab-Clan Mauler.png	328c4f2b4c549942/jpeg
 TBLD Scapeshift.jpg	Next Patch - Backup/TBLD Scapeshift.png	64b0a84bae2c64f0/jpeg90-375
 TBLD Scatter the Seeds.jpg	CUSTOM/TBLD Scatter the Seeds.png	4e142773edc13795/jpeg90-375
 TBLD Scattershot Archer.jpg	CUSTOM/TBLD Scattershot Archer.png	ed7fbe52288269de/jpeg90-375
-TBLD Scenic Landscape.jpg	Next Patch - Backup/TBLD Scenic Landscape.png	44f5d1ae959b9850/jpeg90-375
+TBLD Scenic Landscape.jpg	Pictures/TBLD Scenic Landscape.png	ab719c5c75d7a8e2/jpeg90-375
 TBLD Scheming Symmetry.jpg	CUSTOM/TBLD Scheming Symmetry.png	812410b51f05d3be/jpeg90-375
 TBLD Scholar of the Ages.jpg	CUSTOM/TBLD Scholar of the Ages.png	0b0c8c4ead6ce575/jpeg90-375
 TBLD Scholarly Tutor.jpg	Next Patch - Backup/TBLD Scholarly Tutor.png	f4b6bb6530973260/jpeg90-375
@@ -2709,7 +2709,7 @@ TBLD Spitebellows.jpg	CUSTOM/TBLD Spitebellows.png	000af621868dd28d/jpeg90-375
 TBLD Splendid Reclamation.jpg	CUSTOM/TBLD Splendid Reclamation.png	f1abf417d470c6f0/jpeg90-375
 TBLD Splinter Assault.jpg	Next Patch - Backup/TBLD Splinter Assault.png	094d85231e385d1b/jpeg90-375
 TBLD Split Decision.jpg	Next Patch - Backup/TBLD Split Decision.png	0252fba1af048483/jpeg90-375
-TBLD Spoiled Pasture.jpg	Next Patch - Backup/TBLD Spoiled Pasture.png	5c5710756ccb6533/jpeg90-375
+TBLD Spoiled Pasture.jpg	Pictures/TBLD Spoiled Pasture.png	93c36f5960e4efa8/jpeg90-375
 TBLD Spoils of the Vault.jpg	CUSTOM/TBLD Spoils of the Vault.png	be8d007dbc253915/jpeg90-375
 TBLD Spooky Villa.jpg	Pictures/TBLD Spooky Villa.png	79058089446ffff6/jpeg90-375
 TBLD Spore Frog.jpg	CUSTOM/TBLD Spore Frog.png	91b410961c7a7cae/jpeg90-375
@@ -2843,26 +2843,26 @@ TBLD Swamp28.jpg	CUSTOM/TBLD Swamp28.png	ea464dd57050caa7/jpeg90-375
 TBLD Swamp29.jpg	CUSTOM/TBLD Swamp29.png	7f170774f6ab39b8/jpeg90-375
 TBLD Swamp3.jpg	CUSTOM/TBLD Swamp3.png	4073dc3fe50bc2a0/jpeg90-375
 TBLD Swamp30.jpg	CUSTOM/TBLD Swamp30.png	f137ed97b7ff9e2e/jpeg90-375
-TBLD Swamp31.jpg	CUSTOM/TBLD Swamp31.png	c318e129dee39c8e/jpeg90-375
+TBLD Swamp31.jpg	Pictures/TBLD Swamp31.png	9bc5055ec6186d83/jpeg90-375
 TBLD Swamp32.jpg	CUSTOM/TBLD Swamp32.png	9e8d161d8deb7853/jpeg90-375
-TBLD Swamp33.jpg	CUSTOM/TBLD Swamp33.png	0b39186dc354acb2/jpeg90-375
-TBLD Swamp34.jpg	CUSTOM/TBLD Swamp34.png	aca43c0e6b357171/jpeg90-375
-TBLD Swamp35.jpg	CUSTOM/TBLD Swamp35.png	a056d0404db7523d/jpeg90-375
+TBLD Swamp33.jpg	Pictures/TBLD Swamp33.png	7f4f87de07e316ae/jpeg90-375
+TBLD Swamp34.jpg	Pictures/TBLD Swamp34.png	48940ee87b22f755/jpeg90-375
+TBLD Swamp35.jpg	Pictures/TBLD Swamp35.png	8932f8c9476033fb/jpeg90-375
 TBLD Swamp36.jpg	CUSTOM/TBLD Swamp36.png	5b00d502a0e06fe9/jpeg90-375
-TBLD Swamp37.jpg	Pictures/TBLD Swamp37.png	bf6a6a4bfea588f2/jpeg90-375
+TBLD Swamp37.jpg	Pictures/TBLD Swamp37.png	24dd7c7e499ca4ce/jpeg90-375
 TBLD Swamp38.jpg	CUSTOM/TBLD Swamp38.png	14a29a9d7f20bac3/jpeg90-375
 TBLD Swamp39.jpg	CUSTOM/TBLD Swamp39.png	b0b3919344ca645d/jpeg90-375
 TBLD Swamp4.jpg	CUSTOM/TBLD Swamp4.png	d3f9ab796706be16/jpeg90-375
 TBLD Swamp40.jpg	CUSTOM/TBLD Swamp40.png	5e82118eb2275ad3/jpeg90-375
 TBLD Swamp41.jpg	Pictures/TBLD Swamp41.png	5834eec2490c1d2a/jpeg90-375
-TBLD Swamp42.jpg	Next Patch - Backup/TBLD Swamp42.png	20cf6bfe0f6abc92/jpeg90-375
+TBLD Swamp42.jpg	Pictures/TBLD Swamp42.png	af6842231f950e21/jpeg90-375
 TBLD Swamp43.jpg	CUSTOM/TBLD Swamp43.png	f764d9087f1d4494/jpeg90-375
 TBLD Swamp44.jpg	CUSTOM/TBLD Swamp44.png	76cca1d6a827fcec/jpeg90-375
 TBLD Swamp45.jpg	CUSTOM/TBLD Swamp45.png	ff295ba89c4cf752/jpeg90-375
 TBLD Swamp46.jpg	CUSTOM/TBLD Swamp46.png	fbdbfe4f6160d804/jpeg90-375
 TBLD Swamp47.jpg	CUSTOM/TBLD Swamp47.png	1621f04db409b6b4/jpeg90-375
 TBLD Swamp48.jpg	CUSTOM/TBLD Swamp48.png	731eb0de5b58aeee/jpeg90-375
-TBLD Swamp49.jpg	CUSTOM/TBLD Swamp49.png	e7eee438ea91da31/jpeg90-375
+TBLD Swamp49.jpg	Pictures/TBLD Swamp49.png	2036d204b524adaa/jpeg90-375
 TBLD Swamp5.jpg	CUSTOM/TBLD Swamp5.png	c28a5fe875897136/jpeg90-375
 TBLD Swamp50.jpg	CUSTOM/TBLD Swamp50.png	dd624a36dc05bc12/jpeg90-375
 TBLD Swamp51.jpg	Pictures/TBLD Swamp51.png	1df594f18e5c7ffb/jpeg90-375
@@ -2879,7 +2879,7 @@ TBLD Swamp60.jpg	Pictures/TBLD Swamp60.png	cc00ced2af8be45c/jpeg90-375
 TBLD Swamp61.jpg	Next Patch - Backup/TBLD Swamp61.png	a4d203845e10dce2/jpeg90-375
 TBLD Swamp62.jpg	CUSTOM/TBLD Swamp62.png	341fa6f39962ccb6/jpeg90-375
 TBLD Swamp63.jpg	Next Patch - Backup/TBLD Swamp63.png	9fab3e60d0527921/jpeg90-375
-TBLD Swamp64.jpg	Pictures/TBLD Swamp64.png	9144576fa1ef1799/jpeg90-375
+TBLD Swamp64.jpg	Pictures/TBLD Swamp64.png	365ae07afdf26433/jpeg90-375
 TBLD Swamp65.jpg	Pictures/TBLD Swamp65.png	c730db42dd6d8ea3/jpeg90-375
 TBLD Swamp66.jpg	Pictures/TBLD Swamp66.png	236160eadf175a32/jpeg90-375
 TBLD Swamp67.jpg	CUSTOM/TBLD Swamp67.png	a7c91c1f12d32d0c/jpeg90-375
@@ -3013,7 +3013,7 @@ TBLD Timeless Witness Token.jpg	CUSTOM/TBLD Timeless Witness Token.png	afa16d3a7
 TBLD Timeless Witness.jpg	CUSTOM/TBLD Timeless Witness.png	cd74765440ef8437/jpeg90-375
 TBLD Timely Hordemate.jpg	CUSTOM/TBLD Timely Hordemate.png	cc57af83d92c831a/jpeg90-375
 TBLD Timestream Navigator.jpg	CUSTOM/TBLD Timestream Navigator.png	2fcd13862c126f06/jpeg90-375
-TBLD Timeworn Valley.jpg	Next Patch - Backup/TBLD Timeworn Valley.png	bf4a66428532e021/jpeg90-375
+TBLD Timeworn Valley.jpg	Pictures/TBLD Timeworn Valley.png	6fb7f3b20cdd13bd/jpeg90-375
 TBLD Tin Street Market.jpg	CUSTOM/TBLD Tin Street Market.png	82c3573536c641d7/jpeg90-375
 TBLD Tinfeather Familiar.jpg	CUSTOM/TBLD Tinfeather Familiar.png	635f7916ab14c22e/jpeg90-375
 TBLD Tiny House.jpg	CUSTOM/TBLD Tiny House.png	ba6fd8f461f8d217/jpeg90-375
@@ -3187,7 +3187,7 @@ TBLD Vial Courier.jpg	CUSTOM/TBLD Vial Courier.png	b0aa74a870ca9b7e/jpeg90-375
 TBLD Vial.jpg	CUSTOM/TBLD Vial.png	503f3ab33cef2097/jpeg90-375
 TBLD Vial2.jpg	CUSTOM/TBLD Vial2.png	e068ea85a8754982/jpeg90-375
 TBLD Viashino Fangtail.jpg	CUSTOM/TBLD Viashino Fangtail.png	66e2ac24fcf8faee/jpeg90-375
-TBLD Vibrant Seabed.jpg	Next Patch - Backup/TBLD Vibrant Seabed.png	821e6cdcc4b1f831/jpeg90-375
+TBLD Vibrant Seabed.jpg	Pictures/TBLD Vibrant Seabed.png	e222b3b643f3e4c3/jpeg90-375
 TBLD Vicious Conquistador.jpg	CUSTOM/TBLD Vicious Conquistador.png	62b2803e74c9b95c/jpeg90-375
 TBLD Vicious Overlord.jpg	Next Patch - Backup/TBLD Vicious Overlord.png	bbbfefc5e42b6748/jpeg90-375
 TBLD Vicious Rumors.jpg	Next Patch - Backup/TBLD Vicious Rumors.png	5a29b9c6d21d0cf0/jpeg90-375
@@ -3245,6 +3245,7 @@ TBLD Wastes.jpg	CUSTOM/TBLD Wastes.png	4687be652eca0e9b/jpeg90-375
 TBLD Wastes2.jpg	CUSTOM/TBLD Wastes2.png	937d4074bd9f5fe6/jpeg90-375
 TBLD Wastes3.jpg	Next Patch - Backup/TBLD Wastes3.png	28b046ed03757d6c/jpeg90-375
 TBLD Wastes4.jpg	Pictures/TBLD Wastes4.png	d6e85a1c4555d6a2/jpeg90-375
+TBLD Wastes5.jpg	Pictures/TBLD Wastes5.png	e9582b0059a71eca/jpeg90-375
 TBLD Watering Hole.jpg	CUSTOM/TBLD Watering Hole.png	31cc8194d993a45d/jpeg90-375
 TBLD Waterlogged Tomb.jpg	CUSTOM/TBLD Waterlogged Tomb.png	b9d93e1ac55bd1f8/jpeg90-375
 TBLD Watertrap Weaver.jpg	CUSTOM/TBLD Watertrap Weaver.png	0d14f931a7e5350e/jpeg90-375

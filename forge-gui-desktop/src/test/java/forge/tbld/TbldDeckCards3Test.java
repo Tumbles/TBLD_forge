@@ -211,12 +211,15 @@ public class TbldDeckCards3Test extends TbldCardTest {
         AssertJUnit.assertEquals("Combo B G|", produces(hand("Fungus Gorge", me)));
         final Card first = enter("Fungus Gorge", me);
         AssertJUnit.assertTrue("no basic-typed lands: tapped", current(first).isTapped());
-        AssertJUnit.assertEquals("gain 1 life when it enters", 21, me.getLife());
+        AssertJUnit.assertEquals("no life gained when it enters", 20, me.getLife());
         lands("Swamp", 1, me);
         AssertJUnit.assertTrue("one basic land (and the Gorge): tapped", current(enter("Fungus Gorge", me)).isTapped());
         lands("Forest", 1, me);
-        AssertJUnit.assertFalse("two or more basic-typed lands: untapped", current(enter("Fungus Gorge", me)).isTapped());
-        AssertJUnit.assertEquals(23, me.getLife());
+        final Card third = enter("Fungus Gorge", me);
+        AssertJUnit.assertFalse("two or more basic-typed lands: untapped", current(third).isTapped());
+        activate(current(third), "Gain 2 life");
+        AssertJUnit.assertEquals("T, Sacrifice this: Gain 2 life", 22, me.getLife());
+        AssertJUnit.assertTrue("sacrificed", in(third, ZoneType.Graveyard));
         // An Arbor Loft (Forest Plains) is a basic-typed land
         newGame();
         enter("Arbor Loft", me);

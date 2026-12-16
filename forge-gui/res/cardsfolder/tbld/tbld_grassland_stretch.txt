@@ -3,7 +3,6 @@ ManaCost:no cost
 Types:Land
 R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplaceWith$ LandTapped | ReplacementResult$ Updated | Description$ This enters tapped unless you control two or more basic-typed lands.
 SVar:LandTapped:DB$ Tap | Defined$ Self | ETB$ True | ConditionPresent$ Land.YouCtrl+hasABasicLandType | ConditionCompare$ LE1
-T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigGain | TriggerDescription$ When this enters, gain 1 life.
-SVar:TrigGain:DB$ GainLife | Defined$ You | LifeAmount$ 1
 A:AB$ Mana | Cost$ T | Produced$ Combo G W | SpellDescription$ Add G or W.
-Oracle:This enters tapped unless you control two or more basic-typed lands.\nWhen this enters, gain 1 life.\nT: Add G or W.
+A:AB$ GainLife | Cost$ T Sac<1/CARDNAME> | LifeAmount$ 2 | SorcerySpeed$ True | SpellDescription$ Gain 2 life. Can't be activated at flash speed.
+Oracle:This enters tapped unless you control two or more basic-typed lands.\nT: Add G or W.\nT, Sacrifice this: Gain 2 life. Can’t be activated at flash speed.
