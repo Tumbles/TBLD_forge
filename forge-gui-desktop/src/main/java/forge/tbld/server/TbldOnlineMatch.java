@@ -83,6 +83,8 @@ public final class TbldOnlineMatch {
 
     /** How long a finished match is kept, so a browser that reconnects still sees how it ended. */
     static final long KEEP_FINISHED_MILLIS = 30 * 60_000L;
+    /** How long the state that ended a game stays on screen before the result is shown. */
+    static final long FINAL_STATE_MILLIS = 1800;
     /** The pause between the games of a match, for the players to see the result. */
     static final long BETWEEN_GAMES_MILLIS = Long.getLong("tbld.betweenGamesMillis", 5000);
     /** How long a game may take to end once a player was made to lose it, before its result is recorded anyway. */
@@ -846,7 +848,24 @@ public final class TbldOnlineMatch {
                     log.add(line);
                 }
             }
-            finishGame(winner == null || winner < 1 ? null : winner, reason, log);
+            final Integer w = winner == null || winner < 1 ? null : winner;
+            if (forcedLoser >= 0) {
+                finishGame(w, reason, log);
+                return;
+            }
+            // The players see the state that ended the game (a life total of 0 or less) before the result replaces it
+            for (final BrowserSeat s : seats) {
+                s.sendFinalState();
+            }
+            final String why = reason;
+            final int ending = game;
+            server.scheduler().schedule(() -> {
+                synchronized (this) {
+                    if (gameRunning && !deleted && game == ending) {
+                        finishGame(w, why, log);
+                    }
+                }
+            }, FINAL_STATE_MILLIS, TimeUnit.MILLISECONDS);
         }
     }
 

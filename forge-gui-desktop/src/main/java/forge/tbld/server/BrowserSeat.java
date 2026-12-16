@@ -707,6 +707,11 @@ public final class BrowserSeat implements IRemote {
         return j;
     }
 
+    /** Sends the game as it stands now, e.g. the final state with the life totals that ended the game. */
+    public void sendFinalState() {
+        sendState();
+    }
+
     private void sendState() {
         try {
             withOwnRandom(this::sendStateNow);
