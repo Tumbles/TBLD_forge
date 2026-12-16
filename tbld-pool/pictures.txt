@@ -592,7 +592,7 @@ TBLD Demonfire Breach.jpg	CUSTOM/TBLD Demonfire Breach.png	abe66b307d355dd4/jpeg
 TBLD Den of Thraxes.jpg	CUSTOM/TBLD Den of Thraxes.png	de3b420f8e164264/jpeg90-375
 TBLD Denmother Beast.jpg	CUSTOM/TBLD Denmother Beast.png	ac345efaf712a914/jpeg90-375
 TBLD Dense Aquascape.jpg	Next Patch - Backup/TBLD Dense Aquascape.png	9daf2c8c4edc7b4f/jpeg90-375
-TBLD Depleted Weald.jpg	CUSTOM/TBLD Depleted Weald.png	0b976ab69beb3b6a/jpeg90-375
+TBLD Depleted Weald.jpg	Pictures/TBLD Depleted Weald.png	3040160619a020ef/jpeg90-375
 TBLD Deprive.jpg	Pictures/TBLD Deprive.png	9cd563f9a91dfb43/jpeg90-375
 TBLD Depth Defiler.jpg	Next Patch - Backup/TBLD Depth Defiler.png	329edce238d97a99/jpeg90-375
 TBLD Depths of Tizerus.jpg	CUSTOM/TBLD Depths of Tizerus.png	073e3a0c752de078/jpeg90-375
@@ -771,7 +771,7 @@ TBLD Emmara Advocate for Peace.jpg	CUSTOM/TBLD Emmara Advocate for Peace.png	e6a
 TBLD Empathetic Changeling.jpg	CUSTOM/TBLD Empathetic Changeling.png	21db7dd8e5efbdca/jpeg90-375
 TBLD Emphatic Beat.jpg	CUSTOM/TBLD Emphatic Beat.png	c5ef310155c0af3f/jpeg90-375
 TBLD Empty Hamlet.jpg	Pictures/TBLD Empty Hamlet.png	03f2e906bcf680a9/jpeg90-375
-TBLD Emrakul Unfathomable Will.jpg	CUSTOM/TBLD Emrakul Unfathomable Will.png	3721c092715a8560/jpeg90-375
+TBLD Emrakul Unfathomable Will.jpg	Pictures/TBLD Emrakul Unfathomable Will.png	8cb8b97f6b74a6ef/jpeg90-375
 TBLD Emry Lady of the Loch.jpg	CUSTOM/TBLD Emry Lady of the Loch.png	060c734d0fd3154d/jpeg90-375
 TBLD En Passant.jpg	CUSTOM/TBLD En Passant.png	65cde76544f872c6/jpeg90-375
 TBLD Encase in Ice.jpg	Pictures/TBLD Encase in Ice.png	9e413b606b388854/jpeg90-375
@@ -1201,7 +1201,7 @@ TBLD Harbinger of the Perfect.jpg	CUSTOM/TBLD Harbinger of the Perfect.png	a2b0b
 TBLD Hard Evidence.jpg	CUSTOM/TBLD Hard Evidence.png	4638dcbff92d5e45/jpeg90-375
 TBLD Hardened Tactician.jpg	Next Patch - Backup/TBLD Hardened Tactician.png	2ecae25f31bec4ba/jpeg90-375
 TBLD Hardware Recovery.jpg	CUSTOM/TBLD Hardware Recovery.png	50e2aa580245a7f1/jpeg90-375
-TBLD Hardy Renewal.jpg	CUSTOM/TBLD Hardy Renewal.png	ab1223c4fb3a9fca/jpeg90-375
+TBLD Hardy Renewal.jpg	Pictures/TBLD Hardy Renewal.png	220200cb92ada26e/jpeg90-375
 TBLD Harmless Offering.jpg	Pictures/TBLD Harmless Offering.png	adb882a1ade17f83/jpeg90-375
 TBLD Harmony Charm.jpg	CUSTOM/TBLD Harmony Charm.png	c33640a4b98a680e/jpeg90-375
 TBLD Harpoon Sniper.jpg	CUSTOM/TBLD Harpoon Sniper.png	41e44bf0344523c8/jpeg90-375
@@ -3109,7 +3109,7 @@ TBLD Turn of the Glass.jpg	Pictures/TBLD Turn of the Glass.png	c0e939c0a54ecd54/
 TBLD Twiddle.jpg	CUSTOM/TBLD Twiddle.png	8a4a9f29ca875c30/jpeg90-375
 TBLD Twinflame.jpg	CUSTOM/TBLD Twinflame.png	ce038f4ebf58ad57/jpeg90-375
 TBLD Twist of Fate.jpg	CUSTOM/TBLD Twist of Fate.png	e479839f8105caf5/jpeg90-375
-TBLD Twisted Myr.jpg	CUSTOM/TBLD Twisted Myr.png	c1bf25aa5bf67acf/jpeg90-375
+TBLD Twisted Myr.jpg	Pictures/TBLD Twisted Myr.png	22423f15a7a8c83a/jpeg90-375
 TBLD Typhoid Rats.jpg	CUSTOM/TBLD Typhoid Rats.png	919be13e6b65154f/jpeg90-375
 TBLD Tyrannical Roaster.jpg	Next Patch - Backup/TBLD Tyrannical Roaster.png	d6f74050699c0da9/jpeg90-375
 TBLD Tyrants Reckoning.jpg	CUSTOM/TBLD Tyrants Reckoning.png	96a7c7aac5517e70/jpeg90-375

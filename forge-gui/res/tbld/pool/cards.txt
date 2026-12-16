@@ -5548,10 +5548,10 @@ tags=CHANGED NEW
 cost=14
 type=Legendary Creature - Eldrazi
 pt=0/14
-text=This spell can’t be countered.\nWhen you cast this, exile all cards from target opponent’s hand and graveyard.\nFlying, eradicator 2 (Whenever this attacks, defending player exiles two permanents they control.)\nYou may cast cards your opponents own from exile without paying their mana costs.
+text=This spell can’t be countered.\nWhen you cast this, exile all cards from target opponent’s hand and graveyard.\nFlying, eradicator 2 (Whenever this attacks, defending player exiles two permanents they control.)\nYou may cast face up cards your opponents own from exile without paying their mana costs.
 rarity=Rare
 color=C
-tags=ELDRAZI
+tags=CHANGED ELDRAZI NEW
 
 [Emry Lady of the Loch]
 cost=U
@@ -16427,7 +16427,7 @@ pt=2/2
 text=Flying\nWhen this enters, you get EEE (three energy counters).\nWhenever you attack, you may pay EE. When you do, target creature you control gains lifelink this turn.
 rarity=Common
 color=MWU
-tags=ADDED ENERGY MYR NEW
+tags=ADDED ENERGY NEW
 
 [Riddlespeaker]
 cost=2UU
@@ -21746,13 +21746,13 @@ color=B
 tags=CHANGED NEW WIPE
 
 [Twisted Myr]
-cost=3HH
+cost=2HH
 type=Artifact Creature - Phyrexian Myr
 pt=3/1
-text=(H can be paid with either 1 or 2 life.)\nXHH: Return target artifact creature card with mana value X from your graveyard to play with a finality counter. Can’t be activated at flash speed. (If it would die, exile it instead.)
+text=(H can be paid with either 1 or 2 life.)\nXHH: Return target artifact creature card with mana value X from your graveyard to play with a finality counter. Can’t be activated at flash speed.
 rarity=Rare
 color=C
-tags=MYR REANIMATE XCOST
+tags=CHANGED MYR NEW XCOST
 
 [Typhoid Rats]
 cost=B

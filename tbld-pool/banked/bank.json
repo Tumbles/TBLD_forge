@@ -866,6 +866,39 @@
    "oldName": "Explore",
    "patch": 24,
    "at": "2026-12-16T07:26:03.883Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Depleted Weald",
+   "oldName": "Depleted Weald",
+   "patch": 25,
+   "at": "2026-12-16T17:52:22.890Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Emrakul Unfathomable Will",
+   "oldName": "Emrakul Unfathomable Will",
+   "patch": 25,
+   "at": "2026-12-16T17:52:22.890Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Twisted Myr",
+   "oldName": "Twisted Myr",
+   "patch": 25,
+   "at": "2026-12-16T17:52:22.890Z"
+  },
+  {
+   "kind": "tags",
+   "name": "Riddle Gate Gargoyle",
+   "patch": 25,
+   "at": "2026-12-16T17:52:22.890Z"
+  },
+  {
+   "kind": "tags",
+   "name": "Twisted Myr",
+   "patch": 25,
+   "at": "2026-12-16T17:52:22.890Z"
   }
  ]
 }
