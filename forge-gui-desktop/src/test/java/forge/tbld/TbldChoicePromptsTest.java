@@ -202,8 +202,12 @@ public class TbldChoicePromptsTest extends AITest {
         AssertJUnit.assertTrue("Emrakul (0/14) didn't attack", combat.isAttacking(emrakul));
     }
 
+    /**
+     * Brett, 2026-12-15: floating mana pays, by itself, the parts of a cost only one type of mana can pay, and colorless pays
+     * the generic part it covers; Phyrexian mana is left to the player, also with Autopay on.
+     */
     @Test
-    public void floatingManaIsNotSpentByItselfOnPhyrexianMana() {
+    public void floatingManaPaysOnlyThePartsWithoutAChoice() {
         final Game game = initAndCreateGame();
         final Player me = game.getPlayers().get(1);
         final PlayerControllerHuman controller = new PlayerControllerHuman(game, me, me.getLobbyPlayer());
@@ -212,15 +216,20 @@ public class TbldChoicePromptsTest extends AITest {
         final Card myr = addCardToZone("Twisted Myr", me, ZoneType.Hand); // {3}{H}{H}
         final SpellAbility cast = myr.getFirstSpellAbility();
         cast.setActivatingPlayer(me);
-        for (int i = 0; i < 5; i++) {
-            me.getManaPool().addMana(new Mana((byte) ManaAtom.COLORLESS, myr, null, me));
+        for (final String autopay : new String[] { "false", "true" }) {
+            controller.getYieldController().setPref(forge.localinstance.properties.ForgePreferences.FPref.YIELD_AUTOPAY_FROM_POOL, autopay);
+            me.getManaPool().clearPool(false);
+            for (int i = 0; i < 5; i++) {
+                me.getManaPool().addMana(new Mana((byte) ManaAtom.COLORLESS, myr, null, me));
+            }
+            final ManaCostBeingPaid cost = new ManaCostBeingPaid(myr.getManaCost());
+            new InputPayManaOfCostPayment(controller, cost, cast, me, null, false);
+            AssertJUnit.assertEquals("Autopay " + autopay + ": left to pay", "[{1/P}, {1/P}]", cost.getUnpaidShards().toString());
+            AssertJUnit.assertEquals("Autopay " + autopay + ": floating mana left", 2, me.getManaPool().totalMana());
         }
-        final ManaCostBeingPaid cost = new ManaCostBeingPaid(myr.getManaCost());
-        new InputPayManaOfCostPayment(controller, cost, cast, me, null, false);
-        AssertJUnit.assertFalse("the floating mana paid the cost by itself", cost.isPaid());
-        AssertJUnit.assertEquals("floating mana was spent", 5, me.getManaPool().totalMana());
+        controller.getYieldController().setPref(forge.localinstance.properties.ForgePreferences.FPref.YIELD_AUTOPAY_FROM_POOL, "false");
 
-        // Nor on any other cost (Brett, 2026-12-14): floating mana waits for a click
+        // {R}{G}{W} with R, G and W floating: each part takes one type of mana only
         final Card thoctar = addCardToZone("Woolly Thoctar", me, ZoneType.Hand);
         me.getManaPool().clearPool(false);
         for (final byte c : new byte[] { (byte) ManaAtom.RED, (byte) ManaAtom.GREEN, (byte) ManaAtom.WHITE }) {
@@ -230,32 +239,41 @@ public class TbldChoicePromptsTest extends AITest {
         cast2.setActivatingPlayer(me);
         final ManaCostBeingPaid cost2 = new ManaCostBeingPaid(thoctar.getManaCost());
         new InputPayManaOfCostPayment(controller, cost2, cast2, me, null, false);
-        AssertJUnit.assertFalse("Woolly Thoctar's cost was paid from the pool by itself", cost2.isPaid());
-        AssertJUnit.assertEquals(3, me.getManaPool().totalMana());
+        AssertJUnit.assertTrue("Woolly Thoctar's cost was not paid from the pool", cost2.isPaid());
     }
 
+    /** Hybrid mana is a choice: with Autopay off floating red waits for a click on {R/G}; with it on, it pays. */
     @Test
-    public void autopaySwitchPaysFromFloatingManaOnlyWhenOn() {
+    public void autopaySwitchPaysHybridOnlyWhenOn() {
         final Game game = initAndCreateGame();
         final Player me = game.getPlayers().get(1);
         final PlayerControllerHuman controller = new PlayerControllerHuman(game, me, me.getLobbyPlayer());
         controller.setGui(silentGui());
         me.dangerouslySetController(controller);
-        final Card thoctar = addCardToZone("Woolly Thoctar", me, ZoneType.Hand); // {R}{G}{W}
+        final Card thoctar = addCardToZone("Woolly Thoctar", me, ZoneType.Hand);
         final SpellAbility cast = thoctar.getFirstSpellAbility();
         cast.setActivatingPlayer(me);
-        for (final byte c : new byte[] { (byte) ManaAtom.RED, (byte) ManaAtom.GREEN, (byte) ManaAtom.WHITE }) {
-            me.getManaPool().addMana(new Mana(c, thoctar, null, me));
-        }
-        // Autopay is off by default: the pool waits for a click
-        final ManaCostBeingPaid off = new ManaCostBeingPaid(thoctar.getManaCost());
+        final forge.card.mana.ManaCost hybrid = new forge.card.mana.ManaCost(new forge.card.mana.ManaCostParser("R/G"));
+        me.getManaPool().addMana(new Mana((byte) ManaAtom.RED, thoctar, null, me));
+        final ManaCostBeingPaid off = new ManaCostBeingPaid(hybrid);
         new InputPayManaOfCostPayment(controller, off, cast, me, null, false);
         AssertJUnit.assertFalse("paid by itself with Autopay off", off.isPaid());
-        // On: the pool covers the cost, so it pays it
         controller.getYieldController().setPref(forge.localinstance.properties.ForgePreferences.FPref.YIELD_AUTOPAY_FROM_POOL, "true");
-        final ManaCostBeingPaid on = new ManaCostBeingPaid(thoctar.getManaCost());
+        final ManaCostBeingPaid on = new ManaCostBeingPaid(hybrid);
         new InputPayManaOfCostPayment(controller, on, cast, me, null, false);
         AssertJUnit.assertTrue("Autopay on didn't pay from the pool", on.isPaid());
         AssertJUnit.assertEquals(0, me.getManaPool().totalMana());
+    }
+
+    /** Brett, 2026-12-15: mana a player applies goes to the generic part of {3}{H}{H} before the Phyrexian part. */
+    @Test
+    public void manaGoesToTheMoreRestrictivePartFirst() {
+        final Game game = initAndCreateGame();
+        final Player me = game.getPlayers().get(1);
+        final Card myr = addCardToZone("Twisted Myr", me, ZoneType.Hand);
+        final ManaCostBeingPaid cost = new ManaCostBeingPaid(myr.getManaCost());
+        cost.payMana(new Mana((byte) ManaAtom.COLORLESS, myr, null, me), me.getManaPool());
+        cost.payMana(new Mana((byte) ManaAtom.BLUE, myr, null, me), me.getManaPool());
+        AssertJUnit.assertEquals("[{1}, {1/P}, {1/P}]", cost.getUnpaidShards().toString());
     }
 }

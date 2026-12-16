@@ -514,6 +514,37 @@ public class ManaCostBeingPaid {
         return tryPayMana(inColor, IterableUtil.filter(unpaidShards.keySet(), predCanBePaid), outColor) != null;
     }
     
+    /** TBLD: pays one unpaid {@code shard} with {@code mana}, whatever the other shards are; false when the mana can't pay it. */
+    public final boolean payManaToShard(final ManaCostShard shard, final Mana mana, final ManaPool pool) {
+        if (!unpaidShards.containsKey(shard) || !canBePaidWith(shard, mana, pool, xManaCostPaidByColor)) {
+            return false;
+        }
+        return tryPayMana(mana.getColor(), Collections.singletonList(shard), pool.getPossibleColorUses(mana.getColor())) != null;
+    }
+
+    /** TBLD: takes the unpaid shards {@code which} accepts out of this cost (X parts too), to go back with {@link #putBack}. */
+    public final ManaCostBeingPaid takeOut(final Predicate<ManaCostShard> which) {
+        final ManaCostBeingPaid out = new ManaCostBeingPaid(ManaCost.ZERO);
+        for (final Iterator<Entry<ManaCostShard, ShardCount>> it = unpaidShards.entrySet().iterator(); it.hasNext();) {
+            final Entry<ManaCostShard, ShardCount> e = it.next();
+            if (which.test(e.getKey())) {
+                out.unpaidShards.put(e.getKey(), e.getValue());
+                it.remove();
+            }
+        }
+        return out;
+    }
+
+    /** TBLD: puts back what {@link #takeOut} took out. */
+    public final void putBack(final ManaCostBeingPaid out) {
+        for (final Entry<ManaCostShard, ShardCount> e : out.unpaidShards.entrySet()) {
+            final ShardCount sc = unpaidShards.computeIfAbsent(e.getKey(), k -> new ShardCount());
+            sc.totalCount += e.getValue().totalCount;
+            sc.xCount += e.getValue().xCount;
+        }
+        out.unpaidShards.clear();
+    }
+
     public final ManaCostShard payManaViaConvoke(final byte color) {
         Predicate<ManaCostShard> predCanBePaid = ms -> !ms.isSnow() && !ms.isColorless() && ms.canBePaidWithManaOfColor(color);
         return tryPayMana(color, IterableUtil.filter(unpaidShards.keySet(), predCanBePaid), (byte)0xFF);
@@ -565,9 +596,16 @@ public class ManaCostBeingPaid {
         return chosenShard;
     }
 
+    // A shard that fewer kinds of payment can pay goes first (Brett, 2026-12-15): {C} before {C/W}, generic before {1/P}
     private static int getPayPriority(final ManaCostShard bill, final byte paymentColor) {
         if (bill == ManaCostShard.GENERIC) {
             return 2;
+        }
+        if (bill == ManaCostShard.GENERIC_P) {
+            return 0; // TBLD: one mana of any type or 2 life; generic mana accepts less
+        }
+        if (bill == ManaCostShard.COLORLESS) {
+            return 10; // only colorless mana; ties go to the first shard declared, which is {C} ahead of the {C/W} kind
         }
 
         if (bill.isMonoColor()) {

@@ -17,7 +17,9 @@ import forge.game.ability.AbilityKey;
 import forge.game.keyword.Keyword;
 import forge.game.trigger.TriggerType;
 import forge.game.zone.ZoneType;
+import forge.game.mana.Mana;
 import forge.game.mana.ManaCostBeingPaid;
+import forge.game.mana.ManaPool;
 import forge.game.player.PlaySpellAbility;
 import forge.game.player.Player;
 import forge.game.player.PlayerController.FullControlFlag;
@@ -34,6 +36,7 @@ import forge.util.Localizer;
 import forge.util.TextUtil;
 
 import java.util.*;
+import java.util.function.Predicate;
 
 public abstract class InputPayMana extends InputSyncronizedBase {
     private static final long serialVersionUID = 718128600948280315L;
@@ -569,17 +572,9 @@ public abstract class InputPayMana extends InputSyncronizedBase {
             //use AI utility to automatically pay mana cost if possible
             // a person's emblems are left for them to use (TBLD)
             final int held = holdBackFromAuto();
-            final Runnable proc = () -> ComputerUtilMana.sparingPersonsEmblems(() -> ComputerUtilMana.payManaCost(manaCost, saPaidFor, player, effect));
             //must run in game thread as certain payment actions can only be automated there
             game.getAction().invoke(() -> {
-                // TBLD: convoke or improvise for what the mana sources can't pay
-                final List<Card> toTap = planTapToPay(new ManaCostBeingPaid(manaCost));
-                if (toTap != null) {
-                    for (final Card c : toTap) {
-                        tapNowToPay(c, false);
-                    }
-                }
-                runAsAi(proc);
+                payAsAuto();
                 restoreAfterAuto(held);
                 onStateChanged();
             });
@@ -587,18 +582,10 @@ public abstract class InputPayMana extends InputSyncronizedBase {
     }
 
     /**
-     * TBLD (Brett, 2026-12-15): the Autopay switch. Does what pressing Auto does, at once and on the game thread: pays with the
-     * floating mana and taps the sources (and convokers) Auto would. Returns false, having done nothing, when Auto is not
-     * possible (the prompt then opens as usual).
+     * Auto's payment, on the game thread: (TBLD) convoke or improvise for what the mana sources can't pay, then the AI pays
+     * the rest, floating mana first. A person's emblems are left for them to use (TBLD).
      */
-    protected boolean autoPayNow() {
-        if (!supportAutoPay() || locked || manaCost.isPaid()) {
-            return false;
-        }
-        ensureAutoPayManaSources();
-        if (autoPayManaSources == null) {
-            return false;
-        }
+    private void payAsAuto() {
         final List<Card> toTap = planTapToPay(new ManaCostBeingPaid(manaCost));
         if (toTap != null) {
             for (final Card c : toTap) {
@@ -606,8 +593,95 @@ public abstract class InputPayMana extends InputSyncronizedBase {
             }
         }
         runAsAi(() -> ComputerUtilMana.sparingPersonsEmblems(() -> ComputerUtilMana.payManaCost(manaCost, saPaidFor, player, effect)));
-        invalidateAutoPayManaSources();
-        return true;
+    }
+
+    /** The mana types a part of a cost may need alone: {W} only takes white mana, and so on to {C}. */
+    private static final ManaCostShard[] SINGLE_TYPE_SHARDS = { ManaCostShard.WHITE, ManaCostShard.BLUE, ManaCostShard.BLACK,
+            ManaCostShard.RED, ManaCostShard.GREEN, ManaCostShard.COLORLESS };
+
+    /**
+     * TBLD (Brett, 2026-12-15): what is paid as the prompt opens, before any click, on the game thread. Not for a payment for an
+     * effect ("unless you pay"), which is the player's to make or decline.
+     * <ol>
+     * <li>Floating mana pays every part of the cost only one type of mana can pay: {R} from floating red, {C} from floating
+     * colorless. Hybrid parts are not such parts.</li>
+     * <li>Floating colorless mana pays the generic part when it covers all of it and nothing else in the cost could take
+     * colorless mana.</li>
+     * <li>With {@code autopay} (the Autopay switch) Auto pays the rest, tapping sources too.</li>
+     * </ol>
+     * A part that something besides mana could pay (Phyrexian mana, convoke, improvise) is always left for the player, and so
+     * is the mana for X while X is paid as the mana goes in. The Auto button itself may still pay those parts.
+     */
+    protected final void payBeforeAnyClick(final boolean autopay) {
+        if (effect || manaCost.isPaid() || (player.getManaPool().isEmpty() && !autopay)) {
+            return;
+        }
+        final int heldX = holdBackFromAuto();
+        final ManaCostBeingPaid leftToPlayer = manaCost.takeOut(payableOtherThanByMana());
+        try {
+            final ManaPool pool = player.getManaPool();
+            final List<Mana> paying = saPaidFor.getPayingMana();
+            for (final ManaCostShard shard : SINGLE_TYPE_SHARDS) {
+                while (pool.tryPayShardWithColor((byte) shard.getShard(), shard, saPaidFor, manaCost, paying)) {
+                    continue;
+                }
+            }
+            if (colorlessCoversGeneric()) {
+                while (pool.tryPayShardWithColor((byte) ManaAtom.COLORLESS, ManaCostShard.GENERIC, saPaidFor, manaCost, paying)) {
+                    continue;
+                }
+            }
+            if (autopay && supportAutoPay() && !manaCost.isPaid()) {
+                invalidateAutoPayManaSources();
+                ensureAutoPayManaSources();
+                if (autoPayManaSources != null) {
+                    payAsAuto();
+                }
+            }
+        } finally {
+            manaCost.putBack(leftToPlayer);
+            restoreAfterAuto(heldX);
+            invalidateAutoPayManaSources();
+        }
+    }
+
+    /** Whether the floating colorless mana pays all the generic part, and no other part of the cost could use it instead. */
+    private boolean colorlessCoversGeneric() {
+        final ManaPool pool = player.getManaPool();
+        for (final ManaCostShard shard : manaCost.getDistinctShards()) {
+            if (shard != ManaCostShard.GENERIC && pool.canPayForShardWithColor(shard, (byte) ManaAtom.COLORLESS)) {
+                return false;
+            }
+        }
+        final ManaCostBeingPaid trial = new ManaCostBeingPaid(manaCost);
+        final List<Mana> spent = new ArrayList<>();
+        while (pool.tryPayShardWithColor((byte) ManaAtom.COLORLESS, ManaCostShard.GENERIC, saPaidFor, trial, spent)) {
+            continue;
+        }
+        final boolean covers = !spent.isEmpty() && trial.getUnpaidShards(ManaCostShard.GENERIC) == 0;
+        pool.refundMana(spent);
+        return covers;
+    }
+
+    /**
+     * TBLD (Brett, 2026-12-15): the parts of the cost something besides mana could pay: life (Phyrexian mana, or black mana
+     * for a player who may pay life for it), or a creature or artifact this prompt could tap (convoke, improvise).
+     */
+    private Predicate<ManaCostShard> payableOtherThanByMana() {
+        boolean canTap = false;
+        if (tapsToPay()) {
+            for (final Card c : player.getCardsIn(ZoneType.Battlefield)) {
+                if (canTapToPay(c)) {
+                    canTap = true;
+                    break;
+                }
+            }
+        }
+        final boolean lifeForBlack = player.hasKeyword("PayLifeInsteadOf:B");
+        final boolean tapping = canTap;
+        return shard -> shard.isPhyrexian() || (lifeForBlack && shard.isColor((byte) ManaAtom.BLACK))
+                || (tapping && !shard.isSnow() && !shard.isColorless()
+                    && (tapCreatures || shard.canBePaidWithManaOfColor((byte) ManaAtom.COLORLESS)));
     }
 
     /** TBLD: what Auto must leave unpaid (the mana for X while X is paid for as the mana goes in); it is restored afterwards. */

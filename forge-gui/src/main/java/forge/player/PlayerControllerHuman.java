@@ -815,7 +815,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         return yieldController.getBoolPref(FPref.YIELD_TAP_TO_PAY_WHILE_PAYING);
     }
 
-    /** TBLD: the Autopay switch: a cost the floating mana covers is paid from it without a click (default off). */
+    /** TBLD: the Autopay switch: every payment prompt is first answered by Auto (default off); see InputPayMana.payBeforeAnyClick. */
     public boolean autoPaysFromPool() {
         return yieldController.getBoolPref(FPref.YIELD_AUTOPAY_FROM_POOL);
     }

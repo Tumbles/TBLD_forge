@@ -249,6 +249,19 @@ public class ManaPool extends ManaConversionMatrix implements Iterable<Mana> {
         return false;
     }
 
+    /** TBLD: pays one unpaid {@code shard} of {@code manaCost} with floating mana of {@code colorCode}; false when none can. */
+    public boolean tryPayShardWithColor(byte colorCode, ManaCostShard shard, SpellAbility saPaidFor, ManaCostBeingPaid manaCost, List<Mana> manaSpentToPay) {
+        for (final Mana mana : floatingMana.get(colorCode)) {
+            if (mana.meetsManaRestrictions(saPaidFor) && saPaidFor.allowsPayingWithShard(mana.getSourceCard(), colorCode)
+                    && manaCost.payManaToShard(shard, mana, this)) {
+                removeMana(mana);
+                manaSpentToPay.add(mana);
+                return true;
+            }
+        }
+        return false;
+    }
+
     public boolean tryPayCostWithMana(final SpellAbility sa, ManaCostBeingPaid manaCost, final Mana mana, boolean test) {
         if (!manaCost.isNeeded(mana, this)) {
             return false;
