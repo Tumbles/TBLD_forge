@@ -404,6 +404,9 @@ public final class MyrPilotAi {
         if (BESTIAL_UPRISING.equals(name) && sa.isSpell() && smallLibrary(ai)) {
             return wolvesAtLimit(ai); // the Wolves, whatever else the Myr rules say, unless there are enough of them
         }
+        if (name.equals("Clockwork Portal") && sa.isActivatedAbility() && sa.getApi() == ApiType.ChangeZone && myrSpellCastable(ai)) {
+            return true; // a Myr spell comes before sacrificing the Portal for a land (Brett, 2026-12-16)
+        }
         if (BESTIAL_UPRISING.equals(name) && sa.isSpell() && !bestialFromExile(sa) && myrInHandYardOrPlay(ai)) {
             final int mode = bestialMode(ai, sa);
             return mode == 0 || mode == 1 && wolvesAtLimit(ai) || myrSpellCastable(ai); // Myr spells first, then only the allowed modes
