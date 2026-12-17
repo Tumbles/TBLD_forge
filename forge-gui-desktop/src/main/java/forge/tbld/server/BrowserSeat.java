@@ -1558,7 +1558,9 @@ public final class BrowserSeat implements IRemote {
         final Prefs in = applied;
         final JsonArray pending = new JsonArray();
         // The settings: before the first step nothing uses them, and the game takes them at that step
-        final JsonArray settingsPending = stepsBegan ? pending : new JsonArray();
+        final forge.game.Game g = retired ? null : game();
+        final boolean beforePlay = !stepsBegan || g != null && g.getAge() != GameStage.Play; // the coin toss and mulligans
+        final JsonArray settingsPending = beforePlay ? new JsonArray() : pending;
         final String mode = autoPassMode(autoPass, autoPassCountsMana);
         o.addProperty("autoPass", mode);
         if (!mode.equals(autoPassMode(in.autoPass(), in.countsMana()))) {
