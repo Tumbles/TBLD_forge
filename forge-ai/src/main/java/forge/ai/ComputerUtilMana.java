@@ -1511,6 +1511,30 @@ public class ComputerUtilMana {
         return !abMana.getOrigProduced().contains("Different") || !choices.toString().contains(choice);
     }
 
+    private static final java.util.Set<String> SACRIFICE_LANDS = new java.util.HashSet<>(java.util.Arrays.asList(
+            "Outpost Treefort", "Bleak Hold", "Desert Cache", "Sovereign Estate", "Submerged Tower"));
+
+    /** The "tap, sacrifice: add CC" ability of one of the five lands of that cycle. */
+    private static boolean sacrificesCycleLand(final SpellAbility ma) {
+        final Card c = ma.getHostCard();
+        return c != null && SACRIFICE_LANDS.contains(c.getName()) && ma.getPayCosts() != null
+                && ma.getPayCosts().hasSpecificCostType(forge.game.cost.CostSacrifice.class);
+    }
+
+    /** Whether the spell being paid for costs as much as every other card in the hand (or more). */
+    private static boolean sacrificeWorthIt(final Player ai, final SpellAbility sa) {
+        if (sa == null || !sa.isSpell() || sa.getHostCard() == null) {
+            return false;
+        }
+        final Card spell = sa.getHostCard();
+        for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
+            if (c != spell && c.getCMC() > spell.getCMC()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     private static boolean canPayShardWithSpellAbility(ManaCostShard toPay, Player ai, SpellAbility ma, SpellAbility sa, ManaCostBeingPaid cost, boolean checkCosts, Map<String, Integer> xManaCostPaidByColor) {
         final Card sourceCard = ma.getHostCard();
 
@@ -1524,6 +1548,9 @@ public class ComputerUtilMana {
 
         if (isManaSourceReserved(ai, sourceCard)) {
             return false;
+        }
+        if (ai.isAI() && sacrificesCycleLand(ma) && !sacrificeWorthIt(ai, sa)) {
+            return false; // TBLD (Brett, 2026-12-17): the five CC-for-a-sacrifice lands only to cast a spell as costly as any in hand
         }
         if (!SPARE_PERSONS_EMBLEMS.get() && MyrComboAi.keepsUntapped(ai, sourceCard)) {
             return false; // TBLD: a Myr Galvanizer of the infinite-mana loop is never tapped for mana
