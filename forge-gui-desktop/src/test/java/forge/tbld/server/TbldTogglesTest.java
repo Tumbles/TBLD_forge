@@ -28,6 +28,8 @@ public class TbldTogglesTest extends TbldCardTest {
         final ProtocolGuiGame gui = (ProtocolGuiGame) seat.getGui();
         gui.setGameView(game.getView());
         gui.openView(new TrackableCollection<>(me.getView()));
+        Thread.sleep(300);
+        replay.beforePriority(); // the game's first step
         drain(ch);
 
         seat.receive(JsonParser.parseString("{\"t\":\"pref\",\"autoPay\":true}").getAsJsonObject());

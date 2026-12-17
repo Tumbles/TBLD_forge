@@ -233,6 +233,8 @@ public final class BrowserSeat implements IRemote {
      * force in the controller and {@link #botOn}. While the two differ the browser shows the toggle as switching.
      */
     private volatile Boolean yieldWant;
+    /** Whether this game has reached its first step: before it (the mulligans) the settings aren't used yet, so none is shown switching. */
+    private volatile boolean stepsBegan;
     private volatile Boolean botWant;
     /** The request each wanted value came from: only that request, once carried out, clears it (a newer one may be waiting). */
     private volatile long yieldWantQ;
@@ -1361,6 +1363,7 @@ public final class BrowserSeat implements IRemote {
         botOn = false;
         botWant = null;
         yieldWant = null;
+        stepsBegan = false;
         if (r != null && !r.isReplaying()) {
             // A new game (not one rebuilt from its record, whose recorded settings bring these back): Autopay and Hold priority
             // start off, as do TumbleBot and Yield all
@@ -1385,6 +1388,10 @@ public final class BrowserSeat implements IRemote {
         final forge.game.tbld.TbldReplay r = replay;
         if (r == null || retired) {
             return;
+        }
+        if (!stepsBegan) {
+            stepsBegan = true;
+            sendToggles();
         }
         if (r.isReplaying()) {
             for (final String op : r.replaySettings(seatIndex)) {
@@ -1550,22 +1557,24 @@ public final class BrowserSeat implements IRemote {
         o.addProperty("seq", togglesSeq.incrementAndGet());
         final Prefs in = applied;
         final JsonArray pending = new JsonArray();
+        // The settings: before the first step nothing uses them, and the game takes them at that step
+        final JsonArray settingsPending = stepsBegan ? pending : new JsonArray();
         final String mode = autoPassMode(autoPass, autoPassCountsMana);
         o.addProperty("autoPass", mode);
         if (!mode.equals(autoPassMode(in.autoPass(), in.countsMana()))) {
-            pending.add("autoPass");
+            settingsPending.add("autoPass");
         }
         o.addProperty("holdPriority", holdPriority);
         if (holdPriority != in.hold()) {
-            pending.add("holdPriority");
+            settingsPending.add("holdPriority");
         }
         o.addProperty("autoStack", autoStack);
         if (autoStack != in.autoStack()) {
-            pending.add("autoStack");
+            settingsPending.add("autoStack");
         }
         o.addProperty("autoPay", autoPay);
         if (autoPay != in.autoPay()) {
-            pending.add("autoPay");
+            settingsPending.add("autoPay");
         }
         final Set<PhaseType> own = stopsOwnTurn;
         final Set<PhaseType> opponent = stopsOpponentTurn;
@@ -1575,7 +1584,7 @@ public final class BrowserSeat implements IRemote {
             stops.add("opponent", phaseNames(opponent));
             o.add("stops", stops);
             if (!own.equals(in.own()) || !opponent.equals(in.opponent())) {
-                pending.add("stops");
+                settingsPending.add("stops");
             }
         }
         final IGameController controller = retired ? null : getController();
