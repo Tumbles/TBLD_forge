@@ -1187,29 +1187,43 @@ public class TbldGreenCards3Test extends TbldCardTest {
 
     @Test
     public void seedOfHope() {
+        // Mill three, put a milled land into hand: gain 3 life. (Giant Growth, a sorcery, can't be chosen.)
         newGame();
-        library(me, "Giant Growth", "Forest");
-        final Card old = grave("Arbor Elf", me);
-        final Card milled = top(me);
-        choices(me).prefer = is(old, milled);
+        library(me, "Giant Growth", "Arbor Elf", "Forest");
+        final Card land = top(me);
+        choices(me).prefer = is(land);
         final int life = me.getLife();
-        final Card seed = castPaying("Seed of Hope", 1);
+        final Card seed = castPaying("Seed of Hope", 0);
         AssertJUnit.assertTrue(seed.hasFlashSupertype());
-        AssertJUnit.assertEquals("gain 2 life", life + 2, me.getLife());
-        AssertJUnit.assertTrue("a permanent card from among the milled cards", in(milled, ZoneType.Hand));
-        AssertJUnit.assertTrue("not one that was already there", in(old, ZoneType.Graveyard));
+        AssertJUnit.assertEquals("no mana cost", 0, tappedLands(me));
+        AssertJUnit.assertTrue("the land milled this way is put into hand", in(land, ZoneType.Hand));
+        AssertJUnit.assertEquals("gain 3 life because the card was a land", life + 3, me.getLife());
         AssertJUnit.assertEquals(1, count(me, ZoneType.Hand));
-        AssertJUnit.assertEquals("two milled: library 10 + 2 - 2", 10, count(me, ZoneType.Library));
+        AssertJUnit.assertEquals("three milled: library 10 + 3 - 3", 10, count(me, ZoneType.Library));
+        AssertJUnit.assertEquals("the creature and the sorcery stay in the graveyard", 2, count(me, ZoneType.Graveyard));
 
+        // A nonland nonsorcery card chosen: no life gain. The sorcery still can't be chosen.
         newGame();
-        library(me, "Giant Growth", "Giant Growth");
+        library(me, "Giant Growth", "Giant Growth", "Arbor Elf");
         choices(me).prefer = e -> true;
-        castPaying("Seed of Hope", 1);
-        AssertJUnit.assertEquals("a non-permanent card can't be chosen", 0, count(me, ZoneType.Hand));
-        AssertJUnit.assertEquals(3, count(me, ZoneType.Graveyard));
+        final int life2 = me.getLife();
+        castPaying("Seed of Hope", 0);
+        AssertJUnit.assertTrue("the creature is put into hand", owns(me, ZoneType.Hand, "Arbor Elf"));
+        AssertJUnit.assertEquals("no life gained: the card wasn't a land", life2, me.getLife());
+        AssertJUnit.assertEquals(1, count(me, ZoneType.Hand));
+        AssertJUnit.assertEquals("the two sorceries can't be chosen, plus the spell", 3, count(me, ZoneType.Graveyard));
+
+        // All three milled are sorceries: nothing is put into hand and no life is gained.
+        newGame();
+        library(me, "Giant Growth", "Giant Growth", "Giant Growth");
+        choices(me).prefer = e -> true;
+        final int life3 = me.getLife();
+        castPaying("Seed of Hope", 0);
+        AssertJUnit.assertEquals("no nonsorcery card to put into hand", 0, count(me, ZoneType.Hand));
+        AssertJUnit.assertEquals("no life gained", life3, me.getLife());
+        AssertJUnit.assertEquals("three milled plus the spell", 4, count(me, ZoneType.Graveyard));
 
         newGame();
-        forests(1);
         playUntil(opp, PhaseType.MAIN1);
         AssertJUnit.assertTrue("flash", canCast(hand("Seed of Hope", me), me));
     }

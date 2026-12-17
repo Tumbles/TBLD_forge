@@ -455,7 +455,7 @@ TBLD Contessa.jpg	Next Patch - Backup/TBLD Contessa.png	b1d821bf963e7917/jpeg90-
 TBLD Contradict.jpg	CUSTOM/TBLD Contradict.png	2782761de69743ab/jpeg90-375
 TBLD Conversion Module.jpg	Pictures/TBLD Conversion Module.png	ee258f7829d2c46e/jpeg90-375
 TBLD Cook_Perfection.jpg	CUSTOM/TBLD Cook_Perfection.png	95e58c30f6490ea5/jpeg90-375
-TBLD Copper Myr.jpg	CUSTOM/TBLD Copper Myr.png	3459535cbf221b7c/jpeg90-375
+TBLD Copper Myr.jpg	Pictures/TBLD Copper Myr.png	5dbfd09c23da0e03/jpeg90-375
 TBLD Copper-Gobbler.jpg	CUSTOM/TBLD Copper-Gobbler.png	8fd3806dba09dfb8/jpeg90-375
 TBLD Copperhorn Scout.jpg	Next Patch - Backup/TBLD Copperhorn Scout.png	88571f3054b2e5d6/jpeg90-375
 TBLD Coral Barrens.jpg	Next Patch - Backup/TBLD Coral Barrens.png	24901d32ae402b74/jpeg90-375
@@ -1143,7 +1143,7 @@ TBLD Goblin7.jpg	CUSTOM/TBLD Goblin7.png	61593f564a88b8c6/jpeg90-375
 TBLD Goblin8.jpg	CUSTOM/TBLD Goblin8.png	381e60fb9c5f5c03/jpeg90-375
 TBLD Goblin9.jpg	CUSTOM/TBLD Goblin9.png	35f844c1f82328d6/jpeg90-375
 TBLD Godless Altar.jpg	Next Patch - Backup/TBLD Godless Altar.png	3e635e65d42fea1e/jpeg90-375
-TBLD Gold Myr.jpg	CUSTOM/TBLD Gold Myr.png	e48c87522a3056d8/jpeg90-375
+TBLD Gold Myr.jpg	Pictures/TBLD Gold Myr.png	da47b5591bbd1b1b/jpeg90-375
 TBLD Goldvein Pick.jpg	Next Patch - Backup/TBLD Goldvein Pick.png	f339f89d311111dc/jpeg90-375
 TBLD Golem.jpg	CUSTOM/TBLD Golem.png	952d9fad49bddbe0/jpeg90-375
 TBLD Golgari Rot Farm.jpg	Next Patch - Backup/TBLD Golgari Rot Farm.png	033f7cd76e74ac88/jpeg90-375
@@ -1349,7 +1349,7 @@ TBLD Invalidate.jpg	Next Patch - Backup/TBLD Invalidate.png	87402b7344a40817/jpe
 TBLD Invasive Therapy.jpg	CUSTOM/TBLD Invasive Therapy.png	4ad1a7ab7e3767b0/jpeg90-375
 TBLD Invert_Exchange.jpg	CUSTOM/TBLD Invert_Exchange.png	4b7bfe2af4ed363a/jpeg90-375
 TBLD Irencrag Feat.jpg	CUSTOM/TBLD Irencrag Feat.png	11267f17a57e7d4f/jpeg90-375
-TBLD Iron Myr.jpg	CUSTOM/TBLD Iron Myr.png	2527cea60700af02/jpeg90-375
+TBLD Iron Myr.jpg	Pictures/TBLD Iron Myr.png	5399714b86590f17/jpeg90-375
 TBLD Ironclad Augment.jpg	Next Patch - Backup/TBLD Ironclad Augment.png	6f7cb87290823b66/jpeg90-375
 TBLD Ironscale Hydra.jpg	CUSTOM/TBLD Ironscale Hydra.png	3125d64aab74d4bb/jpeg90-375
 TBLD Irreverent Revelers.jpg	CUSTOM/TBLD Irreverent Revelers.png	ce655ad0f8ab1ede/jpeg90-375
@@ -1525,7 +1525,7 @@ TBLD Lava Dart.jpg	CUSTOM/TBLD Lava Dart.png	c824d9ab6aaa8de4/jpeg90-375
 TBLD Lavinia Azorius Paragon.jpg	CUSTOM/TBLD Lavinia Azorius Paragon.png	06898cbe0da91661/jpeg90-375
 TBLD Lay Claim.jpg	CUSTOM/TBLD Lay Claim.png	6d9200146dcc2706/jpeg90-375
 TBLD Lazav Wearer of Faces.jpg	CUSTOM/TBLD Lazav Wearer of Faces.png	23671417d3599aff/jpeg90-375
-TBLD Leaden Myr.jpg	CUSTOM/TBLD Leaden Myr.png	26513a99dd698068/jpeg90-375
+TBLD Leaden Myr.jpg	Pictures/TBLD Leaden Myr.png	58733322560257e6/jpeg90-375
 TBLD League Electro-Reactor.jpg	Next Patch - Backup/TBLD League Electro-Reactor.png	02371b816c66a313/jpeg90-375
 TBLD Leap Through Time.jpg	Next Patch - Backup/TBLD Leap Through Time.png	519e6f7f531b093d/jpeg90-375
 TBLD Ledev Guardian.jpg	CUSTOM/TBLD Ledev Guardian.png	c16740b9a59d186c/jpeg90-375
@@ -1875,7 +1875,7 @@ TBLD Mycoloth.jpg	Next Patch - Backup/TBLD Mycoloth.png	8ad8c73611723422/jpeg90-
 TBLD Mycosynth Golem.jpg	Next Patch - Backup/TBLD Mycosynth Golem.png	3b1a9e0e8ae41d22/jpeg90-375
 TBLD Myr Dabblers.jpg	Next Patch - Backup/TBLD Myr Dabblers.png	3e0872c16f942d52/jpeg90-375
 TBLD Myr Enforcer.jpg	CUSTOM/TBLD Myr Enforcer.png	1384a94773459473/jpeg90-375
-TBLD Myr Galvanizer.jpg	CUSTOM/TBLD Myr Galvanizer.png	2105b015134e6730/jpeg90-375
+TBLD Myr Galvanizer.jpg	Pictures/TBLD Myr Galvanizer.png	f667a311b3682de3/jpeg90-375
 TBLD Myr Propagator.jpg	Pictures/TBLD Myr Propagator.png	bd94eb700ec7a386/jpeg90-375
 TBLD Myr Reprocessors.jpg	Pictures/TBLD Myr Reprocessors.png	801a84b111024a2a/jpeg90-375
 TBLD Myr Retriever.jpg	CUSTOM/TBLD Myr Retriever.png	4e38182b42c5cf60/jpeg90-375
@@ -2011,7 +2011,7 @@ TBLD Paladin of Atonement.jpg	CUSTOM/TBLD Paladin of Atonement.png	66f4eb9d4fa15
 TBLD Paleoloth.jpg	CUSTOM/TBLD Paleoloth.png	9c0c668d458663fe/jpeg90-375
 TBLD Palesun Catalyst.jpg	Next Patch - Backup/TBLD Palesun Catalyst.png	f4e41e7cce406d92/jpeg90-375
 TBLD Pall of Death.jpg	Next Patch - Backup/TBLD Pall of Death.png	a9d372223b2a88a5/jpeg90-375
-TBLD Palladium Myr.jpg	CUSTOM/TBLD Palladium Myr.png	75a04505f433f2e2/jpeg90-375
+TBLD Palladium Myr.jpg	Pictures/TBLD Palladium Myr.png	ec842b809e5a2884/jpeg90-375
 TBLD Paradise Mantle.jpg	Next Patch - Backup/TBLD Paradise Mantle.png	e94da905fa9dae09/jpeg90-375
 TBLD Paragon of Honor.jpg	CUSTOM/TBLD Paragon of Honor.png	1626b973731c9aa0/jpeg90-375
 TBLD Paranoia Charm.jpg	CUSTOM/TBLD Paranoia Charm.png	b56ebad3bd6e8ce4/jpeg90-375
@@ -2502,7 +2502,7 @@ TBLD Seaside Citadel.jpg	Next Patch - Backup/TBLD Seaside Citadel.png	e503912dae
 TBLD Seasong Muse.jpg	Next Patch - Backup/TBLD Seasong Muse.png	3a8a0dce27ed2d3a/jpeg90-375
 TBLD Sedraxis Bone Heap.jpg	CUSTOM/TBLD Sedraxis Bone Heap.png	cd2e7f566648ede7/jpeg90-375
 TBLD Seed Mystic.jpg	CUSTOM/TBLD Seed Mystic.png	99b2ec174e8b3826/jpeg90-375
-TBLD Seed of Hope.jpg	CUSTOM/TBLD Seed of Hope.png	555e09baadb452a2/jpeg90-375
+TBLD Seed of Hope.jpg	Pictures/TBLD Seed of Hope.png	d3bc8cf75b3d2965/jpeg90-375
 TBLD Seeker of Skybreak.jpg	Next Patch - Backup/TBLD Seeker of Skybreak.png	bad6df9689308445/jpeg90-375
 TBLD Seeker of Sunlight.jpg	CUSTOM/TBLD Seeker of Sunlight.png	f5330018b41f94a0/jpeg90-375
 TBLD Seeker of the Way.jpg	CUSTOM/TBLD Seeker of the Way.png	3d89b7d4a384a61e/jpeg90-375
@@ -2579,7 +2579,7 @@ TBLD Sigil of the Circle.jpg	Next Patch - Backup/TBLD Sigil of the Circle.png	88
 TBLD Sign in Blood.jpg	CUSTOM/TBLD Sign in Blood.png	165e3fcc43cd8632/jpeg90-375
 TBLD Silent Skimmer.jpg	CUSTOM/TBLD Silent Skimmer.png	61ecc933719be5ab/jpeg90-375
 TBLD Silent-Blade Oni.jpg	Next Patch - Backup/TBLD Silent-Blade Oni.png	1e90890554ecbf61/jpeg90-375
-TBLD Silver Myr.jpg	CUSTOM/TBLD Silver Myr.png	2a719801d27787ab/jpeg90-375
+TBLD Silver Myr.jpg	Pictures/TBLD Silver Myr.png	1a729dc0b83ec3a1/jpeg90-375
 TBLD Silver Plume Griffon.jpg	Next Patch - Backup/TBLD Silver Plume Griffon.png	622ceb259f275820/jpeg90-375
 TBLD Silverclad Ferocidons.jpg	CUSTOM/TBLD Silverclad Ferocidons.png	260aff612ea0e59c/jpeg90-375
 TBLD Simic Growth Chamber.jpg	Next Patch - Backup/TBLD Simic Growth Chamber.png	460af20846e68257/jpeg90-375

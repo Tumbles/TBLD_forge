@@ -899,6 +899,62 @@
    "name": "Twisted Myr",
    "patch": 25,
    "at": "2026-12-16T17:52:22.890Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Seed of Hope",
+   "oldName": "Seed of Hope",
+   "patch": 26,
+   "at": "2026-12-17T00:17:14.855Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Copper Myr",
+   "oldName": "Copper Myr",
+   "patch": 26,
+   "at": "2026-12-17T00:17:14.855Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Gold Myr",
+   "oldName": "Gold Myr",
+   "patch": 26,
+   "at": "2026-12-17T00:17:14.855Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Iron Myr",
+   "oldName": "Iron Myr",
+   "patch": 26,
+   "at": "2026-12-17T00:17:14.855Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Leaden Myr",
+   "oldName": "Leaden Myr",
+   "patch": 26,
+   "at": "2026-12-17T00:17:14.855Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Myr Galvanizer",
+   "oldName": "Myr Galvanizer",
+   "patch": 26,
+   "at": "2026-12-17T00:17:14.855Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Palladium Myr",
+   "oldName": "Palladium Myr",
+   "patch": 26,
+   "at": "2026-12-17T00:17:14.855Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Silver Myr",
+   "oldName": "Silver Myr",
+   "patch": 26,
+   "at": "2026-12-17T00:17:14.855Z"
   }
  ]
 }

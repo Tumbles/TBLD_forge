@@ -262,7 +262,7 @@ Type=Custom_Set
 257 C Scattershot Archer
 258 C Scrap Mastery
 259 C Searing Blood
-260 C Seed of Hope
+260 U Seed of Hope
 261 C Seething Song
 262 U Seismic Spike
 263 C Seize the Spoils
