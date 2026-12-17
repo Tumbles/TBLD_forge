@@ -322,8 +322,12 @@ public final class MyrComboAi {
         if (banked >= 2 && banked <= 6 && countInPlay(ai, c -> named(c, PROPAGATOR)) >= 4) { // 2 to 6 banked turns (Brett, 2026-12-17)
             return true;
         }
-        // Changelings count here (Brett, 2026-12-17)
-        return countInPlay(ai, c -> c.getType().hasCreatureType("Myr")) >= myrLimit(ai);
+        return creaturesAtLimit(ai);
+    }
+
+    /** The creatures of any kind number {@link #myrLimit}: the cutoff of the Propagator and of the Wolves (Brett, 2026-12-17). */
+    public static boolean creaturesAtLimit(final Player ai) {
+        return ai.getCreaturesInPlay().size() >= myrLimit(ai);
     }
 
     /** Thirteen energy counters, or five with two banked extra turns (Brett, 2026-12-17). */

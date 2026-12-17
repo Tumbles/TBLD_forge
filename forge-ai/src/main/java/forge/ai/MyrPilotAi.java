@@ -517,10 +517,10 @@ public final class MyrPilotAi {
 
     /** Whether the Myr rules forbid TumbleBot to cast or activate {@code sa} now (checked in AiController.canPlaySa). */
     public static boolean forbids(final Player ai, final SpellAbility sa) {
-        if (sa != null && isAi(ai) && ai.getGame().getPhaseHandler().getExtraTurnsBanked(ai) >= 13) {
+        if (sa != null && isAi(ai) && ai.getGame().getPhaseHandler().getExtraTurnsBanked(ai) >= 7) {
             for (SpellAbility s = sa; s != null; s = s.getSubAbility()) {
                 if (s.getApi() == ApiType.AddTurn) {
-                    return true; // (Brett, 2026-12-16) thirteen extra turns banked: no more extra turn spells
+                    return true; // (Brett, 2026-12-17) seven extra turns banked: no more extra turn spells
                 }
             }
         }
@@ -653,7 +653,7 @@ public final class MyrPilotAi {
 
     /** The AI controls as many Wolf tokens as {@link MyrComboAi#myrLimit} (the Propagator's limit, counting Wolves). */
     static boolean wolvesAtLimit(final Player ai) {
-        return count(play(ai), c -> c.isToken() && c.getType().hasCreatureType("Wolf")) >= MyrComboAi.myrLimit(ai); // by type: the token's name is "Wolf Token"
+        return MyrComboAi.creaturesAtLimit(ai); // the same cutoff as the Propagator's: the number of creatures (Brett, 2026-12-17)
     }
 
     /** The number of creatures plus 4 is more than the cards in the library: Bestial Uprising makes Wolves, never draws. */
