@@ -876,7 +876,7 @@ public class ChangeZoneAi extends SpellAbilityAi {
             if (ph.getPhase().isBefore(PhaseType.MAIN2) && handSize > 1) {
                 return false;
             }
-            if (ph.isPlayerTurn(ai) && handSize >= ai.getMaxHandSize() && !forge.ai.MyrPilotAi.myrDeck(ai)) { // TBLD: a Myr deck returns cards whatever the hand size
+            if (ph.isPlayerTurn(ai) && handSize >= ai.getMaxHandSize()) {
                 return false;
             }
         }
