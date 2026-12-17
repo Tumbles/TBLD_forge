@@ -798,6 +798,9 @@ public final class MyrPilotAi {
         if (!ai.getGame().getStack().isEmpty()) {
             return false; // never with anything on the stack (Brett, 2026-12-16)
         }
+        if (libraryRuleRefusesSail(ai)) {
+            return false; // priorityPlay does not pass through forbids: a short library and opponents with plenty (Embark kills)
+        }
         final CardCollectionView hand = hand(ai);
         if (any(hand, MyrComboAi::isMyr) || any(hand, c -> isSorceryOf(c, 4)) || any(hand, c -> named(c, DEPLETED_WEALD))) {
             return false;
