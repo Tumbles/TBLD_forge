@@ -2673,6 +2673,7 @@ public class Player extends GameEntity implements Comparable<Player> {
     public void addController(long timestamp, Player pl, PlayerController pc, boolean event) {
         controlledBy.put(timestamp, Pair.of(pl, pc));
         getView().updateMindSlaveMaster(this);
+        getView().updateIsAI(this); // TBLD (Brett, 2026-12-17): the TumbleBot seat is an AI player like an AI opponent
 
         if (event) {
             game.fireEvent(new GameEventPlayerControl(getView(), getLobbyPlayer().getName(), !getController().isAI()));
@@ -2692,6 +2693,7 @@ public class Player extends GameEntity implements Comparable<Player> {
     public void removeController(long timestamp, boolean event) {
         controlledBy.remove(timestamp);
         getView().updateMindSlaveMaster(this);
+        getView().updateIsAI(this);
 
         if (event) {
             game.fireEvent(new GameEventPlayerControl(getView(), getLobbyPlayer().getName(), !getController().isAI()));
