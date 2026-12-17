@@ -653,7 +653,7 @@ public final class MyrPilotAi {
 
     /** The AI controls as many Wolf tokens as {@link MyrComboAi#myrLimit} (the Propagator's limit, counting Wolves). */
     static boolean wolvesAtLimit(final Player ai) {
-        return count(play(ai), c -> c.isToken() && "Wolf".equals(c.getName())) >= MyrComboAi.myrLimit(ai);
+        return count(play(ai), c -> c.isToken() && c.getType().hasCreatureType("Wolf")) >= MyrComboAi.myrLimit(ai); // by type: the token's name is "Wolf Token"
     }
 
     /** The number of creatures plus 4 is more than the cards in the library: Bestial Uprising makes Wolves, never draws. */

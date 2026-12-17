@@ -546,7 +546,8 @@ public final class MyrComboAi {
         }
         final Game game = ai.getGame();
         final PhaseHandler ph = game.getPhaseHandler();
-        if (!game.getStack().isEmpty() || !ph.isPlayerTurn(ai) || ph.getRealPhase() != PhaseType.MAIN1) {
+        if (!game.getStack().isEmpty() || !ph.isPlayerTurn(ai) || ph.getRealPhase() != PhaseType.MAIN1
+                || ai.getManaPool().totalMana() >= 22) { // (Brett, 2026-12-17) no untaps before combat with 22 floating
             return null;
         }
         final java.util.Set<Integer> used = preUsed(ai);
