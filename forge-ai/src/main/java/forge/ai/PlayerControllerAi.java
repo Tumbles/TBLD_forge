@@ -1145,7 +1145,7 @@ public class PlayerControllerAi extends PlayerController {
 
     @Override
     public List<SpellAbility> chooseSpellAbilityToPlay() {
-        // TBLD (Brett, 2026-12-16): at most six plays per second. The sixth of a second runs alongside the AI's own
+        // TBLD (Brett, 2026-12-16): at most eight plays per second. The eighth of a second runs alongside the AI's own
         // thinking, so it only slows the plays that would have been quicker.
         final long start = System.nanoTime();
         List<SpellAbility> chosen = brains.chooseSpellAbilityToPlay();
@@ -1175,7 +1175,7 @@ public class PlayerControllerAi extends PlayerController {
         return chosen;
     }
 
-    private static final long MIN_PLAY_NANOS = 166_666_667L;
+    private static final long MIN_PLAY_NANOS = 125_000_000L;
     private static final long MIN_AFTER_PASS_NANOS = 250_000_000L;
     /** The last priority decision was a pass: the next click waits the fifth of a second. */
     private boolean waitAfterPass;

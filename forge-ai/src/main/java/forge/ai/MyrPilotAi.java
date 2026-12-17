@@ -477,6 +477,10 @@ public final class MyrPilotAi {
         if (name.equals("Clockwork Portal") && sa.isActivatedAbility() && sa.getApi() == ApiType.ChangeZone && myrSpellCastable(ai)) {
             return true; // a Myr spell comes before sacrificing the Portal for a land (Brett, 2026-12-16)
         }
+        if ("Overclock".equals(name) && sa.isSpell() && sa.getPayCosts() != null && sa.getPayCosts().getTotalMana() != null
+                && sa.getPayCosts().getTotalMana().getCMC() > 2 && myrSpellCastable(ai)) {
+            return true; // a Myr spell comes before a costly Overclock (Brett, 2026-12-17)
+        }
         if (BESTIAL_UPRISING.equals(name) && sa.isSpell() && !bestialFromExile(sa) && myrInHandYardOrPlay(ai)) {
             final int mode = bestialMode(ai, sa);
             return mode == 0 || mode == 1 && wolvesAtLimit(ai) || myrSpellCastable(ai); // Myr spells first, then only the allowed modes

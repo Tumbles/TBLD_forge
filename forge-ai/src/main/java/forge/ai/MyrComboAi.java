@@ -433,6 +433,9 @@ public final class MyrComboAi {
     private static final java.util.Map<Player, int[]> FUSED = new java.util.WeakHashMap<>();
 
     private static SpellAbility fusedRound(final Player ai, final Predicate<SpellAbility> approve) {
+        if (!ai.getGame().getStack().isEmpty()) {
+            return null; // (Brett, 2026-12-17) only with an empty stack
+        }
         final int turn = ai.getGame().getPhaseHandler().getTurn();
         int[] st = FUSED.get(ai);
         if (st == null || st[0] != turn) {
