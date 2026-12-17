@@ -1771,6 +1771,16 @@ public final class MyrPilotAi {
             return;
         }
         for (final Card g : attackers) {
+            if (named(g, "Twisted Myr")) { // stays home against any untapped creature with power 1 or more (Brett, 2026-12-17)
+                boolean opposed = false;
+                for (final Player opp : ai.getOpponents()) {
+                    opposed |= !CardLists.filter(opp.getCreaturesInPlay(), b -> !b.isTapped() && b.getNetCombatDamage() >= 1).isEmpty();
+                }
+                if (opposed) {
+                    combat.removeFromCombat(g);
+                }
+                continue;
+            }
             if (!named(g, MyrComboAi.GALVANIZER) && !named(g, "Palladium Myr")) { // Galvanizer, Palladium Myr
                 continue;
             }
