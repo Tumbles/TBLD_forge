@@ -546,10 +546,11 @@ public final class MyrComboAi {
         }
         final Game game = ai.getGame();
         final PhaseHandler ph = game.getPhaseHandler();
-        if (!game.getStack().isEmpty() || !ph.isPlayerTurn(ai) || ph.getRealPhase() != PhaseType.MAIN1
-                || ai.getManaPool().totalMana() >= 22) { // (Brett, 2026-12-17) no untaps before combat with 22 floating
+        if (!game.getStack().isEmpty() || !ph.isPlayerTurn(ai) || ph.getRealPhase() != PhaseType.MAIN1) {
             return null;
         }
+        // (Brett, 2026-12-17) with 22 or more floating the Myr are not tapped for mana first; the untaps still happen
+        final boolean tapFirst = ai.getManaPool().totalMana() < 22;
         final java.util.Set<Integer> used = preUsed(ai);
         Card galvanizer = null;
         SpellAbility untap = null;
@@ -567,10 +568,10 @@ public final class MyrComboAi {
             }
         }
         final CardCollection mana = otherManaMyr(ai);
-        if (galvanizer == null || mana.isEmpty()) {
+        if (galvanizer == null || tapFirst && mana.isEmpty()) {
             return null;
         }
-        for (final Card c : mana) {
+        for (final Card c : tapFirst ? mana : new CardCollection()) {
             if (!c.isTapped()) {
                 final SpellAbility tap = manaAbility(ai, c);
                 if (tap != null && approve.test(tap)) {
