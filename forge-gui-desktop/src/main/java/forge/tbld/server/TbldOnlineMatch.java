@@ -12,6 +12,7 @@ import forge.game.GameOutcome;
 import forge.game.GameStage;
 import forge.game.player.GameLossReason;
 import forge.game.player.Player;
+import forge.game.player.PlayerView;
 import forge.game.player.RegisteredPlayer;
 import forge.game.tbld.TbldReplay;
 import forge.gamemodes.match.HostedMatch;
@@ -1047,11 +1048,29 @@ public final class TbldOnlineMatch {
                 }
             }
             if (!humanDeciding) {
-                // The engine waits for nobody on the browser, so the AI is the one thinking
-                for (int i = 0; i < seats.size(); i++) {
-                    if (players.get(i).ai()) {
-                        running = i;
-                        playedMillis[i] += dt;
+                // The engine waits for nobody on the browser, so an AI is the one thinking: the player with priority
+                // when that is known (a person with TumbleBot on is thinking through TumbleBot: Brett, 2026-12-17),
+                // else every AI seat
+                int thinking = -1;
+                final Game gm = hosted == null ? null : hosted.getGame();
+                final Player pp = gm == null || gm.getPhaseHandler() == null ? null : gm.getPhaseHandler().getPriorityPlayer();
+                if (pp != null) {
+                    for (int i = 0; i < seats.size(); i++) {
+                        final PlayerView pv = seats.get(i).getPlayer();
+                        if (pv != null && pv.getId() == pp.getId()) {
+                            thinking = i;
+                        }
+                    }
+                }
+                if (thinking >= 0) {
+                    running = thinking;
+                    playedMillis[thinking] += dt;
+                } else {
+                    for (int i = 0; i < seats.size(); i++) {
+                        if (players.get(i).ai()) {
+                            running = i;
+                            playedMillis[i] += dt;
+                        }
                     }
                 }
             }

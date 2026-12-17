@@ -179,6 +179,41 @@ public final class MyrPilotAi {
         return out;
     }
 
+    /**
+     * Clockwork Portal fetches only while some spell in the hand or ability in play costs more than it can pay for want of
+     * the right colours, with at least one mana more than that cost to make (Brett, 2026-12-17).
+     */
+    private static boolean portalWorthIt(final Player ai) {
+        final int mana = forge.ai.ComputerUtilMana.getAvailableManaEstimate(ai) + ai.getManaPool().totalMana();
+        final List<SpellAbility> options = new ArrayList<>();
+        for (final Card c : hand(ai)) {
+            for (final SpellAbility s : c.getSpellAbilities()) {
+                if (s.isSpell()) {
+                    options.add(s);
+                }
+            }
+        }
+        for (final Card c : play(ai)) {
+            if (!named(c, "Clockwork Portal")) {
+                for (final SpellAbility s : c.getSpellAbilities()) {
+                    if (s.isActivatedAbility() && !s.isManaAbility()) {
+                        options.add(s);
+                    }
+                }
+            }
+        }
+        for (final SpellAbility s : options) {
+            if (s.getPayCosts() == null || s.getPayCosts().getTotalMana() == null || s.getPayCosts().getTotalMana().getCMC() <= 0) {
+                continue;
+            }
+            final int cost = s.getPayCosts().getTotalMana().getCMC();
+            if (mana >= cost + 1 && !canPayWith(ai, s, 0)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** The AI controls a Myr Galvanizer: a full hand is no reason to refuse a spell that puts cards into it (Brett, 2026-12-17). */
     public static boolean fullHandIgnored(final Player ai) {
         return isAi(ai) && any(play(ai), c -> named(c, MyrComboAi.GALVANIZER) && c.isCreature());
@@ -502,6 +537,10 @@ public final class MyrPilotAi {
         }
         if (sa != null && sa.isSpell() && sa.getHostCard() != null && SAIL.equals(nameOf(sa)) && isAi(ai) && libraryRuleRefusesSail(ai)) {
             return true; // (Brett, 2026-12-16, every deck) a short library and opponents with plenty
+        }
+        if (sa != null && isAi(ai) && sa.isActivatedAbility() && sa.getApi() == ApiType.ChangeZone
+                && named(sa.getHostCard(), "Clockwork Portal") && !portalWorthIt(ai)) {
+            return true; // (Brett, 2026-12-17) only for a cost it can't pay by colour and has more than enough mana for
         }
         if (sa == null || sa.getHostCard() == null || !myrDeck(ai)) {
             return false;
