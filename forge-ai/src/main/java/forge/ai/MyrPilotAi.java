@@ -1764,7 +1764,7 @@ public final class MyrPilotAi {
             return;
         }
         for (final Card g : attackers) {
-            if (!named(g, MyrComboAi.GALVANIZER)) {
+            if (!named(g, MyrComboAi.GALVANIZER) && !named(g, "Palladium Myr")) {
                 continue;
             }
             final int toughness = g.getNetToughness() - g.getDamage();
