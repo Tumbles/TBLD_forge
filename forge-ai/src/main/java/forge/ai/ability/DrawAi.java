@@ -312,7 +312,7 @@ public class DrawAi extends SpellAbilityAi {
 
         int computerHandSize = ai.getCardsIn(ZoneType.Hand).size();
         final int computerLibrarySize = ai.getCardsIn(ZoneType.Library).size();
-        final int computerMaxHandSize = ai.getMaxHandSize();
+        final int computerMaxHandSize = forge.ai.MyrPilotAi.fullHandIgnored(ai) ? 1000 : ai.getMaxHandSize(); // TBLD: a Galvanizer deck ignores a full hand
 
         final SpellAbility root = sa.getRootAbility();
 

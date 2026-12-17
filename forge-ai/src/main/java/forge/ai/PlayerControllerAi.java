@@ -1268,7 +1268,8 @@ public class PlayerControllerAi extends PlayerController {
 
     @Override
     public CardCollectionView chooseCardsToDiscardToMaximumHandSize(int numDiscard) {
-        return MyrPilotAi.spareEmrakul(player, player.getCardsIn(forge.game.zone.ZoneType.Hand), brains.getCardsToDiscard(numDiscard, null, null));
+        return MyrPilotAi.spareEmrakul(player, player.getCardsIn(forge.game.zone.ZoneType.Hand),
+                MyrPilotAi.landsFirst(player, numDiscard, brains.getCardsToDiscard(numDiscard, null, null)));
     }
 
     @Override

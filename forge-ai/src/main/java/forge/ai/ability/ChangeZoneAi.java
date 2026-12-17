@@ -876,7 +876,7 @@ public class ChangeZoneAi extends SpellAbilityAi {
             if (ph.getPhase().isBefore(PhaseType.MAIN2) && handSize > 1) {
                 return false;
             }
-            if (ph.isPlayerTurn(ai) && handSize >= ai.getMaxHandSize()) {
+            if (ph.isPlayerTurn(ai) && handSize >= ai.getMaxHandSize() && !forge.ai.MyrPilotAi.fullHandIgnored(ai)) {
                 return false;
             }
         }

@@ -179,6 +179,48 @@ public final class MyrPilotAi {
         return out;
     }
 
+    /** The AI controls a Myr Galvanizer: a full hand is no reason to refuse a spell that puts cards into it (Brett, 2026-12-17). */
+    public static boolean fullHandIgnored(final Player ai) {
+        return isAi(ai) && any(play(ai), c -> named(c, MyrComboAi.GALVANIZER) && c.isCreature());
+    }
+
+    /**
+     * With a Myr Galvanizer in play, the discard down to the hand size takes every land it can before any other card
+     * (Brett, 2026-12-17). {@code chosen} is the AI's own choice.
+     */
+    public static CardCollection landsFirst(final Player ai, final int count, final CardCollectionView chosen) {
+        final CardCollection out = new CardCollection();
+        if (chosen != null) {
+            out.addAll(chosen);
+        }
+        if (!fullHandIgnored(ai) || count <= 0) {
+            return out;
+        }
+        final CardCollection lands = CardLists.filter(hand(ai), Card::isLand);
+        final CardCollection result = new CardCollection();
+        for (final Card c : chosen == null ? new CardCollection() : chosen) {
+            if (c.isLand() && result.size() < count) {
+                result.add(c);
+            }
+        }
+        for (final Card c : lands) {
+            if (result.size() < count && !result.contains(c)) {
+                result.add(c);
+            }
+        }
+        for (final Card c : chosen == null ? new CardCollection() : chosen) {
+            if (result.size() < count && !result.contains(c)) {
+                result.add(c);
+            }
+        }
+        for (final Card c : hand(ai)) {
+            if (result.size() < count && !result.contains(c)) {
+                result.add(c);
+            }
+        }
+        return result;
+    }
+
     private static boolean isEmrakul(final Card c) {
         return c != null && c.getName().startsWith("Emrakul");
     }
@@ -2009,6 +2051,24 @@ public final class MyrPilotAi {
                         }
                         sa.resetTargets();
                     }
+                }
+            }
+        }
+        // 7b. a full hand with a Galvanizer in play: extra turn spells first, then creatures (Brett, 2026-12-17)
+        if (top == null && inOwnMainPhase(ai) && fullHandIgnored(ai) && hand(ai).size() >= ai.getMaxHandSize()) {
+            for (final SpellAbility sa : all) {
+                boolean extraTurn = false;
+                for (SpellAbility s = sa; s != null; s = s.getSubAbility()) {
+                    extraTurn |= s.getApi() == ApiType.AddTurn;
+                }
+                if (extraTurn && sa.isSpell() && sa.getHostCard().isInZone(ZoneType.Hand) && !forbids(ai, sa) && approve.test(sa)) {
+                    return sa;
+                }
+            }
+            for (final SpellAbility sa : all) {
+                if (sa.isSpell() && sa.getHostCard().isCreature() && sa.getHostCard().isInZone(ZoneType.Hand)
+                        && !forbids(ai, sa) && approve.test(sa)) {
+                    return sa;
                 }
             }
         }
