@@ -76,8 +76,9 @@ public final class MyrComboAi {
         return MANA_MYR.contains(c.getName());
     }
 
+    /** A Myr card; a Changeling does not count (Brett, 2026-12-17). */
     public static boolean isMyr(final Card c) {
-        return c.getType().hasCreatureType("Myr");
+        return c.getType().hasCreatureType("Myr") && !c.hasKeyword(forge.game.keyword.Keyword.CHANGELING);
     }
 
     private static boolean named(final Card c, final String name) {
