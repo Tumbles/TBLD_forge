@@ -484,6 +484,22 @@ public class PlayerControllerAi extends PlayerController {
         if (delayedReveal != null) {
             reveal(delayedReveal);
         }
+        // TBLD (Brett, 2026-12-16): Scan (look at two, exile one, the other goes back on top): the card the top-of-library
+        // rules would choose stays and the other one is exiled
+        if (sa != null && sa.getApi() == forge.game.ability.ApiType.Dig && "Exile".equals(sa.getParam("DestinationZone"))
+                && "0".equals(sa.getParam("LibraryPosition2")) && optionList.size() == 2) {
+            final List<Card> two = new ArrayList<>();
+            for (final T t : optionList) {
+                if (t instanceof Card c) {
+                    two.add(c);
+                }
+            }
+            final Card keep = two.size() == 2 ? MyrComboAi.pick(player, two, ZoneType.Hand) : null;
+            if (keep != null) {
+                @SuppressWarnings("unchecked") final T exiled = (T) (keep == two.get(0) ? two.get(1) : two.get(0));
+                return exiled;
+            }
+        }
         // TBLD (Brett, 2026-12-16): the Myr combo deck takes the card its rules ask for (MyrComboAi)
         final ZoneType myrDest = myrDestination(sa);
         if (myrDest != null) {
