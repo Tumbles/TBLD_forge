@@ -2009,6 +2009,15 @@ public final class MyrPilotAi {
                 }
             }
         }
+        // 8. Palladium Myr before the other Myr cards (Brett, 2026-12-17)
+        if (top == null && inOwnMainPhase(ai)) {
+            for (final SpellAbility sa : all) {
+                if (sa.isSpell() && named(sa.getHostCard(), "Palladium Myr") && sa.getHostCard().isInZone(ZoneType.Hand)
+                        && approve.test(sa)) {
+                    return sa;
+                }
+            }
+        }
         return null;
     }
 
