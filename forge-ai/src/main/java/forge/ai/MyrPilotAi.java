@@ -183,6 +183,76 @@ public final class MyrPilotAi {
         return c != null && c.getName().startsWith("Emrakul");
     }
 
+    /**
+     * With a Myr in the graveyard, the hand or on the battlefield, a choice of a card from the library or graveyard for the
+     * hand or the top of the library leaves out the lands unless one of Brett's exceptions holds (2026-12-16); with
+     * nothing but lands to choose from, they all stay.
+     */
+    public static CardCollection landFilter(final Player ai, final Iterable<Card> options) {
+        final CardCollection all = new CardCollection();
+        if (options != null) {
+            for (final Card c : options) {
+                all.add(c);
+            }
+        }
+        if (!isAi(ai) || all.isEmpty() || !myrInHandYardOrPlay(ai)) {
+            return all;
+        }
+        boolean anyLand = false;
+        boolean anyOther = false;
+        for (final Card c : all) {
+            if (!c.isInZone(ZoneType.Library) && !c.isInZone(ZoneType.Graveyard)) {
+                return all;
+            }
+            anyLand |= c.isLand();
+            anyOther |= !c.isLand();
+        }
+        if (!anyLand || !anyOther) {
+            return all;
+        }
+        final CardCollectionView hand = hand(ai);
+        final CardCollectionView play = play(ai);
+        final int blue = count(play, c -> makesMana(c, "U")) + count(hand, c -> c.isLand() && makesMana(c, "U"));
+        final int green = count(play, c -> makesMana(c, "G")) + count(hand, c -> c.isLand() && makesMana(c, "G"));
+        final int lands = count(play, Card::isLand) + count(hand, Card::isLand);
+        final boolean manaMyr = any(hand, MyrComboAi::isManaMyr) || any(play, MyrComboAi::isManaMyr);
+        final boolean blueCard = any(hand, c -> c.getColor().hasBlue()); // the blue and green exceptions also need a card of the color in hand
+        final boolean greenCard = any(hand, c -> c.getColor().hasGreen());
+        final CardCollection keep = new CardCollection();
+        for (final Card c : all) {
+            if (!c.isLand()) {
+                keep.add(c);
+                continue;
+            }
+            final boolean fetch = isFetchland(c);
+            if (blueCard && blue < 2 && (makesMana(c, "U") || fetch) || greenCard && green < 2 && (makesMana(c, "G") || fetch)
+                    || !manaMyr && lands < 5 || lands < 4) {
+                keep.add(c);
+            }
+        }
+        return keep.isEmpty() ? all : keep;
+    }
+
+    private static boolean makesMana(final Card c, final String color) {
+        for (final SpellAbility m : c.getManaAbilities()) {
+            if (m.canProduce(color)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** A land with an ability that puts a land from the library onto the battlefield (Clockwork Portal included). */
+    private static boolean isFetchland(final Card c) {
+        for (final SpellAbility a : c.getSpellAbilities()) {
+            if (a.isActivatedAbility() && a.getApi() == ApiType.ChangeZone && !a.isManaAbility()
+                    && "Library".equals(a.getParam("Origin")) && "Battlefield".equals(a.getParam("Destination"))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** The end step of the opponent whose turn comes just before this player's ("the opponent to their right"). */
     public static boolean inRightOpponentsEndStep(final Player ai) {
         final Game game = ai.getGame();

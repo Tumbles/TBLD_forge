@@ -4095,6 +4095,12 @@ public class AiController {
         }
 
         if (decider == player) {
+            final CardCollection sparedLands = MyrPilotAi.landFilter(player, fetchList);
+            if (sparedLands.size() < fetchList.size() && !sparedLands.isEmpty() && ZoneType.Hand == MyrComboAi.ruleZone(sa, destination)) {
+                fetchList = sparedLands; // (Brett, 2026-12-16) no lands unless the exceptions apply
+            }
+        }
+        if (decider == player) {
             final Card myrChoice = MyrPilotAi.hiddenChoice(sa, fetchList); // the Charm's saved Myr, the Scepter's imprint
             if (myrChoice != null) {
                 return myrChoice;

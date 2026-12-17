@@ -390,6 +390,12 @@ public class PlayerControllerAi extends PlayerController {
     }
 
     private CardCollectionView chooseCardsForEffectRaw(CardCollectionView sourceList, SpellAbility sa, String title, int min, int max, boolean isOptional, Map<String, Object> params) {
+        if (myrDestination(sa) == ZoneType.Hand && sourceList != null && sourceList.size() > min) {
+            final CardCollection spared = MyrPilotAi.landFilter(player, sourceList);
+            if (spared.size() >= Math.max(1, min) && spared.size() < sourceList.size()) {
+                sourceList = spared; // the lands the Myr rules leave out are not offered
+            }
+        }
         final CardCollectionView returned = MyrPilotAi.returnChoices(player, sa, sourceList, max); // Sail into the West
         if (returned != null) {
             return returned;
@@ -480,21 +486,51 @@ public class PlayerControllerAi extends PlayerController {
         return chosen;
     }
 
-    private <T extends GameEntity> T chooseSingleEntityForEffectRaw(FCollectionView<T> optionList, DelayedReveal delayedReveal, SpellAbility sa, String title, boolean isOptional, Player targetedPlayer, Map<String, Object> params) {
+    /** The choices for the hand or top of the library without the lands the Myr rules leave out (see MyrPilotAi.landFilter). */
+    private <T extends GameEntity> FCollectionView<T> withoutSparedLands(final FCollectionView<T> list, final SpellAbility sa) {
+        if (myrDestination(sa) != ZoneType.Hand || list == null) {
+            return list;
+        }
+        final List<Card> cards = new ArrayList<>();
+        for (final T t : list) {
+            if (!(t instanceof Card c)) {
+                return list;
+            }
+            cards.add(c);
+        }
+        final CardCollection keep = MyrPilotAi.landFilter(player, cards);
+        if (keep.size() == cards.size()) {
+            return list;
+        }
+        final FCollection<T> out = new FCollection<>();
+        for (final T t : list) {
+            if (keep.contains((Card) t)) {
+                out.add(t);
+            }
+        }
+        return out;
+    }
+
+    private <T extends GameEntity> T chooseSingleEntityForEffectRaw(FCollectionView<T> optionList0, DelayedReveal delayedReveal, SpellAbility sa, String title, boolean isOptional, Player targetedPlayer, Map<String, Object> params) {
         if (delayedReveal != null) {
             reveal(delayedReveal);
         }
+        final FCollectionView<T> optionList = withoutSparedLands(optionList0, sa);
         // TBLD (Brett, 2026-12-16): Scan (look at two, exile one, the other goes back on top): the card the top-of-library
         // rules would choose stays and the other one is exiled
         if (sa != null && sa.getApi() == forge.game.ability.ApiType.Dig && "Exile".equals(sa.getParam("DestinationZone"))
-                && "0".equals(sa.getParam("LibraryPosition2")) && optionList.size() == 2) {
+                && "0".equals(sa.getParam("LibraryPosition2")) && optionList0.size() == 2) {
             final List<Card> two = new ArrayList<>();
-            for (final T t : optionList) {
+            for (final T t : optionList0) {
                 if (t instanceof Card c) {
                     two.add(c);
                 }
             }
-            final Card keep = two.size() == 2 ? MyrComboAi.pick(player, two, ZoneType.Hand) : null;
+            final CardCollection spared = two.size() == 2 ? MyrPilotAi.landFilter(player, two) : null;
+            Card keep = spared != null && spared.size() == 1 ? spared.get(0) : null; // a land is exiled, the other card stays
+            if (keep == null && two.size() == 2) {
+                keep = MyrComboAi.pick(player, two, ZoneType.Hand);
+            }
             if (keep != null) {
                 @SuppressWarnings("unchecked") final T exiled = (T) (keep == two.get(0) ? two.get(1) : two.get(0));
                 return exiled;
