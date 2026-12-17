@@ -791,6 +791,9 @@ public final class MyrPilotAi {
 
     /** Sail into the West: what the hand holds, the graveyard, Recollection first, and when. */
     static boolean sailAllowed(final Player ai, final SpellAbility sail) {
+        if (!ai.getGame().getStack().isEmpty()) {
+            return false; // never with anything on the stack (Brett, 2026-12-16)
+        }
         final CardCollectionView hand = hand(ai);
         if (any(hand, MyrComboAi::isMyr) || any(hand, c -> isSorceryOf(c, 4)) || any(hand, c -> named(c, DEPLETED_WEALD))) {
             return false;
@@ -1764,12 +1767,14 @@ public final class MyrPilotAi {
             return;
         }
         for (final Card g : attackers) {
-            if (!named(g, MyrComboAi.GALVANIZER) && !named(g, "Palladium Myr")) {
+            if (!named(g, MyrComboAi.GALVANIZER) && !named(g, "Palladium Myr")) { // Galvanizer, Palladium Myr
                 continue;
             }
             final int toughness = g.getNetToughness() - g.getDamage();
             for (final Player opp : ai.getOpponents()) {
                 boolean killed = false;
+                int best = 0; // the two hardest-hitting blockers together (a double block) (Brett, 2026-12-17)
+                int second = 0;
                 for (final Card b : opp.getCreaturesInPlay()) {
                     if (!forge.game.combat.CombatUtil.canBlock(g, b)) {
                         continue;
@@ -1779,7 +1784,14 @@ public final class MyrPilotAi {
                         killed = true;
                         break;
                     }
+                    if (dmg > best) {
+                        second = best;
+                        best = dmg;
+                    } else if (dmg > second) {
+                        second = dmg;
+                    }
                 }
+                killed |= best > 0 && second > 0 && best + second >= toughness;
                 if (killed) {
                     combat.removeFromCombat(g);
                     break;

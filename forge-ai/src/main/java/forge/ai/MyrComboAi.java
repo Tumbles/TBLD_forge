@@ -317,7 +317,17 @@ public final class MyrComboAi {
 
     /** Whether the AI controls as many Myr as {@link #myrLimit}. */
     public static boolean atMyrLimit(final Player ai) {
+        // (Brett, 2026-12-17) four Propagators (clones included) and two banked extra turns also count as enough
+        if (ai.getGame().getPhaseHandler().getExtraTurnsBanked(ai) >= 2 && countInPlay(ai, c -> named(c, PROPAGATOR)) >= 4) {
+            return true;
+        }
         return countInPlay(ai, MyrComboAi::isMyr) >= myrLimit(ai);
+    }
+
+    /** Thirteen energy counters, or five with two banked extra turns (Brett, 2026-12-17). */
+    public static boolean energyEnough(final Player ai) {
+        final int energy = ai.getCounters(forge.game.card.CounterEnumType.ENERGY);
+        return energy >= 13 || energy >= 5 && ai.getGame().getPhaseHandler().getExtraTurnsBanked(ai) >= 2;
     }
 
     /** Myr Propagator's "create a token that's a copy of this". */
@@ -328,42 +338,34 @@ public final class MyrComboAi {
 
     /** A Myr Galvanizer is never tapped for mana while the loop is on the table. */
     public static boolean keepsUntapped(final Player ai, final Card source) {
-        if (source != null && !named(source, GALVANIZER) && isMyr(source) && source.isCreature()
-                && source.isInZone(ZoneType.Battlefield) && tapLocked(ai)) {
-            return true; // after the untap before combat no other Myr is tapped (Brett, 2026-12-16)
-        }
         return source != null && named(source, GALVANIZER) && source.isInZone(ZoneType.Battlefield)
                 && infiniteReady(ai);
     }
 
-    /** Per player: {turn, 0 chosen / 1 on the stack or resolved} for the untap before combat. */
-    private static final java.util.Map<Player, int[]> FINAL_LOCK = new java.util.WeakHashMap<>();
+    /** Per player: the turn and the ids of the Galvanizers that did their untap before combat in this first main phase. */
+    private static final java.util.Map<Player, int[]> PRE_TURN = new java.util.WeakHashMap<>();
+    private static final java.util.Map<Player, java.util.Set<Integer>> PRE_USED = new java.util.WeakHashMap<>();
 
-    /** From the moment the untap before combat is paid until the phase changes, no Myr but the Galvanizers taps. */
-    public static boolean tapLocked(final Player ai) {
-        final int[] lock = FINAL_LOCK.get(ai);
-        if (lock == null) {
-            return false;
-        }
+    private static java.util.Set<Integer> preUsed(final Player ai) {
         final PhaseHandler ph = ai.getGame().getPhaseHandler();
-        if (lock[0] != ph.getTurn() || ph.getRealPhase() != PhaseType.MAIN1) {
-            FINAL_LOCK.remove(ai);
-            return false;
+        final int[] t = PRE_TURN.get(ai);
+        if (t == null || t[0] != ph.getTurn() || ph.getRealPhase() != PhaseType.MAIN1) {
+            PRE_TURN.put(ai, new int[] {ph.getTurn(), 0});
+            PRE_USED.put(ai, new java.util.HashSet<>());
         }
-        if (lock[1] == 0 && ownLoopOnStack(ai)) {
-            lock[1] = 1;
-        }
-        return lock[1] == 1;
+        return PRE_USED.get(ai);
     }
 
-    /** Whether the Myr rules forbid {@code sa}: a tap ability of a Myr (not a Galvanizer) while the lock holds. */
+    /** The taps and untaps before combat have begun in this phase: the combo loop leaves the rest to them. */
+    private static boolean preActive(final Player ai) {
+        preUsed(ai);
+        return PRE_TURN.get(ai)[1] == 1;
+    }
+
+    /** A Galvanizer that did its untap before combat can't be activated for the rest of the phase (Brett, 2026-12-17). */
     public static boolean tapLockForbids(final Player ai, final SpellAbility sa) {
-        return sa != null && sa.isActivatedAbility() && sa.getHostCard() != null && keepsUntappedByLock(ai, sa.getHostCard())
-                && sa.getPayCosts() != null && sa.getPayCosts().hasTapCost();
-    }
-
-    private static boolean keepsUntappedByLock(final Player ai, final Card c) {
-        return !named(c, GALVANIZER) && isMyr(c) && c.isCreature() && c.isInZone(ZoneType.Battlefield) && tapLocked(ai);
+        return sa != null && sa.isActivatedAbility() && !sa.isManaAbility() && sa.getHostCard() != null
+                && named(sa.getHostCard(), GALVANIZER) && preUsed(ai).contains(sa.getHostCard().getId());
     }
 
     /**
@@ -377,7 +379,7 @@ public final class MyrComboAi {
         final Game game = ai.getGame();
         final PhaseHandler ph = game.getPhaseHandler();
         // (Brett, 2026-12-16: not dependent on an empty stack; only the loop's own untap or copy waiting on it holds it back)
-        if (ownLoopOnStack(ai) || !ph.isPlayerTurn(ai) || !ph.is(PhaseType.MAIN1) || !infiniteReady(ai) || tapLocked(ai)) {
+        if (ownLoopOnStack(ai) || !ph.isPlayerTurn(ai) || !ph.is(PhaseType.MAIN1) || !infiniteReady(ai) || preActive(ai)) {
             return null;
         }
         final int floating = ai.getManaPool().totalMana();
@@ -386,7 +388,16 @@ public final class MyrComboAi {
         final boolean inRound = roundTurn != null && roundTurn == ph.getTurn();
         final int[] fused = FUSED.get(ai);
         final boolean fusedActive = fused != null && fused[0] == ph.getTurn();
-        if (floating < MANA_TARGET && !fusedActive || inRound) {
+        final boolean enoughMana = floating >= MANA_TARGET
+                || floating >= 15 && ph.getExtraTurnsBanked(ai) >= 1; // (Brett, 2026-12-17) fifteen with an extra turn banked
+        if (floating >= 20 && !fusedActive) {
+            // (Brett, 2026-12-17) an extra turn spell comes before starting a round of the combo
+            final SpellAbility extra = extraTurnSpell(ai, approve);
+            if (extra != null) {
+                return extra;
+            }
+        }
+        if (!enoughMana && !fusedActive || inRound) {
             // a mana round (it starts with less than thirty floating and is finished however much floats by then):
             // tap every other Myr for mana, then untap them all
             for (final Card c : others) {
@@ -445,7 +456,7 @@ public final class MyrComboAi {
             st[1] = 1;
         }
         if (st[1] == 1) {
-            if (ai.getCounters(forge.game.card.CounterEnumType.ENERGY) < 13) {
+            if (!energyEnough(ai)) {
                 final SpellAbility energy = dabblerAbility(ai, ApiType.PutCounter, approve);
                 if (energy != null) {
                     return energy;
@@ -487,7 +498,7 @@ public final class MyrComboAi {
 
     /** The Dabblers' draw: 13 or more energy, more than 12 cards in the library, an artifact land or two lands in hand. */
     private static boolean drawWanted(final Player ai) {
-        if (ai.getCounters(forge.game.card.CounterEnumType.ENERGY) < 13 || ai.getCardsIn(ZoneType.Library).size() <= 12) {
+        if (!energyEnough(ai) || ai.getCardsIn(ZoneType.Library).size() <= 12) {
             return false; // a draw needs more than 12 cards in the library (Brett, 2026-12-16)
         }
         boolean artifactLand = false;
@@ -521,8 +532,9 @@ public final class MyrComboAi {
     }
 
     /**
-     * The last thing before combat (Brett, 2026-12-16): with an untapped Galvanizer that can pay for its untap and a
-     * tapped Myr, the Galvanizer untaps them once, whatever the combo's state.
+     * Before combat (Brett, 2026-12-17): every Myr that can taps for mana, then a Galvanizer that has not yet done so
+     * untaps them, again and again until every Galvanizer has had its one untap of the phase. Once a Galvanizer has
+     * done it, it can't be activated for the rest of the phase.
      */
     public static SpellAbility lastUntapBeforeCombat(final Player ai, final Predicate<SpellAbility> approve) {
         if (!isAi(ai)) {
@@ -530,26 +542,41 @@ public final class MyrComboAi {
         }
         final Game game = ai.getGame();
         final PhaseHandler ph = game.getPhaseHandler();
-        if (!game.getStack().isEmpty() || !ph.isPlayerTurn(ai) || ph.getPhase() != PhaseType.MAIN1) {
+        if (!game.getStack().isEmpty() || !ph.isPlayerTurn(ai) || ph.getRealPhase() != PhaseType.MAIN1) {
             return null;
         }
-        if (tapLocked(ai)) {
-            return null;
-        }
-        boolean tappedMyr = false;
+        final java.util.Set<Integer> used = preUsed(ai);
+        Card galvanizer = null;
+        SpellAbility untap = null;
         for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
-            if (c.isCreature() && isMyr(c) && !named(c, GALVANIZER) && c.isTapped()) {
-                tappedMyr = true;
+            if (named(c, GALVANIZER) && c.isCreature() && !c.isSick() && !c.isTapped() && !used.contains(c.getId())) {
+                final SpellAbility sa = ability(c, ApiType.UntapAll);
+                if (sa != null) {
+                    sa.setActivatingPlayer(ai);
+                    if (!RunawayLoop.exceeded(sa, SAFETY_LIMIT) && approve.test(sa)) {
+                        galvanizer = c;
+                        untap = sa;
+                        break;
+                    }
+                }
             }
         }
-        if (!tappedMyr) {
-            return null; // (Brett, 2026-12-16: this untap is exempt from the one-tapped-Myr ban)
+        final CardCollection mana = otherManaMyr(ai);
+        if (galvanizer == null || mana.isEmpty()) {
+            return null;
         }
-        final SpellAbility last = untap(ai, approve, false);
-        if (last != null) {
-            FINAL_LOCK.put(ai, new int[] {ph.getTurn(), 0});
+        for (final Card c : mana) {
+            if (!c.isTapped()) {
+                final SpellAbility tap = manaAbility(ai, c);
+                if (tap != null && approve.test(tap)) {
+                    PRE_TURN.get(ai)[1] = 1;
+                    return tap;
+                }
+            }
         }
-        return last;
+        PRE_TURN.get(ai)[1] = 1;
+        used.add(galvanizer.getId());
+        return untap;
     }
 
     /**
@@ -567,6 +594,28 @@ public final class MyrComboAi {
             }
         }
         return only != null && manaFromTap(only, ai) < 2;
+    }
+
+    /** An extra turn spell in the hand that can be cast now, or null. */
+    private static SpellAbility extraTurnSpell(final Player ai, final Predicate<SpellAbility> approve) {
+        for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
+            for (final SpellAbility sa : c.getSpellAbilities()) {
+                if (!sa.isSpell()) {
+                    continue;
+                }
+                boolean extraTurn = false;
+                for (SpellAbility s = sa; s != null; s = s.getSubAbility()) {
+                    extraTurn |= s.getApi() == ApiType.AddTurn;
+                }
+                if (extraTurn) {
+                    sa.setActivatingPlayer(ai);
+                    if (!MyrPilotAi.forbids(ai, sa) && approve.test(sa)) {
+                        return sa;
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     /** The AI's own Galvanizer untap or Propagator copy is on the stack: its result is waited for. */
@@ -591,7 +640,7 @@ public final class MyrComboAi {
             return null;
         }
         for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
-            if (named(c, GALVANIZER) && c.isCreature() && !c.isSick() && !c.isTapped()) {
+            if (named(c, GALVANIZER) && c.isCreature() && !c.isSick() && !c.isTapped() && !preUsed(ai).contains(c.getId())) {
                 final SpellAbility sa = ability(c, ApiType.UntapAll);
                 if (sa != null) {
                     sa.setActivatingPlayer(ai);
