@@ -318,10 +318,12 @@ public final class MyrComboAi {
     /** Whether the AI controls as many Myr as {@link #myrLimit}. */
     public static boolean atMyrLimit(final Player ai) {
         // (Brett, 2026-12-17) four Propagators (clones included) and two banked extra turns also count as enough
-        if (ai.getGame().getPhaseHandler().getExtraTurnsBanked(ai) >= 2 && countInPlay(ai, c -> named(c, PROPAGATOR)) >= 4) {
+        final int banked = ai.getGame().getPhaseHandler().getExtraTurnsBanked(ai);
+        if (banked >= 2 && banked <= 6 && countInPlay(ai, c -> named(c, PROPAGATOR)) >= 4) { // 2 to 6 banked turns (Brett, 2026-12-17)
             return true;
         }
-        return countInPlay(ai, MyrComboAi::isMyr) >= myrLimit(ai);
+        // Changelings count here (Brett, 2026-12-17)
+        return countInPlay(ai, c -> c.getType().hasCreatureType("Myr")) >= myrLimit(ai);
     }
 
     /** Thirteen energy counters, or five with two banked extra turns (Brett, 2026-12-17). */
