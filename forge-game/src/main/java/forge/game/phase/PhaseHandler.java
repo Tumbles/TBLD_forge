@@ -336,6 +336,12 @@ public class PhaseHandler implements IHasForgeLog {
     private void onPhaseBegin() {
         boolean skipped = false;
 
+        // TBLD: a setting that came while nobody was asked (the TumbleBot button switched off while the opponent declared
+        // attackers) applies before this step's turn-based actions, so TumbleBot doesn't declare blockers after it
+        if (game.getTbldReplay() != null) {
+            game.getTbldReplay().beforePriority();
+        }
+
         game.getTriggerHandler().resetActiveTriggers();
         game.getUndoManager().barrier("Phase Begin.");
         if (isSkippingPhase(phase)) {

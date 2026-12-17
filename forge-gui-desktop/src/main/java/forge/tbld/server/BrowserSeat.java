@@ -222,6 +222,25 @@ public final class BrowserSeat implements IRemote {
     private long botTs = -1;
     private volatile boolean botOn;
 
+    /*
+     * The in-game toggles (Brett, 2026-12-17: "visibly on but actually off" must never happen). The server holds their one true
+     * state and the browser only shows what the server reports ({@link #togglesJson}), sent at once when a request comes and
+     * again whenever a toggle changes. Every change goes one way: a request from the browser (a click, the Confirm key) sets
+     * the wanted value here, the game thread carries it out (in the open input, or at the next step or priority point:
+     * {@link #onPriorityStep}), and the game's own changes (Hold priority's reset, Yield all ending with the turn, a new game)
+     * happen only here. Settings (auto-pass, Hold priority, Autopay, Auto stack, phase stops) are wanted in the fields above
+     * and in force in {@link #applied}; Yield all and TumbleBot are wanted in these two fields (null: nothing waiting) and in
+     * force in the controller and {@link #botOn}. While the two differ the browser shows the toggle as switching.
+     */
+    private volatile Boolean yieldWant;
+    private volatile Boolean botWant;
+    /** The request each wanted value came from: only that request, once carried out, clears it (a newer one may be waiting). */
+    private volatile long yieldWantQ;
+    private volatile long botWantQ;
+    private final java.util.concurrent.atomic.AtomicLong requests = new java.util.concurrent.atomic.AtomicLong();
+    /** Orders the toggle reports: the browser ignores one older than the last it showed. */
+    private final java.util.concurrent.atomic.AtomicLong togglesSeq = new java.util.concurrent.atomic.AtomicLong();
+
     /** The actions that answer this player's open input. The rest (yields, settings) also make sense while the game runs on. */
     private static final Set<String> INPUT_ACTIONS = Set.of("ok", "cancel", "card", "player", "stack", "mana", "manaPick", "castPick", "undo");
 
@@ -1082,6 +1101,10 @@ public final class BrowserSeat implements IRemote {
             if (msg.has("holdPriority")) {
                 holdPriority = msg.get("holdPriority").getAsBoolean();
                 holdSent = true;
+            } else if (msg.has("init") && !holdSent) {
+                // A browser's first settings: Hold priority starts off for a person (test bots that never send it hold priority)
+                holdPriority = false;
+                holdSent = true;
             }
             if (msg.has("autoStack")) {
                 autoStack = msg.get("autoStack").getAsBoolean();
@@ -1094,6 +1117,24 @@ public final class BrowserSeat implements IRemote {
                 stopsOwnTurn = phases(stops.get("own"));
                 stopsOpponentTurn = phases(stops.get("opponent"));
             }
+            if (msg.has("stop") && msg.get("stop").isJsonObject()) {
+                // One stop switched: {turn: "own" | "opponent", phases, on}, applied to the stops as they are now
+                final JsonObject stop = msg.getAsJsonObject("stop");
+                final boolean own = "own".equals(stop.has("turn") ? stop.get("turn").getAsString() : "");
+                final Set<PhaseType> now = own ? stopsOwnTurn : stopsOpponentTurn;
+                final Set<PhaseType> next = now == null ? EnumSet.noneOf(PhaseType.class) : EnumSet.copyOf(now);
+                if (stop.has("on") && stop.get("on").getAsBoolean()) {
+                    next.addAll(phases(stop.get("phases")));
+                } else {
+                    next.removeAll(phases(stop.get("phases")));
+                }
+                if (own) {
+                    stopsOwnTurn = next;
+                } else {
+                    stopsOpponentTurn = next;
+                }
+            }
+            sendToggles();
             applyPrefsLater();
             return;
         }
@@ -1114,6 +1155,20 @@ public final class BrowserSeat implements IRemote {
                 final int id = msg.get("id").getAsInt();
                 actions.execute(() -> queueTap(id));
                 return;
+            }
+            if (("yieldAll".equals(m) || "bot".equals(m)) && msg.has("id")) {
+                // A toggle request: wanted now, carried out by the game thread (see yieldWant)
+                final long q = requests.incrementAndGet();
+                msg.addProperty("q", q);
+                final boolean on = msg.get("id").getAsInt() == 1;
+                if ("bot".equals(m)) {
+                    botWantQ = q;
+                    botWant = on;
+                } else {
+                    yieldWantQ = q;
+                    yieldWant = on;
+                }
+                sendToggles();
             }
             final String op = msg.toString();
             actions.execute(() -> submit(op, INPUT_ACTIONS.contains(m)));
@@ -1304,9 +1359,22 @@ public final class BrowserSeat implements IRemote {
         inputNumber = 0;
         botTs = -1;
         botOn = false;
+        botWant = null;
+        yieldWant = null;
+        if (r != null && !r.isReplaying()) {
+            // A new game (not one rebuilt from its record, whose recorded settings bring these back): Autopay and Hold priority
+            // start off, as do TumbleBot and Yield all
+            autoPay = false;
+            if (holdSent) {
+                holdPriority = false;
+            }
+            final Prefs p = applied;
+            applied = new Prefs(p.autoPass(), p.countsMana(), holdSent ? false : p.hold(), p.holdSent(), p.autoStack(), false, p.own(), p.opponent());
+        }
         if (r != null) {
             r.addPriorityHook(this::onPriorityStep);
         }
+        sendToggles();
     }
 
     /**
@@ -1376,6 +1444,7 @@ public final class BrowserSeat implements IRemote {
             if (controller != null) {
                 setPref(controller, FPref.YIELD_HOLD_PRIORITY, "false");
             }
+            sendToggles();
         }
     }
 
@@ -1397,6 +1466,19 @@ public final class BrowserSeat implements IRemote {
                     msg.get("holdPriority").getAsBoolean(), msg.has("holdSent") && msg.get("holdSent").getAsBoolean(),
                     msg.get("autoStack").getAsBoolean(), msg.has("autoPay") && msg.get("autoPay").getAsBoolean(),
                     msg.has("own") ? phases(msg.get("own")) : null, msg.has("own") ? phases(msg.get("opponent")) : null);
+            final forge.game.tbld.TbldReplay r = replay;
+            if (r != null && r.isReplaying()) {
+                // A rebuilt game: what was in force is also what the player wants (a new seat starts from the defaults)
+                final Prefs p = applied;
+                autoPass = p.autoPass();
+                autoPassCountsMana = p.countsMana();
+                holdPriority = p.hold();
+                holdSent = p.holdSent();
+                autoStack = p.autoStack();
+                autoPay = p.autoPay();
+                stopsOwnTurn = p.own();
+                stopsOpponentTurn = p.opponent();
+            }
             applyPrefsNow();
         } else {
             act(msg);
@@ -1440,6 +1522,92 @@ public final class BrowserSeat implements IRemote {
             o.add("opponent", b);
         }
         return o.toString();
+    }
+
+    /** The auto-pass mode of the two auto-pass flags: "off", "manaOnly" or "noActions". */
+    private static String autoPassMode(final boolean on, final boolean countsMana) {
+        return !on ? "off" : countsMana ? "noActions" : "manaOnly";
+    }
+
+    private static JsonArray phaseNames(final Set<PhaseType> phases) {
+        final JsonArray a = new JsonArray();
+        if (phases != null) {
+            for (final PhaseType p : STOP_PHASES) {
+                if (phases.contains(p)) {
+                    a.add(p.name());
+                }
+            }
+        }
+        return a;
+    }
+
+    /**
+     * The toggles as the server holds them (see {@link #yieldWant}): each one's value (wanted, which is in force unless
+     * {@code pending} names it), the toggles still being switched, and {@code seq}, newer reports having higher numbers.
+     */
+    JsonObject togglesJson() {
+        final JsonObject o = new JsonObject();
+        o.addProperty("seq", togglesSeq.incrementAndGet());
+        final Prefs in = applied;
+        final JsonArray pending = new JsonArray();
+        final String mode = autoPassMode(autoPass, autoPassCountsMana);
+        o.addProperty("autoPass", mode);
+        if (!mode.equals(autoPassMode(in.autoPass(), in.countsMana()))) {
+            pending.add("autoPass");
+        }
+        o.addProperty("holdPriority", holdPriority);
+        if (holdPriority != in.hold()) {
+            pending.add("holdPriority");
+        }
+        o.addProperty("autoStack", autoStack);
+        if (autoStack != in.autoStack()) {
+            pending.add("autoStack");
+        }
+        o.addProperty("autoPay", autoPay);
+        if (autoPay != in.autoPay()) {
+            pending.add("autoPay");
+        }
+        final Set<PhaseType> own = stopsOwnTurn;
+        final Set<PhaseType> opponent = stopsOpponentTurn;
+        if (own != null && opponent != null) {
+            final JsonObject stops = new JsonObject();
+            stops.add("own", phaseNames(own));
+            stops.add("opponent", phaseNames(opponent));
+            o.add("stops", stops);
+            if (!own.equals(in.own()) || !opponent.equals(in.opponent())) {
+                pending.add("stops");
+            }
+        }
+        final IGameController controller = retired ? null : getController();
+        final boolean yielding = controller != null && controller.getYieldController().autoPassUntilEndOfTurn();
+        final Boolean yw = yieldWant;
+        o.addProperty("yieldAll", yw != null ? yw : yielding);
+        if (yw != null && yw != yielding) {
+            pending.add("yieldAll");
+        }
+        final Boolean bw = botWant;
+        final boolean bot = botOn;
+        o.addProperty("bot", bw != null ? bw : bot);
+        if (bw != null && bw != bot) {
+            pending.add("bot");
+        }
+        o.add("pending", pending);
+        return o;
+    }
+
+    /** Reports the toggles to the browser now (any thread). */
+    private void sendToggles() {
+        if (retired) {
+            return;
+        }
+        try {
+            final JsonObject m = new JsonObject();
+            m.addProperty("t", "toggles");
+            m.add("toggles", togglesJson());
+            write(m.toString());
+        } catch (final RuntimeException e) {
+            e.printStackTrace();
+        }
     }
 
     /** The game this seat plays in, or null. */
@@ -1627,6 +1795,7 @@ public final class BrowserSeat implements IRemote {
                 applyStops(controller);
             }
         }
+        sendToggles();
     }
 
     /**
@@ -1686,11 +1855,27 @@ public final class BrowserSeat implements IRemote {
     }
 
     private void act(final JsonObject msg) {
+        final String m = msg.get("m").getAsString();
+        try {
+            actNow(msg, m);
+        } finally {
+            // A toggle request has been carried out (or could not be: the toggle then shows what is in force)
+            final long q = msg.has("q") ? msg.get("q").getAsLong() : -1;
+            if (q > 0 && "bot".equals(m) && q == botWantQ) {
+                botWant = null;
+                sendToggles();
+            } else if (q > 0 && "yieldAll".equals(m) && q == yieldWantQ) {
+                yieldWant = null;
+                sendToggles();
+            }
+        }
+    }
+
+    private void actNow(final JsonObject msg, final String m) {
         final IGameController controller = retired ? null : getController();
         if (controller == null) {
             return;
         }
-        final String m = msg.get("m").getAsString();
         final int id = msg.has("id") ? msg.get("id").getAsInt() : -1;
         if (controller instanceof PlayerControllerHuman pch) {
             pch.presetManaChoice(-1, (byte) 0);
@@ -2995,6 +3180,8 @@ public final class BrowserSeat implements IRemote {
         j.addProperty("yieldAll", controller != null && controller.getYieldController().autoPassUntilEndOfTurn());
         // TumbleBot is playing for this player
         j.addProperty("bot", botOn);
+        // Every toggle as the server holds it: what the browser shows (see togglesJson)
+        j.add("toggles", togglesJson());
 
         final JsonArray ps = new JsonArray();
         if (gv.getPlayers() != null) {

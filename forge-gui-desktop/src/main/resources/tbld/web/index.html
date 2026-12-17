@@ -514,6 +514,9 @@
   #bot-btn + #sfx-btn { margin-left: 6px; }
   #settings #bot-btn.on { background: var(--accent); color: #062420; border-color: var(--accent); }
   #settings #bot-btn.on:hover { filter: brightness(1.1); }
+  /* A toggle the server is still switching (it shows the new value; in force at the next step): it pulses until it is */
+  #settings .switching, #phases.switching { animation: switching .5s ease-in-out infinite alternate; }
+  @keyframes switching { from { opacity: 1; } to { opacity: .45; } }
   #sfx-pop { position: fixed; z-index: 60; display: flex; flex-direction: column; gap: 8px; width: 170px; font-size: 12px; color: var(--muted);
     box-shadow: 0 6px 24px rgba(0, 0, 0, .5); }
   #sfx-pop label { cursor: pointer; display: flex; align-items: center; gap: 6px; }
@@ -1383,37 +1386,78 @@ function connect() {
   };
 }
 
-// Auto-pass and hold priority are remembered per seat in this browser. Auto-pass defaults to passing
-// when only mana abilities are available (the old on/off setting carries over); hold priority is off.
+/*
+ * The in-game toggles: Auto-pass, Hold priority, Autopay, Auto stack abilities, the phase stops, Yield all and the TumbleBot
+ * button (Brett, 2026-12-17: a toggle must never look on while it is off, or the other way round). The server holds their one
+ * true state and this page shows only what the server reports (a "toggles" message, sent at once for every request, and the
+ * copy in each game state). A click, End Turn or the Confirm key only sends a request (request()); nothing here switches a
+ * toggle or resets one by itself: Hold priority's reset each step, Autopay, TumbleBot and Yield all starting off each game and
+ * Yield all ending with the turn all happen on the server. A toggle the server is still switching (it applies the change at
+ * the next step or priority) shows its new value with the switching look. Auto-pass, Auto stack and the phase stops carry
+ * over to the next match: the values the server confirmed are remembered here and asked for again when the page connects.
+ */
 const autoPassKey = "tbld.autoPassMode.seat" + seat;
-const autoPassBox = document.getElementById("autopass");
-autoPassBox.value = localStorage.getItem(autoPassKey)
-  || (localStorage.getItem("tbld.autoPass.seat" + seat) === "false" ? "off" : "manaOnly");
-if (!autoPassBox.value) autoPassBox.value = "manaOnly";
-autoPassBox.onchange = () => { localStorage.setItem(autoPassKey, autoPassBox.value); sendPrefs(); };
-const holdKey = "tbld.holdPriority.seat" + seat;
-const holdBox = document.getElementById("holdpriority");
-holdBox.checked = localStorage.getItem(holdKey) === "true";
-holdBox.onchange = () => { localStorage.setItem(holdKey, String(holdBox.checked)); sendPrefs(); };
-// Auto stack abilities (on by default): simultaneous triggers go on the stack in a default order, with no ordering window
 const stackKey = "tbld.autoStack.seat" + seat;
+const autoPassBox = document.getElementById("autopass");
+const holdBox = document.getElementById("holdpriority");
 const stackBox = document.getElementById("autostack");
-stackBox.checked = localStorage.getItem(stackKey) !== "false";
-stackBox.onchange = () => { localStorage.setItem(stackKey, String(stackBox.checked)); sendPrefs(); };
-// Autopay (off by default): every payment prompt is answered by Auto
-const payKey = "tbld.autoPay.seat" + seat;
 const autopayBox = document.getElementById("autopay");
-autopayBox.checked = localStorage.getItem(payKey) === "true";
-autopayBox.onchange = () => { localStorage.setItem(payKey, String(autopayBox.checked)); sendPrefs(); };
-function autoPayOff() { autopayBox.checked = false; localStorage.setItem(payKey, "false"); }
-// Yield all is the game's own state (End Turn turns it on too), shown from each snapshot
-const lastAbById = new Map();   // card id -> the non-mana ability last activated from it (the server sends it as lastAb)
 const yieldBtn = document.getElementById("yieldall");
-const yieldBox = {   // the pill behaves as a switch: .checked reads and sets whether it is on
-  get checked() { return yieldBtn.classList.contains("on"); },
-  set checked(v) { yieldBtn.classList.toggle("on", !!v); yieldBtn.setAttribute("aria-pressed", String(!!v)); refreshYieldBtn(); },
-};
-yieldBtn.onclick = () => { yieldBox.checked = !yieldBox.checked; yieldBtn.blur(); act("yieldAll", yieldBox.checked ? 1 : 0); };
+const botBtn = document.getElementById("bot-btn");
+const lastAbById = new Map();   // card id -> the non-mana ability last activated from it (the server sends it as lastAb)
+let toggles = null;             // the server's last report
+let togglesSeq = 0;             // its number: an older report is ignored
+/** Sends a request to change toggles; the controls keep showing the server's report until the next one arrives. */
+function request(msg) {
+  if (!(ws && ws.readyState === 1)) { showToggles(toggles, true); return; }   // not sent: show the server's state again
+  send(msg);
+}
+function requestPrefs(prefs) { request({ t: "pref", ...prefs }); }
+function requestYieldAll(on) { request({ t: "act", m: "yieldAll", id: on ? 1 : 0 }); }
+function requestBot(on) { request({ t: "act", m: "bot", id: on ? 1 : 0 }); }
+/** On, as far as the game is concerned: wanted on, or still on while switching off. */
+function toggleLive(name) { return !!toggles && (!!toggles[name] || (toggles.pending || []).includes(name)); }
+function yieldIsOn() { return toggleLive("yieldAll"); }
+function botIsOn() { return toggleLive("bot"); }
+function setPill(btn, on, switching) {
+  btn.classList.toggle("on", !!on); btn.setAttribute("aria-pressed", String(!!on)); btn.classList.toggle("switching", !!switching);
+}
+/** Shows the toggles the server reported (newer than the last shown, unless {@code again}). */
+function showToggles(t, again) {
+  if (!t || (!again && t.seq <= togglesSeq)) return;
+  togglesSeq = Math.max(togglesSeq, t.seq); toggles = t;
+  const pending = new Set(t.pending || []);
+  autoPassBox.value = t.autoPass;
+  document.getElementById("autopass-label").classList.toggle("switching", pending.has("autoPass"));
+  holdBox.checked = !!t.holdPriority; holdBox.parentElement.classList.toggle("switching", pending.has("holdPriority"));
+  stackBox.checked = !!t.autoStack; stackBox.parentElement.classList.toggle("switching", pending.has("autoStack"));
+  autopayBox.checked = !!t.autoPay; autopayBox.parentElement.classList.toggle("switching", pending.has("autoPay"));
+  if (t.stops) {
+    const on = names => new Set(PHASES.filter(p => names.includes(p.id)).map(p => p.id));
+    stops = { own: on(t.stops.own || []), opponent: on(t.stops.opponent || []) };
+    document.getElementById("phases").classList.toggle("switching", pending.has("stops"));
+    renderPhaseBar();
+  }
+  setPill(yieldBtn, t.yieldAll, pending.has("yieldAll"));
+  setPill(botBtn, t.bot, pending.has("bot"));
+  // Remembered for the next match, as the server confirmed them
+  if (!pending.has("autoPass")) localStorage.setItem(autoPassKey, t.autoPass);
+  if (!pending.has("autoStack")) localStorage.setItem(stackKey, String(!!t.autoStack));
+  if (t.stops && !pending.has("stops")) localStorage.setItem(stopsKey, JSON.stringify({ own: [...stops.own], opponent: [...stops.opponent] }));
+  refreshYieldBtn();
+}
+autoPassBox.onchange = () => requestPrefs({ autoPass: autoPassBox.value });
+holdBox.onchange = () => requestPrefs({ holdPriority: holdBox.checked });
+stackBox.onchange = () => requestPrefs({ autoStack: stackBox.checked });
+autopayBox.onchange = () => requestPrefs({ autoPay: autopayBox.checked });
+yieldBtn.onclick = () => { yieldBtn.blur(); requestYieldAll(!yieldIsOn()); };
+/** What this page asks for when it connects: the settings that carry over between matches. */
+function connectPrefs() {
+  const mode = localStorage.getItem(autoPassKey) || (localStorage.getItem("tbld.autoPass.seat" + seat) === "false" ? "off" : "manaOnly");
+  const saved = loadStops();
+  return { init: true, autoPass: ["off", "manaOnly", "noActions"].includes(mode) ? mode : "manaOnly",
+    autoStack: localStorage.getItem(stackKey) !== "false", stops: { own: expand(saved.own), opponent: expand(saved.opponent) } };
+}
 /** Whether the Confirm key would do something other than switch Yield all off: a popup or decision button it presses. */
 function confirmHasOtherAction() {
   if (endIsHidden()) return true;   // the key shows the hidden match results again
@@ -1427,14 +1471,9 @@ function confirmHasOtherAction() {
   const ok = document.querySelector("button.dbtn.primary");
   return !!(ok && !ok.disabled);
 }
-function refreshYieldBtn() { yieldBtn.classList.toggle("confirm", yieldBox.checked && !botIsOn() && !confirmHasOtherAction()); }
-// The TumbleBot button (Brett, 2026-12-16): while it is on, TumbleBot's AI plays for this player. The server says whether it is on;
-// each game starts with it off. The Confirm key always switches it off. The first click an account ever makes only explains it.
-const botBtn = document.getElementById("bot-btn");
-let botWant = null;   // what the player last asked for, shown until the server's state agrees
-function showBot(on) { botBtn.classList.toggle("on", !!on); botBtn.setAttribute("aria-pressed", String(!!on)); }
-function botIsOn() { return botBtn.classList.contains("on"); }
-function setBot(on) { botWant = on; showBot(on); act("bot", on ? 1 : 0); refreshYieldBtn(); }
+function refreshYieldBtn() { yieldBtn.classList.toggle("confirm", yieldIsOn() && !botIsOn() && !confirmHasOtherAction()); }
+// The TumbleBot button (Brett, 2026-12-16): while it is on, TumbleBot's AI plays for this player; each game starts with it off.
+// The Confirm key always switches it off. The first click an account ever makes only explains it.
 botBtn.onclick = () => {
   botBtn.blur();
   if (localStorage.getItem(botInfoKey) !== "done") {
@@ -1442,7 +1481,7 @@ botBtn.onclick = () => {
     queueDialog({ kind: "message", title: "One time info popup:", text: "The 'TumbleBot Button' you just selected lets TumbleBot's AI play for you. While it is on, TumbleBot makes all of your plays and choices. Click it again, or press your Confirm key, to take back control. It is switched off at the start of each game. Click it again to turn it on." });
     return;
   }
-  setBot(!botIsOn());
+  requestBot(!botIsOn());
 };
 new MutationObserver(refreshYieldBtn).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "style", "disabled"] });
 
@@ -1458,6 +1497,12 @@ const PHASES = [
 const DEFAULT_STOPS = { own: ["MAIN1", "COMBAT_DECLARE_BLOCKERS", "MAIN2"], opponent: ["COMBAT_DECLARE_ATTACKERS", "COMBAT_DECLARE_BLOCKERS", "END_OF_TURN"] };
 const stopsKey = "tbld.stops.seat" + seat;
 let stops = loadStops();
+// Until the server's first report, the controls show what this page will ask for, as switching
+{
+  const p = connectPrefs();
+  autoPassBox.value = p.autoPass; stackBox.checked = p.autoStack;
+  for (const x of [document.getElementById("autopass-label"), holdBox.parentElement, stackBox.parentElement, autopayBox.parentElement]) x.classList.add("switching");
+}
 function loadStops() {
   try {
     const s = JSON.parse(localStorage.getItem(stopsKey));
@@ -1466,16 +1511,9 @@ function loadStops() {
   return { own: new Set(DEFAULT_STOPS.own), opponent: new Set(DEFAULT_STOPS.opponent) };
 }
 function expand(set) { return PHASES.filter(p => set.has(p.id)).flatMap(p => [p.id, ...(p.also || [])]); }
-function sendPrefs() {
-  // With Hold priority on, "If only mana abilities" behaves as "If no actions": the server does that (manaAbilityCountsAsAction)
-  send({ t: "pref", autoPass: autoPassBox.value, holdPriority: holdBox.checked, autoStack: stackBox.checked, autoPay: autopayBox.checked, stops: { own: expand(stops.own), opponent: expand(stops.opponent) } });
-}
 function toggleStop(which, id) {
-  const s = stops[which];
-  if (s.has(id)) s.delete(id); else s.add(id);
-  localStorage.setItem(stopsKey, JSON.stringify({ own: [...stops.own], opponent: [...stops.opponent] }));
-  renderPhaseBar();
-  sendPrefs();
+  // A request to switch this one stop (so two quick clicks never undo each other); the bar shows the stops the server reports
+  requestPrefs({ stop: { turn: which, phases: expand(new Set([id])), on: !stops[which].has(id) } });
 }
 function buildPhaseBar() {
   const box = document.getElementById("phases");
@@ -1517,7 +1555,6 @@ function renderPhaseBar() {
 
 // ------------------------------------------------------------------ messages
 
-let lastStepKey = null, lastTurn = null, lastActive = null;
 function handle(msg) {
   if (msg.t === "hello") {
     if (msg.online) {
@@ -1528,11 +1565,9 @@ function handle(msg) {
     } else {
       document.getElementById("status").textContent = "Seat " + msg.seat + ". Waiting for the other player...";
     }
-    // Autopay switches itself off at the start of every game (not on a reconnect to the same game)
-    const gk = "tbld.autoPayGame.seat" + seat, gid = msg.game ? (onlineMatch || "") + ":" + msg.game : "";
-    if (!gid || localStorage.getItem(gk) !== gid) autoPayOff();
-    if (gid) localStorage.setItem(gk, gid);
-    sendPrefs();
+    // A new connection: the server's reports start again (a restarted server numbers them from 1)
+    togglesSeq = 0;
+    requestPrefs(connectPrefs());
     return;
   }
   if (msg.t === "refused") { refused(msg); return; }
@@ -1551,22 +1586,11 @@ function handle(msg) {
   if (msg.t === "sideboard_over") { closePrematch(); return; }
   if (msg.t === "result") { matchResult = msg; showResult(); renderDecision(); return; }
   if (msg.t === "tapped") { if (settleTaps(msg.ids || [], !!msg.dropped)) { if (state) render(); } return; }
-  if (msg.t === "state") {
-    // Hold priority switches itself off when any player's turn begins and when one of my own steps or phases ends. The server
-    // does the same for itself at its priority steps (BrowserSeat.resetHoldPriority); this keeps the switch showing it
-    const stepKey = msg.state.turn + "/" + msg.state.phaseId;
-    const newTurn = lastStepKey !== null && msg.state.turn !== lastTurn;
-    const myStepEnded = lastStepKey !== null && stepKey !== lastStepKey && lastActive === msg.state.me;
-    lastTurn = msg.state.turn; lastActive = msg.state.activePlayer;
-    if ((newTurn || myStepEnded) && holdBox.checked) {
-      holdBox.checked = false; localStorage.setItem(holdKey, "false"); sendPrefs();
-    }
-    lastStepKey = stepKey;
-    state = msg.state; purgeTaps(); render(); return;
-  }
+  if (msg.t === "toggles") { showToggles(msg.toggles); return; }
+  if (msg.t === "state") { state = msg.state; purgeTaps(); render(); return; }
   if (msg.t === "reset") {
     matchResult = null; notice("");
-    botWant = null; showBot(false);   // each game starts with TumbleBot off
+    togglesSeq = 0;   // the server switches TumbleBot, Yield all, Autopay and Hold priority off for the new game and reports it
     tapPending.clear(); tapPlayed.clear(); tapGap = false; heldSelection = null; clearTimeout(tapGapTimer);
     dialogQueue = []; selection = null; promptCard = null; promptAbout = "";
     closeDialogBox();
@@ -1577,10 +1601,7 @@ function handle(msg) {
     bfSeen.clear();
     fxCounts = null;
     sfxPrev = null;
-    lastStepKey = null;
-    autoPayOff();
     renderDecision();
-    sendPrefs();
     return;
   }
   if (msg.t !== "call") return;
@@ -1668,10 +1689,10 @@ function renderButtons(l1, l2, en1, en2) {
   // While an action can be undone, Forge's priority prompt shows Undo in End Turn's place. End Turn
   // stays in its usual place (it turns on Yield all) and Undo comes after it.
   const undo = l2 && /^Undo\b/.test(l2);
-  if (undo) { const x = el("button", "btn dbtn", "End Turn"); x.onclick = () => { yieldBox.checked = true; press("yieldAll", 1); }; b.append(x); }
+  if (undo) { const x = el("button", "btn dbtn", "End Turn"); x.onclick = () => press("yieldAll", 1); b.append(x); }
   // End Turn is the Yield all switch turning on, so switching it off again cancels it (Brett, 2026-12-15)
   if (l2) { const x = el("button", "btn dbtn", l2); x.disabled = !en2;
-    x.onclick = () => { if (/^End Turn\b/.test(l2)) yieldBox.checked = true; press("cancel"); }; b.append(x); }
+    x.onclick = () => press("cancel"); b.append(x); }
   renderDecision();
 }
 /**
@@ -1763,7 +1784,7 @@ document.addEventListener("keydown", e => {
 });
 function confirmPress() {
   // While TumbleBot plays for this player, the Confirm key only ever switches it off (Brett, 2026-12-16)
-  if (botIsOn()) { setBot(false); return; }
+  if (botIsOn()) { requestBot(false); return; }
   if (endIsHidden()) { setEndHidden(false); return; }
   const dlg = document.getElementById("dialog");
   if (dlg.style.display === "block") {
@@ -1781,7 +1802,7 @@ function confirmPress() {
     if (ok && !ok.disabled) { ok.click(); return; }
   }
   // The Confirm key has nothing else to do: it switches Yield all off (Brett, 2026-12-15)
-  if (yieldBox.checked) yieldBtn.click();
+  if (yieldIsOn()) requestYieldAll(false);
 }
 // A focused button would also be pressed by the space bar when the key comes up
 document.addEventListener("keyup", e => { if ((e.key === " " || keyIsConfirm(e)) && !isTyping(e)) e.preventDefault(); });
@@ -2137,9 +2158,7 @@ function render() {
   if (!state.players || !state.players.length) return;
   const me = state.players.find(p => p.id === state.me) || state.players[0];
   const opp = state.players.find(p => p !== me);
-  yieldBox.checked = !!state.yieldAll;
-  if (botWant !== null && !!state.bot === botWant) botWant = null;
-  showBot(botWant !== null ? botWant : state.bot);
+  showToggles(state.toggles);
 
   // Auras and equipment are shown with the permanent they are attached to
   const onBattlefield = new Set(state.players.flatMap(p => p.battlefield.map(c => c.id)));

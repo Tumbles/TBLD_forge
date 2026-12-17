@@ -47,7 +47,7 @@ public final class TbldReplay {
     private volatile boolean replaying;
     private long step;
     private volatile Listener listener;
-    /** Run before each priority decision, in order: each seat applies the settings waiting for it. */
+    /** Run at the start of each step and before each priority decision, in order: each seat applies the settings waiting for it. */
     private final List<Runnable> priorityHooks = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     /** A new game's record. */

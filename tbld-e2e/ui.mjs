@@ -31,7 +31,7 @@ await page.route("http://tbld.test/pics/**", route => {
 });
 await page.routeWebSocket(/^ws:\/\/tbld\.test\/ws\?seat=1(&|$)/, ws => {
   server = ws;
-  ws.onMessage(m => received.push(JSON.parse(m)));
+  ws.onMessage(m => { const msg = JSON.parse(m); received.push(msg); serveToggles(msg); });
 });
 
 const failures = [];
@@ -47,7 +47,28 @@ async function waitFor(pred, what, ms = 3000) {
   return null;
 }
 const replyFor = rid => waitFor(() => received.find(m => m.t === "reply" && m.rid === rid), "reply " + rid);
-const lastPref = () => [...received].reverse().find(m => m.t === "pref");
+// The server's side of the toggles: it holds them, applies each request and reports them back (BrowserSeat.togglesJson)
+const toggles = { autoPass: "off", holdPriority: true, autoStack: true, autoPay: false, yieldAll: false, bot: false, pending: [] };
+let toggleSeq = 0;
+const reportToggles = () => ({ ...toggles, stops: toggles.stops && { ...toggles.stops }, seq: ++toggleSeq });
+function serveToggles(msg) {
+  if (msg.t === "pref") {
+    if (msg.init && toggles.holdSent === undefined) toggles.holdPriority = false;
+    toggles.holdSent = true;
+    for (const k of ["autoPass", "holdPriority", "autoStack", "autoPay"]) if (k in msg) toggles[k] = msg[k];
+    if (msg.stops) toggles.stops = { own: [...msg.stops.own], opponent: [...msg.stops.opponent] };
+    if (msg.stop) {
+      const set = new Set(toggles.stops[msg.stop.turn]);
+      for (const p of msg.stop.phases) if (msg.stop.on) set.add(p); else set.delete(p);
+      toggles.stops[msg.stop.turn] = [...set];
+    }
+  } else if (msg.t === "act" && (msg.m === "yieldAll" || msg.m === "bot")) {
+    toggles[msg.m] = msg.id === 1;
+  } else return;
+  send({ t: "toggles", toggles: reportToggles() });
+}
+/** The settings the page has asked for so far (the server's copy), once it has sent any. */
+const lastPref = () => received.some(m => m.t === "pref") ? { ...toggles } : null;
 const visible = sel => page.locator(sel).first().isVisible().catch(() => false);
 const count = sel => page.locator(sel).count();
 
@@ -84,6 +105,7 @@ function makeState(over = {}) {
     ],
     log: ["Turn 3 (Player 1)", "Player 1 cast Shock targeting Hill Giant"],
     ...over,
+    toggles: (() => { if ("yieldAll" in over) toggles.yieldAll = over.yieldAll; return reportToggles(); })(),
   };
 }
 
@@ -874,13 +896,13 @@ pref = await waitFor(() => lastPref().autoPass === "noActions" && lastPref(), "a
 check(!!pref, "choosing an auto-pass setting sends it");
 await page.click("#hold-label");
 pref = await waitFor(() => lastPref().holdPriority === true && lastPref(), "hold priority change");
-check(!!pref && pref.autoPass === "noActions", "turning hold priority on sends it with the other settings");
+check(!!pref && pref.autoPass === "noActions" && await page.locator("#holdpriority").isChecked(), "turning hold priority on keeps the other settings and shows it once the server says so");
 // Auto stack abilities: on by default, sent with the other settings, switched off and on again, and remembered
 check(pref && pref.autoStack === true && await page.locator("#autostack").isChecked(), "auto stack abilities is on by default");
 check(await page.locator("#settings #autostack-label").isVisible(), "auto stack abilities is in the permanent settings");
 await page.click("#autostack-label");
 pref = await waitFor(() => lastPref().autoStack === false && lastPref(), "auto stack change");
-check(!!pref && pref.holdPriority === true && pref.autoPass === "noActions", "turning auto stack abilities off sends it with the other settings");
+check(!!pref && pref.holdPriority === true && pref.autoPass === "noActions", "turning auto stack abilities off keeps the other settings");
 check(await page.evaluate(() => localStorage.getItem("tbld.autoStack.seat1")) === "false", "the choice is remembered for the next connection");
 await page.click("#autostack-label");
 pref = await waitFor(() => lastPref().autoStack === true && lastPref(), "auto stack back on");
@@ -903,6 +925,30 @@ check(!(await page.locator("#yieldall.on").count()), "Yield all shows when the g
 n = received.length;
 await page.click("#yieldall");
 check(!!(await waitFor(() => received.slice(n).find(m => m.t === "act" && m.m === "yieldAll" && m.id === 1), "yield all on")), "switching Yield all on tells the game");
+// TumbleBot and the Confirm key (Brett, 2026-12-17): the button shows only what the server reports, and while TumbleBot plays
+// (or is still switching off) the Confirm key only asks for it to switch off
+toggles.bot = true;
+send({ t: "toggles", toggles: reportToggles() });
+await settle();
+check(await count("#bot-btn.on") === 1, "the TumbleBot button shows that the server has TumbleBot on");
+n = received.length;
+await page.mouse.click(700, 420, { button: "right" });
+await settle();
+check(received.slice(n).some(m => m.t === "act" && m.m === "bot" && m.id === 0) && !received.slice(n).some(m => m.t === "act" && m.m === "ok"),
+  "the Confirm key asks only for TumbleBot to switch off");
+check(await count("#bot-btn.on") === 0, "the button is off once the server says so");
+toggles.bot = false; toggles.pending = ["bot"];   // wanted off, still on until the next step
+send({ t: "toggles", toggles: reportToggles() });
+await settle();
+check(await count("#bot-btn.switching:not(.on)") === 1, "TumbleBot still switching off shows as switching");
+n = received.length;
+await page.mouse.click(700, 420, { button: "right" });
+await settle();
+check(received.slice(n).some(m => m.t === "act" && m.m === "bot" && m.id === 0) && !received.slice(n).some(m => m.t === "act" && m.m === "ok"),
+  "while it is still switching off, the Confirm key still only switches TumbleBot off");
+toggles.pending = [];
+send({ t: "toggles", toggles: reportToggles() });
+await settle();
 await page.locator("#settings").screenshot({ path: path.join(here, "out/ui-settings.png") });
 check(await count("#deck") === 0 && await count("#restart") === 0 && await count("#playtest") === 0, "the playtest deck picker and Restart are gone from the client");
 send({ t: "state", state: makeState() });
