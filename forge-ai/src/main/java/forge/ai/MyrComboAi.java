@@ -339,7 +339,7 @@ public final class MyrComboAi {
     /** A Myr Galvanizer is never tapped for mana while the loop is on the table. */
     public static boolean keepsUntapped(final Player ai, final Card source) {
         return source != null && named(source, GALVANIZER) && source.isInZone(ZoneType.Battlefield)
-                && infiniteReady(ai);
+                && (infiniteReady(ai) || countInPlay(ai, c -> c.isCreature() && isMyr(c) && !c.isSick()) >= 3); // (Brett, 2026-12-17) three Myr without summoning sickness
     }
 
     /** Per player: the turn and the ids of the Galvanizers that did their untap before combat in this first main phase. */
