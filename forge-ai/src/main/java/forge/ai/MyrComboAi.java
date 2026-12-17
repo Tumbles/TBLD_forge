@@ -373,6 +373,11 @@ public final class MyrComboAi {
      * Galvanizer's untap, or the Propagator's copy. {@code approve} is the AI's own check that it can be played.
      */
     public static SpellAbility nextStep(final Player ai, final Predicate<SpellAbility> approve) {
+        return nextStep(ai, approve, false);
+    }
+
+    /** {@code force}: the AI has nothing else to play, so the loop goes on whatever floats. */
+    public static SpellAbility nextStep(final Player ai, final Predicate<SpellAbility> approve, final boolean force) {
         if (!isAi(ai)) {
             return null;
         }
@@ -390,12 +395,8 @@ public final class MyrComboAi {
         final boolean fusedActive = fused != null && fused[0] == ph.getTurn();
         final boolean enoughMana = floating >= MANA_TARGET
                 || floating >= 15 && ph.getExtraTurnsBanked(ai) >= 1; // (Brett, 2026-12-17) fifteen with an extra turn banked
-        if (floating >= 20 && !fusedActive) {
-            // (Brett, 2026-12-17) an extra turn spell comes before starting a round of the combo
-            final SpellAbility extra = extraTurnSpell(ai, approve);
-            if (extra != null) {
-                return extra;
-            }
+        if (!force && floating >= 21 && !fusedActive && !inRound) {
+            return null; // (Brett, 2026-12-17) with 21 floating the spells and abilities come before a new round of the loop
         }
         if (!enoughMana && !fusedActive || inRound) {
             // a mana round (it starts with less than thirty floating and is finished however much floats by then):
@@ -594,28 +595,6 @@ public final class MyrComboAi {
             }
         }
         return only != null && manaFromTap(only, ai) < 2;
-    }
-
-    /** An extra turn spell in the hand that can be cast now, or null. */
-    private static SpellAbility extraTurnSpell(final Player ai, final Predicate<SpellAbility> approve) {
-        for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
-            for (final SpellAbility sa : c.getSpellAbilities()) {
-                if (!sa.isSpell()) {
-                    continue;
-                }
-                boolean extraTurn = false;
-                for (SpellAbility s = sa; s != null; s = s.getSubAbility()) {
-                    extraTurn |= s.getApi() == ApiType.AddTurn;
-                }
-                if (extraTurn) {
-                    sa.setActivatingPlayer(ai);
-                    if (!MyrPilotAi.forbids(ai, sa) && approve.test(sa)) {
-                        return sa;
-                    }
-                }
-            }
-        }
-        return null;
     }
 
     /** The AI's own Galvanizer untap or Propagator copy is on the stack: its result is waited for. */

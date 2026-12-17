@@ -1150,7 +1150,10 @@ public class PlayerControllerAi extends PlayerController {
         final long start = System.nanoTime();
         List<SpellAbility> chosen = brains.chooseSpellAbilityToPlay();
         if (chosen == null || chosen.isEmpty()) {
-            final SpellAbility last = brains.lastUntapBeforeCombat();
+            SpellAbility last = brains.loopWhenIdle(); // (Brett, 2026-12-17) the loop waits while 21 mana float and something else can be played
+            if (last == null) {
+                last = brains.lastUntapBeforeCombat();
+            }
             if (last != null) {
                 chosen = new java.util.ArrayList<>();
                 chosen.add(last);

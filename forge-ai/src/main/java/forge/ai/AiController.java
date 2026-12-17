@@ -1016,6 +1016,10 @@ public class AiController {
 
     /** The step of a loop (see {@link LoopRunner}): aimed already, so only the cost and an earlier failure are looked at. */
     /** The last Galvanizer untap before combat (Brett, 2026-12-16), when the AI has nothing else to play; else null. */
+    public SpellAbility loopWhenIdle() {
+        return MyrComboAi.nextStep(player, this::loopApproved, true);
+    }
+
     public SpellAbility lastUntapBeforeCombat() {
         return MyrComboAi.lastUntapBeforeCombat(player, this::loopApproved);
     }
