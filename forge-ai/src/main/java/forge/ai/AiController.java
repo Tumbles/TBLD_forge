@@ -2351,7 +2351,28 @@ public class AiController {
         return null;
     }
 
+    /** TBLD (Brett, 2026-12-17): with 18 or more mana floating, the Player One emblem is activated before anything else. */
+    private SpellAbility playerOneEmblem() {
+        if (player.getManaPool().totalMana() < 18 || !game.getPhaseHandler().isPlayerTurn(player)) {
+            return null;
+        }
+        for (final Card c : player.getCardsIn(ZoneType.Command)) {
+            if (c.isEmblem() && "Player One".equals(c.getName())) {
+                for (final SpellAbility sa : c.getSpellAbilities()) {
+                    if (sa.isActivatedAbility() && sa.getApi() == ApiType.Draw && loopApproved(sa)) {
+                        return sa;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
     private SpellAbility getSpellAbilityToPlay() {
+        final SpellAbility oneEmblem = playerOneEmblem();
+        if (oneEmblem != null) {
+            return oneEmblem;
+        }
         if (skipped != null) {
             //FIXME: this is for failed SA to skip temporarily, don't know why AI computation for mana fails, maybe due to auto mana compute?
             for (SpellAbility sa : skipped) {
