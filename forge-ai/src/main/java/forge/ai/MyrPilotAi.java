@@ -1036,7 +1036,40 @@ public final class MyrPilotAi {
         if (named(c, RECOLLECTION)) {
             return 9;
         }
+        // last: a card that puts cards into the hand, while Sail into the West is the only nonland card in the hand
+        // (Brett, 2026-12-17)
+        final CardCollection nonlands = CardLists.filter(hand, x -> !x.isLand());
+        if (nonlands.size() == 1 && named(nonlands.getFirst(), SAIL) && putsCardsInHand(c)) {
+            return 10;
+        }
         return Integer.MAX_VALUE;
+    }
+
+    /** A card with a spell, ability or trigger that draws cards or puts cards into its controller's hand. */
+    private static boolean putsCardsInHand(final Card c) {
+        final List<SpellAbility> roots = new ArrayList<>(c.getSpellAbilities());
+        for (final forge.game.trigger.Trigger t : c.getTriggers()) {
+            final SpellAbility ex = t.ensureAbility();
+            if (ex != null) {
+                roots.add(ex);
+            }
+        }
+        for (final SpellAbility root : roots) {
+            for (SpellAbility s = root; s != null; s = s.getSubAbility()) {
+                final ApiType api = s.getApi();
+                if (api == ApiType.Draw) {
+                    return true;
+                }
+                if ((api == ApiType.ChangeZone || api == ApiType.ChangeZoneAll)
+                        && "Hand".equals(s.getParamOrDefault("Destination", ""))) {
+                    return true;
+                }
+                if (api == ApiType.Dig && "Hand".equals(s.getParamOrDefault("DestinationZone", ""))) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /** One of the cards on the return list is in the player's graveyard (Hardy Renewal and Sail need one). */
