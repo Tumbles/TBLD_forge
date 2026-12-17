@@ -107,8 +107,9 @@ public class PhaseHandler implements IHasForgeLog {
     /**
      * TBLD (Brett, 2026-12-16): the AI of a player with a Myr Galvanizer chooses its first main phase plays as if it were
      * the second (it spends its mana before combat instead of waiting). Set on the AI's own thread, only while it chooses.
+     * Inheritable: the AI weighs its plays on a thread it starts while choosing, which has to see the same phase.
      */
-    private static final ThreadLocal<Boolean> PRETEND_MAIN2 = new ThreadLocal<>();
+    private static final ThreadLocal<Boolean> PRETEND_MAIN2 = new InheritableThreadLocal<>();
 
     public static void pretendMain2(final boolean on) {
         if (on) {
