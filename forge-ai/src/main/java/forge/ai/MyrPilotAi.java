@@ -1741,6 +1741,53 @@ public final class MyrPilotAi {
         }
     }
 
+    /**
+     * A Myr Galvanizer stays home when an opponent's creature can block it and kill it (trading and deathtouch included),
+     * unless the attack is lethal (Brett, 2026-12-17).
+     */
+    public static void holdBackGalvanizers(final Player ai, final Combat combat) {
+        if (combat == null || !isAi(ai)) {
+            return;
+        }
+        final CardCollection attackers = CardLists.filterControlledBy(combat.getAttackers(), ai);
+        int power = 0;
+        for (final Card c : attackers) {
+            power += Math.max(0, c.getNetCombatDamage());
+        }
+        int life = Integer.MAX_VALUE;
+        for (final Player opp : ai.getOpponents()) {
+            if (!opp.hasLost()) {
+                life = Math.min(life, opp.getLife());
+            }
+        }
+        if (power >= life) {
+            return;
+        }
+        for (final Card g : attackers) {
+            if (!named(g, MyrComboAi.GALVANIZER)) {
+                continue;
+            }
+            final int toughness = g.getNetToughness() - g.getDamage();
+            for (final Player opp : ai.getOpponents()) {
+                boolean killed = false;
+                for (final Card b : opp.getCreaturesInPlay()) {
+                    if (!forge.game.combat.CombatUtil.canBlock(g, b)) {
+                        continue;
+                    }
+                    final int dmg = Math.max(0, b.getNetCombatDamage());
+                    if (dmg >= toughness || dmg > 0 && b.hasKeyword(forge.game.keyword.Keyword.DEATHTOUCH)) {
+                        killed = true;
+                        break;
+                    }
+                }
+                if (killed) {
+                    combat.removeFromCombat(g);
+                    break;
+                }
+            }
+        }
+    }
+
     /** Depleted Weald is kept for Hardy Renewal while the player's permanents can make 1GG (tapped ones count). */
     public static CardCollection keepWeald(final Player ai, final CardCollection lands) {
         if (lands == null || lands.isEmpty() || !myrDeck(ai) || !any(lands, c -> named(c, DEPLETED_WEALD))) {
