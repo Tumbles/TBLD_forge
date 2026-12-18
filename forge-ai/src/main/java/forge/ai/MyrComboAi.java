@@ -703,8 +703,8 @@ public final class MyrComboAi {
 
     /**
      * (Brett, 2026-12-18) At the start of the precombat main phase, with a Galvanizer and a mana Myr both untapped and
-     * without summoning sickness: every non-Galvanizer Myr that can add mana does, then, if every non-Galvanizer Myr
-     * the player controls is tapped, a Galvanizer untaps them. Once each turn.
+     * without summoning sickness: every non-Galvanizer Myr that can add mana does, then, with at least two mana
+     * floating, a Galvanizer untaps them. Once each turn.
      */
     public static SpellAbility startOfMainTaps(final Player ai, final Predicate<SpellAbility> approve) {
         if (!isAi(ai)) {
@@ -745,11 +745,6 @@ public final class MyrComboAi {
             }
         }
         st[1] = 1;
-        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
-            if (c.isCreature() && isMyr(c) && !named(c, GALVANIZER) && !named(c, "Myr Dabblers") && !c.isTapped()) {
-                return null; // an untapped non-Galvanizer Myr (Myr Dabblers do not count, Brett 2026-12-18): nothing to untap
-            }
-        }
         if (ai.getManaPool().totalMana() < 2) {
             return null; // the untap needs at least two floating mana (Brett, 2026-12-18)
         }
