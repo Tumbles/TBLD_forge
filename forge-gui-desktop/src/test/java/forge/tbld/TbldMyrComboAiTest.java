@@ -20,6 +20,7 @@ public class TbldMyrComboAiTest extends TbldCardTest {
     @Test
     public void tumbleBotPilotsTheMyrCombo() {
         newGame();
+        MyrPilotAi.forceMyrDecklist(me, true);
         // no mana Myr: one to the hand, but not over a mana value 5+ card onto the battlefield
         final Card silver = addCardToZone("Silver Myr", me, ZoneType.Library);
         final Card emrakul = addCardToZone("Emrakul Unfathomable Will", me, ZoneType.Library);

@@ -131,20 +131,58 @@ public final class MyrPilotAi {
         return ai.getCardsIn(ZoneType.Battlefield);
     }
 
+    private static final Map<Player, Boolean> DECKLIST = new java.util.WeakHashMap<>();
+
     /**
-     * PLACEHOLDER for the Myr decklist check (Brett, 2026-12-18; its definition is still to come): for now, TumbleBot
-     * owns a Myr in its library, hand, graveyard or battlefield. The rules for specific cards ask this.
+     * The Myr decklist check (Brett, 2026-12-18): the player's decklist, main deck and sideboard together, has at least
+     * ten Myr creature cards (a Changeling does not count here) and at least two of them are Myr Galvanizers. The rules
+     * for specific cards ask this.
      */
     public static boolean myrDecklist(final Player ai) {
         if (!isAi(ai)) {
             return false;
         }
-        for (final ZoneType z : new ZoneType[] {ZoneType.Battlefield, ZoneType.Hand, ZoneType.Graveyard, ZoneType.Library}) {
-            if (any(ai.getCardsIn(z), MyrComboAi::isMyr)) {
-                return true;
+        synchronized (DECKLIST) {
+            final Boolean known = DECKLIST.get(ai);
+            if (known != null) {
+                return known;
             }
         }
-        return false;
+        boolean result = false;
+        try {
+            final forge.deck.Deck deck = ai.getRegisteredPlayer().getDeck();
+            int myr = 0;
+            int galvanizers = 0;
+            for (final forge.deck.DeckSection section : new forge.deck.DeckSection[] {forge.deck.DeckSection.Main,
+                    forge.deck.DeckSection.Sideboard}) {
+                if (!deck.has(section)) {
+                    continue;
+                }
+                for (final Map.Entry<forge.item.PaperCard, Integer> e : deck.get(section)) {
+                    final forge.card.CardRules rules = e.getKey().getRules();
+                    if (rules.getType().isCreature() && rules.getType().hasCreatureType("Myr") && !rules.hasKeyword("Changeling")) {
+                        myr += e.getValue();
+                        if (MyrComboAi.GALVANIZER.equals(e.getKey().getName())) {
+                            galvanizers += e.getValue();
+                        }
+                    }
+                }
+            }
+            result = myr >= 10 && galvanizers >= 2;
+        } catch (final RuntimeException e) {
+            result = false; // no decklist to read
+        }
+        synchronized (DECKLIST) {
+            DECKLIST.put(ai, result);
+        }
+        return result;
+    }
+
+    /** Sets the answer of {@link #myrDecklist} for a player (a test game has no decklist to read). */
+    public static void forceMyrDecklist(final Player ai, final boolean value) {
+        synchronized (DECKLIST) {
+            DECKLIST.put(ai, value);
+        }
     }
 
     private static boolean myrInHandOrPlay(final Player ai) {
