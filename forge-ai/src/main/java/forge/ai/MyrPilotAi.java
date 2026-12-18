@@ -1185,7 +1185,8 @@ public final class MyrPilotAi {
         final boolean artifact = c.isArtifact();
         final boolean myr = MyrComboAi.isMyr(c);
         if (named(c, "Myr Servitor")) {
-            return 1;
+            // (Brett, 2026-12-18) only with more than one in play: orderSacrifices always leaves one
+            return count(play(ai), x -> named(x, "Myr Servitor")) >= 2 ? 1 : Integer.MAX_VALUE;
         }
         if (named(c, "Myr Sire")) {
             return 2;
@@ -1220,16 +1221,7 @@ public final class MyrPilotAi {
         if (MyrComboAi.isManaMyr(c) && c.getCMC() <= 2 && count(play(ai), MyrComboAi::isManaMyr) >= 2) {
             return 12;
         }
-        if (myr && c.getCMC() <= 1) {
-            return 13;
-        }
-        if (creature && c.hasKeyword(Keyword.EXPLOIT)) {
-            return 14;
-        }
-        if (MyrComboAi.isManaMyr(c) && c.getNetPower() <= 1) {
-            return 15;
-        }
-        return Integer.MAX_VALUE;
+        return Integer.MAX_VALUE; // (Brett, 2026-12-18) the old items 13 to 15 are gone
     }
 
     /**
@@ -1246,9 +1238,16 @@ public final class MyrPilotAi {
         ranked.sort(Comparator.<Card>comparingInt(c -> sacrificeRank(ai, c))
                 .thenComparingInt(c -> c.isCreature() ? ComputerUtilCard.evaluateCreature(c) : c.getCMC() * 20));
         final CardCollection out = new CardCollection();
+        int servitorsLeft = count(play(ai), x -> named(x, "Myr Servitor")) - 1; // at least one stays in play
         for (final Card c : ranked) {
             if (out.size() >= amount) {
                 break;
+            }
+            if (named(c, "Myr Servitor")) {
+                if (servitorsLeft <= 0) {
+                    continue;
+                }
+                servitorsLeft--;
             }
             out.add(c);
         }
@@ -1258,6 +1257,9 @@ public final class MyrPilotAi {
                     break;
                 }
                 if (!out.contains(c)) {
+                    if (named(c, "Myr Servitor") && count(play(ai), x -> named(x, "Myr Servitor")) - count(out, x -> named(x, "Myr Servitor")) <= 1) {
+                        continue; // the last Myr Servitor stays
+                    }
                     out.add(c);
                 }
             }
