@@ -2416,7 +2416,7 @@ public class AiController {
         }
 
         // TBLD (Brett, 2026-12-16): what a Myr deck plays before anything else (MyrPilotAi)
-        if (MyrPilotAi.myrDeck(player)) {
+        if (MyrPilotAi.isAi(player)) {
             final SpellAbility myrFirst = MyrPilotAi.priorityPlay(player, ComputerUtilAbility.getSpellAbilities(cards, player),
                     this::loopApproved);
             if (myrFirst != null) {
@@ -4267,7 +4267,7 @@ public class AiController {
         }
         final CardCollection chosen = ComputerUtil.chooseSacrificeType(player, type, ability, ability.getTargetCard(), effect, amount, exclude);
         // TBLD (Brett, 2026-12-16): a Myr deck sacrifices in its own order
-        if (chosen != null && !chosen.isEmpty() && MyrPilotAi.myrDeck(player) && !type.contains("CARDNAME")) {
+        if (chosen != null && !chosen.isEmpty() && MyrPilotAi.isAi(player) && MyrPilotAi.myrDecklist(player) && !type.contains("CARDNAME")) {
             try {
                 CardCollection valid = CardLists.getValidCards(player.getCardsIn(ZoneType.Battlefield), type.split(";"),
                         player, ability.getHostCard(), ability);

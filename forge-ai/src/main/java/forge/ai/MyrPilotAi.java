@@ -36,8 +36,8 @@ import forge.game.zone.ZoneType;
 
 /**
  * TBLD (Brett, 2026-12-16, second list): how TumbleBot pilots the cards around a Myr combo deck. {@link MyrComboAi}
- * has the card choices and the Galvanizer loop; this class has the rest. Every rule applies only to a player whose
- * deck has a Myr (in the library, hand, graveyard or in play) and whose decisions TumbleBot's AI makes.
+ * has the card choices and the Galvanizer loop; this class has the rest. The rules for specific cards (see
+ * {@link #myrDecklist}, a placeholder) apply to a player whose decisions TumbleBot's AI makes.
  * <ul>
  *   <li>{@link #forbids}: when a card may be cast or an ability activated at all (Industry Charm, Outplay, Buried
  *       Ruin and the Myr Dabblers' tap/untap only through {@link #priorityPlay} and {@link #dabblerPlay}; Myr
@@ -81,7 +81,7 @@ public final class MyrPilotAi {
 
     // ------------------------------------------------------------------ basics
 
-    private static boolean isAi(final Player ai) {
+    static boolean isAi(final Player ai) {
         return ai != null && ai.getController() instanceof PlayerControllerAi;
     }
 
@@ -131,8 +131,11 @@ public final class MyrPilotAi {
         return ai.getCardsIn(ZoneType.Battlefield);
     }
 
-    /** A Myr in the library, hand, graveyard or in play: the rules are for a Myr deck. */
-    public static boolean myrDeck(final Player ai) {
+    /**
+     * PLACEHOLDER for the Myr decklist check (Brett, 2026-12-18; its definition is still to come): for now, TumbleBot
+     * owns a Myr in its library, hand, graveyard or battlefield. The rules for specific cards ask this.
+     */
+    public static boolean myrDecklist(final Player ai) {
         if (!isAi(ai)) {
             return false;
         }
@@ -545,14 +548,15 @@ public final class MyrPilotAi {
                 && named(sa.getHostCard(), "Clockwork Portal") && !portalWorthIt(ai)) {
             return true; // (Brett, 2026-12-17) only for a cost it can't pay by colour and has more than enough mana for
         }
-        if (sa == null || sa.getHostCard() == null || !myrDeck(ai)) {
+        if (sa == null || sa.getHostCard() == null || !isAi(ai)) {
             return false;
         }
+        final boolean deck = myrDecklist(ai);
         final String name = nameOf(sa);
         if (MyrComboAi.isPropagatorCopy(sa)) {
             return !inRightOpponentsEndStep(ai); // the Galvanizer loop plays its copies itself
         }
-        if (sa.isForetelling()) {
+        if (deck && sa.isForetelling()) {
             return BESTIAL_UPRISING.equals(name);
         }
         if (BESTIAL_UPRISING.equals(name) && sa.isSpell() && smallLibrary(ai)) {
@@ -573,25 +577,25 @@ public final class MyrPilotAi {
             return !galvanizerMayUntap(ai); // the loop in MyrComboAi.nextStep untaps; the AI's own logic only after every Myr is tapped
         }
         if (isUnitClone(sa)) {
-            return myrBesides(ai, sa.getHostCard()); // only the listed targets, chosen by priorityPlay
+            return deck; // only the listed targets, chosen by priorityPlay
         }
         switch (name) {
             case INDUSTRY_CHARM:
-                return sa.isSpell() && myrInHandOrPlay(ai); // only the two ways of priorityPlay
+                return deck && sa.isSpell(); // only the two ways of priorityPlay
             case OUTPLAY:
-                return sa.isSpell(); // only as priorityPlay decides
+                return deck && sa.isSpell(); // only as priorityPlay decides
             case BURIED_RUIN:
-                return sa.getApi() == ApiType.ChangeZone; // only as priorityPlay decides
+                return deck && sa.getApi() == ApiType.ChangeZone; // only as priorityPlay decides
             case CRYPTIC_LICH:
-                return sa.isSpell() && !lichAllowed(ai);
+                return deck && sa.isSpell() && !lichAllowed(ai);
             case SAIL:
-                return sa.isSpell() && !sailAllowed(ai, sa);
+                return deck && sa.isSpell() && !sailAllowed(ai, sa);
             case RECOLLECTION:
-                return sa.isSpell() && recollectionTarget(ai) == null;
+                return deck && sa.isSpell() && recollectionTarget(ai) == null;
             case HARDY_RENEWAL:
-                return sa.isSpell() && !returnListPresent(ai);
+                return deck && sa.isSpell() && !returnListPresent(ai);
             case JETSAM_TROVE:
-                return sa.getApi() == ApiType.Token && !jetsamAllowed(ai);
+                return deck && sa.getApi() == ApiType.Token && !jetsamAllowed(ai);
             case DABBLERS:
                 if (sa.getApi() == ApiType.PutCounter) {
                     return !inRightOpponentsEndStep(ai);
@@ -866,9 +870,6 @@ public final class MyrPilotAi {
 
     /** Cryptic Lich's conditions. */
     static boolean lichAllowed(final Player ai) {
-        if (!myrInHandYardOrPlay(ai)) {
-            return true;
-        }
         if (!opponentsSorceries(ai, 0).isEmpty()) {
             return true;
         }
@@ -1100,7 +1101,7 @@ public final class MyrPilotAi {
 
     /** The card Hardy Renewal or Unbidden Recollection targets next among {@code options}, or null. */
     public static Card returnTarget(final Player ai, final SpellAbility sa, final Iterable<Card> options) {
-        if (!returnsCards(sa) || !myrDeck(ai)) {
+        if (!returnsCards(sa) || !isAi(ai) || !myrDecklist(ai)) {
             return null;
         }
         if (RECOLLECTION.equals(nameOf(sa))) {
@@ -1130,7 +1131,7 @@ public final class MyrPilotAi {
 
     /** Sail into the West's "up to two cards" to return, in the order of the list; null for another choice. */
     public static CardCollectionView returnChoices(final Player ai, final SpellAbility sa, final CardCollectionView options, final int max) {
-        if (!SAIL.equals(nameOf(sa)) || sa.getApi() != ApiType.ChooseCard || !myrDeck(ai)) {
+        if (!SAIL.equals(nameOf(sa)) || sa.getApi() != ApiType.ChooseCard || !isAi(ai) || !myrDecklist(ai)) {
             return null;
         }
         final CardCollection ranked = new CardCollection();
@@ -1270,7 +1271,7 @@ public final class MyrPilotAi {
     /** The sacrifice choices of an effect (exploit, edicts) in the Myr order; null to keep the AI's own. */
     public static CardCollectionView sacrificeForEffect(final Player ai, final SpellAbility sa, final int min, final int max,
             final CardCollectionView valid, final CardCollectionView aiChoice) {
-        if (!myrDeck(ai) || valid == null || valid.isEmpty()) {
+        if (!isAi(ai) || !myrDecklist(ai) || valid == null || valid.isEmpty()) {
             return null;
         }
         final Card host = sa == null ? null : sa.getHostCard();
@@ -1307,7 +1308,7 @@ public final class MyrPilotAi {
         if (bestial != null) {
             return bestial;
         }
-        if (sa != null && named(sa.getHostCard(), INDUSTRY_CHARM) && myrDeck(ai) && possible != null && sa.getChosenList() == null) {
+        if (sa != null && named(sa.getHostCard(), INDUSTRY_CHARM) && isAi(ai) && myrDecklist(ai) && possible != null && sa.getChosenList() == null) {
             final Card target = copyTarget(ai, sa, 0);
             if (target != null) {
                 for (final AbilitySub sub : possible) {
@@ -1320,7 +1321,7 @@ public final class MyrPilotAi {
             }
             return null;
         }
-        if (sa == null || !named(sa.getHostCard(), CRYPTIC_LICH) || !myrDeck(ai) || possible == null) {
+        if (sa == null || !named(sa.getHostCard(), CRYPTIC_LICH) || !isAi(ai) || !myrDecklist(ai) || possible == null) {
             return null;
         }
         SpellAbility toCounter = null;
@@ -1388,7 +1389,7 @@ public final class MyrPilotAi {
 
     /** Cryptic Lich's exploit is accepted when one of its modes would do something (Brett, 2026-12-16). */
     public static boolean acceptsLichExploit(final Player ai, final SpellAbility sa) {
-        return isAi(ai) && myrDeck(ai) && sa != null && sa.getApi() == ApiType.Sacrifice && named(sa.getHostCard(), CRYPTIC_LICH)
+        return isAi(ai) && myrDecklist(ai) && sa != null && sa.getApi() == ApiType.Sacrifice && named(sa.getHostCard(), CRYPTIC_LICH)
                 && sa.hasParam("Optional") && lichExploitUseful(ai);
     }
 
@@ -1401,16 +1402,6 @@ public final class MyrPilotAi {
 
     private static int artifactCreatures(final Player ai) {
         return count(play(ai), c -> c.isArtifact() && c.isCreature());
-    }
-
-    /** A Myr in hand, graveyard or on the battlefield, not counting {@code except} (the Unit is a changeling). */
-    private static boolean myrBesides(final Player ai, final Card except) {
-        for (final ZoneType z : new ZoneType[] {ZoneType.Hand, ZoneType.Graveyard, ZoneType.Battlefield}) {
-            if (any(ai.getCardsIn(z), c -> c != except && MyrComboAi.isMyr(c))) {
-                return true;
-            }
-        }
-        return false;
     }
 
     /**
@@ -1432,7 +1423,7 @@ public final class MyrPilotAi {
 
     /** Brass Overseer's rule is on: it, a Myr, and three artifact creatures (the Overseer counts). */
     public static boolean overseerRule(final Player ai) {
-        return myrDeck(ai) && any(play(ai), c -> named(c, OVERSEER)) && myrInHandYardOrPlay(ai) && artifactCreatures(ai) >= 3;
+        return isAi(ai) && myrDecklist(ai) && any(play(ai), c -> named(c, OVERSEER)) && artifactCreatures(ai) >= 3;
     }
 
     public static boolean isOverseerCounters(final SpellAbility sa) {
@@ -1470,7 +1461,7 @@ public final class MyrPilotAi {
 
     /** With four artifact creatures, a tapped Overseer is untapped by the Dabblers as soon as it can be. */
     private static SpellAbility overseerUntap(final Player ai, final List<SpellAbility> all, final Predicate<SpellAbility> approve) {
-        if (!myrDeck(ai) || artifactCreatures(ai) < 4) {
+        if (!isAi(ai) || artifactCreatures(ai) < 4) {
             return null;
         }
         Card overseer = null;
@@ -1538,7 +1529,7 @@ public final class MyrPilotAi {
 
     private static SpellAbility unitCopy(final Player ai, final List<SpellAbility> all, final Predicate<SpellAbility> approve) {
         for (final SpellAbility sa : all) {
-            if (!isUnitClone(sa) || !myrBesides(ai, sa.getHostCard())) {
+            if (!isUnitClone(sa)) {
                 continue;
             }
             final Card target = unitTarget(ai, sa.getHostCard());
@@ -1707,7 +1698,7 @@ public final class MyrPilotAi {
 
     /** Industry Charm's copy of a Galvanizer is always paid for when it can be. Null: the AI's own decision. */
     public static Boolean paysUnlessCost(final Player ai, final SpellAbility sa) {
-        if (sa == null || !named(sa.getHostCard(), INDUSTRY_CHARM) || sa.getApi() != ApiType.CopyPermanent || !myrDeck(ai)) {
+        if (sa == null || !named(sa.getHostCard(), INDUSTRY_CHARM) || sa.getApi() != ApiType.CopyPermanent || !isAi(ai) || !myrDecklist(ai)) {
             return null;
         }
         return any(sa.getTargets().getTargetCards(), c -> copyRank(ai, c) != Integer.MAX_VALUE) ? Boolean.TRUE : null;
@@ -1715,7 +1706,7 @@ public final class MyrPilotAi {
 
     /** The Myr Dabblers' tap/untap never taps. Null: not the Dabblers. */
     public static Boolean tapOrUntap(final Player ai, final SpellAbility sa) {
-        if (sa == null || !named(sa.getHostCard(), DABBLERS) || !myrDeck(ai)) {
+        if (sa == null || !named(sa.getHostCard(), DABBLERS) || !isAi(ai)) {
             return null;
         }
         return Boolean.FALSE;
@@ -1818,7 +1809,7 @@ public final class MyrPilotAi {
 
     /** The Dabblers' Spirited ability: the untap with a target as above, otherwise the energy. Null: not the Dabblers. */
     public static SpellAbility spiritedChoice(final Player ai, final SpellAbility sa, final List<SpellAbility> options) {
-        if (sa == null || !named(sa.getHostCard(), DABBLERS) || sa.getApi() != ApiType.ActivateAbility || !myrDeck(ai)) {
+        if (sa == null || !named(sa.getHostCard(), DABBLERS) || sa.getApi() != ApiType.ActivateAbility || !isAi(ai)) {
             return null;
         }
         final boolean untap = spiritedTarget(ai) != null;
@@ -1837,7 +1828,7 @@ public final class MyrPilotAi {
 
     /** Targets for the Dabblers' Spirited untap; false when not handled here. */
     public static boolean chooseTargets(final Player ai, final SpellAbility sa) {
-        if (sa == null || !named(sa.getHostCard(), DABBLERS) || sa.getApi() != ApiType.TapOrUntap || !myrDeck(ai)) {
+        if (sa == null || !named(sa.getHostCard(), DABBLERS) || sa.getApi() != ApiType.TapOrUntap || !isAi(ai)) {
             return false;
         }
         final Card target = spiritedTarget(ai);
@@ -1851,7 +1842,7 @@ public final class MyrPilotAi {
 
     /** The Dabblers stay home unless the attack is lethal, the energy can't be made or they have 2 power. */
     public static void holdBackDabblers(final Player ai, final Combat combat) {
-        if (combat == null || !myrDeck(ai)) {
+        if (combat == null || !isAi(ai)) {
             return;
         }
         final CardCollection attackers = CardLists.filterControlledBy(combat.getAttackers(), ai);
@@ -1959,7 +1950,7 @@ public final class MyrPilotAi {
 
     /** Depleted Weald is kept for Hardy Renewal while the player's permanents can make 1GG (tapped ones count). */
     public static CardCollection keepWeald(final Player ai, final CardCollection lands) {
-        if (lands == null || lands.isEmpty() || !myrDeck(ai) || !any(lands, c -> named(c, DEPLETED_WEALD))) {
+        if (lands == null || lands.isEmpty() || !isAi(ai) || !myrDecklist(ai) || !any(lands, c -> named(c, DEPLETED_WEALD))) {
             return lands;
         }
         int sources = 0;
@@ -1989,7 +1980,7 @@ public final class MyrPilotAi {
     // ------------------------------------------------------------------ plays before anything else
 
     private static boolean altarReady(final Player ai, final boolean untapped) {
-        if (ai.getCardsIn(ZoneType.Library).size() <= 12 || !myrInHandYardOrPlay(ai)) {
+        if (ai.getCardsIn(ZoneType.Library).size() <= 12) {
             return false;
         }
         if (untapped && !any(play(ai), c -> named(c, ALTAR) && !c.isTapped())) {
@@ -2005,20 +1996,21 @@ public final class MyrPilotAi {
      * {@code approve} checks it can be played and paid for.
      */
     public static SpellAbility priorityPlay(final Player ai, final Iterable<SpellAbility> options, final Predicate<SpellAbility> approve) {
-        if (!myrDeck(ai)) {
+        if (!isAi(ai)) {
             return null;
         }
+        final boolean deck = myrDecklist(ai); // the rules for specific cards (Brett, 2026-12-18)
         final Game game = ai.getGame();
         final SpellAbility top = game.getStack().isEmpty() ? null : game.getStack().peekAbility();
         final List<SpellAbility> all = Lists.newArrayList(options);
 
         // 0. Isochron Scepter imprinting Industry Charm, and its copies of the best Myr
-        final SpellAbility scepter = scepterCast(ai, all, approve);
+        final SpellAbility scepter = deck ? scepterCast(ai, all, approve) : null;
         if (scepter != null) {
             return scepter;
         }
         // 1. Industry Charm returns the Myr an opponent's spell or ability would destroy or exile
-        if (top != null && myrInHandOrPlay(ai)) {
+        if (deck && top != null) {
             final CardCollection threatened = threatenedMyr(ai, top);
             if (threatened.size() >= 2) {
                 for (final SpellAbility sa : all) {
@@ -2040,7 +2032,7 @@ public final class MyrPilotAi {
             }
         }
         // 2. Outplay
-        if (top != null && top.isSpell()) {
+        if (deck && top != null && top.isSpell()) {
             for (final SpellAbility sa : all) {
                 if (named(sa.getHostCard(), OUTPLAY) && sa.isSpell() && sa.getApi() == ApiType.Charm) {
                     final SpellAbility play = outplay(ai, sa, top, approve);
@@ -2052,13 +2044,13 @@ public final class MyrPilotAi {
         }
         // 3. Cryptic Lich, Unbidden Recollection (before Sail), Sail into the West
         for (final SpellAbility sa : all) {
-            if (sa.isSpell() && named(sa.getHostCard(), CRYPTIC_LICH) && myrInHandYardOrPlay(ai) && lichAllowed(ai)
+            if (deck && sa.isSpell() && named(sa.getHostCard(), CRYPTIC_LICH) && lichAllowed(ai)
                     && approve.test(sa)) {
                 return sa;
             }
         }
         for (final SpellAbility sa : all) {
-            if (sa.isSpell() && RECOLLECTION.equals(nameOf(sa))) {
+            if (deck && sa.isSpell() && RECOLLECTION.equals(nameOf(sa))) {
                 final Card target = recollectionTarget(ai);
                 if (target != null) {
                     sa.resetTargets();
@@ -2071,12 +2063,12 @@ public final class MyrPilotAi {
             }
         }
         for (final SpellAbility sa : all) {
-            if (sa.isSpell() && SAIL.equals(nameOf(sa)) && sailAllowed(ai, sa) && approve.test(sa)) {
+            if (deck && sa.isSpell() && SAIL.equals(nameOf(sa)) && sailAllowed(ai, sa) && approve.test(sa)) {
                 return sa;
             }
         }
         // 4. Industry Charm copies the only Galvanizer in the end step of the opponent to the right
-        if (inRightOpponentsEndStep(ai) && top == null) {
+        if (deck && inRightOpponentsEndStep(ai) && top == null) {
             final CardCollection galvanizers = CardLists.filter(play(ai), c -> named(c, MyrComboAi.GALVANIZER));
             if (galvanizers.size() == 1) {
                 final Card galvanizer = galvanizers.getFirst();
@@ -2094,7 +2086,7 @@ public final class MyrPilotAi {
                 }
             }
         }
-        if (top == null) {
+        if (deck && top == null) {
             final SpellAbility copy = scepterCopy(ai, all, approve);
             if (copy != null) {
                 return copy;
@@ -2108,11 +2100,11 @@ public final class MyrPilotAi {
         }
         // 5. Jetsam Trove, Ancestral Altar
         for (final SpellAbility sa : all) {
-            if (named(sa.getHostCard(), JETSAM_TROVE) && sa.getApi() == ApiType.Token && jetsamAllowed(ai) && approve.test(sa)) {
+            if (deck && named(sa.getHostCard(), JETSAM_TROVE) && sa.getApi() == ApiType.Token && jetsamAllowed(ai) && approve.test(sa)) {
                 return sa;
             }
         }
-        if (altarReady(ai, true)) {
+        if (deck && altarReady(ai, true)) {
             for (final SpellAbility sa : all) {
                 if (named(sa.getHostCard(), ALTAR) && sa.getApi() == ApiType.Draw && approve.test(sa)) {
                     return sa;
@@ -2130,14 +2122,14 @@ public final class MyrPilotAi {
                 }
             }
         }
-        if (top == null) {
+        if (deck && top == null) {
             final SpellAbility unit = unitCopy(ai, all, approve);
             if (unit != null) {
                 return unit;
             }
         }
         // 7. Buried Ruin only for Twisted Myr, Myr Propagator or Myr Galvanizer
-        if (top == null && (inOwnMainPhase(ai) || inRightOpponentsEndStep(ai))) {
+        if (deck && top == null && (inOwnMainPhase(ai) || inRightOpponentsEndStep(ai))) {
             final Card wanted = buriedRuinTarget(ai);
             if (wanted != null) {
                 for (final SpellAbility sa : all) {
@@ -2420,7 +2412,7 @@ public final class MyrPilotAi {
 
     /** Whether an ability is one of the Myr Dabblers' (they come after every spell). */
     public static boolean isDabblerAbility(final Player ai, final SpellAbility sa) {
-        return sa != null && sa.isActivatedAbility() && named(sa.getHostCard(), DABBLERS) && myrDeck(ai);
+        return sa != null && sa.isActivatedAbility() && named(sa.getHostCard(), DABBLERS) && isAi(ai);
     }
 
     /** The Dabblers' untap, with its target, in the player's main phase; or null. */

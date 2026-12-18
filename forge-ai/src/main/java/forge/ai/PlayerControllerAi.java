@@ -936,7 +936,7 @@ public class PlayerControllerAi extends PlayerController {
 
     private CardCollectionView chooseCardsToDiscardUnlessTypeRaw(int num, CardCollectionView hand, String[] uTypes, SpellAbility sa) {
         Iterable<Card> cardsOfType = IterableUtil.filter(hand, CardPredicates.restriction(uTypes, sa.getActivatingPlayer(), sa.getHostCard(), sa));
-        if (MyrPilotAi.myrDeck(player) && sa.getHostCard() != null && "Myr Dabblers".equals(sa.getHostCard().getName())) {
+        if (MyrPilotAi.isAi(player) && sa.getHostCard() != null && "Myr Dabblers".equals(sa.getHostCard().getName())) {
             // (Brett, 2026-12-16) a single artifact land, otherwise two lands, otherwise the usual choice
             for (final Card c : hand) {
                 if (c.isLand() && c.isArtifact()) {
