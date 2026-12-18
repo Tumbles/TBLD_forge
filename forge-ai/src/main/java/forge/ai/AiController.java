@@ -1027,7 +1027,7 @@ public class AiController {
     private boolean loopApproved(final SpellAbility sa) {
         try {
             sa.setActivatingPlayer(player);
-            return !hasFailedToCast(sa) && sa.canPlay() && ComputerUtilCost.canPayCost(sa, player, false)
+            return !hasFailedToCast(sa) && !MyrPilotAi.tokenRuleForbids(player, sa) && sa.canPlay() && ComputerUtilCost.canPayCost(sa, player, false)
                     && game.getStack().hasLegalTargeting(sa);
         } catch (final RuntimeException e) {
             return false;
@@ -2723,6 +2723,13 @@ public class AiController {
         if (chosenSa == null && !planarRolls.isEmpty()
                 && (lastFlatMcResult == null || !lastFlatMcResult.hold)) {
             chosenSa = chooseSpellAbilityToPlayFromList(planarRolls, true);
+        }
+
+        if (chosenSa != null) {
+            final SpellAbility spendGuard = MyrComboAi.spendAllGuard(player, chosenSa, this::loopApproved);
+            if (spendGuard != null) {
+                return spendGuard; // (Brett, 2026-12-18) tap the other Myr and untap them before spending everything
+            }
         }
 
         if (topOwnedByAI && !mustRespond && chosenSa != ComputerUtilAbility.getFirstCopySASpell(saList)) {

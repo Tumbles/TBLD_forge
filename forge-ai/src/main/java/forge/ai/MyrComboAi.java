@@ -643,6 +643,72 @@ public final class MyrComboAi {
         return null;
     }
 
+    private static final java.util.Map<Player, Object[]> GUARD_USED = new java.util.WeakHashMap<>();
+
+    /**
+     * (Brett, 2026-12-18) With an untapped Galvanizer that can untap, and other Myr that tap for two mana or more
+     * together (tapped or not, but not summoning sick), a play that would cost all of the AI's available mana is
+     * preceded by tapping those Myr for mana and a Galvanizer's untap, once per Galvanizer each phase.
+     */
+    public static SpellAbility spendAllGuard(final Player ai, final SpellAbility chosen, final Predicate<SpellAbility> approve) {
+        if (!isAi(ai) || chosen == null || chosen.isManaAbility() || chosen.getHostCard() == null
+                || chosen.getPayCosts() == null || chosen.getPayCosts().getTotalMana() == null) {
+            return null;
+        }
+        final Card host = chosen.getHostCard();
+        if (isMyr(host) && host.isCreature() && !chosen.isSpell()) {
+            return null; // the Myr's own abilities (untap, copy, ...) are the loop itself
+        }
+        final int cost = chosen.getPayCosts().getTotalMana().getCMC();
+        final PhaseHandler ph = ai.getGame().getPhaseHandler();
+        if (cost <= 0 || cost < ComputerUtilMana.getAvailableManaEstimate(ai) + ai.getManaPool().totalMana()) {
+            return null;
+        }
+        int capacity = 0;
+        final CardCollection others = otherManaMyr(ai);
+        for (final Card c : others) {
+            capacity += manaFromTap(c, ai);
+        }
+        if (capacity < 2) {
+            return null;
+        }
+        Object[] st = GUARD_USED.get(ai);
+        if (st == null || (Integer) st[0] != ph.getTurn() || st[1] != ph.getRealPhase()) {
+            st = new Object[] {ph.getTurn(), ph.getRealPhase(), new java.util.HashSet<Integer>()};
+            GUARD_USED.put(ai, st);
+        }
+        @SuppressWarnings("unchecked")
+        final java.util.Set<Integer> used = (java.util.Set<Integer>) st[2];
+        Card galvanizer = null;
+        SpellAbility untap = null;
+        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
+            if (named(c, GALVANIZER) && c.isCreature() && !c.isSick() && !c.isTapped() && !used.contains(c.getId())) {
+                final SpellAbility sa = ability(c, ApiType.UntapAll);
+                if (sa != null) {
+                    sa.setActivatingPlayer(ai);
+                    if (approve.test(sa)) {
+                        galvanizer = c;
+                        untap = sa;
+                        break;
+                    }
+                }
+            }
+        }
+        if (galvanizer == null) {
+            return null;
+        }
+        for (final Card c : others) {
+            if (!c.isTapped()) {
+                final SpellAbility tap = manaAbility(ai, c);
+                if (tap != null && approve.test(tap)) {
+                    return tap;
+                }
+            }
+        }
+        used.add(galvanizer.getId());
+        return untap;
+    }
+
     /** The Myr's mana ability for the colour the pool has least of (with several mana Myr, each grants one). */
     private static SpellAbility manaAbility(final Player ai, final Card c) {
         SpellAbility chosen = null;

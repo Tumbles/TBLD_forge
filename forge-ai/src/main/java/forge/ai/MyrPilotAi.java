@@ -528,6 +528,9 @@ public final class MyrPilotAi {
                 && smallLibrary(ai) && wolvesAtLimit(ai)) {
             return true; // no Wolves (enough of them) and no draw (short library): nothing to cast it for
         }
+        if (tokenRuleForbids(ai, sa)) {
+            return true; // the one token rule (Brett, 2026-12-18)
+        }
         if (isAi(ai) && MyrComboAi.tapLockForbids(ai, sa)) {
             return true; // the untap before combat was the last: no Myr taps until the phase changes
         }
@@ -651,9 +654,22 @@ public final class MyrPilotAi {
         return null;
     }
 
-    /** The AI controls as many Wolf tokens as {@link MyrComboAi#myrLimit} (the Propagator's limit, counting Wolves). */
+    /** The one cutoff for everything that makes tokens (Brett, 2026-12-18): as many creatures as {@link MyrComboAi#myrLimit}. */
     static boolean wolvesAtLimit(final Player ai) {
-        return MyrComboAi.creaturesAtLimit(ai); // the same cutoff as the Propagator's: the number of creatures (Brett, 2026-12-17)
+        return MyrComboAi.creaturesAtLimit(ai);
+    }
+
+    /** The token rule: with enough creatures, no spell or ability that makes tokens (Brett, 2026-12-18). */
+    public static boolean tokenRuleForbids(final Player ai, final SpellAbility sa) {
+        if (sa == null || !isAi(ai) || !MyrComboAi.creaturesAtLimit(ai)) {
+            return false;
+        }
+        for (SpellAbility s = sa; s != null; s = s.getSubAbility()) {
+            if (s.getApi() == ApiType.Token || s.getApi() == ApiType.CopyPermanent) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** The number of creatures plus 4 is more than the cards in the library: Bestial Uprising makes Wolves, never draws. */
@@ -1901,6 +1917,9 @@ public final class MyrPilotAi {
             if (!named(g, MyrComboAi.GALVANIZER) && !named(g, "Palladium Myr")) { // Galvanizer, Palladium Myr
                 continue;
             }
+            if (named(g, "Palladium Myr") && ai.getCreaturesInPlay().size() >= 7) {
+                continue; // (Brett, 2026-12-18) the hold-back only while TumbleBot controls fewer than seven creatures
+            }
             final int toughness = g.getNetToughness() - g.getDamage();
             for (final Player opp : ai.getOpponents()) {
                 boolean killed = false;
@@ -1923,6 +1942,11 @@ public final class MyrPilotAi {
                     }
                 }
                 killed |= best > 0 && second > 0 && best + second >= toughness;
+                if (killed && named(g, MyrComboAi.GALVANIZER)
+                        && count(play(ai), x -> named(x, MyrComboAi.GALVANIZER) && x.isCreature() && !x.equals(g)
+                                && !combat.isAttacking(x)) >= 2) {
+                    break; // (Brett, 2026-12-18) two other Galvanizers stay home: this one may attack
+                }
                 if (killed) {
                     combat.removeFromCombat(g);
                     break;
