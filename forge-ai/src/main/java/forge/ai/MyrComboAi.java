@@ -699,6 +699,72 @@ public final class MyrComboAi {
         return untap;
     }
 
+    private static final java.util.Map<Player, int[]> START_TURN = new java.util.WeakHashMap<>();
+
+    /**
+     * (Brett, 2026-12-18) At the start of the precombat main phase, with a Galvanizer and a mana Myr both untapped and
+     * without summoning sickness: every non-Galvanizer Myr that can add mana does, then, if every non-Galvanizer Myr
+     * the player controls is tapped, a Galvanizer untaps them. Once each turn.
+     */
+    public static SpellAbility startOfMainTaps(final Player ai, final Predicate<SpellAbility> approve) {
+        if (!isAi(ai)) {
+            return null;
+        }
+        final PhaseHandler ph = ai.getGame().getPhaseHandler();
+        if (!ai.getGame().getStack().isEmpty() || !ph.isPlayerTurn(ai) || ph.getRealPhase() != PhaseType.MAIN1) {
+            return null;
+        }
+        int[] st = START_TURN.get(ai);
+        if (st == null || st[0] != ph.getTurn()) {
+            st = new int[] {ph.getTurn(), 0}; // 0: not looked at yet, 1: done or not applicable, 2: running
+            START_TURN.put(ai, st);
+        }
+        if (st[1] == 1) {
+            return null;
+        }
+        if (st[1] == 0) {
+            boolean galvanizer = false;
+            boolean manaMyr = false;
+            for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
+                if (c.isCreature() && !c.isSick() && !c.isTapped()) {
+                    galvanizer |= named(c, GALVANIZER) && ability(c, ApiType.UntapAll) != null;
+                    manaMyr |= isManaMyr(c);
+                }
+            }
+            st[1] = galvanizer && manaMyr ? 2 : 1;
+            if (st[1] == 1) {
+                return null;
+            }
+        }
+        for (final Card c : otherManaMyr(ai)) {
+            if (!c.isTapped()) {
+                final SpellAbility tap = manaAbility(ai, c);
+                if (tap != null && approve.test(tap)) {
+                    return tap;
+                }
+            }
+        }
+        st[1] = 1;
+        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
+            if (c.isCreature() && isMyr(c) && !named(c, GALVANIZER) && !c.isTapped()) {
+                return null; // a non-Galvanizer Myr that did not tap: nothing to untap
+            }
+        }
+        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
+            if (named(c, GALVANIZER) && c.isCreature() && !c.isSick() && !c.isTapped()) {
+                final SpellAbility untap = ability(c, ApiType.UntapAll);
+                if (untap != null) {
+                    untap.setActivatingPlayer(ai);
+                    if (!RunawayLoop.exceeded(untap, SAFETY_LIMIT) && approve.test(untap)) {
+                        preUsed(ai).add(c.getId());
+                        return untap;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
     /** The Myr's mana ability for the colour the pool has least of (with several mana Myr, each grants one). */
     private static SpellAbility manaAbility(final Player ai, final Card c) {
         SpellAbility chosen = null;

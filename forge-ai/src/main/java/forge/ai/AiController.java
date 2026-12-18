@@ -2373,6 +2373,10 @@ public class AiController {
         if (oneEmblem != null) {
             return oneEmblem;
         }
+        final SpellAbility mainStart = MyrComboAi.startOfMainTaps(player, this::loopApproved);
+        if (mainStart != null) {
+            return mainStart; // (Brett, 2026-12-18) the start of the precombat main phase: Myr tap for mana, a Galvanizer untaps
+        }
         if (skipped != null) {
             //FIXME: this is for failed SA to skip temporarily, don't know why AI computation for mana fails, maybe due to auto mana compute?
             for (SpellAbility sa : skipped) {
