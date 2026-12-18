@@ -617,6 +617,10 @@ public final class MyrPilotAi {
         if (isUnitClone(sa)) {
             return deck; // only the listed targets, chosen by priorityPlay
         }
+        if (deck && sa.usesTargeting() && graveyardToHand(sa) && !sa.getParamOrDefault("ValidTgts", "").contains("Opp")
+                && !returnListPresent(ai)) {
+            return true; // a targeted return effect picks only from the return list (Brett, 2026-12-18)
+        }
         switch (name) {
             case INDUSTRY_CHARM:
                 return deck && sa.isSpell(); // only the two ways of priorityPlay

@@ -26,7 +26,7 @@ public class TbldMyrComboAiTest extends TbldCardTest {
         final Card emrakul = addCardToZone("Emrakul Unfathomable Will", me, ZoneType.Library);
         final Card galvanizer = addCardToZone("Myr Galvanizer", me, ZoneType.Library);
         AssertJUnit.assertEquals(silver, MyrComboAi.pick(me, List.of(silver, emrakul, galvanizer), ZoneType.Hand));
-        AssertJUnit.assertNull(MyrComboAi.pick(me, List.of(silver, emrakul, galvanizer), ZoneType.Battlefield));
+        AssertJUnit.assertEquals(emrakul, MyrComboAi.pick(me, List.of(silver, emrakul, galvanizer), ZoneType.Battlefield)); // Emrakul, to play only, comes first
         // with a mana Myr in hand and no Galvanizer: a Galvanizer
         final Card inHand = hand("Palladium Myr", me);
         AssertJUnit.assertEquals(galvanizer, MyrComboAi.pick(me, List.of(silver, emrakul, galvanizer), ZoneType.Hand));
