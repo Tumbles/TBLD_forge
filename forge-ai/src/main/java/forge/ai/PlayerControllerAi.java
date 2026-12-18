@@ -1154,6 +1154,9 @@ public class PlayerControllerAi extends PlayerController {
             if (last == null) {
                 last = brains.lastUntapBeforeCombat();
             }
+            if (last == null) {
+                last = brains.concourseInsteadOfPassing(); // (Brett, 2026-12-18)
+            }
             if (last != null) {
                 chosen = new java.util.ArrayList<>();
                 chosen.add(last);

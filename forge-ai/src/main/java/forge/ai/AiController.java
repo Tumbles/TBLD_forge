@@ -1020,6 +1020,10 @@ public class AiController {
         return MyrComboAi.nextStep(player, this::loopApproved, true);
     }
 
+    public SpellAbility concourseInsteadOfPassing() {
+        return ConcourseAi.instead(player, this::loopApproved);
+    }
+
     public SpellAbility lastUntapBeforeCombat() {
         return MyrComboAi.lastUntapBeforeCombat(player, this::loopApproved);
     }
@@ -2730,6 +2734,10 @@ public class AiController {
         }
 
         if (chosenSa != null) {
+            final SpellAbility concourse = ConcourseAi.beforePlay(player, chosenSa, this::loopApproved);
+            if (concourse != null) {
+                return concourse; // (Brett, 2026-12-18) Combine Concourse: the draw, or tapping it for mana
+            }
             final SpellAbility spendGuard = MyrComboAi.spendAllGuard(player, chosenSa, this::loopApproved);
             if (spendGuard != null) {
                 return spendGuard; // (Brett, 2026-12-18) tap the other Myr and untap them before spending everything
