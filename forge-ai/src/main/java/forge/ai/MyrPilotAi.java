@@ -1070,32 +1070,35 @@ public final class MyrPilotAi {
         if (named(c, DEPLETED_WEALD)) {
             return 4;
         }
+        if (named(c, ConcourseAi.CONCOURSE)) {
+            return 5; // (Brett, 2026-12-18)
+        }
         if (named(c, MyrComboAi.PROPAGATOR) && !any(hand, x -> named(x, MyrComboAi.PROPAGATOR))
                 && !any(mine, x -> named(x, MyrComboAi.PROPAGATOR)) && !any(hand, x -> isSorceryOf(x, 5))
                 && count(mine, MyrComboAi::isMyr) < 3) {
-            return 5;
-        }
-        if (named(c, SAIL)) {
             return 6;
         }
-        if (isFog(c)) {
+        if (named(c, SAIL)) {
             return 7;
+        }
+        if (isFog(c)) {
+            return 8;
         }
         final CardCollectionView yard = yard(ai);
         if (named(c, ASTRAL_EYE) && any(yard, MyrComboAi::isMyr)) {
-            return 8;
+            return 9;
         }
         if (MyrComboAi.isMyr(c) && any(yard, x -> named(x, ASTRAL_EYE))) {
-            return 8;
+            return 9;
         }
         if (named(c, RECOLLECTION)) {
-            return 9;
+            return 10;
         }
         // last: a card that puts cards into the hand, while Sail into the West is the only nonland card in the hand
         // (Brett, 2026-12-17)
         final CardCollection nonlands = CardLists.filter(hand, x -> !x.isLand());
         if (nonlands.size() == 1 && named(nonlands.getFirst(), SAIL) && putsCardsInHand(c)) {
-            return 10;
+            return 11;
         }
         return Integer.MAX_VALUE;
     }
@@ -1134,7 +1137,41 @@ public final class MyrPilotAi {
 
     private static boolean returnsCards(final SpellAbility sa) {
         final String name = nameOf(sa);
-        return HARDY_RENEWAL.equals(name) || SAIL.equals(name) || RECOLLECTION.equals(name);
+        return HARDY_RENEWAL.equals(name) || SAIL.equals(name) || RECOLLECTION.equals(name) || graveyardToHand(sa);
+    }
+
+    /** A zone change from the graveyard to the hand (a card put on top of the library counts as one to the hand). */
+    private static boolean graveyardToHand(final SpellAbility sa) {
+        if (sa == null || sa.getApi() != ApiType.ChangeZone) {
+            return false;
+        }
+        final String origin = sa.getParamOrDefault("Origin", "");
+        final String dest = sa.getParamOrDefault("Destination", "");
+        return origin.contains("Graveyard") && !origin.contains("Library")
+                && MyrComboAi.ruleZone(sa, ZoneType.smartValueOf(dest.split(",")[0].trim())) == ZoneType.Hand;
+    }
+
+    /**
+     * The card in the graveyard that leads the return list (Brett, 2026-12-18: the list applies whenever a Myr
+     * decklist's player chooses a card from the graveyard to put into the hand), or null when none of {@code options}
+     * is on it.
+     */
+    public static Card graveyardCard(final Player ai, final Iterable<Card> options, final ZoneType destination) {
+        if (destination != ZoneType.Hand || !isAi(ai) || !myrDecklist(ai) || options == null) {
+            return null;
+        }
+        Card best = null;
+        int bestRank = Integer.MAX_VALUE;
+        for (final Card c : options) {
+            if (c != null && c.isInZone(ZoneType.Graveyard) && ai.equals(c.getOwner())) {
+                final int rank = returnRank(ai, c);
+                if (rank < bestRank) {
+                    best = c;
+                    bestRank = rank;
+                }
+            }
+        }
+        return bestRank == Integer.MAX_VALUE ? null : best;
     }
 
     /** The card Hardy Renewal or Unbidden Recollection targets next among {@code options}, or null. */

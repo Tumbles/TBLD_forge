@@ -4153,6 +4153,11 @@ public class AiController {
         }
         if (decider == player) {
             // TBLD (Brett, 2026-12-16): the Myr combo deck's choices from the library or graveyard
+            final Card back = origin.contains(ZoneType.Graveyard) && !origin.contains(ZoneType.Library)
+                    ? MyrPilotAi.graveyardCard(player, fetchList, MyrComboAi.ruleZone(sa, destination)) : null;
+            if (back != null) {
+                return back; // (Brett, 2026-12-18) the graveyard-to-hand list
+            }
             final Card myr = MyrComboAi.pick(player, fetchList, MyrComboAi.ruleZone(sa, destination));
             if (myr != null) {
                 return myr;

@@ -400,6 +400,21 @@ public class PlayerControllerAi extends PlayerController {
         if (returned != null) {
             return returned;
         }
+        if (max >= 1 && sa != null && "Graveyard".equals(sa.getParam("Origin"))) {
+            final CardCollection back = new CardCollection();
+            final CardCollection left = new CardCollection(sourceList);
+            while (back.size() < max) {
+                final Card next = MyrPilotAi.graveyardCard(player, left, myrDestination(sa));
+                if (next == null) {
+                    break;
+                }
+                back.add(next);
+                left.remove(next);
+            }
+            if (!back.isEmpty()) {
+                return back; // (Brett, 2026-12-18) the graveyard-to-hand list
+            }
+        }
         final CardCollectionView chosen = brains.chooseCardsForEffect(sourceList, sa, min, max, isOptional, params);
         // TBLD (Brett, 2026-12-16): the Myr combo deck takes the card its rules ask for (MyrComboAi)
         final Card myr = max >= 1 ? MyrComboAi.pick(player, sourceList, myrDestination(sa)) : null;
