@@ -643,12 +643,11 @@ public final class MyrComboAi {
         return null;
     }
 
-    private static final java.util.Map<Player, Object[]> GUARD_USED = new java.util.WeakHashMap<>();
-
     /**
      * (Brett, 2026-12-18) With an untapped Galvanizer that can untap, and other Myr that tap for two mana or more
      * together (tapped or not, but not summoning sick), a play that would cost all of the AI's available mana is
-     * preceded by tapping those Myr for mana and a Galvanizer's untap, once per Galvanizer each phase.
+     * preceded by tapping those Myr for mana and a Galvanizer's untap, as often as it applies: each round nets at least
+     * one mana more than the {1} it costs, so it ends.
      */
     public static SpellAbility spendAllGuard(final Player ai, final SpellAbility chosen, final Predicate<SpellAbility> approve) {
         if (!isAi(ai) || chosen == null || chosen.isManaAbility() || chosen.getHostCard() == null
@@ -660,7 +659,6 @@ public final class MyrComboAi {
             return null; // the Myr's own abilities (untap, copy, ...) are the loop itself
         }
         final int cost = chosen.getPayCosts().getTotalMana().getCMC();
-        final PhaseHandler ph = ai.getGame().getPhaseHandler();
         if (cost <= 0 || cost < ComputerUtilMana.getAvailableManaEstimate(ai) + ai.getManaPool().totalMana()) {
             return null;
         }
@@ -672,21 +670,14 @@ public final class MyrComboAi {
         if (capacity < 2) {
             return null;
         }
-        Object[] st = GUARD_USED.get(ai);
-        if (st == null || (Integer) st[0] != ph.getTurn() || st[1] != ph.getRealPhase()) {
-            st = new Object[] {ph.getTurn(), ph.getRealPhase(), new java.util.HashSet<Integer>()};
-            GUARD_USED.put(ai, st);
-        }
-        @SuppressWarnings("unchecked")
-        final java.util.Set<Integer> used = (java.util.Set<Integer>) st[2];
         Card galvanizer = null;
         SpellAbility untap = null;
         for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
-            if (named(c, GALVANIZER) && c.isCreature() && !c.isSick() && !c.isTapped() && !used.contains(c.getId())) {
+            if (named(c, GALVANIZER) && c.isCreature() && !c.isSick() && !c.isTapped()) {
                 final SpellAbility sa = ability(c, ApiType.UntapAll);
                 if (sa != null) {
                     sa.setActivatingPlayer(ai);
-                    if (approve.test(sa)) {
+                    if (!RunawayLoop.exceeded(sa, SAFETY_LIMIT) && approve.test(sa)) {
                         galvanizer = c;
                         untap = sa;
                         break;
@@ -705,7 +696,6 @@ public final class MyrComboAi {
                 }
             }
         }
-        used.add(galvanizer.getId());
         return untap;
     }
 
