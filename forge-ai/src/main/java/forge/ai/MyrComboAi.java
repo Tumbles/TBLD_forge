@@ -746,9 +746,12 @@ public final class MyrComboAi {
         }
         st[1] = 1;
         for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
-            if (c.isCreature() && isMyr(c) && !named(c, GALVANIZER) && !c.isTapped()) {
-                return null; // a non-Galvanizer Myr that did not tap: nothing to untap
+            if (c.isCreature() && isMyr(c) && !named(c, GALVANIZER) && !named(c, "Myr Dabblers") && !c.isTapped()) {
+                return null; // an untapped non-Galvanizer Myr (Myr Dabblers do not count, Brett 2026-12-18): nothing to untap
             }
+        }
+        if (ai.getManaPool().totalMana() < 2) {
+            return null; // the untap needs at least two floating mana (Brett, 2026-12-18)
         }
         for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
             if (named(c, GALVANIZER) && c.isCreature() && !c.isSick() && !c.isTapped()) {
@@ -756,7 +759,6 @@ public final class MyrComboAi {
                 if (untap != null) {
                     untap.setActivatingPlayer(ai);
                     if (!RunawayLoop.exceeded(untap, SAFETY_LIMIT) && approve.test(untap)) {
-                        preUsed(ai).add(c.getId());
                         return untap;
                     }
                 }
