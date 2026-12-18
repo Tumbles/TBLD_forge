@@ -301,74 +301,59 @@ public final class MyrPilotAi {
         return c != null && c.getName().startsWith("Emrakul");
     }
 
+    /** A sorcery card with the flash supertype (TumbledMTG has no flash keyword). */
+    static boolean isFlashSorcery(final Card c) {
+        return c.isSorcery() && c.getType().hasSupertype(forge.card.CardType.Supertype.Flash);
+    }
+
+    /** A flash sorcery card with mana value 1 or 2 in the hand (Brett, 2026-12-18). */
+    static boolean scepterAllowed(final Player ai) {
+        return any(hand(ai), c -> isFlashSorcery(c) && c.getCMC() >= 1 && c.getCMC() <= 2);
+    }
+
+    /** No Isochron Scepter is cast without a flash sorcery card of mana value 1 or 2 in hand (Brett, 2026-12-18), for every deck. */
+    public static boolean scepterRuleForbids(final Player ai, final SpellAbility sa) {
+        return sa != null && sa.isSpell() && isAi(ai) && named(sa.getHostCard(), SCEPTER) && !scepterAllowed(ai);
+    }
+
     /**
-     * With a Myr in the graveyard, the hand or on the battlefield, a choice of a card from the library or graveyard for the
-     * hand or the top of the library leaves out the lands unless one of Brett's exceptions holds (2026-12-16); with
-     * nothing but lands to choose from, they all stay.
+     * The options for a card put onto the battlefield without the ones the rules rule out (Brett, 2026-12-18): an Isochron
+     * Scepter without a flash sorcery card of mana value 1 or 2 in hand (every deck); with a Myr decklist, no sorcery, and no
+     * land unless nothing else is left. Without any rule-out left to choose from, all stay.
      */
-    public static CardCollection landFilter(final Player ai, final Iterable<Card> options) {
+    public static CardCollection optionFilter(final Player ai, final Iterable<Card> options, final ZoneType destination) {
         final CardCollection all = new CardCollection();
         if (options != null) {
             for (final Card c : options) {
                 all.add(c);
             }
         }
-        if (!isAi(ai) || all.isEmpty() || !myrInHandYardOrPlay(ai)) {
+        if (!isAi(ai) || all.isEmpty() || destination != ZoneType.Battlefield) {
             return all;
         }
-        boolean anyLand = false;
-        boolean anyOther = false;
+        final boolean scepterOk = scepterAllowed(ai);
+        final boolean deck = myrDecklist(ai);
+        boolean fromLibraryOrYard = true;
         for (final Card c : all) {
-            if (!c.isInZone(ZoneType.Library) && !c.isInZone(ZoneType.Graveyard)) {
-                return all;
-            }
-            anyLand |= c.isLand();
-            anyOther |= !c.isLand();
+            fromLibraryOrYard &= c.isInZone(ZoneType.Library) || c.isInZone(ZoneType.Graveyard);
         }
-        if (!anyLand || !anyOther) {
-            return all;
-        }
-        final CardCollectionView hand = hand(ai);
-        final CardCollectionView play = play(ai);
-        final int blue = count(play, c -> makesMana(c, "U")) + count(hand, c -> c.isLand() && makesMana(c, "U"));
-        final int green = count(play, c -> makesMana(c, "G")) + count(hand, c -> c.isLand() && makesMana(c, "G"));
-        final int lands = count(play, Card::isLand) + count(hand, Card::isLand);
-        final boolean manaMyr = any(hand, MyrComboAi::isManaMyr) || any(play, MyrComboAi::isManaMyr);
-        final boolean blueCard = any(hand, c -> c.getColor().hasBlue()); // the blue and green exceptions also need a card of the color in hand
-        final boolean greenCard = any(hand, c -> c.getColor().hasGreen());
         final CardCollection keep = new CardCollection();
         for (final Card c : all) {
-            if (!c.isLand()) {
-                keep.add(c);
+            if (named(c, SCEPTER) && !scepterOk || deck && fromLibraryOrYard && c.isSorcery()) {
                 continue;
             }
-            final boolean fetch = isFetchland(c);
-            if (blueCard && blue < 2 && (makesMana(c, "U") || fetch) || greenCard && green < 2 && (makesMana(c, "G") || fetch)
-                    || !manaMyr && lands < 5 || lands < 4) {
-                keep.add(c);
+            keep.add(c);
+        }
+        if (keep.isEmpty()) {
+            return all;
+        }
+        if (deck && fromLibraryOrYard) {
+            final CardCollection nonlands = CardLists.filter(keep, c -> !c.isLand());
+            if (!nonlands.isEmpty()) {
+                return nonlands;
             }
         }
-        return keep.isEmpty() ? all : keep;
-    }
-
-    private static boolean makesMana(final Card c, final String color) {
-        for (final SpellAbility m : c.getManaAbilities()) {
-            if (m.canProduce(color)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /** A land with an ability that puts a land from the library onto the battlefield (Clockwork Portal included). */
-    private static boolean isFetchland(final Card c) {
-        for (final SpellAbility a : c.getSpellAbilities()) {
-            if (a.isActivatedAbility() && a.getApi() == ApiType.ChangeZone && !a.isManaAbility()
-                    && "Library".equals(a.getParam("Origin")) && "Battlefield".equals(a.getParam("Destination"))) {
-                return true;
-            }
-        }
-        return false;
+        return keep;
     }
 
     /** The end step of the opponent whose turn comes just before this player's ("the opponent to their right"). */
@@ -571,6 +556,9 @@ public final class MyrPilotAi {
         }
         if (tokenRuleForbids(ai, sa)) {
             return true; // the one token rule (Brett, 2026-12-18)
+        }
+        if (scepterRuleForbids(ai, sa)) {
+            return true; // no Isochron Scepter without a flash sorcery of mana value 1 or 2 in hand (Brett, 2026-12-18)
         }
         if (isAi(ai) && MyrComboAi.tapLockForbids(ai, sa)) {
             return true; // the untap before combat was the last: no Myr taps until the phase changes

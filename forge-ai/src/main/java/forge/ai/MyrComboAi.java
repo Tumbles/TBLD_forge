@@ -13,7 +13,6 @@ import forge.game.card.Card;
 import forge.game.card.CardCollection;
 import forge.game.phase.PhaseHandler;
 import forge.game.phase.PhaseType;
-import forge.game.keyword.Keyword;
 import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
 import forge.game.zone.ZoneType;
@@ -125,7 +124,7 @@ public final class MyrComboAi {
             return null; // the list is for a Myr decklist (Brett, 2026-12-18)
         }
         final CardCollection candidates = new CardCollection();
-        for (final Card c : options) {
+        for (final Card c : MyrPilotAi.optionFilter(ai, options, destination)) {
             if (c != null && (c.isInZone(ZoneType.Library) || c.isInZone(ZoneType.Graveyard))) {
                 candidates.add(c);
             }
@@ -162,18 +161,19 @@ public final class MyrComboAi {
                 }
             }
         }
-        // 3. no mana Myr: one
+        // 3. an Isochron Scepter, with a flash sorcery card of mana value 2 or less in hand, while none is in hand or in play
+        if (countInHandOrPlay(ai, c -> named(c, MyrPilotAi.SCEPTER)) == 0
+                && any(ai.getCardsIn(ZoneType.Hand), c -> MyrPilotAi.isFlashSorcery(c) && c.getCMC() <= 2)) {
+            final Card scepter = best(candidates, c -> named(c, MyrPilotAi.SCEPTER));
+            if (scepter != null) {
+                return scepter;
+            }
+        }
+        // 4. no mana Myr: one
         if (!hasManaMyr) {
             final Card myr = best(candidates, MyrComboAi::isManaMyr);
             if (myr != null) {
                 return toHand || !highOther(candidates, MyrComboAi::isManaMyr) ? myr : null;
-            }
-        }
-        // 4. an Isochron Scepter, with a flash sorcery of mana value 2 or less in hand
-        if (toHand && any(ai.getCardsIn(ZoneType.Hand), c -> c.isSorcery() && c.hasKeyword(Keyword.FLASH) && c.getCMC() <= 2)) {
-            final Card scepter = best(candidates, c -> named(c, MyrPilotAi.SCEPTER));
-            if (scepter != null) {
-                return scepter;
             }
         }
         // 5. a mana Myr and at most one Galvanizer: a Galvanizer
@@ -183,9 +183,6 @@ public final class MyrComboAi {
                     || countInPlay(ai, c -> named(c, GALVANIZER)) == 1)) {
                 return galvanizer;
             }
-        }
-        if (!toHand) {
-            return null;
         }
         // 6. Emrakul Unfathomable Will
         if (hasManaMyr && countInHandOrPlay(ai, c -> named(c, EMRAKUL)) == 0) {

@@ -390,10 +390,10 @@ public class PlayerControllerAi extends PlayerController {
     }
 
     private CardCollectionView chooseCardsForEffectRaw(CardCollectionView sourceList, SpellAbility sa, String title, int min, int max, boolean isOptional, Map<String, Object> params) {
-        if (myrDestination(sa) == ZoneType.Hand && sourceList != null && sourceList.size() > min) {
-            final CardCollection spared = MyrPilotAi.landFilter(player, sourceList);
-            if (spared.size() >= Math.max(1, min) && spared.size() < sourceList.size()) {
-                sourceList = spared; // the lands the Myr rules leave out are not offered
+        if (myrDestination(sa) == ZoneType.Battlefield && sourceList != null && sourceList.size() > min) {
+            final CardCollection allowed = MyrPilotAi.optionFilter(player, sourceList, ZoneType.Battlefield);
+            if (allowed.size() >= Math.max(1, min) && allowed.size() < sourceList.size()) {
+                sourceList = allowed; // what the rules rule out onto the battlefield is not offered
             }
         }
         final CardCollectionView returned = MyrPilotAi.returnChoices(player, sa, sourceList, max); // Sail into the West
@@ -501,9 +501,9 @@ public class PlayerControllerAi extends PlayerController {
         return chosen;
     }
 
-    /** The choices for the hand or top of the library without the lands the Myr rules leave out (see MyrPilotAi.landFilter). */
+    /** The choices for the battlefield without what the rules rule out (see MyrPilotAi.optionFilter). */
     private <T extends GameEntity> FCollectionView<T> withoutSparedLands(final FCollectionView<T> list, final SpellAbility sa) {
-        if (myrDestination(sa) != ZoneType.Hand || list == null) {
+        if (myrDestination(sa) != ZoneType.Battlefield || list == null) {
             return list;
         }
         final List<Card> cards = new ArrayList<>();
@@ -513,7 +513,7 @@ public class PlayerControllerAi extends PlayerController {
             }
             cards.add(c);
         }
-        final CardCollection keep = MyrPilotAi.landFilter(player, cards);
+        final CardCollection keep = MyrPilotAi.optionFilter(player, cards, ZoneType.Battlefield);
         if (keep.size() == cards.size()) {
             return list;
         }
@@ -541,11 +541,7 @@ public class PlayerControllerAi extends PlayerController {
                     two.add(c);
                 }
             }
-            final CardCollection spared = two.size() == 2 ? MyrPilotAi.landFilter(player, two) : null;
-            Card keep = spared != null && spared.size() == 1 ? spared.get(0) : null; // a land is exiled, the other card stays
-            if (keep == null && two.size() == 2) {
-                keep = MyrComboAi.pick(player, two, ZoneType.Hand);
-            }
+            final Card keep = two.size() == 2 ? MyrComboAi.pick(player, two, ZoneType.Hand) : null;
             if (keep != null) {
                 @SuppressWarnings("unchecked") final T exiled = (T) (keep == two.get(0) ? two.get(1) : two.get(0));
                 return exiled;

@@ -1031,7 +1031,7 @@ public class AiController {
     private boolean loopApproved(final SpellAbility sa) {
         try {
             sa.setActivatingPlayer(player);
-            return !hasFailedToCast(sa) && !MyrPilotAi.tokenRuleForbids(player, sa) && sa.canPlay() && ComputerUtilCost.canPayCost(sa, player, false)
+            return !hasFailedToCast(sa) && !MyrPilotAi.tokenRuleForbids(player, sa) && !MyrPilotAi.scepterRuleForbids(player, sa) && sa.canPlay() && ComputerUtilCost.canPayCost(sa, player, false)
                     && game.getStack().hasLegalTargeting(sa);
         } catch (final RuntimeException e) {
             return false;
@@ -4140,9 +4140,9 @@ public class AiController {
         }
 
         if (decider == player) {
-            final CardCollection sparedLands = MyrPilotAi.landFilter(player, fetchList);
-            if (sparedLands.size() < fetchList.size() && !sparedLands.isEmpty() && ZoneType.Hand == MyrComboAi.ruleZone(sa, destination)) {
-                fetchList = sparedLands; // (Brett, 2026-12-16) no lands unless the exceptions apply
+            final CardCollection allowed = MyrPilotAi.optionFilter(player, fetchList, MyrComboAi.ruleZone(sa, destination));
+            if (allowed.size() < fetchList.size() && !allowed.isEmpty()) {
+                fetchList = allowed; // (Brett, 2026-12-18) nothing the rules rule out onto the battlefield
             }
         }
         if (decider == player) {
