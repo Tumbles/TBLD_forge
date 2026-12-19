@@ -58,6 +58,7 @@ public final class MyrPilotAi {
     static final String CRYPTIC_LICH = "Cryptic Lich";
     static final String BURIED_RUIN = "Buried Ruin";
     static final String BESTIAL_UPRISING = "Bestial Uprising";
+    static final String REPULSION_WAVE = "Repulsion Wave";
     static final String DEPLETED_WEALD = "Depleted Weald";
     static final String HARDY_RENEWAL = "Hardy Renewal";
     static final String SAIL = "Sail into the West";
@@ -341,6 +342,48 @@ public final class MyrPilotAi {
         return isAi(ai) && isScepterImprint(sa) && !any(hand(ai), MyrPilotAi::imprintable);
     }
 
+    /**
+     * The foretell rules (Brett, 2026-12-19). Every deck: a card is only foretold with an empty stack, and Repulsion Wave is
+     * never foretold with exactly four mana available. A Myr decklist in the exception to never foretelling Bestial Uprising
+     * (see {@link #bestialForetellException}) can't cast it from the hand.
+     */
+    public static boolean foretellRuleForbids(final Player ai, final SpellAbility sa) {
+        if (sa == null || sa.getHostCard() == null || !isAi(ai)) {
+            return false;
+        }
+        if (sa.isForetelling()) {
+            if (!ai.getGame().getStack().isEmpty()) {
+                return true;
+            }
+            if (named(sa.getHostCard(), REPULSION_WAVE)) {
+                try {
+                    return ComputerUtilMana.getAvailableManaEstimate(ai) + ai.getManaPool().totalMana() == 4;
+                } catch (final RuntimeException e) {
+                    return false;
+                }
+            }
+            return false;
+        }
+        return sa.isSpell() && named(sa.getHostCard(), BESTIAL_UPRISING) && !bestialFromExile(sa) && myrDecklist(ai)
+                && bestialForetellException(ai);
+    }
+
+    /**
+     * Fewer than three creatures in play, no Myr card in the hand, and permanents that make at least seven mana together with
+     * all of them untapped (each counted once, for the most mana one tap of it makes): Bestial Uprising may be foretold, with
+     * a Myr decklist (Brett, 2026-12-19).
+     */
+    static boolean bestialForetellException(final Player ai) {
+        if (ai.getCreaturesInPlay().size() >= 3 || any(hand(ai), MyrComboAi::isMyr)) {
+            return false;
+        }
+        int mana = 0;
+        for (final Card c : play(ai)) {
+            mana += mostManaFromTap(ai, c);
+        }
+        return mana >= 7;
+    }
+
     /** No Isochron Scepter is cast without a flash sorcery card of mana value 2 or less in hand (Brett, 2026-12-18), for every deck. */
     public static boolean scepterRuleForbids(final Player ai, final SpellAbility sa) {
         return sa != null && sa.isSpell() && isAi(ai) && named(sa.getHostCard(), SCEPTER) && !scepterAllowed(ai);
@@ -590,6 +633,9 @@ public final class MyrPilotAi {
         if (scepterRuleForbids(ai, sa)) {
             return true; // no Isochron Scepter without a flash sorcery of mana value 2 or less in hand (Brett, 2026-12-18)
         }
+        if (foretellRuleForbids(ai, sa)) {
+            return true; // the foretell rules (Brett, 2026-12-19)
+        }
         if (isAi(ai) && MyrComboAi.tapLockForbids(ai, sa)) {
             return true; // the untap before combat was the last: no Myr taps until the phase changes
         }
@@ -613,7 +659,7 @@ public final class MyrPilotAi {
             return !inRightOpponentsEndStep(ai); // the Galvanizer loop plays its copies itself
         }
         if (deck && sa.isForetelling()) {
-            return BESTIAL_UPRISING.equals(name);
+            return BESTIAL_UPRISING.equals(name) && !bestialForetellException(ai);
         }
         if (BESTIAL_UPRISING.equals(name) && sa.isSpell() && smallLibrary(ai)) {
             return wolvesAtLimit(ai); // the Wolves, whatever else the Myr rules say, unless there are enough of them

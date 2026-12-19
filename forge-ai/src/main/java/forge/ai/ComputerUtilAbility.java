@@ -764,6 +764,10 @@ public class ComputerUtilAbility {
                 p += 9;
             }
 
+            if (sa.isForetelling() && MyrPilotAi.isAi(ai)) {
+                p -= 100; // (Brett, 2026-12-19) foretelling comes after everything else
+            }
+
             if ((sa.isPlotting() || sa.isForetelling() || sa.isKeyword(Keyword.SUSPEND)) && ai.getTurn() > 10) {
                 // less time in late game, prefer something that affects board right away
                 p -= 1;
