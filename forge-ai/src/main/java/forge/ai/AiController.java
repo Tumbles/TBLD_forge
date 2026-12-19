@@ -2377,6 +2377,10 @@ public class AiController {
         if (oneEmblem != null) {
             return oneEmblem;
         }
+        final SpellAbility scepterCounter = ScepterAi.counter(player, this::loopApproved);
+        if (scepterCounter != null) {
+            return scepterCounter; // (Brett, 2026-12-19) an Isochron Scepter holding a counterspell
+        }
         final SpellAbility mainStart = MyrComboAi.startOfMainTaps(player, this::loopApproved);
         if (mainStart != null) {
             return mainStart; // (Brett, 2026-12-18) the start of the precombat main phase: Myr tap for mana, a Galvanizer untaps

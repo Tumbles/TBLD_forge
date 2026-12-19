@@ -79,6 +79,9 @@ public class CounterAi extends SpellAbilityAi {
                 return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi); // a pump on a creature that is out of the fight: a bluff
             }
 
+            if (ScepterAi.neverCounter(topSA)) {
+                return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi); // (Brett, 2026-12-19) never countered
+            }
             sa.resetTargets();
             if (sa.canTargetSpellAbility(topSA)) {
                 sa.getTargets().add(topSA);
@@ -148,7 +151,6 @@ public class CounterAi extends SpellAbilityAi {
         }
 
         // Specific constraints for the AI to use/not use counterspells against specific groups of spells
-        boolean ctrCmc0ManaPerms = AiProfileUtil.getBoolProperty(ai, AiProps.ALWAYS_COUNTER_CMC_0_MANA_MAKING_PERMS);
         boolean ctrDamageSpells = AiProfileUtil.getBoolProperty(ai, AiProps.ALWAYS_COUNTER_DAMAGE_SPELLS);
         boolean ctrRemovalSpells = AiProfileUtil.getBoolProperty(ai, AiProps.ALWAYS_COUNTER_REMOVAL_SPELLS);
         boolean ctrPumpSpells = AiProfileUtil.getBoolProperty(ai, AiProps.ALWAYS_COUNTER_PUMP_SPELLS);
@@ -160,7 +162,9 @@ public class CounterAi extends SpellAbilityAi {
         String ctrNamed = AiProfileUtil.getProperty(ai, AiProps.ALWAYS_COUNTER_SPELLS_FROM_NAMED_CARDS);
         boolean dontCounter = false;
 
-        if (tgtCMC == 1 && !MyRandom.percentTrue(ctrChanceCMC1)) {
+        if (tgtCMC == 0 && !MyRandom.percentTrue(10)) {
+            dontCounter = true; // (Brett, 2026-12-19) a mana value 0 spell is countered 10% of the time
+        } else if (tgtCMC == 1 && !MyRandom.percentTrue(ctrChanceCMC1)) {
             dontCounter = true;
         } else if (tgtCMC == 2 && !MyRandom.percentTrue(ctrChanceCMC2)) {
             dontCounter = true;
@@ -173,8 +177,7 @@ public class CounterAi extends SpellAbilityAi {
         if (tgtSA != null && tgtCMC < AiProfileUtil.getIntProperty(ai, AiProps.MIN_SPELL_CMC_TO_COUNTER)) {
             dontCounter = true;
             Card tgtSource = tgtSA.getHostCard();
-            if ((tgtSource != null && tgtCMC == 0 && tgtSource.isPermanent() && !tgtSource.getManaAbilities().isEmpty() && ctrCmc0ManaPerms)
-                    || (tgtSA.getApi() == ApiType.DealDamage || tgtSA.getApi() == ApiType.LoseLife || tgtSA.getApi() == ApiType.DamageAll && ctrDamageSpells)
+            if ((tgtSA.getApi() == ApiType.DealDamage || tgtSA.getApi() == ApiType.LoseLife || tgtSA.getApi() == ApiType.DamageAll && ctrDamageSpells)
                     || (tgtSA.getApi() == ApiType.Counter && ctrOtherCounters)
                     || ((tgtSA.getApi() == ApiType.Pump || tgtSA.getApi() == ApiType.PumpAll) && ctrPumpSpells)
                     || (tgtSA.getApi() == ApiType.Attach && ctrAuraSpells)
@@ -218,6 +221,10 @@ public class CounterAi extends SpellAbilityAi {
             if ("NullBrooch".equals(sa.getParam("AILogic"))) {
                 dontCounter = false;
             }
+        }
+
+        if (ScepterAi.viaScepter(ai, sa)) {
+            dontCounter = tgtCMC < 1; // (Brett, 2026-12-19) the Scepter always counters a spell of mana value 1 or more
         }
 
         if (dontCounter) {
