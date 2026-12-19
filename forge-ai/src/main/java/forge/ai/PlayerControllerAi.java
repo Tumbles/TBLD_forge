@@ -644,6 +644,9 @@ public class PlayerControllerAi extends PlayerController {
     public boolean confirmTrigger(WrappedAbility wrapper) {
         final SpellAbility sa = wrapper.getWrappedAbility();
         //final Trigger regtrig = wrapper.getTrigger();
+        if (MyrPilotAi.declinesImprint(player, sa)) {
+            return false; // (Brett, 2026-12-19) no imprint of a card with X in its cost
+        }
         if (wrapper.isMandatory() || MyrPilotAi.imprintsCharm(player, sa) || MyrPilotAi.acceptsSpirited(player, sa)
                 || MyrPilotAi.acceptsLichExploit(player, sa)) {
             return true;

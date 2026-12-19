@@ -306,9 +306,34 @@ public final class MyrPilotAi {
         return c.isSorcery() && c.getType().hasSupertype(forge.card.CardType.Supertype.Flash);
     }
 
-    /** A flash sorcery card with mana value 1 or 2 in the hand (Brett, 2026-12-18). */
+    /** A card with X in its mana cost. */
+    static boolean hasX(final Card c) {
+        return c.getManaCost() != null && c.getManaCost().countX() > 0;
+    }
+
+    /** A flash sorcery card with mana value 1 or 2 and no X in its cost in the hand (Brett, 2026-12-18 and 12-19). */
     static boolean scepterAllowed(final Player ai) {
-        return any(hand(ai), c -> isFlashSorcery(c) && c.getCMC() >= 1 && c.getCMC() <= 2);
+        return any(hand(ai), c -> isFlashSorcery(c) && c.getCMC() >= 1 && c.getCMC() <= 2 && !hasX(c));
+    }
+
+    private static boolean isScepterImprint(final SpellAbility sa) {
+        return sa != null && named(sa.getHostCard(), SCEPTER) && sa.getApi() == ApiType.ChangeZone;
+    }
+
+    /** Isochron Scepter never imprints a card with X in its cost (Brett, 2026-12-19): the cards it may choose from. */
+    public static CardCollection imprintOptions(final SpellAbility sa, final Iterable<Card> options) {
+        final CardCollection out = new CardCollection();
+        for (final Card c : options) {
+            if (!isScepterImprint(sa) || !hasX(c)) {
+                out.add(c);
+            }
+        }
+        return out;
+    }
+
+    /** The Scepter's imprint is declined while no flash sorcery card of mana value 2 or less without X in its cost is in hand. */
+    public static boolean declinesImprint(final Player ai, final SpellAbility sa) {
+        return isAi(ai) && isScepterImprint(sa) && !any(hand(ai), c -> isFlashSorcery(c) && c.getCMC() <= 2 && !hasX(c));
     }
 
     /** No Isochron Scepter is cast without a flash sorcery card of mana value 1 or 2 in hand (Brett, 2026-12-18), for every deck. */

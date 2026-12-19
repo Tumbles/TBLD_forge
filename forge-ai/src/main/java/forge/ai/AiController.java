@@ -4144,6 +4144,13 @@ public class AiController {
         }
 
         if (decider == player) {
+            final CardCollection noX = MyrPilotAi.imprintOptions(sa, fetchList);
+            if (noX.isEmpty()) {
+                return null; // (Brett, 2026-12-19) the Scepter never imprints a card with X in its cost
+            }
+            fetchList = noX;
+        }
+        if (decider == player) {
             final CardCollection allowed = MyrPilotAi.optionFilter(player, fetchList, MyrComboAi.ruleZone(sa, destination));
             if (allowed.size() < fetchList.size() && !allowed.isEmpty()) {
                 fetchList = allowed; // (Brett, 2026-12-18) nothing the rules rule out onto the battlefield
