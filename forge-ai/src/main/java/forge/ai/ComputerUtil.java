@@ -1654,7 +1654,7 @@ public class ComputerUtil {
                 continue;
             }
             for (final SpellAbility sa : c.getSpellAbilities()) {
-                if (sa.getApi() != ApiType.Fog) {
+                if (!forge.ai.ability.FogAi.isFogLike(sa)) {
                     continue;
                 }
 

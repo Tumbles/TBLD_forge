@@ -374,6 +374,9 @@ public final class MyrPilotAi {
      * a Myr decklist (Brett, 2026-12-19).
      */
     static boolean bestialForetellException(final Player ai) {
+        if (smallLibrary(ai)) {
+            return false; // the small library Wolf rule overrides it (Brett, 2026-12-19)
+        }
         if (ai.getCreaturesInPlay().size() >= 3 || any(hand(ai), MyrComboAi::isMyr)) {
             return false;
         }
@@ -507,7 +510,7 @@ public final class MyrPilotAi {
     }
 
     private static boolean isFog(final Card c) {
-        return cardHasApi(c, ApiType.Fog);
+        return cardHasApi(c, ApiType.Fog) || named(c, REPULSION_WAVE); // Repulsion Wave is a fog effect (Brett, 2026-12-19)
     }
 
     // ------------------------------------------------------------------ the stack
@@ -1864,7 +1867,7 @@ public final class MyrPilotAi {
         return false;
     }
 
-    private static int mostManaFromTap(final Player ai, final Card c) {
+    public static int mostManaFromTap(final Player ai, final Card c) {
         int most = 0;
         for (final SpellAbility m : c.getManaAbilities()) {
             if (m.getPayCosts() != null && m.getPayCosts().hasTapCost()) {

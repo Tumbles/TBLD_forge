@@ -16,6 +16,31 @@ import forge.game.zone.ZoneType;
 import java.util.List;
 
 public class FogAi extends SpellAbilityAi {
+    static final String REPULSION_WAVE = "Repulsion Wave";
+
+    /** Repulsion Wave is treated as a fog effect (Brett, 2026-12-19). */
+    public static boolean isRepulsionWave(final SpellAbility sa) {
+        return sa != null && sa.isSpell() && sa.getHostCard() != null && REPULSION_WAVE.equals(sa.getHostCard().getName());
+    }
+
+    public static boolean isFogLike(final SpellAbility sa) {
+        return sa != null && (ApiType.Fog.equals(sa.getApi()) || isRepulsionWave(sa));
+    }
+
+    /**
+     * The opponents control at least three creatures with power 1 or greater, not counting creatures that can tap for an
+     * amount of mana equal to or greater than their power (Brett, 2026-12-19).
+     */
+    public static boolean repulsionThreat(final Player ai) {
+        int n = 0;
+        for (final Card c : ai.getOpponents().getCreaturesInPlay()) {
+            final int power = c.getNetPower();
+            if (power >= 1 && MyrPilotAi.mostManaFromTap(c.getController(), c) < power) {
+                n++;
+            }
+        }
+        return n >= 3;
+    }
 
     /* (non-Javadoc)
      * @see forge.card.abilityfactory.SpellAiLogic#canPlayAI(forge.game.player.Player, java.util.Map, forge.card.spellability.SpellAbility)
@@ -104,7 +129,7 @@ public class FogAi extends SpellAbilityAi {
         if ((game.getPhaseHandler().isPlayerTurn(sa.getActivatingPlayer())
                 || (game.getPhaseHandler().getPhase().isBefore(PhaseType.COMBAT_DECLARE_BLOCKERS)))
                 && AiCardMemory.isMemorySetEmpty(ai, AiCardMemory.MemorySet.CHOSEN_FOG_EFFECT)
-                && ComputerUtil.aiLifeInDanger(ai, false, 0)) {
+                && (ComputerUtil.aiLifeInDanger(ai, false, 0) || isRepulsionWave(sa) && repulsionThreat(ai))) {
             boolean reserved = ((PlayerControllerAi) ai.getController()).getAi().reserveManaSources(sa, PhaseType.COMBAT_DECLARE_BLOCKERS, true);
             if (reserved) {
                 AiCardMemory.rememberCard(ai, hostCard, AiCardMemory.MemorySet.CHOSEN_FOG_EFFECT);
@@ -117,7 +142,7 @@ public class FogAi extends SpellAbilityAi {
         int fogs = 0;
         for (Card c : ai.getCardsActivatableInExternalZones(false)) {
             for (SpellAbility ability : c.getSpellAbilities()) {
-                if (ApiType.Fog.equals(ability.getApi())) {
+                if (isFogLike(ability)) {
                     fogs++;
                     break;
                 }
@@ -126,7 +151,7 @@ public class FogAi extends SpellAbilityAi {
 
         for (Card c : ai.getCardsIn(ZoneType.Hand)) {
             for (SpellAbility ability : c.getSpellAbilities()) {
-                if (ApiType.Fog.equals(ability.getApi())) {
+                if (isFogLike(ability)) {
                     fogs++;
                     break;
                 }

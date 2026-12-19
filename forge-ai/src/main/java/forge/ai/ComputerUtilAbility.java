@@ -764,6 +764,11 @@ public class ComputerUtilAbility {
                 p += 9;
             }
 
+            if (forge.ai.ability.FogAi.isRepulsionWave(sa) && MyrPilotAi.isAi(ai)) {
+                final forge.game.combat.Combat combat = ai.getGame().getCombat();
+                p += combat != null && combat.getAttackers().size() >= 3 ? 100 : -100; // (Brett, 2026-12-19) three attackers or more
+            }
+
             if (sa.isForetelling() && MyrPilotAi.isAi(ai)) {
                 p -= 100; // (Brett, 2026-12-19) foretelling comes after everything else
             }

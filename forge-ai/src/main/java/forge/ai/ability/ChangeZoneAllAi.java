@@ -23,6 +23,9 @@ public class ChangeZoneAllAi extends SpellAbilityAi {
     protected AiAbilityDecision canPlay(Player ai, SpellAbility sa) {
         // Change Zone All, can be any type moving from one zone to another
         final Cost abCost = sa.getPayCosts();
+        if (FogAi.isRepulsionWave(sa)) {
+            return new FogAi().canPlay(ai, sa); // a fog effect (Brett, 2026-12-19)
+        }
         final Card source = sa.getHostCard();
         final String sourceName = ComputerUtilAbility.getAbilitySourceName(sa);
         final Game game = ai.getGame();
