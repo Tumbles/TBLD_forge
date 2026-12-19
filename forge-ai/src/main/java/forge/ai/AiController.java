@@ -2433,7 +2433,8 @@ public class AiController {
             final SpellAbility myrFirst = MyrPilotAi.priorityPlay(player, ComputerUtilAbility.getSpellAbilities(cards, player),
                     this::loopApproved);
             if (myrFirst != null) {
-                return myrFirst;
+                final SpellAbility spendFirst = MyrComboAi.spendAllGuard(player, myrFirst, this::loopApproved);
+                return spendFirst != null ? spendFirst : myrFirst; // (Brett, 2026-12-19) the spend-all guard applies here too
             }
         }
 

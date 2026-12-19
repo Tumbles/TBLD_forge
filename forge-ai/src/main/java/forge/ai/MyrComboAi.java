@@ -752,7 +752,7 @@ public final class MyrComboAi {
             return null; // the Myr's own abilities (untap, copy, ...) are the loop itself
         }
         final int cost = chosen.getPayCosts().getTotalMana().getCMC();
-        if (cost <= 0 || cost < ComputerUtilMana.getAvailableManaEstimate(ai) + ai.getManaPool().totalMana()) {
+        if (cost <= 0) {
             return null;
         }
         int capacity = 0;
@@ -779,6 +779,12 @@ public final class MyrComboAi {
             }
         }
         if (galvanizer == null) {
+            return null;
+        }
+        // (Brett, 2026-12-19) the Galvanizer's own mana can't pay for its untap ({T} is part of the cost): it doesn't count
+        // as available, so a play that leaves nothing else for the {1} is preceded by the tapping and untapping too
+        final int available = ComputerUtilMana.getAvailableManaEstimate(ai) + ai.getManaPool().totalMana() - manaFromTap(galvanizer, ai);
+        if (cost < available) {
             return null;
         }
         for (final Card c : others) {
