@@ -1031,7 +1031,7 @@ public class AiController {
     private boolean loopApproved(final SpellAbility sa) {
         try {
             sa.setActivatingPlayer(player);
-            return !hasFailedToCast(sa) && !MyrPilotAi.tokenRuleForbids(player, sa) && !MyrPilotAi.scepterRuleForbids(player, sa) && !MyrPilotAi.foretellRuleForbids(player, sa) && sa.canPlay() && ComputerUtilCost.canPayCost(sa, player, false)
+            return !hasFailedToCast(sa) && !MyrPilotAi.tokenRuleForbids(player, sa) && !MyrPilotAi.scepterRuleForbids(player, sa) && !MyrPilotAi.foretellRuleForbids(player, sa) && !(MyrPilotAi.myrDecklist(player) && MyrPilotAi.counterReserveForbids(player, sa)) && sa.canPlay() && ComputerUtilCost.canPayCost(sa, player, false)
                     && game.getStack().hasLegalTargeting(sa);
         } catch (final RuntimeException e) {
             return false;

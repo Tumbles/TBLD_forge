@@ -125,6 +125,15 @@ public class FogAi extends SpellAbilityAi {
             }
         }
 
+        // (Brett, 2026-12-19) no mana is saved for a fog while an extra turn is banked
+        if (game.getPhaseHandler().getExtraTurnsBanked(ai) > 0) {
+            if (!AiCardMemory.isMemorySetEmpty(ai, AiCardMemory.MemorySet.CHOSEN_FOG_EFFECT)) {
+                AiCardMemory.clearMemorySet(ai, AiCardMemory.MemorySet.CHOSEN_FOG_EFFECT);
+                AiCardMemory.clearMemorySet(ai, AiCardMemory.MemorySet.HELD_MANA_SOURCES_FOR_ENEMY_DECLBLK);
+            }
+            return false;
+        }
+
         // Reserve mana to cast this card if it will be likely needed
         if ((game.getPhaseHandler().isPlayerTurn(sa.getActivatingPlayer())
                 || (game.getPhaseHandler().getPhase().isBefore(PhaseType.COMBAT_DECLARE_BLOCKERS)))

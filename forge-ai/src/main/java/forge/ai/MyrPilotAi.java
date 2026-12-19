@@ -369,6 +369,50 @@ public final class MyrPilotAi {
     }
 
     /**
+     * Myr decklist (Brett, 2026-12-19): with a counterspell in the hand, no extra turn banked and a Myr Galvanizer in play,
+     * during its own main phases, TumbleBot saves the mana of the cheapest counterspell in its hand (by mana value): a spell or
+     * ability that costs mana is ruled out when it would leave less than that available, unless it is an extra turn spell or
+     * saving would stop an extra turn spell in the hand from being cast. With less than that available already, nothing is saved.
+     */
+    public static boolean counterReserveForbids(final Player ai, final SpellAbility sa) {
+        if (sa == null || sa.getHostCard() == null || !isAi(ai) || sa.isManaAbility() || sa.getPayCosts() == null
+                || sa.getPayCosts().getTotalMana() == null) {
+            return false;
+        }
+        final PhaseHandler ph = ai.getGame().getPhaseHandler();
+        if (!ph.isPlayerTurn(ai) || !ph.getPhase().isMain() || ph.getExtraTurnsBanked(ai) > 0
+                || !any(play(ai), c -> named(c, MyrComboAi.GALVANIZER))) {
+            return false;
+        }
+        Card cheapest = null;
+        for (final Card c : hand(ai)) {
+            if (cardHasApi(c, ApiType.Counter) && (cheapest == null || c.getCMC() < cheapest.getCMC())) {
+                cheapest = c;
+            }
+        }
+        final int cost = sa.getPayCosts().getTotalMana().getCMC();
+        if (cheapest == null || cost <= 0 || isExtraTurnSpell(sa.getHostCard()) && sa.isSpell()
+                || sa.isSpell() && cardHasApi(sa.getHostCard(), ApiType.Counter)) {
+            return false;
+        }
+        try {
+            final int saved = cheapest.getCMC();
+            final int available = ComputerUtilMana.getAvailableManaEstimate(ai) + ai.getManaPool().totalMana();
+            if (available < saved || available - cost >= saved) {
+                return false;
+            }
+            for (final Card c : hand(ai)) {
+                if (isExtraTurnSpell(c) && c.getCMC() <= available && available - saved < c.getCMC()) {
+                    return false; // saving would stop an extra turn spell from being cast
+                }
+            }
+            return true;
+        } catch (final RuntimeException e) {
+            return false;
+        }
+    }
+
+    /**
      * Fewer than three creatures in play, no Myr card in the hand, and permanents that make at least seven mana together with
      * all of them untapped (each counted once, for the most mana one tap of it makes): Bestial Uprising may be foretold, with
      * a Myr decklist (Brett, 2026-12-19).
@@ -638,6 +682,9 @@ public final class MyrPilotAi {
         }
         if (foretellRuleForbids(ai, sa)) {
             return true; // the foretell rules (Brett, 2026-12-19)
+        }
+        if (myrDecklist(ai) && counterReserveForbids(ai, sa)) {
+            return true; // mana saved for the cheapest counterspell in hand (Brett, 2026-12-19)
         }
         if (isAi(ai) && MyrComboAi.tapLockForbids(ai, sa)) {
             return true; // the untap before combat was the last: no Myr taps until the phase changes
