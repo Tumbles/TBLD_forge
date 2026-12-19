@@ -343,6 +343,28 @@ public final class MyrPilotAi {
     }
 
     /**
+     * Muddle the Mixture is never transmuted (Brett, 2026-12-19) with two or more Myr Galvanizers in play, or with one and
+     * less than four mana available (untapped sources and floating mana). Every deck.
+     */
+    public static boolean transmuteRuleForbids(final Player ai, final SpellAbility sa) {
+        if (sa == null || !isAi(ai) || !named(sa.getHostCard(), "Muddle the Mixture") || !"Transmute".equals(sa.getParam("PrecostDesc"))) {
+            return false;
+        }
+        final int galvanizers = count(play(ai), c -> named(c, MyrComboAi.GALVANIZER));
+        if (galvanizers >= 2) {
+            return true;
+        }
+        if (galvanizers < 1) {
+            return false;
+        }
+        try {
+            return ComputerUtilMana.getAvailableManaEstimate(ai) + ai.getManaPool().totalMana() < 4;
+        } catch (final RuntimeException e) {
+            return false;
+        }
+    }
+
+    /**
      * The foretell rules (Brett, 2026-12-19). Every deck: a card is only foretold with an empty stack, and Repulsion Wave is
      * never foretold with exactly four mana available. A Myr decklist in the exception to never foretelling Bestial Uprising
      * (see {@link #bestialForetellException}) can't cast it from the hand.
@@ -682,6 +704,9 @@ public final class MyrPilotAi {
         }
         if (foretellRuleForbids(ai, sa)) {
             return true; // the foretell rules (Brett, 2026-12-19)
+        }
+        if (transmuteRuleForbids(ai, sa)) {
+            return true; // no transmuting Muddle the Mixture (Brett, 2026-12-19)
         }
         if (myrDecklist(ai) && counterReserveForbids(ai, sa)) {
             return true; // mana saved for the cheapest counterspell in hand (Brett, 2026-12-19)
