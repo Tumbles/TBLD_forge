@@ -2034,6 +2034,82 @@ public final class MyrPilotAi {
     }
 
     /**
+     * Myr decklist (Brett, 2026-12-19): TumbleBot never uses a counterspell to counter an ability, or a spell with mana value 2
+     * or less, unless it would counter a spell TumbleBot controls, or destroy, exile, deal damage to or reduce the toughness of a
+     * Myr TumbleBot controls.
+     */
+    public static boolean counterNotWorthIt(final Player ai, final SpellAbility top) {
+        if (top == null || top.getHostCard() == null || !isAi(ai) || !myrDecklist(ai)) {
+            return false;
+        }
+        if (top.isSpell() && top.getHostCard().getCMC() > 2) {
+            return false;
+        }
+        try {
+            for (SpellAbility s = top; s != null; s = s.getSubAbility()) {
+                if (s.getApi() == ApiType.Counter && s.usesTargeting()) {
+                    for (final SpellAbility target : s.getTargets().getTargetSpells()) {
+                        if (ai.equals(target.getActivatingPlayer())) {
+                            return false;
+                        }
+                    }
+                }
+                if (hurtsAMyr(ai, top, s)) {
+                    return false;
+                }
+            }
+        } catch (final RuntimeException e) {
+            return false;
+        }
+        return true;
+    }
+
+    private static boolean hurtsAMyr(final Player ai, final SpellAbility top, final SpellAbility s) {
+        final ApiType api = s.getApi();
+        if (api == null) {
+            return false;
+        }
+        final Card host = s.getHostCard();
+        boolean harmful;
+        switch (api) {
+            case Destroy:
+            case DestroyAll:
+            case DealDamage:
+            case DamageAll:
+                harmful = true;
+                break;
+            case ChangeZone:
+            case ChangeZoneAll:
+                harmful = "Exile".equals(s.getParam("Destination"));
+                break;
+            case Pump:
+            case PumpAll:
+                harmful = s.hasParam("NumDef") && AbilityUtils.calculateAmount(host, s.getParam("NumDef"), s) < 0;
+                break;
+            case PutCounter:
+            case PutCounterAll:
+                harmful = "M1M1".equals(s.getParam("CounterType"));
+                break;
+            default:
+                harmful = false;
+                break;
+        }
+        if (!harmful) {
+            return false;
+        }
+        final CardCollection affected = new CardCollection();
+        if (s.usesTargeting()) {
+            affected.addAll(s.getTargets().getTargetCards());
+        } else if (s.hasParam("ValidCards")) {
+            affected.addAll(CardLists.getValidCards(ai.getCardsIn(ZoneType.Battlefield), s.getParam("ValidCards"),
+                    top.getActivatingPlayer(), host, s));
+        } else if (s.hasParam("Defined")) {
+            affected.addAll(AbilityUtils.getDefinedCards(host, s.getParam("Defined"), s));
+        }
+        return any(affected, c -> ai.equals(c.getController()) && MyrComboAi.isMyr(c));
+    }
+
+    /**
      * A Myr Superion stays home when TumbleBot has less life than an opponent and staying home reduces the damage the opponent's
      * next attack is expected to deal (Brett, 2026-12-19). The creatures attacking (without vigilance) can't block that attack.
      */
@@ -2042,11 +2118,19 @@ public final class MyrPilotAi {
             return;
         }
         boolean behind = false;
+        int life = Integer.MAX_VALUE;
         for (final Player opp : ai.getOpponents()) {
             behind |= !opp.hasLost() && opp.getLife() > ai.getLife();
+            if (!opp.hasLost()) {
+                life = Math.min(life, opp.getLife());
+            }
         }
-        if (!behind) {
-            return;
+        int power = 0;
+        for (final Card c : CardLists.filterControlledBy(combat.getAttackers(), ai)) {
+            power += Math.max(0, c.getNetCombatDamage());
+        }
+        if (!behind || power >= life) {
+            return; // an attack that is lethal always goes ahead (Brett, 2026-12-19)
         }
         for (final Card c : CardLists.filterControlledBy(combat.getAttackers(), ai)) {
             if (!named(c, "Myr Superion")) {

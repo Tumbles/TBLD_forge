@@ -88,7 +88,7 @@ public final class ScepterAi {
     /** The counterspell can target the spell and the spell will be countered (a spell the opponent can pay for is not). */
     private static boolean willCounter(final Player ai, final SpellAbility counterSa, final SpellAbility top) {
         counterSa.setActivatingPlayer(ai);
-        if (neverCounter(top) || !top.isCounterableBy(counterSa) || !counterSa.canTargetSpellAbility(top)) {
+        if (neverCounter(ai, top, true) || !top.isCounterableBy(counterSa) || !counterSa.canTargetSpellAbility(top)) {
             return false;
         }
         final String unless = counterSa.hasParam("UnlessCost") ? counterSa.getParam("UnlessCost").trim() : null;
@@ -123,10 +123,16 @@ public final class ScepterAi {
      * Spells TumbleBot never counters (Brett, 2026-12-19): a permanent spell with mana value 0 and a mana ability, and a
      * sorcery of mana value 3 or less that makes mana as part of its effect.
      */
-    public static boolean neverCounter(final SpellAbility spell) {
+    public static boolean neverCounter(final Player ai, final SpellAbility spell, final boolean viaScepter) {
         final Card c = spell == null ? null : spell.getHostCard();
         if (c == null) {
             return false;
+        }
+        if (!spell.isSpell() && spell.isTrigger() && c.isLand() && ai.equals(c.getController())) {
+            return true; // (Brett, 2026-12-19) the triggered ability of a land TumbleBot controls
+        }
+        if (!viaScepter && MyrPilotAi.counterNotWorthIt(ai, spell)) { // not for the Scepter (Brett, 2026-12-19)
+            return true;
         }
         if (c.isPermanent() && c.getCMC() == 0 && !c.getManaAbilities().isEmpty()) {
             return true;

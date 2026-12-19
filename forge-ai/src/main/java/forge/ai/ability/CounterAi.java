@@ -79,7 +79,7 @@ public class CounterAi extends SpellAbilityAi {
                 return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi); // a pump on a creature that is out of the fight: a bluff
             }
 
-            if (ScepterAi.neverCounter(topSA)) {
+            if (ScepterAi.neverCounter(ai, topSA, ScepterAi.viaScepter(ai, sa))) {
                 return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi); // (Brett, 2026-12-19) never countered
             }
             sa.resetTargets();
