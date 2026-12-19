@@ -98,6 +98,10 @@ public class CounterAi extends SpellAbilityAi {
             return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
         }
 
+        if (tgtSA != null && MyrPilotAi.alwaysCounter(ai, tgtSA)) {
+            return new AiAbilityDecision(100, AiPlayDecision.WillPlay); // (Brett, 2026-12-19) always countered
+        }
+
         String unlessCost = sa.hasParam("UnlessCost") ? sa.getParam("UnlessCost").trim() : null;
 
         if (unlessCost != null && !unlessCost.endsWith(">")) {

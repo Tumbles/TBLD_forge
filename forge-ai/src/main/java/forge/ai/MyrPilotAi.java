@@ -2045,6 +2045,9 @@ public final class MyrPilotAi {
         if (top.isSpell() && top.getHostCard().getCMC() > 2) {
             return false;
         }
+        if (alwaysCounter(ai, top)) {
+            return false;
+        }
         try {
             for (SpellAbility s = top; s != null; s = s.getSubAbility()) {
                 if (s.getApi() == ApiType.Counter && s.usesTargeting()) {
@@ -2062,6 +2065,36 @@ public final class MyrPilotAi {
             return false;
         }
         return true;
+    }
+
+    /**
+     * Myr decklist (Brett, 2026-12-19): a black spell with mana value 2 or less that reveals or looks at TumbleBot's hand is
+     * always countered, whatever the chance would be.
+     */
+    public static boolean alwaysCounter(final Player ai, final SpellAbility top) {
+        if (top == null || !top.isSpell() || top.getHostCard() == null || !isAi(ai) || !myrDecklist(ai)
+                || top.getHostCard().getCMC() > 2 || !top.getHostCard().isBlack()) {
+            return false;
+        }
+        try {
+            for (SpellAbility s = top; s != null; s = s.getSubAbility()) {
+                final boolean looks = s.getApi() == ApiType.RevealHand
+                        || s.getApi() == ApiType.Discard && s.getParamOrDefault("Mode", "").startsWith("Reveal");
+                if (!looks) {
+                    continue;
+                }
+                final Iterable<Player> players = s.usesTargeting() ? s.getTargets().getTargetPlayers()
+                        : AbilityUtils.getDefinedPlayers(s.getHostCard(), s.getParamOrDefault("Defined", "You"), s);
+                for (final Player p : players) {
+                    if (ai.equals(p)) {
+                        return true;
+                    }
+                }
+            }
+        } catch (final RuntimeException e) {
+            return false;
+        }
+        return false;
     }
 
     private static boolean hurtsAMyr(final Player ai, final SpellAbility top, final SpellAbility s) {
