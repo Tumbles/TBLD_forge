@@ -1865,6 +1865,7 @@ public class AiController {
         removeUnpayableAttackers(attacker, combat);
         MyrPilotAi.holdBackDabblers(attacker, combat); // TBLD (Brett, 2026-12-16)
         MyrPilotAi.holdBackGalvanizers(attacker, combat); // TBLD (Brett, 2026-12-17)
+        MyrPilotAi.holdBackSuperion(attacker, combat); // TBLD (Brett, 2026-12-19)
 
         // if invalid: just try an attack declaration that we know to be legal
         if (!CombatUtil.validateAttackers(combat)) {

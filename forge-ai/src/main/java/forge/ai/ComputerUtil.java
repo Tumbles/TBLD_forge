@@ -3388,6 +3388,18 @@ public class ComputerUtil {
         return level;
     }
 
+    /** The most life the opponents' next attacks take from the player, with these creatures unable to block (TBLD, Brett 2026-12-19). */
+    public static int predictNextCombatsLifeLoss(final Player ai, final CardCollection excludedBlockers) {
+        int loss = 0;
+        for (final Player opp : ai.getOpponents()) {
+            final Combat combat = predictNextCombat(ai, opp, excludedBlockers);
+            if (combat != null) {
+                loss = Math.max(loss, ai.getLife() - ComputerUtilCombat.lifeThatWouldRemain(ai, combat));
+            }
+        }
+        return loss;
+    }
+
     public static int predictNextCombatsRemainingLife(Player ai, boolean serious, boolean checkDiff, int payment, final CardCollection excludedBlockers) {
         return predictNextCombatsRemainingLife(ai, serious, checkDiff, payment, excludedBlockers, ai.getOpponents());
     }

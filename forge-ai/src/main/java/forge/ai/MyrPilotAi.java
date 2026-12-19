@@ -2033,6 +2033,39 @@ public final class MyrPilotAi {
         return true;
     }
 
+    /**
+     * A Myr Superion stays home when TumbleBot has less life than an opponent and staying home reduces the damage the opponent's
+     * next attack is expected to deal (Brett, 2026-12-19). The creatures attacking (without vigilance) can't block that attack.
+     */
+    public static void holdBackSuperion(final Player ai, final Combat combat) {
+        if (combat == null || !isAi(ai)) {
+            return;
+        }
+        boolean behind = false;
+        for (final Player opp : ai.getOpponents()) {
+            behind |= !opp.hasLost() && opp.getLife() > ai.getLife();
+        }
+        if (!behind) {
+            return;
+        }
+        for (final Card c : CardLists.filterControlledBy(combat.getAttackers(), ai)) {
+            if (!named(c, "Myr Superion")) {
+                continue;
+            }
+            final CardCollection tapped = new CardCollection();
+            for (final Card a : CardLists.filterControlledBy(combat.getAttackers(), ai)) {
+                if (!a.hasKeyword(Keyword.VIGILANCE)) {
+                    tapped.add(a);
+                }
+            }
+            final CardCollection stays = new CardCollection(tapped);
+            stays.remove(c);
+            if (ComputerUtil.predictNextCombatsLifeLoss(ai, stays) < ComputerUtil.predictNextCombatsLifeLoss(ai, tapped)) {
+                combat.removeFromCombat(c);
+            }
+        }
+    }
+
     /** The Dabblers stay home unless the attack is lethal, the energy can't be made or they have 2 power. */
     public static void holdBackDabblers(final Player ai, final Combat combat) {
         if (combat == null || !isAi(ai)) {
