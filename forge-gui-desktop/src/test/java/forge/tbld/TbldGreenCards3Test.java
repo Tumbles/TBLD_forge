@@ -1193,9 +1193,9 @@ public class TbldGreenCards3Test extends TbldCardTest {
         final Card land = top(me);
         choices(me).prefer = is(land);
         final int life = me.getLife();
-        final Card seed = castPaying("Seed of Hope", 0);
+        final Card seed = castPaying("Seed of Hope", 1);
         AssertJUnit.assertTrue(seed.hasFlashSupertype());
-        AssertJUnit.assertEquals("no mana cost", 0, tappedLands(me));
+        AssertJUnit.assertEquals("costs G", 1, tappedLands(me));
         AssertJUnit.assertTrue("the land milled this way is put into hand", in(land, ZoneType.Hand));
         AssertJUnit.assertEquals("gain 3 life because the card was a land", life + 3, me.getLife());
         AssertJUnit.assertEquals(1, count(me, ZoneType.Hand));
@@ -1207,7 +1207,7 @@ public class TbldGreenCards3Test extends TbldCardTest {
         library(me, "Giant Growth", "Giant Growth", "Arbor Elf");
         choices(me).prefer = e -> true;
         final int life2 = me.getLife();
-        castPaying("Seed of Hope", 0);
+        castPaying("Seed of Hope", 1);
         AssertJUnit.assertTrue("the creature is put into hand", owns(me, ZoneType.Hand, "Arbor Elf"));
         AssertJUnit.assertEquals("no life gained: the card wasn't a land", life2, me.getLife());
         AssertJUnit.assertEquals(1, count(me, ZoneType.Hand));
@@ -1218,7 +1218,7 @@ public class TbldGreenCards3Test extends TbldCardTest {
         library(me, "Giant Growth", "Giant Growth", "Giant Growth");
         choices(me).prefer = e -> true;
         final int life3 = me.getLife();
-        castPaying("Seed of Hope", 0);
+        castPaying("Seed of Hope", 1);
         AssertJUnit.assertEquals("no nonsorcery card to put into hand", 0, count(me, ZoneType.Hand));
         AssertJUnit.assertEquals("no life gained", life3, me.getLife());
         AssertJUnit.assertEquals("three milled plus the spell", 4, count(me, ZoneType.Graveyard));

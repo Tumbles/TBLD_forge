@@ -1,5 +1,5 @@
 Name:Seed of Hope
-ManaCost:no cost
+ManaCost:G
 Types:Flash Sorcery
 A:SP$ Mill | NumCards$ 3 | RememberMilled$ True | SubAbility$ DBChangeZone | SpellDescription$ Mill three cards, then put a nonsorcery card milled this way into your hand. If that card was a land card, gain 3 life.
 SVar:DBChangeZone:DB$ ChangeZone | Hidden$ True | Mandatory$ True | Origin$ Graveyard | Destination$ Hand | ChangeType$ Card.IsRemembered+nonSorcery | ChangeNum$ 1 | ImprintChanged$ True | SelectPrompt$ Put a nonsorcery card milled this way into your hand | SubAbility$ DBGainLife

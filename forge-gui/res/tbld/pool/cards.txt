@@ -17603,9 +17603,11 @@ color=MGW
 tags=RAMP ELF
 
 [Seed of Hope]
+cost=G
 type=Flash Sorcery
 text=Mill three cards, then put a nonsorcery card milled this way into your hand. If that card was a land card, gain 3 life.
 rarity=Uncommon
+color=G
 tags=CHANGED NEW
 
 [Seeker of Skybreak]
