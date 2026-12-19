@@ -311,9 +311,9 @@ public final class MyrPilotAi {
         return c.getManaCost() != null && c.getManaCost().countX() > 0;
     }
 
-    /** A flash sorcery card with mana value 1 or 2 and no X in its cost in the hand (Brett, 2026-12-18 and 12-19). */
+    /** A flash sorcery card with mana value 2 or less and no X in its cost in the hand (Brett, 2026-12-18 and 12-19). */
     static boolean scepterAllowed(final Player ai) {
-        return any(hand(ai), c -> isFlashSorcery(c) && c.getCMC() >= 1 && c.getCMC() <= 2 && !hasX(c));
+        return any(hand(ai), c -> isFlashSorcery(c) && c.getCMC() <= 2 && !hasX(c));
     }
 
     private static boolean isScepterImprint(final SpellAbility sa) {
@@ -341,14 +341,14 @@ public final class MyrPilotAi {
         return isAi(ai) && isScepterImprint(sa) && !any(hand(ai), MyrPilotAi::imprintable);
     }
 
-    /** No Isochron Scepter is cast without a flash sorcery card of mana value 1 or 2 in hand (Brett, 2026-12-18), for every deck. */
+    /** No Isochron Scepter is cast without a flash sorcery card of mana value 2 or less in hand (Brett, 2026-12-18), for every deck. */
     public static boolean scepterRuleForbids(final Player ai, final SpellAbility sa) {
         return sa != null && sa.isSpell() && isAi(ai) && named(sa.getHostCard(), SCEPTER) && !scepterAllowed(ai);
     }
 
     /**
      * The options for a card put onto the battlefield without the ones the rules rule out (Brett, 2026-12-18): an Isochron
-     * Scepter without a flash sorcery card of mana value 1 or 2 in hand (every deck); with a Myr decklist, no sorcery, and no
+     * Scepter without a flash sorcery card of mana value 2 or less in hand (every deck); with a Myr decklist, no sorcery, and no
      * land unless nothing else is left. Without any rule-out left to choose from, all stay.
      */
     public static CardCollection optionFilter(final Player ai, final Iterable<Card> options, final ZoneType destination) {
@@ -588,7 +588,7 @@ public final class MyrPilotAi {
             return true; // the one token rule (Brett, 2026-12-18)
         }
         if (scepterRuleForbids(ai, sa)) {
-            return true; // no Isochron Scepter without a flash sorcery of mana value 1 or 2 in hand (Brett, 2026-12-18)
+            return true; // no Isochron Scepter without a flash sorcery of mana value 2 or less in hand (Brett, 2026-12-18)
         }
         if (isAi(ai) && MyrComboAi.tapLockForbids(ai, sa)) {
             return true; // the untap before combat was the last: no Myr taps until the phase changes
