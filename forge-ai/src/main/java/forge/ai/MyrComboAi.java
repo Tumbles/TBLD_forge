@@ -161,9 +161,9 @@ public final class MyrComboAi {
                 }
             }
         }
-        // 3. an Isochron Scepter, with a flash sorcery card of mana value 2 or less in hand, while none is in hand or in play
+        // 3. an Isochron Scepter, with a flash sorcery card of mana value 1 or 2 in hand, while none is in hand or in play
         if (countInHandOrPlay(ai, c -> named(c, MyrPilotAi.SCEPTER)) == 0
-                && any(ai.getCardsIn(ZoneType.Hand), c -> MyrPilotAi.isFlashSorcery(c) && c.getCMC() <= 2)) {
+                && any(ai.getCardsIn(ZoneType.Hand), c -> MyrPilotAi.isFlashSorcery(c) && c.getCMC() >= 1 && c.getCMC() <= 2)) {
             final Card scepter = best(candidates, c -> named(c, MyrPilotAi.SCEPTER));
             if (scepter != null) {
                 return scepter;
