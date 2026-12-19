@@ -170,14 +170,21 @@ public final class MyrComboAi {
                 return scepter;
             }
         }
-        // 4. no mana Myr: one
+        // 4. a flash sorcery of mana value 2 without X in its cost, with a Scepter in hand and fewer than two cards in hand to imprint
+        if (countInHand(ai, c -> named(c, MyrPilotAi.SCEPTER)) > 0 && countInHand(ai, MyrPilotAi::imprintable) < 2) {
+            final Card flash = best(candidates, c -> MyrPilotAi.isFlashSorcery(c) && c.getCMC() == 2 && !MyrPilotAi.hasX(c));
+            if (flash != null) {
+                return flash;
+            }
+        }
+        // 5. no mana Myr: one
         if (!hasManaMyr) {
             final Card myr = best(candidates, MyrComboAi::isManaMyr);
             if (myr != null) {
                 return toHand || !highOther(candidates, MyrComboAi::isManaMyr) ? myr : null;
             }
         }
-        // 5. a mana Myr and at most one Galvanizer: a Galvanizer
+        // 6. a mana Myr and at most one Galvanizer: a Galvanizer
         if (hasManaMyr && countInHandOrPlay(ai, c -> named(c, GALVANIZER)) <= 1) {
             final Card galvanizer = best(candidates, c -> named(c, GALVANIZER));
             if (galvanizer != null && (toHand || !highOther(candidates, c -> named(c, GALVANIZER))
@@ -185,66 +192,76 @@ public final class MyrComboAi {
                 return galvanizer;
             }
         }
-        // 6. Emrakul Unfathomable Will
+        // 7. Emrakul Unfathomable Will
         if (hasManaMyr && countInHandOrPlay(ai, c -> named(c, EMRAKUL)) == 0) {
             final Card emrakul = best(candidates, c -> named(c, EMRAKUL) && c.getCMC() >= 3);
             if (emrakul != null) {
                 return emrakul;
             }
         }
-        // 7. a sorcery of mana value 3 or more
+        // 8. a sorcery of mana value 3 or more
         if (hasManaMyr) {
             final Card sorcery = best(candidates, c -> c.isSorcery() && c.getCMC() >= 3);
             if (sorcery != null) {
                 return sorcery;
             }
         }
-        // 8. a land, with no mana Myr in play and fewer than three lands in hand and in play
+        // 9. a land, with no mana Myr in play and fewer than three lands in hand and in play
         final Card fewLands = !controlsManaMyr && lands < 3 ? best(candidates, Card::isLand) : null;
         if (fewLands != null) {
             return fewLands;
         }
-        // 9. a creature card with power 3 or more, or a legendary card
+        // 10. a creature card with power 3 or more, or a legendary card
         final Card big = best(candidates, c -> c.isCreature() && c.getNetPower() >= 3 || c.getType().isLegendary());
         if (big != null) {
             return big;
         }
-        // 10. a land, with no mana Myr in play and fewer than five lands in hand and in play
+        // 11. a land, with no mana Myr in play and fewer than five lands in hand and in play
         final Card someLands = !controlsManaMyr && lands < 5 ? best(candidates, Card::isLand) : null;
         if (someLands != null) {
             return someLands;
         }
-        // 11. Depleted Weald
+        // 12. Depleted Weald
         final Card weald = best(candidates, c -> named(c, MyrPilotAi.DEPLETED_WEALD));
         if (weald != null) {
             return weald;
         }
-        // 12. a creature card, with fewer than three creature cards in hand and creatures in play
+        // 13. a creature card, with fewer than three creature cards in hand and creatures in play
         final Card creature = creatures < 3 ? best(candidates, Card::isCreature) : null;
         if (creature != null) {
             return creature;
         }
-        // 13. Combine Concourse, with two or more creature cards in hand and creatures in play
+        // 14. Combine Concourse, with two or more creature cards in hand and creatures in play
         final Card concourse = best(candidates, c -> named(c, ConcourseAi.CONCOURSE));
         if (creatures >= 2 && concourse != null) {
             return concourse;
         }
-        // 14. a sorcery
+        // 15. a sorcery
         final Card anySorcery = best(candidates, Card::isSorcery);
         if (anySorcery != null) {
             return anySorcery;
         }
-        // 15. Combine Concourse
+        // 16. Combine Concourse
         if (concourse != null) {
             return concourse;
         }
-        // 16. a double-faced card
+        // 17. a double-faced card
         final Card dfc = best(candidates, c -> c.isTransformable() || c.isModal());
         if (dfc != null) {
             return dfc;
         }
-        // 17. a nonland card
+        // 18. a nonland card
         return best(candidates, c -> !c.isLand());
+    }
+
+    private static int countInHand(final Player ai, final Predicate<Card> p) {
+        int n = 0;
+        for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
+            if (p.test(c)) {
+                n++;
+            }
+        }
+        return n;
     }
 
     private static int countLandsInHandOrPlay(final Player ai) {

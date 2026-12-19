@@ -331,9 +331,14 @@ public final class MyrPilotAi {
         return out;
     }
 
-    /** The Scepter's imprint is declined while no flash sorcery card of mana value 2 or less without X in its cost is in hand. */
+    /** A card the Scepter can imprint: a flash sorcery of mana value 2 or less without X in its cost. */
+    static boolean imprintable(final Card c) {
+        return isFlashSorcery(c) && c.getCMC() <= 2 && !hasX(c);
+    }
+
+    /** The Scepter's imprint is declined while no card in hand can be imprinted. */
     public static boolean declinesImprint(final Player ai, final SpellAbility sa) {
-        return isAi(ai) && isScepterImprint(sa) && !any(hand(ai), c -> isFlashSorcery(c) && c.getCMC() <= 2 && !hasX(c));
+        return isAi(ai) && isScepterImprint(sa) && !any(hand(ai), MyrPilotAi::imprintable);
     }
 
     /** No Isochron Scepter is cast without a flash sorcery card of mana value 1 or 2 in hand (Brett, 2026-12-18), for every deck. */
