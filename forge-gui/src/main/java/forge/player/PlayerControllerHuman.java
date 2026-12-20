@@ -293,7 +293,8 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
             return null;
         }
         for (final SpellAbility sa : card.getAllSpellAbilities()) {
-            if (sa.getId() == last[1] && !sa.isManaAbility() && sa.isActivatedAbility()) {
+            // a copy's ability keeps the origin of the ability it was copied from (Myr Galvanizer copied by Adaptability Unit), so match on that
+            if (sa.getOptionOrigin().getId() == last[1] && !sa.isManaAbility() && sa.isActivatedAbility()) {
                 return sa;
             }
         }
