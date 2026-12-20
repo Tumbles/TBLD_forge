@@ -1114,7 +1114,13 @@ public final class TbldOnlineMatch {
             for (int i = 0; i < seats.size(); i++) {
                 final PlayerView pv = seats.get(i).getPlayer();
                 if (pv != null && pv.getId() == pp.getId()) {
-                    thinking = i;
+                    // A person with priority who isn't deciding is auto-yielding (or between steps): their timer stays
+                    // stopped unless TumbleBot is playing for them (Brett, 2026-12-20)
+                    if (players.get(i).ai() || seats.get(i).isBotOn()) {
+                        thinking = i;
+                    } else {
+                        return ticking;
+                    }
                 }
             }
         }

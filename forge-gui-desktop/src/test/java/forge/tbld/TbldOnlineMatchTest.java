@@ -220,6 +220,35 @@ public class TbldOnlineMatchTest extends AITest {
         }
     }
 
+    /** A person's timer runs only while the game waits for them to decide, not while they auto-yield (Brett, 2026-12-20). */
+    @Test(timeOut = 300000)
+    public void timerStopsWhileYielding() throws Exception {
+        final Sink sink = new Sink(0);
+        final TbldWebServer server = new TbldWebServer(2, seat -> TbldWebServer.testDeck(), SECRET, false);
+        final int port = server.start(0);
+        final HttpClient http = HttpClient.newHttpClient();
+        TbldBot p1 = null;
+        try {
+            final String spec = spec("YT", 1, null, 180, RED, GREEN, sink.url())
+                    .replace("{\"seat\":2,\"userId\":\"u2\",\"name\":\"Bo\"", "{\"seat\":2,\"ai\":true,\"name\":\"Forge AI\"");
+            AssertJUnit.assertEquals(201, call(http, port, "POST", "/internal/matches", spec, SECRET).statusCode());
+            final long exp = System.currentTimeMillis() / 1000 + 3600;
+            p1 = new TbldBot(http, port, "YT", token("u1", "YT", 1, exp, SECRET), 1);
+            p1.yieldScript = true;
+            final TbldBot bot = p1;
+            waitFor(() -> sink.of("YT", "game_ended") != null || bot.yieldOffTurn >= 0 && bot.maxTurn > bot.yieldOffTurn, 240);
+            AssertJUnit.assertTrue("seat 1 never yielded\n" + bot.summary(), bot.yieldTurn >= 0);
+            AssertJUnit.assertTrue("the timer ran " + bot.elapsedRanWhileYielding + " times while yielding " + bot.elapsedDebug, bot.elapsedRanWhileYielding <= 1);
+            bot.concede();
+        } finally {
+            if (p1 != null) {
+                p1.close();
+            }
+            server.stop();
+            sink.stop();
+        }
+    }
+
     /** A match between two AIs (two TumbleBots in a tournament) starts by itself and ends, here on the clock. */
     @Test(timeOut = 180000)
     public void matchBetweenTwoAisPlaysItself() throws Exception {

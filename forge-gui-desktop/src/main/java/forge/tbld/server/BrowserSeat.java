@@ -351,7 +351,13 @@ public final class BrowserSeat implements IRemote {
             return true;
         }
         try {
-            return getController() instanceof PlayerControllerHuman pch && pch.getInputQueue().getInput() != null;
+            if (!(getController() instanceof PlayerControllerHuman pch) || pch.getInputQueue().getInput() == null) {
+                return false;
+            }
+            // A priority prompt still open while Yield all is on is only waiting to be passed: nothing is left to decide
+            // (Brett, 2026-12-20: the timer ran while he auto-yielded)
+            return !(pch.getInputQueue().getInput() instanceof forge.gamemodes.match.input.InputPassPriority
+                    && pch.getYieldController().autoPassUntilEndOfTurn());
         } catch (final RuntimeException e) {
             return false;
         }

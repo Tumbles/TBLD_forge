@@ -175,6 +175,9 @@ final class TbldBot implements WebSocket.Listener {
 
     // "Yield all"
     volatile int yieldTurn = -1;
+    /** Count-up timer reports that said this seat's timer ran while its Yield all was on. */
+    volatile int elapsedRanWhileYielding;
+    final List<String> elapsedDebug = new CopyOnWriteArrayList<>();
     volatile int yieldOffTurn = -1;
     /** Priority prompts in the turn this player yielded all, after yielding. */
     volatile int promptsWhileYielding;
@@ -340,6 +343,11 @@ final class TbldBot implements WebSocket.Listener {
         final String t = msg.get("t").getAsString();
         if (List.of("ready", "ready_over", "sideboard", "sideboard_refused", "sideboard_over", "clock", "elapsed").contains(t)) {
             matchMessages.add(msg);
+        }
+        if ("elapsed".equals(t) && state != null && state.has("yieldAll") && state.get("yieldAll").getAsBoolean()
+                && msg.has("running") && !msg.get("running").isJsonNull() && "mine".equals(msg.get("running").getAsString())) {
+            elapsedRanWhileYielding++;
+            if (elapsedDebug.size() < 8) { elapsedDebug.add(state.get("phase") + " turn " + state.get("turn") + " stack " + state.get("stack") + " prompt=" + prompt + " buttons=" + buttons); }
         }
         switch (t) {
             case "clock" -> lastClock = msg;
