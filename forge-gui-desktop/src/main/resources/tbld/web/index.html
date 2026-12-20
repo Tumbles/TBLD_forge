@@ -590,6 +590,13 @@
   .popup .pile-box .choices .card.opt.picked { transform: none; }
   .popup .choices .card.opt.picked .face { box-shadow: 0 0 0 3px var(--gold), 0 0 18px rgba(242, 193, 78, .7); }
   .popup .choices .card.opt:not(.picked):hover .face { box-shadow: 0 0 0 2px var(--accent); }
+  .popup .zone-box { border: 2px solid var(--line); border-radius: 12px; padding: 8px 12px 4px; margin-bottom: 14px; }
+  .popup .zone-box.mine { border-color: rgba(63, 210, 192, .75); background: rgba(63, 210, 192, .06); }
+  .popup .zone-box.theirs { border-color: rgba(235, 87, 87, .8); background: rgba(235, 87, 87, .08); }
+  .popup .zone-box-head { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14px; }
+  .popup .zone-box-tag { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; border-radius: 6px; padding: 2px 8px; color: #10131a; }
+  .popup .zone-box.mine .zone-box-tag { background: #3fd2c0; }
+  .popup .zone-box.theirs .zone-box-tag { background: #eb5757; }
   .popup .choices .card.revealed-only { cursor: default; opacity: .45; }
   .popup .pick-num { position: absolute; left: 50%; top: -10px; transform: translateX(-50%); z-index: 6; background: var(--gold); color: #1a1406;
     font-weight: 800; font-size: 12px; border-radius: 10px; padding: 1px 8px; }
@@ -2684,7 +2691,7 @@ function renderViewer() {
   if (!viewerView || logOpen) return;
   const sections = viewerView.zones.map(({ pid, zone }) => {
     const p = state && state.players && state.players.find(x => x.id === pid);
-    return { title: (p ? p.name : "") + "'s " + zone.toLowerCase(), cards: p ? p[zone.toLowerCase()] || [] : [] };
+    return { title: (p ? p.name : "") + "'s " + zone.toLowerCase(), cards: p ? p[zone.toLowerCase()] || [] : [], mine: !!p && p.id === state.me };
   });
   const sel = selectableCardIds(), chosen = chosenCardIds();
   const signature = JSON.stringify([viewerView.auto, sections.map(x => [x.title, x.cards.map(c => [c.id, c.name, sel.has(c.id), chosen.has(c.id)])])]);
@@ -2702,8 +2709,14 @@ function renderViewer() {
   head.append(close);
   pop.append(head);
   for (const x of sections) {
+    // With two graveyards (or more) each is its own box, yours teal and an opponent's red, so a card isn't taken from the wrong one
     const grid = el("div", "choices");
-    if (sections.length > 1) grid.append(el("div", "zone-label", x.title));
+    const box = sections.length > 1 ? el("div", "zone-box " + (x.mine ? "mine" : "theirs")) : null;
+    if (box) {
+      const lab = el("div", "zone-box-head");
+      lab.append(el("span", "zone-box-tag", x.mine ? "Yours" : "Opponent's"), el("span", "", x.title + " (" + x.cards.length + ")"));
+      box.append(lab);
+    }
     for (const c of [...x.cards].reverse()) {
       const node = cardEl(c, "viewer", { noClick: !sel.has(c.id) });
       // Casting or playing a card from the viewer (foretold, flashback, "you may play it from exile") closes it; choosing a card
@@ -2715,7 +2728,7 @@ function renderViewer() {
       grid.append(node);
     }
     if (!x.cards.length) grid.append(el("div", "zone-label", "Empty"));
-    pop.append(grid);
+    if (box) { box.append(grid); pop.append(box); } else pop.append(grid);
   }
   v.replaceChildren(pop);
   // An automatic viewer lets clicks through to the board and the decision panel; it closes with the prompt or with Close
