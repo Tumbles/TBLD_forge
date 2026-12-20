@@ -173,8 +173,7 @@ public class TbldChoicePromptsTest extends AITest {
         }
         AssertJUnit.assertNotNull("the 3GG cost is listed: " + j, normal);
         AssertJUnit.assertNotNull("foretell has its own chip: " + j, foretell);
-        AssertJUnit.assertTrue("3GG can't be paid with two Forests: " + normal, normal.has("off"));
-        AssertJUnit.assertFalse("foretell's 2 can be paid: " + foretell, foretell.has("off"));
+        AssertJUnit.assertFalse("no chip is dimmed for its mana: " + normal, normal.has("off"));
         // Each chip names exactly its own way: the 3GG chip finds the 3GG spell, which can't be paid (a click does nothing)
         final SpellAbility foretellSa = CardOptions.find(uprising, me, foretell.get("key").getAsString());
         AssertJUnit.assertNotNull("the foretell chip finds foretelling", foretellSa);
@@ -182,7 +181,6 @@ public class TbldChoicePromptsTest extends AITest {
         final SpellAbility normalSa = CardOptions.find(uprising, me, normal.get("key").getAsString());
         AssertJUnit.assertNotNull("the 3GG chip finds the 3GG spell", normalSa);
         AssertJUnit.assertTrue(normalSa.isSpell() && normalSa.getAlternativeCost() == null);
-        AssertJUnit.assertFalse(CardOptions.payable(normalSa, me));
         AssertJUnit.assertNull("a chip the card doesn't offer finds nothing", CardOptions.find(uprising, me, "nope"));
         // Once foretold, its owner sees its front in exile; the opponent sees a face-down card (Brett, 2026-12-16)
         // From the hand: one mode, counted as the person chooses them (before the card moves to the stack)
@@ -212,13 +210,11 @@ public class TbldChoicePromptsTest extends AITest {
         final com.google.gson.JsonObject fj = new com.google.gson.JsonObject();
         BrowserSeat.addCastCosts(fj, foretold, me.getId());
         final com.google.gson.JsonObject chip = onlyChip(fj, "Foretold");
-        AssertJUnit.assertFalse("6GG can be paid with eight Forests: " + chip, chip.has("off"));
         final SpellAbility first = CardOptions.find(foretold, me, chip.get("key").getAsString());
         final SpellAbility again = CardOptions.find(foretold, me, chip.get("key").getAsString());
         AssertJUnit.assertNotNull("the foretold chip finds the foretold cast", first);
         AssertJUnit.assertTrue(first.isForetold());
         AssertJUnit.assertTrue("a new copy each time", first != again && first.getId() != again.getId());
-        AssertJUnit.assertTrue(CardOptions.payable(first, me));
     }
 
     /** The only chip with this label (its "alt"), failing the test if there is none or several. */

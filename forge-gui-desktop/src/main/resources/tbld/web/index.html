@@ -2593,9 +2593,8 @@ function costTip(costs, cardId, lands) {
   for (const c of costs) {
     const row = el("div", "ct-row");
     if (c.alt) row.classList.add("lab");
-    // A cost that can't be paid now is dimmed; a click on it does nothing (never the card's other way to be cast, Brett 2026-12-16)
-    if (c.off) { row.classList.add("off", "pick"); row.title = "Can't be paid now"; row.onclick = e => e.stopPropagation(); }
-    else if (c.key != null) {
+    // Every option can be tried: the game decides while the cost is paid (Brett, 2026-12-20)
+    if (c.key != null) {
       row.classList.add("pick");
       row.title = c.ab ? "Use this ability" : "Cast this way";
       row.onclick = e => { e.stopPropagation(); send({ t: "act", m: "castPick", id: cardId, key: c.key }); };

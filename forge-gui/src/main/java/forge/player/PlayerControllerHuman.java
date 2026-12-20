@@ -245,13 +245,9 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
     public SpellAbility getAbilityToPlay(final Card hostCard, List<SpellAbility> abilities,
                                          final ITriggerEvent triggerEvent) {
         for (SpellAbility sa : abilities) {
+            // TBLD (Brett, 2026-12-20): only the rules (timing, restrictions) decide what is offered, never whether the mana can be
+            // found: the player may always try, and paying backs out if it can't be done
             sa.getView().updateCanPlay(sa);
-            // TBLD (Brett, 2026-12-11, Victory Scene): an ability whose mana can't be paid isn't offered, so a land with a spell on
-            // its other face is just played when the spell can't be cast
-            if (sa.getView().canPlay() && !sa.isManaAbility() && !sa.isLandAbility() && sa.getPayCosts() != null
-                    && sa.getPayCosts().hasManaCost() && !ComputerUtilMana.canPayManaCostAsPerson(sa, getPlayer(), 0, false)) {
-                sa.getView().setCanPlay(false);
-            }
         }
         if (triggerEvent != null) {
             // TBLD: the web client's protocol drops the click, so the unplayable abilities are removed here; a lone one is then used

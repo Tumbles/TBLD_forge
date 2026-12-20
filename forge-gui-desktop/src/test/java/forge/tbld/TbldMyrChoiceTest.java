@@ -74,5 +74,11 @@ public class TbldMyrChoiceTest extends AITest {
         final List<SpellAbility> abilities = propagator.getAllPossibleAbilities(me, false);
         controller.getAbilityToPlay(propagator, abilities, click);
         AssertJUnit.assertEquals("the click should ask which ability: " + abilities, List.of(2), offeredCounts);
+
+        // Brett, 2026-12-20: a spell is always offered when clicked, even with no mana to cast it (the cost is checked as it is paid)
+        offeredCounts.clear();
+        final Card bolt = addCardToZone("Myr Dabblers", me, ZoneType.Hand);
+        controller.getAbilityToPlay(bolt, bolt.getAllPossibleAbilities(me, false), click);
+        AssertJUnit.assertEquals("a spell that can't be paid for is still offered", List.of(1), offeredCounts);
     }
 }

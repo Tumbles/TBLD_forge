@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-import forge.ai.ComputerUtilMana;
 import forge.game.card.Card;
 import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
@@ -68,11 +67,5 @@ public final class CardOptions {
             }
         }
         return null;
-    }
-
-    /** Whether the player can pay the option's mana now (lands, other mana sources and the pool). A button for one they can't is dimmed and does nothing. */
-    public static boolean payable(final SpellAbility sa, final Player player) {
-        return sa.getPayCosts() == null || !sa.getPayCosts().hasManaCost()
-                || ComputerUtilMana.canPayManaCostAsPerson(sa, player, 0, false);
     }
 }

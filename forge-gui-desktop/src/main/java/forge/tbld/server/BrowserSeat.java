@@ -2779,9 +2779,6 @@ public final class BrowserSeat implements IRemote {
                 if (ability) {
                     o.addProperty("ab", true);
                 }
-                if (!CardOptions.payable(sa, card.getOwner())) {
-                    o.addProperty("off", true); // can't be paid now: dimmed, and a click on it does nothing
-                }
                 if (extra.length() > 0) {
                     if (ability) {
                         o.addProperty("dot", true); // other costs than mana: a red dot, not their text
@@ -2801,7 +2798,7 @@ public final class BrowserSeat implements IRemote {
 
     /**
      * A button on a card was clicked: it plays exactly the option it names ({@link CardOptions#key}), or nothing when the card
-     * doesn't offer it now or its mana can't be paid; never another way to use the card (Brett, 2026-12-16: Bestial Uprising's
+     * doesn't offer it now; never another way to use the card (Brett, 2026-12-16: Bestial Uprising's
      * unaffordable 3GG button foretold it instead). Spells and abilities need the priority prompt; a mana ability can also be
      * used while paying.
      */
@@ -2817,7 +2814,7 @@ public final class BrowserSeat implements IRemote {
         }
         final forge.gamemodes.match.input.Input input = openInput();
         final boolean now = input instanceof forge.gamemodes.match.input.InputPassPriority
-                ? sa.isManaAbility() || CardOptions.payable(sa, me)
+                ? true // always tried: the engine decides while the cost is paid, and backs out if it can't be (Brett, 2026-12-20)
                 : input instanceof forge.gamemodes.match.input.InputPayMana && sa.isManaAbility();
         if (now) {
             pch.getInputProxy().selectAbility(sa);
