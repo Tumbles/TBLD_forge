@@ -182,6 +182,8 @@ public final class TbldOnlineMatch {
      * the chess clock (Brett, 2026-12-16).
      */
     private final long[] playedMillis;
+    /** Per seat: time its timer ran while TumbleBot controlled it, in the current game (see {@link BotTimeGuard}). */
+    private final BotTimeGuard[] botTime;
     private int lastElapsedRunning = -2;
     private long lastElapsedSent;
     private int lastRunning = -2;
@@ -218,6 +220,10 @@ public final class TbldOnlineMatch {
         this.everConnected = new boolean[n];
         this.clockLeft = new long[n];
         this.playedMillis = new long[n];
+        this.botTime = new BotTimeGuard[n];
+        for (int i = 0; i < n; i++) {
+            botTime[i] = new BotTimeGuard();
+        }
         Arrays.fill(clockLeft, clockMillis);
         this.wins = new int[n];
         this.concessionPending = new boolean[n];
@@ -760,6 +766,9 @@ public final class TbldOnlineMatch {
         lastResult = null;
         Arrays.fill(concessionPending, false);
         Arrays.fill(concededAt, 0L);
+        for (final BotTimeGuard b : botTime) {
+            b.reset();
+        }
         lastRunning = -2;
         // A new Forge match for game 1, and for a game rebuilt after a restart or a crash
         final boolean fresh = hosted == null;
@@ -1045,6 +1054,7 @@ public final class TbldOnlineMatch {
                     humanDeciding = true;
                     running = i;
                     playedMillis[i] += dt;
+                    botTimeRan(i, now, dt);
                 }
             }
             if (!humanDeciding) {
@@ -1065,11 +1075,13 @@ public final class TbldOnlineMatch {
                 if (thinking >= 0) {
                     running = thinking;
                     playedMillis[thinking] += dt;
+                    botTimeRan(thinking, now, dt);
                 } else {
                     for (int i = 0; i < seats.size(); i++) {
                         if (players.get(i).ai()) {
                             running = i;
                             playedMillis[i] += dt;
+                            botTimeRan(i, now, dt);
                         }
                     }
                 }
@@ -1089,6 +1101,7 @@ public final class TbldOnlineMatch {
                 if (seats.get(i).isDeciding()) {
                     running = i;
                     clockLeft[i] = Math.max(0, clockLeft[i] - dt);
+                    botTimeRan(i, now, dt);
                     if (clockLeft[i] == 0) {
                         // The clock covers the whole match: out of time loses the match
                         matchLoser = i;
@@ -1105,6 +1118,21 @@ public final class TbldOnlineMatch {
                     write(channels.get(i), clocks(i, running));
                 }
             }
+        }
+    }
+
+    /**
+     * Seat {@code i}'s timer ran for {@code dt}. If TumbleBot was playing for it (it is the AI, or its player has the TumbleBot button on)
+     * and that makes 5 minutes of the last 6, the seat concedes the game (not the match). Holds the lock.
+     */
+    private void botTimeRan(final int i, final long now, final long dt) {
+        if (!players.get(i).ai() && !seats.get(i).isBotOn()) {
+            return;
+        }
+        if (botTime[i].add(now, dt)) {
+            log("seat " + (i + 1) + " spent 5 of the last 6 minutes under TumbleBot: conceding the game");
+            botTime[i].reset();
+            concede(i);
         }
     }
 

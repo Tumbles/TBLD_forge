@@ -222,6 +222,11 @@ public final class BrowserSeat implements IRemote {
     private long botTs = -1;
     private volatile boolean botOn;
 
+    /** TumbleBot is playing for this player now. */
+    boolean isBotOn() {
+        return botOn;
+    }
+
     /*
      * The in-game toggles (Brett, 2026-12-17: "visibly on but actually off" must never happen). The server holds their one true
      * state and the browser only shows what the server reports ({@link #togglesJson}), sent at once when a request comes and
