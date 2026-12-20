@@ -44,6 +44,9 @@ public final class ConcourseAi {
     private static SpellAbility draw(final Card concourse, final Player ai, final Predicate<SpellAbility> approve) {
         for (final SpellAbility sa : concourse.getSpellAbilities()) {
             if (sa.isActivatedAbility() && sa.getApi() == ApiType.Draw) {
+                if (MyrPilotAi.smallLibrary(ai)) {
+                    return null; // (Brett, 2026-12-20) the Bestial Uprising library size rule: creatures plus 4 > library
+                }
                 sa.setActivatingPlayer(ai);
                 return approve.test(sa) ? sa : null;
             }

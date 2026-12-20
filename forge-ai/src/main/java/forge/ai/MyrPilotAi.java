@@ -736,6 +736,9 @@ public final class MyrPilotAi {
         if (deck && sa.isForetelling()) {
             return BESTIAL_UPRISING.equals(name) && !bestialForetellException(ai);
         }
+        if (ConcourseAi.CONCOURSE.equals(name) && sa.isActivatedAbility() && sa.getApi() == ApiType.Draw && smallLibrary(ai)) {
+            return true; // (Brett, 2026-12-20) the same library size rule as Bestial Uprising's draw
+        }
         if (BESTIAL_UPRISING.equals(name) && sa.isSpell() && smallLibrary(ai)) {
             return wolvesAtLimit(ai); // the Wolves, whatever else the Myr rules say, unless there are enough of them
         }
