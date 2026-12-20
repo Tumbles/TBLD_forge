@@ -1046,72 +1046,40 @@ public final class TbldOnlineMatch {
             // Rebuilding the game takes nobody's time
             return;
         }
-        if (clockMillis == 0 && gameRunning && forcedLoser < 0) {
-            int running = -1;
-            boolean humanDeciding = false;
-            for (int i = 0; i < seats.size(); i++) {
-                if (!players.get(i).ai() && seats.get(i).isDeciding()) {
-                    humanDeciding = true;
-                    running = i;
-                    playedMillis[i] += dt;
-                    botTimeRan(i, now, dt);
-                }
-            }
-            if (!humanDeciding) {
-                // The engine waits for nobody on the browser, so an AI is the one thinking: the player with priority
-                // when that is known (a person with TumbleBot on is thinking through TumbleBot: Brett, 2026-12-17),
-                // else every AI seat
-                int thinking = -1;
-                final Game gm = hosted == null ? null : hosted.getGame();
-                final Player pp = gm == null || gm.getPhaseHandler() == null ? null : gm.getPhaseHandler().getPriorityPlayer();
-                if (pp != null) {
-                    for (int i = 0; i < seats.size(); i++) {
-                        final PlayerView pv = seats.get(i).getPlayer();
-                        if (pv != null && pv.getId() == pp.getId()) {
-                            thinking = i;
-                        }
-                    }
-                }
-                if (thinking >= 0) {
-                    running = thinking;
-                    playedMillis[thinking] += dt;
-                    botTimeRan(thinking, now, dt);
-                } else {
-                    for (int i = 0; i < seats.size(); i++) {
-                        if (players.get(i).ai()) {
-                            running = i;
-                            playedMillis[i] += dt;
-                            botTimeRan(i, now, dt);
-                        }
-                    }
-                }
-            }
-            if (running != lastElapsedRunning || now - lastElapsedSent >= 1000) {
-                lastElapsedRunning = running;
-                lastElapsedSent = now;
-                for (int i = 0; i < seats.size(); i++) {
-                    write(channels.get(i), elapsedMessage(i, running));
-                }
-            }
-        }
-        if (clockMillis > 0 && gameRunning && forcedLoser < 0) {
+        if (gameRunning && forcedLoser < 0) {
+            // Whose timer runs: a person with a question to answer; else the one thinking, TumbleBot or not (a seat TumbleBot plays,
+            // and the AI itself, run their timers just as a person's does: Brett, 2026-12-19)
+            final boolean[] ticking = tickingSeats();
             int running = -1;
             boolean ranOut = false;
             for (int i = 0; i < seats.size(); i++) {
-                if (seats.get(i).isDeciding()) {
-                    running = i;
+                if (!ticking[i]) {
+                    continue;
+                }
+                running = i;
+                if (clockMillis == 0) {
+                    playedMillis[i] += dt;
+                } else {
                     clockLeft[i] = Math.max(0, clockLeft[i] - dt);
-                    botTimeRan(i, now, dt);
-                    if (clockLeft[i] == 0) {
-                        // The clock covers the whole match: out of time loses the match
-                        matchLoser = i;
-                        matchLoseReason = "timeout";
-                        ranOut = true;
-                        forfeit(i, "timeout");
-                    }
+                }
+                botTimeRan(i, now, dt);
+                if (clockMillis > 0 && clockLeft[i] == 0) {
+                    // The clock covers the whole match: out of time loses the match
+                    matchLoser = i;
+                    matchLoseReason = "timeout";
+                    ranOut = true;
+                    forfeit(i, "timeout");
                 }
             }
-            if (ranOut || running != lastRunning || now - lastClockSent >= 1000) {
+            if (clockMillis == 0) {
+                if (running != lastElapsedRunning || now - lastElapsedSent >= 1000) {
+                    lastElapsedRunning = running;
+                    lastElapsedSent = now;
+                    for (int i = 0; i < seats.size(); i++) {
+                        write(channels.get(i), elapsedMessage(i, running));
+                    }
+                }
+            } else if (ranOut || running != lastRunning || now - lastClockSent >= 1000) {
                 lastRunning = running;
                 lastClockSent = now;
                 for (int i = 0; i < seats.size(); i++) {
@@ -1119,6 +1087,43 @@ public final class TbldOnlineMatch {
                 }
             }
         }
+    }
+
+    /**
+     * The seats whose timers run now: a person with something to decide; when nobody is, the player with priority (a person
+     * with TumbleBot on is thinking through TumbleBot: Brett, 2026-12-17), else every AI seat. Holds the lock.
+     */
+    private boolean[] tickingSeats() {
+        final boolean[] ticking = new boolean[seats.size()];
+        boolean humanDeciding = false;
+        for (int i = 0; i < seats.size(); i++) {
+            if (!players.get(i).ai() && seats.get(i).isDeciding()) {
+                ticking[i] = true;
+                humanDeciding = true;
+            }
+        }
+        if (humanDeciding) {
+            return ticking;
+        }
+        int thinking = -1;
+        final Game gm = hosted == null ? null : hosted.getGame();
+        final Player pp = gm == null || gm.getPhaseHandler() == null ? null : gm.getPhaseHandler().getPriorityPlayer();
+        if (pp != null) {
+            for (int i = 0; i < seats.size(); i++) {
+                final PlayerView pv = seats.get(i).getPlayer();
+                if (pv != null && pv.getId() == pp.getId()) {
+                    thinking = i;
+                }
+            }
+        }
+        if (thinking >= 0) {
+            ticking[thinking] = true;
+        } else {
+            for (int i = 0; i < seats.size(); i++) {
+                ticking[i] = players.get(i).ai();
+            }
+        }
+        return ticking;
     }
 
     /**
