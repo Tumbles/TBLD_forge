@@ -1277,6 +1277,13 @@ public final class BrowserSeat implements IRemote {
                 }
                 played = true;
                 runLogged(() -> runOp(op));
+                // The click may have ended in a question the player cancelled (which ability of a permanent with several): the
+                // source is still untapped, so nothing is waiting on it and the browser must not keep it dimmed (Brett, 2026-12-20)
+                final forge.game.Game g = game();
+                final Card clicked = g == null ? null : g.findById(id);
+                if (clicked != null && clicked.isInZone(ZoneType.Battlefield) && !clicked.isTapped()) {
+                    played = false;
+                }
             }
         } finally {
             reportTaps(List.of(id), !played);

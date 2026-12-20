@@ -73,6 +73,6 @@ public final class CardOptions {
     /** Whether the player can pay the option's mana now (lands, other mana sources and the pool). A button for one they can't is dimmed and does nothing. */
     public static boolean payable(final SpellAbility sa, final Player player) {
         return sa.getPayCosts() == null || !sa.getPayCosts().hasManaCost()
-                || ComputerUtilMana.canPayManaCost(sa, player, 0, false);
+                || ComputerUtilMana.canPayManaCostAsPerson(sa, player, 0, false);
     }
 }

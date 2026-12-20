@@ -1552,8 +1552,8 @@ public class ComputerUtilMana {
         if (ai.isAI() && sacrificesCycleLand(ma) && !sacrificeWorthIt(ai, sa)) {
             return false; // TBLD (Brett, 2026-12-17): the five CC-for-a-sacrifice lands only to cast a spell as costly as any in hand
         }
-        if (!SPARE_PERSONS_EMBLEMS.get() && MyrComboAi.keepsUntapped(ai, sourceCard)) {
-            return false; // TBLD: a Myr Galvanizer of the infinite-mana loop is never tapped for mana
+        if (usesAiPolicy(ai) && MyrComboAi.keepsUntapped(ai, sourceCard)) {
+            return false; // TBLD: TumbleBot never taps a Myr Galvanizer of its infinite-mana loop for mana
         }
 
         // a mana ability that discards the hand (Lion's Eye Diamond) is not for paying a spell while the hand holds the
@@ -2273,6 +2273,37 @@ public class ComputerUtilMana {
         }
     }
 
+    /** Set while a person's own question is answered with the mana solver; see {@link #forPerson}. */
+    private static final ThreadLocal<Boolean> PERSON_MODE = ThreadLocal.withInitial(() -> false);
+
+    /**
+     * TBLD (Brett, 2026-12-20): runs {@code body} for a question a person asked (can I pay this? which abilities can I use?) so the
+     * mana solver applies only the rules of the game. The solver is shared with TumbleBot, whose own choices about which sources
+     * to keep untapped must never decide what a person is offered.
+     */
+    public static <T> T forPerson(final java.util.function.Supplier<T> body) {
+        final boolean before = PERSON_MODE.get();
+        PERSON_MODE.set(true);
+        try {
+            return body.get();
+        } finally {
+            PERSON_MODE.set(before);
+        }
+    }
+
+    /**
+     * Whether TumbleBot's preferences (sources it keeps untapped, and the like) apply to {@code player}: only to an AI player, and
+     * never while a person's question or Auto payment is worked out, even though that runs under a temporary AI controller.
+     */
+    public static boolean usesAiPolicy(final Player player) {
+        return player.isAI() && !PERSON_MODE.get() && !SPARE_PERSONS_EMBLEMS.get();
+    }
+
+    /** Whether a person can pay the mana cost of {@code sa}: the rules only, none of TumbleBot's preferences. */
+    public static boolean canPayManaCostAsPerson(final SpellAbility sa, final Player person, final int extraMana, final boolean effect) {
+        return forPerson(() -> canPayManaCost(sa, person, extraMana, effect));
+    }
+
     public static CardCollection getAvailableManaSources(final Player ai, final boolean checkPlayable) {
         final CardCollectionView list = CardCollection.combine(ai.getCardsIn(ZoneType.Battlefield), ai.getCardsIn(ZoneType.Hand),
                 ai.getCardsIn(ZoneType.Command));
@@ -2283,8 +2314,8 @@ public class ComputerUtilMana {
             if (spareEmblems && !ai.isAI() && c.isEmblem()) {
                 return false;
             }
-            if (!spareEmblems && MyrComboAi.keepsUntapped(ai, c)) {
-                return false; // TBLD (Brett, 2026-12-16): a Myr Galvanizer of the infinite-mana loop is never tapped for mana
+            if (usesAiPolicy(ai) && MyrComboAi.keepsUntapped(ai, c)) {
+                return false; // TBLD (Brett, 2026-12-16): TumbleBot never taps a Myr Galvanizer of its infinite-mana loop for mana
             }
             if (ai.isAI() && ComputerUtil.sacrificePunished(ai, c) && c.isInZone(ZoneType.Battlefield)) {
                 return false; // a Treasure that gives the AI poison counters when it is sacrificed (Bloodroot Apothecary)

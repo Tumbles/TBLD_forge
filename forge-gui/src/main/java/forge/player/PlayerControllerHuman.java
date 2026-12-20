@@ -249,7 +249,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
             // TBLD (Brett, 2026-12-11, Victory Scene): an ability whose mana can't be paid isn't offered, so a land with a spell on
             // its other face is just played when the spell can't be cast
             if (sa.getView().canPlay() && !sa.isManaAbility() && !sa.isLandAbility() && sa.getPayCosts() != null
-                    && sa.getPayCosts().hasManaCost() && !ComputerUtilMana.canPayManaCost(sa, getPlayer(), 0, false)) {
+                    && sa.getPayCosts().hasManaCost() && !ComputerUtilMana.canPayManaCostAsPerson(sa, getPlayer(), 0, false)) {
                 sa.getView().setCanPlay(false);
             }
         }
@@ -572,7 +572,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
 
     @Override
     public int maxXToPayFor(final SpellAbility sa) {
-        return Math.max(0, ComputerUtilMana.getAvailableManaEstimate(player) - sa.getPayCosts().getTotalMana().getCMC());
+        return Math.max(0, ComputerUtilMana.forPerson(() -> ComputerUtilMana.getAvailableManaEstimate(player)) - sa.getPayCosts().getTotalMana().getCMC());
     }
 
     /** TBLD: a person's prompt for the objects of an optional effect has a button for choosing none. */
@@ -4400,7 +4400,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         withCosts.setActivatingPlayer(player);
         final boolean[] result = new boolean[1];
         player.runWithController(() -> result[0] = withCosts.getPayCosts().canPay(withCosts, player, false)
-                        && (!withCosts.getPayCosts().hasManaCost() || ComputerUtilMana.canPayManaCost(withCosts, player, 0, false)),
+                        && (!withCosts.getPayCosts().hasManaCost() || ComputerUtilMana.canPayManaCostAsPerson(withCosts, player, 0, false)),
                 new PlayerControllerAi(getGame(), player, player.getOriginalLobbyPlayer()));
         return result[0];
     }
