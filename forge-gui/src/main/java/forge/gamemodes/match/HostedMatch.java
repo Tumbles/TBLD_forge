@@ -104,6 +104,13 @@ public class HostedMatch {
         return gameRules;
     }
 
+    /** Whether a match with no person in it opens a window of its own to watch it. A server has no window to open (TBLD, two TumbleBots). */
+    private boolean localSpectator = true;
+
+    public void setLocalSpectator(final boolean on) {
+        localSpectator = on;
+    }
+
     public void startMatch(final GameType gameType, final Set<GameType> appliedVariants, final List<RegisteredPlayer> players, final RegisteredPlayer human, final IGuiGame gui) {
         startMatch(getDefaultRules(gameType), appliedVariants, players, human, gui);
     }
@@ -271,7 +278,7 @@ public class HostedMatch {
             e.getKey().openView(new TrackableCollection<>(e.getValue()));
         }
 
-        if (humanCount == 0) { //watch game but do not participate
+        if (humanCount == 0 && localSpectator) { //watch game but do not participate
             final IGuiGame gui = GuiBase.getInterface().getNewGuiGame();
             gui.setGameView(gameView);
             registerSpectator(gui, new WatchLocalGame(game, new LobbyPlayerHuman("Spectator"), gui));

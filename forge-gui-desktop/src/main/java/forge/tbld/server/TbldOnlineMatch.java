@@ -326,9 +326,6 @@ public final class TbldOnlineMatch {
             if (!unknown.isEmpty()) {
                 throw new BadMatch("The game server doesn't have every card in these decks.", List.copyOf(unknown));
             }
-            if (players.stream().allMatch(Seat::ai)) {
-                throw new BadMatch("A match needs at least one person.", List.of());
-            }
             for (final Seat s : players) {
                 if (s.userId() == null && !s.ai()) {
                     throw new BadMatch("Every player needs a userId.", List.of());
@@ -978,6 +975,11 @@ public final class TbldOnlineMatch {
         }
         final long dt = lastTick == 0 ? 0 : now - lastTick;
         lastTick = now;
+        if (!started && players.stream().allMatch(Seat::ai)) {
+            // Nobody will connect to a match between AIs (two TumbleBots in a tournament): it starts by itself
+            Arrays.fill(everConnected, true);
+            maybeStart();
+        }
         boolean anyConnected = false;
         for (final boolean b : everConnected) {
             anyConnected |= b;

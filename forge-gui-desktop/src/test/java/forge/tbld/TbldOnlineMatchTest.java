@@ -220,6 +220,28 @@ public class TbldOnlineMatchTest extends AITest {
         }
     }
 
+    /** A match between two AIs (two TumbleBots in a tournament) starts by itself and ends, here on the clock. */
+    @Test(timeOut = 180000)
+    public void matchBetweenTwoAisPlaysItself() throws Exception {
+        final Sink sink = new Sink(0);
+        final TbldWebServer server = new TbldWebServer(2, seat -> TbldWebServer.testDeck(), SECRET, false);
+        final int port = server.start(0);
+        final HttpClient http = HttpClient.newHttpClient();
+        try {
+            final String spec = spec("AIAI", 1, 20, 180, RED, GREEN, sink.url())
+                    .replace("{\"seat\":1,\"userId\":\"u1\",\"name\":\"Ann\"", "{\"seat\":1,\"ai\":true,\"name\":\"TumbleBot 1\"")
+                    .replace("{\"seat\":2,\"userId\":\"u2\",\"name\":\"Bo\"", "{\"seat\":2,\"ai\":true,\"name\":\"TumbleBot 2\"");
+            final HttpResponse<String> created = call(http, port, "POST", "/internal/matches", spec, SECRET);
+            AssertJUnit.assertEquals(created.body(), 201, created.statusCode());
+            AssertJUnit.assertTrue("events: " + sink.events, waitFor(() -> sink.of("AIAI", "match_started") != null, 30));
+            AssertJUnit.assertTrue("events: " + sink.events, waitFor(() -> sink.of("AIAI", "match_ended") != null, 120));
+            AssertJUnit.assertNotNull(sink.of("AIAI", "match_ended").get("winnerSeat"));
+        } finally {
+            server.stop();
+            sink.stop();
+        }
+    }
+
     private static final String PINES = "[{\"name\":\"Elder Pines\",\"count\":40}]";
 
     /** The first {"key", "c"} mana option the board offers on a permanent (the colour symbols on the card), or null. */

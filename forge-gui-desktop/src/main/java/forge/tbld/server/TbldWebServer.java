@@ -429,6 +429,8 @@ public final class TbldWebServer {
         // TBLD: copies (clones, token copies) don't interact with the legend rule
         rules.setTbldCopiesIgnoreLegendRule(true);
         rules.setTbldPreviousLoser(previousLoser);
+        // A match between two AIs has nobody to watch it: Forge would open a desktop window for it
+        match.setLocalSpectator(false);
         match.startMatch(rules, null, all, guis, null);
     }
 
