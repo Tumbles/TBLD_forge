@@ -1552,7 +1552,7 @@ public class ComputerUtilMana {
         if (ai.isAI() && sacrificesCycleLand(ma) && !sacrificeWorthIt(ai, sa)) {
             return false; // TBLD (Brett, 2026-12-17): the five CC-for-a-sacrifice lands only to cast a spell as costly as any in hand
         }
-        if (usesAiPolicy(ai) && MyrComboAi.keepsUntapped(ai, sourceCard)) {
+        if (usesAiPolicy(ai) && MyrComboAi.galvanizerKeepsUntapped(ai, sourceCard)) {
             return false; // TBLD: TumbleBot never taps a Myr Galvanizer of its infinite-mana loop for mana
         }
 
@@ -2314,7 +2314,7 @@ public class ComputerUtilMana {
             if (spareEmblems && !ai.isAI() && c.isEmblem()) {
                 return false;
             }
-            if (usesAiPolicy(ai) && MyrComboAi.keepsUntapped(ai, c)) {
+            if (usesAiPolicy(ai) && MyrComboAi.galvanizerKeepsUntapped(ai, c)) {
                 return false; // TBLD (Brett, 2026-12-16): TumbleBot never taps a Myr Galvanizer of its infinite-mana loop for mana
             }
             if (ai.isAI() && ComputerUtil.sacrificePunished(ai, c) && c.isInZone(ZoneType.Battlefield)) {

@@ -1025,7 +1025,7 @@ public class AiController {
     }
 
     public SpellAbility lastUntapBeforeCombat() {
-        return MyrComboAi.lastUntapBeforeCombat(player, this::loopApproved);
+        return MyrComboAi.galvanizerLastUntapBeforeCombat(player, this::loopApproved);
     }
 
     private boolean loopApproved(final SpellAbility sa) {
@@ -2382,7 +2382,7 @@ public class AiController {
         if (scepterCounter != null) {
             return scepterCounter; // (Brett, 2026-12-19) an Isochron Scepter holding a counterspell
         }
-        final SpellAbility mainStart = MyrComboAi.startOfMainTaps(player, this::loopApproved);
+        final SpellAbility mainStart = MyrComboAi.galvanizerStartOfMainTaps(player, this::loopApproved);
         if (mainStart != null) {
             return mainStart; // (Brett, 2026-12-18) the start of the precombat main phase: Myr tap for mana, a Galvanizer untaps
         }

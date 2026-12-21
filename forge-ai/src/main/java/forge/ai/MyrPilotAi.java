@@ -711,7 +711,7 @@ public final class MyrPilotAi {
         if (myrDecklist(ai) && counterReserveForbids(ai, sa)) {
             return true; // mana saved for the cheapest counterspell in hand (Brett, 2026-12-19)
         }
-        if (isAi(ai) && MyrComboAi.tapLockForbids(ai, sa)) {
+        if (isAi(ai) && MyrComboAi.galvanizerTapLockForbids(ai, sa)) {
             return true; // the untap before combat was the last: no Myr taps until the phase changes
         }
         if (sa != null && sa.isSpell() && sa.getHostCard() != null && SAIL.equals(nameOf(sa)) && isAi(ai)
@@ -1630,7 +1630,7 @@ public final class MyrPilotAi {
      * Myr again, for nothing): only once every other Myr that taps for mana is tapped and mana floats.
      */
     private static boolean galvanizerMayUntap(final Player ai) {
-        if (ai.getManaPool().totalMana() < 1 || MyrComboAi.pointlessUntap(ai)) {
+        if (ai.getManaPool().totalMana() < 1 || MyrComboAi.galvanizerPointlessUntap(ai)) {
             return false;
         }
         for (final Card c : play(ai)) {
