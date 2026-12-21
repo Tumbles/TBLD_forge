@@ -142,15 +142,15 @@
   /* A holder marker with the cards it holds beside it, overlapping a little; hovering one brings it forward */
   .holder-group { display: flex; align-items: center; gap: 4px; flex: none; }
   /* More than two held cards are crammed into the room of two (--cs is each card's step, set in script); hovering the group unfurls them
-     in full, over whatever is beside them. Brett, 2026-12-15 */
+     in full (.fan-open, set in script), over whatever is beside them. Brett, 2026-12-15 */
   .holder-group { position: relative; }
-  .holder-group:hover { z-index: 60; }
+  .holder-group.fan-open { z-index: 60; }
   .holder-cards { --ch: var(--pile-h); display: flex; }
   .holder-cards.crammed { width: calc(var(--ch) * 1.122); }
   .holder-cards .card { flex: none; margin-left: calc(var(--ch) * (var(--cs, .406) - .716)); cursor: default; }
   .holder-cards .card:first-child { margin-left: 0; }
   .holder-cards .card:hover { z-index: 3; }
-  .holder-group:hover .holder-cards .card:not(:first-child) { margin-left: calc(var(--ch) * -.31); }
+  .holder-group.fan-open .holder-cards .card:not(:first-child) { margin-left: calc(var(--ch) * -.31); }
   .effect .effect-count { position: absolute; top: 2px; right: 2px; min-width: 16px; padding: 2px 5px; border-radius: 9px; box-sizing: border-box;
     background: rgba(12, 14, 20, .85); border: 1px solid rgba(255, 255, 255, .5); color: #fff; font-size: 12px; font-weight: 700; line-height: 1.1; text-align: center;
     font-variant-numeric: tabular-nums; pointer-events: none; }
@@ -232,16 +232,16 @@
   /* A permanent with cards exiled with it (Lazav's): they are shown small, stacked behind it and peeking out at its side, each one
      larger and in full on hover. The permanent is raised above its neighbours so they don't cover the stack. */
   .card.has-exiled { isolation: isolate; z-index: 6; }
-  .card.has-exiled:hover { z-index: 60; }
+  .card.has-exiled.fan-open { z-index: 60; }
   /* The room the small cards take beside it is kept free (--exn of them), so a neighbour never covers them, whatever it holds itself */
   .card.has-exiled { margin-right: calc(var(--bf-h) * (.44 * (.716 + (var(--exn) - 1) * .406) - .02)); }
   .exiled-with { position: absolute; left: calc(100% - var(--bf-h) * .04); top: calc(var(--bf-h) * .05); z-index: -1; display: flex;
     --ch: calc(var(--bf-h) * .44); }
   .exiled-with { pointer-events: auto; }
-  /* More than two cards are crammed into the room of two (--cs is each card's step, set in script) and unfurl in full on hover */
+  /* More than two cards are crammed into the room of two (--cs is each card's step, set in script) and unfurl in full on hover (.fan-open, set in script) */
   .exiled-with .card { flex: none; margin-left: calc(var(--ch) * (var(--cs, .406) - .716)); cursor: default; }
   .exiled-with .card:first-child { margin-left: 0; }
-  .card.has-exiled:hover .exiled-with .card:not(:first-child), .exiled-with:hover .card:not(:first-child) { margin-left: calc(var(--ch) * -.31); }
+  .card.has-exiled.fan-open .exiled-with .card:not(:first-child) { margin-left: calc(var(--ch) * -.31); }
   .exiled-with .card:hover { z-index: 3; }
   .exiled-mini .cnts { left: 1px; bottom: 1px; }
   .exiled-mini .cnt-chip { font-size: 10px; padding: 2px 4px; }
@@ -1236,6 +1236,43 @@ function seenEye() {
     + '<circle cx="8" cy="5" r="2.1"/></svg>';
   return eye;
 }
+
+// ------------------------------------------------------------------ unfurled cards
+
+/**
+ * Cards crammed behind a permanent or beside a holder unfurl when the pointer comes onto them and stay unfurled until it
+ * leaves the room they took. That isn't left to :hover, which a cast breaks: the board is redrawn and the card cast is
+ * gone from under the pointer (Brett, 2026-12-21).
+ */
+let openFan = null; // { key, host, cards: the screen rectangles the holder of the cards and the unfurled cards have taken }
+const FAN_HOSTS = ".card.has-exiled, .holder-group";
+const fanKey = h => h.classList.contains("holder-group") ? "holder:" + h.closest("[data-player]").dataset.player + ":" + h.dataset.holder : "card:" + h.dataset.id;
+/** Marks the open one among these hosts, also one just redrawn, before it is first styled (so it doesn't unfurl again). */
+function applyFan(root = document) {
+  for (const h of root.querySelectorAll(FAN_HOSTS)) h.classList.toggle("fan-open", !!openFan && fanKey(h) === openFan.key);
+}
+function grownBox(box, els) {
+  for (const x of els) {
+    const r = x.getBoundingClientRect();
+    box = box ? { left: Math.min(box.left, r.left), top: Math.min(box.top, r.top), right: Math.max(box.right, r.right), bottom: Math.max(box.bottom, r.bottom) } : r;
+  }
+  return box;
+}
+const inBox = (b, e) => !!b && e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom;
+function trackFan(e) {
+  const over = e.target.closest ? e.target.closest(FAN_HOSTS) : null;
+  if (!over && !openFan) return;
+  if (over) { const key = fanKey(over); if (!openFan || openFan.key !== key) openFan = { key, host: null, cards: null }; }
+  else if (!inBox(openFan.host, e) && !inBox(openFan.cards, e)) openFan = null;
+  applyFan();
+  if (over) {
+    openFan.host = grownBox(openFan.host, [over]);
+    openFan.cards = grownBox(openFan.cards, over.querySelectorAll(".exiled-with .card, .holder-cards .card"));
+  }
+}
+document.addEventListener("mousemove", trackFan, true);
+document.addEventListener("pointerdown", trackFan, true); // the cards are measured fully unfurled when one is clicked
+document.documentElement.addEventListener("mouseleave", () => { openFan = null; applyFan(); });
 
 // ------------------------------------------------------------------ hover preview
 
@@ -2260,6 +2297,7 @@ function renderHalf(sec, p, mine, attachments) {
     setChildren(hand, p.hand.filter(c => !chosen.has(c.id)).map(c => cardEl(c, "hand")));
     hand.classList.toggle("choosing", handIsLit(p));
   }
+  applyFan(sec);
 }
 
 /**
