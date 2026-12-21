@@ -1222,6 +1222,8 @@ public class AiBlockController {
             }
         }
 
+        keepGalvanizersOutOfLosingBlocks(combat);
+
         // block requirements
         // TODO because this isn't done earlier, sometimes a good block will enforce a restriction that prevents another for the requirement
         makeRequiredBlocks(combat);
@@ -1235,6 +1237,7 @@ public class AiBlockController {
         // if there are still blockers left, see if it's possible to block Menace creatures with
         // non-lethal blockers that won't kill the attacker but won't die to it as well
         makeGangNonLethalBlocks(combat);
+        keepGalvanizersOutOfLosingBlocks(combat);
 
         //Check for validity of blocks in case something slipped through
         for (Card attacker : attackers) {
@@ -1242,6 +1245,27 @@ public class AiBlockController {
                 for (final Card blocker : CardLists.filterControlledBy(combat.getBlockers(attacker), ai)) {
                     // don't touch other player's blockers
                     combat.removeFromCombat(blocker);
+                }
+            }
+        }
+    }
+
+    /**
+     * (Brett, 2026-12-21) A Myr decklist does not block with a Myr Galvanizer that is expected to die (a trade included),
+     * unless the block is needed to avoid lethal damage or the player controls more than two Galvanizers.
+     */
+    private void keepGalvanizersOutOfLosingBlocks(final Combat combat) {
+        if (!MyrPilotAi.myrDecklist(ai)
+                || CardLists.count(ai.getCardsIn(ZoneType.Battlefield), c -> MyrComboAi.GALVANIZER.equals(c.getName())) > 2) {
+            return;
+        }
+        for (final Card attacker : new CardCollection(combat.getAttackers())) {
+            for (final Card blocker : CardLists.filterControlledBy(new CardCollection(combat.getBlockers(attacker)), ai)) {
+                if (MyrComboAi.GALVANIZER.equals(blocker.getName()) && ComputerUtilCombat.blockerWouldBeDestroyed(ai, blocker, combat)) {
+                    combat.removeFromCombat(blocker);
+                    if (ComputerUtilCombat.lifeThatWouldRemain(ai, combat) < 1) {
+                        combat.addBlocker(attacker, blocker);
+                    }
                 }
             }
         }
