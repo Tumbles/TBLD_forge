@@ -256,7 +256,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
                 return null;
             }
             // Those a rule or effect forbids are listed too, striped, and those with a non-mana cost that can't be paid,
-            // dashed (Brett, 2026-12-21); the ones only short of mana stay out
+            // dashed, and those the timing rules out, faded (Brett, 2026-12-21); the ones only short of mana stay out
             abilities = Lists.newArrayList(Iterables.filter(abilities,
                     sa -> sa.getView().canPlay() || TbldBlockedOptions.belongs(sa, getPlayer())));
         }
@@ -278,12 +278,16 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         blockedViews.clear();
         shortViews.clear();
         markedOnlyViews.clear();
+        untimelyViews.clear();
         for (final Map.Entry<SpellAbilityView, SpellAbility> e : spellViewCache.entrySet()) {
             if (TbldBlockedOptions.isBlocked(e.getValue(), getPlayer())) {
                 blockedViews.add(e.getKey());
             }
             if (TbldBlockedOptions.isShort(e.getValue(), getPlayer())) {
                 shortViews.add(e.getKey());
+            }
+            if (TbldBlockedOptions.isUntimely(e.getValue(), getPlayer())) {
+                untimelyViews.add(e.getKey());
             }
             if (triggerEvent != null && !e.getKey().canPlay()) {
                 markedOnlyViews.add(e.getKey());
@@ -292,13 +296,19 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         final SpellAbilityView resultView = getGui().getAbilityToPlay(CardView.get(hostCard),
                 Lists.newArrayList(spellViewCache.keySet()), triggerEvent);
         final SpellAbility result = resultView == null ? null : spellViewCache.get(resultView);
-        // A striped or dashed option listed for a clicked card only to be seen does nothing: it can't be played
+        // A striped, dashed or faded option listed for a clicked card only to be seen does nothing: it can't be played
         return result != null && triggerEvent != null && !result.getView().canPlay() ? null : result;
     }
 
     private final Set<SpellAbilityView> blockedViews = new HashSet<>();
     private final Set<SpellAbilityView> shortViews = new HashSet<>();
     private final Set<SpellAbilityView> markedOnlyViews = new HashSet<>();
+    private final Set<SpellAbilityView> untimelyViews = new HashSet<>();
+
+    /** TBLD: whether timing or a used-up activation limit rules this option out right now. */
+    public boolean isUntimelyOption(final SpellAbilityView view) {
+        return untimelyViews.contains(view);
+    }
 
     /** TBLD: whether a non-mana part of this option's cost can't be paid. */
     public boolean isShortOption(final SpellAbilityView view) {

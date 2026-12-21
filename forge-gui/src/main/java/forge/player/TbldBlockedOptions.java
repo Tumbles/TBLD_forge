@@ -3,6 +3,7 @@ package forge.player;
 import java.util.List;
 
 import forge.game.Game;
+import forge.game.ability.AbilityUtils;
 import forge.game.card.Card;
 import forge.game.card.CardCollection;
 import forge.game.card.CardCollectionView;
@@ -21,8 +22,12 @@ import forge.game.cost.CostTap;
 import forge.game.cost.CostUntap;
 import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
+import forge.game.spellability.SpellAbilityRestriction;
+import forge.game.staticability.StaticAbilityAdditionalActivations;
 import forge.game.staticability.StaticAbilityCantBeCast;
 import forge.game.staticability.StaticAbilityCantGainLosePayLife;
+import forge.game.staticability.StaticAbilityCastWithFlash;
+import forge.game.staticability.StaticAbilityNumLoyaltyAct;
 import forge.game.zone.ZoneType;
 
 /**
@@ -30,6 +35,9 @@ import forge.game.zone.ZoneType;
  * discard, exile, pay life, get counters) for something the cost asks for. An option that is only unaffordable (not enough
  * mana, nothing to sacrifice or discard, too little life) is not blocked (Brett, 2026-12-21: the option popups stripe the
  * blocked ones). Timing and an already tapped permanent don't count either.
+ * <p>
+ * An option is untimely when the rules don't allow it at this moment (sorcery speed, your turn or a phase only) or it has
+ * used up its activations (once each turn, one loyalty ability, the land play): those are faded.
  * <p>
  * Separately, an option is short when a part of its cost that isn't mana can't be paid for any reason (nothing to discard or
  * sacrifice, too little energy, already tapped): those get a dashed border.
@@ -86,27 +94,70 @@ public final class TbldBlockedOptions {
         return false;
     }
 
+    public static boolean isUntimely(final SpellAbility sa, final Player player) {
+        final Card source = sa.getHostCard();
+        final SpellAbilityRestriction rules = sa.getRestrictions();
+        // A spell whose costs are being chosen, or one an effect is casting, has its moment
+        if (source == null || rules == null || source.isInZone(ZoneType.Stack) || sa.isCastFromPlayEffect()) {
+            return false;
+        }
+        if (sa.getActivatingPlayer() == null) {
+            sa.setActivatingPlayer(player);
+        }
+        final Card card = alternate(sa, source);
+        if (sa.isLandAbility()) {
+            return !player.canCastSorcery() && !sa.withFlash(card, player)
+                    || player.getLandsPlayedThisTurn() >= player.getMaxLandPlays() && !player.getMaxLandPlaysInfinite();
+        }
+        if (!sa.canCastTiming(card, player) && !StaticAbilityCastWithFlash.anyWithFlashNeedsInfo(sa, card, player)
+                || !rules.checkTimingRestrictions(card, sa)) {
+            return true;
+        }
+        if (rules.getLimitToCheck() != null
+                && sa.getActivationsThisTurn() >= AbilityUtils.calculateAmount(card, rules.getLimitToCheck(), sa)) {
+            return true;
+        }
+        if (rules.getGameLimitToCheck() != null
+                && sa.getActivationsThisGame() >= AbilityUtils.calculateAmount(card, rules.getGameLimitToCheck(), sa)) {
+            return true;
+        }
+        if (sa.isPwAbility()) {
+            final int used = card.getPlaneswalkerAbilityActivated();
+            int limit = StaticAbilityNumLoyaltyAct.limitIncrease(card) ? 2 : 1;
+            if (used >= limit) {
+                limit += StaticAbilityNumLoyaltyAct.additionalActivations(card, sa)
+                        - (limit == 1 || card.planeswalkerActivationLimitUsed() ? 0 : 1);
+                return used >= limit;
+            }
+        } else if (sa.isBoast()) {
+            return sa.getActivationsThisTurn() >= StaticAbilityAdditionalActivations.getLimit(card, sa, player);
+        } else if (sa.isExhaust() || sa.isPowerUp()) {
+            return sa.getActivationsThisGame() >= StaticAbilityAdditionalActivations.getLimit(card, sa, player);
+        }
+        return false;
+    }
+
     /**
-     * A blocked or short option that belongs in a list of this card's options: it is used from where the card is, by this
-     * player, and one that is only short could be used now if the cost could be paid.
+     * A blocked, untimely or short option that belongs in a list of this card's options: it is used from where the card is,
+     * by this player.
      */
     static boolean belongs(final SpellAbility sa, final Player player) {
         final Card source = sa.getHostCard();
-        if (source == null || sa.getRestrictions() == null) {
+        final SpellAbilityRestriction rules = sa.getRestrictions();
+        if (source == null || rules == null) {
             return false;
         }
-        if (sa.isSpell() || sa.isLandAbility()) {
-            if (source.isInPlay()) {
-                return false;
-            }
-        } else if (!sa.getRestrictions().checkZoneRestrictions(source, sa)) {
+        if (sa.isSpell() || sa.isLandAbility() ? source.isInPlay() : !rules.checkZoneRestrictions(source, sa)) {
             return false;
         }
-        if (!sa.getRestrictions().checkActivatorRestrictions(source, sa)) {
+        if (sa.isSpell() && !rules.checkZoneRestrictions(alternate(sa, source), sa)) {
             return false;
         }
-        return isBlocked(sa, player) || isShort(sa, player) && sa.getRestrictions().checkTimingRestrictions(source, sa)
-                && sa.getRestrictions().checkOtherRestrictions(source, sa, player);
+        if (!rules.checkActivatorRestrictions(source, sa)) {
+            return false;
+        }
+        return isBlocked(sa, player) || isUntimely(sa, player)
+                || isShort(sa, player) && rules.checkOtherRestrictions(source, sa, player);
     }
 
     private static Card alternate(final SpellAbility sa, final Card source) {

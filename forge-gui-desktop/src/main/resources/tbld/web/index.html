@@ -611,6 +611,8 @@
   /* A part of its cost that isn't mana can't be paid: a dashed border in place of the solid one, no thicker (Brett, 2026-12-21) */
   .popup .list .opt.short { border-style: dashed; border-color: #9aa2b5; }
   .popup .list .opt.short.primary { border-color: var(--text); }
+  /* Not at this time (sorcery speed, a phase or turn only) or already used up (once each turn): faded (Brett, 2026-12-21) */
+  .popup .list .opt.faded { opacity: .45; }
   .popup .list .opt.blocked { position: relative; overflow: hidden; }
   .popup .list .opt.blocked::after { content: ""; position: absolute; inset: 0; pointer-events: none;
     background: repeating-linear-gradient(45deg, transparent 0 7px, rgba(160, 165, 175, .28) 7px 12px); }
@@ -3278,6 +3280,7 @@ function showDialog() {
         b.onclick = () => answer(i);
         if (o && o.blocked) { b.classList.add("blocked"); b.title = "Can't be used right now"; }
         if (o && o.short) b.classList.add("short");
+        if (o && o.faded) b.classList.add("faded");
         if (lastSa !== undefined && o && o.key === lastSa) b.classList.add("primary");
         list.append(b);
       });

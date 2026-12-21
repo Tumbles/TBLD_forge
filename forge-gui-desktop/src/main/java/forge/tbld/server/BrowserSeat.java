@@ -412,7 +412,7 @@ public final class BrowserSeat implements IRemote {
             if (playable.size() == 1 && !ask) {
                 return playable.get(0);
             }
-            // Options listed only to be seen (striped, dashed) don't make a question of their own: with one other, that one is used
+            // Options listed only to be seen (striped, dashed, faded) don't make a question of their own: with one other, that one is used
             final List<SpellAbilityView> open = new ArrayList<>(playable);
             if (getController() instanceof PlayerControllerHuman pch) {
                 open.removeIf(pch::isMarkedOnlyOption);
@@ -2104,6 +2104,9 @@ public final class BrowserSeat implements IRemote {
             }
             if (getController() instanceof PlayerControllerHuman pch && pch.isShortOption(sa)) {
                 j.addProperty("short", true); // a non-mana cost can't be paid: dashed border
+            }
+            if (getController() instanceof PlayerControllerHuman pch && pch.isUntimelyOption(sa)) {
+                j.addProperty("faded", true); // not at this time, or already used: faded
             }
             // What it is, as the buttons on cards name it (the ability list highlights the one the "Ability" button uses)
             if (getController() instanceof PlayerControllerHuman pch) {
