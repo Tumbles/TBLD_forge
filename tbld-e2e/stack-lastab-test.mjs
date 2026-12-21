@@ -11,4 +11,5 @@ const myr = (id, extra) => ({ id, name: "Myr Galvanizer", tapped: false, sick: f
 const used = { sa: 11, text: "1, T: Untap each other Myr you control." };
 assert.equal(permanentStacks([myr(1, { lastAb: used }), myr(2, {})], new Set()).length, 1, "one used, one not");
 assert.equal(permanentStacks([myr(1, { lastAb: used }), myr(2, { lastAb: { ...used, sa: 12 } })], new Set()).length, 1, "both used");
+assert.equal(permanentStacks([myr(1, { lastAb: used }), myr(2, { abPick: true })], new Set()).length, 1, "one used, one faded button");
 console.log("stack last-ability: ok");

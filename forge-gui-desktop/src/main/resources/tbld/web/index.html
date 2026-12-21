@@ -380,6 +380,9 @@
     border: 2px solid rgba(0, 0, 0, .55); border-radius: 12px; box-shadow: 0 2px 5px rgba(0, 0, 0, .8); }
   .ability-wrap .ability-pick { white-space: nowrap; }
   .ability-wrap .ability-pick:hover { background: #55689a; border-color: #fff; }
+  /* No ability activated from this permanent yet: the button only shows there is one, and asks which (Brett, 2026-12-21) */
+  .ability-wrap .ability-pick.faded { opacity: .45; }
+  .ability-wrap .ability-pick.faded:hover { background: #3d4a6b; border-color: rgba(0, 0, 0, .55); }
   .mana-pick .ms.paid::after { content: ""; position: absolute; right: -3px; top: -3px; width: 9px; height: 9px; border-radius: 50%;
     background: #e0526a; border: 1px solid #fff; }
 
@@ -1071,7 +1074,7 @@ function cardEl(c, ctx, extra = {}) {
   // Mana symbols only while a mana ability can be used: while this player has priority or is paying a cost (the server says so in
   // manaOk), not while choosing targets or answering another question
   const manaNow = !!(c.mana && selection && selection.manaOk);
-  const abilNow = !!(c.lastAb && selection && selection.manaOk);
+  const abilNow = !!((c.lastAb || c.abPick) && selection && selection.manaOk);
   // Cards held by this one (exiled with it, or castable from exile) are drawn inside it, so whether each is playable is part of its look
   const sel = selectableCardIds();
   const heldLit = (c.exiledCards || []).map(x => sel.has(x.id));
@@ -1165,7 +1168,14 @@ function cardEl(c, ctx, extra = {}) {
       b.onclick = e => { e.stopPropagation(); manaSpent(d); send({ t: "act", m: "manaPick", id: c.id, key: o.key, c: o.c }); };
       mp.append(b);
     }
-    if (abilNow) {
+    if (abilNow && !c.lastAb) {
+      const ab = el("button", "ability-pick faded", "Ability");
+      ab.title = "Choose an ability to activate";
+      ab.onclick = e => { e.stopPropagation(); send({ t: "act", m: "abilityPick", id: c.id }); };
+      const aw = el("div", "ability-wrap");
+      aw.append(ab);
+      d.append(aw);
+    } else if (abilNow) {
       // The ability last activated from this permanent that is not a mana ability: one click does it again, above the mana symbols (Brett, 2026-12-15)
       const ab = el("button", "ability-pick", "Ability");
       ab.title = c.lastAb.text || "Activate the ability used last";
@@ -2383,7 +2393,7 @@ function permanentStacks(cards, attachments) {
     // `mana` is the colour picker's per-card ability ids, not a real difference (Brett, 2026-12-12: Bleak Holds must stack)
     // `lastAb` (the ability last used, sent only while it can be played) is not a difference between permanents: one of two Myr Galvanizers has it, the other never used theirs, and they must still stack (Brett, 2026-12-15, again)
     // Whether it is a clone, a token or owned by someone else is not a difference either (Brett, 2026-12-19): they stack together
-    const { id, tapped, sick, counters, mana, lastAb, clone, token, ownedBy, ...rest } = c;
+    const { id, tapped, sick, counters, mana, lastAb, abPick, clone, token, ownedBy, ...rest } = c;
     // Lands with the same activated abilities stack whatever their names (Brett, 2026-12-16): the name, picture, text and the
     // like are left out of the comparison, and the server's abKey (the land's activated abilities) stands for them
     if (c.abKey && !isCreature(c)) for (const f of ["name", "cost", "type", "text", "colors", "set", "img", "faces", "artist", "peek", "fx"]) delete rest[f];

@@ -249,7 +249,7 @@ public final class BrowserSeat implements IRemote {
     private final java.util.concurrent.atomic.AtomicLong togglesSeq = new java.util.concurrent.atomic.AtomicLong();
 
     /** The actions that answer this player's open input. The rest (yields, settings) also make sense while the game runs on. */
-    private static final Set<String> INPUT_ACTIONS = Set.of("ok", "cancel", "card", "player", "stack", "mana", "manaPick", "castPick", "undo");
+    private static final Set<String> INPUT_ACTIONS = Set.of("ok", "cancel", "card", "player", "stack", "mana", "manaPick", "castPick", "abilityPick", "undo");
 
     /** What the snapshot asked the engine about each card (mana symbols, cast costs), as last computed on the game thread. */
     private final Map<Integer, JsonObject> engineFacts = new ConcurrentHashMap<>();
@@ -407,7 +407,9 @@ public final class BrowserSeat implements IRemote {
                     playable.add(sav);
                 }
             }
-            if (playable.size() == 1) {
+            final boolean ask = askAbility; // the faded "Ability" button asks even when there is only one to choose
+            askAbility = false;
+            if (playable.size() == 1 && !ask) {
                 return playable.get(0);
             }
             if (playable.isEmpty()) {
@@ -416,7 +418,7 @@ public final class BrowserSeat implements IRemote {
             // Identical abilities are offered once (Brett, 2026-12-12: Gold Myr has "{T}: Add {W}" itself and from its own
             // "Myr you control have"): choosing between them changes nothing
             final List<SpellAbilityView> distinct = withoutDuplicates(playable);
-            if (distinct.size() == 1 && (distinct.size() < playable.size() || !distinct.get(0).promptIfOnlyPossibleAbility())) {
+            if (!ask && distinct.size() == 1 && (distinct.size() < playable.size() || !distinct.get(0).promptIfOnlyPossibleAbility())) {
                 return distinct.get(0);
             }
             g = new GuiGameEvent(ProtocolMethod.getAbilityToPlay, a[0], distinct, a[2]);
@@ -1944,6 +1946,12 @@ public final class BrowserSeat implements IRemote {
                     useOption(pch, id, msg);
                 }
             }
+            case "abilityPick" -> {
+                // The faded "Ability" button: which of the permanent's abilities
+                if (controller instanceof PlayerControllerHuman pch && visibleCards.containsKey(id)) {
+                    pickAbility(pch, id);
+                }
+            }
             case "yieldAll" -> {
                 // "Yield all": pass priority for the rest of the turn (End Turn turns it on too); id 0 stops yielding.
                 // Turning it on while the player holds priority passes it now.
@@ -2524,6 +2532,8 @@ public final class BrowserSeat implements IRemote {
      * tracker), so only the game thread asks; a snapshot built on another thread (the Swing thread's prompt, a yield setting)
      * repeats what the game thread last found.
      */
+    /** The next "which ability?" question is asked even if it has one option (see {@link #pickAbility}). Game thread. */
+    private boolean askAbility;
     /** Lands by id: a fingerprint of their activated abilities, worked out on the game thread (see {@link #addActivatedKey}). */
     private final Map<Integer, String> activatedKeys = new ConcurrentHashMap<>();
 
@@ -2630,6 +2640,10 @@ public final class BrowserSeat implements IRemote {
                     o.addProperty("key", CardOptions.key(last));
                     o.addProperty("text", last.getDescription());
                     facts.add("lastAb", o);
+                }
+                // None activated yet: the button is shown faded and asks which
+                if (last == null && card.getSpellAbilities().stream().anyMatch(BrowserSeat::isBoardAbility)) {
+                    facts.addProperty("abPick", true);
                 }
             }
             // Costs are only shown while this player is asked for priority: during a choice for an effect (discard, sacrifice,
@@ -2824,6 +2838,45 @@ public final class BrowserSeat implements IRemote {
                 : input instanceof forge.gamemodes.match.input.InputPayMana && sa.isManaAbility();
         if (now) {
             pch.getInputProxy().selectAbility(sa);
+        }
+    }
+
+    /** An activated ability of a permanent that is not a mana ability (not one used from hand or graveyard, such as cycling). */
+    private static boolean isBoardAbility(final SpellAbility sa) {
+        return sa.isActivatedAbility() && !sa.isManaAbility() && (sa.getRestrictions() == null
+                || sa.getRestrictions().getZone() == null || sa.getRestrictions().getZone() == ZoneType.Battlefield);
+    }
+
+    /**
+     * The faded "Ability" button of a permanent none of whose abilities has been activated yet (Brett, 2026-12-21): asks which
+     * one, listing them all, and tries the chosen one if the rules allow it now.
+     */
+    private void pickAbility(final PlayerControllerHuman pch, final int cardId) {
+        if (pch.getGame() == null || !(openInput() instanceof forge.gamemodes.match.input.InputPassPriority)) {
+            return;
+        }
+        final Card card = pch.getGame().findById(cardId);
+        if (card == null || !card.isInZone(ZoneType.Battlefield) || card.getController() != pch.getPlayer()) {
+            return;
+        }
+        final List<SpellAbility> abilities = new ArrayList<>();
+        for (final SpellAbility sa : card.getAllPossibleAbilities(pch.getPlayer(), false)) {
+            if (isBoardAbility(sa)) {
+                abilities.add(sa);
+            }
+        }
+        if (abilities.isEmpty()) {
+            return;
+        }
+        final SpellAbility chosen;
+        askAbility = true;
+        try {
+            chosen = pch.getAbilityToPlay(card, abilities, null);
+        } finally {
+            askAbility = false;
+        }
+        if (chosen != null && chosen.canPlay() && openInput() instanceof forge.gamemodes.match.input.InputPassPriority) {
+            pch.getInputProxy().selectAbility(chosen);
         }
     }
 
