@@ -331,8 +331,19 @@ public final class TbldOnlineMatch {
                     throw new BadMatch("Every player needs a userId.", List.of());
                 }
             }
-            return new TbldOnlineMatch(server, id, bestOf, clock, disconnect, readyMillis, sideboardMillis, players,
-                    str(o, "eventsUrl"), str(o, "returnUrl"), o.deepCopy());
+            final TbldOnlineMatch match = new TbldOnlineMatch(server, id, bestOf, clock, disconnect, readyMillis,
+                    sideboardMillis, players, str(o, "eventsUrl"), str(o, "returnUrl"), o.deepCopy());
+            // Games each seat has before game 1 (a tournament Grand Final's head start)
+            final JsonElement head = o.get("wins");
+            if (head != null && head.isJsonArray()) {
+                for (int i = 0; i < players.size(); i++) {
+                    match.wins[i] = head.getAsJsonArray().get(i).getAsInt();
+                    if (match.wins[i] < 0 || match.wins[i] * 2 > bestOf) {
+                        throw new BadMatch("wins must leave the match undecided.", List.of());
+                    }
+                }
+            }
+            return match;
         } catch (final RuntimeException e) {
             throw new BadMatch("The match description is malformed: " + e.getMessage(), List.of());
         }

@@ -440,6 +440,40 @@ public class TbldOnlineMatchTest extends AITest {
         }
     }
 
+    /** A Grand Final: best of 5 where seat 1 starts a game up, so two games seat 2 concedes end it 3-0. */
+    @Test(timeOut = 120000)
+    public void headStartCountsTowardTheMatch() throws Exception {
+        final Sink sink = new Sink(0);
+        final TbldWebServer server = new TbldWebServer(2, seat -> TbldWebServer.testDeck(), SECRET, false);
+        final int port = server.start(0);
+        final HttpClient http = HttpClient.newHttpClient();
+        TbldBot h1 = null, h2 = null;
+        try {
+            AssertJUnit.assertEquals(201, call(http, port, "POST", "/internal/matches",
+                    spec("G", 5, null, 180, RED, GREEN, sink.url()).replace("\"bestOf\":5", "\"bestOf\":5,\"wins\":[1,0]"),
+                    SECRET).statusCode());
+            h1 = new TbldBot(http, port, "G", token("u1", "G", 1, System.currentTimeMillis() / 1000 + 3600, SECRET), 1);
+            h2 = new TbldBot(http, port, "G", token("u2", "G", 2, System.currentTimeMillis() / 1000 + 3600, SECRET), 2);
+            final TbldBot loser = h2;
+            AssertJUnit.assertTrue("events: " + sink.events, waitFor(() -> {
+                concedeWhilePlaying(loser, loser.results.size(), sink.of("G", "match_ended") == null);
+                return sink.of("G", "match_ended") != null;
+            }, 90));
+            AssertJUnit.assertEquals(1, sink.of("G", "match_ended").get("winnerSeat").getAsInt());
+            AssertJUnit.assertTrue(waitFor(() -> loser.results.size() == 2, 10));
+            AssertJUnit.assertEquals("[3,0]", loser.results.get(1).get("wins").toString());
+        } finally {
+            if (h1 != null) {
+                h1.close();
+            }
+            if (h2 != null) {
+                h2.close();
+            }
+            server.stop();
+            sink.stop();
+        }
+    }
+
     @Test(timeOut = 180000)
     public void clockAndDisconnectRule() throws Exception {
         final Sink sink = new Sink(0);
