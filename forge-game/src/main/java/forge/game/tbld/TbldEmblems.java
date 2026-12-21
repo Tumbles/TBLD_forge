@@ -11,8 +11,12 @@ import forge.game.zone.PlayerZone;
 import forge.game.zone.ZoneType;
 import forge.item.PaperCard;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HexFormat;
 import java.util.List;
 
 /**
@@ -89,7 +93,40 @@ public final class TbldEmblems {
         """,
     };
 
+    /**
+     * For the site's player one / player two statistics: raise this when engine code changes what the Player One or
+     * Player Two emblem does. A change to their scripts below is noticed by itself.
+     */
+    private static final int ONE_TWO_ENGINE_VERSION = 1;
+
     private TbldEmblems() {
+    }
+
+    /**
+     * A fingerprint of what the Player One and Player Two emblems do. Their wording (descriptions, prompts, printed
+     * text) is left out, so it changes only when what they do changes.
+     */
+    public static String oneTwoFingerprint() {
+        final StringBuilder does = new StringBuilder().append(ONE_TWO_ENGINE_VERSION);
+        for (final String script : new String[] { SCRIPTS[0], SCRIPTS[1] }) {
+            for (final String line : script.split("\n")) {
+                if (line.startsWith("Oracle:")) {
+                    continue;
+                }
+                for (final String part : line.split("\\|")) {
+                    if (!part.trim().matches("(SpellDescription|Description|TriggerDescription|CostDesc|TgtPrompt)\\$.*")) {
+                        does.append(part.trim()).append('|');
+                    }
+                }
+                does.append('\n');
+            }
+        }
+        try {
+            final byte[] hash = MessageDigest.getInstance("SHA-256").digest(does.toString().getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(hash, 0, 8);
+        } catch (final NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     /**

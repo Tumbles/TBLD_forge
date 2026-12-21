@@ -627,10 +627,9 @@ public final class TbldWebServer {
                 createMatch(ctx, req.content().toString(StandardCharsets.UTF_8));
             } else if (HttpMethod.DELETE.equals(method) && path.startsWith("/internal/matches/")) {
                 final TbldOnlineMatch m = matches.remove(path.substring("/internal/matches/".length()));
-                if (m != null) {
-                    m.delete();
-                }
-                json(ctx, m != null ? HttpResponseStatus.NO_CONTENT : HttpResponseStatus.NOT_FOUND, null);
+                final JsonObject running = m == null ? null : m.delete();
+                json(ctx, m == null ? HttpResponseStatus.NOT_FOUND
+                        : running == null ? HttpResponseStatus.NO_CONTENT : HttpResponseStatus.OK, running);
             } else if (HttpMethod.GET.equals(method) && "/internal/health".equals(path)) {
                 final JsonObject o = new JsonObject();
                 o.addProperty("matches", matchesInProgress());

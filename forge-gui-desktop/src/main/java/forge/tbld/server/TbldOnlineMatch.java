@@ -14,7 +14,9 @@ import forge.game.player.GameLossReason;
 import forge.game.player.Player;
 import forge.game.player.PlayerView;
 import forge.game.player.RegisteredPlayer;
+import forge.game.tbld.TbldEmblems;
 import forge.game.tbld.TbldReplay;
+import forge.game.zone.ZoneType;
 import forge.gamemodes.match.HostedMatch;
 import forge.interfaces.IGameController;
 import forge.item.PaperCard;
@@ -184,6 +186,8 @@ public final class TbldOnlineMatch {
     private final long[] playedMillis;
     /** Per seat: time its timer ran while TumbleBot controlled it, in the current game (see {@link BotTimeGuard}). */
     private final BotTimeGuard[] botTime;
+    /** Per seat: a person had TumbleBot playing for them while their timer ran, in the current game. */
+    private final boolean[] botUsed;
     private int lastElapsedRunning = -2;
     private long lastElapsedSent;
     private int lastRunning = -2;
@@ -221,6 +225,7 @@ public final class TbldOnlineMatch {
         this.clockLeft = new long[n];
         this.playedMillis = new long[n];
         this.botTime = new BotTimeGuard[n];
+        this.botUsed = new boolean[n];
         for (int i = 0; i < n; i++) {
             botTime[i] = new BotTimeGuard();
         }
@@ -778,6 +783,9 @@ public final class TbldOnlineMatch {
             b.reset();
         }
         lastRunning = -2;
+        if (resumeLog == null) {
+            Arrays.fill(botUsed, false);
+        }
         // A new Forge match for game 1, and for a game rebuilt after a restart or a crash
         final boolean fresh = hosted == null;
         if (fresh) {
@@ -907,6 +915,7 @@ public final class TbldOnlineMatch {
         e.addProperty("winnerSeat", winner);
         e.addProperty("reason", reason);
         e.add("log", log);
+        addGameFacts(e);
         post(e);
         // No drawn matches: once "best of" games are played, games go on until a player leads
         final boolean done = matchLoser >= 0 || (winner != null && wins[winner - 1] * 2 > bestOf)
@@ -930,6 +939,27 @@ public final class TbldOnlineMatch {
         } else {
             endMatch(winner, reason, wins[0] > wins[1] ? Integer.valueOf(1) : Integer.valueOf(2), reason);
         }
+    }
+
+    /** For the site's statistics: who was Player One, what the emblems do, and who had TumbleBot play for them. Holds the lock. */
+    private void addGameFacts(final JsonObject o) {
+        final Game g = hosted == null ? null : hosted.getGame();
+        Player first = g == null ? null : g.getStartingPlayer();
+        if (first == null && g != null) {
+            // Set only after the mulligans: until then, whoever holds the Player One emblem
+            first = g.getRegisteredPlayers().stream().filter(p -> p.getCardsIn(ZoneType.Command).stream()
+                    .anyMatch(c -> c.isEmblem() && TbldEmblems.NAMES.get(0).equals(c.getName()))).findFirst().orElse(null);
+        }
+        final int seat = first == null ? 0 : registered.indexOf(first.getRegisteredPlayer()) + 1;
+        if (seat > 0) {
+            o.addProperty("firstSeat", seat);
+        }
+        o.addProperty("emblems", TbldEmblems.oneTwoFingerprint());
+        final JsonArray bot = new JsonArray();
+        for (final boolean b : botUsed) {
+            bot.add(b);
+        }
+        o.add("botUsed", bot);
     }
 
     /** Ends the match. Holds the lock. */
@@ -1153,6 +1183,7 @@ public final class TbldOnlineMatch {
         if (!players.get(i).ai() && !seats.get(i).isBotOn()) {
             return;
         }
+        botUsed[i] |= !players.get(i).ai();
         if (botTime[i].add(now, dt)) {
             log("seat " + (i + 1) + " spent 5 of the last 6 minutes under TumbleBot: conceding the game");
             botTime[i].reset();
@@ -1237,11 +1268,20 @@ public final class TbldOnlineMatch {
 
     // ------------------------------------------------------------------ ending
 
-    /** The site cancelled the match: close its connections and forget it, posting nothing. */
-    void delete() {
+    /**
+     * The site cancelled the match: close its connections and forget it, posting nothing. Returns the facts of the game
+     * that was being played, or null if none was.
+     */
+    JsonObject delete() {
+        JsonObject running = null;
         synchronized (this) {
             if (deleted) {
-                return;
+                return null;
+            }
+            if (gameRunning) {
+                running = new JsonObject();
+                running.addProperty("game", game);
+                addGameFacts(running);
             }
             deleted = true;
         }
@@ -1256,6 +1296,7 @@ public final class TbldOnlineMatch {
             }
         }
         release(true);
+        return running;
     }
 
     /**
@@ -1363,6 +1404,11 @@ public final class TbldOnlineMatch {
         o.add("wins", w);
         o.add("clockLeft", cl);
         o.add("playedMillis", pl);
+        final JsonArray bu = new JsonArray();
+        for (final boolean b : botUsed) {
+            bu.add(b);
+        }
+        o.add("botUsed", bu);
         o.add("everConnected", ec);
         final JsonArray decks = new JsonArray();
         for (final RegisteredPlayer rp : registered) {
@@ -1457,6 +1503,7 @@ public final class TbldOnlineMatch {
                     m.playedMillis[i] = o.getAsJsonArray("playedMillis").get(i).getAsLong();
                 }
                 m.everConnected[i] = o.getAsJsonArray("everConnected").get(i).getAsBoolean();
+                m.botUsed[i] = o.has("botUsed") && o.getAsJsonArray("botUsed").get(i).getAsBoolean();
                 final JsonObject d = o.getAsJsonArray("decks").get(i).getAsJsonObject();
                 final Deck deck = m.registered.get(i).getDeck();
                 restore(deck.getMain(), d.getAsJsonArray("main"));

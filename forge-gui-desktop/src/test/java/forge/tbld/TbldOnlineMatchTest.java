@@ -142,6 +142,8 @@ public class TbldOnlineMatchTest extends AITest {
                 AssertJUnit.assertEquals(1, gamesA.get(g).get("winnerSeat").getAsInt());
                 AssertJUnit.assertEquals("concede", gamesA.get(g).get("reason").getAsString());
                 AssertJUnit.assertTrue("a game's log is posted", gamesA.get(g).getAsJsonArray("log").size() > 0);
+                AssertJUnit.assertTrue("who was Player One is posted", gamesA.get(g).has("firstSeat"));
+                AssertJUnit.assertEquals(16, gamesA.get(g).get("emblems").getAsString().length());
             }
             AssertJUnit.assertEquals(1, sink.of("A", "match_ended").get("winnerSeat").getAsInt());
             AssertJUnit.assertEquals("concede", sink.of("A", "match_ended").get("reason").getAsString());
