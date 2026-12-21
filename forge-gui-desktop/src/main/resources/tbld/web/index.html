@@ -118,6 +118,7 @@
   .libpile { --ch: var(--pile-h); position: relative; width: calc(var(--pile-h) * .716 + 8px); height: calc(var(--pile-h) + 4px); }
   .libpile > .card { position: absolute; cursor: default; }
   .libpile.viewable, .libpile.viewable > .card { cursor: pointer; }
+  .lib-note { margin: -18px 0 12px; color: var(--muted); font-size: 13px; }
   .libpile .layer { box-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
   .libpile .layer:nth-child(1) { left: 0; top: 4px; transform: rotate(-4deg); }
   .libpile .layer:nth-child(2) { left: 3px; top: 2px; transform: rotate(0deg); }
@@ -2772,6 +2773,7 @@ function renderViewer() {
   close.onclick = () => closeViewer(true);
   head.append(close);
   pop.append(head);
+  if (viewerView.zones.some(z => z.zone === "Library")) pop.append(el("div", "lib-note", "Sorted by mana value, not draw order."));
   for (const x of sections) {
     // With two graveyards (or more) each is its own box, yours teal and an opponent's red, so a card isn't taken from the wrong one
     const grid = el("div", "choices");
