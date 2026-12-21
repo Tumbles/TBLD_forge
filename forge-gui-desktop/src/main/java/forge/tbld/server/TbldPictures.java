@@ -74,6 +74,36 @@ public final class TbldPictures {
         return EXISTS.computeIfAbsent(fileName, f -> Files.isRegularFile(p)) ? p : null;
     }
 
+    private static volatile Map<String, String> poolColors;
+
+    /**
+     * The colours the site's search sorts a card by: the colour field of the card pool ({@code res/tbld/pool/cards.txt}),
+     * which is not the game's colour (a land has one, as does a hybrid card). {@code otherwise} for a card not in the pool.
+     */
+    static String siteColors(final String cardName, final String otherwise) {
+        Map<String, String> colors = poolColors;
+        if (colors == null) {
+            colors = new HashMap<>();
+            try {
+                String name = null;
+                for (final String line : Files.readAllLines(Paths.get(ForgeConstants.RES_DIR, "tbld", "pool", "cards.txt"), StandardCharsets.UTF_8)) {
+                    if (line.startsWith("[") && line.endsWith("]")) {
+                        name = line.substring(1, line.length() - 1);
+                        colors.put(name, "");
+                    } else if (name != null && line.startsWith("color=")) {
+                        colors.put(name, sortedColors(line.substring(6)));
+                    }
+                }
+            } catch (final Exception e) {
+                // no pool here (a test without resources): cards sort by their own colours
+            }
+            poolColors = colors;
+        }
+        // Basic lands are listed per art ("Mountain1")
+        final String found = colors.getOrDefault(cardName, colors.get(cardName + "1"));
+        return found == null ? otherwise : found;
+    }
+
     /** One of Brett's tokens from {@code res/tbld/pool/tokens.txt}: "Merfolk4" is version 4 of "Merfolk". */
     private record PoolToken(String name, String base, int number, String pt, String colors, java.util.Set<String> related) {
     }

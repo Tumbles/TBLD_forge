@@ -3218,6 +3218,55 @@ public final class BrowserSeat implements IRemote {
         return arr;
     }
 
+    /**
+     * This player's own library, for the viewer a click on it opens. It says nothing about the order of the library: the
+     * cards are sorted here, the way the site's card search sorts (tumbledmtg packages/search/src/order.ts: nonlands before
+     * lands, mana value, one colour before several before none, WUBRG, name; the colours are the card pool's, as on the
+     * site, so a Mountain is red), ties broken by what is sent, and no ids or
+     * positions go out. Copies that look the same are one entry with their number {@code n}.
+     */
+    static JsonArray libraryList(final Collection<CardView> cards) {
+        final List<LibraryEntry> entries = new ArrayList<>();
+        if (cards != null) {
+            for (final CardView cv : cards) {
+                final CardStateView s = cv.getCurrentState();
+                if (s == null) {
+                    continue;
+                }
+                final JsonObject j = new JsonObject();
+                addFace(j, cv);
+                final String colors = TbldPictures.siteColors(s.getName(), colors(s));
+                final StringBuilder colorKey = new StringBuilder();
+                colorKey.append(colors.isEmpty() ? 3 : Math.min(colors.length(), 2)).append(colors.length());
+                for (final char c : colors.toCharArray()) {
+                    colorKey.append("WUBRG".indexOf(c));
+                }
+                entries.add(new LibraryEntry(s.isLand(), s.getManaCost() == null ? 0 : s.getManaCost().getCMC(), colorKey.toString(),
+                        String.valueOf(shownName(s.getName())).toLowerCase(Locale.ROOT), j.toString(), j));
+            }
+        }
+        final java.text.Collator names = java.text.Collator.getInstance(Locale.ENGLISH);
+        entries.sort(java.util.Comparator.comparing(LibraryEntry::land).thenComparingInt(LibraryEntry::manaValue)
+                .thenComparing(LibraryEntry::colorKey).thenComparing(LibraryEntry::name, names::compare)
+                .thenComparing(LibraryEntry::sent));
+        final JsonArray out = new JsonArray();
+        String last = null;
+        JsonObject lastJson = null;
+        for (final LibraryEntry e : entries) {
+            if (e.sent().equals(last)) {
+                lastJson.addProperty("n", lastJson.get("n").getAsInt() + 1);
+            } else {
+                last = e.sent();
+                lastJson = e.json();
+                lastJson.addProperty("n", 1);
+                out.add(lastJson);
+            }
+        }
+        return out;
+    }
+
+    private record LibraryEntry(boolean land, int manaValue, String colorKey, String name, String sent, JsonObject json) { }
+
     private static int size(final Collection<?> c) {
         return c == null ? 0 : c.size();
     }
@@ -3309,6 +3358,7 @@ public final class BrowserSeat implements IRemote {
                     }
                     markKnownToOthers(pv.getCards(ZoneType.Hand), hand);
                     p.add("hand", hand);
+                    p.add("libraryCards", libraryList(pv.getCards(ZoneType.Library)));
                 } else {
                     p.addProperty("hand", size(pv.getCards(ZoneType.Hand)));
                     // The cards this player knows in that hand, face up, each with its place in the hand
