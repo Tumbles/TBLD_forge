@@ -252,10 +252,13 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         if (triggerEvent != null) {
             // TBLD: the web client's protocol drops the click, so the unplayable abilities are removed here; a lone one is then used
             // without asking (Brett, 2026-12-12, Fastwater Brook)
-            abilities = Lists.newArrayList(Iterables.filter(abilities, sa -> sa.getView().canPlay()));
-            if (abilities.isEmpty()) {
+            if (!Iterables.any(abilities, sa -> sa.getView().canPlay())) {
                 return null;
             }
+            // Those a rule or effect forbids are listed too, striped, and those with a non-mana cost that can't be paid,
+            // dashed (Brett, 2026-12-21); the ones only short of mana stay out
+            abilities = Lists.newArrayList(Iterables.filter(abilities,
+                    sa -> sa.getView().canPlay() || TbldBlockedOptions.belongs(sa, getPlayer())));
         }
         spellViewCache = SpellAbilityView.getMap(abilities);
         if (getPlayer().isControlled() && getPlayer().getControllingPlayer().getController() instanceof PlayerControllerHuman pch) {
@@ -272,9 +275,44 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
                 e.getKey().setDescription(label);
             }
         }
+        blockedViews.clear();
+        shortViews.clear();
+        markedOnlyViews.clear();
+        for (final Map.Entry<SpellAbilityView, SpellAbility> e : spellViewCache.entrySet()) {
+            if (TbldBlockedOptions.isBlocked(e.getValue(), getPlayer())) {
+                blockedViews.add(e.getKey());
+            }
+            if (TbldBlockedOptions.isShort(e.getValue(), getPlayer())) {
+                shortViews.add(e.getKey());
+            }
+            if (triggerEvent != null && !e.getKey().canPlay()) {
+                markedOnlyViews.add(e.getKey());
+            }
+        }
         final SpellAbilityView resultView = getGui().getAbilityToPlay(CardView.get(hostCard),
                 Lists.newArrayList(spellViewCache.keySet()), triggerEvent);
-        return resultView == null ? null : spellViewCache.get(resultView);
+        final SpellAbility result = resultView == null ? null : spellViewCache.get(resultView);
+        // A striped or dashed option listed for a clicked card only to be seen does nothing: it can't be played
+        return result != null && triggerEvent != null && !result.getView().canPlay() ? null : result;
+    }
+
+    private final Set<SpellAbilityView> blockedViews = new HashSet<>();
+    private final Set<SpellAbilityView> shortViews = new HashSet<>();
+    private final Set<SpellAbilityView> markedOnlyViews = new HashSet<>();
+
+    /** TBLD: whether a non-mana part of this option's cost can't be paid. */
+    public boolean isShortOption(final SpellAbilityView view) {
+        return shortViews.contains(view);
+    }
+
+    /** TBLD: whether this option of a clicked card can't be played and is listed only to be seen. */
+    public boolean isMarkedOnlyOption(final SpellAbilityView view) {
+        return markedOnlyViews.contains(view);
+    }
+
+    /** TBLD: whether a rule or effect forbids this option of the "which ability?" question now open. */
+    public boolean isBlockedOption(final SpellAbilityView view) {
+        return blockedViews.contains(view);
     }
 
     /** TBLD: the non-mana ability last activated from this permanent by this player, or null if none (or it left and came back). */

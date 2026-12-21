@@ -412,14 +412,21 @@ public final class BrowserSeat implements IRemote {
             if (playable.size() == 1 && !ask) {
                 return playable.get(0);
             }
+            // Options listed only to be seen (striped, dashed) don't make a question of their own: with one other, that one is used
+            final List<SpellAbilityView> open = new ArrayList<>(playable);
+            if (getController() instanceof PlayerControllerHuman pch) {
+                open.removeIf(pch::isMarkedOnlyOption);
+            }
             if (playable.isEmpty()) {
                 return null;
             }
             // Identical abilities are offered once (Brett, 2026-12-12: Gold Myr has "{T}: Add {W}" itself and from its own
             // "Myr you control have"): choosing between them changes nothing
             final List<SpellAbilityView> distinct = withoutDuplicates(playable);
-            if (!ask && distinct.size() == 1 && (distinct.size() < playable.size() || !distinct.get(0).promptIfOnlyPossibleAbility())) {
-                return distinct.get(0);
+            final List<SpellAbilityView> distinctOpen = withoutDuplicates(open);
+            if (!ask && distinctOpen.size() == 1
+                    && (distinctOpen.size() < open.size() || !distinctOpen.get(0).promptIfOnlyPossibleAbility())) {
+                return distinctOpen.get(0);
             }
             g = new GuiGameEvent(ProtocolMethod.getAbilityToPlay, a[0], distinct, a[2]);
         }
@@ -2092,6 +2099,12 @@ public final class BrowserSeat implements IRemote {
             final JsonObject j = new JsonObject();
             j.addProperty("sa", sa.getId());
             j.addProperty("text", sa.getDescription());
+            if (getController() instanceof PlayerControllerHuman pch && pch.isBlockedOption(sa)) {
+                j.addProperty("blocked", true); // a rule or effect forbids it: drawn striped
+            }
+            if (getController() instanceof PlayerControllerHuman pch && pch.isShortOption(sa)) {
+                j.addProperty("short", true); // a non-mana cost can't be paid: dashed border
+            }
             // What it is, as the buttons on cards name it (the ability list highlights the one the "Ability" button uses)
             if (getController() instanceof PlayerControllerHuman pch) {
                 final SpellAbility ability = pch.getSpellForView(sa);

@@ -607,6 +607,13 @@
     font-weight: 800; font-size: 12px; border-radius: 10px; padding: 1px 8px; }
   .popup .list { display: flex; flex-direction: column; gap: 6px; min-width: 280px; }
   .popup .list .opt { text-align: left; }
+  /* An option a rule or effect forbids (summoning sickness, can't activate, can't sacrifice...), not one merely unaffordable (Brett, 2026-12-21) */
+  /* A part of its cost that isn't mana can't be paid: a dashed border in place of the solid one, no thicker (Brett, 2026-12-21) */
+  .popup .list .opt.short { border-style: dashed; border-color: #9aa2b5; }
+  .popup .list .opt.short.primary { border-color: var(--text); }
+  .popup .list .opt.blocked { position: relative; overflow: hidden; }
+  .popup .list .opt.blocked::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(45deg, transparent 0 7px, rgba(160, 165, 175, .28) 7px 12px); }
   .popup .list .opt.picked { border-color: var(--gold); background: #3a3320; }
   .popup .p-actions { display: flex; gap: 10px; justify-content: flex-end; align-items: center; margin-top: 14px; }
   .popup .p-actions .need { margin-right: auto; color: var(--muted); font-size: 13px; }
@@ -3269,6 +3276,8 @@ function showDialog() {
       (a[1] || []).forEach((o, i) => {
         const b = el("button", "btn opt"); b.append(...richText(label(o))); b.dataset.index = i;
         b.onclick = () => answer(i);
+        if (o && o.blocked) { b.classList.add("blocked"); b.title = "Can't be used right now"; }
+        if (o && o.short) b.classList.add("short");
         if (lastSa !== undefined && o && o.key === lastSa) b.classList.add("primary");
         list.append(b);
       });
