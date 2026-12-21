@@ -38,7 +38,7 @@ public class TbldMyrComboAiTest extends TbldCardTest {
         creature("Palladium Myr", me);
         creature("Silver Myr", me);
         creature("Myr Propagator", me);
-        AssertJUnit.assertTrue(MyrComboAi.infiniteReady(me));
+        AssertJUnit.assertTrue(MyrComboAi.galvanizerPairReady(me));
         for (int i = 0; i < 3000; i++) {
             final List<SpellAbility> chosen = me.getController().chooseSpellAbilityToPlay();
             if (chosen == null || chosen.isEmpty()) {
@@ -61,6 +61,8 @@ public class TbldMyrComboAiTest extends TbldCardTest {
         // the opponent's 20 life, no creatures, plus seven
         AssertJUnit.assertEquals("Myr in play", opp.getLife() + opp.getCreaturesInPlay().size() + 7, myr);
         AssertJUnit.assertTrue("mana floating: " + me.getManaPool().totalMana(), me.getManaPool().totalMana() >= 30);
+        // Brett, 2026-12-21: with a Silver Myr in play the loop makes mana until 6 blue floats, whatever the cutoff
+        AssertJUnit.assertTrue("blue floating", me.getManaPool().getAmountOfColor(forge.card.MagicColor.BLUE) >= 6);
 
         // the second list of rules: Myr Sire is sacrificed before the Propagator's tokens and the mana Myr; outside the
         // loop, the Propagator copies itself only in the opponent's end step; Cryptic Lich waits for its moment

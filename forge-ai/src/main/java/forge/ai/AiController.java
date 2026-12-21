@@ -1017,7 +1017,7 @@ public class AiController {
     /** The step of a loop (see {@link LoopRunner}): aimed already, so only the cost and an earlier failure are looked at. */
     /** The last Galvanizer untap before combat (Brett, 2026-12-16), when the AI has nothing else to play; else null. */
     public SpellAbility loopWhenIdle() {
-        return MyrComboAi.nextStep(player, this::loopApproved, true);
+        return MyrComboAi.galvanizerPairNextStep(player, this::loopApproved, true);
     }
 
     public SpellAbility concourseInsteadOfPassing() {
@@ -2476,7 +2476,7 @@ public class AiController {
         }
 
         // TBLD (Brett, 2026-12-16): the Myr Galvanizer loop of a Myr combo deck, see MyrComboAi
-        final SpellAbility myrLoop = MyrComboAi.nextStep(player, this::loopApproved);
+        final SpellAbility myrLoop = MyrComboAi.galvanizerPairNextStep(player, this::loopApproved);
         if (myrLoop != null) {
             return myrLoop;
         }
@@ -2656,7 +2656,7 @@ public class AiController {
         // AI casts no spell with this priority (spells come first); with as many Myr as MyrComboAi.myrLimit, never
         final List<SpellAbility> propagatorCopies = Lists.newArrayList();
         final boolean myrLimitReached = MyrComboAi.atMyrLimit(player);
-        if (myrLimitReached || !MyrComboAi.infiniteReady(player)) {
+        if (myrLimitReached || !MyrComboAi.galvanizerPairReady(player)) {
             saList.removeIf(sa -> {
                 if (MyrComboAi.isPropagatorCopy(sa)) {
                     if (!myrLimitReached) {

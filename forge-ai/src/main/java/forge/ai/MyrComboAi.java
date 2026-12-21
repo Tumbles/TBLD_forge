@@ -36,7 +36,7 @@ import forge.game.zone.ZoneType;
  *         <li>to the hand, with a mana Myr: a sorcery of mana value 3 or more.</li>
  *       </ol>
  *       (The list in {@link #pick} is the current one, for a Myr decklist only: Brett, 2026-12-18.)</li>
- *   <li><b>Infinite mana</b> ({@link #infiniteReady}, {@link #nextStep}): two Myr Galvanizers without summoning
+ *   <li><b>Infinite mana with a pair of Myr Galvanizers</b> (Mana Round and Action Round; {@link #galvanizerPairReady}, {@link #galvanizerPairNextStep}): two Myr Galvanizers without summoning
  *       sickness, and other Myr without it that tap for two mana or more together. Then the Galvanizers are never
  *       tapped for mana; in the first main phase, while less than thirty mana floats, every other Myr is tapped for
  *       mana and a Galvanizer untaps them; with thirty or more, an untapped Myr Propagator copies itself (while fewer
@@ -56,7 +56,9 @@ public final class MyrComboAi {
             "Silver Myr", "Alloy Myr", "Palladium Myr");
 
     /** Mana floating before the loop stops making more. */
-    static final int MANA_TARGET = 30;
+    static final int GALVANIZER_PAIR_MANA_TARGET = 30;
+    /** Mana of each colour a Copper, Leaden, Gold, Silver, Iron or Alloy Myr makes the loop wait for (Brett, 2026-12-21). */
+    static final int COLOUR_TARGET = 6;
     /** Activations of one ability in a turn before the loop gives up (a loop that does not go round as planned). */
     static final int SAFETY_LIMIT = 2000;
     /** A card of this mana value or more is not passed over for a Myr when a card is put onto the battlefield. */
@@ -312,7 +314,23 @@ public final class MyrComboAi {
 
     /** With a Myr in hand or in play, only the artifact lands of {@code lands}, when there is one. */
     public static CardCollection artifactLandsFirst(final Player ai, final CardCollection lands) {
-        if (!isAi(ai) || lands == null || lands.size() < 2 || countInHandOrPlay(ai, MyrComboAi::isMyr) == 0) {
+        if (!isAi(ai) || lands == null || lands.size() < 2) {
+            return lands;
+        }
+        // (Brett, 2026-12-21, Myr decklists) with a Myr Galvanizer or a Palladium Myr, or an extra turn banked, Combine Concourse comes first
+        if (MyrPilotAi.myrDecklist(ai) && (countInPlay(ai, c -> named(c, GALVANIZER) || named(c, "Palladium Myr")) > 0
+                || ai.getGame().getPhaseHandler().getExtraTurnsBanked(ai) >= 1)) {
+            final CardCollection concourse = new CardCollection();
+            for (final Card land : lands) {
+                if (named(land, ConcourseAi.CONCOURSE)) {
+                    concourse.add(land);
+                }
+            }
+            if (!concourse.isEmpty()) {
+                return concourse;
+            }
+        }
+        if (countInHandOrPlay(ai, MyrComboAi::isMyr) == 0) {
             return lands;
         }
         final CardCollection artifacts = new CardCollection();
@@ -370,7 +388,7 @@ public final class MyrComboAi {
      * Two Myr Galvanizers without summoning sickness, and other Myr without it that together tap for two mana or
      * more: each round of untapping makes more mana than the {1} it costs.
      */
-    public static boolean infiniteReady(final Player ai) {
+    public static boolean galvanizerPairReady(final Player ai) {
         if (!isAi(ai)) {
             return false;
         }
@@ -438,7 +456,7 @@ public final class MyrComboAi {
     /** A Myr Galvanizer is never tapped for mana while the loop is on the table. */
     public static boolean keepsUntapped(final Player ai, final Card source) {
         return source != null && named(source, GALVANIZER) && source.isInZone(ZoneType.Battlefield)
-                && (infiniteReady(ai) || countInPlay(ai, c -> c.isCreature() && isMyr(c) && !c.isSick()) >= 3); // (Brett, 2026-12-17) three Myr without summoning sickness
+                && (galvanizerPairReady(ai) || countInPlay(ai, c -> c.isCreature() && isMyr(c) && !c.isSick()) >= 3); // (Brett, 2026-12-17) three Myr without summoning sickness
     }
 
     /** Per player: the turn and the ids of the Galvanizers that did their untap before combat in this first main phase. */
@@ -471,53 +489,55 @@ public final class MyrComboAi {
      * The next step of the Galvanizer loop in the AI's first main phase, or null: a Myr tapped for mana, a
      * Galvanizer's untap, or the Propagator's copy. {@code approve} is the AI's own check that it can be played.
      */
-    public static SpellAbility nextStep(final Player ai, final Predicate<SpellAbility> approve) {
-        return nextStep(ai, approve, false);
+    public static SpellAbility galvanizerPairNextStep(final Player ai, final Predicate<SpellAbility> approve) {
+        return galvanizerPairNextStep(ai, approve, false);
     }
 
     /** {@code force}: the AI has nothing else to play, so the loop goes on whatever floats. */
-    public static SpellAbility nextStep(final Player ai, final Predicate<SpellAbility> approve, final boolean force) {
+    public static SpellAbility galvanizerPairNextStep(final Player ai, final Predicate<SpellAbility> approve, final boolean force) {
         if (!isAi(ai)) {
             return null;
         }
         final Game game = ai.getGame();
         final PhaseHandler ph = game.getPhaseHandler();
         // (Brett, 2026-12-16: not dependent on an empty stack; only the loop's own untap or copy waiting on it holds it back)
-        if (ownLoopOnStack(ai) || !ph.isPlayerTurn(ai) || !ph.is(PhaseType.MAIN1) || !infiniteReady(ai) || preActive(ai)) {
+        if (ownLoopOnStack(ai) || !ph.isPlayerTurn(ai) || !ph.is(PhaseType.MAIN1) || !galvanizerPairReady(ai) || preActive(ai)) {
             return null;
         }
         final int floating = ai.getManaPool().totalMana();
         final CardCollection others = otherManaMyr(ai);
-        final Integer roundTurn = MANA_ROUND.get(ai);
+        final Integer roundTurn = GALVANIZER_PAIR_MANA_ROUND.get(ai);
         final boolean inRound = roundTurn != null && roundTurn == ph.getTurn();
-        final int[] fused = FUSED.get(ai);
-        final boolean fusedActive = fused != null && fused[0] == ph.getTurn();
-        final boolean enoughMana = floating >= MANA_TARGET
-                || floating >= 15 && ph.getExtraTurnsBanked(ai) >= 1; // (Brett, 2026-12-17) fifteen with an extra turn banked
-        if (!force && floating >= 21 && !fusedActive && !inRound) {
+        final int[] action = ACTION_ROUND.get(ai);
+        final boolean actionActive = action != null && action[0] == ph.getTurn();
+        final boolean coloursMade = colourTargetsMet(ai); // (Brett, 2026-12-21) whichever cutoff is in use
+        final boolean enoughMana = (floating >= GALVANIZER_PAIR_MANA_TARGET
+                || floating >= 15 && ph.getExtraTurnsBanked(ai) >= 1) && coloursMade; // (Brett, 2026-12-17) fifteen with an extra turn banked
+        if (!force && floating >= 21 && coloursMade && !actionActive && !inRound) {
             return null; // (Brett, 2026-12-17) with 21 floating the spells and abilities come before a new round of the loop
         }
-        if (!enoughMana && !fusedActive || inRound) {
-            // a mana round (it starts with less than thirty floating and is finished however much floats by then):
+        if (!enoughMana && !actionActive || inRound) {
+            // the Mana Round: a mana round (it starts with less than thirty floating and is finished however much floats by then):
             // tap every other Myr for mana, then untap them all
             for (final Card c : others) {
                 if (!c.isTapped()) {
                     final SpellAbility tap = manaAbility(ai, c);
                     if (tap != null && !RunawayLoop.exceeded(tap, SAFETY_LIMIT) && approve.test(tap)) {
-                        MANA_ROUND.put(ai, ph.getTurn());
+                        GALVANIZER_PAIR_MANA_ROUND.put(ai, ph.getTurn());
                         return tap;
                     }
                 }
             }
-            MANA_ROUND.remove(ai);
+            GALVANIZER_PAIR_MANA_ROUND.remove(ai);
             return untap(ai, approve);
         }
-        // thirty or more floating at the start of a round: one fused round (Brett, 2026-12-16): up to two Propagator copies,
-        // every untapped Dabblers tapped for energy while it is under 13, one Dabblers draw when it passes, then the Galvanizer
-        // untaps every Myr. The mana rounds above stay apart.
-        final SpellAbility fusedStep = fusedRound(ai, approve);
-        if (fusedStep != null) {
-            return fusedStep;
+        // the cutoff met at the start of a round: one Action Round (Brett, 2026-12-21; the Fused Round before): a Dabblers
+        // untaps a tapped artifact (then only the last step follows), else one Dabblers draw when it passes, up to two
+        // Propagator copies, every untapped Dabblers tapped for energy while it is under 13, then the Galvanizer untaps
+        // every Myr. The Mana Round above stays apart.
+        final SpellAbility actionStep = actionRound(ai, approve);
+        if (actionStep != null) {
+            return actionStep;
         }
         // the last thing before combat: the Myr are untapped
         for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
@@ -528,20 +548,41 @@ public final class MyrComboAi {
         return null;
     }
 
-    /** Per player: {turn, stage 0 copies / 1 energy / 2 draw / 3 untap, copies made, 0} of the fused round in progress. */
-    private static final java.util.Map<Player, int[]> FUSED = new java.util.WeakHashMap<>();
+    /**
+     * Per player: {turn, stage, copies made, 0} of the Action Round in progress. Stages: 0 a Dabblers untaps a tapped artifact,
+     * 1 the Dabblers draw, 2 Propagator copies, 3 Dabblers energy, 4 the Galvanizer untaps every Myr.
+     */
+    private static final java.util.Map<Player, int[]> ACTION_ROUND = new java.util.WeakHashMap<>();
 
-    private static SpellAbility fusedRound(final Player ai, final Predicate<SpellAbility> approve) {
+    private static SpellAbility actionRound(final Player ai, final Predicate<SpellAbility> approve) {
         if (!ai.getGame().getStack().isEmpty()) {
             return null; // (Brett, 2026-12-17) only with an empty stack
         }
         final int turn = ai.getGame().getPhaseHandler().getTurn();
-        int[] st = FUSED.get(ai);
+        int[] st = ACTION_ROUND.get(ai);
         if (st == null || st[0] != turn) {
             st = new int[] {turn, 0, 0, 0};
-            FUSED.put(ai, st);
+            ACTION_ROUND.put(ai, st);
         }
         if (st[1] == 0) {
+            // (Brett, 2026-12-21) first: a Dabblers untaps a tapped artifact; if it does, only the Galvanizer's untap follows
+            final SpellAbility untapArtifact = dabblerUntapsArtifact(ai, approve);
+            if (untapArtifact != null) {
+                st[1] = 4;
+                return untapArtifact;
+            }
+            st[1] = 1;
+        }
+        if (st[1] == 1) {
+            st[1] = 2;
+            if (drawWanted(ai)) {
+                final SpellAbility draw = dabblerAbility(ai, ApiType.Draw, approve);
+                if (draw != null) {
+                    return draw;
+                }
+            }
+        }
+        if (st[1] == 2) {
             if (st[2] < 2 && !atMyrLimit(ai)) {
                 for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
                     if (named(c, PROPAGATOR) && c.isCreature() && !c.isSick() && !c.isTapped()) {
@@ -556,32 +597,88 @@ public final class MyrComboAi {
                     }
                 }
             }
-            st[1] = 1;
+            st[1] = 3;
         }
-        if (st[1] == 1) {
+        if (st[1] == 3) {
             if (!energyEnough(ai)) {
                 final SpellAbility energy = dabblerAbility(ai, ApiType.PutCounter, approve);
                 if (energy != null) {
                     return energy;
                 }
             }
-            st[1] = 2;
-        }
-        if (st[1] == 2) {
-            st[1] = 3;
-            if (drawWanted(ai)) {
-                final SpellAbility draw = dabblerAbility(ai, ApiType.Draw, approve);
-                if (draw != null) {
-                    return draw;
-                }
-            }
+            st[1] = 4;
         }
         // the untap of every Myr ends the round
-        FUSED.remove(ai);
+        ACTION_ROUND.remove(ai);
         if (any(ai.getCardsIn(ZoneType.Battlefield), c -> c.isCreature() && isMyr(c) && !named(c, GALVANIZER) && c.isTapped())) {
             return untap(ai, approve, false);
         }
         return null;
+    }
+
+    /** A Dabblers that can pay for it untaps a tapped artifact the AI controls (the best one by the AI's own rating), or null. */
+    private static SpellAbility dabblerUntapsArtifact(final Player ai, final Predicate<SpellAbility> approve) {
+        final CardCollection tapped = new CardCollection();
+        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
+            if (c.isArtifact() && c.isTapped()) {
+                tapped.add(c);
+            }
+        }
+        if (tapped.isEmpty()) {
+            return null;
+        }
+        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
+            if (named(c, "Myr Dabblers") && c.isCreature() && !c.isSick() && !c.isTapped()) {
+                final SpellAbility sa = ability(c, ApiType.TapOrUntap);
+                if (sa == null) {
+                    continue;
+                }
+                sa.setActivatingPlayer(ai);
+                final CardCollection targets = new CardCollection();
+                for (final Card t : tapped) {
+                    if (t != c) {
+                        targets.add(t);
+                    }
+                }
+                if (targets.isEmpty()) {
+                    continue;
+                }
+                sa.resetTargets();
+                sa.getTargets().add(targets.size() == 1 ? targets.getFirst() : ComputerUtilCard.getBestAI(targets));
+                if (!RunawayLoop.exceeded(sa, SAFETY_LIMIT) && approve.test(sa)) {
+                    return sa;
+                }
+                sa.resetTargets();
+            }
+        }
+        return null;
+    }
+
+    /**
+     * (Brett, 2026-12-21) The colours the Mana Round keeps making mana for, whichever cutoff is in use: 6 of a colour for
+     * each Copper (green), Leaden (black), Gold (white), Silver (blue) and Iron Myr (red) the AI controls, 6 of every colour
+     * with an Alloy Myr. A Myr that is summoning sick can't tap, so it asks for nothing yet.
+     */
+    private static boolean colourTargetsMet(final Player ai) {
+        final java.util.Map<String, Byte> colours = java.util.Map.of("Copper Myr", MagicColor.GREEN, "Leaden Myr", MagicColor.BLACK,
+                "Gold Myr", MagicColor.WHITE, "Silver Myr", MagicColor.BLUE, "Iron Myr", MagicColor.RED);
+        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
+            if (!c.isCreature() || c.isSick()) {
+                continue;
+            }
+            if (named(c, "Alloy Myr")) {
+                for (final byte color : MagicColor.WUBRG) {
+                    if (ai.getManaPool().getAmountOfColor(color) < COLOUR_TARGET) {
+                        return false;
+                    }
+                }
+            }
+            final Byte color = colours.get(c.getName());
+            if (color != null && ai.getManaPool().getAmountOfColor(color) < COLOUR_TARGET) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static SpellAbility dabblerAbility(final Player ai, final ApiType api, final Predicate<SpellAbility> approve) {
@@ -607,6 +704,9 @@ public final class MyrComboAi {
         boolean artifactLand = false;
         int lands = 0;
         for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
+            if (c.isTransformable() || c.isModal()) {
+                continue; // (Brett, 2026-12-21) a double-faced land is not counted as a land
+            }
             artifactLand |= c.isLand() && c.isArtifact();
             lands += c.isLand() ? 1 : 0;
         }
@@ -623,7 +723,7 @@ public final class MyrComboAi {
     }
 
     /** The turn in which a player's AI is in the middle of a round of tapping every other Myr for mana. */
-    private static final java.util.Map<Player, Integer> MANA_ROUND = new java.util.WeakHashMap<>();
+    private static final java.util.Map<Player, Integer> GALVANIZER_PAIR_MANA_ROUND = new java.util.WeakHashMap<>();
 
     /** Whether this player's AI chooses its first main phase plays as if in the second: it controls a Myr Galvanizer. */
     public static boolean spendsBeforeCombat(final Player ai) {
@@ -861,11 +961,21 @@ public final class MyrComboAi {
         return null;
     }
 
+    private static String producedOf(final SpellAbility m) {
+        return m.getManaPart() == null ? "" : m.getManaPart().getOrigProduced();
+    }
+
     /** The Myr's mana ability for the colour the pool has least of (with several mana Myr, each grants one). */
     private static SpellAbility manaAbility(final Player ai, final Card c) {
         SpellAbility chosen = null;
         int fewest = Integer.MAX_VALUE;
+        // (Brett, 2026-12-21) with 30 or more floating, a Palladium Myr that can tap for coloured mana does, not for CC
+        final boolean colouredOnly = named(c, "Palladium Myr") && ai.getManaPool().totalMana() >= 30
+                && tapManaAbilities(c).stream().anyMatch(m -> !"C".equals(producedOf(m)));
         for (final SpellAbility m : tapManaAbilities(c)) {
+            if (colouredOnly && "C".equals(producedOf(m))) {
+                continue;
+            }
             m.setActivatingPlayer(ai);
             int have = 0;
             final String produced = m.getManaPart() == null ? "" : m.getManaPart().getOrigProduced();

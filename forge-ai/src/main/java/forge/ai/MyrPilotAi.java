@@ -754,7 +754,7 @@ public final class MyrPilotAi {
             return mode == 0 || mode == 1 && wolvesAtLimit(ai) || myrSpellCastable(ai); // Myr spells first, then only the allowed modes
         }
         if (named(sa.getHostCard(), MyrComboAi.GALVANIZER) && sa.isActivatedAbility() && sa.getApi() == ApiType.UntapAll) {
-            return !galvanizerMayUntap(ai); // the loop in MyrComboAi.nextStep untaps; the AI's own logic only after every Myr is tapped
+            return !galvanizerMayUntap(ai); // the loop in MyrComboAi.galvanizerPairNextStep untaps; the AI's own logic only after every Myr is tapped
         }
         if (isUnitClone(sa)) {
             return deck; // only the listed targets, chosen by priorityPlay
