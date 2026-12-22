@@ -306,7 +306,9 @@ public class HostedMatch {
                 gameThreadSetup.accept(currentGame);
             }
 
-            if (humanCount == 0) {
+            // TBLD: a server match between two AIs has no human and no spectator, so no controller to watch it through
+            final boolean watched = humanCount == 0 && !humanControllers.isEmpty();
+            if (watched) {
                 // Create FControlGamePlayback in game thread to allow pausing
                 playbackControl = new FControlGamePlayback(humanControllers.get(0));
                 playbackControl.setGame(currentGame);
@@ -346,7 +348,7 @@ public class HostedMatch {
 
             // After game is over...
             isMatchOver = match.isMatchOver();
-            if (humanCount == 0) {
+            if (watched) {
                 // ... if no human players, let AI decide next game
                 if (currentGame.getRules().getGameType() == GameType.Constructed) {
                     // Dramatic interlude to signal end of game.

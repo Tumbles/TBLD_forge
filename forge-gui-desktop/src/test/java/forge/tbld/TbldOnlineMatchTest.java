@@ -252,22 +252,28 @@ public class TbldOnlineMatchTest extends AITest {
         }
     }
 
-    /** A match between two AIs (two TumbleBots in a tournament) starts by itself and ends, here on the clock. */
-    @Test(timeOut = 180000)
+    /** A match between two AIs (two TumbleBots in a tournament) starts by itself and is played out, game by game. */
+    @Test(timeOut = 900000)
     public void matchBetweenTwoAisPlaysItself() throws Exception {
         final Sink sink = new Sink(0);
         final TbldWebServer server = new TbldWebServer(2, seat -> TbldWebServer.testDeck(), SECRET, false);
         final int port = server.start(0);
         final HttpClient http = HttpClient.newHttpClient();
         try {
-            final String spec = spec("AIAI", 1, 20, 180, RED, GREEN, sink.url())
+            final String spec = spec("AIAI", 3, null, 180, RED, GREEN, sink.url())
                     .replace("{\"seat\":1,\"userId\":\"u1\",\"name\":\"Ann\"", "{\"seat\":1,\"ai\":true,\"name\":\"TumbleBot 1\"")
                     .replace("{\"seat\":2,\"userId\":\"u2\",\"name\":\"Bo\"", "{\"seat\":2,\"ai\":true,\"name\":\"TumbleBot 2\"");
             final HttpResponse<String> created = call(http, port, "POST", "/internal/matches", spec, SECRET);
             AssertJUnit.assertEquals(created.body(), 201, created.statusCode());
             AssertJUnit.assertTrue("events: " + sink.events, waitFor(() -> sink.of("AIAI", "match_started") != null, 30));
-            AssertJUnit.assertTrue("events: " + sink.events, waitFor(() -> sink.of("AIAI", "match_ended") != null, 120));
+            AssertJUnit.assertTrue("events: " + sink.events, waitFor(() -> sink.of("AIAI", "match_ended") != null, 840));
             AssertJUnit.assertNotNull(sink.of("AIAI", "match_ended").get("winnerSeat"));
+            // Played to the end: not one game given up by the 5-minute rule for a game that never began
+            final List<JsonObject> games = sink.events.stream().filter(e -> "game_ended".equals(e.get("type").getAsString())).toList();
+            AssertJUnit.assertTrue("events: " + sink.events, games.size() >= 2);
+            for (final JsonObject game : games) {
+                AssertJUnit.assertEquals("events: " + game, "game_loss", game.get("reason").getAsString());
+            }
         } finally {
             server.stop();
             sink.stop();
