@@ -941,7 +941,7 @@ public final class TbldOnlineMatch {
         }
     }
 
-    /** For the site's statistics: who was Player One, what the emblems do, and who had TumbleBot play for them. Holds the lock. */
+    /** For the site's statistics: who was Player One, what the emblems do, who had TumbleBot play for them, and the decks. Holds the lock. */
     private void addGameFacts(final JsonObject o) {
         final Game g = hosted == null ? null : hosted.getGame();
         Player first = g == null ? null : g.getStartingPlayer();
@@ -960,6 +960,30 @@ public final class TbldOnlineMatch {
             bot.add(b);
         }
         o.add("botUsed", bot);
+        // The registered decks hold this game's lists: sideboarding changes them only between games
+        final JsonArray decks = new JsonArray();
+        for (final RegisteredPlayer rp : registered) {
+            final JsonObject d = new JsonObject();
+            d.add("main", playedCards(rp.getDeck().getMain()));
+            d.add("sideboard", playedCards(rp.getDeck().has(DeckSection.Sideboard) ? rp.getDeck().get(DeckSection.Sideboard) : new CardPool()));
+            decks.add(d);
+        }
+        o.add("decks", decks);
+    }
+
+    /** A pool as the site describes a deck: {@code {name, count, art}}, the art version for basic lands. */
+    private static JsonArray playedCards(final CardPool pool) {
+        final JsonArray a = new JsonArray();
+        for (final var e : pool) {
+            final JsonObject c = new JsonObject();
+            c.addProperty("name", e.getKey().getName());
+            c.addProperty("count", e.getValue());
+            if (e.getKey().getRules().getType().isBasicLand()) {
+                c.addProperty("art", e.getKey().getArtIndex());
+            }
+            a.add(c);
+        }
+        return a;
     }
 
     /** Ends the match. Holds the lock. */
