@@ -227,6 +227,12 @@ public class Game {
 
     /** TBLD: the record that lets an online game be rebuilt after a restart; null when not recorded. */
     private volatile forge.game.tbld.TbldReplay tbldReplay;
+    private final forge.game.tbld.TbldDecisionClock tbldDecisionClock = new forge.game.tbld.TbldDecisionClock();
+
+    /** Which AI is deciding, and for how long, for the match timers. */
+    public forge.game.tbld.TbldDecisionClock getTbldDecisionClock() {
+        return tbldDecisionClock;
+    }
 
     public forge.game.tbld.TbldReplay getTbldReplay() {
         return tbldReplay;

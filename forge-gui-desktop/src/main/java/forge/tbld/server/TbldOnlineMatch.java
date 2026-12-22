@@ -12,7 +12,6 @@ import forge.game.GameOutcome;
 import forge.game.GameStage;
 import forge.game.player.GameLossReason;
 import forge.game.player.Player;
-import forge.game.player.PlayerView;
 import forge.game.player.RegisteredPlayer;
 import forge.game.tbld.TbldEmblems;
 import forge.game.tbld.TbldReplay;
@@ -40,6 +39,7 @@ import java.util.Arrays;
 import java.util.Random;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -184,6 +184,8 @@ public final class TbldOnlineMatch {
      * the chess clock (Brett, 2026-12-16).
      */
     private final long[] playedMillis;
+    /** Each AI seat's decision time not yet a whole millisecond. */
+    private final long[] aiNanos;
     /** Per seat: time its timer ran while TumbleBot controlled it, in the current game (see {@link BotTimeGuard}). */
     private final BotTimeGuard[] botTime;
     /** Per seat: a person had TumbleBot playing for them while their timer ran, in the current game. */
@@ -224,6 +226,7 @@ public final class TbldOnlineMatch {
         this.everConnected = new boolean[n];
         this.clockLeft = new long[n];
         this.playedMillis = new long[n];
+        this.aiNanos = new long[n];
         this.botTime = new BotTimeGuard[n];
         this.botUsed = new boolean[n];
         for (int i = 0; i < n; i++) {
@@ -1111,25 +1114,23 @@ public final class TbldOnlineMatch {
         final TbldReplay rec = replay;
         if (rec != null && rec.isReplaying()) {
             // Rebuilding the game takes nobody's time
+            decidingTime(0);
             return;
         }
         if (gameRunning && forcedLoser < 0) {
-            // Whose timer runs: a person with a question to answer; else the one thinking, TumbleBot or not (a seat TumbleBot plays,
-            // and the AI itself, run their timers just as a person's does: Brett, 2026-12-19)
-            final boolean[] ticking = tickingSeats();
-            int running = -1;
+            final long[] ran = decidingTime(dt);
+            final int running = decidingSeat();
             boolean ranOut = false;
             for (int i = 0; i < seats.size(); i++) {
-                if (!ticking[i]) {
+                if (ran[i] == 0) {
                     continue;
                 }
-                running = i;
                 if (clockMillis == 0) {
-                    playedMillis[i] += dt;
+                    playedMillis[i] += ran[i];
                 } else {
-                    clockLeft[i] = Math.max(0, clockLeft[i] - dt);
+                    clockLeft[i] = Math.max(0, clockLeft[i] - ran[i]);
                 }
-                botTimeRan(i, now, dt);
+                botTimeRan(i, now, ran[i]);
                 if (clockMillis > 0 && clockLeft[i] == 0) {
                     // The clock covers the whole match: out of time loses the match
                     matchLoser = i;
@@ -1157,46 +1158,46 @@ public final class TbldOnlineMatch {
     }
 
     /**
-     * The seats whose timers run now: a person with something to decide; when nobody is, the player with priority (a person
-     * with TumbleBot on is thinking through TumbleBot: Brett, 2026-12-17), else every AI seat. Holds the lock.
+     * The time each seat's timer ran in the last {@code dt}: a timer runs for the player making a decision, whoever has
+     * priority (Brett, 2026-12-21). A person the game is waiting for, else whoever's AI has been deciding (an AI seat, or a
+     * person with TumbleBot on); nobody while the game waits for no decision. Holds the lock.
      */
-    private boolean[] tickingSeats() {
-        final boolean[] ticking = new boolean[seats.size()];
-        boolean humanDeciding = false;
+    private long[] decidingTime(final long dt) {
+        final long[] ran = new long[seats.size()];
+        final Game g = hosted == null ? null : hosted.getGame();
+        final Map<Player, Long> ai = g == null ? Map.of() : g.getTbldDecisionClock().drain();
+        boolean person = false;
         for (int i = 0; i < seats.size(); i++) {
             if (!players.get(i).ai() && seats.get(i).isDeciding()) {
-                ticking[i] = true;
-                humanDeciding = true;
+                ran[i] = dt;
+                person = true;
             }
         }
-        if (humanDeciding) {
-            return ticking;
+        if (person) {
+            // The game thread waits for them: an AI's call still open around the question doesn't count
+            return ran;
         }
-        int thinking = -1;
-        final Game gm = hosted == null ? null : hosted.getGame();
-        final Player pp = gm == null || gm.getPhaseHandler() == null ? null : gm.getPhaseHandler().getPriorityPlayer();
-        if (pp != null) {
-            for (int i = 0; i < seats.size(); i++) {
-                final PlayerView pv = seats.get(i).getPlayer();
-                if (pv != null && pv.getId() == pp.getId()) {
-                    // A person with priority who isn't deciding is auto-yielding (or between steps): their timer stays
-                    // stopped unless TumbleBot is playing for them (Brett, 2026-12-20)
-                    if (players.get(i).ai() || seats.get(i).isBotOn()) {
-                        thinking = i;
-                    } else {
-                        return ticking;
-                    }
-                }
+        for (final Map.Entry<Player, Long> e : ai.entrySet()) {
+            final int i = registered.indexOf(e.getKey().getRegisteredPlayer());
+            if (i >= 0) {
+                aiNanos[i] += e.getValue();
+                ran[i] = aiNanos[i] / 1_000_000;
+                aiNanos[i] %= 1_000_000;
             }
         }
-        if (thinking >= 0) {
-            ticking[thinking] = true;
-        } else {
-            for (int i = 0; i < seats.size(); i++) {
-                ticking[i] = players.get(i).ai();
+        return ran;
+    }
+
+    /** The seat index whose decision the game is waiting for now, or -1. Holds the lock. */
+    private int decidingSeat() {
+        for (int i = 0; i < seats.size(); i++) {
+            if (!players.get(i).ai() && seats.get(i).isDeciding()) {
+                return i;
             }
         }
-        return ticking;
+        final Game g = hosted == null ? null : hosted.getGame();
+        final Player p = g == null ? null : g.getTbldDecisionClock().deciding();
+        return p == null ? -1 : registered.indexOf(p.getRegisteredPlayer());
     }
 
     /**

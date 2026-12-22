@@ -34,21 +34,21 @@ public class LobbyPlayerAi extends LobbyPlayer implements IGameEntitiesFactory {
         this.rotateProfileEachGame = rotateProfileEachGame;
     }
 
-    private PlayerControllerAi createControllerFor(Player ai) {
-        PlayerControllerAi result = new PlayerControllerAi(ai.getGame(), ai, this);
+    private PlayerControllerAi createControllerFor(Player ai, Player decider) {
+        PlayerControllerAi result = new TbldTimedControllerAi(ai.getGame(), ai, this, decider);
         result.getAi().setUseSimulation(option);
         return result;
     }
 
     @Override
     public PlayerController createMindSlaveController(Player master, Player slave) {
-        return createControllerFor(slave);
+        return createControllerFor(slave, master);
     }
 
     @Override
     public Player createIngamePlayer(Game game, final int id) {
         Player ai = new Player(getName(), game, id);
-        ai.setFirstController(createControllerFor(ai));
+        ai.setFirstController(createControllerFor(ai, ai));
 
         if (rotateProfileEachGame) {
             setAiProfile(AiProfileUtil.getRandomProfile());
