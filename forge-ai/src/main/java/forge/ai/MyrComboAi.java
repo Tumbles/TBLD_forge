@@ -583,6 +583,11 @@ public final class MyrComboAi {
         }
         if (st[1] == 0) {
             // (Brett, 2026-12-21) first: a Dabblers untaps a tapped artifact; if it does, only the Galvanizer's untap follows
+            // (Brett, 2026-12-22) immediately before that: with an untapped Dabblers, non-Myr artifacts tap for the colours short of 6
+            final SpellAbility artifactMana = galvanizerActionArtifactMana(ai, approve);
+            if (artifactMana != null) {
+                return artifactMana;
+            }
             final SpellAbility untapArtifact = galvanizerActionDabblerUntapsArtifact(ai, approve);
             if (untapArtifact != null) {
                 st[1] = 4;
@@ -629,6 +634,42 @@ public final class MyrComboAi {
         GALVANIZER_ACTION_ROUND.remove(ai);
         if (any(ai.getCardsIn(ZoneType.Battlefield), c -> c.isCreature() && isMyr(c) && !isPairGalvanizer(ai, c) && c.isTapped())) {
             return untap(ai, approve, false);
+        }
+        return null;
+    }
+
+    /**
+     * With an untapped Myr Dabblers without summoning sickness: for a colour of which fewer than 6 mana float, an untapped
+     * artifact that is not a Myr taps for mana of that colour, if one can; one tap at a time, the pool looked at again after each.
+     */
+    private static SpellAbility galvanizerActionArtifactMana(final Player ai, final Predicate<SpellAbility> approve) {
+        if (!any(ai.getCardsIn(ZoneType.Battlefield), c -> named(c, "Myr Dabblers") && c.isCreature() && !c.isSick() && !c.isTapped())) {
+            return null;
+        }
+        final String letters = "WUBRG";
+        for (int i = 0; i < MagicColor.WUBRG.length; i++) {
+            if (ai.getManaPool().getAmountOfColor(MagicColor.WUBRG[i]) >= GALVANIZER_PAIR_COLOUR_TARGET) {
+                continue;
+            }
+            for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
+                if (!c.isArtifact() || isMyr(c) || c.isTapped() || c.isSick() && c.isCreature()) {
+                    continue;
+                }
+                for (final SpellAbility m : c.getManaAbilities()) {
+                    if (m.getPayCosts() == null || !m.getPayCosts().hasTapCost() || m.getPayCosts().getCostParts().size() != 1
+                            || m.getManaPart() == null) {
+                        continue; // only a plain "T: Add" counts
+                    }
+                    final String produced = producedOf(m);
+                    if (produced.indexOf(letters.charAt(i)) < 0 && !produced.contains("Any")) {
+                        continue;
+                    }
+                    m.setActivatingPlayer(ai);
+                    if (!RunawayLoop.exceeded(m, SAFETY_LIMIT) && approve.test(m)) {
+                        return m;
+                    }
+                }
+            }
         }
         return null;
     }

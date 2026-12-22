@@ -117,4 +117,32 @@ public class TbldMyrComboAiTest extends TbldCardTest {
         AssertJUnit.assertTrue("green floating: " + me.getManaPool().totalMana(),
                 me.getManaPool().getAmountOfColor(forge.card.MagicColor.GREEN) >= 6);
     }
+
+    /** Brett, 2026-12-22: in the Action Round, with an untapped Dabblers, a non-Myr artifact taps for a colour short of 6 floating. */
+    @Test
+    public void anArtifactTapsForAColourShortOfSix() {
+        newGame();
+        MyrPilotAi.forceMyrDecklist(me, true);
+        creature("Myr Galvanizer", me);
+        creature("Myr Galvanizer", me);
+        creature("Silver Myr", me);
+        creature("Myr Dabblers", me);
+        final Card diamond = creature("Charcoal Diamond", me);
+        diamond.setTapped(false);
+        int tapsOfTheDiamond = 0;
+        for (int i = 0; i < 3000; i++) {
+            final List<SpellAbility> chosen = me.getController().chooseSpellAbilityToPlay();
+            if (chosen == null || chosen.isEmpty()) {
+                break;
+            }
+            for (final SpellAbility sa : chosen) {
+                if (sa.getHostCard() == diamond && sa.isManaAbility()) {
+                    tapsOfTheDiamond++;
+                }
+                ComputerUtil.handlePlayingSpellAbility(me, sa, null);
+            }
+            resolve();
+        }
+        AssertJUnit.assertTrue("the Diamond was tapped for black", tapsOfTheDiamond > 0);
+    }
 }
