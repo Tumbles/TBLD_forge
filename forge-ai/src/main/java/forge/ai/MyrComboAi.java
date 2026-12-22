@@ -368,7 +368,7 @@ public final class MyrComboAi {
     private static CardCollection otherManaMyr(final Player ai) {
         final CardCollection out = new CardCollection();
         for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
-            if (c.isCreature() && isMyr(c) && !named(c, GALVANIZER) && !c.isSick() && !tapManaAbilities(c).isEmpty()) {
+            if (c.isCreature() && isMyr(c) && !isPairGalvanizer(ai, c) && !c.isSick() && !tapManaAbilities(c).isEmpty()) {
                 out.add(c);
             }
         }
@@ -453,15 +453,32 @@ public final class MyrComboAi {
                 && sa.getApi() == ApiType.CopyPermanent && sa.isActivatedAbility();
     }
 
-    /** A Myr Galvanizer is never tapped for mana while the loop is on the table. */
+    /**
+     * One of the first two Myr Galvanizers without summoning sickness the player controls, by card id (Brett, 2026-12-22):
+     * the only Galvanizers the bans on tapping for mana apply to, so a third can tap for mana in the loop.
+     */
+    public static boolean isPairGalvanizer(final Player ai, final Card c) {
+        if (c == null || !named(c, GALVANIZER) || !c.isInZone(ZoneType.Battlefield) || c.isSick()) {
+            return false;
+        }
+        int before = 0;
+        for (final Card other : ai.getCardsIn(ZoneType.Battlefield)) {
+            if (named(other, GALVANIZER) && !other.isSick() && other.getId() < c.getId()) {
+                before++;
+            }
+        }
+        return before < 2;
+    }
+
+    /** One of the first two Myr Galvanizers is never tapped for mana while the loop is on the table. */
     public static boolean galvanizerKeepsUntapped(final Player ai, final Card source) {
-        return source != null && named(source, GALVANIZER) && source.isInZone(ZoneType.Battlefield)
+        return isPairGalvanizer(ai, source)
                 && (galvanizerPairReady(ai) || countInPlay(ai, c -> c.isCreature() && isMyr(c) && !c.isSick()) >= 3); // (Brett, 2026-12-17) three Myr without summoning sickness
     }
 
     /** Per player: the turn and the ids of the Galvanizers that did their untap before combat in this first main phase. */
-    private static final java.util.Map<Player, int[]> GALVANIZER_PRE_COMBAT_TURN = new java.util.WeakHashMap<>();
-    private static final java.util.Map<Player, java.util.Set<Integer>> GALVANIZER_PRE_COMBAT_USED = new java.util.WeakHashMap<>();
+    private static final PlayerKeyed<int[]> GALVANIZER_PRE_COMBAT_TURN = new PlayerKeyed<>();
+    private static final PlayerKeyed<java.util.Set<Integer>> GALVANIZER_PRE_COMBAT_USED = new PlayerKeyed<>();
 
     private static java.util.Set<Integer> galvanizerPreCombatUsed(final Player ai) {
         final PhaseHandler ph = ai.getGame().getPhaseHandler();
@@ -541,7 +558,7 @@ public final class MyrComboAi {
         }
         // the last thing before combat: the Myr are untapped
         for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
-            if (c.isTapped() && isMyr(c) && !named(c, GALVANIZER)) {
+            if (c.isTapped() && isMyr(c) && !isPairGalvanizer(ai, c)) {
                 return untap(ai, approve);
             }
         }
@@ -552,7 +569,7 @@ public final class MyrComboAi {
      * Per player: {turn, stage, copies made, 0} of the Action Round in progress. Stages: 0 a Dabblers untaps a tapped artifact,
      * 1 the Dabblers draw, 2 Propagator copies, 3 Dabblers energy, 4 the Galvanizer untaps every Myr.
      */
-    private static final java.util.Map<Player, int[]> GALVANIZER_ACTION_ROUND = new java.util.WeakHashMap<>();
+    private static final PlayerKeyed<int[]> GALVANIZER_ACTION_ROUND = new PlayerKeyed<>();
 
     private static SpellAbility galvanizerActionRound(final Player ai, final Predicate<SpellAbility> approve) {
         if (!ai.getGame().getStack().isEmpty()) {
@@ -610,7 +627,7 @@ public final class MyrComboAi {
         }
         // the untap of every Myr ends the round
         GALVANIZER_ACTION_ROUND.remove(ai);
-        if (any(ai.getCardsIn(ZoneType.Battlefield), c -> c.isCreature() && isMyr(c) && !named(c, GALVANIZER) && c.isTapped())) {
+        if (any(ai.getCardsIn(ZoneType.Battlefield), c -> c.isCreature() && isMyr(c) && !isPairGalvanizer(ai, c) && c.isTapped())) {
             return untap(ai, approve, false);
         }
         return null;
@@ -720,7 +737,7 @@ public final class MyrComboAi {
     }
 
     /** The turn in which a player's AI is in the middle of a round of tapping every other Myr for mana. */
-    private static final java.util.Map<Player, Integer> GALVANIZER_PAIR_MANA_ROUND = new java.util.WeakHashMap<>();
+    private static final PlayerKeyed<Integer> GALVANIZER_PAIR_MANA_ROUND = new PlayerKeyed<>();
 
     /** Whether this player's AI chooses its first main phase plays as if in the second: it controls a Myr Galvanizer. */
     public static boolean spendsBeforeCombat(final Player ai) {
@@ -788,7 +805,7 @@ public final class MyrComboAi {
     public static boolean galvanizerPointlessUntap(final Player ai) {
         Card only = null;
         for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
-            if (c.isCreature() && isMyr(c) && !named(c, GALVANIZER) && c.isTapped()) {
+            if (c.isCreature() && isMyr(c) && !isPairGalvanizer(ai, c) && c.isTapped()) {
                 if (only != null) {
                     return false;
                 }
@@ -895,7 +912,7 @@ public final class MyrComboAi {
         return untap;
     }
 
-    private static final java.util.Map<Player, int[]> GALVANIZER_START_TURN = new java.util.WeakHashMap<>();
+    private static final PlayerKeyed<int[]> GALVANIZER_START_TURN = new PlayerKeyed<>();
 
     /**
      * (Brett, 2026-12-18) At the start of the precombat main phase, with a Galvanizer and a mana Myr both untapped and

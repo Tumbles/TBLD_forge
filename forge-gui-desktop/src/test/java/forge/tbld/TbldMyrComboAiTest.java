@@ -92,4 +92,29 @@ public class TbldMyrComboAiTest extends TbldCardTest {
         final Card lich = hand("Cryptic Lich", me);
         AssertJUnit.assertTrue(MyrPilotAi.forbids(me, lich.getFirstSpellAbility()));
     }
+
+    /** Brett, 2026-12-22: the bans on tapping a Galvanizer for mana cover only the first two, so three Galvanizers and a Copper Myr go off. */
+    @Test
+    public void threeGalvanizersAndACopperMyrGoOff() {
+        newGame();
+        MyrPilotAi.forceMyrDecklist(me, true);
+        creature("Myr Galvanizer", me);
+        creature("Myr Galvanizer", me);
+        final Card third = creature("Myr Galvanizer", me);
+        creature("Copper Myr", me);
+        AssertJUnit.assertTrue(MyrComboAi.galvanizerPairReady(me));
+        AssertJUnit.assertFalse(MyrComboAi.galvanizerKeepsUntapped(me, third));
+        for (int i = 0; i < 3000; i++) {
+            final List<SpellAbility> chosen = me.getController().chooseSpellAbilityToPlay();
+            if (chosen == null || chosen.isEmpty()) {
+                break;
+            }
+            for (final SpellAbility sa : chosen) {
+                ComputerUtil.handlePlayingSpellAbility(me, sa, null);
+            }
+            resolve();
+        }
+        AssertJUnit.assertTrue("green floating: " + me.getManaPool().totalMana(),
+                me.getManaPool().getAmountOfColor(forge.card.MagicColor.GREEN) >= 6);
+    }
 }

@@ -1,7 +1,5 @@
 package forge.ai;
 
-import java.util.Map;
-import java.util.WeakHashMap;
 import java.util.function.Predicate;
 
 import forge.game.Game;
@@ -21,7 +19,7 @@ import forge.game.zone.ZoneType;
 public final class ScepterAi {
     private static final String SCEPTER = "Isochron Scepter";
     /** The name of the counterspell the Scepter was activated for, while that activation is on the stack. */
-    private static final Map<Player, String> ACTIVE = new WeakHashMap<>();
+    private static final PlayerKeyed<String> ACTIVE = new PlayerKeyed<>();
 
     private ScepterAi() {
     }

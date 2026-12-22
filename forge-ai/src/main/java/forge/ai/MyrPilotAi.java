@@ -132,7 +132,7 @@ public final class MyrPilotAi {
         return ai.getCardsIn(ZoneType.Battlefield);
     }
 
-    private static final Map<Player, Boolean> DECKLIST = new java.util.WeakHashMap<>();
+    private static final PlayerKeyed<Boolean> DECKLIST = new PlayerKeyed<>();
 
     /**
      * The Myr decklist check (Brett, 2026-12-18): the player's decklist, main deck and sideboard together, has at least
@@ -1634,7 +1634,7 @@ public final class MyrPilotAi {
             return false;
         }
         for (final Card c : play(ai)) {
-            if (c.isCreature() && MyrComboAi.isMyr(c) && !named(c, MyrComboAi.GALVANIZER) && !c.isSick() && !c.isTapped()
+            if (c.isCreature() && MyrComboAi.isMyr(c) && !MyrComboAi.isPairGalvanizer(ai, c) && !c.isSick() && !c.isTapped()
                     && !c.getManaAbilities().isEmpty()) {
                 return false;
             }
