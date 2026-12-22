@@ -633,11 +633,11 @@ public final class MyrComboAi {
         return null;
     }
 
-    /** A Dabblers that can pay for it untaps a tapped artifact the AI controls (the best one by the AI's own rating), or null. */
+    /** A Dabblers that can pay for it untaps a tapped artifact that is not a Myr and that the AI controls (the best one by the AI's own rating), or null. */
     private static SpellAbility galvanizerActionDabblerUntapsArtifact(final Player ai, final Predicate<SpellAbility> approve) {
         final CardCollection tapped = new CardCollection();
         for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
-            if (c.isArtifact() && c.isTapped()) {
+            if (c.isArtifact() && c.isTapped() && !isMyr(c)) { // (Brett, 2026-12-22) no Myr is a target
                 tapped.add(c);
             }
         }
