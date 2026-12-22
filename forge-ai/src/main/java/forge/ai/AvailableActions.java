@@ -78,6 +78,19 @@ public final class AvailableActions {
                 }
             }
         }
+        // abilities that any player may activate, on the other players' permanents
+        for (Player other : player.getAllOtherPlayers()) {
+            for (Card card : other.getCardsIn(ZoneType.Battlefield)) {
+                if (checkTimeout(deadlineNanos, timeoutMs)) {
+                    actionable.add(card.getView());
+                    return actionable;
+                }
+                if (cardHasActionable(card, player)) {
+                    actionable.add(card.getView());
+                    if (earlyExit) return actionable;
+                }
+            }
+        }
         return actionable;
     }
 
@@ -115,7 +128,7 @@ public final class AvailableActions {
             return true;
         }
         // TODO include RemoveDeck:All when they weren't used
-        return ComputerUtilMana.canPayManaCost(sa, player, 0, false) || canAffordWithTargets(sa, player);
+        return ComputerUtilMana.canPayManaCostAsPerson(sa, player, 0, false) || canAffordWithTargets(sa, player);
     }
 
     /**
@@ -141,7 +154,7 @@ public final class AvailableActions {
             for (int i = 0; i < most; i++) {
                 sa.getTargets().add(candidates.get(i));
             }
-            return ComputerUtilMana.canPayManaCost(sa, player, 0, false);
+            return ComputerUtilMana.canPayManaCostAsPerson(sa, player, 0, false);
         } finally {
             sa.setTargets(before);
         }

@@ -2301,7 +2301,8 @@ public class ComputerUtilMana {
 
     /** Whether a person can pay the mana cost of {@code sa}: the rules only, none of TumbleBot's preferences. */
     public static boolean canPayManaCostAsPerson(final SpellAbility sa, final Player person, final int extraMana, final boolean effect) {
-        return forPerson(() -> canPayManaCost(sa, person, extraMana, effect));
+        // the solver's "no" isn't proof, so it is checked against everything the person's sources could make
+        return forPerson(() -> canPayManaCost(sa, person, extraMana, effect) || ManaPossibility.mightPay(sa, person, extraMana, effect));
     }
 
     public static CardCollection getAvailableManaSources(final Player ai, final boolean checkPlayable) {

@@ -26,6 +26,16 @@ public class TbldCostReductionAvailabilityTest extends TbldCardTest {
                 plays.contains(arcbond.getView()));
     }
 
+    /** Brett, 2026-12-22: Submerged Tower pays a foretell's {2} by being sacrificed, so auto-pass mustn't pass. */
+    @Test
+    public void foretellPaidBySacrificingSubmergedTowerIsAPlay() {
+        newGame();
+        lands("Submerged Tower", 1, me);
+        final Card uprising = hand("Bestial Uprising", me);
+        AssertJUnit.assertTrue("foretelling Bestial Uprising wasn't counted as a play",
+                AvailableActions.collectActionable(me, 10000).contains(uprising.getView()));
+    }
+
     @Test
     public void withoutTheReductionTheSameLandsCantPayForIt() {
         newGame();
