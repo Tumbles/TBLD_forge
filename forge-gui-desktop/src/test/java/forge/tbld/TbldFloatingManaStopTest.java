@@ -48,6 +48,42 @@ public class TbldFloatingManaStopTest extends AITest {
         AssertJUnit.assertTrue(person.mayAutoPass());
     }
 
+    /**
+     * Yield all switched on at a priority prompt with mana floating doesn't pass it (the stop), so the prompt stays up: it was
+     * replaced by "Waiting for opponent" with no buttons and the game sat on the player's hidden prompt (Brett, 2026-12-23).
+     */
+    @Test
+    public void yieldAllWithManaFloatingKeepsThePrompt() {
+        final Game game = initAndCreateGame();
+        final Player me = game.getPlayers().get(1);
+        final PlayerControllerHuman person = new PlayerControllerHuman(game, me, me.getLobbyPlayer());
+        final java.util.List<String> calls = new java.util.concurrent.CopyOnWriteArrayList<>();
+        person.setGui((forge.gui.interfaces.IGuiGame) java.lang.reflect.Proxy.newProxyInstance(
+                forge.gui.interfaces.IGuiGame.class.getClassLoader(), new Class<?>[] { forge.gui.interfaces.IGuiGame.class },
+                (proxy, method, args) -> {
+                    calls.add(method.getName());
+                    final Class<?> r = method.getReturnType();
+                    if (r == boolean.class) {
+                        return Boolean.FALSE;
+                    }
+                    if (r == int.class) {
+                        return Integer.valueOf(0);
+                    }
+                    return r == long.class ? (Object) Long.valueOf(0) : null;
+                }));
+        person.getYieldController().setPref(forge.localinstance.properties.ForgePreferences.FPref.YIELD_HOLD_PRIORITY, "false");
+        final Card src = addCardToZone("Plains", me, ZoneType.Battlefield);
+        me.getManaPool().addMana(new Mana((byte) ManaAtom.WHITE, src, null, me));
+        final forge.gamemodes.match.input.InputPassPriority prompt = new forge.gamemodes.match.input.InputPassPriority(person);
+        person.getInputQueue().setInput(prompt);
+        calls.clear();
+
+        person.applyYieldUpdate(new forge.gamemodes.match.YieldUpdate.SetAutoPassUntilEndOfTurn(me.getView(), true));
+        AssertJUnit.assertTrue(person.getYieldController().autoPassUntilEndOfTurn());
+        AssertJUnit.assertSame("the prompt passed with mana floating", prompt, person.getInputQueue().getInput());
+        AssertJUnit.assertFalse("the prompt was hidden although it stays open: " + calls, calls.contains("updateAutoPassPrompt"));
+    }
+
     /** Yield all ends with the turn even when a stop (Hold priority, floating mana) was in force at cleanup (Brett, 2026-12-16). */
     @Test
     public void yieldAllEndsWithTheTurnDespiteAStop() {

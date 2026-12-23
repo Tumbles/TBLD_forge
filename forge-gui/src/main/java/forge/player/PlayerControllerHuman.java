@@ -4646,9 +4646,12 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
             // would skip the click on the client.
             // Skip when a forced input is active: it deliberately disables Cancel, and repainting
             // would re-enable it as a "cancel yield" button that actually drops the input.
+            // TBLD: an open priority prompt stays up when the yield doesn't pass it now (floating mana or Hold priority stop the
+            // player in this step). Hidden, it left the player looking at "Waiting for opponent" with their own prompt open and
+            // no button to answer it (Brett, 2026-12-23: Yield all switched on with mana TumbleBot had left floating).
             Input currentInput = inputProxy.getInput();
             if (currentInput == null
-                    || currentInput instanceof InputPassPriority
+                    || currentInput instanceof InputPassPriority && passesPriorityByItself()
                     || currentInput instanceof InputLockUI) {
                 getGui().updateAutoPassPrompt();
             }
@@ -4674,10 +4677,15 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
     /** Holds the input it tested so a replacement cannot be answered in its place. isFinished narrows that
      *  window but does not close it: the flag is set on the EDT, after the input has already been removed. */
     private void tryAutoPassNow() {
-        if (inputProxy.getInput() instanceof InputPassPriority inp
-                && (mayAutoPass() || skipsPromptForStackOrPhase())) {
+        if (inputProxy.getInput() instanceof InputPassPriority inp && passesPriorityByItself()) {
             inp.passPriority();
         }
+    }
+
+    /** Whether an open priority prompt passes without the player: a yield or auto-pass with no stop in this step, an Always
+     *  yield ability on top of the stack, or a skipped phase. Game thread (it ends a yield that has run its course). */
+    private boolean passesPriorityByItself() {
+        return mayAutoPass() || skipsPromptForStackOrPhase();
     }
 
     /** This sweep mutates the game graph, so it runs only when a preference that reads its result changes.

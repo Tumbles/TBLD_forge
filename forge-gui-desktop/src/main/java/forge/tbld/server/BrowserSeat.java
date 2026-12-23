@@ -355,9 +355,10 @@ public final class BrowserSeat implements IRemote {
                 return false;
             }
             // A priority prompt still open while Yield all is on is only waiting to be passed: nothing is left to decide
-            // (Brett, 2026-12-20: the timer ran while he auto-yielded)
+            // (Brett, 2026-12-20: the timer ran while he auto-yielded). A stop in this step (floating mana, Hold priority) keeps
+            // the prompt up despite Yield all: then the player is deciding (2026-12-23)
             return !(pch.getInputQueue().getInput() instanceof forge.gamemodes.match.input.InputPassPriority
-                    && pch.getYieldController().autoPassUntilEndOfTurn());
+                    && pch.getYieldController().autoPassUntilEndOfTurn() && !pch.stopsInThisStep());
         } catch (final RuntimeException e) {
             return false;
         }
