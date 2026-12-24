@@ -15793,12 +15793,12 @@ color=U
 tags=CHANGED NEW
 
 [Radioactive Decay]
-cost=1R
+cost=R
 type=Sorcery
 text=As an additional cost to cast this, discard a card or sacrifice a permanent.\nChoose one —\n• This deals 2 damage to each artifact creature.\n• This deals 2 damage to each nonartifact creature.
 rarity=Rare
 color=R
-tags=CHANGED NEW WIPE SACOUTLET
+tags=CHANGED NEW SACOUTLET WIPE
 
 [Rafiq of the Many]
 cost=1GWU
