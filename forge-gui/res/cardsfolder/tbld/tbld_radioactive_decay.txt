@@ -1,5 +1,5 @@
 Name:Radioactive Decay
-ManaCost:1 R
+ManaCost:R
 Types:Sorcery
 K:AlternateAdditionalCost:Discard<1/Card>:Sac<1/Permanent>
 A:SP$ Charm | Choices$ DBArt,DBNon
