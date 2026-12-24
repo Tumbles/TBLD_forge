@@ -8474,7 +8474,7 @@ pt=2/4
 text=1, Sacrifice a token: Draw a card.
 rarity=Common
 color=MWB
-tags=ADDED NEW SACOUTLET
+tags=ADDED ARTIFACTS NEW SACOUTLET
 
 [Hardware Recovery]
 cost=B
@@ -14555,7 +14555,7 @@ type=Land
 text=Toxic 2 (Players dealt combat damage by this also get two poison counters.)\nT: Add C.\nHH: This becomes a 2/2 Phyrexian artifact creature in addition to its other types this turn. (H can be paid with either 1 or 2 life.)
 rarity=Rare
 color=C
-tags=CHANGED NEW UTILITY
+tags=ARTIFACTS CHANGED NEW UTILITY
 
 [Phyrexian Hulk]
 cost=4
