@@ -1544,7 +1544,7 @@ related=Lucky Tomcat
 
 [Treasure13]
 type=Token Artifact - Treasure
-related=Pickpocket|Rickety Tracks
+related=Rickety Tracks
 
 [Treasure14]
 type=Token Artifact - Treasure
@@ -1580,7 +1580,6 @@ related=Dwarf Fortress|Strip the Earth|Goldvein Pick|Mine Corp Muscle
 
 [Treasure21]
 type=Token Artifact - Treasure
-related=Timeworn Valley|Dusty Oasis|Classy Theater|Icy Cave|Vibrant Seabed|Cemetery Hillock|Fungus Gorge|Arbor Loft|Spoiled Pasture|Expansive Tundra
 
 [Treasure22]
 type=Token Artifact - Treasure
@@ -1713,7 +1712,7 @@ pt=0/4
 related=The Birth of Meletis
 
 [Wall2]
-type=Token Artifact Creature - Wall
+type=Token Creature - Wall
 pt=0/4
 color=W
 related=Patience Charm
