@@ -105,7 +105,7 @@ pt=1/1
 text=Changeling (This is every creature type at all times.)\n4: This becomes a copy of target creature you control, except it’s an artifact in addition to its other types.
 rarity=Rar
 color=C
-tags=ADDED ANGEL CAT DRAGON DWARF ELDRAZI ELF FAERIE FUNGUS GOBLIN HYDRA MERFOLK MINOTAUR MYR NEW OOZE PLANT RAT SPIRIT VAMPIRE WEREWOLF ZOMBIE
+tags=ADDED ANGEL ARTIFACTS CAT DRAGON DWARF ELDRAZI ELF FAERIE FUNGUS GOBLIN HYDRA MERFOLK MINOTAUR MYR NEW OOZE PLANT RAT SPIRIT VAMPIRE WEREWOLF ZOMBIE
 
 [Adaptive Blessing]
 cost=1GW
@@ -161,7 +161,7 @@ type=Artifact
 text=When this enters, draw a card.\n1, T: Add U.\n4, T, Sacrifice this: Add UU.
 rarity=Rare
 color=U
-tags=CHANGED NEW RAMP
+tags=ARTIFACTS CHANGED NEW RAMP
 
 [Aether Hub]
 type=Land
@@ -176,7 +176,7 @@ type=Artifact
 text=When this enters, you get EE (an energy counter).\nT, Pay EEE: Add one mana of any color.\n4, T: Return this to your hand.
 rarity=Rare
 color=C
-tags=ADDED NEW ENERGY RAMP
+tags=ADDED ARTIFACTS ENERGY NEW RAMP
 
 [Aether Snap]
 cost=BB
@@ -192,7 +192,7 @@ type=Artifact
 text=Whenever you cast a spell, you get an amount of E (energy counters) equal to the amount of mana spent to cast that spell.\nT, Pay fifty E: Draw seven cards. You may cast any number of spells from your hand without paying their mana costs.
 rarity=Common
 color=C
-tags=ADDED NEW ENERGY
+tags=ADDED ARTIFACTS ENERGY NEW
 
 [Aetherflux Engineer]
 cost=G
@@ -218,7 +218,7 @@ type=Artifact
 text=T: Add one mana of any color.\n4, T: Choose one. Can’t be activated at flash speed.\n• Double the number of each kind of counter on target permanent.\n• Double the number of each kind of counter you have.
 rarity=Common
 color=C
-tags=ADDED NEW RAMP
+tags=ADDED ARTIFACTS NEW RAMP
 
 [Aetheric Generator]
 type=Land - Station
@@ -233,6 +233,7 @@ type=Artifact
 text=As this enters, choose a card name.\nAs long as this is untapped, activated abilities of sources with the chosen name can't be activated unless they're mana abilities.\n2, T: Exile this, then return it to play tapped. Can't be activated at flash speed.\nCycling 2 (2, Discard this: Draw a card.)
 rarity=Rare
 color=C
+tags=ARTIFACTS
 
 [Aethertorch Renegade]
 cost=2R
@@ -249,7 +250,7 @@ type=Artifact
 text=Improvise (Each artifact you tap while casting this pays for 1.)\nT: Add CC.\n2, T: You get EE (three energy counters).
 rarity=Rare
 color=C
-tags=ADDED NEW ENERGY RAMP
+tags=ADDED ARTIFACTS ENERGY NEW RAMP
 
 [Aetherwrought Bauble]
 cost=1
@@ -257,7 +258,7 @@ type=Artifact
 text=T, Sacrifice this: You draw a card and get E (an energy counter).
 rarity=Rare
 color=C
-tags=ADDED NEW ENERGY
+tags=ADDED ARTIFACTS ENERGY NEW
 
 [Ageless Prince]
 cost=R
@@ -342,6 +343,7 @@ type=Artifact
 text=When this enters, draw a card.\n1, T, Sacrifice this: Tap target permanent.
 rarity=Uncommon
 color=C
+tags=ARTIFACTS
 
 [Alchemists Workshop]
 type=Land // Sorcery
@@ -358,6 +360,7 @@ type=Enchantment - Aura
 text=Enchant creature\nEnchanted creature gets +1/+1 for each artifact and/or enchantment you control.
 rarity=Common
 color=W
+tags=ARTIFACTS
 
 [Alloy Myr]
 cost=3
@@ -366,7 +369,7 @@ pt=2/2
 text=Ward 2\nMyr you control have “T: Add one mana of any color.”
 rarity=Uncommon
 color=C
-tags=RAMP MYR
+tags=ARTIFACTS MYR RAMP
 
 [Alms of the Vein]
 cost=2B
@@ -390,7 +393,7 @@ pt=3/2
 text=Metalcraft — This costs 1 less if you control three or more artifacts.\nMyrcycling 3 (3, Discard this: Search your library for a Myr card, reveal it, and put it into your hand.)
 rarity=Uncommon
 color=C
-tags=CHANGED NEW MYR
+tags=ARTIFACTS CHANGED MYR NEW
 
 [Altar of Compleation]
 cost=B
@@ -398,7 +401,7 @@ type=Artifact
 text=T, Sacrifice another artifact or creature: Any number of target players each mill three cards and create a Blight token. (It's an enchantment with "At your end step, lose 1 life" and "2: Exile this.")
 rarity=Rare
 color=B
-tags=SACOUTLET
+tags=ARTIFACTS SACOUTLET
 
 [Altar of the Brood]
 cost=1
@@ -406,7 +409,7 @@ type=Artifact
 text=Whenever another permanent you control enters, each opponent mills a card.
 rarity=Common
 color=C
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Ambitions Cost]
 cost=3B
@@ -449,7 +452,7 @@ type=Artifact
 text=U, T, Sacrifice a creature: Draw three cards. Activate only during your turn.
 rarity=Rare
 color=U
-tags=ADDED NEW SACOUTLET
+tags=ADDED ARTIFACTS NEW SACOUTLET
 
 [Ancestral Communion]
 cost=4UUU
@@ -487,6 +490,7 @@ type=Artifact
 text=At your end step, exile all cards from all graveyards.\nWhen this leaves play, put all cards exiled by it into their owners' graveyard.\nT, Sacrifice this: Draw a card. Can't be activated at flash speed.
 rarity=Rare
 color=C
+tags=ARTIFACTS
 
 [Angel of Finality]
 cost=2W
@@ -704,7 +708,7 @@ pt=0/0
 text=Modular 3 (This enters with three +1/+1 counters. When it dies, you may put its +1/+1 counters on target artifact creature.)\nEvoke 2 (You may cast this for its evoke cost. If you do, sacrifice it when it enters.)
 rarity=Uncommon
 color=C
-tags=PLUSCOUNTER
+tags=ARTIFACTS PLUSCOUNTER
 
 [Arcbound Hydra]
 cost=XX3
@@ -713,7 +717,7 @@ pt=0/0
 text=Affinity for artifacts (This costs 1 less for each artifact you control.)\nModular X (This enters with X +1/+1 counters on it. When it dies, you may put its +1/+1 counters on target artifact creature.)
 rarity=Rare
 color=C
-tags=HYDRA PLUSCOUNTER XCOST
+tags=ARTIFACTS HYDRA PLUSCOUNTER XCOST
 
 [Arcbound Worker]
 cost=1
@@ -722,7 +726,7 @@ pt=0/0
 text=Modular 1 (This creature enters with a +1/+1 counter on it. When it dies, you may put its +1/+1 counters on target artifact creature.)
 rarity=Common
 color=C
-tags=PLUSCOUNTER
+tags=ARTIFACTS PLUSCOUNTER
 
 [Archdemon of Murmers]
 cost=3BBB
@@ -803,7 +807,7 @@ pt=2/2
 text=Flying, double strike\n---\nSearch your library for an Equipment card, reveal it, and put it into your hand. (Then exile this. You may cast the creature later from exile.)
 rarity=Rare
 color=W
-tags=ANGEL
+tags=ANGEL ARTIFACTS
 
 [Armistice Angel]
 cost=4WW
@@ -883,6 +887,7 @@ type=Artifact
 text=1, T: Target player draws a card and gains 2 life. This doesn’t untap during its controller’s next untap step.
 rarity=Rare
 color=C
+tags=ARTIFACTS
 
 [As Foretold]
 cost=2U
@@ -962,7 +967,7 @@ type=Artifact
 text=This enters with X charge counters.\nT: Choose a color. Add one mana of that color for each charge counter on this.\nT, Sacrifice this: Draw a card for each charge counter on this.
 rarity=Uncommon
 color=C
-tags=CHANGED NEW RAMP XCOST
+tags=ARTIFACTS CHANGED NEW RAMP XCOST
 
 [Astral Eye]
 cost=UU
@@ -1012,7 +1017,7 @@ pt=1/2
 text=Sacrifice an artifact: This gets +2/+2 this turn.
 rarity=Common
 color=R
-tags=SACOUTLET
+tags=ARTIFACTS SACOUTLET
 
 [Attuned Necromancer]
 cost=2BG
@@ -1089,6 +1094,7 @@ pt=2/2
 text=First strike\nMetalcraft - This has double strike as long as you control three or more artifacts.
 rarity=Uncommon
 color=W
+tags=ARTIFACTS
 
 [Auriok Mettle]
 cost=2WW
@@ -1096,6 +1102,7 @@ type=Enchantment
 text=Metalcraft — Creatures you control get an additional +2/+2 as long as you control three or more artifacts.
 rarity=Rare
 color=W
+tags=ARTIFACTS
 
 [Auroras Invitation]
 cost=U
@@ -1127,7 +1134,7 @@ type=Legendary Artifact
 text=Legendary permanents you control have indestructible.\nThis costs 5 less if a legendary creature you control died this turn.
 rarity=Uncommon
 color=W
-tags=ADDED NEW
+tags=ADDED ARTIFACTS NEW
 
 [Aven Squire]
 cost=1W
@@ -1152,6 +1159,7 @@ type=Artifact - Equipment
 text=Equipped creature gets +2/+2.\nWhenever equipped creature deals combat damage to an opponent, draw a card and two target permanents don’t untap during their controller’s next untap step.\nEquip 3 (3: Attach to target creature you control. Can’t equip at flash speed.)
 rarity=Rare
 color=C
+tags=ARTIFACTS
 
 [Axis of Mortality]
 cost=3WW
@@ -1199,7 +1207,7 @@ type=Flash Sorcery
 text=Return target creature card with mana value 2 or less from your graveyard to play. Arm it. (Create a colorless Equipment artifact token attached to it with equip 2 and "Equipped creature gets +1/+1.")
 rarity=Rare
 color=W
-tags=REANIMATE
+tags=ARTIFACTS REANIMATE
 
 [Back to Roots]
 cost=1GG
@@ -1347,7 +1355,7 @@ pt=2/2
 text=1W, T, Sacrifice another creature: Return a creature card with the same mana value as the sacrificed creature from your graveyard to play. (You can return the sacrificed creature.)\n3B, T: Another target creature gets -1/-1 this turn. Create a Treasure token.
 rarity=Rare
 color=HWB
-tags=SACOUTLET RAMP
+tags=ARTIFACTS RAMP SACOUTLET
 
 [Basilisk Collar]
 cost=1
@@ -1355,6 +1363,7 @@ type=Artifact - Equipment
 text=Equipped creature has deathtouch and lifelink.\nEquip 2
 rarity=Common
 color=C
+tags=ARTIFACTS
 
 [Basking Rootwalla]
 cost=G
@@ -1412,7 +1421,7 @@ type=Artifact
 text=T, Sacrifice this: This deals 2 damage to any target.\n1R, T: Creatures you control get +1/+0 this turn. Can’t be activated at flash speed.
 rarity=Rare
 color=R
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Battlewise Hoplite]
 cost=WU
@@ -1436,7 +1445,7 @@ type=Land
 text=T: Draw two cards, then discard three cards. If you discarded three land cards this way, exile them, then sacrifice this and create three Treasure tokens. (The tokens are artifacts with “T, Sacrifice this: Add one mana of any color.”)
 rarity=Rare
 color=C
-tags=UTILITY
+tags=ARTIFACTS UTILITY
 
 [Bazaar Trademage]
 cost=2U
@@ -1504,7 +1513,7 @@ type=Artifact
 text=Once each turn, after you flip a coin or roll a die, you may ignore the flip or roll and have an opponent choose the result. If you do, you get a luck counter. (Before you flip a coin or roll a die, you may pay a luck counter to choose the result.)\n1, T: Shuffle.\nWhen this leaves play, flip a coin. If you win the flip, draw three cards.
 rarity=Rare
 color=C
-tags=ADDED NEW LUCK WEEB
+tags=ADDED ARTIFACTS LUCK NEW WEEB
 
 [Beguiler of Wills]
 cost=2UU
@@ -1529,7 +1538,7 @@ pt=1/3
 text=Spirited (When this enters, you may activate one of its activated abilities without paying its cost.)\nFlying\n1, Q: Untap target artifact.
 rarity=Rare
 color=U
-tags=ADDED NEW FAERIE
+tags=ADDED ARTIFACTS FAERIE NEW
 
 [Beneficent Ancestor]
 cost=2W
@@ -1555,7 +1564,7 @@ type=Artifact - Equipment
 text=Equipped creature gets +5/+2 and doesn't untap during its controller's untap step.\nEquip 2 (2: Attach to target creature you control. Can't be activated at flash speed.)
 rarity=Rare
 color=C
-tags=WEEB
+tags=ARTIFACTS WEEB
 
 [Besieged Battlements]
 type=Land
@@ -1594,6 +1603,7 @@ type=Flash Sorcery - Charm
 text=Choose one —\n• Destroy all tokens you don’t control.\n• Target player loses 1 life for each spell they have cast this turn and you gain that much life.\n• Destroy target enchantment. Its controller creates a Treasure token.
 rarity=Rare
 color=B
+tags=ARTIFACTS
 
 [Binding Mummy]
 cost=1W
@@ -1616,7 +1626,7 @@ type=Land
 text=T: Add C.\nMetalcraft — 2, T, Sacrifice this: Put two +1/+1 counters on target creature. Activate only if you control three or more artifacts. Can’t be activated at flash speed.
 rarity=Rare
 color=C
-tags=ADDED NEW PLUSCOUNTER UTILITY
+tags=ADDED ARTIFACTS NEW PLUSCOUNTER UTILITY
 
 [Biovisionary]
 cost=GU
@@ -1643,7 +1653,7 @@ pt=0/4
 text=(H/G can be paid with either G or 2 life.)\nHaste\n1H/G, T, Sacrifice another creature: Search your library for a creature card with mana value equal to 1 plus the sacrificed creature’s mana value and put it into play. Can’t be activated at flash speed.
 rarity=Rare
 color=C
-tags=SACOUTLET OOZE
+tags=ARTIFACTS OOZE SACOUTLET
 
 [Bishop of Rebirth]
 cost=2WW
@@ -1708,7 +1718,7 @@ type=Artifact Land
 text=This enters tapped.\nT: Add B.\nT, Sacrifice this: Add CC.\nWhen this is put into a graveyard from play, search your library for a Swamp card and exile it. At the next end step, put it into your hand.
 rarity=Rare
 color=B
-tags=CHANGED NEW RAMP UTILITY
+tags=ARTIFACTS CHANGED NEW RAMP UTILITY
 
 [Blessed Fountain]
 type=Land
@@ -1797,6 +1807,7 @@ type=Artifact
 text=When this enters, create a Blood token. (It’s an artifact with “1, T, Discard a card, Sacrifice this: Draw a card.”)\n2B, T, Sacrifice this: Return up to two target creature cards from your graveyard to your hand.
 rarity=Uncommon
 color=B
+tags=ARTIFACTS
 
 [Blood Pet]
 cost=B
@@ -1873,7 +1884,7 @@ type=Artifact - Equipment
 text=Whenever equipped creature deals combat damage to a player, put a charge counter on this.\nEquipped creature gets +1/+0 for each charge counter this has.\nEquip—Pay 2 life.
 rarity=Rare
 color=C
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Bloodshot Desperada]
 cost=2R
@@ -1882,7 +1893,7 @@ pt=2/2
 text=Sacrifice an artifact or creature: This deals 1 damage to any target.
 rarity=Rare
 color=R
-tags=SACOUTLET VAMPIRE WEEB
+tags=ARTIFACTS SACOUTLET VAMPIRE WEEB
 
 [Bloodthorn Templar]
 cost=1R
@@ -1909,7 +1920,7 @@ pt=3/2
 text=When this enters, create a Blood token. (It’s an artifact with “1, T, Discard a card, Sacrifice this: Draw a card.”)\nT, Sacrifice this: Target creature gets -X/-X this turn, where X is twice the number of Blood tokens you control. Can’t be activated at flash speed.
 rarity=Common
 color=MBR
-tags=VAMPIRE
+tags=ARTIFACTS VAMPIRE
 
 [Blossoming Defense]
 cost=G
@@ -2100,7 +2111,7 @@ type=Artifact
 text=T: Exile the top card of target player's library face down.\nWhen this is put into a graveyard from play, put each card exiled by this into their owner's hand.
 rarity=Rare
 color=C
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Braids Dementia Caster]
 cost=1BB
@@ -2131,6 +2142,7 @@ type=Artifact
 text=2, T, Sacrifice this: Draw three cards, then put two cards from your hand on top of your library in any order.
 rarity=Common
 color=C
+tags=ARTIFACTS
 
 [Bramblewood Elves]
 cost=G
@@ -2148,7 +2160,7 @@ pt=0/3
 text=T: Add one mana of any color.
 rarity=Rare
 color=C
-tags=ADDED NEW RAMP
+tags=ADDED ARTIFACTS NEW RAMP
 
 [Brass Overseer]
 cost=2
@@ -2157,7 +2169,7 @@ pt=1/2
 text=1, T: Put a +1/+1 counter on each other artifact creature you control.\n2/U: Target noncreature artifact you control becomes an artifact creature with power and toughness equal to its mana value this turn.
 rarity=Rare
 color=C
-tags=PLUSCOUNTER 2BRID
+tags=2BRID ARTIFACTS PLUSCOUNTER
 
 [Brass Squire]
 cost=3
@@ -2166,7 +2178,7 @@ pt=1/3
 text=T: Attach target Equipment you control to target creature you control.
 rarity=Common
 color=C
-tags=MYR
+tags=ARTIFACTS MYR
 
 [Breakbot]
 cost=RW
@@ -2175,7 +2187,7 @@ pt=2/1
 text=Haste\nWhenever you amp it up, put a +1/+1 counter on this. It gains first strike this turn. (You amp it up when you cast your second spell in a turn and/or when you attack with three or more creatures.)
 rarity=Rare
 color=MRW
-tags=CHANGED NEW PLUSCOUNTER
+tags=ARTIFACTS CHANGED NEW PLUSCOUNTER
 
 [Breakthrough]
 cost=XU
@@ -2282,7 +2294,7 @@ pt=5/2
 text=(H/W can be paid with either W or 2 life.)\nFlying, vigilance, indestructible
 rarity=Rare
 color=C
-tags=CHANGED NEW ANGEL
+tags=ANGEL ARTIFACTS CHANGED NEW
 
 [Bronze Bell Shrine]
 type=Land
@@ -2298,6 +2310,7 @@ pt=0/5
 text=Double strike\nWard 2 (Whenever this becomes the target of a spell or ability an opponent controls, counter it unless that player pays 2.)\nOther artifacts you control have ward 2.\nThis creature’s power is equal to the number of artifacts you control.
 rarity=Common
 color=W
+tags=ARTIFACTS
 
 [Brood Monitor]
 cost=3GG
@@ -2365,7 +2378,7 @@ type=Land
 text=T: Add C.\n2, T, Sacrifice this: Return target artifact card from your graveyard to your hand.
 rarity=Common
 color=C
-tags=UTILITY
+tags=ARTIFACTS UTILITY
 
 [Burning Anger]
 cost=4R
@@ -2396,7 +2409,7 @@ type=Land
 text=This enters tapped.\nWhen this enters, you may pay 3GG. When you do, if this is in play, create a Food token, a Treasure token, a Clue token, and three 1/1 green Squirrel tokens.\nT: Add G.
 rarity=Rare
 color=G
-tags=CHANGED NEW UTILITY RAMP
+tags=ARTIFACTS CHANGED NEW RAMP UTILITY
 
 [Butcher of the Horde]
 cost=1RWB
@@ -2413,7 +2426,7 @@ type=Flash Sorcery
 text=As an additional cost to cast this, sacrifice a creature.\nDraw two cards and create a Food token.\nPlot B (Pay B and exile this from your hand. Cast it as a nonflash spell on a later turn without paying its mana cost. Can’t plot at flash speed.)
 rarity=Rare
 color=B
-tags=CHANGED NEW SACOUTLET
+tags=ARTIFACTS CHANGED NEW SACOUTLET
 
 [Cabal Therapist]
 cost=B
@@ -2461,6 +2474,7 @@ type=Sorcery
 text=Target player mills four cards for each artifact you control.
 rarity=Rare
 color=U
+tags=ARTIFACTS
 
 [Called Shot]
 cost=1W
@@ -2501,7 +2515,7 @@ type=Sorcery
 text=Return up to one target artifact or enchantment card from your graveyard to play. Exile the top two cards of your library. Until the end of your next turn, you may play those cards.
 rarity=Common
 color=MRW
-tags=ADDED NEW
+tags=ADDED ARTIFACTS NEW
 
 [Candelabra of Tawnos]
 cost=1
@@ -2509,7 +2523,7 @@ type=Artifact
 text=X, T: Untap X target lands.
 rarity=Common
 color=C
-tags=RAMP XCOST
+tags=ARTIFACTS RAMP XCOST
 
 [Cannibals Supper]
 cost=1B
@@ -2517,7 +2531,7 @@ type=Sorcery
 text=Target player sacrifices a creature. If they do, each player creates a Food token.\nFlashback 5BB (You may cast this from your graveyard for its flashback cost. Then exile it.)
 rarity=Rare
 color=B
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Capricious Idol]
 cost=1
@@ -2525,7 +2539,7 @@ type=Artifact
 text=T: Add one mana of any color. An opponent of your choice gains control of this.\n5, T: Exchange control of this and target nonland permanent. Untap this.
 rarity=Rare
 color=C
-tags=CHANGED NEW RAMP
+tags=ARTIFACTS CHANGED NEW RAMP
 
 [Capsize]
 cost=1UU
@@ -2549,6 +2563,7 @@ type=Artifact - Equipment
 text=Equipped creature gets +1/+0.\nWhenever equipped creature attacks, create a 1/1 white Kor Ally token that's tapped and attacking.\nEquip 1
 rarity=Common
 color=C
+tags=ARTIFACTS
 
 [Captains Cutlass]
 cost=1
@@ -2556,6 +2571,7 @@ type=Artifact - Equipment
 text=Equipped creature gets +2/+0.\nEquip 1 (1: Attach to target creature you control. Can’t equip at flash speed.)\nLegendarycycling 2 (2, Discard this: Search your library for a legendary card, reveal it, and put it into your hand.)
 rarity=Rare
 color=C
+tags=ARTIFACTS
 
 [Capture Soul]
 cost=W
@@ -2572,7 +2588,7 @@ pt=1/1
 text=Metalcraft — This gets +2/+2 as long as you control three or more artifacts.\nWhen this enters, arm this. (Create a colorless Equipment artifact token attached to it with equip 2 and “Equipped creature gets +1/+1.”)
 rarity=Uncommon
 color=G
-tags=ELF
+tags=ARTIFACTS ELF
 
 [Careening Mine Cart]
 cost=3
@@ -2581,7 +2597,7 @@ pt=3/3
 text=Haste\nWhenever this attacks, create a Treasure token.\nCrew 1 (Tap any number of creatures you control with total power 1 or greater: This becomes an artifact creature this turn.)
 rarity=Uncommon
 color=C
-tags=ADDED NEW RAMP
+tags=ADDED ARTIFACTS NEW RAMP
 
 [Carnarium Guildmage]
 cost=B/RB/R
@@ -2756,7 +2772,7 @@ type=Artifact
 text=This enters tapped.\nIndestructible\nWhen this enters, sacrifice a land.\nT: Add BB.
 rarity=Uncommon
 color=B
-tags=CHANGED NEW RAMP
+tags=ARTIFACTS CHANGED NEW RAMP
 
 [Charging Badger]
 cost=G
@@ -2788,7 +2804,7 @@ pt=1/3
 text=When this dies, choose one —\n• Roll a d6 twice. Create a number of Treasure tokens equal to the lower result.\n• Draw a card. You get a luck counter. (Before you flip a coin or roll a die, you may pay a luck counter to choose the result.)
 rarity=Rare
 color=G
-tags=ADDED NEW LUCK RAMP FAERIE
+tags=ADDED ARTIFACTS FAERIE LUCK NEW RAMP
 
 [Chimeric Mass]
 cost=X
@@ -2796,7 +2812,7 @@ type=Artifact
 text=This enters with X charge counters.\n3: Put a charge counter on this. Can’t be activated if this is a creature.\n1: This turn, this becomes a Construct artifact creature with “This creature’s power and toughness are each equal to the number of charge counters on it.”
 rarity=Uncommon
 color=C
-tags=XCOST
+tags=ARTIFACTS XCOST
 
 [Chittering Vermin]
 cost=B
@@ -2839,7 +2855,7 @@ type=Artifact
 text=1, T, Sacrifice this: Draw a card, then add one mana of any color.
 rarity=Rare
 color=C
-tags=CHANGED NEW RAMP
+tags=ARTIFACTS CHANGED NEW RAMP
 
 [Chromejunky]
 cost=1W
@@ -2848,6 +2864,7 @@ pt=2/2
 text=When this enters, exile target nonland artifact until this leaves play.\nThis has all abilities of the card exiled by it. (Creatures cannot be attached to other permanents.)
 rarity=Rare
 color=W
+tags=ARTIFACTS
 
 [Chronoboost]
 cost=2/U2/U2/U2/U
@@ -2862,7 +2879,7 @@ type=Land
 text=This enters tapped.\nWhen this enters, you may pay UU. When you do, if this is in play, put target nonland permanent into its owner’s library beneath the top three cards. Its controller investigates. (They create a Clue enchantment token with “2, Sacrifice this: Scan, then draw a card.”)\nT: Add U.
 rarity=Rare
 color=U
-tags=CHANGED NEW UTILITY
+tags=ARTIFACTS CHANGED NEW UTILITY
 
 [Circu the Lobotomist]
 cost=1U/BU/B
@@ -2927,7 +2944,7 @@ pt=3/1
 text=Lands entering play don't cause abilities to trigger.\nLand cards can't enter play from graveyards.\nThis has first strike as long as a land entered play under your control this turn.
 rarity=Rare
 color=W
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Claim_Fame]
 cost=B // 1R
@@ -3006,13 +3023,14 @@ type=Artifact
 text=Tap two untapped artifacts you control: Untap target artifact.
 rarity=Common
 color=C
+tags=ARTIFACTS
 
 [Clockwork Portal]
 type=Artifact Land
 text=T: Add C.\n1, T, Sacrifice this: Search your library for a basic-typed land card and put it into play. Can’t be activated at flash speed. This ability can’t be countered.
 rarity=Rare
 color=HWUBRG
-tags=FETCH
+tags=ARTIFACTS FETCH
 
 [Cloven Geomancer]
 cost=RG
@@ -3029,7 +3047,7 @@ type=Sorcery // Sorcery
 text=Target creature you control gets +2/+2 this turn. It fights target creature you don’t control.\nCreate a Treasure token.\n---\nPut target creature card from a graveyard into play under your control. Lose life equal to its mana value.
 rarity=Rare
 color=HBG
-tags=CHANGED NEW RAMP REANIMATE SPLIT
+tags=ARTIFACTS CHANGED NEW RAMP REANIMATE SPLIT
 
 [Clutching Gloom]
 cost=BB
@@ -3046,6 +3064,7 @@ pt=2/2
 text=Whenever this attacks, surveil 1. (Look at the top card of your library. You may put that card into your graveyard.)\nThis doesn’t untap during your untap step.\n1: Untap this.
 rarity=Rare
 color=C
+tags=ARTIFACTS
 
 [Cogwork Owl]
 cost=W
@@ -3054,6 +3073,7 @@ pt=1/1
 text=Flying\nWhen this enters, scry 2.
 rarity=Rare
 color=W
+tags=ARTIFACTS
 
 [Coiling Stalker]
 cost=1G
@@ -3225,7 +3245,7 @@ type=Flash Sorcery
 text=This spell can’t be countered.\nCounter target spell.\nInvestigate three times. (Create three colorless Clue enchantment tokens with “2, Sacrifice this: Scan, then draw a card.”)
 rarity=Uncommon
 color=U
-tags=CHANGED NEW COUNTERSPELL
+tags=ARTIFACTS CHANGED COUNTERSPELL NEW
 
 [Confound]
 cost=1U
@@ -3257,7 +3277,7 @@ type=Sorcery
 text=Choose two —\n• Exile three target permanents. At the next end step, return them to play.\n• Gain 5 life.\n• Arm target creature. Put a double strike counter on it. (Create a colorless Equipment artifact token attached to it with equip 2 and “Equipped creature gets +1/+1.”)\n• Create a 3/3 white Angel token with flying and vigilance.
 rarity=Rare
 color=W
-tags=ANGEL
+tags=ANGEL ARTIFACTS
 
 [Consecrated Armory]
 type=Land
@@ -3296,7 +3316,7 @@ type=Artifact
 text=T: You get E (an energy counter).\nT, Pay EEE: This deals 2 damage to target player.
 rarity=Uncommon
 color=C
-tags=ADDED NEW ENERGY
+tags=ADDED ARTIFACTS ENERGY NEW
 
 [Contessa]
 cost=6B
@@ -3313,7 +3333,7 @@ type=Artifact
 text=Spirited (When this enters, you may activate one of its activated abilities without paying its cost.)\nT, Pay 3 life: You get EE.\nT, Pay EEE: Gain 2 life.\n1: Untap this.
 rarity=Rare
 color=C
-tags=ADDED ENERGY NEW
+tags=ADDED ARTIFACTS ENERGY NEW
 
 [Cook_Perfection]
 cost=1R // R
@@ -3330,7 +3350,7 @@ pt=1/1
 text=Metalcraft — This costs 1 less if you control three or more artifacts.\nMyr you control have “T: Add G.”
 rarity=Uncommon
 color=C
-tags=RAMP MYR
+tags=ARTIFACTS MYR RAMP
 
 [Copper-Gobbler]
 cost=1G
@@ -3339,7 +3359,7 @@ pt=1/2
 text=Reach\nWhen this leaves play, create two Treasure tokens.\nEvoke 2G (You may cast this for its evoke cost. If you do, sacrifice it when it enters.)
 rarity=Rare
 color=G
-tags=ADDED NEW RAMP
+tags=ADDED ARTIFACTS NEW RAMP
 
 [Copperhorn Scout]
 cost=G
@@ -3364,7 +3384,7 @@ pt=3/2
 text=(H/R can be paid with either R or 2 life.)\nHaste, menace\nWhen this enters, untap target creature with power 3 or less and gain control of it this turn. It gains haste this turn.
 rarity=Rare
 color=C
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Coretapper]
 cost=2
@@ -3373,7 +3393,7 @@ pt=1/1
 text=T: Put a charge counter on target artifact.\nSacrifice this: Put two charge counters on target artifact.
 rarity=Common
 color=C
-tags=MYR
+tags=ARTIFACTS MYR
 
 [Corpse Enlistment]
 cost=2/B2/B2/B2/B
@@ -3406,7 +3426,7 @@ type=Artifact - Equipment
 text=Living weapon (When this enters, create a 0/0 black Phyrexian Germ token, then attach this to it.)\nEquipped creature gets +2/+1.\nWhenever equipped creature deals combat damage to a player, exile up to one target artifact or creature you own, then return it to play.\nEquip 2
 rarity=Rare
 color=W
-tags=ADDED NEW
+tags=ADDED ARTIFACTS NEW
 related=Phyrexian Germ
 
 [Corroded Hollow]
@@ -3547,6 +3567,7 @@ pt=0/4
 text=Defender, reach\nWard 2 (Whenever this becomes the target of a spell or ability an opponent controls, counter it unless that player pays 2.)\nLands you control have hexproof.
 rarity=Rare
 color=G
+tags=ARTIFACTS
 
 [Cruel Celebrant]
 cost=WB
@@ -3675,7 +3696,7 @@ type=Artifact
 text=When this enters, draw a card.\n3, T: Add two mana of any one color.
 rarity=Rare
 color=C
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Crystal Vein]
 type=Land
@@ -3714,7 +3735,7 @@ type=Flash Sorcery // Sorcery
 text=Surveil 2, then draw a card.\n---\nReturn target artifact creature card from your graveyard to play. It gains haste this turn.
 rarity=Rare
 color=HUR
-tags=REANIMATE SPLIT
+tags=ARTIFACTS REANIMATE SPLIT
 
 [Curiosity Charm]
 cost=GU
@@ -3730,7 +3751,7 @@ type=Enchantment - Aura
 text=Enchant creature\nEnchanted creature gets +2/+1 and has “Whenever this deals combat damage to a player, investigate.” (Create a colorless Clue enchantment token with “2, Sacrifice this: Draw a card.”)
 rarity=Uncommon
 color=U
-tags=ADDED NEW
+tags=ADDED ARTIFACTS NEW
 
 [Curse of Malware]
 cost=1R
@@ -3753,7 +3774,7 @@ type=Enchantment - Aura Curse
 text=Enchant opponent\nWhenever enchanted player draws a card, they may pay 2. If they don't, you create a Treasure token. (It's an artifact with "T, Sacrifice this artifact: Add one mana of any color.")
 rarity=Rare
 color=W
-tags=RAMP
+tags=ARTIFACTS RAMP
 
 [Curse of Uncertainty]
 cost=2RR
@@ -3795,7 +3816,7 @@ pt=4/3
 text=Damage can’t be prevented.\nEnrage — Whenever this is dealt damage, put a type of counter on this of your choice from among haste, reach, trample, vigilance, or +1/+1.
 rarity=Rare
 color=G
-tags=PLUSCOUNTER
+tags=ARTIFACTS PLUSCOUNTER
 
 [Cyber-Intelligence Operative]
 cost=W/BW/B
@@ -3853,7 +3874,7 @@ pt=2/2
 text=Haste\nWhen this enters, target opponent creates a tapped Treasure token.\nWhenever this deals damage to an opponent, gain control of a nonland artifact they control.
 rarity=Rare
 color=MUR
-tags=RAMP
+tags=ARTIFACTS RAMP
 
 [Daggerdrome Imp]
 cost=B
@@ -3901,6 +3922,7 @@ type=Artifact
 text=Improvise (Each artifact you tap while casting this pays for 1.)\nArtifacts you control have indestructible.
 rarity=Uncommon
 color=C
+tags=ARTIFACTS
 
 [Darksteel Ingot]
 cost=3
@@ -3908,7 +3930,7 @@ type=Artifact
 text=Metalcraft — This costs 1 less if you control three or more artifacts.\nIndestructible\nT: Add one mana of any color.
 rarity=Uncommon
 color=C
-tags=ADDED NEW RAMP
+tags=ADDED ARTIFACTS NEW RAMP
 
 [Darksteel Juggernaut]
 cost=5
@@ -3917,6 +3939,7 @@ pt=*/*
 text=Indestructible\nThis creature's power and toughness are each equal to the number of artifacts you control.\nThis attacks each combat if able.
 rarity=Common
 color=C
+tags=ARTIFACTS
 
 [Darksteel Myr]
 cost=3
@@ -3925,7 +3948,7 @@ pt=0/1
 text=Indestructible
 rarity=Common
 color=C
-tags=MYR
+tags=ARTIFACTS MYR
 
 [Darksteel Reactor]
 cost=2
@@ -3933,6 +3956,7 @@ type=Artifact
 text=Indestructible (Effects that say “destroy” don’t destroy this.)\nT: Put a charge counter on this. Then if this has twenty or more charge counters, you win the game.
 rarity=Uncommon
 color=C
+tags=ARTIFACTS
 
 [Darksteel Replica]
 cost=5
@@ -3940,6 +3964,7 @@ type=Artifact
 text=Improvise (Each artifact you tap while casting this pays for 1.)\nIndestructible (Damage and effects that say "destroy" don't destroy this.)\nYou may have this enter as a copy of any artifact in play, except it has indestructible.
 rarity=Rare
 color=C
+tags=ARTIFACTS
 
 [Darkzone Courier]
 cost=2B
@@ -4127,6 +4152,7 @@ pt=1/1
 text=(H/G can be paid with either G or 2 life.)\nFrenzy 1 (Whenever this attacks and isn't blocked, it gets +1/+0 this turn.)\n1H/G: This gains reach and deathtouch this turn.
 rarity=Uncommon
 color=C
+tags=ARTIFACTS
 
 [Deathblow]
 cost=B
@@ -4275,7 +4301,7 @@ type=Flash Sorcery
 text=Choose one —\n• Return target artifact creature card from your graveyard to your hand.\n• Return target noncreature artifact card from your graveyard to your hand.\nEntwine U (Choose both if you pay the entwine cost.)
 rarity=Rare
 color=MW
-tags=ADDED NEW
+tags=ADDED ARTIFACTS NEW
 
 [Deft Disruption]
 cost=U
@@ -4386,7 +4412,7 @@ type=Artifact Land
 text=This enters tapped.\nT: Add R.\nT, Sacrifice this: Add CC.\nWhen this is put into a graveyard from play, search your library for a Mountain card and exile it. At the next end step, put it into your hand.
 rarity=Rare
 color=R
-tags=CHANGED NEW RAMP UTILITY
+tags=ARTIFACTS CHANGED NEW RAMP UTILITY
 
 [Deserted Fairground]
 type=Land
@@ -4543,6 +4569,7 @@ pt=1/1
 text=Whenever an artifact is put into a graveyard from play, target opponent loses 1 life.
 rarity=Common
 color=B
+tags=ARTIFACTS
 
 [Disconcert]
 cost=U
@@ -4710,7 +4737,7 @@ type=Artifact
 text=This enters tapped.\nT, Sacrifice this: Search your library for a basic-typed land card, reveal it, and put it into your hand.\n2, T, Sacrifice this: Draw two cards, then put a card from your hand on the bottom of your library.
 rarity=Rare
 color=C
-tags=RAMP
+tags=ARTIFACTS RAMP
 
 [Djinn Illuminatus]
 cost=3U/RU/RU/R
@@ -4765,7 +4792,7 @@ pt=2/2
 text=At your beginning of combat step, put a +1/+1 counter on this. Then, sacrifice an artifact, creature, or land.\nSacrifice an artifact, creature or land: This gains your choice of vigilance, trample, hexproof, or indestructible this turn.
 rarity=Rare
 color=C
-tags=CHANGED NEW PLUSCOUNTER SACOUTLET
+tags=ARTIFACTS CHANGED NEW PLUSCOUNTER SACOUTLET
 
 [Dormant Volcano]
 type=Land
@@ -4974,7 +5001,7 @@ pt=3/4
 text=(H/B can be paid with either B or 2 life.)\nDeathtouch\nWhen this enters, destroy all other nonartifact creatures.
 rarity=Rare
 color=C
-tags=WIPE
+tags=ARTIFACTS WIPE
 
 [Drossclaw]
 cost=1B
@@ -4982,7 +5009,7 @@ type=Artifact - Equipment
 text=Living weapon (When this enters, create a 0/0 black Phyrexian Germ token, then attach this to it.)\nEquipped creature gets +1/+1.\nWhenever equipped creature attacks, each opponent loses 1 life.\nEquip 1
 rarity=Uncommon
 color=B
-tags=ADDED NEW
+tags=ADDED ARTIFACTS NEW
 related=Phyrexian Germ
 
 [Drown in Filth]
@@ -5047,7 +5074,7 @@ type=Sorcery
 text=(To arm a creature, create a colorless Equipment token attached to it with equip 2 and “Equipped creature gets +1/+1.”)\nArm target creature.\nArm target creature.
 rarity=Rare
 color=G
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Dubious Challenge]
 cost=3G
@@ -5124,7 +5151,7 @@ type=Land
 text=This enters tapped.\nWhen this enters, you may behold a Dwarf. If you do, create a Treasure token. (To behold a Dwarf, choose a Dwarf you control or reveal a Dwarf card from your hand.)\nT: Add R.
 rarity=Rare
 color=R
-tags=ADDED NEW DWARF
+tags=ADDED ARTIFACTS DWARF NEW
 
 [Dwarven Alchemist]
 cost=1R
@@ -5133,7 +5160,7 @@ pt=1/3
 text=T, Sacrifice an artifact: This deals 2 damage to any target.\n1R, T: Create a Vial token. (It’s an artifact with “1, T, Sacrifice this and an artifact, creature, or land: Draw a card. Can’t be activated at flash speed.”)
 rarity=Rare
 color=R
-tags=CHANGED NEW SACOUTLET DWARF
+tags=ARTIFACTS CHANGED DWARF NEW SACOUTLET
 
 [Dynacharge]
 cost=R
@@ -5156,7 +5183,7 @@ type=Artifact
 text=This enters tapped with a charge counter.\nT: Put a charge counter and a stun counter on this, then add C for each charge counter this has. (If a permanent with a stun counter would become untapped, remove one from it instead.)
 rarity=Rare
 color=C
-tags=ADDED NEW RAMP
+tags=ADDED ARTIFACTS NEW RAMP
 
 [E-Commerce]
 cost=WU
@@ -5164,7 +5191,7 @@ type=Enchantment
 text=Whenever you cast your first spell during each opponent’s turn, upload the top card of your library. (Exile it. Pay 2 during your turn to download an uploaded card into your hand.)\nWhenever you download an uploaded card, create X Treasure tokens, where X is the number of cards you downloaded this turn minus one.
 rarity=Rare
 color=MWU
-tags=CHANGED NEW RAMP
+tags=ARTIFACTS CHANGED NEW RAMP
 
 [Earthen Bauble]
 cost=1
@@ -5172,7 +5199,7 @@ type=Artifact
 text=This enters tapped.\n1, T, Sacrifice this: Search your library for a basic-typed land card and put it into play.
 rarity=Rare
 color=C
-tags=ADDED NEW RAMP
+tags=ADDED ARTIFACTS NEW RAMP
 
 [Easy Prey]
 cost=1B
@@ -5187,7 +5214,7 @@ type=Flash Sorcery
 text=Draw a card, then choose one —\n• Create a Treasure token.\n• Roll a d6 twice. If you rolled at least one six, create three Treasure tokens.
 rarity=Rare
 color=R
-tags=CHANGED LUCK NEW RAMP
+tags=ARTIFACTS CHANGED LUCK NEW RAMP
 
 [Eater of Virtue]
 cost=1
@@ -5195,7 +5222,7 @@ type=Legendary Artifact - Equipment
 text=Whenever equipped creature dies, exile it.\nEquipped creature gets +2/+0.\nAs long as a card exiled with this has flying, equipped creature has flying. The same is true for first strike, double strike, deathtouch, haste, hexproof, indestructible, lifelink, menace, reach, trample, vigilance, prowess, and indomitable.\nEquip 1
 rarity=Uncommon
 color=C
-tags=ADDED NEW
+tags=ADDED ARTIFACTS NEW
 
 [Echo of Eons]
 cost=4UU
@@ -5362,7 +5389,7 @@ pt=1/1
 text=When this enters, you get EEE (three energy counters).\nPay EEE: This gets +X/+X this turn, where X is its power.
 rarity=Common
 color=C
-tags=ADDED NEW ENERGY
+tags=ADDED ARTIFACTS ENERGY NEW
 
 [Elemental Resonance]
 cost=2GG
@@ -5560,7 +5587,7 @@ pt=1/2
 text=Spirited (When this enters, you may activate one of its activated abilities without paying its cost.)\n3U, T, Discard a card: Mill two cards, then return a noncreature artifact card from your graveyard to your hand.
 rarity=Rare
 color=U
-tags=MERFOLK
+tags=ARTIFACTS MERFOLK
 
 [En Passant]
 cost=1U
@@ -5584,7 +5611,7 @@ type=Artifact
 text=T, Sacrifice this: Draw a card, then attach up to one target aura you control (to something else).
 rarity=Rare
 color=C
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Enchanters Maze]
 cost=2WW
@@ -5600,7 +5627,7 @@ type=Artifact
 text=T, Sacrifice this: Destroy target artifact or enchantment.\n2W, T: Exile up to two target creatures and/or non-Aura enchantments you control, then return them to play under your control. Can’t be activated at flash speed.
 rarity=Rare
 color=W
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Encroach Upon Reality]
 cost=XRRG
@@ -5738,6 +5765,7 @@ type=Enchantment
 text=At your end step, choose a nonland card name. Until the end of your next turn, spells with the chosen name can't be cast.\nCreatures you control are artifacts in addition to their other types.\nAt your upkeep, if you control twenty or more artifacts, you win the game.
 rarity=Rare
 color=MWUB
+tags=ARTIFACTS
 
 [Essence Capture]
 cost=UU
@@ -5833,7 +5861,7 @@ type=Flash Sorcery
 text=Choose one —\n• Target player draws four cards.\n• Target player creates two Treasure tokens and takes an extra turn after this one.
 rarity=Rare
 color=U
-tags=RAMP WEEB
+tags=ARTIFACTS RAMP WEEB
 
 [Exclude]
 cost=2U
@@ -5930,7 +5958,7 @@ type=Land
 text=You may have this enter tapped. When you do, create a Food token. (It’s an artifact with “2, T, Sacrifice this: Gain 3 life.”)\nT: Add C.
 rarity=Rare
 color=C
-tags=ADDED NEW UTILITY
+tags=ADDED ARTIFACTS NEW UTILITY
 
 [Eye Collector]
 cost=B
@@ -6174,7 +6202,7 @@ type=Enchantment - Aura
 text=Enchant land\nWhenever enchanted land is tapped for mana, its controller adds an additional one mana of any color.\nWhen this is put into a graveyard from play, create a Treasure token.
 rarity=Uncommon
 color=G
-tags=RAMP
+tags=ARTIFACTS RAMP
 
 [Festering Goblin]
 cost=B
@@ -6247,7 +6275,7 @@ type=Artifact
 text=This enters tapped.\nIndestructible\nWhen this enters, sacrifice a land.\nT: Add RR.
 rarity=Uncommon
 color=R
-tags=CHANGED NEW RAMP
+tags=ARTIFACTS CHANGED NEW RAMP
 
 [Fire Giants Fury]
 cost=1R
@@ -6317,7 +6345,7 @@ type=Artifact
 text=You may pay WUBRG rather than pay the mana cost for spells you cast.
 rarity=Common
 color=MWUBRG
-tags=ADDED NEW RAMP
+tags=ADDED ARTIFACTS NEW RAMP
 
 [Fists of Ironwood]
 cost=1G
@@ -6388,6 +6416,7 @@ type=Flash Sorcery
 text=Draw a card. Then, you may put an equipment card from your hand into play. Attach it to target creature. At the next end step, sacrifice that equipment.
 rarity=Rare
 color=R
+tags=ARTIFACTS
 
 [Flatlines Run]
 cost=4UU
@@ -6412,6 +6441,7 @@ type=Artifact - Equipment
 text=Living weapon (When this enters, create a 0/0 black Phyrexian Germ token, then attach this to it.)\nEquipped creature gets +1/+1.\nEquip 2\n2, Sacrifice this: Regenerate equipped creature.
 rarity=Uncommon
 color=C
+tags=ARTIFACTS
 related=Phyrexian Germ
 
 [Flayer of the Hatebound]
@@ -6436,7 +6466,7 @@ type=Artifact - Equipment
 text=Equipped creature has flying and haste.\nEquip 1 (1: Attach to target creature you control. Can’t equip at flash speed.)
 rarity=Uncommon
 color=C
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Flense]
 cost=B
@@ -7059,7 +7089,7 @@ type=Flash Sorcery
 text=Put one or more target artifact cards from your graveyard on top of your library.\nDraw a card.
 rarity=Uncommon
 color=W
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Frazzle]
 cost=UU
@@ -7106,6 +7136,7 @@ pt=2/2
 text=Affinity for artifacts (This costs 1 less for each artifact you control.)
 rarity=Common
 color=C
+tags=ARTIFACTS
 
 [From Beyond]
 cost=3G
@@ -7269,6 +7300,7 @@ type=Flash Sorcery
 text=This deals 2 damage to any target.\nMetalcraft - This deals 4 damage instead if you control three or more artifacts.
 rarity=Common
 color=R
+tags=ARTIFACTS
 
 [Gamblers Bauble]
 cost=1
@@ -7276,7 +7308,7 @@ type=Artifact
 text=T, Sacrifice this: Draw a card, then choose one —\n• Gain 1 life.\n• Flip a coin. If you win the flip, you get a luck counter. (Before you flip a coin or roll a die, you may pay a luck counter to choose the result.)
 rarity=Rare
 color=C
-tags=CHANGED NEW LUCK
+tags=ARTIFACTS CHANGED LUCK NEW
 
 [Garrison Guildmage]
 cost=R/WR/W
@@ -7471,6 +7503,7 @@ pt=3/3
 text=Flying\nRepair Barge — Whenever this becomes crewed, each artifact creature card in your graveyard gains unearth 3 this turn.\nCrew 2 (Tap any number of creatures you control with total power 2 or greater: This becomes an artifact creature this turn.)
 rarity=Common
 color=C
+tags=ARTIFACTS
 
 [Ghostly Flicker]
 cost=2U
@@ -7500,7 +7533,7 @@ type=Artifact
 text=T: Each player mills a card.
 rarity=Common
 color=C
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Ghoulraiser]
 cost=BB
@@ -7565,7 +7598,7 @@ type=Artifact
 text=This enters with X charge counters.\nT: Choose a color. Add one mana of that color for each charge counter this has.\n3, T: Put a charge counter on target artifact.
 rarity=Rare
 color=C
-tags=ADDED NEW RAMP XCOST
+tags=ADDED ARTIFACTS NEW RAMP XCOST
 
 [Gilded Goose]
 cost=G
@@ -7574,7 +7607,7 @@ pt=0/2
 text=Flying\nWhen this enters, create a Food token. (It's an artifact with "2, T, Sacrifice this: Gain 3 life.")\n1G, T: Create a Food token.\nT, Sacrifice a Food: Add one mana of any color.
 rarity=Common
 color=G
-tags=RAMP
+tags=ARTIFACTS RAMP
 
 [Gilded Lotus]
 cost=5
@@ -7582,6 +7615,7 @@ type=Artifact
 text=T: Add three mana of any one color.
 rarity=Common
 color=C
+tags=ARTIFACTS
 
 [Gillys Command]
 cost=UUU
@@ -7589,7 +7623,7 @@ type=Flash Sorcery
 text=Choose two —\n• Creatures your opponents control get -2/-0 this turn.\n• Create a 1/1 blue Merfolk token with hexproof. It explores.\n• Investigate twice.\n• Counter target noncreature spell. Its controller draws a card.
 rarity=Rare
 color=U
-tags=CHANGED COUNTERSPELL MERFOLK NEW PLUSCOUNTER
+tags=ARTIFACTS CHANGED COUNTERSPELL MERFOLK NEW PLUSCOUNTER
 
 [Gilt-Leaf Curator]
 cost=G
@@ -7647,6 +7681,7 @@ pt=0/1
 text=Flying, haste\nWhenever another artifact enters under your control, this gets +2/+2 this turn.
 rarity=Uncommon
 color=C
+tags=ARTIFACTS
 
 [Gleam of Battle]
 cost=2RW
@@ -7688,6 +7723,7 @@ pt=2/2
 text=Flying\nWhen this enters, sacrifice it unless you return an artifact you control to its owners hand.
 rarity=Common
 color=W
+tags=ARTIFACTS
 
 [Glint-Sleeve Siphoner]
 cost=1B
@@ -7844,7 +7880,7 @@ type=Artifact
 text=3, T: Reveal cards from the top of your library until you reveal a land card. This deals damage equal to the number of nonland cards revealed this way to any target. If the revealed land card was a Mountain, this deals double that damage instead. Put the revealed cards on the bottom of your library in a random order.
 rarity=Uncommon
 color=C
-tags=ADDED NEW
+tags=ADDED ARTIFACTS NEW
 
 [Goblin Cratermaker]
 cost=1R
@@ -7907,7 +7943,7 @@ pt=2/2
 text=Other Goblins you control get +1/+1, have haste, and attack each turn if able.\nWhenever you attack, create a Treasure token.
 rarity=Rare
 color=R
-tags=GOBLIN RAMP
+tags=ARTIFACTS GOBLIN RAMP
 
 [Goblin Packleader]
 cost=1R
@@ -7959,7 +7995,7 @@ pt=1/2
 text=As long as you control an artifact, this gets +1/+0 and has haste.\nWhen this dies, create a Treasure token.
 rarity=Uncommon
 color=R
-tags=CHANGED NEW RAMP GOBLIN
+tags=ARTIFACTS CHANGED GOBLIN NEW RAMP
 
 [Goblin War Party]
 cost=3R
@@ -7992,7 +8028,7 @@ pt=1/1
 text=Metalcraft — This costs 1 less if you control three or more artifacts.\nMyr you control have “T: Add W.”
 rarity=Uncommon
 color=C
-tags=RAMP MYR
+tags=ARTIFACTS MYR RAMP
 
 [Goldvein Pick]
 cost=1
@@ -8000,7 +8036,7 @@ type=Artifact - Equipment
 text=Equipped creature gets +1/+1.\nWhenever equipped creature deals combat damage to a player, create a Treasure token. (It's an artifact with "T, Sacrifice this: Add one mana of any color.")\nEquip 1 (1: Attach to target creature you control. Can't be activated at flash speed.)
 rarity=Uncommon
 color=C
-tags=RAMP
+tags=ARTIFACTS RAMP
 
 [Golgari Rot Farm]
 type=Land
@@ -8015,7 +8051,7 @@ type=Artifact - Equipment
 text=Equipped creature gets +3/+3 and loses flying.\nWhenever equipped creature attacks or blocks, double its power this turn.\nEquip 6\nEquip Giant 4
 rarity=Rare
 color=C
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Gonpa Trekker]
 cost=2R
@@ -8033,7 +8069,7 @@ pt=3/4
 text=Whenever a player casts a spell they don’t own, they create a Treasure token.\nWhenever a creature deals combat damage to one of your opponents, its controller looks at the top card of that opponent’s library and exiles it face down. They may play that card for as long as it remains exiled and spend mana of any type to do so.
 rarity=Common
 color=B
-tags=ADDED NEW RAMP
+tags=ADDED ARTIFACTS NEW RAMP
 
 [Gorger Wurm]
 cost=XRG
@@ -8234,7 +8270,7 @@ type=Land
 text=This doesn’t untap during your untap step.\n1, T: Create a tapped Powerstone token. (It’s an artifact with “T: Add C. This mana can’t be spent to cast a nonartifact spell.”)\n2, T: Create a 0/0 colorless Construct artifact creature token with “This gets +1/+1 for each artifact you control.”
 rarity=Rare
 color=C
-tags=ADDED NEW UTILITY RAMP
+tags=ADDED ARTIFACTS NEW RAMP UTILITY
 
 [Grim Progress]
 cost=H/B
@@ -8259,6 +8295,7 @@ pt=0/4
 text=Spirited (When this enters, you may activate one of its activated abilities without paying its cost.)\n2: Change a target of target spell or ability to this.
 rarity=Rare
 color=C
+tags=ARTIFACTS
 
 [Grip of Desolation]
 cost=4BB
@@ -8322,6 +8359,7 @@ type=Artifact
 text=When this enters, draw a card.\n2, T, Sacrifice this: Add two mana of different colors.
 rarity=Common
 color=C
+tags=ARTIFACTS
 
 [Gully Encampment]
 type=Land
@@ -8376,7 +8414,7 @@ type=Land
 text=T: Add C.\n1, T: Add one mana of any color.\n3, T: Create a tapped Powerstone token. (It’s an artifact with “T: Add C. This mana can’t be spent to cast a nonartifact spell.”)
 rarity=Uncommon
 color=HWUBRG
-tags=ADDED NEW UTILITY RAMP
+tags=ADDED ARTIFACTS NEW RAMP UTILITY
 
 [Hammer of MatSelesnya]
 cost=3GGW
@@ -8391,7 +8429,7 @@ type=Flash Sorcery // Sorcery
 text=Destroy target creature.\n---\nAftermath (Cast this spell only from your graveyard, then exile it.)\nExile target card from a graveyard. If it’s a creature card, create a Food token.
 rarity=Rare
 color=B
-tags=SPLIT
+tags=ARTIFACTS SPLIT
 
 [Hang]
 cost=1B
@@ -8427,7 +8465,7 @@ type=Flash Sorcery
 text=Create a 0/3 blue Crab token.\nInvestigate. (Create a colorless Clue enchantment token with “2, Sacrifice this: Scan, then draw a card.”)
 rarity=Uncommon
 color=U
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Hardened Tactician]
 cost=1WB
@@ -8444,7 +8482,7 @@ type=Sorcery
 text=Choose one —\n• Return an artifact creature card from your graveyard to play.\n• Upload up to two target noncreature artifacts from your graveyard. (Exile them. Pay 2 during your turn to download an uploaded card into your hand.)
 rarity=Rare
 color=B
-tags=ADDED NEW REANIMATE WEEB
+tags=ADDED ARTIFACTS NEW REANIMATE WEEB
 
 [Harmless Offering]
 cost=1R
@@ -8584,6 +8622,7 @@ pt=1/1
 text=Sacrifice this: Exile target card from a graveyard.
 rarity=Common
 color=C
+tags=ARTIFACTS
 
 [Heartland Thicket]
 type=Land
@@ -8613,7 +8652,7 @@ type=Artifact
 text=T: Add CC.\n2, T, Sacrifice this: Draw two cards.
 rarity=Common
 color=C
-tags=RAMP
+tags=ARTIFACTS RAMP
 
 [Hedron Field]
 type=Land // Flash Sorcery
@@ -8722,7 +8761,7 @@ pt=8/8
 text=Affinity for artifacts (This costs 1 less for each artifact you control.)\nArtifact landcycling 2
 rarity=Uncommon
 color=C
-tags=ADDED NEW
+tags=ADDED ARTIFACTS NEW
 
 [Hidden Egress]
 type=Land
@@ -8878,6 +8917,7 @@ type=Artifact - Equipment
 text=Equipped creature gets +1/+1.\nWhenever equipped creature deals combat damage to a player, bifurcate it. (If it isn’t a token, sacrifice it. If you do, create two tapped Homunculus tokens that are copies of it.)\nEquip 1 (1: Attach to target creature you control. Can’t equip at flash speed.)
 rarity=Rare
 color=C
+tags=ARTIFACTS
 
 [Homunculus Horde]
 cost=3U
@@ -8895,7 +8935,7 @@ pt=2/2
 text=Reach\nMorbid — When this enters, create two Food tokens if a creature died this turn. (They’re artifacts with “2, T, Sacrifice this: Gain 3 life.”)\nG, Sacrifice a Food: Put a +1/+1 counter on target creature.
 rarity=Rare
 color=G
-tags=PLUSCOUNTER
+tags=ARTIFACTS PLUSCOUNTER
 
 [Honored Hydra]
 cost=5G
@@ -8987,7 +9027,7 @@ type=Flash Sorcery
 text=Target creature gets -2/-0 this turn.\nTarget creature gets -0/-2 this turn.\nInvestigate (Create a Clue enchantment token with “2, Sacrifice this: Scan, then draw a card.”)
 rarity=Rare
 color=MUB
-tags=ADDED NEW
+tags=ADDED ARTIFACTS NEW
 
 [Howl of the Horde]
 cost=2R
@@ -9127,7 +9167,7 @@ type=Artifact
 text=T: Draw a card. Activate only if you created a token this turn.\n8, T, Sacrifice Idol of Oblivion: Create a 10/10 colorless Eldrazi token.
 rarity=Common
 color=C
-tags=ELDRAZI
+tags=ARTIFACTS ELDRAZI
 
 [Idyllic Tutor]
 cost=WW
@@ -9201,7 +9241,7 @@ type=Land
 text=When this enters, target opponent creates a Treasure token. (It’s an artifact with “T, Sacrifice this: Add one mana of any color.”)\nT: Add one mana of any color.
 rarity=Rare
 color=HWUBRG
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Imperial Footsoldier]
 cost=W
@@ -9210,7 +9250,7 @@ pt=1/1
 text=Vigilance\nWhen this dies, choose one —\n• Create a 1/1 white Soldier token.\n• Arm target creature you control. (Create a colorless Equipment token attached to this with equip 2 and “Equipped creature gets +1/+1.”)
 rarity=Rare
 color=W
-tags=ADDED NEW
+tags=ADDED ARTIFACTS NEW
 
 [Imperial Scalelord]
 cost=3RRR // 2R
@@ -9267,7 +9307,7 @@ type=Sorcery
 text=Search your library for an artifact card, reveal it, and put it into your hand. If this was cast from a graveyard, instead search your library for two artifact cards, reveal them, and put them into your hand.\nFlashback 6U (You may cast this from your graveyard for its flashback cost. Then exile it.)
 rarity=Rare
 color=U
-tags=ADDED NEW
+tags=ADDED ARTIFACTS NEW
 
 [Increasing Mania]
 cost=R
@@ -9325,6 +9365,7 @@ type=Flash Sorcery - Charm
 text=Choose one -\n• You may pay target artifacts mana cost. If you do, create a token thats a copy of it.\n• Untap all nonland permanents you control.\n• Return any number of artifacts you control to their owners hand.
 rarity=Rare
 color=C
+tags=ARTIFACTS
 
 [Infectious Outbreak]
 cost=B
@@ -9420,7 +9461,7 @@ pt=2/1
 text=When this enters, investigate. (Create a Clue enchantment token with “2, Sacrifice this: Scan, then draw a card.”)
 rarity=Rare
 color=U
-tags=CHANGED NEW MERFOLK
+tags=ARTIFACTS CHANGED MERFOLK NEW
 
 [Inquisitive Sprite]
 cost=U
@@ -9545,7 +9586,7 @@ pt=1/1
 text=Metalcraft — This costs 1 less if you control three or more artifacts.\nMyr you control have “T: Add R.”
 rarity=Uncommon
 color=C
-tags=RAMP MYR
+tags=ARTIFACTS MYR RAMP
 
 [Ironclad Augment]
 cost=1
@@ -9553,7 +9594,7 @@ type=Artifact - Equipment
 text=Equipped creature has trample.\nWhenever equipped creature becomes untapped, it gets +2/+2 this turn.\nWhenever equipped creature becomes tapped, you may pay 3. If you do, untap it.\nEquip 2
 rarity=Rare
 color=C
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Ironscale Hydra]
 cost=3GG
@@ -9982,6 +10023,7 @@ type=Artifact
 text=Imprint - When this enters, you may exile a flash sorcery card with mana value 2 or less from your hand.\n2, T: You may copy the exiled card and cast the copy without paying its mana cost.
 rarity=Common
 color=C
+tags=ARTIFACTS
 
 [Isperia Judge Supreme]
 cost=2WU
@@ -10113,7 +10155,7 @@ type=Land
 text=T, Pay 2 life: Create a Treasure token. (It’s an artifact with “T, Sacrifice this: Add one mana of any color.”)
 rarity=Rare
 color=HWUBRG
-tags=ADDED NEW RAMP
+tags=ADDED ARTIFACTS NEW RAMP
 
 [Jin-Gitaxias Progress Tyrant]
 cost=5UU
@@ -10122,7 +10164,7 @@ pt=4/3
 text=Whenever you cast an artifact or sorcery spell, copy it. This ability triggers only once each turn.\nWhenever an opponent casts an artifact or sorcery spell, counter it. This ability triggers only once each turn.
 rarity=Uncommon
 color=U
-tags=COUNTERSPELL
+tags=ARTIFACTS COUNTERSPELL
 
 [Jolt Chaser]
 cost=X2RR
@@ -10139,7 +10181,7 @@ type=Sorcery
 text=Choose up to one target artifact or creature card in your graveyard. You get EE (two energy counters). Then you may pay an amount of E equal to that card’s mana value. If you do, return it from your graveyard to play.\nCycling 2 (2, Discard this: Draw a card.)
 rarity=Common
 color=W
-tags=ADDED NEW ENERGY REANIMATE
+tags=ADDED ARTIFACTS ENERGY NEW REANIMATE
 
 [Joshi Seeks a Vision]
 cost=1GU
@@ -10171,7 +10213,7 @@ type=Flash Sorcery - Charm
 text=Choose one —\n• Destroy target attacking creature. Its controller may scry 3.\n• Draw three cards, then shuffle two cards from your hand into your library. Create a Treasure token.\n• Target player discards two cards.
 rarity=Rare
 color=MUWB
-tags=RAMP
+tags=ARTIFACTS RAMP
 
 [Judicious Refutation]
 cost=UU
@@ -10225,7 +10267,7 @@ pt=0/2
 text=When this enters, search your library for an artifact card, reveal it, and put it on top of your library.\n7, T, Sacrifice this: Return target artifact card from your graveyard to play.
 rarity=Rare
 color=C
-tags=CHANGED NEW REANIMATE
+tags=ARTIFACTS CHANGED NEW REANIMATE
 
 [Justicars Sentence]
 cost=1W
@@ -10303,6 +10345,7 @@ pt=3/4
 text=When this enters and at your first main phase, choose one —\n• Search your library for a card and exile it face down with a silver counter on it.\n• Put a face down card you own with a silver counter from exile into your hand.
 rarity=Rare
 color=C
+tags=ARTIFACTS
 
 [Karoo]
 type=Land
@@ -10386,7 +10429,7 @@ pt=3/1
 text=Constellation — Whenever this or another enchantment enters under your control, create a Treasure token.\nT, Sacrifice X Treasures: Search your library for an Enchantment card with mana value X and put it into play.
 rarity=Rare
 color=MGW
-tags=CHANGED NEW RAMP
+tags=ARTIFACTS CHANGED NEW RAMP
 
 [Kirishiki of the Gloom]
 cost=2B
@@ -10495,7 +10538,7 @@ pt=2/2
 text=First strike\nWhen this enters, arm target creature. (Create an Equipment token attached to it with equip 2 and “Equipped creature gets +1/+1.”)\nWhenever an equipped creature you control becomes the target of a spell or ability an opponent controls, this deals 3 damage to that player.\nT, Sacrifice an untapped Mountain: Add an amount of R equal to this creature’s power.
 rarity=Rare
 color=R
-tags=CHANGED NEW RAMP
+tags=ARTIFACTS CHANGED NEW RAMP
 
 [Kozilek Cosmic Distortion]
 cost=12
@@ -10522,7 +10565,7 @@ pt=1/1
 text=Haste\nGoblins you control have “T, Sacrifice an artifact: Add RR.”
 rarity=Uncommon
 color=R
-tags=CHANGED GOBLIN NEW RAMP SACOUTLET
+tags=ARTIFACTS CHANGED GOBLIN NEW RAMP SACOUTLET
 
 [Kraul Whipcracker]
 cost=BG
@@ -10556,7 +10599,7 @@ type=Sorcery
 text=As an additional cost to cast this, sacrifice an artifact.\nCreate three 1/1 red Goblin tokens that can't attack or block alone.
 rarity=Uncommon
 color=R
-tags=CHANGED GOBLIN NEW SACOUTLET
+tags=ARTIFACTS CHANGED GOBLIN NEW SACOUTLET
 
 [Kuro the Unsought]
 cost=GG
@@ -10591,7 +10634,7 @@ pt=2/2
 text=Whenever a player casts a nonwhite spell, they may pay 1. If they don't, each other player draws a card.\nWhenever you draw your second card each turn, create a Treasure token.
 rarity=Rare
 color=W
-tags=RAMP
+tags=ARTIFACTS RAMP
 
 [Laboratory Aperture]
 type=Land
@@ -10633,6 +10676,7 @@ type=Artifact
 text=Players play with the top card of their libraries revealed.\nT, Sacrifice this: Target player shuffles.
 rarity=Common
 color=C
+tags=ARTIFACTS
 
 [Lantern-Lit Marsh]
 type=Land - Swamp Mountain
@@ -10695,7 +10739,7 @@ pt=2/3
 text=Whenever this attacks, exile target card from a graveyard, then investigate.\nWhenever you sacrifice a Clue, this turn, you may have this become a copy of a creature card exiled by this, except it’s a Shapeshifter in addition to its other types.
 rarity=Uncommon
 color=MUB
-tags=CHANGED NEW REANIMATE
+tags=ARTIFACTS CHANGED NEW REANIMATE
 
 [Leaden Myr]
 cost=2
@@ -10704,7 +10748,7 @@ pt=1/1
 text=Metalcraft — This costs 1 less if you control three or more artifacts.\nMyr you control have “T: Add B.”
 rarity=Uncommon
 color=C
-tags=RAMP MYR
+tags=ARTIFACTS MYR RAMP
 
 [League Electro-Reactor]
 type=Land
@@ -10803,7 +10847,7 @@ type=Artifact
 text=T, Sacrifice a creature, Sacrifice this: Add BBB.\n2B, T: Target player discards a card. Can’t be activated at flash speed.
 rarity=Rare
 color=B
-tags=CHANGED NEW SACOUTLET RAMP
+tags=ARTIFACTS CHANGED NEW RAMP SACOUTLET
 
 [Lifelink]
 cost=W
@@ -10935,7 +10979,7 @@ pt=2/2
 text=Trample\n1, Tap X other untapped artifacts you control: This gets +X/+X this turn.
 rarity=Uncommon
 color=C
-tags=MYR
+tags=ARTIFACTS MYR
 
 [Logic Knot]
 cost=XUU
@@ -11000,7 +11044,7 @@ type=Sorcery
 text=Exile the top three cards of your library. For each land card exiled this way, create a Treasure token. Until the end of your next turn, you may cast cards exiled this way.
 rarity=Rare
 color=R
-tags=CHANGED NEW RAMP
+tags=ARTIFACTS CHANGED NEW RAMP
 
 [Lost in Admiration]
 cost=3U
@@ -11008,7 +11052,7 @@ type=Sorcery
 text=Put target permanent into its owner's library second from the top.\nCreate a Treasure token.\nFlashback 7U (You may cast this from your graveyard for its flashback cost. Then exile it.)
 rarity=Uncommon
 color=U
-tags=RAMP
+tags=ARTIFACTS RAMP
 
 [Lost Time]
 cost=3UUU
@@ -11063,7 +11107,7 @@ type=Artifact - Equipment
 text=If a triggered ability of equipped creature would trigger, copy that ability.\nEquip 2
 rarity=Rare
 color=C
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Lucky Tomcat]
 cost=RW
@@ -11072,7 +11116,7 @@ pt=1/1
 text=First strike, experience\nWhenever this has three or more +1/+1 counters, remove them all, then roll a d6 three times —\n1 | Draw a card and gain 3 life.\n2-3 | This gets +3/+0 this turn.\n4-5 | Create three Treasure tokens.\n6 | Put a +1/+1 counter on each other creature you control. Roll again.
 rarity=Rare
 color=MRW
-tags=CAT CHANGED LUCK NEW PLUSCOUNTER POKEMON RAMP
+tags=ARTIFACTS CAT CHANGED LUCK NEW PLUSCOUNTER POKEMON RAMP
 
 [Lullmage Mentor]
 cost=UU
@@ -11111,7 +11155,7 @@ type=Artifact
 text=This enters tapped.\nWhen this enters, you scry 2 and get EEEE (four energy counters).\nT, Pay EE: Add one mana of any color.
 rarity=Rare
 color=C
-tags=ADDED NEW RAMP ENERGY
+tags=ADDED ARTIFACTS ENERGY NEW RAMP
 
 [Lunarch Veteran]
 cost=W
@@ -11161,7 +11205,7 @@ type=Artifact
 text=Indestructible\nT: Put a charge counter on this.\nT: Destroy target permanent. Activate only if this has seven or more charge counters. Can’t be activated at flash speed.
 rarity=Uncommon
 color=C
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Luxury Suite]
 type=Land
@@ -11276,7 +11320,7 @@ pt=2/2
 text=When this dies, if you control a Cleric or a Noble, create two 1/1 white Peasant tokens.\nAt your upkeep, you may sacrifice a creature. When you do, create a Blood token. (It’s an artifact with “1, T, Discard a card, Sacrifice this: Draw a card.”)
 rarity=Rare
 color=B
-tags=SACOUTLET VAMPIRE
+tags=ARTIFACTS SACOUTLET VAMPIRE
 
 [Magus of Paradox]
 cost=5
@@ -11285,6 +11329,7 @@ pt=3/3
 text=Whenever you cast a spell, untap all nonland permanents you control.
 rarity=Rare
 color=C
+tags=ARTIFACTS
 
 [Magus of Parallax]
 cost=2WW
@@ -11364,7 +11409,7 @@ pt=3/1
 text=All spells cost 1 less.
 rarity=Rare
 color=C
-tags=CHANGED NEW RAMP
+tags=ARTIFACTS CHANGED NEW RAMP
 
 [Magus of the Library]
 cost=GG
@@ -11391,7 +11436,7 @@ pt=1/3
 text=All spells cost 1 more.
 rarity=Rare
 color=C
-tags=ADDED NEW RAMP
+tags=ADDED ARTIFACTS NEW RAMP
 
 [Magus of the Stacks]
 cost=1RR
@@ -11446,7 +11491,7 @@ type=Enchantment
 text=1, Sacrifice an artifact or creature: This deals 1 damage to any target.
 rarity=Common
 color=R
-tags=SACOUTLET
+tags=ARTIFACTS SACOUTLET
 
 [Makindi Chieftain]
 cost=2WW
@@ -11486,7 +11531,7 @@ type=Artifact
 text=1, T: Add one mana of any color.\n5, T, Sacrifice this: Add WUBRG.
 rarity=Uncommon
 color=C
-tags=CHANGED NEW RAMP
+tags=ARTIFACTS CHANGED NEW RAMP
 
 [Mana Flare]
 cost=2R
@@ -11524,6 +11569,7 @@ type=Artifact - Equipment
 text=Living weapon (When this enters, create a 0/0 black Phyrexian Germ token, then attach this to it.)\nEquipped creature gets +1/+1 and has flying.\nEquip 3W
 rarity=Common
 color=W
+tags=ARTIFACTS
 
 [Manifold Key]
 cost=1
@@ -11531,7 +11577,7 @@ type=Artifact
 text=1, T: Untap another target artifact.\n3, T: Target creature can’t be blocked this turn.
 rarity=Common
 color=C
-tags=ADDED NEW
+tags=ADDED ARTIFACTS NEW
 
 [Mantle Stoker]
 cost=RR
@@ -11556,7 +11602,7 @@ type=Artifact
 text=This enters tapped.\nIndestructible\nWhen this enters, sacrifice a land.\nT: Add WW.
 rarity=Uncommon
 color=W
-tags=CHANGED NEW RAMP
+tags=ARTIFACTS CHANGED NEW RAMP
 
 [March of Progress]
 cost=2U
@@ -11564,6 +11610,7 @@ type=Sorcery
 text=Choose target artifact creature you control. For each creature chosen this way, create a token that’s a copy of it.\nOverload 6U (You may cast this for its overload cost. If you do, change its text by replacing all instances of “target” with “each”.)
 rarity=Common
 color=U
+tags=ARTIFACTS
 
 [Marching Returned]
 cost=BB
@@ -11740,7 +11787,7 @@ type=Artifact
 text=T, Put two stun counters on this: Each opponent exiles five cards from their graveyard. (If a permanent with a stun counter would become untapped, remove one from it instead.)\n1, T, Sacrifice this: Exile target card from a graveyard. Draw a card.
 rarity=Rare
 color=C
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Massive Growth Spurt]
 cost=G
@@ -11773,6 +11820,7 @@ pt=1/1
 text=Spirited (When this enters, you may activate one of its activated abilities without paying its cost.)\nGolems you control get +1/+1.\n4W: Create a 3/3 colorless Golem artifact creature token.
 rarity=Uncommon
 color=W
+tags=ARTIFACTS
 
 [Master the Cosmos]
 cost=XXXXUUU
@@ -11795,7 +11843,7 @@ type=Sorcery
 text=Create two 1/1 colorless Myr artifact creature tokens.\nUntap each Myr you control.
 rarity=Uncommon
 color=W
-tags=MYR
+tags=ARTIFACTS MYR
 
 [Mating Call]
 cost=1GG
@@ -11821,6 +11869,7 @@ pt=1/1
 text=Spirited (When this enters, you may activate one of its activated abilities without paying its cost.)\nGolems you control have trample.\n8G: Create two 3/3 colorless Golem artifact creature tokens.
 rarity=Uncommon
 color=G
+tags=ARTIFACTS
 
 [Maximize Altitude]
 cost=U
@@ -11852,6 +11901,7 @@ pt=2/2
 text=Trample\nSacrifice this: Create three Food tokens. (They are artifacts with "2, T, Sacrifice this: Gain 3 life.")
 rarity=Rare
 color=G
+tags=ARTIFACTS
 
 [Mecha Vengeant]
 cost=8 // 2U
@@ -11860,7 +11910,7 @@ pt=7/5
 text=Haste, double strike, trample\nHexproof from mana value 3 or less\nCrew 1 (Tap any number of creatures you control with total power 1 or greater: This becomes an artifact creature this turn.)\n---\nCreate a 1/1 colorless Pilot token with “This gets +1/+0 as long as it’s not attacking or blocking.”
 rarity=Rare
 color=C
-tags=CHANGED NEW WEEB
+tags=ARTIFACTS CHANGED NEW WEEB
 
 [Mechashredder]
 cost=2
@@ -11869,6 +11919,7 @@ pt=3/3
 text=Trample\nThis attacks each combat if able.\nWhen this dies, your opponents vote to choose either gas or sand. If gas is chosen, each player draws two cards. If sand is chosen, each player discards two cards. (Voting starts with the player to your left. You break ties.)
 rarity=Rare
 color=C
+tags=ARTIFACTS
 
 [Meeting of Minds]
 cost=3UU
@@ -11890,7 +11941,7 @@ type=Land // Sorcery
 text=When this enters, it doesn't untap during your next untap step.\nT: Add G.\n---\nSearch your library for up to three basic-typed land cards and put them into play tapped.\nCreate a Food token. (It’s an artifact with “2, T, Sacrifice this: Gain 3 life.”)
 rarity=Rare
 color=G
-tags=CHANGED NEW RAMP SPLIT UTILITY
+tags=ARTIFACTS CHANGED NEW RAMP SPLIT UTILITY
 layout=double-faced
 back=Gather for the Feast
 
@@ -11901,7 +11952,7 @@ pt=1/1
 text=Haste (This can attack and T as soon as it comes under your control.)
 rarity=Uncommon
 color=C
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Memorialize]
 cost=1W
@@ -12007,7 +12058,7 @@ type=Flash Sorcery
 text=Improvise (Your artifacts can help cast this. Each artifact you tap after you're done activating mana abilities pays for 1.)\nCounter target spell unless its controller pays 3.
 rarity=Common
 color=U
-tags=COUNTERSPELL
+tags=ARTIFACTS COUNTERSPELL
 
 [Metamorphic Alteration]
 cost=U
@@ -12024,6 +12075,7 @@ pt=3/3
 text=When this enters, destroy target permanent.
 rarity=Uncommon
 color=C
+tags=ARTIFACTS
 
 [Micromancer]
 cost=3U
@@ -12039,7 +12091,7 @@ type=Sorcery
 text=Search your library for up to three creature cards with different names and put them into your graveyard.\nInvestigate. (Create a colorless Clue enchantment token with “2, Sacrifice this: Scan, then draw a card.”)
 rarity=Rare
 color=B
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Midnight Ride]
 cost=U
@@ -12072,6 +12124,7 @@ type=Artifact
 text=T: Target player mills two cards.
 rarity=Uncommon
 color=C
+tags=ARTIFACTS
 
 [Miming Slime]
 cost=1G
@@ -12111,7 +12164,7 @@ type=Artifact
 text=T: Whenever target opponent loses life this turn, they mill three times that many cards. (Damage causes loss of life.)
 rarity=Uncommon
 color=C
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Mindleech Ghoul]
 cost=B
@@ -12160,7 +12213,7 @@ pt=1/1
 text=(This has mana value 4.)\nWhen this enters, arm this and create a Treasure token. (To arm a creature, create a colorless Equipment token attached to it with equip 2 and “Equipped creature gets +1/+1.”)
 rarity=Rare
 color=WC
-tags=CHANGED NEW RAMP 2BRID DWARF
+tags=2BRID ARTIFACTS CHANGED DWARF NEW RAMP
 
 [Minister of Inquiries]
 cost=U
@@ -12304,7 +12357,7 @@ pt=4/5
 text=Whenever you cast a sorcery spell from your hand, counter it. Then, exile cards from the top of your library until you exile a sorcery card with mana value equal to 1 plus the mana value of that spell. You may cast a sorcery card from among them without paying its mana cost. Shuffle the rest of the exiled cards into your library.
 rarity=Rare
 color=MUR
-tags=COUNTERSPELL
+tags=ARTIFACTS COUNTERSPELL
 
 [Mnemonic Betrayal]
 cost=1UB
@@ -12400,7 +12453,7 @@ pt=4/3
 text=(H/R can be paid with either R or 2 life.)\nFlying\n1H/R: This gets +3/+0 this turn.
 rarity=Rare
 color=C
-tags=DRAGON
+tags=ARTIFACTS DRAGON
 
 [Moments Peace]
 cost=1G
@@ -12507,7 +12560,7 @@ pt=2/3
 text=When this enters or dies, mill two cards, then you may return an artifact creature card from your graveyard to your hand.
 rarity=Uncommon
 color=B
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Morphic Pool]
 type=Land
@@ -12550,7 +12603,7 @@ type=Artifact
 text=This enters tapped.\nIndestructible\nWhen this enters, sacrifice a land.\nT: Add GG.
 rarity=Uncommon
 color=G
-tags=CHANGED NEW RAMP
+tags=ARTIFACTS CHANGED NEW RAMP
 
 [Mossborn Hydra]
 cost=2G
@@ -12979,7 +13032,7 @@ type=Legendary Artifact
 text=T: Add one mana of any color among legendary creatures you control.
 rarity=Common
 color=C
-tags=ADDED NEW RAMP
+tags=ADDED ARTIFACTS NEW RAMP
 
 [Mox Bismuth]
 cost=0
@@ -12987,7 +13040,7 @@ type=Legendary Artifact
 text=T, Exile a card from your hand: Add CC.
 rarity=Rare
 color=C
-tags=CHANGED NEW RAMP
+tags=ARTIFACTS CHANGED NEW RAMP
 
 [Mox Crystal]
 cost=0
@@ -12995,7 +13048,7 @@ type=Legendary Artifact
 text=You can’t cast this from your hand.\nT: Add one mana of any color that a land an opponent controls could produce.\nForetell 0 (During your turn, you may pay 2 and exile this from your hand face down. Cast it on a later turn for its foretell cost.)
 rarity=Rare
 color=C
-tags=CHANGED NEW RAMP
+tags=ARTIFACTS CHANGED NEW RAMP
 
 [Mox Lazotep]
 cost=0
@@ -13003,7 +13056,7 @@ type=Legendary Artifact
 text=As an additional cost to cast this, pay 3 life, sacrifice a nonland permanent, and discard a card.\nT: Add one mana of any color.
 rarity=Rare
 color=C
-tags=ADDED NEW RAMP SACOUTLET
+tags=ADDED ARTIFACTS NEW RAMP SACOUTLET
 
 [Mox Pyrite]
 cost=0
@@ -13011,14 +13064,14 @@ type=Legendary Artifact
 text=T: Add one mana of any color. This mana can’t be used to cast spells or activate abilities.
 rarity=Rare
 color=C
-tags=CHANGED NEW RAMP
+tags=ARTIFACTS CHANGED NEW RAMP
 
 [Mox Tantalite]
 type=Legendary Artifact
 text=This enters tapped with three stun counters. (If a permanent with a stun counter would become untapped, remove one from it instead.)\nT: Add one mana of any color.
 rarity=Uncommon
 color=C
-tags=CHANGED NEW RAMP
+tags=ARTIFACTS CHANGED NEW RAMP
 
 [Moxen Bounty]
 cost=4U
@@ -13026,7 +13079,7 @@ type=Sorcery
 text=Search your library for any number of artifact cards with mana cost 0, reveal them, and put them into your hand.\nCycling 2U\nWhen you discard this, you may search your library for an artifact card with mana cost 0, reveal it, and put it into your hand.
 rarity=Rare
 color=U
-tags=ADDED NEW RAMP
+tags=ADDED ARTIFACTS NEW RAMP
 
 [Mucksoaker]
 cost=2GG
@@ -13124,7 +13177,7 @@ type=Sorcery
 text=Battalion — Create two 1/1 white Soldier tokens. Arm them if you attacked with three or more creatures this turn. (To arm a creature, create an Equipment token attached to it with equip 2 and “Equipped creature gets +1/+1.”)
 rarity=Rare
 color=MRW
-tags=ADDED NEW
+tags=ADDED ARTIFACTS NEW
 
 [Mutiny]
 cost=R
@@ -13150,7 +13203,7 @@ pt=4/5
 text=Affinity for artifacts (This costs 1 less for each artifact you control.)\nArtifact creature spells you cast have affinity for artifacts.
 rarity=Common
 color=C
-tags=ADDED NEW RAMP
+tags=ADDED ARTIFACTS NEW RAMP
 
 [Myr Dabblers]
 cost=1
@@ -13159,7 +13212,7 @@ pt=1/1
 text=Spirited (When this enters, you may activate one of its activated abilities without paying its cost.)\n1, T: You get E (an energy counter).\nT, Pay E: Tap or untap target artifact.\nT, Pay E: Draw a card, then discard two cards unless you discard an artifact.
 rarity=Rare
 color=C
-tags=CHANGED NEW ENERGY MYR
+tags=ARTIFACTS CHANGED ENERGY MYR NEW
 
 [Myr Enforcer]
 cost=7
@@ -13168,7 +13221,7 @@ pt=4/4
 text=Affinity for artifacts (This costs 1 less for each artifact you control.)
 rarity=Common
 color=C
-tags=MYR
+tags=ARTIFACTS MYR
 
 [Myr Galvanizer]
 cost=2
@@ -13177,7 +13230,7 @@ pt=2/2
 text=1, T: Untap each other Myr you control.
 rarity=Uncommon
 color=C
-tags=MYR
+tags=ARTIFACTS MYR
 
 [Myr Propagator]
 cost=1
@@ -13186,7 +13239,7 @@ pt=1/1
 text=3, T: Create a token that's a copy of this.
 rarity=Uncommon
 color=C
-tags=MYR
+tags=ARTIFACTS MYR
 
 [Myr Reprocessors]
 cost=1
@@ -13195,7 +13248,7 @@ pt=1/1
 text=At your end step, sacrifice a non-Treasure artifact. Then you get E (an energy counter) and create a Treasure token.
 rarity=Rare
 color=C
-tags=CHANGED ENERGY MYR NEW RAMP SACOUTLET
+tags=ARTIFACTS CHANGED ENERGY MYR NEW RAMP SACOUTLET
 
 [Myr Retriever]
 cost=2
@@ -13204,7 +13257,7 @@ pt=1/1
 text=When this dies, return another target artifact card from your graveyard to your hand.
 rarity=Common
 color=C
-tags=MYR
+tags=ARTIFACTS MYR
 
 [Myr Scrapling]
 cost=1
@@ -13213,7 +13266,7 @@ pt=1/1
 text=Sacrifice this: Put a +1/+1 counter on target creature.
 rarity=Common
 color=C
-tags=MYR PLUSCOUNTER
+tags=ARTIFACTS MYR PLUSCOUNTER
 
 [Myr Servitor]
 cost=1
@@ -13222,7 +13275,7 @@ pt=1/1
 text=At your upkeep, if this is in play, return each card named Myr Servitor from your graveyard to play.
 rarity=Uncommon
 color=C
-tags=CHANGED MYR NEW
+tags=ARTIFACTS CHANGED MYR NEW
 
 [Myr Sire]
 cost=1
@@ -13231,7 +13284,7 @@ pt=1/1
 text=When this dies, create a 1/1 colorless Myr artifact creature token.
 rarity=Uncommon
 color=C
-tags=MYR
+tags=ARTIFACTS MYR
 
 [Myr Superion]
 cost=2
@@ -13240,7 +13293,7 @@ pt=5/6
 text=Spend only mana produced by creatures to cast this.
 rarity=Common
 color=C
-tags=MYR
+tags=ARTIFACTS MYR
 
 [Myr Winnower]
 cost=2
@@ -13249,7 +13302,7 @@ pt=1/1
 text=T: Put a +1/+1 counter on this. Can’t be activated at flash speed.\nWhenever this becomes tapped, you may sacrifice an artifact. If you do, put a +1/+1 counter on this.
 rarity=Rare
 color=C
-tags=CHANGED MYR NEW PLUSCOUNTER SACOUTLET
+tags=ARTIFACTS CHANGED MYR NEW PLUSCOUNTER SACOUTLET
 
 [Mysterious Disappearance]
 cost=1W
@@ -13257,7 +13310,7 @@ type=Flash Sorcery
 text=Target creature’s owner shuffles it into their library, then investigates. (They create a Clue enchantment token with “2, Sacrifice this: Scan, then draw a card.”)\nScry 2. (Look at the top two cards of your library, then put any number of them on the bottom and the rest on top in any order.)
 rarity=Rare
 color=W
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Mystic Monastery]
 type=Land
@@ -13304,6 +13357,7 @@ pt=3/2
 text=Whenever you cast an Equipment spell, draw a card.\nYou may cast Equipment spells at flash speed.\nWhenever an Equipment enters under your control, you may activate one of its equip abilities.
 rarity=Rare
 color=MRW
+tags=ARTIFACTS
 
 [Nameless Agent]
 cost=B
@@ -13351,7 +13405,7 @@ type=Artifact
 text=T, Sacrifice this: Scan, then draw a card. (To scan, look at the top two cards of your library and exile one of them.)
 rarity=Rare
 color=C
-tags=ADDED NEW
+tags=ADDED ARTIFACTS NEW
 
 [Naya Ascendancy]
 cost=RGW
@@ -13392,7 +13446,7 @@ type=Artifact
 text=When this enters, draw a card.\n1, T: Add B.\n4, T, Sacrifice this: Add BB.
 rarity=Rare
 color=B
-tags=CHANGED NEW RAMP
+tags=ARTIFACTS CHANGED NEW RAMP
 
 [Necropouncer]
 cost=4
@@ -13400,6 +13454,7 @@ type=Artifact - Equipment
 text=Living weapon (When this enters, create a 0/0 black Germ creature token, then attach this to it.)\nEquipped creature gets +3/+1 and has haste.\nEquip 1
 rarity=Uncommon
 color=C
+tags=ARTIFACTS
 related=Phyrexian Germ
 
 [Negumas Creativity]
@@ -13408,7 +13463,7 @@ type=Sorcery
 text=You may exile a blue card and a red card from your hand rather than pay this spell’s mana cost.\nThis deals 2 damage to up to one target creature. Create a 0/3 blue Crab token and a Treasure token. Target player takes an extra turn after this one. You lose the game unless you sacrifice three lands.
 rarity=Rare
 color=MUR
-tags=CHANGED NEW RAMP
+tags=ARTIFACTS CHANGED NEW RAMP
 
 [Neoform]
 cost=GU
@@ -13425,7 +13480,7 @@ pt=3/4
 text=Whenever this attacks, upload the top three cards of your library. (Exile them. Pay 2 during your turn to download an uploaded card into your hand.)\nPut an uploaded card you own into your graveyard: Put a +1/+1 counter on this.\nDiscard a card: This gains hexproof this turn. Tap it.
 rarity=Rare
 color=U
-tags=PLUSCOUNTER
+tags=ARTIFACTS PLUSCOUNTER
 
 [Nephalia Academy]
 type=Land
@@ -13531,7 +13586,7 @@ pt=1/1
 text=This gets +1/+0 for each artifact your control.\nEscape—2B, Exile three other cards from your graveyard. (You may cast this card from your graveyard for its escape cost.)
 rarity=Uncommon
 color=B
-tags=CHANGED NEW ZOMBIE
+tags=ARTIFACTS CHANGED NEW ZOMBIE
 
 [Nimble Amalgam]
 cost=2UR
@@ -13625,7 +13680,7 @@ type=Sorcery
 text=Each player who controls the most creatures investigates. Then destroy all creatures. (To investigate, create a Clue enchantment token with “2, Sacrifice this: Scan, then draw a card.”)
 rarity=Common
 color=W
-tags=CHANGED NEW WIPE
+tags=ARTIFACTS CHANGED NEW WIPE
 
 [Nomad Outpost]
 type=Land
@@ -13826,6 +13881,7 @@ type=Flash Sorcery
 text=Exile target creature. Its controller creates two Treasure tokens. (They are artifacts with “T, Sacrifice this: Add one mana of any color.”)
 rarity=Rare
 color=W
+tags=ARTIFACTS
 
 [Ojutai Exemplars]
 cost=2WW
@@ -13851,7 +13907,7 @@ pt=1/5
 text=Metalcraft — This costs 1 less if you control three or more artifacts.\nMyrcycling 3 (3, Discard this: Search your library for a Myr card, reveal it, and put it into your hand.)
 rarity=Uncommon
 color=C
-tags=CHANGED NEW MYR
+tags=ARTIFACTS CHANGED MYR NEW
 
 [On the Trail]
 cost=G
@@ -13914,7 +13970,7 @@ type=Artifact
 text=T, Sacrifice this: Return target nonland permanent to its owner’s hand.\nU, T: Look at the top three cards of your library, then put them back in any order. You may shuffle. Can’t be activated at flash speed.
 rarity=Rare
 color=U
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Oran-Rief Ooze]
 cost=2G
@@ -13987,7 +14043,7 @@ pt=0/2
 text=Flying
 rarity=Common
 color=C
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Orochi Merge-Keeper]
 cost=G
@@ -14037,7 +14093,7 @@ type=Flash Sorcery
 text=You may sacrifice two Treasures rather than pay this spell's mana cost.\nCounter target nonartifact spell.\nDraw a card.\nCreate a Treasure token.
 rarity=Rare
 color=U
-tags=COUNTERSPELL RAMP
+tags=ARTIFACTS COUNTERSPELL RAMP
 
 [Out of Air]
 cost=2UU
@@ -14090,7 +14146,7 @@ type=Artifact Land
 text=This enters tapped.\nT: Add G.\nT, Sacrifice this: Add CC.\nWhen this is put into a graveyard from play, search your library for a Forest card and exile it. At the next end step, put it into your hand.
 rarity=Rare
 color=G
-tags=CHANGED NEW RAMP UTILITY
+tags=ARTIFACTS CHANGED NEW RAMP UTILITY
 
 [Over the Brink]
 cost=1UB
@@ -14114,7 +14170,7 @@ type=Sorcery
 text=Affinity for artifacts (This costs 1 less for each artifact you control.)\nTarget player takes an extra turn after this one.
 rarity=Rare
 color=U
-tags=ADDED NEW
+tags=ADDED ARTIFACTS NEW
 
 [Overgrown Crypt]
 type=Land - Swamp Forest
@@ -14191,7 +14247,7 @@ type=Artifact
 text=When this enters, draw a card.\n1, T: Add W.\n4, T, Sacrifice this: Add WW.
 rarity=Rare
 color=W
-tags=CHANGED NEW RAMP
+tags=ARTIFACTS CHANGED NEW RAMP
 
 [Pall of Death]
 cost=4B
@@ -14208,7 +14264,7 @@ pt=2/2
 text=Metalcraft - This costs 1 less if you control three or more artifacts.\nT: Add CC.
 rarity=Uncommon
 color=C
-tags=RAMP MYR
+tags=ARTIFACTS MYR RAMP
 
 [Paradise Mantle]
 cost=0
@@ -14216,7 +14272,7 @@ type=Artifact - Equipment
 text=Equipped creature has ward 1 and “T: Add one mana of any color.”\nEquip 1
 rarity=Uncommon
 color=C
-tags=CHANGED NEW RAMP
+tags=ARTIFACTS CHANGED NEW RAMP
 
 [Paragon of Honor]
 cost=1W
@@ -14288,7 +14344,7 @@ pt=4/3
 text=Vigilance\nWhenever this attacks or blocks, draw a card, then discard a card.\nCrew 3 (Tap any number of creatures you control with total power 3 or greater: This becomes an artifact creature this turn.)
 rarity=Rare
 color=C
-tags=ADDED NEW
+tags=ADDED ARTIFACTS NEW
 
 [Peat Sump]
 type=Land
@@ -14331,7 +14387,7 @@ pt=3/3
 text=Indomitable (This can’t be blocked by creatures with power 2 or less.)\nWhenever this attacks, put two +1/+1 counters on it.\nCrew 2 (Tap any number of creatures you control with total power 2 or greater: This becomes an artifact creature this turn.)
 rarity=Rare
 color=C
-tags=ADDED NEW PLUSCOUNTER
+tags=ADDED ARTIFACTS NEW PLUSCOUNTER
 
 [Perilous Myr]
 cost=2
@@ -14340,7 +14396,7 @@ pt=1/1
 text=When this dies, it deals 2 damage to any target.\n4, Sacrifice this: Draw a card.
 rarity=Uncommon
 color=C
-tags=MYR
+tags=ARTIFACTS MYR
 
 [Perilous Predicament]
 cost=2B
@@ -14356,7 +14412,7 @@ type=Artifact
 text=5, T, Exile this: Exile all nonland permanents.
 rarity=Common
 color=C
-tags=WIPE
+tags=ARTIFACTS WIPE
 
 [Perish Song]
 cost=W
@@ -14390,6 +14446,7 @@ type=Artifact
 text=T: Mill two cards.\n2, Exile this: Shuffle any number of target cards from your graveyard into your library.
 rarity=Common
 color=C
+tags=ARTIFACTS
 
 [Persistent Petitioners]
 cost=1U
@@ -14483,6 +14540,7 @@ pt=2/3
 text=(H/U can be paid with either U or 2 life.)\nWard 2\nWhenever this attacks, you may cast target sorcery card with mana value less than or equal to this creature’s power from your graveyard without paying its mana cost. If that spell would be put into your graveyard this turn, exile it instead.
 rarity=Rare
 color=C
+tags=ARTIFACTS
 
 [Phyrexian Bauble]
 cost=H
@@ -14490,7 +14548,7 @@ type=Artifact
 text=(H can be paid with either 1 or 2 life.)\nH, T, Sacrifice this: Draw a card. Then you may sacrifice an artifact, creature, or land. If you do, each player gets a poison counter.
 rarity=Rare
 color=C
-tags=CHANGED NEW SACOUTLET
+tags=ARTIFACTS CHANGED NEW SACOUTLET
 
 [Phyrexian Factory]
 type=Land
@@ -14506,7 +14564,7 @@ pt=5/7
 text=Hexproof from abilities
 rarity=Uncommon
 color=C
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Phyrexian Negator]
 cost=1B
@@ -15054,7 +15112,7 @@ pt=4/4
 text=Flying\nYou can't lose the game and your opponent's can't win the game.
 rarity=Common
 color=C
-tags=ANGEL
+tags=ANGEL ARTIFACTS
 
 [Play with Fire]
 cost=R
@@ -15136,6 +15194,7 @@ pt=3/1
 text=(H/W can be paid with either W or 2 life.)\nFirst strike
 rarity=Common
 color=C
+tags=ARTIFACTS
 
 [Porous Aquifer]
 type=Land
@@ -15173,7 +15232,7 @@ type=Artifact
 text=At your upkeep, you may put a fuse counter on this.\nT, Sacrifice this: Destroy each artifact and creature with mana value equal to the number of fuse counters this has.
 rarity=Common
 color=C
-tags=ADDED NEW WIPE
+tags=ADDED ARTIFACTS NEW WIPE
 
 [Power Overwhelming]
 cost=2BBB
@@ -15199,7 +15258,7 @@ pt=1/1
 text=(H can be paid with either 1 or 2 life.)\nVigilance
 rarity=Rare
 color=C
-tags=MYR
+tags=ARTIFACTS MYR
 
 [Prairie Lodge]
 type=Land
@@ -15213,7 +15272,7 @@ type=Land
 text=T: Add C.\n1, T, Sacrifice this: Destroy target land an opponent controls. That player searches their library for a basic-typed land card and puts it into play tapped. Create a tapped Treasure token.
 rarity=Rare
 color=C
-tags=CHANGED NEW UTILITY
+tags=ARTIFACTS CHANGED NEW UTILITY
 
 [Predator Dragon]
 cost=1RRR
@@ -15355,7 +15414,7 @@ type=Artifact
 text=T: Add C.\n1, T: Add one mana of any color.
 rarity=Common
 color=C
-tags=RAMP
+tags=ARTIFACTS RAMP
 
 [Prismite]
 cost=2
@@ -15364,7 +15423,7 @@ pt=3/1
 text=X: Add X mana of any one color. Activate only once each turn.
 rarity=Uncommon
 color=C
-tags=CHANGED NEW RAMP XCOST
+tags=ARTIFACTS CHANGED NEW RAMP XCOST
 
 [Pristine Talisman]
 cost=3
@@ -15372,7 +15431,7 @@ type=Artifact
 text=T: Add C and gain 1 life.
 rarity=Common
 color=C
-tags=RAMP
+tags=ARTIFACTS RAMP
 
 [Procure_Persevere]
 cost=R // 2W
@@ -15380,7 +15439,7 @@ type=Flash Sorcery // Flash Sorcery
 text=Attach target Equipment to target creature. (Control of the Equipment doesn't change.)\n---\nPermanents you control gain indestructible this turn.
 rarity=Rare
 color=HRW
-tags=SPLIT
+tags=ARTIFACTS SPLIT
 
 [Prodigious Hellcrab]
 cost=6U
@@ -15439,7 +15498,7 @@ pt=3/2
 text=Ninjutsu 1U (1U, Return an unblocked attacker you control to hand: Put this card into play from your hand tapped and attacking.)\nWhenever a Rogue you control deals combat damage to a player, create a Treasure token.
 rarity=Uncommon
 color=U
-tags=RAMP
+tags=ARTIFACTS RAMP
 
 [Protean Mauler]
 cost=4GU
@@ -15570,7 +15629,7 @@ type=Sorcery
 text=Target player reveals their hand and discards a flash card of your choice. If a card is discarded this way, create a Treasure token.\nCycling 1 (1, Discard this card: Draw a card.)
 rarity=Rare
 color=B
-tags=CHANGED NEW RAMP
+tags=ARTIFACTS CHANGED NEW RAMP
 
 [Putrefy]
 cost=1BG
@@ -15612,7 +15671,7 @@ type=Artifact
 text=2, T, Sacrifice a creature: Search your library for a creature card that shares a creature type with the sacrificed creature and has mana value equal to 1 plus that creature's mana value. Put that card into play. Can't be activated at flash speed.
 rarity=Common
 color=C
-tags=SACOUTLET
+tags=ARTIFACTS SACOUTLET
 
 [Pyretic Charge]
 cost=4R
@@ -15702,7 +15761,7 @@ type=Artifact
 text=2, T: Untap target permanent.
 rarity=Rare
 color=C
-tags=ADDED CHANGED NEW
+tags=ADDED ARTIFACTS CHANGED NEW
 
 [Questing Druid]
 cost=4GG // G
@@ -15752,7 +15811,7 @@ pt=5/4
 text=Affinity for artifacts (This costs 1 less for each artifact you control.)\nFlying
 rarity=Uncommon
 color=U
-tags=ADDED NEW
+tags=ADDED ARTIFACTS NEW
 
 [Rabblerouse_Rubbleraise]
 cost=R/G // 2RG
@@ -15798,7 +15857,7 @@ type=Sorcery
 text=As an additional cost to cast this, discard a card or sacrifice a permanent.\nChoose one —\n• This deals 2 damage to each artifact creature.\n• This deals 2 damage to each nonartifact creature.
 rarity=Rare
 color=R
-tags=CHANGED NEW SACOUTLET WIPE
+tags=ARTIFACTS CHANGED NEW SACOUTLET WIPE
 
 [Rafiq of the Many]
 cost=1GWU
@@ -15848,7 +15907,7 @@ type=Enchantment
 text=When this enters, create two Treasure tokens.\nThe first time each turn you cast a spell that mana from a Treasure was spent to cast, discover X, where X is that spell’s mana value. (Exile cards from the top of your library until you exile a nonland card with mana value X or less. Cast it without paying its mana cost or put it into your hand. Put the rest on the bottom in a random order.)
 rarity=Uncommon
 color=R
-tags=ADDED NEW RAMP
+tags=ADDED ARTIFACTS NEW RAMP
 
 [Raise the Standard]
 cost=1W
@@ -16069,6 +16128,7 @@ type=Artifact - Equipment
 text=Whenever equipped creature attacks, it gains deathtouch this turn.\nWhenever equipped creature attacks alone, defending player loses 2 life and you gain 2 life.\nEquip 2 (2: Attach to target creature you control. Can't be activated at flash speed.)
 rarity=Common
 color=B
+tags=ARTIFACTS
 
 [Reaping the Graves]
 cost=BB
@@ -16186,7 +16246,7 @@ type=Enchantment
 text=Sacrifice three artifacts, Return this to its owner’s hand: Search your library for an artifact card and put it into play. Can’t be activated at flash speed.
 rarity=Rare
 color=U
-tags=ADDED NEW SACOUTLET
+tags=ADDED ARTIFACTS NEW SACOUTLET
 
 [Redress Fate]
 cost=6WW
@@ -16194,7 +16254,7 @@ type=Sorcery
 text=Return all artifact and enchantment cards from your graveyard to play.\nMiracle 3W (You may cast this for its miracle cost when you draw it if it’s the first card you drew this turn.)
 rarity=Common
 color=W
-tags=ADDED NEW REANIMATE
+tags=ADDED ARTIFACTS NEW REANIMATE
 
 [Reef Terror]
 cost=2GU
@@ -16211,6 +16271,7 @@ type=Artifact
 text=T, Sacrifice this: Search your library for a card with the same name as target spell, reveal it, and put it into your hand.\n5, T, Sacrifice this: Create a token that’s a copy of target permanent.
 rarity=Rare
 color=C
+tags=ARTIFACTS
 
 [Refreshing Breeze]
 cost=WU
@@ -16225,7 +16286,7 @@ type=Sorcery
 text=Return target artifact card from your graveyard to play.\nFlashback 6W (You may cast this from your graveyard for its flashback cost. Then exile it.)
 rarity=Uncommon
 color=W
-tags=REANIMATE
+tags=ARTIFACTS REANIMATE
 
 [Regal Comfort]
 cost=W
@@ -16233,7 +16294,7 @@ type=Sorcery
 text=Draw a card.\nCreate a food token. If you control a Cat, create two food tokens instead.
 rarity=Rare
 color=W
-tags=CAT CHANGED NEW
+tags=ARTIFACTS CAT CHANGED NEW
 
 [Regents Court]
 type=Land
@@ -16278,7 +16339,7 @@ type=Sorcery // Sorcery
 text=Target player draws four cards, then discards two cards.\n---\nAftermath (Cast this spell only from your graveyard. Then exile it.)\nCreate a Treasure token.
 rarity=Rare
 color=HUR
-tags=CHANGED NEW RAMP SPLIT
+tags=ARTIFACTS CHANGED NEW RAMP SPLIT
 
 [Renegade Tactics]
 cost=R
@@ -16316,7 +16377,7 @@ type=Sorcery
 text=Choose one —\n• Destroy target nonartifact creature.\n• Return target artifact creature card with mana value 3 or less from your graveyard to play.
 rarity=Uncommon
 color=B
-tags=ADDED NEW
+tags=ADDED ARTIFACTS NEW
 
 [Resolute Archangel]
 cost=4WWW
@@ -16358,6 +16419,7 @@ type=Flash Sorcery
 text=Return all artifacts you control to their owner’s hand.
 rarity=Common
 color=U
+tags=ARTIFACTS
 
 [Retraction Helix]
 cost=U
@@ -16418,7 +16480,7 @@ type=Land
 text=This enters tapped.\nWhen this enters, you may pay RR. When you do, if this is in play, discard your hand, then draw that many cards and create two Treasure tokens.\nT: Add R.
 rarity=Rare
 color=R
-tags=CHANGED NEW RAMP UTILITY
+tags=ARTIFACTS CHANGED NEW RAMP UTILITY
 
 [Riddle Gate Gargoyle]
 cost=WU
@@ -16427,7 +16489,7 @@ pt=2/2
 text=Flying\nWhen this enters, you get EEE (three energy counters).\nWhenever you attack, you may pay EE. When you do, target creature you control gains lifelink this turn.
 rarity=Common
 color=MWU
-tags=ADDED ENERGY NEW
+tags=ADDED ARTIFACTS ENERGY NEW
 
 [Riddlespeaker]
 cost=2UU
@@ -16476,7 +16538,7 @@ type=Artifact
 text=T, Sacrifice this: Choose up to one card in exile. Its owner shuffles it into their library. Draw a card unless you chose a card owned by an opponent.
 rarity=Rare
 color=C
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Rigging Runner]
 cost=R
@@ -16509,7 +16571,7 @@ type=Artifact - Equipment
 text=Whenever equipped creature attacks and isn’t blocked, choose one —\n• Draw a card.\n• Search your library for a land card, reveal it, and put it into your hand.\nEquip 2
 rarity=Rare
 color=C
-tags=TRON
+tags=ARTIFACTS TRON
 
 [Rise and Shine]
 cost=1U
@@ -16517,7 +16579,7 @@ type=Sorcery
 text=Target noncreature artifact you control becomes a 0/0 artifact creature. Put four +1/+1 counters on each artifact that became a creature this way.\nOverload 4UU (You may cast this for its overload cost. If you do, change its text by replacing all instances of "target" with "each".)
 rarity=Common
 color=U
-tags=PLUSCOUNTER
+tags=ARTIFACTS PLUSCOUNTER
 
 [Rise to Glory]
 cost=2WB
@@ -16542,7 +16604,7 @@ type=Enchantment - Saga
 text=(As this enters and after your draw step, add a lore counter. Sacrifice after III.)\n---\nCreate a tapped Powerstone token. (It’s an artifact with “T: Add C. This mana can’t be spent to cast a nonartifact spell.”)\n---\nFor each artifact you control, exile the top card of your library. You may play cards exiled this way this turn.
 rarity=Rare
 color=R
-tags=ADDED NEW RAMP
+tags=ADDED ARTIFACTS NEW RAMP
 
 [Ritual Site]
 type=Land // Flash Sorcery
@@ -16600,6 +16662,7 @@ type=Land
 text=T: Add C.\n2, T, Sacrifice this: Draw a card if you control an artifact. Draw a card if you control an enchantment.
 rarity=Common
 color=C
+tags=ARTIFACTS
 
 [Roast]
 cost=1R
@@ -16680,7 +16743,7 @@ type=Sorcery
 text=This spell can’t be countered.\nDestroy target artifact or enchantment.\nInvestigate. (Create a Clue enchantment token with “2, Sacrifice this: Scan, then draw a card.”)
 rarity=Rare
 color=G
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Root Snare]
 cost=1G
@@ -16782,7 +16845,7 @@ pt=0/0
 text=This enters with X +1/+1 counters.\nRemove one or more +1/+1 counters from this: This deals 1 damage to any target for each counter removed this way. Can’t be activated at flash speed.\n4: Put a +1/+1 counter on this.
 rarity=Rare
 color=C
-tags=PLUSCOUNTER XCOST
+tags=ARTIFACTS PLUSCOUNTER XCOST
 
 [Roving Sandwurm]
 cost=GG
@@ -17005,7 +17068,7 @@ type=Artifact
 text=T, Sacrifice this: Target creature gets +3/+3 this turn.\n2G, T: Look at the top five cards of your library. You may reveal a creature or land card from among them and put it into your hand. Put the rest on the bottom of your library in a random order. Can’t be activated at flash speed.
 rarity=Rare
 color=G
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Sail into the West]
 cost=1GU
@@ -17030,7 +17093,7 @@ pt=1/4
 text=Whenever this enters or deals combat damage to an opponent, choose one -\n• Create a Treasure token.\n• Draw a card, then discard a card.
 rarity=Uncommon
 color=U
-tags=RAMP
+tags=ARTIFACTS RAMP
 
 [Sakura-Tribe Scout]
 cost=G
@@ -17086,7 +17149,7 @@ pt=2/1
 text=(H/U can be paid with either U or 2 life.)\nFlying\nWhen this dies, you may pay 1H/U. If you do, draw two cards.
 rarity=Rare
 color=C
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Salvage Slasher]
 cost=B
@@ -17095,7 +17158,7 @@ pt=1/2
 text=This gets +1/+0 for each artifact card in your graveyard.\nDash 1B (You may cast this for its dash cost. If you do, it gains haste, and it’s returned from play to its owner’s hand at the next end step.)
 rarity=Uncommon
 color=B
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Salvage Titan]
 cost=4BB
@@ -17104,7 +17167,7 @@ pt=6/4
 text=You may sacrifice three artifacts rather than pay this spell’s mana cost.\nExile three artifact cards from your graveyard: Return this from your graveyard to your hand.
 rarity=Common
 color=B
-tags=SACOUTLET
+tags=ARTIFACTS SACOUTLET
 
 [Samrish Crackshot]
 cost=1W
@@ -17169,7 +17232,7 @@ type=Artifact
 text=This doesn’t untap during your untap step.\nWhen this enters, you may shuffle your graveyard into your library.\nT: Add CC.\n4: Untap this.
 rarity=Rare
 color=C
-tags=ADDED NEW RAMP
+tags=ADDED ARTIFACTS NEW RAMP
 
 [Sandstone Sentinel]
 cost=4
@@ -17178,6 +17241,7 @@ pt=4/4
 text=As long as this is in your graveyard, if you would draw a card while your library has no cards in it, return this to play instead. If you do, shuffle your graveyard into your library, then draw four cards.
 rarity=Rare
 color=C
+tags=ARTIFACTS
 
 [Sandstorm Squall]
 cost=7R
@@ -17371,6 +17435,7 @@ type=Artifact
 text=When this enters, draw a card.\n4, T, Tap an untapped creature you control: This deals 2 damage to any target.
 rarity=Rare
 color=C
+tags=ARTIFACTS
 
 [Scoundrels Wager]
 cost=2UR
@@ -17378,7 +17443,7 @@ type=Flash Sorcery
 text=Look at the top four cards of your library and choose one of them. Your opponents vote to choose either fold or call. If fold is chosen, put each card that wasn’t chosen into your hand and create a Treasure token. If call is chosen, exile the chosen card. You may cast it without paying its mana cost. Put the remaining cards into your graveyard.
 rarity=Rare
 color=MUR
-tags=ADDED NEW RAMP
+tags=ADDED ARTIFACTS NEW RAMP
 
 [Scrap Mastery]
 cost=3RR
@@ -17386,6 +17451,7 @@ type=Sorcery
 text=Each player exiles all artifact cards from their graveyard, then sacrifices all artifacts they control, then puts all cards they exiled this way into play.
 rarity=Common
 color=R
+tags=ARTIFACTS
 
 [Scrape By]
 cost=G
@@ -17393,7 +17459,7 @@ type=Flash Sorcery
 text=Regenerate target creature. (The next time it would be destroyed this turn, it isn’t. Instead tap it.)\nInvestigate (Create a colorless Clue enchantment token with “2, Sacrifice this: Scan, then draw a card.”)
 rarity=Rare
 color=G
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Scrappy Calf]
 cost=W
@@ -17411,7 +17477,7 @@ pt=0/2
 text=Metalcraft — This costs 1 less if you control three or more artifacts.\nHaste\nWhenever this attacks, you get E (an energy counter).\nPay E: This gets +1/+0 this turn.
 rarity=Rare
 color=C
-tags=CHANGED NEW MYR ENERGY
+tags=ARTIFACTS CHANGED ENERGY MYR NEW
 
 [Scrappy Punk]
 cost=G
@@ -17689,7 +17755,7 @@ type=Sorcery
 text=As an additional cost to cast this, discard a card.\nDraw two cards and create a Treasure token. (It's an artifact with "T, Sacrifice this: Add one mana of any color.")
 rarity=Common
 color=R
-tags=RAMP
+tags=ARTIFACTS RAMP
 
 [Selesnya Eulogist]
 cost=2G
@@ -17713,7 +17779,7 @@ pt=4/4
 text=When this enters, you may search your library for an Assembly-Worker card, reveal it, and put it into your hand.\n1, T: Another target Assembly-Worker gets +1/+1 this turn.
 rarity=Uncommon
 color=C
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Sen Fist of the Five Suns]
 cost=4
@@ -17722,7 +17788,7 @@ pt=1/3
 text=Other Myr you control get +1/+1.\n2/W2/U2/B2/R2/G: Search your library for a Myr card and put it into play, then create a 1/1 colorless Myr artifact creature token.
 rarity=Rare
 color=C
-tags=MYR 2BRID
+tags=2BRID ARTIFACTS MYR
 
 [Senate Courthouse]
 type=Land
@@ -17746,6 +17812,7 @@ pt=1/1
 text=Spirited (When this enters, you may activate one of its activated abilities without paying its cost.)\nGolems you control have vigilance.\n5W: Create a 3/3 colorless Golem artifact creature token.
 rarity=Uncommon
 color=W
+tags=ARTIFACTS
 
 [Sentinel Totem]
 cost=1
@@ -17753,7 +17820,7 @@ type=Artifact
 text=When this enters, scan. (Look at the top two cards of your library and exile one of them.)\nT, Exile this: Exile all cards from all graveyards.
 rarity=Uncommon
 color=C
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Sentinels Eyes]
 cost=W
@@ -17795,6 +17862,7 @@ pt=1/1
 text=Deathtouch\n---\nDestroy target creature that was dealt damage this turn. Create a Treasure token.
 rarity=Rare
 color=B
+tags=ARTIFACTS
 
 [Servo Exhibition]
 cost=1W
@@ -17802,6 +17870,7 @@ type=Sorcery
 text=Create two 1/1 colorless Servo artifact creature tokens.
 rarity=Common
 color=W
+tags=ARTIFACTS
 
 [Setessan Oathsworn]
 cost=1G
@@ -17891,7 +17960,7 @@ pt=5/5
 text=Flying\nWhen this enters, create a token that’s a copy of a nonlegendary artifact card in your graveyard or a nonlegendary artifact you control.
 rarity=Uncommon
 color=MWUB
-tags=REANIMATE
+tags=ARTIFACTS REANIMATE
 
 [Shattering Blow]
 cost=R/W
@@ -17932,7 +18001,7 @@ pt=2/2
 text=You may cast artifact spells at flash speed.\nWhenever you cast an artifact spell, you get E (an energy counter).
 rarity=Uncommon
 color=C
-tags=CHANGED NEW ENERGY MYR
+tags=ARTIFACTS CHANGED ENERGY MYR NEW
 
 [Shimmering Strip]
 type=Land
@@ -17948,7 +18017,7 @@ pt=2/2
 text=Prowess\nWhen this enters, return target noncreature artifact or sorcery card from your graveyard to your hand.
 rarity=Uncommon
 color=U
-tags=CHANGED MERFOLK NEW
+tags=ARTIFACTS CHANGED MERFOLK NEW
 
 [Shoal Serpent]
 cost=2U
@@ -18007,7 +18076,7 @@ type=Sorcery
 text=Arm target creature you control. Then that creature fights up to one target creature you don’t control. (To arm a creature, create a colorless Equipment artifact token attached to it with equip 2 and “Equipped creature gets +1/+1.”)\nFlashback 4GG
 rarity=Uncommon
 color=G
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Shriekgeist]
 cost=U
@@ -18024,7 +18093,7 @@ type=Artifact
 text=This enters with three charge counters.\nT, Remove a charge counter from this: Target player mills two cards.
 rarity=Common
 color=C
-tags=ADDED NEW
+tags=ADDED ARTIFACTS NEW
 
 [Shrieking Affliction]
 cost=B
@@ -18164,7 +18233,7 @@ type=Artifact
 text=Hexproof\nThis enters tapped.\nT: Add two mana of any one color.
 rarity=Rare
 color=C
-tags=ADDED NEW RAMP
+tags=ADDED ARTIFACTS NEW RAMP
 
 [Sign in Blood]
 cost=BB
@@ -18198,7 +18267,7 @@ pt=1/1
 text=Metalcraft — This costs 1 less if you control three or more artifacts.\nMyr you control have “T: Add U.”
 rarity=Uncommon
 color=C
-tags=RAMP MYR
+tags=ARTIFACTS MYR RAMP
 
 [Silver Plume Griffon]
 cost=1WU
@@ -18433,7 +18502,7 @@ type=Artifact
 text=This enters tapped.\nIndestructible\nWhen this enters, sacrifice a land.\nT: Add UU.
 rarity=Uncommon
 color=U
-tags=CHANGED NEW RAMP
+tags=ARTIFACTS CHANGED NEW RAMP
 
 [Skyshroud Claim]
 cost=3G
@@ -18493,7 +18562,7 @@ pt=2/2
 text=Whenever this enters, deals combat damage to a player, or transforms into Sleuthing Woodsman, investigate.\nDaybound (If a player casts no spells during their own turn, it becomes night next turn.)\n---\nWhenever you sacrifice a Clue, this fights up to one other target creature.\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)
 rarity=Rare
 color=G
-tags=CHANGED NEW WEREWOLF
+tags=ARTIFACTS CHANGED NEW WEREWOLF
 layout=double-faced
 back=Gleeful Predator
 
@@ -18565,7 +18634,7 @@ pt=3/4
 text=T, Sacrifice an artifact: Add an amount of R equal to one plus the sacrificed artifact’s mana value.
 rarity=Uncommon
 color=R
-tags=GOBLIN RAMP SACOUTLET
+tags=ARTIFACTS GOBLIN RAMP SACOUTLET
 
 [Sludge Crawler]
 cost=B
@@ -18604,7 +18673,7 @@ type=Sorcery
 text=(H/R can be paid with either R or 2 life.)\nCreate a Treasure token. (It’s an artifact with “T, Sacrifice this: Add one mana of any color.”)
 rarity=Rare
 color=C
-tags=ADDED NEW RAMP
+tags=ADDED ARTIFACTS NEW RAMP
 
 [Smite the Insolent]
 cost=W
@@ -18628,6 +18697,7 @@ type=Artifact
 text=This enters tapped.\nT: Put a soot counter on this.\nAt each players upkeep, that player sacrifices a permanent for each soot counter this has.
 rarity=Uncommon
 color=C
+tags=ARTIFACTS
 
 [Smokey Badland]
 type=Land
@@ -18690,7 +18760,7 @@ type=Artifact
 text=Suspend 3-1 (Rather than cast this from your hand, pay 1 and exile it with three time counters. At your upkeep, remove a time counter. When the last is removed, cast it without paying its mana cost.)\nT: Add CC.
 rarity=Common
 color=C
-tags=RAMP
+tags=ARTIFACTS RAMP
 
 [Solar Charm]
 cost=WW
@@ -18698,7 +18768,7 @@ type=Flash Sorcery - Charm
 text=Choose one —\n• Create a Treasure token.\n• Regenerate each creature you control.\n• This turn, you can’t lose the game and your opponents can’t win the game. At the next end step, your life total becomes 4.
 rarity=Rare
 color=W
-tags=CHANGED NEW RAMP
+tags=ARTIFACTS CHANGED NEW RAMP
 
 [Solemn Offering]
 cost=2W
@@ -18832,14 +18902,14 @@ pt=3/3
 text=Vanishing 1 (This enters with a time counter. At your upkeep, remove a time counter from it. When the last is removed, sacrifice it.)\nWhenever another creature you control enters, put a time counter on this.
 rarity=Uncommon
 color=C
-tags=ADDED NEW
+tags=ADDED ARTIFACTS NEW
 
 [Sovereign Estate]
 type=Artifact Land
 text=This enters tapped.\nT: Add W.\nT, Sacrifice this: Add CC.\nWhen this is put into a graveyard from play, search your library for a Plains card and exile it. At the next end step, put it into your hand.
 rarity=Rare
 color=W
-tags=CHANGED NEW RAMP UTILITY
+tags=ARTIFACTS CHANGED NEW RAMP UTILITY
 
 [Sower of Temptation]
 cost=2UU
@@ -19154,7 +19224,7 @@ pt=1/1
 text=Flying\nWhen this enters, create a Map token. (It’s an artifact with “1, T, Sacrifice this: Target creature you control explores. Can’t be activated at flash speed.”)
 rarity=Common
 color=U
-tags=PLUSCOUNTER
+tags=ARTIFACTS PLUSCOUNTER
 
 [Squadron Hawk]
 cost=1W
@@ -19338,7 +19408,7 @@ pt=2/2
 text=When this enters, choose one —\n• Attach any number of Equipment you control to another target creature.\n• Arm another target creature. (Create an Equipment token attached to it with equip 2 and “Equipped creature gets +1/+1.”)
 rarity=Rare
 color=W
-tags=CHANGED NEW DWARF
+tags=ARTIFACTS CHANGED DWARF NEW
 
 [Steelslag Catalyst]
 cost=2
@@ -19346,7 +19416,7 @@ type=Artifact
 text=When this enters, draw a card.\n1, T: Add R.\n4, T, Sacrifice this: Add RR.
 rarity=Rare
 color=R
-tags=CHANGED NEW RAMP
+tags=ARTIFACTS CHANGED NEW RAMP
 
 [Stellar Resonance]
 cost=U
@@ -19501,6 +19571,7 @@ pt=2/2
 text=Equipped creatures you control get +1/+1.\nWhenever an equipped creature you control dies, draw a card.
 rarity=Common
 color=W
+tags=ARTIFACTS
 
 [Stone Rain]
 cost=2R
@@ -19619,7 +19690,7 @@ type=Flash Sorcery
 text=Kicker 2 (You may pay an additional 2 as you cast this spell.)\nDestroy target land. If this wasn’t kicked, its controller creates two Treasure tokens.
 rarity=Rare
 color=R
-tags=CHANGED NEW RAMP
+tags=ARTIFACTS CHANGED NEW RAMP
 
 [Stroke of Midnight]
 cost=2B
@@ -19681,7 +19752,7 @@ type=Artifact Land
 text=This enters tapped.\nT: Add U.\nT, Sacrifice this: Add CC.\nWhen this is put into a graveyard from play, search your library for an Island card and exile it. At the next end step, put it into your hand.
 rarity=Rare
 color=U
-tags=CHANGED NEW RAMP UTILITY
+tags=ARTIFACTS CHANGED NEW RAMP UTILITY
 
 [Subtown Enforcer]
 cost=1R
@@ -19690,7 +19761,7 @@ pt=1/1
 text=Haste\nWhen this enters, arm it. (Create a colorless Equipment artifact token attached to it with equip 2 and “Equipped creature gets +1/+1.”)
 rarity=Rare
 color=R
-tags=ADDED NEW WEEB
+tags=ADDED ARTIFACTS NEW WEEB
 
 [Subvert]
 cost=1H/B
@@ -19803,7 +19874,7 @@ type=Artifact
 text=This enters tapped.\nT: You may cast a creature spell from your hand with mana value 3 or less without paying its mana cost.\nCycling 2 (2, Discard this: Draw a card.)
 rarity=Rare
 color=C
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Sun-Blessed Veteran]
 cost=1W
@@ -19828,6 +19899,7 @@ type=Artifact
 text=1, T: End the turn. Activate only during your turn. (Exile all spells and abilities from the stack. Discard down to your maximum hand size. Damage wears off, and "this turn" effects end.)
 rarity=Common
 color=C
+tags=ARTIFACTS
 
 [Sunny Meadow]
 type=Land
@@ -19906,7 +19978,7 @@ type=Artifact
 text=This doesn’t untap during your untap step.\nG, T, Discard a creature card: Search your library for a creature card, reveal it, and put it into your hand.\nWhenever one or more creatures you control enter, untap this.
 rarity=Rare
 color=C
-tags=ADDED NEW
+tags=ADDED ARTIFACTS NEW
 
 [Swamp1]
 type=Basic Land - Swamp
@@ -20382,7 +20454,7 @@ type=Artifact - Equipment
 text=Equipped creature gets +2/+2.\nWhenever equipped creature deals combat damage to a player, reveal the top ten cards of your library. You may sacrifice equipped creature, put a revealed creature card with mana value less than the damage dealt this way into play tapped, then attach this to it. Put the remaining revealed cards on the bottom of your library in a random order.\nEquip 3
 rarity=Rare
 color=G
-tags=ADDED NEW SACOUTLET
+tags=ADDED ARTIFACTS NEW SACOUTLET
 
 [Sycophants Graft]
 cost=3H
@@ -20390,7 +20462,7 @@ type=Artifact - Equipment
 text=(H can be paid with either B or 2 life.)\nEquipped creature gets +3/+0.\nWhenever this becomes unattached from a permanent, its controller sacrifices it. Then if this is in play, draw a card.\nEquip H
 rarity=Rare
 color=C
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Sylvan Anthem]
 cost=GG
@@ -20431,7 +20503,7 @@ pt=1/2
 text=T: Untap target permanent.\nT: Untap two target artifacts.
 rarity=Rare
 color=G
-tags=CHANGED NEW RAMP
+tags=ARTIFACTS CHANGED NEW RAMP
 
 [Synaptic Integration]
 cost=3GG
@@ -20464,14 +20536,14 @@ pt=4/4
 text=Extort (Whenever you cast a spell, you may pay W/B. If you do, each opponent loses 1 life and you gain 1 life.)\nAt each end step, if you gained 3 or more life this turn, investigate. (Create a Clue enchantment token with “2, Sacrifice this: Scan, then draw a card.”)
 rarity=Uncommon
 color=HWB
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Syndicate Treasury]
 type=Land
 text=This enters tapped.\n1, T: Add WB.\n1WB, T, Exile a creature card from your graveyard: Choose two -\n• Create a Treasure token.\n• Create a 1/1 white Spirit token with flying.\n• Each opponent loses 1 life. Gain 1 life.
 rarity=Rare
 color=MWB
-tags=RAMP UTILITY SPIRIT
+tags=ARTIFACTS RAMP SPIRIT UTILITY
 
 [Synethvalia]
 cost=U
@@ -20543,7 +20615,7 @@ type=Artifact
 text=Vanishing 4 (This enters with four time counters. At your upkeep, remove a time counter from it. When the last is removed, sacrifice it.)\nAt each player’s upkeep, that player taps an untapped artifact, creature, or land they control for each time counter on this.
 rarity=Uncommon
 color=C
-tags=ADDED NEW
+tags=ADDED ARTIFACTS NEW
 
 [Tangled Colony]
 cost=1B
@@ -20567,7 +20639,7 @@ type=Artifact
 text=When this enters, draw a card.\n1, T: Add G.\n4, T, Sacrifice this: Add GG.
 rarity=Rare
 color=G
-tags=CHANGED NEW RAMP
+tags=ARTIFACTS CHANGED NEW RAMP
 
 [Tapping at the Window]
 cost=G
@@ -20683,6 +20755,7 @@ type=Artifact
 text=T: Each player draws a card.
 rarity=Common
 color=C
+tags=ARTIFACTS
 
 [Temporal Contortion]
 cost=5U
@@ -20704,7 +20777,7 @@ type=Sorcery
 text=Lose X life and create X tapped Powerstone tokens. Then all creatures get -1/-1 this turn for each artifact you control. (The tokens are artifacts with “T: Add C. This mana can’t be spent to cast a nonartifact spell.”)
 rarity=Common
 color=B
-tags=RAMP WIPE XCOST
+tags=ARTIFACTS RAMP WIPE XCOST
 
 [Terminal Agony]
 cost=BR
@@ -20767,7 +20840,7 @@ pt=2/2
 text=Whenever another nontoken creature dies, exile it and choose one —\n• At the next end step, return that card to its owner’s hand.\n• Create a Treasure token and a 1/1 white Spirit token with flying.\nSacrifice two Spirits: You may exile this. If you do, return this to play under your control at the next end step.
 rarity=Rare
 color=HWB
-tags=CHANGED NEW RAMP SPIRIT
+tags=ARTIFACTS CHANGED NEW RAMP SPIRIT
 
 [Thalia Elite Cathar]
 cost=1W
@@ -20785,6 +20858,7 @@ pt=2/1
 text=(H/B can be paid with either B or 2 life.)\nLifelink, menace\nH/B, Sacrifice this: Regenerate target artifact or creature. (The next time it would be destroyed this turn, it isn't. Instead tap it, remove all damage from it, and remove it from combat.)
 rarity=Rare
 color=C
+tags=ARTIFACTS
 
 [Thassas Rebuff]
 cost=1U
@@ -20814,6 +20888,7 @@ type=Enchantment - Saga
 text=(As this enters and after your draw step, add a lore counter. Sacrifice after III.)\n---\nSearch your library for a Plains card, reveal it, and put it into your hand.\n---\nCreate a 0/4 colorless Wall artifact creature token with defender.\n---\nGain 2 life.
 rarity=Uncommon
 color=W
+tags=ARTIFACTS
 
 [The Creation of Avacyn]
 cost=1BB
@@ -20829,7 +20904,7 @@ type=Legendary Artifact Enchantment
 text=This costs 3 less  if your deck contained at least 120 cards at the start of the game.\nT, Exile this: Put a card from your sideboard that isn’t named The Grail into your hand. Can’t be activated at flash speed.\nAt your upkeep, if you own three exiled cards named The Grail, you win the game.
 rarity=Rare
 color=C
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [The Iron Throne]
 type=Legendary Land
@@ -20846,7 +20921,7 @@ pt=13/13
 text=This gets -X/-X, where X is your life total.\n2B, Pay 2 life: Draw a card.\nCrew 2
 rarity=Common
 color=B
-tags=ADDED NEW
+tags=ADDED ARTIFACTS NEW
 
 [The Morkrut Light]
 cost=1WW
@@ -20855,7 +20930,7 @@ pt=2/1
 text=Flying\nNoncreature spells your opponents cast cost 1 more. Any opponent may have you investigate to ignore this effect this turn. (To investigate, create a colorless Clue enchantment token with “2, Sacrifice this: Scan, then draw a card.”)\nWhenever you sacrifice a Clue, counter target spell unless its controller pays 1.
 rarity=Rare
 color=W
-tags=ADDED COUNTERSPELL NEW SPIRIT
+tags=ADDED ARTIFACTS COUNTERSPELL NEW SPIRIT
 
 [The Rack]
 cost=1
@@ -20863,7 +20938,7 @@ type=Artifact
 text=This enters tapped.\nT: This deals X damage to target opponent, where X is 3 minus the number of cards in their hand.
 rarity=Uncommon
 color=C
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [The Road Ahead]
 cost=1G
@@ -20926,6 +21001,7 @@ type=Flash Sorcery
 text=Draw three cards. Then discard two cards unless you discard an artifact card.
 rarity=Common
 color=U
+tags=ARTIFACTS
 
 [Thirst for Meaning]
 cost=2U
@@ -20989,7 +21065,7 @@ type=Artifact
 text=Ward 2 (Whenever this becomes the target of a spell or ability an opponent controls, counter it unless that player pays 2.)\nYou have no maximum hand size.\nT: Add C.
 rarity=Uncommon
 color=C
-tags=CHANGED NEW RAMP
+tags=ARTIFACTS CHANGED NEW RAMP
 
 [Thoughtflare]
 cost=4UR
@@ -21177,7 +21253,7 @@ pt=12/12
 text=Trample\nWhen this enters, if it escaped, skip your next turn. Otherwise, put ten -1/-1 counters on this.\nEscape—2, Exile ten other cards from your graveyard. (You may cast this from your graveyard for its escape cost.)
 rarity=Rare
 color=C
-tags=CHANGED NEW MINUSCOUNTER
+tags=ARTIFACTS CHANGED MINUSCOUNTER NEW
 
 [Timeless Witness]
 cost=2GG
@@ -21228,6 +21304,7 @@ pt=1/1
 text=Flying\nWhen this enters, scan. (Look at the top two cards of your library and exile one of them.)\nWhen this dies, draw a card.
 rarity=Rare
 color=U
+tags=ARTIFACTS
 
 [Tiny House]
 type=Land
@@ -21272,7 +21349,7 @@ pt=2/1
 text=Lifelink\nExtort (Whenever you cast a spell, you may pay W/B. If you do, each opponent loses 1 life and you gain 1 life.)\nWhenever you extort, create a Blood token. (It’s an artifact with “1, T, Discard a card, Sacrifice this: Draw a card.”)
 rarity=Uncommon
 color=MWB
-tags=VAMPIRE
+tags=ARTIFACTS VAMPIRE
 
 [Tithe Taker]
 cost=1W
@@ -21399,6 +21476,7 @@ pt=4/4
 text=Flying
 rarity=Uncommon
 color=MWUB
+tags=ARTIFACTS
 
 [Tower of Fortunes]
 cost=2
@@ -21406,7 +21484,7 @@ type=Artifact
 text=8, T: Draw four cards.
 rarity=Uncommon
 color=C
-tags=ADDED NEW
+tags=ADDED ARTIFACTS NEW
 
 [Tragic Slip]
 cost=B
@@ -21508,7 +21586,7 @@ pt=2/2
 text=When this enters, you may search your library for an artifact card with mana value 6 or greater, reveal it, and put it into your hand.
 rarity=Common
 color=U
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Treasured Find]
 cost=BG
@@ -21516,7 +21594,7 @@ type=Sorcery
 text=Return target card from your graveyard to your hand. Create a Treasure token.\nExile this.
 rarity=Uncommon
 color=MBG
-tags=ADDED NEW RAMP
+tags=ADDED ARTIFACTS NEW RAMP
 
 [Treasury Thrull]
 cost=2WB
@@ -21549,7 +21627,7 @@ pt=1/1
 text=Whenever you discard an artifact or creature card, you may tap another untapped Merfolk you control. When you do, put a +1/+1 counter on that Merfolk and draw a card.
 rarity=Rare
 color=U
-tags=ADDED NEW PLUSCOUNTER ZOMBIE MERFOLK
+tags=ADDED ARTIFACTS MERFOLK NEW PLUSCOUNTER ZOMBIE
 
 [Tribunal Hierarch]
 cost=2WWW
@@ -21576,6 +21654,7 @@ pt=2/2
 text=When this enters, you may search your library for an artifact card with mana value 1 or less, reveal it, and put it into your hand.
 rarity=Common
 color=U
+tags=ARTIFACTS
 
 [Triplicate Spirits]
 cost=4WW
@@ -21753,7 +21832,7 @@ pt=3/1
 text=(H can be paid with either 1 or 2 life.)\nXHH: Return target artifact creature card with mana value X from your graveyard to play with a finality counter. Can’t be activated at flash speed.
 rarity=Rare
 color=C
-tags=CHANGED MYR NEW XCOST
+tags=ARTIFACTS CHANGED MYR NEW XCOST
 
 [Typhoid Rats]
 cost=B
@@ -21845,7 +21924,7 @@ pt=1/3
 text=Changeling (This is every creature type at all times.)\nWhen this enters, investigate.\nWhenever you sacrifice a Clue, create a 2/2 colorless Shapeshifter token with changeling.
 rarity=Rarity
 color=W
-tags=ANGEL CAT CHANGED DRAGON DWARF ELDRAZI ELF FAERIE FUNGUS GOBLIN HYDRA MERFOLK MINOTAUR MYR NEW OOZE PLANT RAT SPIRIT VAMPIRE WEREWOLF ZOMBIE
+tags=ANGEL ARTIFACTS CAT CHANGED DRAGON DWARF ELDRAZI ELF FAERIE FUNGUS GOBLIN HYDRA MERFOLK MINOTAUR MYR NEW OOZE PLANT RAT SPIRIT VAMPIRE WEREWOLF ZOMBIE
 
 [Undead Butler]
 cost=1B
@@ -21919,7 +21998,7 @@ type=Flash Sorcery
 text=As an additional cost to cast this, discard a card.\nDraw two cards and create two colorless Treasure artifact tokens with "T, Sacrifice this: Add one mana of any color."
 rarity=Common
 color=R
-tags=RAMP
+tags=ARTIFACTS RAMP
 
 [Unhallowed Chantry]
 type=Land // Creature - Demon
@@ -22006,7 +22085,7 @@ type=Artifact
 text=T: Add C.\n4, T, Sacrifice this: Destroy target permanent.
 rarity=Uncommon
 color=C
-tags=CHANGED NEW RAMP
+tags=ARTIFACTS CHANGED NEW RAMP
 
 [Unsummon]
 cost=U
@@ -22053,14 +22132,14 @@ pt=2/2
 text=Whenever you cast a Myr spell, create a 1/1 colorless Myr artifact creature token.\nAt your beginning of combat step, untap each Myr you control.\nWUBRG, T: Put three +1/+1 counters on each Myr you control. Activate only during your turn.
 rarity=Common
 color=C
-tags=MYR PLUSCOUNTER
+tags=ARTIFACTS MYR PLUSCOUNTER
 
 [Urzas Factory]
 type=Land
 text=T: Add C.\n7, T: Create a 2/2 colorless Assembly-Worker artifact creature token with “1, T: Another target Assembly-Worker gets +1/+1 this turn.”
 rarity=Uncommon
 color=C
-tags=UTILITY
+tags=ARTIFACTS UTILITY
 
 [Urzas Weather Vane]
 cost=0
@@ -22068,7 +22147,7 @@ type=Artifact
 text=1, T, Sacrifice this: Return target land card from your graveyard to your hand.\n2, Exile this from your graveyard: Return target land you control to its owner’s hand.\nBasic-typed landcycling 1 (1, Discard this: Search your library for a basic-typed land card, reveal it, and put it into your hand.)
 rarity=Rare
 color=C
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Usurp]
 cost=1UUBB
@@ -22158,6 +22237,7 @@ type=Sorcery
 text=Target player loses 2 life and you gain 2 life. Create two Blood tokens. (They’re artifacts with “1, T, Discard a card, Sacrifice this: Draw a card.”)
 rarity=Common
 color=B
+tags=ARTIFACTS
 
 [Vassal Soul]
 cost=1W/UW/U
@@ -22196,7 +22276,7 @@ type=Land // Artifact Creature - Sphinx
 text=When this enters, it doesn't untap during your next untap step.\nT: Add U.\n---\nThis spell can't be countered.\nFlying\nAt your end step, draw a card, then discard a card.\nDiscard a card with mana value X: Counter target spell with mana value X.
 rarity=Rare
 color=U
-tags=UTILITY COUNTERSPELL
+tags=ARTIFACTS COUNTERSPELL UTILITY
 layout=double-faced
 back=Shrewd Sphinx
 
@@ -22249,6 +22329,7 @@ type=Enchantment
 text=Whenever you cast a spell that targets only a single artifact or creature you control, create a token that’s a copy of that artifact or creature.
 rarity=Common
 color=U
+tags=ARTIFACTS
 
 [Veteran Armorer]
 cost=1W
@@ -22301,7 +22382,7 @@ pt=1/1
 text=Haste\nWhenever this attacks, create a Vial token. (It’s an artifact with “1, T, Sacrifice this and an artifact, creature, or land: Draw a card. Can’t be activated at flash speed.”)
 rarity=Rare
 color=R
-tags=ADDED NEW
+tags=ADDED ARTIFACTS NEW
 
 [Viashino Fangtail]
 cost=RRR
@@ -22358,7 +22439,7 @@ type=Artifact
 text=Untap this during each other player’s untap step.\nT: A player of your choice adds C.
 rarity=Common
 color=C
-tags=ADDED NEW RAMP
+tags=ADDED ARTIFACTS NEW RAMP
 
 [Victory Scene]
 type=Land // Sorcery
@@ -22392,7 +22473,7 @@ type=Sorcery
 text=Target opponent exiles the top X cards of their library. For as long as they remain exiled, you may cast spells with mana value X or less from among them without paying their mana costs.\n2, Discard this: Create a Treasure token.
 rarity=Uncommon
 color=MBGU
-tags=CHANGED NEW RAMP XCOST
+tags=ARTIFACTS CHANGED NEW RAMP XCOST
 
 [Vindictive Changeling]
 cost=B
@@ -22419,6 +22500,7 @@ pt=1/1
 text=Spirited (When this enters, you may activate one of its activated abilities without paying its cost.)\n1: Regenerate target Golem.\n5G: Create a 3/3 colorless Golem artifact creature token.
 rarity=Uncommon
 color=G
+tags=ARTIFACTS
 
 [Vito Thorn of the Dusk Rose]
 cost=2B
@@ -22502,7 +22584,7 @@ pt=1/1
 text=When this enters, it deals 1 damage to each opponent. Create a Blood token. (It’s an artifact with “1, T, Discard a card, Sacrifice this: Draw a card.”)
 rarity=Common
 color=R
-tags=VAMPIRE
+tags=ARTIFACTS VAMPIRE
 
 [Volley Veteran]
 cost=3R
@@ -22564,6 +22646,7 @@ pt=3/3
 text=Haste\nWhen this enters, for each creature you control, you may attach an equipment you control to that creature.
 rarity=Rare
 color=R
+tags=ARTIFACTS
 
 [Wade Through]
 cost=XUU
@@ -22571,7 +22654,7 @@ type=Sorcery
 text=Draw X cards, then discard any number of cards. Create a Treasure token for each card discarded this way. (It’s an artifact with “T, Sacrifice this: Add one mana of any color.”)
 rarity=Rare
 color=U
-tags=CHANGED NEW RAMP XCOST
+tags=ARTIFACTS CHANGED NEW RAMP XCOST
 
 [Wail of War]
 cost=2B
@@ -22619,7 +22702,7 @@ type=Artifact
 text=T: Target player mills a card.\n1, T, Exile this: Shuffle up to five target cards from your graveyard into your library.
 rarity=Uncommon
 color=C
-tags=CHANGED NEW
+tags=ARTIFACTS CHANGED NEW
 
 [Wanderwine Hub]
 type=Land
@@ -22658,7 +22741,7 @@ type=Land
 text=When this enters, arm up to one target creature that attacked this turn. (Create an Equipment token attached to it with equip 2 and “Equipped creature gets +1/+1.”)\nT: Add C.
 rarity=Rare
 color=C
-tags=ADDED NEW UTILITY
+tags=ADDED ARTIFACTS NEW UTILITY
 
 [Warpspeed]
 cost=2G
@@ -22692,7 +22775,7 @@ pt=3/3
 text=Pay 1 life, Sacrifice another creature: Create a Treasure token. (It’s an artifact with “T, Sacrifice this: Add one mana of any color.”)
 rarity=Common
 color=B
-tags=ADDED NEW ZOMBIE GOBLIN SACOUTLET
+tags=ADDED ARTIFACTS GOBLIN NEW SACOUTLET ZOMBIE
 
 [Warriors Lesson]
 cost=G
@@ -22715,6 +22798,7 @@ pt=2/2
 text=Vigilance\nWard 1 (Whenever this becomes the target of a spell or ability an opponent controls, counter it unless that player pays 1.)\nWhen this enters, you may discard a creature card. When you do, search your library for an Equipment card, reveal it, and put it into your hand.
 rarity=Rare
 color=W
+tags=ARTIFACTS
 
 [Wash Ashore]
 cost=1U
@@ -22722,6 +22806,7 @@ type=Flash Sorcery
 text=Each player reveals cards from the top of their library until two land cards are revealed, then puts each card revealed this way into their graveyard. If you revealed more cards this way than each other player, return this spell to its owner's hand. Otherwise, create a Treasure token.
 rarity=Rare
 color=U
+tags=ARTIFACTS
 
 [Wastes]
 type=Basic Land - Wastes
@@ -22787,7 +22872,7 @@ pt=2/2
 text=As this enters, choose a number.\nPlayers can't cast spells with mana value equal to the chosen number.\nWhen this enters, create two Treasure tokens.
 rarity=Rare
 color=W
-tags=RAMP
+tags=ARTIFACTS RAMP
 
 [Weather Elemental]
 cost=4
@@ -22970,6 +23055,7 @@ type=Artifact
 text=This enters tapped.\n1, T, Sacrifice this: Add three mana of any one color.
 rarity=Rare
 color=C
+tags=ARTIFACTS
 
 [Wind_Rain]
 cost=4WW // 3R
@@ -23015,6 +23101,7 @@ pt=1/1
 text=Spirited (When this enters, you may activate one of its activated abilities without paying its cost.)\nGolems you control have flying.\n5U: Create a 3/3 colorless Golem artifact creature token.
 rarity=Uncommon
 color=U
+tags=ARTIFACTS
 
 [Wings of Thalmyda]
 cost=2WW
@@ -23079,6 +23166,7 @@ type=Artifact
 text=This enters with three wish counters.\n1, T, Remove a wish counter from this: Search your library for a card and put it into your hand. An opponent gains control of this. Activate only during your turn.
 rarity=Common
 color=B
+tags=ARTIFACTS
 
 [Wishing Well of Whimsy]
 type=Legendary Land
@@ -23102,7 +23190,7 @@ type=Artifact
 text=T, Sacrifice a creature: Create a Food token. If the sacrificed creature’s toughness was 4 or greater, create two Food tokens instead.
 rarity=Common
 color=C
-tags=ADDED NEW SACOUTLET
+tags=ADDED ARTIFACTS NEW SACOUTLET
 
 [Withering Wail]
 cost=1BB
@@ -23237,7 +23325,7 @@ type=Flash Sorcery
 text=Destroy target creature or land.\nCreate a Treasure token.
 rarity=Uncommon
 color=MBR
-tags=RAMP
+tags=ARTIFACTS RAMP
 
 [Wrench Mind]
 cost=BB
@@ -23252,6 +23340,7 @@ type=Artifact
 text=(H/R can be paid with either R or 2 life.)\nT, Discard a card: This deals 1 damage to any target. Can’t be activated at flash speed.\nWhenever this untaps, you may pay 1H/R. When you do, draw a card.
 rarity=Rare
 color=C
+tags=ARTIFACTS
 
 [Writhing Chrysalis]
 cost=2RG
@@ -23397,6 +23486,7 @@ type=Artifact
 text=Sacrifice a land: Gain 2 life.
 rarity=Common
 color=C
+tags=ARTIFACTS
 
 [Zurgo Iron-Willed Khan]
 cost=RWB

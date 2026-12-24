@@ -1423,7 +1423,7 @@ async function meta(args) {
   fs.writeFileSync(CARDS_POOL, poolText(POOL_WHAT.cards, cards));
   const g = (a) => run("git", a, { cwd: ROOT });
   g(["add", "-A", "forge-gui/res/tbld/pool", "tbld-pool"]);
-  g(["commit", "-m", `Tag sweep: tags and search colors of ${names.length} cards\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`]);
+  g(["commit", "-m", `Tag sweep: tags and search colors of ${names.length} cards\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>`]);
   const p = g(["push", "origin", "HEAD"]);
   console.log(p.code === 0 ? "Saved: committed and pushed" : "push failed: " + p.out.slice(-300));
   try {

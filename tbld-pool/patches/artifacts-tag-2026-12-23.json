@@ -1,0 +1,2809 @@
+[
+ {
+  "name": "Adaptability Unit",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Aether Catalyst",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Aether Jewel",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Aetherflux Conduit",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Aetheric Amplifier",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Aetherspec Goggles",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Aetherworks Reactor",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Aetherwrought Bauble",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Alchemists Vial",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "All That Glitters",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Alloy Myr",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Alpha Myr",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Altar of Compleation",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Altar of the Brood",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Ancestral Altar",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Ancient Seal",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Arcbound Bruiser",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Arcbound Hydra",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Arcbound Worker",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Armament Angel",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Artisans Fountain",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Astral Cornucopia",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Atog",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Auriok Edgewright",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Auriok Mettle",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Avacyns Memorial",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Axe of the Rime",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Back in Action",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Basilica Guildmage",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Basilisk Collar",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Battlemages Wand",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Bazaar of Urshad",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Beggars Ace",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Belle the Tinker",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Berserkers Plate",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Bile Charm",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Biomantic Lab",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Birthing Slime",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Bleak Hold",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Blood Fountain",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Bloodshiv",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Bloodshot Desperada",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Bloodtithe Harvester",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Box of Mysteries",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Brainstone",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Brass Hart",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Brass Overseer",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Brass Squire",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Breakbot",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Broken Angel",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Bronze Guardian",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Buried Ruin",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Busy Boughs",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Butchers Due",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Call of the Clocktower",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Campus Renovation",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Candelabra of Tawnos",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Cannibals Supper",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Capricious Idol",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Captains Claws",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Captains Cutlass",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Carapace Forger",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Careening Mine Cart",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Charcoal Diamond",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Cheery Leprechaun",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Chimeric Mass",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Chromatic Bauble",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Chromejunky",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Churned Waves",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Clacking Scarecrow",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Clock of Omens",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Clockwork Portal",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Clubs_Spades",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Cogwork Explorer",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Cogwork Owl",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Confirm Suspicions",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Conrads Command",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Consulate Turret",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Conversion Module",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Copper Myr",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Copper-Gobbler",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Core Zealot",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Coretapper",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Corpus Manipulator",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Crop Watcher",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Crystal Prism",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Curate_Activate",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Curious Inquiry",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Curse of Tithes",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Cyber-Enhanced Tyranno",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Dack Greatest Thief in the Multiverse",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Darksteel Forge",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Darksteel Ingot",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Darksteel Juggernaut",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Darksteel Myr",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Darksteel Reactor",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Darksteel Replica",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Death-Hood Cobra",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Defrag",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Desert Cache",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Disciple of the Vault",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Divining Cards",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Doomsday Automaton",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Dross Gorgon",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Drossclaw",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Dual Wield",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Dwarf Fortress",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Dwarven Alchemist",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Dynamo Relic",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "E-Commerce",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Earthen Bauble",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Easy Score",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Eater of Virtue",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Electrostatic Pummeler",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Emry Lady of the Loch",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Enchanters Bauble",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Enchanters Wand",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Esper Ascendancy",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Exciting Opportunity",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Extravagant Patisserie",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Fertile Ground",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Fire Diamond",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Fist of Suns",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Flash of Steel",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Flayer Husk",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Fleetfeather Sandals",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Frantic Salvage",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Frogmite",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Galvanic Blast",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Gamblers Bauble",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Ghost Ark",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Ghoulcallers Bell",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Gilded Goblet",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Gilded Goose",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Gilded Lotus",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Gillys Command",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Glaze Fiend",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Glint Hawk",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Goblin Charbelcher",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Goblin Monarch",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Goblin Tomb Raider",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Gold Myr",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Goldvein Pick",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Goliath Hammer",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Gonti Night Minister",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Grim Foundry",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Grinning Wastrel",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Guild Globe",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Hall of Tagsin",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Hand_Mouth",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Hard Evidence",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Hardware Recovery",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Heap Doll",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Hedron Archive",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Hexplate Golem",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Homunculus Blade",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Honeypot Spider",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "House Operative Tactics",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Idol of Oblivion",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Imperial Coliseum",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Imperial Footsoldier",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Increasing Innovation",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Industry Charm",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Inquisitive Mermaid",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Iron Myr",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Ironclad Augment",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Isochron Scepter",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Jetsam Trove",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Jin-Gitaxias Progress Tyrant",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Jolted Awake",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Judgement Charm",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Junkshop Assistant",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Karn Solemn Voyager",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Kinsey Heart Wide Open",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Koth Unbroken",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Krark-Clan Stoker",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Kuldotha Rebirth",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Labast Empire Baron",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Lantern of Insight",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Lazav Wearer of Faces",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Leaden Myr",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Lichs Wand",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Lodestone Myr",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Lords Voyage",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Lost in Admiration",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Lucky Egg",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Lucky Tomcat",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Lunar Transformer",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Lux Cannon",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Magnanimous Count",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Magus of Paradox",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Magus of the Helm",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Magus of the Sphere",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Makeshift Munitions",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Mana Cylix",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Mandibular Kite",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Manifold Key",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Marble Diamond",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "March of Progress",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Massacre Totem",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Master Splicer",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Masters Call",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Maul Splicer",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Meaty Hog",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Mecha Vengeant",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Mechashredder",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Melting Timberlands",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Memnite",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Metallic Rebuke",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Meteor Golem",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Midnight Errand",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Millstone",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Mindcrank",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Mine Corp Muscle",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Mizzium Slugger",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Moltensteel Hellkite",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Moriok Scavenger",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Moss Diamond",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Mox Amber",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Mox Bismuth",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Mox Crystal",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Mox Lazotep",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Mox Pyrite",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Mox Tantalite",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Moxen Bounty",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Muster the Legion",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Mycosynth Golem",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Myr Dabblers",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Myr Enforcer",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Myr Galvanizer",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Myr Propagator",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Myr Reprocessors",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Myr Retriever",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Myr Scrapling",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Myr Servitor",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Myr Sire",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Myr Superion",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Myr Winnower",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Mysterious Disappearance",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Nahiri Furious Lithomancer",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Navigators Bauble",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Necrogen Catalyst",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Necropouncer",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Negumas Creativity",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Neosteel Stealth Unit",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Nim Lasher",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "No Witnesses",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Official Bribe",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Omega Myr",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Oracles Wand",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Ornithopter",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Oust from the Vault",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Outpost Treefort",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Overclock",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Palesun Catalyst",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Palladium Myr",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Paradise Mantle",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Patrol Walker",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Penetrator Tank",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Perilous Myr",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Perilous Vault",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Perpetual Timepiece",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Phyrexian Arcanist",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Phyrexian Bauble",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Phyrexian Hulk",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Platinum Angel",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Porcelain Legionnaire",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Powder Keg",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Praetors Crony",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Precarious Mineshaft",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Prismatic Lens",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Prismite",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Pristine Talisman",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Procure_Persevere",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Prosperous Thief",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Purloin",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Pyre of Heroes",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Quest Key",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Qumulox",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Radioactive Decay",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Rain of Riches",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Reapers Talisman",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Recursive Tinkering",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Redress Fate",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Reflective Bauble",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Refurbish",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Regal Comfort",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Render_Dust",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Resistance Is Futile",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Retract",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Rickety Tracks",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Riddle Gate Gargoyle",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Riftsweepers Bauble",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Ring of Wanderings",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Rise and Shine",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Rite of Thawing",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Roadside Reliquary",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Root Out",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Roving Ballista",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Sages Wand",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Sailor of Means",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Salvage Seeker",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Salvage Slasher",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Salvage Titan",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Sandstone Monolith",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Sandstone Sentinel",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Scorpion Turret",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Scoundrels Wager",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Scrap Mastery",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Scrape By",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Scrappy Myr",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Seize the Spoils",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Self-Assembler",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Sen Fist of the Five Suns",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Sensor Splicer",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Sentinel Totem",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Servant of Vraska",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Servo Exhibition",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Sharuum the Hegemon",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Shimmer Myr",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Shipwreck Dowser",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Showmatch",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Shriekhorn",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Sigil of the Circle",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Silver Myr",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Sky Diamond",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Sleuthing Woodsman",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Slobad Iron Goblin",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Smelt Soul",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Smokestack",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Sol Talisman",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Solar Charm",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Soultether Golem",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Sovereign Estate",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Spyglass Siren",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Steelarm Outfitter",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Steelslag Catalyst",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Stone Haven Outfitter",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Strip the Earth",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Submerged Tower",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Subtown Enforcer",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Summoning Stone",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Sundial of the Infinite",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Survival Guide",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Sword of Skinchanging",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Sycophants Graft",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Sylvok Tangleshaper",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Syndicate Heavy",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Syndicate Treasury",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Tangle Wire",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Tanglegrowth Catalyst",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Temple Bell",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Terisiares Devastation",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Teysa Syndicate Usurper",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Thanes Consort",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "The Birth of Meletis",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "The Grail",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "The Last Ride",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "The Morkrut Light",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "The Rack",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Thirst for Knowledge",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Thought Vessel",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Timefeaster",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Tinfeather Familiar",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Tithe Drinker",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Tower Gargoyle",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Tower of Fortunes",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Treasure Mage",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Treasured Find",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Trench Queen Viss",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Trinket Mage",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Twisted Myr",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Uncanny Observer",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Unexpected Windfall",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Unstable Obelisk",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Urtet Remnant of Memnarch",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Urzas Factory",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Urzas Weather Vane",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Vampires Kiss",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Vectis Stele",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Vesuvan Duplimancy",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Vial Courier",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Victory Chimes",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Villainous Wealth",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Vital Splicer",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Voldaren Epicure",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Vulshok Contender",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Wade Through",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Wand of Vertebrae",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Warmongers Cathedral",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Warren Soultrader",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Wary Cliffrover",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Wash Ashore",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Wealthy Prelate",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Wilted Lotus",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Wing Splicer",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Wishclaw Talisman",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Witchs Oven",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Wrecking Ball",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Wretched Chantry",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ },
+ {
+  "name": "Zuran Orb",
+  "add": [
+   "ARTIFACTS"
+  ],
+  "remove": []
+ }
+]
