@@ -1,7 +1,7 @@
 Name:Sporiagoyf
 ManaCost:2 B G
 Types:Creature Lhurgoyf
-PT:0/1
+PT:*/*+1
 S:Mode$ Continuous | CharacteristicDefining$ True | SetPower$ X | SetToughness$ Y | Description$ Fathomless descent — This creature's power is equal to the number of other nonsorcery cards in your graveyard, and its toughness is equal to that number plus one.
 SVar:X:Count$ValidGraveyard Card.YouOwn+!Sorcery+Other
 SVar:Y:SVar$X/Plus.1

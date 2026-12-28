@@ -1,6 +1,7 @@
 Name:Stitch in Time
 ManaCost:U R
 Types:Sorcery
+K:Cycling:2
 A:SP$ FlipCoin | WinSubAbility$ DBAddTurn | SpellDescription$ Flip a coin. If you win the flip, take an extra turn after this one.
 SVar:DBAddTurn:DB$ AddTurn | Defined$ You | NumTurns$ 1
-Oracle:Flip a coin. If you win the flip, take an extra turn after this one.
+Oracle:Flip a coin. If you win the flip, take an extra turn after this one.\nCycling 2 (2, Discard this: Draw a card.)

@@ -1,5 +1,5 @@
 Name:Frontier Rover
-ManaCost:2 G
+ManaCost:1 G G
 Types:Creature Orc Scout Warrior
 PT:2/2
 K:Riot

@@ -1,7 +1,7 @@
 Name:Bronze Guardian
 ManaCost:4 W
 Types:Artifact Creature Golem
-PT:0/5
+PT:*/5
 K:Double Strike
 K:Ward:2
 S:Mode$ Continuous | Affected$ Artifact.YouCtrl+Other | AddKeyword$ Ward:2 | Description$ Other artifacts you control have ward {2}.

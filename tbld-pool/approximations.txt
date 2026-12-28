@@ -11,7 +11,6 @@ Aether Snap | Removes counters from permanents but not from players.
 Defeat | Every opponent discards if you attacked this turn (the text: each opponent that was attacked).
 Voldaren Epicure | Makes Forge's Blood token (1, T, Discard a card, Sacrifice this: Draw a card), as its reminder text says; Brett's Blood token in tokens.xml has no T and can't be activated at flash speed.
 Tocatli Honor Guard | Missing its second ability: creatures don't lose haste (found by "verify": fewer ability lines than paragraphs).
-Augury Raven | Foretell costs U, as its picture says; the card XML says 1U.
 Deep-Sea Kraken | No hexproof, as its picture says; the card XML gives it hexproof.
 Eldrazi Skyspawner | Makes its Spawn token when it enters, as its picture says; the card XML says when you cast it.
 Smugglers Passage | "T: Add 1." adds C (Brett, 2026-12-03).

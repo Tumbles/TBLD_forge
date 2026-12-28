@@ -1057,7 +1057,7 @@ tags=MERFOLK
 cost=3U
 type=Creature - Bird
 pt=3/3
-text=Flying\nWhenever this enters or attacks, scry 2.\nForetell 1U (During your turn, you may pay 2 and exile this card from your hand face down. Cast it on a later turn for its foretell cost.)
+text=Flying\nWhenever this enters or attacks, scry 2.\nForetell U (During your turn, you may pay 2 and exile this card from your hand face down. Cast it on a later turn for its foretell cost.)
 rarity=Uncommon
 color=U
 tags=ADDED NEW
@@ -1122,7 +1122,7 @@ color=G
 [Avacyn Hope of Innistrad]
 cost=1WWW
 type=Legendary Creature - Angel
-pt=3/0
+pt=3/*
 text=Flying, vigilance, hexproof from black\nOther creatures you control have hexproof from black\nThis creature’s toughness is equal to the number of Plains you control.\nAll damage that would be dealt to you is dealt to this instead.
 rarity=Rare
 color=W
@@ -2306,7 +2306,7 @@ tags=CHANGED NEW
 [Bronze Guardian]
 cost=4W
 type=Artifact Creature - Golem
-pt=0/5
+pt=*/5
 text=Double strike\nWard 2 (Whenever this becomes the target of a spell or ability an opponent controls, counter it unless that player pays 2.)\nOther artifacts you control have ward 2.\nThis creature’s power is equal to the number of artifacts you control.
 rarity=Common
 color=W
@@ -7160,7 +7160,7 @@ rarity=Uncommon
 color=HGUR
 
 [Frontier Rover]
-cost=2G
+cost=1GG
 type=Creature - Orc Scout Warrior
 pt=2/2
 text=Riot (This enters with your choice of a +1/+1 counter or haste.)\nWhenever this deals damage to an opponent, search your library for a basic-typed land card and put it into play.
@@ -10835,7 +10835,7 @@ color=R
 [Leyline Whomper]
 cost=2RG
 type=Creature - Elemental
-pt=0/4
+pt=*/4
 text=You don't lose unspent red and green mana as steps and phases end.\nThis creature's power is equal to the amount of red and green mana in your mana pool.\nSacrifice three lands: Regenerate this. (The next time this would be destroyed this turn, remove all damage from it instead.)
 rarity=Rare
 color=MRG
@@ -10892,7 +10892,7 @@ tags=ADDED NEW
 [Ligura Godstream Ancient]
 cost=2UU
 type=Legendary Flash Creature - Dinosaur
-pt=0/5
+pt=*/5
 text=This creature’s power is equal to the number of Islands you control.\nEnrage — Whenever this is dealt damage, search your library for an Island card, reveal it, and put it into your hand.\nUU: Put this on top of its owner’s library.
 rarity=Rare
 color=U
@@ -16883,7 +16883,7 @@ tags=PLUSCOUNTER
 [Rubblehulk]
 cost=3RG
 type=Creature - Elemental
-pt=0/0
+pt=*/*
 text=This creature’s power and toughness are each equal to the number of lands you control.\nBloodrush — 1RG, Discard this: Target attacking creature gets +X/+X this turn, where X is the number of lands you control.\nRG, Exile this from your graveyard: Search your library for a land card and put it into play.
 rarity=Uncommon
 color=MRG
@@ -19186,7 +19186,7 @@ tags=FUNGUS
 [Sporiagoyf]
 cost=2BG
 type=Creature - Lhurgoyf
-pt=0/1
+pt=*/*+1
 text=Fathomless descent — This creature’s power is equal to the number of other nonsorcery cards in your graveyard, and its toughness is equal to that number plus one.\nScavenge 1BG (1BG, Exile this from your graveyard: Put a number of +1/+1 counters equal to this card’s power on target creature. Can’t be activated at flash speed.)
 rarity=Rare
 color=MBG
@@ -19508,7 +19508,7 @@ tags=CHANGED NEW ZOMBIE
 [Stitch in Time]
 cost=UR
 type=Sorcery
-text=Flip a coin. If you win the flip, take an extra turn after this one.
+text=Flip a coin. If you win the flip, take an extra turn after this one.\nCycling 2 (2, Discard this: Draw a card.)
 rarity=Uncommon
 color=MUR
 tags=CHANGED NEW LUCK
@@ -21037,7 +21037,7 @@ color=G
 cost=1W
 type=Creature - Zombie
 pt=2/4
-text=Cycling 1 (1, Discard this: Draw a card.)
+text=Vigilance\nCycling 1 (1, Discard this: Draw a card.)
 rarity=Uncommon
 color=W
 tags=ZOMBIE

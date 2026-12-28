@@ -1,7 +1,7 @@
 Name:Avacyn Hope of Innistrad
 ManaCost:1 W W W
 Types:Legendary Creature Angel
-PT:3/0
+PT:3/*
 K:Flying
 K:Vigilance
 K:Hexproof:Card.Black:black
