@@ -884,23 +884,25 @@ public final class MyrPilotAi {
     }
 
     /**
-     * Brett, 2026-12-16 (every deck): with the Wolf mode of the AI's own Bestial Uprising on the stack, the AI taps every
-     * untapped land for mana first; the spell untaps them, and the mana waits in the pool for the rest of the phase.
+     * Brett, 2026-12-16 (every deck; for any spell or effect that untaps all the AI's lands since 2026-12-28): with such a
+     * spell or ability of the AI's own on top of the stack (the Wolf mode of Bestial Uprising, say), the AI taps every
+     * untapped land for mana first; it untaps them, and the mana waits in the pool for the rest of the phase.
      */
-    public static SpellAbility tapLandsForWolves(final Player ai, final Predicate<SpellAbility> approve) {
+    public static SpellAbility tapLandsBeforeUntapAll(final Player ai, final Predicate<SpellAbility> approve) {
         if (!isAi(ai) || ai.getGame().getStack().isEmpty()) {
             return null;
         }
         final SpellAbilityStackInstance top = ai.getGame().getStack().peek();
         final SpellAbility spell = top == null ? null : top.getSpellAbility();
-        if (spell == null || !ai.equals(top.getActivatingPlayer()) || !named(spell.getHostCard(), BESTIAL_UPRISING) || !spell.isSpell()) {
+        if (spell == null || !ai.equals(top.getActivatingPlayer())) {
             return null;
         }
-        boolean wolves = false;
+        boolean untapsLands = false;
         for (SpellAbility s = spell; s != null; s = s.getSubAbility()) {
-            wolves |= s.getApi() == ApiType.Token;
+            final String valid = s.getParamOrDefault("ValidCards", "");
+            untapsLands |= s.getApi() == ApiType.UntapAll && valid.contains("Land") && !valid.contains("OppCtrl");
         }
-        if (!wolves) {
+        if (!untapsLands) {
             return null;
         }
         for (final Card c : play(ai)) {

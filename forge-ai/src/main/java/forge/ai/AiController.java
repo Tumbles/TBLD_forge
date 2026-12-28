@@ -2451,6 +2451,11 @@ public class AiController {
             if (!mustRespond) {
                 saList = ComputerUtilAbility.getSpellAbilities(cards, player); // get the SA list early to check for copy SAs
                 if (ComputerUtilAbility.getFirstCopySASpell(saList) == null) {
+                    // TBLD (Brett, 2026-12-28): a spell or effect of its own that untaps all its lands: the lands are tapped first
+                    final SpellAbility landsFirst = MyrPilotAi.tapLandsBeforeUntapAll(player, this::loopApproved);
+                    if (landsFirst != null) {
+                        return landsFirst;
+                    }
                     // Nothing to copy the spell with, so do nothing.
                     return null;
                 }
@@ -2494,7 +2499,8 @@ public class AiController {
         }
 
         // TBLD (Brett, 2026-12-16): Bestial Uprising's Wolf mode on the stack: every land is tapped for mana first
-        final SpellAbility wolfLands = MyrPilotAi.tapLandsForWolves(player, this::loopApproved);
+        // (2026-12-28: any spell or effect that untaps all the lands; also checked before the early pass above)
+        final SpellAbility wolfLands = MyrPilotAi.tapLandsBeforeUntapAll(player, this::loopApproved);
         if (wolfLands != null) {
             return wolfLands;
         }
