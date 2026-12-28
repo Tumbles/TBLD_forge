@@ -23,7 +23,7 @@ public class TbldGreenCards1Test extends TbldCardTest {
     /** The cards whose abilities this test plays. */
     public static final List<String> VERIFIED = List.of(
             "Aid from the Cowl", "Alpha Authority", "Ancestral Mask", "Apex Altisaur", "Arachnoform", "Arbor Elf",
-            "Arborback Stomper", "Archweaver", "Aspect of Hydra", "Basking Rootwalla",
+            "Arborback Stomper", "Archweaver", "Aspect of Hydra", "Avenger of Zendikar", "Basking Rootwalla",
             "Become Immense", "Birthing Hulk", "Blisterpod", "Blossoming Defense", "Boar Umbra", "Boneyard Wurm",
             "Brood Monitor", "Brutalizer Exarch", "Centaur Battlemaster", "Charging Badger", "Coiling Stalker",
             "Colossification", "Commune with Spirits", "Composer of Spring", "Copperhorn Scout", "Creeping Renaissance",
@@ -310,6 +310,37 @@ public class TbldGreenCards1Test extends TbldCardTest {
         playUntil(opp, PhaseType.MAIN1);
         forests(1);
         AssertJUnit.assertTrue("flash", canCast(hand("Aspect of Hydra", me), me));
+    }
+
+    @Test
+    public void avengerOfZendikar() {
+        newGame();
+        forests(3);
+        lands("Forest", 2, opp);
+        final Card a = enter("Avenger of Zendikar", me);
+        AssertJUnit.assertEquals(404, pt(a));
+        AssertJUnit.assertEquals("a Plant for each land I control", 3, tokens(me).size());
+        for (final Card t : tokens(me)) {
+            AssertJUnit.assertEquals("Plant", t.getName().replace(" Token", ""));
+            AssertJUnit.assertEquals("0/1 green", 1, pt(t));
+            AssertJUnit.assertTrue(t.getType().hasSubtype("Plant") && t.getColor().hasGreen());
+        }
+        choices(me).confirm = true;
+        enter("Forest", me);
+        for (final Card t : tokens(me)) {
+            AssertJUnit.assertEquals("landfall: a +1/+1 counter on each Plant", 1, p1p1(t));
+            AssertJUnit.assertEquals(102, pt(t));
+        }
+        AssertJUnit.assertEquals("not on Avenger", 0, p1p1(current(a)));
+        enter("Forest", opp);
+        for (final Card t : tokens(me)) {
+            AssertJUnit.assertEquals("an opponent's land does not", 1, p1p1(t));
+        }
+        choices(me).confirm = false;
+        enter("Forest", me);
+        for (final Card t : tokens(me)) {
+            AssertJUnit.assertEquals("may", 1, p1p1(t));
+        }
     }
 
     @Test

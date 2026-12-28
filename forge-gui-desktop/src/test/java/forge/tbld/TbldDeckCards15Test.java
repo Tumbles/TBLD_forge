@@ -50,6 +50,7 @@ public class TbldDeckCards15Test extends TbldCardTest {
             "Oust from the Vault",
             "Outback Mesa",
             "Outplay",
+            "Overclock",
             "Pall of Death",
             "Palladium Myr",
             "Parasitic Contortion",
@@ -811,6 +812,38 @@ public class TbldDeckCards15Test extends TbldCardTest {
         AssertJUnit.assertTrue("countered", countered(elf3));
         AssertJUnit.assertEquals("and copied", 1, tokens(me).stream().filter(x -> named(x, "Arbor Elf")).count());
         AssertJUnit.assertEquals("1UU and 3", 6, tapped(me));
+    }
+
+    @Test
+    public void overclock() {
+        newGame();
+        lands("Island", 6, me);
+        creature("Ornithopter", me);
+        creature("Ornithopter", me);
+        final int turn = game.getPhaseHandler().getTurn();
+        final Card o = hand("Overclock", me);
+        AssertJUnit.assertTrue("affinity for artifacts: 6UU less two", canPay(o.getFirstSpellAbility()));
+        cast(o, me);
+        AssertJUnit.assertTrue(in(o, ZoneType.Graveyard));
+        AssertJUnit.assertEquals(6, tapped(me));
+        playUntil(me, PhaseType.UPKEEP);
+        AssertJUnit.assertEquals("my extra turn comes next", turn + 1, game.getPhaseHandler().getTurn());
+
+        newGame();
+        lands("Island", 6, me);
+        creature("Ornithopter", me);
+        AssertJUnit.assertFalse("one artifact is not enough", canPay(hand("Overclock", me).getFirstSpellAbility()));
+
+        newGame();
+        lands("Island", 8, me);
+        final int turn2 = game.getPhaseHandler().getTurn();
+        cast(hand("Overclock", me), opp);
+        playUntil(opp, PhaseType.UPKEEP);
+        AssertJUnit.assertEquals(turn2 + 1, game.getPhaseHandler().getTurn());
+        AssertJUnit.assertTrue("the target player takes it", game.getPhaseHandler().isPlayerTurn(opp));
+        playUntil(opp, PhaseType.UPKEEP);
+        AssertJUnit.assertEquals("a second turn in a row for them", turn2 + 2, game.getPhaseHandler().getTurn());
+        AssertJUnit.assertTrue(game.getPhaseHandler().isPlayerTurn(opp));
     }
 
     @Test

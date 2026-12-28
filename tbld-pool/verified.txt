@@ -107,6 +107,7 @@ Ashling the Pilgrim
 Ashmaw Tyrant
 Aspect of Hydra
 Assassin Squad Ambush
+Assault Strobe
 Astral Cornucopia
 Astral Eye
 Astral Gap
@@ -128,6 +129,7 @@ Autumnal Veil
 Avacyn Hope of Innistrad
 Avacyns Memorial
 Aven Squire
+Avenger of Zendikar
 Axe of the Rime
 Axis of Mortality
 Azorius Chancery
@@ -163,6 +165,7 @@ Bayou Revival
 Bazaar Trademage
 Bazaar of Urshad
 Beamsplitter Mage
+Bearer of Silence
 Bearer of the Heavens
 Become Immense
 Beelzus Plaguetouched Maestro
@@ -328,6 +331,7 @@ Citywatch Sphinx
 Civic Spires
 Clacking Scarecrow
 Clan Hunting Grounds
+Classy Theater
 Cleansing Dawn
 Cleaver Skaab
 Cleaving Reaper
@@ -484,6 +488,7 @@ Depths of Tizerus
 Desecrate
 Desert Aerie
 Desert Cache
+Deserted Fairground
 Desolation Twin
 Despark
 Despoiler of Souls
@@ -739,6 +744,7 @@ Frontier Siege
 Frothy Surf
 Full Throttle
 Fulminator Mage
+Funerary Grounds
 Fungal Infection
 Fungal Reaches
 Fungus Gorge
@@ -1042,6 +1048,7 @@ Karn Solemn Voyager
 Karoo
 Kavu Climber
 Kessig Forgemaster
+Kheru Temple
 Kiki-Jiki Mirror Breaker
 Kiln Fiend
 Kings Guard
@@ -1392,6 +1399,7 @@ Outplay
 Outpost Siege
 Outpost Treefort
 Over the Edge
+Overclock
 Overgrown Crypt
 Overgrowth
 Overwhelm
@@ -1618,6 +1626,7 @@ Rodeo Pyromancers
 Roil Cartographer
 Rokna the Primordial
 Rooftop Storm
+Root Cavity
 Root Out
 Root Snare
 Rootwater Drowner
@@ -1721,6 +1730,7 @@ Seaside Citadel
 Seasong Muse
 Sedraxis Bone Heap
 Seed Mystic
+Seed of Hope
 Seeker of Skybreak
 Seeker of Sunlight
 Seeker of the Way
@@ -2537,6 +2547,7 @@ Spire Garden
 Stinging Floater
 Teysa Syndicate Usurper
 Training Center
+Twisted Myr
 Undergrowth Stadium
 Vault of Champions
 Sycophants Graft

@@ -31,7 +31,7 @@ public class TbldDeckCards30Test extends TbldCardTest {
             "Morphic Pool", "Mox Crystal", "Negumas Creativity", "Nibbling Whelp", "Phyrexian Bauble",
             "Phyrexian Factory", "Praetors Crony", "Rejuvenating Springs", "Rock On", "Root Charm", "Sea of Clouds",
             "Shared Nightmare", "Slinking Spectre", "Spectator Seating", "Spire Garden", "Stinging Floater",
-            "Sycophants Graft", "Teysa Syndicate Usurper", "Training Center", "Undergrowth Stadium", "Vault of Champions");
+            "Sycophants Graft", "Teysa Syndicate Usurper", "Training Center", "Twisted Myr", "Undergrowth Stadium", "Vault of Champions");
 
     // ---------------------------------------------------------------- helpers
 
@@ -180,6 +180,25 @@ public class TbldDeckCards30Test extends TbldCardTest {
         cast(c2);
         AssertJUnit.assertTrue("H paid with R", in(c2, ZoneType.Battlefield));
         AssertJUnit.assertEquals(1, me.getLife());
+    }
+
+    @Test
+    public void twistedMyr() {
+        newGame();
+        final Card myr = creature("Twisted Myr", me);
+        AssertJUnit.assertEquals(4, myr.getCMC());
+        final Card alloy = grave("Alloy Myr", me);
+        final Card memnite = grave("Memnite", me);
+        lands("Swamp", 5, me);
+        final SpellAbility sa = ability(current(myr), "Return target artifact creature");
+        sa.setActivatingPlayer(me);
+        AssertJUnit.assertTrue("sorcery speed", sa.getRestrictions().isSorcerySpeed());
+        sa.setXManaCostPaid(3);
+        AssertJUnit.assertFalse("mana value 0 isn't X = 3", sa.canTarget(current(memnite)));
+        cast(me, sa, targeting(current(alloy)));
+        AssertJUnit.assertTrue(in(alloy, ZoneType.Battlefield));
+        AssertJUnit.assertEquals("finality counter", 1, current(alloy).getCounters(CounterEnumType.FINALITY));
+        AssertJUnit.assertEquals("3 + two H: five mana, or 2 life for each H", 5, tapped(me) + (20 - me.getLife()) / 2);
     }
 
     @Test

@@ -26,7 +26,7 @@ public class TbldDeckCards4Test extends TbldCardTest {
             "Armistice Angel", "Artisans Fountain", "Auriok Mettle", "Back to Roots",
             "Barbed Merfolk", "Beneficent Ancestor", "Brightening", "Busy Boughs",
             "Chromatic Bauble", "Creepy Decor", "Devour the Weak", "Divine Aid",
-            "Foraging Oozeling", "Gelatinous Hydra", "Goblin Reunion",
+            "Foraging Oozeling", "Funerary Grounds", "Gelatinous Hydra", "Goblin Reunion",
             "Grundov Paranoid King", "Haughty Obstruction", "Inquisitive Mermaid", "Kalameets Gaze",
             "Leyfire", "Magus of Paradox", "Magus of the Blossom", "Magus of the Helm",
             "Marine Bank", "Meteor Golem", "Mindless Bloodlust", "Moat of Thorns",
@@ -718,6 +718,34 @@ public class TbldDeckCards4Test extends TbldCardTest {
         choices(me).payUnless = true;
         enter("Busy Boughs", me);
         AssertJUnit.assertEquals("can't pay five: no tokens", 0, tokens(me).size());
+    }
+
+    private void timeLand(final String name, final String produced) {
+        newGame();
+        library(me, "Arbor Elf", "Ornithopter", "Magus of the Helm");
+        final int lib = count(me, ZoneType.Library);
+        choices(me).prefer = called("Ornithopter");
+        final Card c = enter(name, me);
+        choices(me).prefer = null;
+        AssertJUnit.assertTrue("enters tapped", current(c).isTapped());
+        AssertJUnit.assertEquals(produced, produces(c));
+        AssertJUnit.assertEquals("four time counters", 4, current(c).getCounters(CounterEnumType.TIME));
+        AssertJUnit.assertEquals("a card exiled", 1, count(me, ZoneType.Exile));
+        AssertJUnit.assertEquals("out of the library", lib - 1, count(me, ZoneType.Library));
+        playUntil(me, PhaseType.UPKEEP);
+        AssertJUnit.assertEquals("one counter off at upkeep", 3, current(c).getCounters(CounterEnumType.TIME));
+        AssertJUnit.assertEquals("still in exile", 1, count(me, ZoneType.Exile));
+        current(c).setCounters(CounterEnumType.TIME, 1);
+        playUntil(me, PhaseType.UPKEEP);
+        AssertJUnit.assertEquals("no counters", 0, current(c).getCounters(CounterEnumType.TIME));
+        AssertJUnit.assertEquals("not put into hand", 0, countNamed(me, ZoneType.Hand, "Ornithopter"));
+        AssertJUnit.assertEquals("put on top of the library", "Ornithopter", me.getZone(ZoneType.Library).get(0).getName());
+        AssertJUnit.assertEquals(0, count(me, ZoneType.Exile));
+    }
+
+    @Test
+    public void funerary() {
+        timeLand("Funerary Grounds", "Combo W B|");
     }
 
     @Test

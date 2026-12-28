@@ -27,7 +27,8 @@ public class TbldDeckCards27bTest extends TbldCardTest {
             "Abandoned Mansion", "Alchemists Workshop", "Amped Canine", "Armament Angel", "Blightsqueaker",
             "Crumbling Contour", "Crumbling Coast", "Crumbling Copse", "Crumbling Quag", "Crumbling Scarp",
             "Depleted Weald", "Desert Aerie", "Dragons Eye Roost", "Fastwater Brook", "Fire_Ice", "Forgotten Scrapyard",
-            "Giant Killer", "Hypnotic Sprite", "Imperial Scalelord", "Inkfathom Angler", "Melting Timberlands", "Merchant of the Vale", "Moon of the Day", "Ondu Knotmaster", "Questing Druid", "Ritual Site",
+            "Giant Killer", "Hypnotic Sprite", "Imperial Scalelord", "Inkfathom Angler", "Kheru Temple",
+            "Melting Timberlands", "Merchant of the Vale", "Moon of the Day", "Ondu Knotmaster", "Questing Druid", "Ritual Site",
             "Screamreach Crevasse", "Seasong Muse", "Servant of Vraska", "Shepherd of the Flock", "Sleepy Township",
             "Sophisticated Study", "Trounce_Trace", "Warrant_Warden", "Woodland Abode");
 
@@ -298,6 +299,31 @@ public class TbldDeckCards27bTest extends TbldCardTest {
         AssertJUnit.assertEquals(size, count(me, ZoneType.Library));
         AssertJUnit.assertEquals(0, count(me, ZoneType.Hand));
         AssertJUnit.assertEquals("costs 1B", 0, untappedLands(me));
+    }
+
+    @Test
+    public void kheruTemple() {
+        noUntapLand("Kheru Temple", "B");
+
+        newGame();
+        lands("Swamp", 5, me);
+        final Card c = hand("Kheru Temple", me);
+        AssertJUnit.assertFalse("a sorcery, no longer flash", c.getState(forge.card.CardStateName.Backside).getType().hasSupertype(forge.card.CardType.Supertype.Flash));
+        final SpellAbility sa = face(c, me, "Damnable Pact");
+        sa.setXManaCostPaid(3);
+        cast(me, sa, targeting(me));
+        AssertJUnit.assertEquals("draws X", 3, count(me, ZoneType.Hand));
+        AssertJUnit.assertEquals("loses X", 17, me.getLife());
+        AssertJUnit.assertEquals("costs XBB", 0, untappedLands(me));
+
+        newGame();
+        lands("Swamp", 4, me);
+        final SpellAbility sb = face(hand("Kheru Temple", me), me, "Damnable Pact");
+        sb.setXManaCostPaid(2);
+        cast(me, sb, targeting(opp));
+        AssertJUnit.assertEquals(2, count(opp, ZoneType.Hand));
+        AssertJUnit.assertEquals(18, opp.getLife());
+        AssertJUnit.assertEquals(20, me.getLife());
     }
 
     @Test
