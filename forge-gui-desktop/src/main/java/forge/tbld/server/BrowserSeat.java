@@ -1194,6 +1194,10 @@ public final class BrowserSeat implements IRemote {
                 sendToggles();
             }
             final String op = msg.toString();
+            if (QUEUED_CLICKS.contains(m)) {
+                actions.execute(() -> queueClick(op));
+                return;
+            }
             actions.execute(() -> submit(op, INPUT_ACTIONS.contains(m)));
         }
     }
@@ -1205,8 +1209,20 @@ public final class BrowserSeat implements IRemote {
      * Now a tap waits here and the game thread plays it the moment the next priority or payment prompt is up, so the player can
      * click all the sources they want and the game catches up. Taps that no longer fit (the next prompt is a choice of
      * targets, say) are dropped and reported.
+     * <p>
+     * Other clicks on cards wait here too, in the order they were made (Brett, 2026-12-27: with a big hand, clicks made while
+     * the last one was still being worked out didn't count): see {@link #queueClick}.
      */
-    private final java.util.concurrent.ConcurrentLinkedQueue<long[]> tapQueue = new java.util.concurrent.ConcurrentLinkedQueue<>();
+    private final java.util.concurrent.ConcurrentLinkedQueue<Waiting> tapQueue = new java.util.concurrent.ConcurrentLinkedQueue<>();
+
+    /**
+     * A click waiting for its prompt: a mana tap ({@code op} null), or another click on a card with the kind of prompt the
+     * player was looking at ({@code kind}) and the turn and step it was made in.
+     */
+    private record Waiting(int id, long at, String op, Class<?> kind, int turn, PhaseType phase) { }
+
+    /** Clicks on cards that wait for the next prompt when the engine is busy (see {@link #queueClick}); taps are queued as well. */
+    private static final Set<String> QUEUED_CLICKS = Set.of("card", "castPick", "manaPick", "abilityPick");
 
     /** How long a tap may wait for its prompt, in milliseconds: one that waited longer was meant for a game that has moved on. */
     public static volatile long tapExpiryMillis = 4000;
@@ -1224,7 +1240,7 @@ public final class BrowserSeat implements IRemote {
             reportTaps(List.of(id), true);
             return;
         }
-        tapQueue.add(new long[] { id, System.currentTimeMillis() });
+        tapQueue.add(new Waiting(id, System.currentTimeMillis(), null, null, 0, null));
         if (hasOpenInput()) {
             engineTasks.add(new EngineTask(NUDGE, true));
         }
@@ -1247,41 +1263,99 @@ public final class BrowserSeat implements IRemote {
         write(o.toString());
     }
 
+    /**
+     * A click on a card (casting it, using an ability, choosing it). With the player's input open and nothing waiting it is
+     * answered at once, as before. Otherwise the engine is busy (working out the next prompt after the last click) or earlier
+     * clicks are still waiting: it waits behind them and counts for the next prompt of the kind the player was looking at,
+     * in the same turn and step, as long as that comes within {@link #tapExpiryMillis}; else it is dropped. Until 2026-12-27
+     * such a click was dropped at once, so with a big hand most clicks made while the server worked didn't count (Brett).
+     * Called on the seat's thread.
+     */
+    private void queueClick(final String op) {
+        if (retired) {
+            return;
+        }
+        final forge.game.tbld.TbldReplay r = replay;
+        if (r != null && r.isReplaying()) {
+            return; // the game is being rebuilt: a click means nothing yet
+        }
+        if (hasOpenInput() && tapQueue.isEmpty()) {
+            submit(op, true);
+            return;
+        }
+        final Object shown = promptShownFor;
+        final forge.game.Game g = game();
+        if (shown == null || g == null) {
+            return;
+        }
+        final JsonObject msg = com.google.gson.JsonParser.parseString(op).getAsJsonObject();
+        final int id = msg.has("id") ? msg.get("id").getAsInt() : -1;
+        tapQueue.add(new Waiting(id, System.currentTimeMillis(), op, shown.getClass(), g.getPhaseHandler().getTurn(), g.getPhaseHandler().getPhase()));
+        if (hasOpenInput()) {
+            engineTasks.add(new EngineTask(NUDGE, true));
+        }
+    }
+
     private void dropTaps() {
         final List<Integer> dropped = new ArrayList<>();
-        for (long[] tap; (tap = tapQueue.poll()) != null; ) {
-            dropped.add((int) tap[0]);
+        for (Waiting w; (w = tapQueue.poll()) != null; ) {
+            if (w.op() == null) {
+                dropped.add(w.id());
+            }
         }
         reportTaps(dropped, true);
     }
 
     /**
-     * Plays the next waiting tap if the open input is one a click on a mana source means the same in (this player has priority, or
-     * is paying a cost) and its prompt is up. Game thread. True if a tap was played.
+     * Plays the next waiting click once its prompt is up: a tap if the open input is one a click on a mana source means the
+     * same in (this player has priority, or is paying a cost), another click if the input is of the kind the player was
+     * looking at, in the same turn and step. A click that doesn't fit is dropped. Game thread. True if a click was played or
+     * dropped.
      */
     private boolean runQueuedTap(final forge.game.tbld.TbldReplay r, final long input) {
-        if (tapQueue.isEmpty()) {
+        final Waiting next = tapQueue.peek();
+        if (next == null) {
             return false;
         }
         final Object top = openInput();
         if (top == null) {
             return false;
         }
+        if (next.op() != null) {
+            final forge.game.Game g = game();
+            if (g == null || top.getClass() != next.kind() || g.getPhaseHandler().getTurn() != next.turn()
+                    || g.getPhaseHandler().getPhase() != next.phase()) {
+                tapQueue.remove(next); // meant for a prompt that has gone
+                return true;
+            }
+            if (top != promptShownFor) {
+                return false; // the prompt has to be showing
+            }
+            tapQueue.remove(next);
+            if (System.currentTimeMillis() - next.at() <= tapExpiryMillis) {
+                if (r != null) {
+                    r.recordAct(seatIndex, next.op(), forge.game.tbld.TbldReplay.check(g), input);
+                }
+                runLogged(() -> runOp(next.op()));
+            }
+            return true;
+        }
         if (!(top instanceof forge.gamemodes.match.input.InputPassPriority || top instanceof forge.gamemodes.match.input.InputPayMana)) {
-            dropTaps();
-            return false;
+            tapQueue.remove(next);
+            reportTaps(List.of(next.id()), true);
+            return true;
         }
         if (top != promptShownFor) {
             return false; // as for a click: the prompt has to be showing
         }
-        final long[] tap = tapQueue.poll();
-        if (tap == null) {
+        if (!tapQueue.remove(next)) {
             return false;
         }
-        final int id = (int) tap[0];
+        final Waiting tap = next;
+        final int id = tap.id();
         boolean played = false;
         try {
-            if (System.currentTimeMillis() - tap[1] <= tapExpiryMillis && isManaSource(id)) {
+            if (System.currentTimeMillis() - tap.at() <= tapExpiryMillis && isManaSource(id)) {
                 final JsonObject click = new JsonObject();
                 click.addProperty("t", "act");
                 click.addProperty("m", "card");

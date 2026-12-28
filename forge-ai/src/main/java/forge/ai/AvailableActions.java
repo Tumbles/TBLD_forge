@@ -56,7 +56,13 @@ public final class AvailableActions {
         return result.get();
     }
 
+    // Nothing in the game changes during the walk, so the player's mana sources are worked out once for all the cards
+    // (Brett, 2026-12-27: with a big hand and many Myr, each priority prompt took seconds)
     private static Set<CardView> walk(Player player, long timeoutMs, boolean earlyExit) {
+        return ComputerUtilMana.withSourcesWorkedOutOnce(() -> walkNow(player, timeoutMs, earlyExit));
+    }
+
+    private static Set<CardView> walkNow(Player player, long timeoutMs, boolean earlyExit) {
         long deadlineNanos = System.nanoTime() + timeoutMs * 1_000_000L;
         Set<CardView> actionable = new HashSet<>();
         Set<CardView> visited = new HashSet<>();

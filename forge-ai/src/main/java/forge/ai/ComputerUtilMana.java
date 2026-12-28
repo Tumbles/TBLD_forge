@@ -179,7 +179,44 @@ public class ComputerUtilMana {
         return new CardCollection(payment.stream().map(s -> s.getHostCard()));
     }
 
+    /**
+     * What the mana solver works out about a player's mana sources while the game stands still: their sources grouped by colour,
+     * and the score of each source and of each mana ability. Only set inside {@link #withSourcesWorkedOutOnce}.
+     */
+    private static final class SourceAnalysis {
+        final Map<List<Object>, ListMultimap<Integer, SpellAbility>> groups = new HashMap<>();
+        final Map<Card, Integer> cardScores = new IdentityHashMap<>();
+        final Map<SpellAbility, Integer> manaScores = new IdentityHashMap<>();
+    }
+    private static final ThreadLocal<SourceAnalysis> SOURCE_ANALYSIS = new ThreadLocal<>();
+
+    /**
+     * TBLD (Brett, 2026-12-27: with a big hand during the Myr combo, every click took seconds): runs {@code body}, a question
+     * that asks the mana solver about many spells while nothing in the game changes (which cards in hand can be cast now), with
+     * the player's mana sources worked out once instead of once for every spell. The answers are the same; only the repeated
+     * work is gone. The game must not change inside {@code body}.
+     */
+    public static <T> T withSourcesWorkedOutOnce(final java.util.function.Supplier<T> body) {
+        if (SOURCE_ANALYSIS.get() != null) {
+            return body.get();
+        }
+        SOURCE_ANALYSIS.set(new SourceAnalysis());
+        try {
+            return body.get();
+        } finally {
+            SOURCE_ANALYSIS.remove();
+        }
+    }
+
     private static Integer scoreManaProducingCard(final Card card) {
+        final SourceAnalysis known = SOURCE_ANALYSIS.get();
+        if (known != null) {
+            return known.cardScores.computeIfAbsent(card, ComputerUtilMana::scoreManaProducingCardNow);
+        }
+        return scoreManaProducingCardNow(card);
+    }
+
+    private static Integer scoreManaProducingCardNow(final Card card) {
         int score = 0;
 
         for (SpellAbility ability : card.getSpellAbilities()) {
@@ -269,6 +306,16 @@ public class ComputerUtilMana {
                 .mapToInt(ComputerUtilMana::getManaToActivate).filter(n -> n > 0).min().orElse(Integer.MAX_VALUE);
         final boolean filtersFirst = freeMana < cost.getConvertedManaCost() && freeMana >= cheapestFilter;
 
+        // Worked out once per source and ability, not on every comparison of the sorts below: scoring a mana ability asks whether
+        // its card can untap, which looks through every replacement effect in the game, so with dozens of sources and a big hand
+        // each priority prompt took seconds (Brett, 2026-12-27, the Myr combo). The order is the same as comparing them directly.
+        final Map<Card, Integer> cardOrder = Maps.newHashMap();
+        for (int i = orderedCards.size() - 1; i >= 0; i--) {
+            cardOrder.put(orderedCards.get(i), i);
+        }
+        final Map<SpellAbility, Integer> manaScores = SOURCE_ANALYSIS.get() != null ? SOURCE_ANALYSIS.get().manaScores : new IdentityHashMap<>();
+        final Map<Integer, Set<Card>> hostsByColor = Maps.newHashMap();
+
         for (final ManaCostShard shard : sourcesForShards.keySet()) {
             final List<SpellAbility> newAbilities = new ArrayList<>(sourcesForShards.get(shard));
 
@@ -277,7 +324,7 @@ public class ComputerUtilMana {
             }
 
             newAbilities.sort((ability1, ability2) -> {
-                int preOrder = orderedCards.indexOf(ability1.getHostCard()) - orderedCards.indexOf(ability2.getHostCard());
+                int preOrder = cardOrder.getOrDefault(ability1.getHostCard(), -1) - cardOrder.getOrDefault(ability2.getHostCard(), -1);
                 boolean checkFurther = false;
 
                 // Mana abilities on different cards
@@ -285,8 +332,15 @@ public class ComputerUtilMana {
                     // on identical score (most likely basics) try keep access to more colors longer
                     if (shard.isGeneric() && manaCardMap.get(ability1.getHostCard()).equals(manaCardMap.get(ability2.getHostCard()))) {
                         for (Integer col : colorsMostCommon) {
-                            boolean fromCommonColorSource1 = manaAbilityMap.get(col).stream().anyMatch(ma -> ma.getHostCard().equals(ability1.getHostCard()));
-                            boolean fromCommonColorSource2 = manaAbilityMap.get(col).stream().anyMatch(ma -> ma.getHostCard().equals(ability2.getHostCard()));
+                            final Set<Card> hosts = hostsByColor.computeIfAbsent(col, k -> {
+                                final Set<Card> h = new HashSet<>();
+                                for (final SpellAbility ma : manaAbilityMap.get(k)) {
+                                    h.add(ma.getHostCard());
+                                }
+                                return h;
+                            });
+                            boolean fromCommonColorSource1 = hosts.contains(ability1.getHostCard());
+                            boolean fromCommonColorSource2 = hosts.contains(ability2.getHostCard());
                             if (fromCommonColorSource1 && !fromCommonColorSource2) {
                                 return 1;
                             }
@@ -325,7 +379,12 @@ public class ComputerUtilMana {
                     return preOrder;
                 }
 
-                return ability1.compareTo(ability2);
+                // SpellAbility.compareTo, with each score worked out once
+                if (ability1.isManaAbility() && ability2.isManaAbility()) {
+                    return manaScores.computeIfAbsent(ability1, SpellAbility::calculateScoreForManaAbility)
+                            - manaScores.computeIfAbsent(ability2, SpellAbility::calculateScoreForManaAbility);
+                }
+                return 0;
             });
 
             // stable partition: filters to the back (or the front when needed), and color fixers always last
@@ -2496,6 +2555,20 @@ public class ComputerUtilMana {
     }
 
     private static ListMultimap<Integer, SpellAbility> groupSourcesByManaColor(final Player ai, boolean checkPlayable) {
+        final SourceAnalysis known = SOURCE_ANALYSIS.get();
+        if (known == null) {
+            return groupSourcesByManaColorNow(ai, checkPlayable);
+        }
+        // what getAvailableManaSources reads besides the player: whose rules apply and whether a person's emblems are spared
+        final List<Object> key = List.of(ai, checkPlayable, PERSON_MODE.get(), SPARE_PERSONS_EMBLEMS.get());
+        final ListMultimap<Integer, SpellAbility> found = known.groups.computeIfAbsent(key, k -> groupSourcesByManaColorNow(ai, checkPlayable));
+        for (final SpellAbility m : found.values()) {
+            m.setActivatingPlayer(ai);
+        }
+        return ArrayListMultimap.create(found);
+    }
+
+    private static ListMultimap<Integer, SpellAbility> groupSourcesByManaColorNow(final Player ai, boolean checkPlayable) {
         final ListMultimap<Integer, SpellAbility> manaMap = ArrayListMultimap.create();
 
         for (final Card sourceCard : getAvailableManaSources(ai, checkPlayable)) {
