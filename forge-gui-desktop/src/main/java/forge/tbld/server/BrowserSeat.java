@@ -2073,7 +2073,8 @@ public final class BrowserSeat implements IRemote {
     /**
      * Switches TumbleBot on or off for this player (see {@link #botTs}). Game thread: the setting comes as an action within an
      * open input, or waits for the next priority step. A priority prompt open now ends without a pass, so the game asks again
-     * and TumbleBot answers; any other prompt open now is still the player's to answer.
+     * and TumbleBot answers; a declaration of attackers or blockers open now is taken back and TumbleBot declares instead; any
+     * other prompt open now is still the player's to answer.
      */
     private void setBot(final IGameController controller, final boolean on) {
         if (!(controller instanceof PlayerControllerHuman pch) || pch.getGame() == null || on == (botTs >= 0)) {
@@ -2092,8 +2093,14 @@ public final class BrowserSeat implements IRemote {
             botTs = g.getNextTimestamp();
             p.addController(botTs, p, ai[0], false);
             botOn = true;
-            if (openInput() instanceof forge.gamemodes.match.input.InputPassPriority ipp) {
+            final Object open = openInput();
+            if (open instanceof forge.gamemodes.match.input.InputPassPriority ipp) {
                 ipp.restartPrompt();
+            } else if (open instanceof forge.gamemodes.match.input.InputAttack ia) {
+                // Brett, 2026-12-28: declaring attackers or blockers, TumbleBot takes back what is declared and declares itself
+                ia.handOver();
+            } else if (open instanceof forge.gamemodes.match.input.InputBlock ib) {
+                ib.handOver();
             }
         } else {
             p.removeController(botTs, false);

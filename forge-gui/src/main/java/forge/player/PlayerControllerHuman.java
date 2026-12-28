@@ -2034,6 +2034,10 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         // This input should not modify combat object itself, but should return user choice
         final InputAttack inpAttack = new InputAttack(this, attackingPlayer, combat);
         inpAttack.showAndWait();
+        // TBLD: TumbleBot took the player over during the input (InputAttack.handOver): it declares now
+        if (inpAttack.wasHandedOver() && player.getController() != this) {
+            player.getController().declareAttackers(attackingPlayer, combat);
+        }
     }
 
     @Override
@@ -2041,6 +2045,10 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         // This input should not modify combat object itself, but should return user choice
         final InputBlock inpBlock = new InputBlock(this, defender, combat);
         inpBlock.showAndWait();
+        // TBLD: TumbleBot took the player over during the input (InputBlock.handOver): it declares now
+        if (inpBlock.wasHandedOver() && player.getController() != this) {
+            player.getController().declareBlockers(defender, combat);
+        }
         getGui().updateAutoPassPrompt();
     }
 

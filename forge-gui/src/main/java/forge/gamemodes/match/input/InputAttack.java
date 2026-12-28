@@ -66,6 +66,7 @@ public class InputAttack extends InputSyncronizedBase {
     private boolean potentialBanding;
     // why the last selected creature(s) couldn't be declared as attacker, shown with the prompt
     private String rejectionReason = null;
+    private boolean handedOver = false;
 
     public InputAttack(PlayerControllerHuman controller, Player attacks0, Combat combat0) {
         super(controller);
@@ -123,6 +124,27 @@ public class InputAttack extends InputSyncronizedBase {
         }
         // Propaganda costs could have been paid here.
         stop();
+    }
+
+    /**
+     * TBLD (Brett, 2026-12-28): TumbleBot was switched on while this player declares attackers. Takes back the attackers
+     * declared so far and ends this input; whoever controls the player now declares instead (see
+     * {@link PlayerControllerHuman#declareAttackers}).
+     */
+    public void handOver() {
+        if (isFinished()) {
+            return;
+        }
+        for (final Card c : CardLists.filterControlledBy(combat.getAttackers(), playerAttacks)) {
+            undeclareAttacker(c);
+        }
+        handedOver = true;
+        stop();
+    }
+
+    /** Whether this input ended by {@link #handOver()}. */
+    public boolean wasHandedOver() {
+        return handedOver;
     }
 
     @Override

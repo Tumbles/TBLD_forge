@@ -49,6 +49,7 @@ public class InputBlock extends InputSyncronizedBase {
     private final List<Card> chosenBlockers = new ArrayList<>();
     private final Combat combat;
     private final Player defender;
+    private boolean handedOver = false;
 
     public InputBlock(final PlayerControllerHuman controller, final Player defender0, final Combat combat0) {
         super(controller);
@@ -125,6 +126,30 @@ public class InputBlock extends InputSyncronizedBase {
             //must run in game thread to prevent problems for mobile game
             ThreadUtil.invokeInGameThread(() -> getController().getGui().message(blockErrors));
         }
+    }
+
+    /**
+     * TBLD (Brett, 2026-12-28): TumbleBot was switched on while this player declares blockers. Takes back the blocks
+     * declared so far and ends this input; whoever controls the player now declares instead (see
+     * {@link PlayerControllerHuman#declareBlockers}).
+     */
+    public void handOver() {
+        if (isFinished()) {
+            return;
+        }
+        chosenBlockers.clear();
+        for (final Card c : new ArrayList<>(combat.getAllBlockers())) {
+            if (c.getController() == defender) {
+                unassign(c);
+            }
+        }
+        handedOver = true;
+        stop();
+    }
+
+    /** Whether this input ended by {@link #handOver()}. */
+    public boolean wasHandedOver() {
+        return handedOver;
     }
 
     private boolean isPotentialBlocker(final Card card) {
