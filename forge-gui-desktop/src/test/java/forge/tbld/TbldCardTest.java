@@ -760,6 +760,11 @@ public abstract class TbldCardTest extends AITest {
 
     /** A dual land that lets the opponent draw (then exile a card at the next end step) and has "discard this: scry 2". */
     protected void opponentDrawLand(final String name, final String a, final String b) {
+        opponentDrawLand(name, a, b, false);
+    }
+
+    /** As above; {@code looks}: discarding it looks at a player's hand instead of scrying. */
+    protected void opponentDrawLand(final String name, final String a, final String b, final boolean looks) {
         newGame();
         choices(me).targets = List.of(opp);
         choices(opp).confirm = true;
@@ -785,6 +790,14 @@ public abstract class TbldCardTest extends AITest {
         AssertJUnit.assertEquals("declined: nothing exiled", 0, count(opp, ZoneType.Exile));
 
         newGame();
+        if (looks) {
+            final Card secret = hand("Ornithopter", opp);
+            final Card seen = hand(name, me);
+            activate(seen, "Look at target player", opp);
+            AssertJUnit.assertTrue("looked at the hand", forge.ai.AiCardMemory.isRememberedCard(me, secret, forge.ai.AiCardMemory.MemorySet.REVEALED_CARDS));
+            AssertJUnit.assertTrue(in(seen, ZoneType.Graveyard));
+            return;
+        }
         final int[] scry = new int[1];
         game.subscribeToEvents(new Object() {
             @com.google.common.eventbus.Subscribe

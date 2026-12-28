@@ -954,7 +954,7 @@ public class TbldDeckCards3Test extends TbldCardTest {
         newGame();
         lands("Island", 3, me);
         final Card totem = creature("Sentinel Totem", me);
-        choices(me).modes.add("pay target artifacts");
+        choices(me).modes.add("target artifact's mana cost");
         choices(me).payUnless = true;
         choices(me).prefer = e -> false;
         cast(hand("Industry Charm", me), totem);
@@ -968,7 +968,7 @@ public class TbldDeckCards3Test extends TbldCardTest {
         newGame();
         lands("Island", 3, me);
         final Card land = creature("Sovereign Estate", me);
-        choices(me).modes.add("pay target artifacts");
+        choices(me).modes.add("target artifact's mana cost");
         choices(me).payUnless = true;
         choices(me).prefer = e -> false;
         cast(hand("Industry Charm", me), land);
@@ -980,7 +980,7 @@ public class TbldDeckCards3Test extends TbldCardTest {
         newGame();
         lands("Island", 3, me);
         final Card totem = creature("Sentinel Totem", me);
-        choices(me).modes.add("pay target artifacts");
+        choices(me).modes.add("target artifact's mana cost");
         choices(me).payUnless = false;
         cast(hand("Industry Charm", me), totem);
         AssertJUnit.assertEquals("no copy without paying", 1, countNamed(me, ZoneType.Battlefield, "Sentinel Totem"));

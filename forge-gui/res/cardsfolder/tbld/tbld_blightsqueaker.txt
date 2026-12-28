@@ -2,11 +2,11 @@ Name:Blightsqueaker
 ManaCost:B
 Types:Creature Rat Shaman
 PT:1/1
-T:Mode$ Attacks | ValidCard$ Card.Self | Execute$ TrigDrain | TriggerDescription$ Whenever this attacks, defending player loses 1 life and you gain 1 life.
-SVar:TrigDrain:DB$ LoseLife | Defined$ TriggeredDefendingPlayer | LifeAmount$ 1 | SubAbility$ DBGain
+T:Mode$ Attacks | ValidCard$ Card.Self | Execute$ TrigDrain | TriggerDescription$ Whenever this attacks, target opponent loses 1 life and you gain 1 life.
+SVar:TrigDrain:DB$ LoseLife | ValidTgts$ Opponent | LifeAmount$ 1 | SubAbility$ DBGain
 SVar:DBGain:DB$ GainLife | Defined$ You | LifeAmount$ 1
 AlternateMode:Adventure
-Oracle:Whenever this attacks, defending player loses 1 life and you gain 1 life.
+Oracle:Whenever this attacks, target opponent loses 1 life and you gain 1 life.
 
 ALTERNATE
 

@@ -368,11 +368,15 @@ public class TbldBlueCards2Test extends TbldCardTest {
         lands("Forest", 1, opp);
         lands("Mountain", 1, opp);
         lands("Plains", 1, opp);
-        final SpellAbility t = oppCasts("Woolly Thoctar");
+        final SpellAbility t = oppCasts("Arbor Elf");
         final Card ha = hand("Horribly Awry", me);
         cast(ha, t);
         AssertJUnit.assertTrue("devoid", current(ha).isColorless());
-        AssertJUnit.assertTrue("any creature spell: mana value 3, exiled", in(t.getHostCard(), ZoneType.Exile));
+        AssertJUnit.assertTrue("a creature spell with mana value 2 or less is exiled", in(t.getHostCard(), ZoneType.Exile));
+        lands("Forest", 1, opp);
+        final SpellAbility big = oppCasts("Woolly Thoctar");
+        AssertJUnit.assertFalse("not mana value 3", canTargetSpell(hand("Horribly Awry", me), me, big));
+        resolve();
         lands("Mountain", 1, opp);
         final SpellAbility st = oppCasts("Searing Touch", me);
         AssertJUnit.assertFalse("creature spells only", canTargetSpell(hand("Horribly Awry", me), me, st));

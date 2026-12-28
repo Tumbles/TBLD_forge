@@ -1,6 +1,6 @@
 Name:Shadow Ritual
 ManaCost:B
-Types:Sorcery
+Types:Flash Sorcery
 T:Mode$ SpellCast | ValidCard$ Card.Self | Execute$ TrigCounter | TriggerDescription$ When you cast this, any opponent may sacrifice two creatures. If a player does, counter this spell.
 SVar:TrigCounter:DB$ Counter | Defined$ TriggeredSpellAbility | UnlessCost$ Sac<2/Creature> | UnlessPayer$ Player.Opponent | UnlessSwitched$ True
 A:SP$ Mana | Produced$ B | Amount$ 3 | SubAbility$ DBLose | SpellDescription$ Add BBB and lose 3 life.

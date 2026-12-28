@@ -146,8 +146,8 @@ public class TbldDeckCards29Test extends TbldCardTest {
         final Card c = castBack("Hellkites Pass", "Vicious Overlord", "Mountain", 5);
         AssertJUnit.assertEquals("5/5", 505, pt(c));
         AssertJUnit.assertTrue(current(c).hasKeyword(Keyword.FLYING) && current(c).hasKeyword(Keyword.TRAMPLE));
-        AssertJUnit.assertEquals("I sacrificed two lands", 3, landsInPlay(me));
-        AssertJUnit.assertEquals("they sacrificed two lands", 1, landsInPlay(opp));
+        AssertJUnit.assertEquals("I sacrificed a land", 4, landsInPlay(me));
+        AssertJUnit.assertEquals("they sacrificed a land", 2, landsInPlay(opp));
     }
 
     @Test

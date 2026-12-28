@@ -610,10 +610,10 @@ public class TbldBlueCards3Test extends TbldCardTest {
         final Card t = creature("Woolly Thoctar", opp);
         final Card land = lands("Mountain", 1, opp).get(0);
         cast(hand("Retraction Helix", me), c);
-        final SpellAbility ab = ability(current(c), "Return target nonland");
+        final SpellAbility ab = ability(current(c), "Return target permanent");
         ab.setActivatingPlayer(me);
-        AssertJUnit.assertFalse("nonland permanents only", ab.canTarget(land));
-        activate(c, "Return target nonland", t);
+        AssertJUnit.assertTrue("lands too", ab.canTarget(land));
+        activate(c, "Return target permanent", t);
         AssertJUnit.assertTrue(in(t, ZoneType.Hand));
         AssertJUnit.assertTrue(current(c).isTapped());
         playUntil(opp, PhaseType.MAIN1);

@@ -947,11 +947,10 @@ public class TbldDeckCards4Test extends TbldCardTest {
         AssertJUnit.assertEquals(0, stun(current(land)));
         AssertJUnit.assertTrue(current(land).getType().hasSubtype("Plains") && current(land).getType().hasSubtype("Island"));
         newGame();
-        final Scries s = new Scries();
-        game.subscribeToEvents(s);
+        final Card secret = hand("Ornithopter", opp);
         final Card c = hand("Sparkling Bay", me);
-        activate(c, "Scry 2");
-        AssertJUnit.assertEquals("scry 2", 2, s.total);
+        activate(c, "Look at target player", opp);
+        AssertJUnit.assertTrue("looked at the hand", forge.ai.AiCardMemory.isRememberedCard(me, secret, forge.ai.AiCardMemory.MemorySet.REVEALED_CARDS));
         AssertJUnit.assertTrue("discarded", in(c, ZoneType.Graveyard));
     }
 

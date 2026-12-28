@@ -225,14 +225,8 @@ public class TbldBlackCards1Test extends TbldCardTest {
         AssertJUnit.assertTrue(in(fodder, ZoneType.Graveyard));
         AssertJUnit.assertEquals(4, current(vampire).getNetPower());
         AssertJUnit.assertEquals(3, current(vampire).getNetToughness());
-        final SpellAbility exile = ability(current(vampire), "Exile target");
-        exile.setActivatingPlayer(me);
-        AssertJUnit.assertFalse("only if an opponent has 10 or less life", exile.canPlay());
-        opp.setLife(10, null);
-        activate(current(vampire), "Exile target", current(fodder));
-        AssertJUnit.assertTrue(in(fodder, ZoneType.Exile));
-        AssertJUnit.assertEquals(1, tokens(me).size());
-        AssertJUnit.assertTrue(tokens(me).get(0).hasKeyword(Keyword.DECAYED));
+        AssertJUnit.assertTrue("the sacrifice is its only ability", current(vampire).getAllSpellAbilities().stream()
+                .noneMatch(sa -> sa.getDescription().contains("Exile target")));
     }
 
     @Test

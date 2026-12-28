@@ -4,6 +4,6 @@ Types:Creature Bird Warrior
 PT:3/3
 K:Delve
 K:Flying
-A:AB$ Pump | Cost$ B ExileFromGrave<3/Card> | Defined$ Self | KW$ Indestructible | SpellDescription$ CARDNAME gains indestructible this turn.
+A:AB$ Regenerate | Cost$ B ExileFromGrave<3/Card> | SpellDescription$ Regenerate CARDNAME.
 DeckHints:Ability$Graveyard
-Oracle:Delve\nFlying\nB, Exile three cards from your graveyard: This gains indestructible this turn.
+Oracle:Delve\nFlying\nB, Exile three cards from your graveyard: Regenerate this. (The next time this would be destroyed this turn, it isn't. Instead tap it, remove all damage from it, and remove it from combat.)

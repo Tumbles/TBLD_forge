@@ -1,6 +1,6 @@
 Name:Surtland Elementalist
 ManaCost:5 U
-Types:Creature Giant Elementalist
+Types:Creature Giant Wizard
 PT:8/8
 K:AlternateAdditionalCost:Reveal<1/Giant/Giant>:2
 T:Mode$ Attacks | ValidCard$ Card.Self | Execute$ TrigPlay | TriggerDescription$ Whenever CARDNAME attacks, you may cast a sorcery spell from your hand without paying its mana cost.

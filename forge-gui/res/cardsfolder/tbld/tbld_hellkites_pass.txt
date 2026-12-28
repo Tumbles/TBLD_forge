@@ -16,6 +16,6 @@ Types:Creature Dragon
 PT:5/5
 K:Flying
 K:Trample
-T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigSac | TriggerDescription$ When this enters, each player sacrifices two lands.
-SVar:TrigSac:DB$ Sacrifice | Defined$ Player | SacValid$ Land | Amount$ 2
-Oracle:Flying, trample\nWhen this enters, each player sacrifices two lands.
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigSac | TriggerDescription$ When this enters, each player sacrifices a land.
+SVar:TrigSac:DB$ Sacrifice | Defined$ Player | SacValid$ Land | Amount$ 1
+Oracle:Flying, trample\nWhen this enters, each player sacrifices a land.

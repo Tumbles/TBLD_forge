@@ -1,6 +1,6 @@
 Name:Woopip Scrounger
 ManaCost:G
-Types:Creature Fungus
+Types:Creature Fungus Rogue
 PT:1/1
 A:AB$ GainLife | Cost$ Sac<1/Permanent.token/token> | LifeAmount$ 1 | SpellDescription$ Gain 1 life.
 T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Card.Self | Execute$ TrigGerm | TriggerDescription$ When CARDNAME dies, germinate.

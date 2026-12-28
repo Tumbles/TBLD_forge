@@ -397,7 +397,7 @@ public class TbldMultiCards3Test extends TbldCardTest {
         lands("Swamp", 1, me);
         lands("Forest", 2, me);
         final Card rise = hand("Rise to Glory", me);
-        AssertJUnit.assertTrue(rise.hasFlashSupertype());
+        AssertJUnit.assertFalse(rise.hasFlashSupertype());
         final Card dead = grave("Woolly Thoctar", me);
         final Card aura = grave("Arrest", me);
         final Card theirsDead = grave("Arbor Elf", opp);

@@ -851,7 +851,7 @@ public class TbldDeckCards20Test extends TbldCardTest {
         AssertJUnit.assertFalse("sorcery speed only", canPlay(me, ability(current(g2), "Put a +1/+1 counter")));
 
         newGame();
-        lands("Swamp", 4, me);
+        lands("Forest", 4, me);
         final Card g3 = creature("Undercity Guildmage", me);
         library(me, "Swamp", "Woolly Thoctar", "Island", "Swamp");
         activate(g3, "Mill four cards");

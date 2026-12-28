@@ -1266,7 +1266,7 @@ color=W
 [Bankrupt in Blood]
 cost=B
 type=Sorcery
-text=This spell can't be countered.\nAs an additional cost this, sacrifice two creatures.\nDraw three cards.
+text=This spell can't be countered.\nAs an additional cost to cast this, sacrifice two creatures.\nDraw three cards.
 rarity=Uncommon
 color=B
 tags=SACOUTLET
@@ -1297,7 +1297,7 @@ tags=CHANGED NEW COUNTERSPELL
 
 [Baral Chief of Compliance]
 cost=1U
-type=Creature - Human Wizard
+type=Legendary Creature - Human Wizard
 pt=1/3
 text=Sorcery spells you cast cost 1 less.\nWhenever a spell or ability you control counters a spell, you may draw a card. If you do, discard a card.
 rarity=Common
@@ -1737,7 +1737,7 @@ color=MBR
 cost=B // 1B
 type=Creature - Rat Shaman // Sorcery - Adventure
 pt=1/1
-text=Whenever this attacks, defending player loses 1 life and you gain 1 life.\n---\nTarget creature gets -2/-2 this turn.\nLose 2 life. (Then exile this. You may cast the creature later from exile.)
+text=Whenever this attacks, target opponent loses 1 life and you gain 1 life.\n---\nTarget creature gets -2/-2 this turn.\nLose 2 life. (Then exile this. You may cast the creature later from exile.)
 rarity=Rare
 color=B
 tags=CHANGED NEW RAT
@@ -1908,7 +1908,7 @@ tags=ADDED NEW
 cost=1B
 type=Creature - Vampire Noble
 pt=2/1
-text=Sacrifice a creature: This gets +2/+2 this turn.\n1B: Exile target creature card from a graveyard. Create a 2/2 black Zombie token with decayed. Activate only if an opponent has 10 or less life.
+text=Sacrifice a creature: This gets +2/+2 this turn.
 rarity=Uncommon
 color=B
 tags=CHANGED NEW SACOUTLET VAMPIRE ZOMBIE
@@ -5491,7 +5491,7 @@ tags=CHANGED NEW ELF
 cost=1G
 type=Creature - Elf Warrior
 pt=1/1
-text=Whenever another Elf enters the play under your control, put a +1/+1 counter on this.
+text=Whenever another Elf enters under your control, put a +1/+1 counter on this.
 rarity=Uncommon
 color=G
 tags=ELF PLUSCOUNTER RAMP
@@ -5802,7 +5802,7 @@ color=MGW
 cost=1B
 type=Creature - Zombie
 pt=2/3
-text=This enters tapped.\nWhenever this attacks, you may pay 2B. If you do, return target creature card from your graveyard to your hand.
+text=This enters tapped.\nWhenever this attacks, you may pay 1B. If you do, return target creature card from your graveyard to your hand.
 rarity=Uncommon
 color=B
 tags=ZOMBIE
@@ -8691,7 +8691,7 @@ color=G
 
 [Hellkites Pass]
 type=Land // Creature - Dragon
-text=When this enters, it doesn't untap during your next untap step.\nT: Add R.\n---\nFlying, trample\nWhen this enters, each player sacrifices two lands.
+text=When this enters, it doesn't untap during your next untap step.\nT: Add R.\n---\nFlying, trample\nWhen this enters, each player sacrifices a land.
 rarity=Rare
 color=R
 tags=CHANGED NEW UTILITY DRAGON
@@ -8991,7 +8991,7 @@ tags=ADDED NEW
 [Horribly Awry]
 cost=1U
 type=Flash Sorcery
-text=Devoid (This card has no color.)\nCounter target creature spell. If it's countered this way, exile it instead of putting it into a graveyard.
+text=Devoid (This card has no color.)\nCounter target creature spell with mana value 2 or less. If you do, exile it instead of putting it into a graveyard.
 rarity=Uncommon
 color=U
 tags=CHANGED COUNTERSPELL NEW
@@ -9362,7 +9362,7 @@ tags=VAMPIRE PLUSCOUNTER SACOUTLET
 [Industry Charm]
 cost=2
 type=Flash Sorcery - Charm
-text=Choose one -\n• You may pay target artifacts mana cost. If you do, create a token thats a copy of it.\n• Untap all nonland permanents you control.\n• Return any number of artifacts you control to their owners hand.
+text=Choose one -\n• Pay target artifact's mana cost. If you do, create a token that's a copy of it.\n• Untap all nonland permanents you control.\n• Return any number of artifacts you control to their owner's hand.
 rarity=Rare
 color=C
 tags=ARTIFACTS
@@ -10203,7 +10203,7 @@ tags=MERFOLK
 [Judgement]
 cost=WW
 type=Sorcery
-text=Your opponents choose a nonland permanent you don't control. Exile the chosen permanent. (Voting starts with the player to your left. You break ties.)
+text=Your opponents vote to choose a nonland permanent you don't control. Exile the chosen permanent. (Voting starts with the player to your left. You break ties.)
 rarity=Rare
 color=W
 
@@ -11294,7 +11294,7 @@ tags=ADDED NEW POKEMON
 
 [Magma Sink]
 type=Land - Swamp Mountain
-text=(T: Add B or R.)\nWhen this enters, target opponent may draw a card. If they do, they exile a card from their hand at the next end step.\nDiscard this: Scry 2.
+text=(T: Add B or R.)\nWhen this enters, target opponent may draw a card. If they do, they exile a card from their hand at the next end step.\nDiscard this: Look at target player’s hand.
 rarity=Rare
 color=MBR
 tags=CHANGED NEW
@@ -12226,7 +12226,7 @@ tags=ADDED NEW ENERGY
 
 [Ministrant of Obligation]
 cost=2W
-type=Creature - Human Scout
+type=Creature - Human Cleric
 pt=2/1
 text=Extort (Whenever you cast a spell, you may pay W/B. If you do, each opponent loses 1 life and you gain 1 life.)\nAfterlife 2 (When this dies, create two 1/1 white Spirit tokens with flying.)
 rarity=Uncommon
@@ -13067,6 +13067,7 @@ color=C
 tags=ARTIFACTS CHANGED NEW RAMP
 
 [Mox Tantalite]
+cost=0
 type=Legendary Artifact
 text=This enters tapped with three stun counters. (If a permanent with a stun counter would become untapped, remove one from it instead.)\nT: Add one mana of any color.
 rarity=Uncommon
@@ -15584,7 +15585,7 @@ tags=SACOUTLET
 
 [Pump It Up]
 cost=W
-type=Sorcery
+type=Flash Sorcery
 text=Put a +1/+1 counter on each of up to X target creatures, where X is the number of spells cast this turn before this spell plus one. (So if this is the second spell you've cast this turn, you may target two creatures.)
 rarity=Rare
 color=W
@@ -16424,7 +16425,7 @@ tags=ARTIFACTS
 [Retraction Helix]
 cost=U
 type=Flash Sorcery
-text=This turn, target creature gains “T: Return target nonland permanent to its owner’s hand.”
+text=This turn, target creature gains “T: Return target permanent to its owner’s hand.”
 rarity=Uncommon
 color=U
 tags=CHANGED NEW
@@ -16484,7 +16485,7 @@ tags=ARTIFACTS CHANGED NEW RAMP UTILITY
 
 [Riddle Gate Gargoyle]
 cost=WU
-type=Artifact Creature - Myr
+type=Artifact Creature - Gargoyle
 pt=2/2
 text=Flying\nWhen this enters, you get EEE (three energy counters).\nWhenever you attack, you may pay EE. When you do, target creature you control gains lifelink this turn.
 rarity=Common
@@ -16583,7 +16584,7 @@ tags=ARTIFACTS PLUSCOUNTER
 
 [Rise to Glory]
 cost=2WB
-type=Flash Sorcery
+type=Sorcery
 text=Choose one or both -\n• Return target creature card from your graveyard to play.\n• Return target Aura card from your graveyard to play.
 rarity=Uncommon
 color=MWB
@@ -17922,7 +17923,7 @@ tags=CHANGED NEW
 
 [Shadow Ritual]
 cost=B
-type=Sorcery
+type=Flash Sorcery
 text=When you cast this, any opponent may sacrifice two creatures. If a player does, counter this spell.\nAdd BBB and lose 3 life.
 rarity=Rare
 color=B
@@ -18937,7 +18938,7 @@ tags=2BRID ADDED CHANGED LUCK NEW
 
 [Sparkling Bay]
 type=Land - Plains Island
-text=(T: Add W or U.)\nWhen this enters, put a stun counter on a land you control. (If a permanent with a stun counter would become untapped, remove one from it instead.)\nDiscard this: Scry 2.
+text=(T: Add W or U.)\nWhen this enters, put a stun counter on a land you control. (If a permanent with a stun counter would become untapped, remove one from it instead.)\nDiscard this: Look at target player’s hand.
 rarity=Rare
 color=MWU
 tags=ADDED NEW
@@ -19810,7 +19811,7 @@ tags=CHANGED NEW
 cost=5B
 type=Creature - Bird Warrior
 pt=3/3
-text=Delve\nFlying\nB, Exile three cards from your graveyard: This gains indestructible this turn.
+text=Delve\nFlying\nB, Exile three cards from your graveyard: Regenerate this. (The next time this would be destroyed this turn, it isn't. Instead tap it, remove all damage from it, and remove it from combat.)
 rarity=Uncommon
 color=B
 
@@ -19949,7 +19950,7 @@ color=MGUR
 
 [Surtland Elementalist]
 cost=5U
-type=Creature - Giant Elementalist
+type=Creature - Giant Wizard
 pt=8/8
 text=As an additional cost to cast this, reveal a Giant card from your hand or pay 2.\nWhenever this attacks, you may cast a sorcery spell from your hand without paying its mana cost.
 rarity=Uncommon
@@ -21369,7 +21370,7 @@ color=W
 
 [Toasty Campsite]
 type=Land - Mountain Forest
-text=(T: Add R or G.)\nWhen this enters, put a stun counter on a land you control. (If a permanent with a stun counter would become untapped, remove one from it instead.)\nDiscard this: Scry 2.
+text=(T: Add R or G.)\nWhen this enters, put a stun counter on a land you control. (If a permanent with a stun counter would become untapped, remove one from it instead.)\nDiscard this: Look at target player’s hand.
 rarity=Rare
 color=MRG
 tags=ADDED NEW
@@ -21948,7 +21949,7 @@ tags=PLUSCOUNTER SACOUTLET
 cost=B/GB/G
 type=Creature - Elf Shaman
 pt=2/2
-text=1B/G, T, Exile a creature card from your graveyard: Put a +1/+1 counter on target creature, then proliferate. Can’t be activated at flash speed. (To proliferate, choose any number of permanents and/or players with counters, then give each another counter of a kind already there.)\n3B/G, T: Mill four cards. Gain 2 life for each land card milled this way.
+text=1B, T, Exile a creature card from your graveyard: Put a +1/+1 counter on target creature, then proliferate. Can’t be activated at flash speed. (To proliferate, choose any number of permanents and/or players with counters, then give each another counter of a kind already there.)\n3G, T: Mill four cards. Gain 2 life for each land card milled this way.
 rarity=Rare
 color=HBG
 tags=CHANGED NEW PLUSCOUNTER ELF
@@ -22300,7 +22301,7 @@ tags=CHANGED NEW
 
 [Verdant Falls]
 type=Land - Forest Island
-text=(T: Add G or U.)\nWhen this enters, put a stun counter on a land you control. (If a permanent with a stun counter would become untapped, remove one from it instead.)\nDiscard this: Scry 2.
+text=(T: Add G or U.)\nWhen this enters, put a stun counter on a land you control. (If a permanent with a stun counter would become untapped, remove one from it instead.)\nDiscard this: Look at target player’s hand.
 rarity=Rare
 color=MGU
 tags=ADDED NEW
@@ -22952,7 +22953,7 @@ tags=WIPE
 cost=BB
 type=Legendary Creature - Human Cleric
 pt=2/2
-text=Ward-Discard a card. (Whenever this becomes the target of a spell or ability an opponent controls, counter it unless that player discards a card.)\nT, Sacrifice two creatures: Return target creature card from your graveyard to play.
+text=T, Sacrifice two creatures: Return target creature card from your graveyard to play.
 rarity=Uncommon
 color=B
 tags=REANIMATE SACOUTLET
@@ -23137,7 +23138,7 @@ tags=CHANGED NEW
 
 [Wirewood Herald]
 cost=1G
-type=Creature - Elf Shaman
+type=Creature - Elf Scout
 pt=1/1
 text=When this dies, you may search your library for an Elf card, reveal it, and put it into your hand.
 rarity=Common
@@ -23274,7 +23275,7 @@ tags=SACOUTLET RAMP PLUSCOUNTER FUNGUS
 
 [Woopip Scrounger]
 cost=G
-type=Creature - Fungus
+type=Creature - Fungus Rogue
 pt=1/1
 text=Sacrifice a token: Gain 1 life.\nWhen this dies, germinate. Then if this had a +1/+1 counter, germinate again. (To germinate, put a +1/+1 counter on a creature you control or create a 1/1 green Saproling token.)
 rarity=Rare
@@ -23414,7 +23415,7 @@ tags=ADDED NEW
 [Zen]
 cost=1W
 type=Flash Sorcery
-text=Counter target white spell unless its controller pays 2. If you do, draw a card.
+text=Counter target white spell unless its controller pays 2. If that spell is countered this way, draw a card.
 rarity=Rare
 color=W
 tags=COUNTERSPELL

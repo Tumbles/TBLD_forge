@@ -183,9 +183,10 @@ public class TbldBlackCards4Test extends TbldCardTest {
         AssertJUnit.assertTrue("delve", in(s, ZoneType.Battlefield) && current(s).hasKeyword(Keyword.FLYING));
         AssertJUnit.assertEquals(3, count(me, ZoneType.Graveyard));
         untapAll(me);
-        activate(s, "indestructible");
-        AssertJUnit.assertTrue(current(s).hasKeyword(Keyword.INDESTRUCTIBLE));
+        activate(s, "Regenerate");
         AssertJUnit.assertEquals("three exiled", 0, count(me, ZoneType.Graveyard));
+        kill(s);
+        AssertJUnit.assertTrue("regenerated", in(s, ZoneType.Battlefield) && current(s).isTapped());
     }
 
     @Test
@@ -628,19 +629,13 @@ public class TbldBlackCards4Test extends TbldCardTest {
         activate(w, "Return target", back);
         AssertJUnit.assertTrue(in(back, ZoneType.Battlefield));
         AssertJUnit.assertTrue("sacrificed two", tokens(me).isEmpty());
-        // Ward: the opponent's spell is countered unless they discard a card
+        // no ward: the opponent's spell resolves without a discard
         lands("Swamp", 3, opp);
         hand("Woolly Thoctar", opp);
-        choices(opp).payUnless = false;
         put(opp, hand("Poison the Cup", opp).getFirstSpellAbility(), targeting(current(w)));
         resolve();
-        AssertJUnit.assertTrue("countered", in(w, ZoneType.Battlefield));
-        untapAll(opp);
-        choices(opp).payUnless = true;
-        put(opp, hand("Poison the Cup", opp).getFirstSpellAbility(), targeting(current(w)));
-        resolve();
-        AssertJUnit.assertEquals("discarded for the ward", 0, count(opp, ZoneType.Hand));
         AssertJUnit.assertTrue(in(w, ZoneType.Graveyard));
+        AssertJUnit.assertEquals("nothing discarded", 1, count(opp, ZoneType.Hand));
     }
 
     @Test
