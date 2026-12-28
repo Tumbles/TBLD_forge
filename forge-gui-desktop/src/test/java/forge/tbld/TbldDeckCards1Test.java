@@ -372,7 +372,6 @@ public class TbldDeckCards1Test extends TbldCardTest {
     @Test
     public void clockworkPortal() {
         newGame();
-        library(me, "Plains");
         lands("Swamp", 1, me);
         final Card portal = enter("Clockwork Portal", me);
         AssertJUnit.assertTrue(current(portal).isArtifact());
@@ -384,6 +383,7 @@ public class TbldDeckCards1Test extends TbldCardTest {
         AssertJUnit.assertFalse("not at flash speed", canPlay(ability(current(portal), "Search")));
         playUntil(me, PhaseType.MAIN1);
         untapAll(me);
+        library(me, "Plains");
         activate(portal, "Search");
         final Card plains = first(me, ZoneType.Battlefield, "Plains");
         AssertJUnit.assertNotNull(plains);

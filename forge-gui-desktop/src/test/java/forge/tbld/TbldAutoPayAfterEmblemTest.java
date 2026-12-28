@@ -78,6 +78,7 @@ public class TbldAutoPayAfterEmblemTest extends AITest {
 
     @Test(timeOut = 60000)
     public void autoPayEnablesOnceThePlayerTwoEmblemHasPaid() throws Exception {
+        Thread.currentThread().setName("Game-test"); // payments run on the game thread, as on the server
         initAndCreateGame();
         final List<RegisteredPlayer> players = Lists.newArrayList(
                 new RegisteredPlayer(new Deck()).setPlayer(new LobbyPlayerHuman("person")),
@@ -116,6 +117,7 @@ public class TbldAutoPayAfterEmblemTest extends AITest {
     /** Brett, 2026-12-13: {3} with W, W, W, G and C floating must ask, not spend W, W, C by itself; only the C pays (2026-12-16). */
     @Test(timeOut = 60000)
     public void mixedFloatingManaIsNotSpentWithoutAsking() throws Exception {
+        Thread.currentThread().setName("Game-test"); // payments run on the game thread, as on the server
         initAndCreateGame();
         final List<RegisteredPlayer> players = Lists.newArrayList(
                 new RegisteredPlayer(new Deck()).setPlayer(new LobbyPlayerHuman("person")),
@@ -145,6 +147,7 @@ public class TbldAutoPayAfterEmblemTest extends AITest {
     /** Brett, 2026-12-15: with Autopay off, a generic-only cost that floating colorless mana covers is paid from it; colored mana is left. */
     @Test(timeOut = 60000)
     public void floatingColorlessPaysGenericCostEvenWithAutopayOff() throws Exception {
+        Thread.currentThread().setName("Game-test"); // payments run on the game thread, as on the server
         initAndCreateGame();
         final List<RegisteredPlayer> players = Lists.newArrayList(
                 new RegisteredPlayer(new Deck()).setPlayer(new LobbyPlayerHuman("person")),
@@ -175,6 +178,7 @@ public class TbldAutoPayAfterEmblemTest extends AITest {
     /** Brett, 2026-12-15: Autopay must pay Myr Galvanizer's {1},{T} from one floating mana, tapping the Myr. */
     @Test(timeOut = 60000)
     public void autopayPaysAbilityWithTapCost() throws Exception {
+        Thread.currentThread().setName("Game-test"); // payments run on the game thread, as on the server
         initAndCreateGame();
         final List<RegisteredPlayer> players = Lists.newArrayList(
                 new RegisteredPlayer(new Deck()).setPlayer(new LobbyPlayerHuman("person")),
@@ -213,6 +217,7 @@ public class TbldAutoPayAfterEmblemTest extends AITest {
     /** Brett, 2026-12-15: Copper Myr and Silver Myr give every Myr "T: Add G" and "T: Add U"; Auto is enabled for Myr Dabblers' {1}, and with Autopay on the prompt is answered by tapping the Myr. */
     @Test(timeOut = 60000)
     public void autopayTapsGrantedManaAbilitiesAndAutoIsEnabled() throws Exception {
+        Thread.currentThread().setName("Game-test"); // payments run on the game thread, as on the server
         initAndCreateGame();
         final List<RegisteredPlayer> players = Lists.newArrayList(
                 new RegisteredPlayer(new Deck()).setPlayer(new LobbyPlayerHuman("person")),

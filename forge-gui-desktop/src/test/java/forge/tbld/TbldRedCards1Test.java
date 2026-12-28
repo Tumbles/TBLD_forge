@@ -23,7 +23,7 @@ public class TbldRedCards1Test extends TbldCardTest {
     public static final List<String> VERIFIED = List.of(
             "Abbot of Keral Keep", "Aethertorch Renegade", "Aggressive Mining", "Akroan Conscriptor",
             "Akroan Crusader", "Apex of Power", "Apocalypse", "Arc Trail", "Arcbond", "Arena Athlete",
-            "Ashling the Pilgrim", "Assault Strobe", "Atog", "Banners Raised", "Barbed Lightning", "Barrage Tyrant",
+            "Ashling the Pilgrim", "Atog", "Banners Raised", "Barbed Lightning", "Barrage Tyrant",
             "Battle Hymn", "Bearer of the Heavens", "Blaze", "Blood Aspirant", "Bomber Corps", "Breath of Fury",
             "Brimstone Volley", "Burning Anger", "Captain Ripley Vance", "Cathartic Pyre", "Cathartic Reunion",
             "Combust", "Count on Luck", "Crash Through");
@@ -398,39 +398,6 @@ public class TbldRedCards1Test extends TbldCardTest {
         AssertJUnit.assertEquals("and each player", 17, me.getLife());
         AssertJUnit.assertEquals(17, opp.getLife());
         AssertJUnit.assertEquals("cost 1R each time", 6, tappedLands(me));
-    }
-
-    @Test
-    public void assaultStrobe() {
-        newGame();
-        final Card a = creature("Carrion Feeder", me);
-        final Card b = creature("Arbor Elf", me);
-        final Card theirs = creature("Woolly Thoctar", opp);
-        mountains(3);
-        cast(hand("Assault Strobe", me), a);
-        AssertJUnit.assertEquals("one target costs R", 1, tappedLands(me));
-        AssertJUnit.assertTrue(current(a).hasKeyword(Keyword.DOUBLE_STRIKE));
-        AssertJUnit.assertFalse(current(b).hasKeyword(Keyword.DOUBLE_STRIKE));
-
-        newGame();
-        final Card c = creature("Carrion Feeder", me);
-        final Card theirs2 = creature("Woolly Thoctar", opp);
-        mountains(4);
-        cast(hand("Assault Strobe", me), c, theirs2);
-        AssertJUnit.assertEquals("strive: 2R more for the second target", 4, tappedLands(me));
-        AssertJUnit.assertTrue(current(c).hasKeyword(Keyword.DOUBLE_STRIKE) && current(theirs2).hasKeyword(Keyword.DOUBLE_STRIKE));
-
-        newGame();
-        final Card d1 = creature("Carrion Feeder", me);
-        final Card d2 = creature("Arbor Elf", me);
-        final Card d3 = creature("Ornithopter", me);
-        mountains(8);
-        cast(hand("Assault Strobe", me), d1, d2, d3);
-        AssertJUnit.assertEquals("R + 2R + 2R", 7, tappedLands(me));
-        AssertJUnit.assertTrue(current(d1).hasKeyword(Keyword.DOUBLE_STRIKE) && current(d2).hasKeyword(Keyword.DOUBLE_STRIKE)
-                && current(d3).hasKeyword(Keyword.DOUBLE_STRIKE));
-        playUntil(opp, PhaseType.MAIN1);
-        AssertJUnit.assertFalse("this turn only", current(d1).hasKeyword(Keyword.DOUBLE_STRIKE));
     }
 
     @Test

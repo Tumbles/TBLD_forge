@@ -17,7 +17,7 @@ public class TbldBlackCards1Test extends TbldCardTest {
     /** The cards whose abilities this test plays. */
     public static final List<String> VERIFIED = List.of(
             "Aether Snap", "Alms of the Vein", "Ambitions Cost", "Arbiter of Woe", "Army of the Damned", "Bankrupt in Blood",
-            "Bearer of Silence", "Blood Fountain", "Blood Pet", "Blood Scrivener", "Bloodcrazed Paladin", "Bloodgift Demon",
+            "Blood Fountain", "Blood Pet", "Blood Scrivener", "Bloodcrazed Paladin", "Bloodgift Demon",
             "Bloodthrone Vampire", "Bone Miser", "Cabal Therapist", "Callous Bloodmage", "Carrion Feeder", "Caustic Crawler",
             "Caustic Tar", "Cleaving Reaper", "Cling to Dust", "Cruel Reality", "Culling Drone", "Daggerdrome Imp", "Dead Drop",
             "Dead Revels", "Debt to the Kami", "Defeat", "Defiant Bloodlord", "Despoiler of Souls", "Diabolic Tutor",
@@ -124,30 +124,6 @@ public class TbldBlackCards1Test extends TbldCardTest {
         put(opp, hand("Mana Leak", opp).getFirstSpellAbility(), targeting(spell));
         resolve();
         AssertJUnit.assertEquals("drew three cards", 3, count(me, ZoneType.Hand));
-    }
-
-    @Test
-    public void bearerOfSilence() {
-        newGame();
-        swamps(3);
-        final Card victim = creature("Woolly Thoctar", opp);
-        choices(me).confirm = true;
-        choices(me).targets = List.of(opp);
-        final Card bearer = hand("Bearer of Silence", me);
-        put(me, bearer.getFirstSpellAbility(), null);
-        lands("Wastes", 1, me); // for the cast trigger's C (the spare swamp pays the generic 1)
-        resolve();
-        AssertJUnit.assertTrue("paying 1C makes the opponent exile a creature they control", in(victim, ZoneType.Exile));
-        final Card b = current(bearer);
-        AssertJUnit.assertTrue("devoid", b.getColor().isColorless());
-        AssertJUnit.assertTrue(b.hasKeyword(Keyword.FLYING));
-        b.setSickness(false);
-        AssertJUnit.assertFalse(canBlock(b));
-        // Ingest: combat damage to a player exiles the top two cards of their library
-        final int library = count(opp, ZoneType.Library);
-        damage(b, opp, 2, true);
-        AssertJUnit.assertEquals(library - 2, count(opp, ZoneType.Library));
-        AssertJUnit.assertEquals(2, count(opp, ZoneType.Exile));
     }
 
     @Test

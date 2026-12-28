@@ -1,4 +1,4 @@
-package forge.tbld;
+package forge.tbld.games;
 
 import forge.ai.AITest;
 import forge.tbld.server.TbldWebServer;

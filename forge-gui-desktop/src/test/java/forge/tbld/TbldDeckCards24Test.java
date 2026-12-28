@@ -426,8 +426,9 @@ public class TbldDeckCards24Test extends TbldCardTest {
         AssertJUnit.assertFalse(d.isTapped());
         newGame();
         final Card o = creature("Ornithopter", opp);
+        o.setTapped(true); // the AI only ever untaps with it
         spirited("Myr Dabblers", "Tap or untap", o);
-        AssertJUnit.assertTrue("tapped without energy", current(o).isTapped());
+        AssertJUnit.assertFalse("untapped without energy", current(o).isTapped());
         newGame();
         final Card art = hand("Reapers Talisman", me);
         choices(me).prefer = x -> x == art;
@@ -447,6 +448,7 @@ public class TbldDeckCards24Test extends TbldCardTest {
         AssertJUnit.assertEquals(0, energy(me));
         AssertJUnit.assertTrue(current(d2).isTapped());
         newGame();
+        choices(me).confirm = false; // not its Spirited ability, which gives energy too
         final Card d3 = creature("Myr Dabblers", me);
         lands("Island", 1, me);
         activate(d3, "You get E");

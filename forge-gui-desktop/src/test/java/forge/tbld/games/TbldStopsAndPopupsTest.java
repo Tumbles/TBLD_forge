@@ -1,4 +1,4 @@
-package forge.tbld;
+package forge.tbld.games;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -71,8 +71,8 @@ public class TbldStopsAndPopupsTest extends AITest {
     public void scryIsAskedWithTheCardsAndTheAnswerIsApplied() throws Exception {
         final TbldWebServer server = new TbldWebServer(2, () -> {
             final Deck d = new Deck("Scry test deck");
-            d.getMain().add("Swamp|TBLD|1", 20);
-            d.getMain().add("Twist of Fate", 20);
+            d.getMain().add("Swamp|TBLD|1", 24);
+            d.getMain().add("Twist of Fate", 16);
             return d;
         });
         final int port = server.start(0);
@@ -85,7 +85,7 @@ public class TbldStopsAndPopupsTest extends AITest {
 
             final long deadline = System.currentTimeMillis() + 150000;
             while (System.currentTimeMillis() < deadline && !bot1.gameOver
-                    && !(bot1.scryTopDrawn || bot2.scryTopDrawn) && bot1.maxTurn < 14) {
+                    && !(bot1.scryTopDrawn || bot2.scryTopDrawn) && bot1.maxTurn < 30) {
                 Thread.sleep(250);
             }
             final String report = "\n" + bot1.summary() + "\n" + bot2.summary();
@@ -131,8 +131,8 @@ public class TbldStopsAndPopupsTest extends AITest {
     public void scryIsDividedAndOrderedInOneStep() throws Exception {
         final TbldWebServer server = new TbldWebServer(2, () -> {
             final Deck d = new Deck("Scry one step test deck");
-            d.getMain().add("Swamp|TBLD|1", 20);
-            d.getMain().add("Twist of Fate", 20);
+            d.getMain().add("Swamp|TBLD|1", 24);
+            d.getMain().add("Twist of Fate", 16);
             return d;
         });
         final int port = server.start(0);
@@ -146,7 +146,7 @@ public class TbldStopsAndPopupsTest extends AITest {
 
             final long deadline = System.currentTimeMillis() + 150000;
             while (System.currentTimeMillis() < deadline && !bot1.gameOver
-                    && !(bot1.scryTopDrawn && bot1.scryBottomDrawn) && bot1.maxTurn < 14) {
+                    && !(bot1.scryTopDrawn && bot1.scryBottomDrawn) && bot1.maxTurn < 30) {
                 Thread.sleep(250);
             }
             final String report = "\n" + bot1.summary() + "\n" + bot2.summary();

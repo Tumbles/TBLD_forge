@@ -1182,7 +1182,7 @@ public class PlayerControllerAi extends PlayerController {
         final long floor = waitAfterPass ? MIN_AFTER_PASS_NANOS : MIN_PLAY_NANOS; // a quarter second after a pass
         waitAfterPass = passed && player.getGame().getStack().isEmpty(); // only a pass with the stack empty queues it (Brett, 2026-12-16)
         final long left = floor - (System.nanoTime() - start);
-        if (wait && left > 0) {
+        if (pacesPlays && wait && left > 0) {
             try {
                 Thread.sleep(left / 1_000_000L, (int) (left % 1_000_000L));
             } catch (final InterruptedException e) {
@@ -1192,6 +1192,8 @@ public class PlayerControllerAi extends PlayerController {
         return chosen;
     }
 
+    /** Whether the AI pauses so that people can follow its plays. Only the tests switch it off. */
+    public static volatile boolean pacesPlays = true;
     private static final long MIN_PLAY_NANOS = 125_000_000L;
     private static final long MIN_AFTER_PASS_NANOS = 250_000_000L;
     /** The last priority decision was a pass: the next click waits the fifth of a second. */

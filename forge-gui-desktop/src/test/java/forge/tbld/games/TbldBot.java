@@ -1,4 +1,4 @@
-package forge.tbld;
+package forge.tbld.games;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -150,6 +150,11 @@ final class TbldBot implements WebSocket.Listener {
     final List<String> tappedMessages = new CopyOnWriteArrayList<>();
     /** Use "Yield all" on opponents' turns (see {@link #decide}). */
     volatile boolean yieldScript;
+    /**
+     * How long it waits after each burst of messages before it acts, so that it has been told what it can play. Where it only
+     * ever passes (see {@link #onlyPassesHere}) it acts at once unless this is raised, for a test that clicks for it.
+     */
+    volatile int thinkMillis = 80;
 
     // Spells, payment and priority
     /** Spells cast with mana already in the pool. */
@@ -433,7 +438,14 @@ final class TbldBot implements WebSocket.Listener {
         if (pendingDecision != null) {
             pendingDecision.cancel(false);
         }
-        pendingDecision = timer.schedule(this::decide, 80, TimeUnit.MILLISECONDS);
+        pendingDecision = timer.schedule(this::decide, thinkMillis == 80 && onlyPassesHere() ? 10 : thinkMillis, TimeUnit.MILLISECONDS);
+    }
+
+    /** Priority with an empty stack outside this player's main phases: there is nothing to look at before passing. */
+    private boolean onlyPassesHere() {
+        final JsonObject s = state;
+        return s != null && prompt != null && prompt.startsWith("Priority") && s.has("stack") && s.getAsJsonArray("stack").isEmpty()
+                && s.has("phase") && s.has("me") && !(myTurn() && s.get("phase").getAsString().toLowerCase().contains("main"));
     }
 
     private void observe(final JsonObject s) {

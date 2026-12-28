@@ -346,7 +346,7 @@ public class TbldChoicePromptsTest extends AITest {
         final PlayerControllerHuman controller = new PlayerControllerHuman(game, me, me.getLobbyPlayer());
         controller.setGui(silentGui());
         me.dangerouslySetController(controller);
-        final Card myr = addCardToZone("Twisted Myr", me, ZoneType.Hand); // {3}{H}{H}
+        final Card myr = addCardToZone("Twisted Myr", me, ZoneType.Hand); // {2}{H}{H}
         final SpellAbility cast = myr.getFirstSpellAbility();
         cast.setActivatingPlayer(me);
         for (final String autopay : new String[] { "false", "true" }) {
@@ -358,7 +358,7 @@ public class TbldChoicePromptsTest extends AITest {
             final ManaCostBeingPaid cost = new ManaCostBeingPaid(myr.getManaCost());
             new InputPayManaOfCostPayment(controller, cost, cast, me, null, false);
             AssertJUnit.assertEquals("Autopay " + autopay + ": left to pay", "[{1/P}, {1/P}]", cost.getUnpaidShards().toString());
-            AssertJUnit.assertEquals("Autopay " + autopay + ": floating mana left", 2, me.getManaPool().totalMana());
+            AssertJUnit.assertEquals("Autopay " + autopay + ": floating mana left", 3, me.getManaPool().totalMana());
         }
         controller.getYieldController().setPref(forge.localinstance.properties.ForgePreferences.FPref.YIELD_AUTOPAY_FROM_POOL, "false");
 
@@ -398,14 +398,13 @@ public class TbldChoicePromptsTest extends AITest {
         AssertJUnit.assertEquals(0, me.getManaPool().totalMana());
     }
 
-    /** Brett, 2026-12-15: mana a player applies goes to the generic part of {3}{H}{H} before the Phyrexian part. */
+    /** Brett, 2026-12-15: mana a player applies goes to the generic part of {2}{H}{H} before the Phyrexian part. */
     @Test
     public void manaGoesToTheMoreRestrictivePartFirst() {
         final Game game = initAndCreateGame();
         final Player me = game.getPlayers().get(1);
         final Card myr = addCardToZone("Twisted Myr", me, ZoneType.Hand);
         final ManaCostBeingPaid cost = new ManaCostBeingPaid(myr.getManaCost());
-        cost.payMana(new Mana((byte) ManaAtom.COLORLESS, myr, null, me), me.getManaPool());
         cost.payMana(new Mana((byte) ManaAtom.BLUE, myr, null, me), me.getManaPool());
         AssertJUnit.assertEquals("[{1}, {1/P}, {1/P}]", cost.getUnpaidShards().toString());
     }

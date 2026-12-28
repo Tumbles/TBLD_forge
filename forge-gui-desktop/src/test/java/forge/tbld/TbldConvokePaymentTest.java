@@ -39,6 +39,7 @@ public class TbldConvokePaymentTest extends AITest {
 
     @Test(timeOut = 60000)
     public void convokeIsPaidInThePaymentPrompt() throws Exception {
+        Thread.currentThread().setName("Game-test"); // payments run on the game thread, as on the server
         initAndCreateGame();
         final List<RegisteredPlayer> players = Lists.newArrayList(
                 new RegisteredPlayer(new Deck()).setPlayer(new LobbyPlayerHuman("person")),
@@ -81,6 +82,8 @@ public class TbldConvokePaymentTest extends AITest {
         waitFor(() -> first.isTapped());
         AssertJUnit.assertEquals("a creature click pays one mana", 3, cost.getConvertedManaCost());
 
+        waitFor(() -> !pay.isActivatingManaAbility()); // the prompt takes the next click once it has been redrawn
+        SwingUtilities.invokeAndWait(() -> { });
         pay.selectButtonOK(); // Auto
         waitFor(cost::isPaid);
         AssertJUnit.assertTrue(second.isTapped());
@@ -93,6 +96,7 @@ public class TbldConvokePaymentTest extends AITest {
      */
     @Test(timeOut = 60000)
     public void floatingManaWaitsForAClick() throws Exception {
+        Thread.currentThread().setName("Game-test"); // payments run on the game thread, as on the server
         initAndCreateGame();
         final List<RegisteredPlayer> players = Lists.newArrayList(
                 new RegisteredPlayer(new Deck()).setPlayer(new LobbyPlayerHuman("person")),

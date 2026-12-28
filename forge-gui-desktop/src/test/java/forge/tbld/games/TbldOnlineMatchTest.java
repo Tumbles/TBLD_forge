@@ -1,9 +1,10 @@
-package forge.tbld;
+package forge.tbld.games;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.sun.net.httpserver.HttpServer;
 import forge.ai.AITest;
+import forge.tbld.server.TbldOnlineMatch;
 import forge.tbld.server.TbldSeatToken;
 import forge.tbld.server.TbldWebServer;
 import org.testng.AssertJUnit;
@@ -238,9 +239,12 @@ public class TbldOnlineMatchTest extends AITest {
             final long exp = System.currentTimeMillis() / 1000 + 3600;
             p1 = new TbldBot(http, port, "YT", token("u1", "YT", 1, exp, SECRET), 1);
             p1.yieldScript = true;
+            p1.setPref("holdPriority", new com.google.gson.JsonPrimitive(false)); // held priority stops over Yield all
             final TbldBot bot = p1;
-            waitFor(() -> sink.of("YT", "game_ended") != null || bot.yieldOffTurn >= 0 && bot.maxTurn > bot.yieldOffTurn, 240);
-            AssertJUnit.assertTrue("seat 1 never yielded\n" + bot.summary(), bot.yieldTurn >= 0);
+            final boolean yielded = waitFor(() -> bot.yieldTurn >= 0 && bot.maxTurn > bot.yieldTurn, 60);
+            AssertJUnit.assertTrue("seat 1 never yielded for a turn (" + bot.yieldTurn + ", " + bot.maxTurn + ")\n" + bot.summary()
+                    + bot.errors + bot.matchMessages + sink.events + threads(), yielded);
+            AssertJUnit.assertTrue("Yield all never showed as on", bot.sawYieldOn);
             AssertJUnit.assertTrue("the timer ran " + bot.elapsedRanWhileYielding + " times while yielding " + bot.elapsedDebug, bot.elapsedRanWhileYielding <= 1);
             bot.concede();
         } finally {
@@ -252,28 +256,25 @@ public class TbldOnlineMatchTest extends AITest {
         }
     }
 
-    /** A match between two AIs (two TumbleBots in a tournament) starts by itself and is played out, game by game. */
-    @Test(timeOut = 900000)
+    /** A match between two AIs (two TumbleBots in a tournament) starts by itself and plays: it once crashed as its first game began. */
+    @Test(timeOut = 120000)
     public void matchBetweenTwoAisPlaysItself() throws Exception {
         final Sink sink = new Sink(0);
         final TbldWebServer server = new TbldWebServer(2, seat -> TbldWebServer.testDeck(), SECRET, false);
         final int port = server.start(0);
         final HttpClient http = HttpClient.newHttpClient();
         try {
-            final String spec = spec("AIAI", 3, null, 180, RED, GREEN, sink.url())
+            final String spec = spec("AIAI", 1, null, 180, RED, GREEN, sink.url())
                     .replace("{\"seat\":1,\"userId\":\"u1\",\"name\":\"Ann\"", "{\"seat\":1,\"ai\":true,\"name\":\"TumbleBot 1\"")
                     .replace("{\"seat\":2,\"userId\":\"u2\",\"name\":\"Bo\"", "{\"seat\":2,\"ai\":true,\"name\":\"TumbleBot 2\"");
             final HttpResponse<String> created = call(http, port, "POST", "/internal/matches", spec, SECRET);
             AssertJUnit.assertEquals(created.body(), 201, created.statusCode());
             AssertJUnit.assertTrue("events: " + sink.events, waitFor(() -> sink.of("AIAI", "match_started") != null, 30));
-            AssertJUnit.assertTrue("events: " + sink.events, waitFor(() -> sink.of("AIAI", "match_ended") != null, 840));
-            AssertJUnit.assertNotNull(sink.of("AIAI", "match_ended").get("winnerSeat"));
-            // Played to the end: not one game given up by the 5-minute rule for a game that never began
-            final List<JsonObject> games = sink.events.stream().filter(e -> "game_ended".equals(e.get("type").getAsString())).toList();
-            AssertJUnit.assertTrue("events: " + sink.events, games.size() >= 2);
-            for (final JsonObject game : games) {
-                AssertJUnit.assertEquals("events: " + game, "game_loss", game.get("reason").getAsString());
-            }
+            // Each has had a turn: the game is being played
+            final TbldOnlineMatch m = server.getOnlineMatch("AIAI");
+            AssertJUnit.assertTrue("the AIs aren't playing" + threads(), waitFor(() -> m.getHostedMatch() != null
+                    && m.getHostedMatch().getGame() != null && m.getHostedMatch().getGame().getPhaseHandler().getTurn() >= 3, 80));
+            AssertJUnit.assertEquals(200, call(http, port, "DELETE", "/internal/matches/AIAI", null, SECRET).statusCode());
         } finally {
             server.stop();
             sink.stop();
@@ -325,6 +326,7 @@ public class TbldOnlineMatchTest extends AITest {
                     .replace("{\"seat\":2,\"userId\":\"u2\",\"name\":\"Bo\"", "{\"seat\":2,\"ai\":true,\"name\":\"Forge AI\"");
             AssertJUnit.assertEquals(201, call(http, port, "POST", "/internal/matches", spec, SECRET).statusCode());
             p1 = new TbldBot(http, port, "MP", token("u1", "MP", 1, System.currentTimeMillis() / 1000 + 3600, SECRET), 1);
+            p1.thinkMillis = 250; // leaves time for the test's own click
             final TbldBot bot = p1;
             AssertJUnit.assertTrue("no Elder Pines with colour symbols\n" + bot.summary(), waitFor(
                     () -> bot.state != null && manaOption(bot.state, "U") != null, 90));

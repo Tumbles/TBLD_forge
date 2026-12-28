@@ -1,4 +1,4 @@
-package forge.tbld;
+package forge.tbld.games;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;

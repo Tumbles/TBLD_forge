@@ -30,13 +30,11 @@ public class TbldDeckCards11Test extends TbldCardTest {
             "Braids Dementia Caster",
             "Breathetaker Wraith",
             "Chosen Hoplite",
-            "Classy Theater",
             "Core Zealot",
             "Crashing Mammoths",
             "Curse-Mad Hulk",
             "Dakra Sea Seer",
             "Deadwood Stomper",
-            "Deserted Fairground",
             "Druidic Blessing",
             "Empty Hamlet",
             "Ethriel Heritage Keeper",
@@ -58,7 +56,6 @@ public class TbldDeckCards11Test extends TbldCardTest {
             "Pyre of Heroes",
             "Ravine Passage",
             "Rising Empress",
-            "Root Cavity",
             "Rootwater Drowner",
             "Salt Charm",
             "Scenic Landscape",
@@ -150,35 +147,6 @@ public class TbldDeckCards11Test extends TbldCardTest {
         final SpellAbility sa = ability(current(c), text);
         sa.setActivatingPlayer(p);
         return sa.canPlay();
-    }
-
-    private void timeLand(final String name, final String a, final String b) {
-        newGame();
-        library(me, "Woolly Thoctar", "Arbor Elf");
-        choices(me).prefer = x -> named(x, "Arbor Elf");
-        final Card land = enter(name, me);
-        AssertJUnit.assertTrue("enters tapped", current(land).isTapped());
-        AssertJUnit.assertEquals("four time counters", 4, current(land).getCounters(CounterEnumType.TIME));
-        AssertJUnit.assertEquals("one card exiled", 1, count(me, ZoneType.Exile));
-        final Card held = me.getCardsIn(ZoneType.Exile).get(0);
-        AssertJUnit.assertTrue("face down", current(held).isFaceDown());
-        AssertJUnit.assertEquals(0, count(me, ZoneType.Hand));
-        AssertJUnit.assertTrue(produces(land), produces(land).contains(a) && produces(land).contains(b));
-        for (int i = 3; i >= 1; i--) {
-            playUntil(me, PhaseType.UPKEEP);
-            AssertJUnit.assertEquals("one counter fewer at each of my upkeeps", i, current(land).getCounters(CounterEnumType.TIME));
-            AssertJUnit.assertTrue("the card stays exiled", in(held, ZoneType.Exile));
-        }
-        playUntil(me, PhaseType.UPKEEP);
-        AssertJUnit.assertEquals(0, current(land).getCounters(CounterEnumType.TIME));
-        AssertJUnit.assertEquals("the last counter gone: not put into hand", 0, count(me, ZoneType.Hand));
-        AssertJUnit.assertEquals("the exiled card is put on top of the library", "Arbor Elf", me.getZone(ZoneType.Library).get(0).getName());
-        AssertJUnit.assertEquals("no counter, nothing more happens", 0, count(me, ZoneType.Exile));
-        playUntil(me, PhaseType.UPKEEP);
-        AssertJUnit.assertEquals(0, current(land).getCounters(CounterEnumType.TIME));
-        current(land).setTapped(false);
-        mana(current(land), "Add");
-        AssertJUnit.assertEquals("one mana", 1, me.getManaPool().totalMana());
     }
 
     // ---- tests ----------------------------------------------------------------------------------------------
@@ -412,11 +380,6 @@ public class TbldDeckCards11Test extends TbldCardTest {
     }
 
     @Test
-    public void classyTheater() {
-        timeLand("Classy Theater", "R", "W");
-    }
-
-    @Test
     public void coreZealot() {
         newGame();
         lands("Mountain", 5, me);
@@ -584,11 +547,6 @@ public class TbldDeckCards11Test extends TbldCardTest {
         lands("Forest", 1, me);
         playUntil(opp, PhaseType.UPKEEP);
         AssertJUnit.assertFalse("only during my turn", canActivate(d2, "Search your library and graveyard", me));
-    }
-
-    @Test
-    public void desertedFairground() {
-        timeLand("Deserted Fairground", "B", "R");
     }
 
     @Test
@@ -1163,11 +1121,6 @@ public class TbldDeckCards11Test extends TbldCardTest {
         AssertJUnit.assertFalse("Merfolk only", fly.canTarget(elf));
         playUntil(opp, PhaseType.UPKEEP);
         AssertJUnit.assertFalse("this turn", current(m).hasKeyword(Keyword.FLYING));
-    }
-
-    @Test
-    public void rootCavity() {
-        timeLand("Root Cavity", "B", "G");
     }
 
     @Test

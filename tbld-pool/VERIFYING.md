@@ -38,7 +38,7 @@ Work in the cloud clone of Tumbles/TBLD_forge on master (`add_repo` with push ac
    Every asserted value should differ if the script were wrong (a test that passes with a broken script is useless).
 5. **Register**: add `TbldXxxCards<N>Test.VERIFIED` to `TbldVerified.LISTS`; add the names to `tbld-pool/verified.txt`
    (alphabetical, below the `#` header).
-6. **Run**: `mvn -B -P windows-linux install -T 1C -pl forge-gui-desktop -am -Dtest='forge.tbld.TbldBlueCards3Test,forge.tbld.TbldCardPoolTest' -Dsurefire.failIfNoSpecifiedTests=false`
+6. **Run**: `mvn -B -P windows-linux test -T 1C -pl forge-gui-desktop -am -Dtest='forge.tbld.TbldBlueCards3Test,forge.tbld.TbldCardPoolTest' -Dsurefire.failIfNoSpecifiedTests=false`
    (about 45 s; CardPoolTest checks the verified list and script/pool match). Rerun only failing classes. A failing test
    means fix the **script** (or the engine, if the mechanic is wrong), not the test.
 7. **Sanity check**: temporarily break 5-7 scripts (change a number or cost), rerun, confirm those tests fail, restore.

@@ -25,7 +25,7 @@ jobs:
         run: |
           export DISPLAY=":1"
           Xvfb :1 -screen 0 800x600x8 &
-          mvn -U -B -P windows-linux install -T 1C -Dtest='forge.tbld.*Test' -Dsurefire.failIfNoSpecifiedTests=false
+          mvn -U -B -P windows-linux install -T 1C -Dtest='forge.tbld.**.*Test' -Dsurefire.failIfNoSpecifiedTests=false
 
       - name: Locate package
         id: pkg

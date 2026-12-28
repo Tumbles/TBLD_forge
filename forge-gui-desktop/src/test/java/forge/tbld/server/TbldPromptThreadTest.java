@@ -24,7 +24,11 @@ public class TbldPromptThreadTest extends TbldCardTest {
         gui.setGameView(game.getView());
         gui.openView(new TrackableCollection<>(me.getView()));
         opp.setLife(15, null);
-        ch.outboundMessages().clear();
+        // Opening the view also sends the settings, from the seat's own thread: wait until that has gone out
+        do {
+            ch.outboundMessages().clear();
+            Thread.sleep(100);
+        } while (!ch.outboundMessages().isEmpty());
 
         final Thread swing = new Thread(gui::updateGameView, "AWT-EventQueue-test");
         swing.start();
