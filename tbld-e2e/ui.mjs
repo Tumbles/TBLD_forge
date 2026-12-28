@@ -931,6 +931,22 @@ toggles.bot = true;
 send({ t: "toggles", toggles: reportToggles() });
 await settle();
 check(await count("#bot-btn.on") === 1, "the TumbleBot button shows that the server has TumbleBot on");
+check(await page.isVisible("#botpanel") && !(await page.isVisible("#prompt")) && !(await page.isVisible("#buttons")),
+  "while TumbleBot plays, its panel replaces the decision panel");
+call("showPromptMessage", [null, "A prompt behind TumbleBot"]);
+call("updateButtons", [null, "OK", "Cancel", true, true]);
+await settle();
+check(await page.isVisible("#botpanel") && !(await page.isVisible("#prompt")) && !(await page.isVisible("#buttons")),
+  "prompts that arrive don't show through TumbleBot's panel");
+n = received.length;
+await page.click("#bot-off");
+await settle();
+check(received.slice(n).some(m => m.t === "act" && m.m === "bot" && m.id === 0), "Turn off TumbleBot asks for it to switch off");
+check(!(await page.isVisible("#botpanel")) && await page.isVisible("#prompt") && await page.isVisible("#buttons"),
+  "switched off, the decision panel returns with the pending decision");
+toggles.bot = true;
+send({ t: "toggles", toggles: reportToggles() });
+await settle();
 n = received.length;
 await page.mouse.click(700, 420, { button: "right" });
 await settle();

@@ -442,6 +442,14 @@
   #dnote { color: var(--accent); font-size: 13px; margin-top: 6px; cursor: pointer; }
   #dnote:empty { display: none; }
   #decision.waiting #prompt { color: var(--muted); }
+  /* While TumbleBot plays, this takes the decision panel's place, and the payment buttons in the player bar go too
+     (Brett, 2026-12-27). The prompt and buttons are kept up to date underneath, for when it is switched off. */
+  #botpanel { display: none; }
+  #decision.bot { border-color: var(--accent); }
+  #decision.bot > :not(#botpanel), body.botctl #paybtn { display: none; }
+  #decision.bot > #botpanel { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
+    font-size: 15px; font-weight: 600; line-height: 1.4; padding: 4px 0; }
+  #bot-off.switching { animation: switching .5s ease-in-out infinite alternate; }
   #buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   #buttons:empty { display: none; }
   .btn { padding: 8px 16px; border-radius: 8px; border: 1px solid #4a5163; background: var(--panel2); cursor: pointer; font-weight: 600; }
@@ -723,6 +731,7 @@
       <div id="chosen"></div>
       <div id="buttons"></div>
       <div id="about"></div>
+      <div id="botpanel"><div>You are being controlled by TumbleBot</div><button class="btn" id="bot-off">Turn off TumbleBot</button></div>
     </div>
     <div class="panel" id="stack-panel">
       <div class="zone-label stack-head">Stack <button id="log-open" title="Show the game log">Game log</button></div>
@@ -1510,7 +1519,9 @@ function showToggles(t, again) {
   if (!pending.has("autoStack")) localStorage.setItem(stackKey, String(!!t.autoStack));
   if (t.stops && !pending.has("stops")) localStorage.setItem(stopsKey, JSON.stringify({ own: [...stops.own], opponent: [...stops.opponent] }));
   refreshYieldBtn();
+  renderDecision();
 }
+document.getElementById("bot-off").onclick = e => { e.currentTarget.blur(); requestBot(false); };
 autoPassBox.onchange = () => requestPrefs({ autoPass: autoPassBox.value });
 holdBox.onchange = () => requestPrefs({ holdPriority: holdBox.checked });
 stackBox.onchange = () => requestPrefs({ autoStack: stackBox.checked });
@@ -2911,9 +2922,13 @@ window.addEventListener("resize", () => requestAnimationFrame(fitAll));
 function renderDecision() {
   const box = document.getElementById("decision");
   const hasButtons = document.querySelectorAll("button.dbtn").length > 0;
-  const mine = hasButtons || dialogQueue.length > 0 || (!waiting && !!document.getElementById("prompt").textContent);
+  const bot = botIsOn() && !(state && state.gameOver);
+  box.classList.toggle("bot", bot);
+  document.body.classList.toggle("botctl", bot);
+  document.getElementById("bot-off").classList.toggle("switching", !!toggles && (toggles.pending || []).includes("bot"));
+  const mine = !bot && (hasButtons || dialogQueue.length > 0 || (!waiting && !!document.getElementById("prompt").textContent));
   box.classList.toggle("mine", mine);
-  box.classList.toggle("waiting", !mine);
+  box.classList.toggle("waiting", !mine && !bot);
   document.getElementById("dhead-text").textContent = mine ? "Your decision" : (state && state.gameOver ? "Game over" : "Waiting for opponent");
   if (state && state.gameOver && !hasButtons && !dialogQueue.length) {
     const won = [...(state.log || [])].reverse().find(l => / has won /.test(l));
