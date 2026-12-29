@@ -1103,6 +1103,33 @@ public final class BrowserSeat implements IRemote {
         return result;
     }
 
+    /** How many of the newest log lines every state carries. */
+    private static final int LOG_TAIL = 100;
+
+    private static List<String> logLines(final GameView gv) {
+        return gv == null || gv.getGameLog() == null ? List.of()
+                : forge.game.GameLogClean.humanLines(gv.getGameLog().getAllEntries(), 0);
+    }
+
+    private static JsonArray logFrom(final List<String> lines, final int from) {
+        final JsonArray log = new JsonArray();
+        for (int i = from; i < lines.size(); i++) {
+            log.add(lines.get(i));
+        }
+        return log;
+    }
+
+    /** Every log line from {@code from} on, for a browser that lacks them (it was reloaded, or reconnected). */
+    private void sendLog(final int from) {
+        final List<String> lines = logLines(gui.getGameView());
+        final int start = Math.max(0, Math.min(from, lines.size()));
+        final JsonObject o = new JsonObject();
+        o.addProperty("t", "log");
+        o.addProperty("from", start);
+        o.add("log", logFrom(lines, start));
+        write(o.toString());
+    }
+
     // ------------------------------------------------------------------ browser -> engine
 
     /**
@@ -1111,7 +1138,9 @@ public final class BrowserSeat implements IRemote {
      */
     public void receive(final JsonObject msg) {
         final String t = msg.has("t") ? msg.get("t").getAsString() : "";
-        if ("pref".equals(t)) {
+        if ("log".equals(t)) {
+            sendLog(msg.has("from") ? msg.get("from").getAsInt() : 0);
+        } else if ("pref".equals(t)) {
             if (msg.has("autoPass")) {
                 // "off", "manaOnly" (pass when only mana abilities could be used) or "noActions"
                 // (pass only when not even a mana ability could be used); true and false mean manaOnly and off
@@ -2285,6 +2314,7 @@ public final class BrowserSeat implements IRemote {
         final JsonObject j = new JsonObject();
         j.addProperty("card", cv.getId());
         addFace(j, cv);
+        addCopyPicture(j, cv);
         return j;
     }
 
@@ -2309,35 +2339,32 @@ public final class BrowserSeat implements IRemote {
      * A token shows the art assigned to the card that made it (Food: each card has its own Food picture); a clone or a token
      * copy shows the picture of the card it copies (Brett, 2026-12-12). Used for every card sent, in popups as on the board.
      */
-    private void addCopyPicture(final JsonObject j, final CardView cv, final boolean copies) {
-        if (!(getController() instanceof PlayerControllerHuman pch) || pch.getGame() == null || cv.isFaceDown()) {
+    private void addCopyPicture(final JsonObject j, final CardView cv) {
+        if (!cv.isToken() && !cv.isCloned() || cv.isFaceDown()
+                || !(getController() instanceof PlayerControllerHuman pch) || pch.getGame() == null) {
             return;
         }
-        if (!copies) {
-            if (cv.isToken()) {
-                final Card tokenCard = pch.getGame().findById(cv.getId());
-                final SpellAbility spawned = tokenCard == null ? null : tokenCard.getTokenSpawningAbility();
-                final Card maker = spawned == null ? null : spawned.getHostCard();
-                final CardStateView ts = cv.getCurrentState();
-                if (maker != null && ts != null) {
-                    final String own = TbldPictures.tokenUrlFor(ts.getName(), ts.isCreature() ? ts.getPower() + "/" + ts.getToughness() : null,
-                            colors(ts), maker.getName());
-                    if (own != null) {
-                        j.addProperty("img", own);
-                    }
-                }
-            }
+        final Card card = pch.getGame().findById(cv.getId());
+        if (card == null) {
             return;
         }
-        if (cv.isCloned() || cv.isToken()) {
-            final Card copy = pch.getGame().findById(cv.getId());
-            if (copiedName(copy) != null) {
-                final String img = copiedImageUrl(copy);
-                if (img != null) {
-                    j.addProperty("img", img);
-                }
-            }
+        String img = copiedName(card) == null ? null : copiedImageUrl(card);
+        if (img == null && cv.isToken()) {
+            img = makerTokenUrl(card);
         }
+        if (img != null) {
+            j.addProperty("img", img);
+        }
+    }
+
+    /** Brett's picture of this token for the card that made it, or null. */
+    private static String makerTokenUrl(final Card token) {
+        final SpellAbility spawned = token.getTokenSpawningAbility();
+        final Card maker = spawned == null ? null : spawned.getHostCard();
+        final CardStateView ts = token.getView().getCurrentState();
+        return maker == null || ts == null ? null
+                : TbldPictures.tokenUrlFor(ts.getName(), ts.isCreature() ? ts.getPower() + "/" + ts.getToughness() : null, colors(ts),
+                        maker.getName());
     }
 
     /** A card named in a call or a stack item: its id, and its face if this player may see it. */
@@ -2350,6 +2377,7 @@ public final class BrowserSeat implements IRemote {
             final CardStateView s = cv.getCurrentState();
             j.addProperty("name", s == null ? "?" : shownName(s.getName()));
             addFace(j, cv);
+            addCopyPicture(j, cv);
         } else {
             j.addProperty("name", "(hidden card)");
             j.addProperty("hidden", true);
@@ -2556,7 +2584,7 @@ public final class BrowserSeat implements IRemote {
      * cards from Scryfall by name. Tokens get the picture of Brett's token of the same name and
      * colors ({@link TbldPictures#tokenUrlFor}). Face-down cards have no picture.
      */
-    static String imageUrl(final CardView cv, final CardStateView s) {
+    public static String imageUrl(final CardView cv, final CardStateView s) {
         return imageUrl(cv, s, false);
     }
 
@@ -2565,6 +2593,11 @@ public final class BrowserSeat implements IRemote {
             return null;
         }
         if (cv.isToken()) {
+            // A token that is a copy of a card carries that card's image key: it has that card's picture (Brett, 2026-12-29)
+            final String copied = sourceImageUrl(s.getImageKey());
+            if (copied != null) {
+                return copied;
+            }
             return TbldPictures.tokenUrlFor(s.getName(), s.isCreature() ? s.getPower() + "/" + s.getToughness() : null, colors(s));
         }
         final String set = s.getSetCode();
@@ -2593,6 +2626,10 @@ public final class BrowserSeat implements IRemote {
         }
         if (from == null || from == copy) {
             return null;
+        }
+        final String made = from.isToken() ? makerTokenUrl(from) : null;
+        if (made != null) {
+            return made;
         }
         final CardView fv = from.getView();
         final String own = imageUrl(fv, fv.getCurrentState(), true);
@@ -3029,7 +3066,7 @@ public final class BrowserSeat implements IRemote {
         } else {
             addFace(j, cv);
         }
-        addCopyPicture(j, cv, false);
+        addCopyPicture(j, cv);
         // A permanent that is a copy of another card says what it copies (the client marks it a clone)
         if ((cv.isCloned() || cv.isToken()) && cv.getZone() == ZoneType.Battlefield && getController() instanceof PlayerControllerHuman pch
                 && pch.getGame() != null) {
@@ -3037,11 +3074,6 @@ public final class BrowserSeat implements IRemote {
             final String copied = copiedName(copy);
             if (copied != null) {
                 j.addProperty("clone", copied);
-                // A clone or a token copy shows the picture of the card it copies (Brett, 2026-12-12)
-                final String img = copiedImageUrl(copy);
-                if (img != null && !cv.isFaceDown()) {
-                    j.addProperty("img", img);
-                }
             }
         }
         // A face-down card this player may look at (their foretold card in exile, a morph they control) shows its real face when
@@ -3572,14 +3604,11 @@ public final class BrowserSeat implements IRemote {
         }
         j.add("alwaysYields", yields);
 
-        final JsonArray log = new JsonArray();
-        if (gv.getGameLog() != null) {
-            // The last 100 entries, oldest first (the browser shows them in its log popup)
-            for (final String line : forge.game.GameLogClean.humanLines(gv.getGameLog().getAllEntries(), 100)) {
-                log.add(line);
-            }
-        }
-        j.add("log", log);
+        // The last lines only: the browser keeps the whole log and asks for any it is missing (a "log" message)
+        final List<String> lines = logLines(gv);
+        final int logStart = Math.max(0, lines.size() - LOG_TAIL);
+        j.addProperty("logStart", logStart);
+        j.add("log", logFrom(lines, logStart));
 
         visibleCards = cards;
         visiblePlayers = players;

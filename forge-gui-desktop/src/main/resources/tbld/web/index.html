@@ -1448,6 +1448,7 @@ function hidePreview() { previewFor = null; previewNode = null; if (enchantHover
 // ------------------------------------------------------------------ connection
 
 function connect() {
+  gameLog = []; logAsked = false;   // the server may have rebuilt the game: fetch its log afresh
   ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + (onlineMatch
     ? "/ws?match=" + encodeURIComponent(onlineMatch) + "&token=" + encodeURIComponent(onlineToken)
     : "/ws?seat=" + seat));
@@ -1663,7 +1664,8 @@ function handle(msg) {
   if (msg.t === "result") { matchResult = msg; showResult(); renderDecision(); return; }
   if (msg.t === "tapped") { if (settleTaps(msg.ids || [], !!msg.dropped)) { if (state) render(); } return; }
   if (msg.t === "toggles") { showToggles(msg.toggles); return; }
-  if (msg.t === "state") { state = msg.state; purgeTaps(); render(); return; }
+  if (msg.t === "state") { state = msg.state; mergeLog(state.logStart || 0, state.log || []); purgeTaps(); render(); return; }
+  if (msg.t === "log") { logAsked = false; mergeLog(msg.from, msg.log); renderLog(); return; }
   if (msg.t === "reset") {
     matchResult = null; notice("");
     togglesSeq = 0;   // the server switches TumbleBot, Yield all, Autopay and Hold priority off for the new game and reports it
@@ -3046,12 +3048,29 @@ function stackItem(s, top, targetable) {
 
 // The game log is a popup, like a graveyard, and follows the game while it is open
 let logOpen = false;
+// The whole game's log. A state carries only the newest lines; any missing before them are asked for once
+let gameLog = [], logAsked = false;
+function mergeLog(from, lines) {
+  if (from > gameLog.length) {
+    if (!logAsked) { logAsked = true; send({ t: "log", from: gameLog.length }); }
+    return;
+  }
+  gameLog.length = from;
+  for (const l of lines) gameLog.push(l);
+}
 function renderLog() {
   const log = logOpen ? document.getElementById("log") : null;
   if (!log) return;
   // Oldest entry at the top; stay scrolled to the newest unless the player has scrolled up
   const atBottom = log.scrollTop + log.clientHeight >= log.scrollHeight - 4;
-  log.replaceChildren(...(state && state.log ? state.log : []).map(l => el("div", "", l)));
+  // Only what changed is redrawn: a long game has thousands of lines
+  const rows = log.children;
+  let keep = Math.min(rows.length, gameLog.length);
+  while (keep && rows[keep - 1].textContent !== gameLog[keep - 1]) keep--;
+  while (rows.length > keep) log.lastChild.remove();
+  const more = document.createDocumentFragment();
+  for (let i = keep; i < gameLog.length; i++) more.append(el("div", "", gameLog[i]));
+  log.append(more);
   if (atBottom) log.scrollTop = log.scrollHeight;
 }
 function openLog() {

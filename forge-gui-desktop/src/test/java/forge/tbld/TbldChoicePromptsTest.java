@@ -318,6 +318,8 @@ public class TbldChoicePromptsTest extends AITest {
         final String tokenUrl = BrowserSeat.copiedImageUrl(token);
         AssertJUnit.assertTrue("the token copy shows " + tokenUrl, tokenUrl != null && tokenUrl.contains("Woolly"));
         AssertJUnit.assertNull("a card that isn't a copy has no copied picture", BrowserSeat.copiedImageUrl(thoctar));
+        // Popups and the stack draw the token from its view alone: it has the copied card's picture there too
+        AssertJUnit.assertEquals(tokenUrl, BrowserSeat.imageUrl(token.getView(), token.getView().getCurrentState()));
     }
 
     @Test
