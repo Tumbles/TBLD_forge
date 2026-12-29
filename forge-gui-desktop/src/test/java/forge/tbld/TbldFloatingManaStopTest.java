@@ -36,6 +36,31 @@ public class TbldFloatingManaStopTest extends AITest {
         AssertJUnit.assertTrue("passing did not resume once the pool was empty", person.mayAutoPass());
     }
 
+    /**
+     * With a spell on the stack, floating mana is no stop: passing only resolves it (Brett, 2026-12-29: Myr Servitor on the
+     * stack, one Desert Cache mana floating, nothing to do but mana abilities, and they were given priority).
+     */
+    @Test
+    public void floatingManaDoesNotStopWithSomethingOnTheStack() {
+        final Game game = initAndCreateGame();
+        final Player me = game.getPlayers().get(1);
+        final PlayerControllerHuman person = new PlayerControllerHuman(game, me, me.getLobbyPlayer());
+        person.getYieldController().setPref(forge.localinstance.properties.ForgePreferences.FPref.YIELD_HOLD_PRIORITY, "false");
+        person.getYieldController().setPref(forge.localinstance.properties.ForgePreferences.FPref.YIELD_AUTO_PASS_NO_ACTIONS, "true");
+        game.getPhaseHandler().devModeSet(forge.game.phase.PhaseType.MAIN1, me);
+        final Card urtet = addCard("Urtet Remnant of Memnarch", me);
+        addCard("Aether Hub", me).setTapped(true);
+        addCardToZone("Full Speed Ahead", me, ZoneType.Hand);
+        final Card servitor = addCardToZone("Myr Servitor", me, ZoneType.Hand);
+        final forge.game.spellability.SpellAbility spell = servitor.getFirstSpellAbility();
+        spell.setActivatingPlayer(me);
+        spell.setHostCard(game.getAction().moveToStack(servitor, spell));
+        game.getStack().add(spell);
+        me.getManaPool().addMana(new Mana((byte) ManaAtom.COLORLESS, urtet, null, me));
+        me.getView().setHasAvailableActions(forge.ai.AvailableActions.compute(me, 5000));
+        AssertJUnit.assertTrue("auto-pass stopped with only mana abilities to use", person.mayAutoPass());
+    }
+
     @Test
     public void holdPriorityStopsLikeFloatingMana() {
         final Game game = initAndCreateGame();
