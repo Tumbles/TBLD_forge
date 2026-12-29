@@ -8,6 +8,7 @@ import forge.game.mana.ManaConversionMatrix;
 import forge.game.mana.ManaCostBeingPaid;
 import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
+import forge.gamemodes.net.ProtocolGuiGame;
 import forge.localinstance.properties.ForgePreferences;
 import forge.model.FModel;
 import forge.player.PlayerControllerHuman;
@@ -152,6 +153,12 @@ public class InputPayManaOfCostPayment extends InputPayMana {
     private void showLifeBeingPaid() {
         player.setLifeBeingPaid(phyLifeToLose);
         game.fireEvent(new GameEventPlayerStatsChanged(player));
+        // Sent now: events would wait for the next change of input or priority, after the payment
+        for (final Player p : game.getPlayers()) {
+            if (p.getController() instanceof PlayerControllerHuman human && human.getGui() instanceof ProtocolGuiGame gui) {
+                gui.updateGameView();
+            }
+        }
     }
 
     @Override
