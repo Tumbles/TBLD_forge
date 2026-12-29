@@ -1098,8 +1098,9 @@ function cardEl(c, ctx, extra = {}) {
   // Cards held by this one (exiled with it, or castable from exile) are drawn inside it, so whether each is playable is part of its look
   const sel = selectableCardIds();
   const heldLit = (c.exiledCards || []).map(x => sel.has(x.id));
-  const combatPick = selectable && ctx === "bf" && /^COMBAT_DECLARE_(ATTACKERS|BLOCKERS)$/.test((state && state.phaseId) || "")
-    && /declare|attack|block/i.test((document.getElementById("prompt") || {}).textContent || "");
+  // Orange only while this player is asked to declare attackers or blockers. The server says so: the priority prompt of those steps
+  // names them too, which turned creatures with an ability to activate orange (Brett, 2026-12-29)
+  const combatPick = selectable && ctx === "bf" && !!(selection && selection.declaring);
   const queued = ctx === "bf" && tapPending.has(c.id);
   const key = JSON.stringify([c, chosen, selectable, extra.noClick || false, extra.cls || "", extra.title || "", manaNow, abilNow, heldLit, word, combatPick, queued]);
   const cacheKey = ctx + ":" + c.id;

@@ -2253,6 +2253,9 @@ public final class BrowserSeat implements IRemote {
             j.addProperty("manaOk", input instanceof forge.gamemodes.match.input.InputPassPriority
                     || input instanceof forge.gamemodes.match.input.InputPayMana);
             j.addProperty("paying", input instanceof forge.gamemodes.match.input.InputPayMana);
+            // The creatures are the ones to declare as attackers or blockers, not ones with an ability to activate with priority
+            j.addProperty("declaring", input instanceof forge.gamemodes.match.input.InputAttack
+                    || input instanceof forge.gamemodes.match.input.InputBlock);
             return j;
         }
         if (o instanceof PaperCard pc) {
@@ -3029,11 +3032,49 @@ public final class BrowserSeat implements IRemote {
     }
 
 
-    /** A card in exile linked to a permanent ("exiled with" Lazav) says which: the client shows it small behind that permanent. */
-    private static void addExiledWith(final JsonObject j, final Card host) {
-        if (host != null) {
-            j.addProperty("exiledWith", host.getId());
+    /** What the game thread last found for a card in exile or a graveyard: see {@link #heldFacts}. */
+    private record HeldFacts(ZoneType zone, JsonObject facts) {
+    }
+
+    private final Map<Integer, HeldFacts> heldFacts = new ConcurrentHashMap<>();
+
+    /**
+     * What holds a card in exile or a graveyard: its marks (`exileMarks`), the permanent it is linked to in exile (`exiledWith`:
+     * the client shows it small behind that permanent) or the permanent that lets its controller play it from the graveyard
+     * (`playableFrom`). The engine drops every static ability's effect and applies it again whenever it checks them, so another
+     * thread's snapshot could fall between the two and find nothing holding the card: Emrakul's cards flew to the exile pile and
+     * back between steps (Brett, 2026-12-29). Only the game thread asks; other threads repeat its last answer for that zone.
+     */
+    private JsonObject heldFacts(final CardView cv) {
+        final ZoneType zone = cv.getZone();
+        if (zone != ZoneType.Exile && zone != ZoneType.Graveyard) {
+            return new JsonObject();
         }
+        if (!forge.util.ThreadUtil.isGameThread()) {
+            final HeldFacts last = heldFacts.get(cv.getId());
+            if (last != null && last.zone() == zone) {
+                return last.facts().deepCopy();
+            }
+        }
+        final JsonObject facts = new JsonObject();
+        if (!(getController() instanceof PlayerControllerHuman pch) || pch.getGame() == null) {
+            return facts;
+        }
+        final Card card = pch.getGame().findById(cv.getId());
+        if (zone == ZoneType.Exile) {
+            final JsonArray marks = ExileMarks.of(card);
+            if (!marks.isEmpty()) {
+                facts.add("exileMarks", marks);
+            }
+        }
+        final Card host = zone == ZoneType.Exile ? ExileMarks.host(card) : ExileMarks.graveyardPlayHost(card);
+        if (host != null) {
+            facts.addProperty(zone == ZoneType.Exile ? "exiledWith" : "playableFrom", host.getId());
+        }
+        if (forge.util.ThreadUtil.isGameThread()) {
+            heldFacts.put(cv.getId(), new HeldFacts(zone, facts.deepCopy()));
+        }
+        return facts;
     }
 
     /** A face-down card in exile that this player may look at (their own foretold card). */
@@ -3054,8 +3095,10 @@ public final class BrowserSeat implements IRemote {
             if (!publicMarks.isEmpty()) {
                 j.add("exileMarks", publicMarks);
             }
-            if (cv.getZone() == ZoneType.Exile && getController() instanceof PlayerControllerHuman pch && pch.getGame() != null) {
-                addExiledWith(j, ExileMarks.host(pch.getGame().findById(cv.getId())));
+            // Never the other marks: they could say what the card is
+            final JsonElement exiledWith = heldFacts(cv).get("exiledWith");
+            if (exiledWith != null) {
+                j.add("exiledWith", exiledWith);
             }
             return j;
         }
@@ -3084,21 +3127,10 @@ public final class BrowserSeat implements IRemote {
             addFace(peek, cv, cv.getAlternateState(), true);
             j.add("peek", peek);
         }
-        // What marks a card in exile as one that comes back or can still be used
-        if (cv.getZone() == ZoneType.Exile && getController() instanceof PlayerControllerHuman pch && pch.getGame() != null) {
-            final Card found = pch.getGame().findById(cv.getId());
-            final JsonArray marks = ExileMarks.of(found);
-            if (!marks.isEmpty()) {
-                j.add("exileMarks", marks);
-            }
-            addExiledWith(j, ExileMarks.host(found));
-        }
-        // A card in the graveyard that a permanent lets its controller play (Resurgent Dryad's lands) is shown behind that permanent
-        if (cv.getZone() == ZoneType.Graveyard && getController() instanceof PlayerControllerHuman pch && pch.getGame() != null) {
-            final Card host = ExileMarks.graveyardPlayHost(pch.getGame().findById(cv.getId()));
-            if (host != null) {
-                j.addProperty("playableFrom", host.getId());
-            }
+        // What marks a card in exile as one that comes back or can still be used, and the permanent a card in exile or a
+        // graveyard is shown behind (Emrakul's, Resurgent Dryad's lands)
+        for (final Map.Entry<String, JsonElement> e : heldFacts(cv).entrySet()) {
+            j.add(e.getKey(), e.getValue());
         }
         j.addProperty("tapped", cv.isTapped());
         addEngineFacts(j, cv, me);
