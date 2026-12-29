@@ -425,26 +425,6 @@
   #side { display: flex; flex-direction: column; gap: 8px; padding: 8px 8px 8px 0; min-height: 0; }
   .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
   .zone-label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
-  /* Paying a cost looks nothing like having priority (Brett, 2026-12-29): everything that can pay, and the decision panel, gets a
-     moving dashed violet edge in place of the steady teal glow */
-  body.paying { --pay: #e26bff; }
-  @property --march { syntax: "<length>"; inherits: true; initial-value: 0px; }
-  @keyframes march { to { --march: 14px; } }
-  body.paying .card.selectable .face, body.paying .card.pick .face { box-shadow: 0 0 0 1px #000, 0 0 10px 2px rgba(226, 107, 255, .55); }
-  body.paying .card.selectable .face::before, body.paying .card.pick .face::before, body.paying #decision.mine::before,
-  body.paying .who.targetable::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3;
-    background: linear-gradient(90deg, var(--pay) 60%, transparent 0) var(--march) 0 / 14px 4px repeat-x,
-      linear-gradient(90deg, var(--pay) 60%, transparent 0) calc(0px - var(--march)) 100% / 14px 4px repeat-x,
-      linear-gradient(0deg, var(--pay) 60%, transparent 0) 0 calc(0px - var(--march)) / 4px 14px repeat-y,
-      linear-gradient(0deg, var(--pay) 60%, transparent 0) 100% var(--march) / 4px 14px repeat-y;
-    animation: march .6s linear infinite; }
-  body.paying .who.targetable { position: relative; border-color: transparent; box-shadow: 0 0 10px 2px rgba(226, 107, 255, .55); }
-  body.paying .half.me .pool .ms { outline: 3px dashed var(--pay); outline-offset: 2px; }
-  body.paying #decision.mine { position: relative; border-color: transparent; background: linear-gradient(180deg, #2b1b33, var(--panel) 70%);
-    box-shadow: 0 0 22px rgba(226, 107, 255, .3); }
-  body.paying #decision.mine .dhead { color: var(--pay); }
-  body.paying #decision.mine .dot { background: var(--pay); border-radius: 1px; animation: none; }
-
   #decision { flex: none; transition: border-color .2s, box-shadow .2s; }
   #decision .dhead { display: flex; align-items: center; gap: 8px; font-size: 11px; text-transform: uppercase; letter-spacing: .1em;
     color: var(--muted); margin-bottom: 6px; }
@@ -2973,7 +2953,7 @@ function renderDecision() {
   const mine = !bot && (hasButtons || dialogQueue.length > 0 || (!waiting && !!document.getElementById("prompt").textContent));
   box.classList.toggle("mine", mine);
   box.classList.toggle("waiting", !mine && !bot);
-  document.getElementById("dhead-text").textContent = mine ? (document.body.classList.contains("paying") ? "Pay the cost" : "Your decision") : (state && state.gameOver ? "Game over" : "Waiting for opponent");
+  document.getElementById("dhead-text").textContent = mine ? "Your decision" : (state && state.gameOver ? "Game over" : "Waiting for opponent");
   if (state && state.gameOver && !hasButtons && !dialogQueue.length) {
     const won = [...(state.log || [])].reverse().find(l => / has won /.test(l));
     document.getElementById("prompt").textContent = online
