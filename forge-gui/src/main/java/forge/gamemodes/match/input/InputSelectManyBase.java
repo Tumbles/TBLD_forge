@@ -62,6 +62,18 @@ public abstract class InputSelectManyBase<T extends GameEntity> extends InputSyn
     	this.card = card0;
     }
 
+    private boolean forCost;
+
+    /** TBLD: {@link #showAndWait} for cards chosen to pay a cost (tapped, sacrificed, discarded...), which looks like paying mana. */
+    public final void showAndWaitForCost() {
+        forCost = true;
+        showAndWait();
+    }
+
+    public final boolean isForCost() {
+        return forCost;
+    }
+
     protected void refresh() {
         if (hasAllTargets()) {
             selectButtonOK();

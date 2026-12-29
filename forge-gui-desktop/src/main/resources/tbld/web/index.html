@@ -425,6 +425,23 @@
   #side { display: flex; flex-direction: column; gap: 8px; padding: 8px 8px 8px 0; min-height: 0; }
   .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
   .zone-label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
+  /* Paying a cost: a spotlight (Brett picked it from four pictured looks, 2026-12-29). The board goes dark and only what can pay stays
+     lit, edged in white, so it never reads as having priority. body.spotlight comes from the server's selection (syncSpotlight) */
+  .half .card > .face, .half .piles, .half.opp .who, .half .effect { transition: filter .2s, box-shadow .12s, transform .18s ease; }
+  body.spotlight #table { background: #07080b; }
+  body.spotlight .half .card:not(.selectable):not(.pick):not(.chosen) > .face, body.spotlight .half .piles,
+  body.spotlight .half.opp .who:not(.targetable), body.spotlight .half .effect { filter: brightness(.32) saturate(.35); }
+  body.spotlight .card.selectable > .face, body.spotlight .card.pick > .face { box-shadow: 0 0 0 2px #fff, 0 0 20px 3px rgba(255, 255, 255, .55); }
+  body.spotlight .card.pick::after { background: #fff; }
+  body.spotlight .who.targetable { border-color: #fff; box-shadow: 0 0 0 2px #fff, 0 0 18px rgba(255, 255, 255, .5); }
+  body.spotlight .half.me .pool .ms { box-shadow: 0 0 0 2px #fff, 0 0 12px rgba(255, 255, 255, .55); }
+  body.spotlight .hand.choosing::before { box-shadow: 0 0 0 1px #fff, 0 0 22px rgba(255, 255, 255, .25); background: linear-gradient(180deg, #2c2e34, var(--panel) 70%); }
+  body.spotlight #stack-panel.lit { border-color: var(--line); box-shadow: none; background: var(--panel); }
+  body.spotlight #decision.mine { border-color: #fff; box-shadow: 0 0 0 1px #fff, 0 0 24px rgba(255, 255, 255, .3);
+    background: linear-gradient(180deg, #2c2e34, var(--panel) 70%); }
+  body.spotlight #decision.mine .dhead { color: #fff; }
+  body.spotlight #decision.mine .dot { background: #fff; animation: none; }
+
   #decision { flex: none; transition: border-color .2s, box-shadow .2s; }
   #decision .dhead { display: flex; align-items: center; gap: 8px; font-size: 11px; text-transform: uppercase; letter-spacing: .1em;
     color: var(--muted); margin-bottom: 6px; }
@@ -886,6 +903,21 @@ function endTapGap() {
   tapGap = false;
   clearTimeout(tapGapTimer);
   if (heldSelection) { selection = heldSelection; heldSelection = null; if (state) render(); }
+}
+/**
+ * The spotlight while this player pays a cost, with mana or with cards. It goes on at once and off a moment later: between two
+ * parts of one cost (cards to tap, then mana) the server's selection is empty for an instant.
+ */
+let spotlightOff = null;
+function setSpotlight(on) {
+  clearTimeout(spotlightOff); spotlightOff = null;
+  if (document.body.classList.contains("spotlight") === on) return;
+  document.body.classList.toggle("spotlight", on);
+  renderDecision();
+}
+function syncSpotlight() {
+  if (selection && (selection.paying || selection.payingCards) && !botIsOn()) setSpotlight(true);
+  else if (document.body.classList.contains("spotlight") && !spotlightOff) spotlightOff = setTimeout(() => setSpotlight(false), 150);
 }
 function selectionHasContent(sel) {
   return !!sel && ((sel.cards || []).length > 0 || (sel.actionable || []).length > 0 || (sel.targets || []).length > 0);
@@ -1680,6 +1712,7 @@ function handle(msg) {
     togglesSeq = 0;   // the server switches TumbleBot, Yield all, Autopay and Hold priority off for the new game and reports it
     tapPending.clear(); tapPlayed.clear(); tapGap = false; heldSelection = null; clearTimeout(tapGapTimer);
     dialogQueue = []; selection = null; promptCard = null; promptAbout = "";
+    setSpotlight(false);
     closeDialogBox();
     document.getElementById("prompt").textContent = "";
     clearButtons();
@@ -2292,6 +2325,7 @@ function render() {
   renderStack();
   renderYields();
   renderDecision();
+  syncSpotlight();
   hideStalePreview();
   renderLog();
   syncViewer();
@@ -2953,7 +2987,7 @@ function renderDecision() {
   const mine = !bot && (hasButtons || dialogQueue.length > 0 || (!waiting && !!document.getElementById("prompt").textContent));
   box.classList.toggle("mine", mine);
   box.classList.toggle("waiting", !mine && !bot);
-  document.getElementById("dhead-text").textContent = mine ? "Your decision" : (state && state.gameOver ? "Game over" : "Waiting for opponent");
+  document.getElementById("dhead-text").textContent = mine ? (document.body.classList.contains("spotlight") ? "Pay the cost" : "Your decision") : (state && state.gameOver ? "Game over" : "Waiting for opponent");
   if (state && state.gameOver && !hasButtons && !dialogQueue.length) {
     const won = [...(state.log || [])].reverse().find(l => / has won /.test(l));
     document.getElementById("prompt").textContent = online

@@ -3270,7 +3270,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         inp.setMessage(prompt);
         inp.setCancelAllowed(isOptional);
 
-        inp.showAndWait();
+        inp.showAndWaitForCost();
 
         if(inp.hasCancelled() || inp.getSelected().size() != amount)
             return null;
