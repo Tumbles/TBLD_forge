@@ -23,10 +23,14 @@ public class InputPayManaOfCostPayment extends InputPayMana {
     /**
      * TBLD (Brett, 2026-11-28): X is paid for as the mana goes in. The cost starts with as much X as the player could pay for
      * ({@code xMost}); they pay the rest of the cost, then as much more mana as they want for X, and press OK, which takes
-     * the mana they didn't pay out of X. X is what they paid. Auto pays only the rest of the cost.
+     * the mana they didn't pay out of X. X is what they paid. Auto pays only the rest of the cost. With XX (or more X
+     * symbols, {@code xPer}) X goes up only for each whole X paid; on confirming, mana paid towards an X not completed goes
+     * back to the mana pool (Brett, 2026-12-29: it must not be lost).
      */
     private final boolean xAsTheyPay;
     private final int xMost;
+    private final int xPer;
+    private final int xStart;
     private volatile boolean autoHolding;
 
     public InputPayManaOfCostPayment(final PlayerControllerHuman controller, ManaCostBeingPaid cost, SpellAbility spellAbility, Player payer, ManaConversionMatrix matrix, boolean effect) {
@@ -34,6 +38,8 @@ public class InputPayManaOfCostPayment extends InputPayMana {
         manaCost = cost;
         xMost = cost.getUnpaidXMana();
         xAsTheyPay = spellAbility.getXPaidAsTheyPay() >= 0 && xMost > 0;
+        xPer = Math.max(1, spellAbility.getPayCosts() == null ? 1 : spellAbility.getPayCosts().getTotalMana().countX());
+        xStart = spellAbility.getXManaCostPaid() == null ? 0 : spellAbility.getXManaCostPaid();
         extraMatrix = matrix;
         applyMatrix();
 
@@ -65,8 +71,15 @@ public class InputPayManaOfCostPayment extends InputPayMana {
         return xAsTheyPay && withoutX().isPaid();
     }
 
+    /** X so far: the X the cost started with, less each X not wholly paid (a cost reduction such as Harness counts as paid). */
     private int xSoFar() {
-        return xMost - manaCost.getUnpaidXMana();
+        return xStart - (manaCost.getUnpaidXMana() + xPer - 1) / xPer;
+    }
+
+    /** How much of the mana paid for X makes no whole X (XX with three mana paid for X: one). */
+    private int xPartial() {
+        final int unpaid = manaCost.getUnpaidXMana();
+        return unpaid % xPer == 0 ? 0 : xPer - unpaid % xPer;
     }
 
     @Override
@@ -92,13 +105,27 @@ public class InputPayManaOfCostPayment extends InputPayMana {
     protected void onOk() {
         if (xMayBeConfirmed()) {
             if (xSoFar() >= spellAbilityMinX()) {
-                final int notPaid = manaCost.removeUnpaidXMana();
-                saPaidFor.setXManaCostPaid(xMost - notPaid);
+                final int x = xSoFar();
+                refundPartialX(xPartial());
+                manaCost.removeUnpaidXMana();
+                saPaidFor.setXManaCostPaid(x);
                 onStateChanged();
             }
             return;
         }
         super.onOk();
+    }
+
+    /** Gives the last {@code n} mana paid (the mana for an X not completed: X is paid last) back to the mana pool. */
+    private void refundPartialX(int n) {
+        final List<Mana> paid = saPaidFor.getPayingMana();
+        final List<Mana> back = new ArrayList<>();
+        while (n-- > 0 && !paid.isEmpty()) {
+            back.add(paid.remove(paid.size() - 1));
+        }
+        if (!back.isEmpty()) {
+            player.getManaPool().addMana(back);
+        }
     }
 
     @Override
@@ -224,7 +251,8 @@ public class InputPayManaOfCostPayment extends InputPayMana {
     /** What is left to pay while X is paid for as the mana goes in. */
     private String xDisplay() {
         final ManaCostBeingPaid fixed = withoutX();
-        final String x = "X = " + xSoFar();
+        final int partial = xPartial();
+        final String x = "X = " + xSoFar() + (partial > 0 ? " (" + (xPer - partial) + " more mana for X = " + (xSoFar() + 1) + ")" : "");
         return fixed.isPaid() ? x + " (pay more mana to raise it; OK when it is right)" : fixed.toString(false, player.getManaPool()) + " and then more mana for X (" + x + ")";
     }
 

@@ -50,6 +50,63 @@ public class HumanCostDecision extends CostDecisionMakerBase {
         return ownCost() || controller.confirmPayment(cost, question, ability);
     }
 
+    /** TBLD: whether this part's number is the open X of the ability (SpellAbility.openX), which the player's choice settles. */
+    private boolean amountIsOpenX(final CostPart cost) {
+        return ability != null && ability.isXOpen() && "X".equals(cost.getAmount());
+    }
+
+    /**
+     * TBLD (Brett, 2026-12-29, from Lodestone Myr): X is how many cards the player selects, as many as they want within X's
+     * range, and they confirm. X is settled to that number.
+     */
+    private PaymentDecision selectOpenX(final CardCollectionView valid, final String message) {
+        if (valid.size() < ability.getXOpenMin()) {
+            return null;
+        }
+        final int min = ability.getXOpenMin();
+        final int max = (int) Math.min(valid.size(), (long) ability.getXOpenMax());
+        final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, min, max, valid, ability);
+        inp.setMessage(message);
+        inp.setCancelAllowed(true);
+        inp.showAndWait();
+        if (inp.hasCancelled()) {
+            return null;
+        }
+        ability.settleX(inp.getSelected().size());
+        return inp.getSelected().isEmpty() ? PaymentDecision.number(0) : PaymentDecision.card(inp.getSelected());
+    }
+
+    /** "Tap any number (untapped artifact you control). X is how many you choose." */
+    private static String openXMessage(final String verb, final CostPart cost) {
+        return verb + " any number (" + cost.getDescriptiveType() + "). X is how many you choose.";
+    }
+
+    /**
+     * TBLD: while X is open, the cards a cost may use when its type names X ("a creature card with mana value X") are
+     * those valid for some X.
+     */
+    private CardCollection validForSomeX(final CardCollectionView from, final String[] type) {
+        final CardCollection valid = new CardCollection();
+        for (final Card c : from) {
+            if (ability.forSomeOpenX(x -> c.isValid(type, player, source, ability))) {
+                valid.add(c);
+            }
+        }
+        return valid;
+    }
+
+    /** TBLD: the chosen cards narrow an open X to the values for which they are all valid (a discard settles Infernal Invasion's X). */
+    private boolean narrowOpenXByCards(final CardCollectionView chosen, final String[] type) {
+        return ability.narrowOpenX(x -> {
+            for (final Card c : chosen) {
+                if (!c.isValid(type, player, source, ability)) {
+                    return false;
+                }
+            }
+            return true;
+        });
+    }
+
     @Override
     public PaymentDecision visit(final CostAddMana cost) {
         return PaymentDecision.number(cost.getAbilityAmount(ability));
@@ -173,6 +230,21 @@ public class HumanCostDecision extends CostDecisionMakerBase {
 
         final String type = discardType;
         final String[] validType = type.split(";");
+        if (ability.isXOpen()) {
+            // TBLD: X is open: any card valid for some X may be discarded, and what is discarded settles X
+            hand = validForSomeX(hand, validType);
+            if (amountIsOpenX(cost)) {
+                return selectOpenX(hand, openXMessage("Discard", cost));
+            }
+            final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, c, c, hand, ability);
+            inp.setMessage(Localizer.getInstance().getMessage("lblSelectNMoreTargetTypeCardToDiscard", "%d", cost.getDescriptiveType()));
+            inp.setCancelAllowed(true);
+            inp.showAndWait();
+            if (inp.hasCancelled() || inp.getSelected().size() != c || !narrowOpenXByCards(new CardCollection(inp.getSelected()), validType)) {
+                return null;
+            }
+            return PaymentDecision.card(inp.getSelected());
+        }
         hand = CardLists.getValidCards(hand, validType, player, source, ability);
         if (hand.size() < 1) { // if we somehow have no valids (e.g. picked bad Specialize color), cancel payment
             return null;
@@ -1208,6 +1280,29 @@ public class HumanCostDecision extends CostDecisionMakerBase {
 
         if (cost.payCostFromSource()) {
             final int maxCounters = anyCounters ? source.getNumAllCounters() : source.getCounters(cntrs);
+            if (amountIsOpenX(cost)) {
+                // TBLD: X is how many counters are removed: the one question, asked as the cost is paid
+                final int most = (int) Math.min(maxCounters, (long) ability.getXOpenMax());
+                if (most < ability.getXOpenMin()) {
+                    return null;
+                }
+                final String what = anyCounters ? "counters" : cntrs.getName() + " counters";
+                final String prompt = ability.hasParam("AnnouncePrompt")
+                        ? ability.getParam("AnnouncePrompt").replace("CARDNAME", source.getTranslatedName())
+                        : "Remove how many " + what + " from " + source.getTranslatedName() + "?";
+                final int least = ability.getXOpenMin();
+                final Integer n = least >= most ? Integer.valueOf(least) : controller.getGui().getInteger(prompt, least, most, least + 9);
+                if (n == null) {
+                    return null;
+                }
+                ability.settleX(n);
+                if (n == 0) {
+                    return PaymentDecision.number(0);
+                }
+                counterTable = generateCounterTable(source, cntrs, n, ability);
+                if (counterTable.isEmpty()) return null;
+                return PaymentDecision.counters(counterTable);
+            }
             if (amount.equals("All")) {
                 String prompt = Localizer.getInstance().getMessage("lblRemoveAllCountersConfirm") + (anyCounters ? "" : " (" + cntrs.getName() + ")");
                 if (!ownCost() && !InputConfirm.confirm(controller, ability, prompt)) {
@@ -1347,6 +1442,10 @@ public class HumanCostDecision extends CostDecisionMakerBase {
             return PaymentDecision.card(list);
         }
 
+        if (amountIsOpenX(cost) && !differentNames) {
+            return selectOpenX(list, openXMessage("Sacrifice", cost)); // TBLD: X is how many are sacrificed
+        }
+
         int c = cost.getAbilityAmount(ability);
         if (0 == c) {
             return PaymentDecision.number(0);
@@ -1421,6 +1520,10 @@ public class HumanCostDecision extends CostDecisionMakerBase {
 
         CardCollection typeList = CardLists.getValidCards(player.getCardsIn(ZoneType.Battlefield), type.split(";"), player, source, ability);
         typeList = CardLists.filter(typeList, ability.isCrew() ? CardPredicates.CAN_CREW : CardPredicates.CAN_TAP);
+
+        if (amountIsOpenX(cost) && !sameType && !totalPower) {
+            return selectOpenX(typeList, openXMessage("Tap", cost)); // TBLD: X is how many are tapped (Lodestone Myr)
+        }
 
         Integer c = null;
         if (!amount.equals("Any")) {

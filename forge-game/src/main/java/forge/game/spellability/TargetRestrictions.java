@@ -332,6 +332,9 @@ public class TargetRestrictions implements IHasForgeParams {
      * @return a int.
      */
     public final int getMinTargets(final Card c, final SpellAbility sa) {
+        if (sa != null && sa.isXOpen()) { // TBLD: X is open: the fewest any X allows with the targets chosen so far
+            return sa.overOpenX(true, x -> AbilityUtils.calculateAmount(c, this.minTargets, sa));
+        }
         return AbilityUtils.calculateAmount(c, this.minTargets, sa);
     }
 
@@ -347,6 +350,9 @@ public class TargetRestrictions implements IHasForgeParams {
      * @return a int.
      */
     public final int getMaxTargets(final Card c, final SpellAbility sa) {
+        if (sa != null && sa.isXOpen()) { // TBLD: X is open: the most any X allows with the targets chosen so far
+            return sa.overOpenX(false, x -> AbilityUtils.calculateAmount(c, this.maxTargets, sa));
+        }
         return AbilityUtils.calculateAmount(c, this.maxTargets, sa);
     }
 

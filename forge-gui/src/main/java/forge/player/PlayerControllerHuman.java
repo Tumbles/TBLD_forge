@@ -573,51 +573,46 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
                 host.getTranslatedName()), min, max, min + 9);
     }
 
-    /** The parts of a targeting ability that can name X: when they do, X has to be chosen before the targets are. */
-    private static final String[] TARGET_PARAMS = { "TargetMin", "TargetMax", "ValidTgts", "TargetRestriction", "TgtPrompt", "TargetsWithDefinedController" };
-
     /**
-     * TBLD (Brett, 2026-11-28): the X of a spell or ability is paid for as the mana goes in: it counts up as the player puts in
-     * mana beyond the rest of the cost, and they confirm. Not when X is paid with one colour or announced by the card, appears
-     * in a cost other than mana, or decides the targets (up to X targets, a creature with mana value X or less, damage divided
-     * among targets): those still ask first.
+     * TBLD (Brett, 2026-12-29: "There is no reason for me to declare how much mana I plan to pay and then pay it"): a person
+     * is never asked for X first. It stays open (`SpellAbility.openX`) and is settled by the targets (Twisted Myr: X is what
+     * makes the chosen target legal; Mob: X is how many were chosen), by a cost that chooses X things (Lodestone Myr: X is
+     * how many artifacts were tapped; a storage land: how many counters were removed) or by the mana, which counts X up as
+     * it goes in, one whole X at a time for XX, until they confirm. Not for X paid with one colour, a copy (it keeps its X)
+     * or damage divided among targets, which is divided as the targets are chosen.
      */
     @Override
     public boolean paysForXAsTheyPay(final SpellAbility sa) {
         if (sa == null || sa.getPayCosts() == null || !yieldController.getBoolPref(FPref.YIELD_X_WHILE_PAYING)) {
             return false;
         }
-        final Cost cost = sa.getPayCosts();
-        if (cost.getTotalMana().countX() != 1 || sa.hasParam("XColor") || sa.hasParam("Announce") || sa.isCopied()) {
+        if (sa.hasParam("XColor") || sa.isCopied()) {
             return false;
         }
-        if (sa.isSpell() && sa.getHostCard().hasKeyword(forge.game.keyword.Keyword.HARNESS)) {
-            return false; // TBLD Harness lowers the cost by a creature's power, so X is announced first
-        }
-        for (final CostPart part : cost.getCostParts()) {
-            if (!(part instanceof CostPartMana) && "X".equals(part.getAmount())) {
-                return false;
-            }
-        }
         for (SpellAbility part = sa; part != null; part = part.getSubAbility()) {
-            if (!part.usesTargeting()) {
-                continue;
-            }
-            if (part.hasParam("DividedAsYouChoose")) {
+            if (part.usesTargeting() && part.hasParam("DividedAsYouChoose")) {
                 return false;
-            }
-            for (final String key : TARGET_PARAMS) {
-                if (part.getParamOrDefault(key, "").contains("X")) {
-                    return false;
-                }
             }
         }
         return true;
     }
 
+    /**
+     * The most X this player could pay for: the mana they could make, less the rest of the cost, in whole X (a cost with XX
+     * needs two mana for each X). Harness may lower the cost by the power of a creature they could tap.
+     */
     @Override
     public int maxXToPayFor(final SpellAbility sa) {
-        return Math.max(0, ComputerUtilMana.forPerson(() -> ComputerUtilMana.getAvailableManaEstimate(player)) - sa.getPayCosts().getTotalMana().getCMC());
+        final ManaCost mana = sa.getPayCosts().getTotalMana();
+        int available = ComputerUtilMana.forPerson(() -> ComputerUtilMana.getAvailableManaEstimate(player)) - mana.getCMC();
+        if (sa.isSpell() && sa.getHostCard().hasKeyword(forge.game.keyword.Keyword.HARNESS)) {
+            int power = 0;
+            for (final Card c : CardLists.filter(player.getCardsIn(ZoneType.Battlefield), CardPredicates.CAN_TAP, CardPredicates.CREATURES)) {
+                power = Math.max(power, c.getNetPower());
+            }
+            available += power;
+        }
+        return Math.max(0, available / Math.max(1, mana.countX()));
     }
 
     /** TBLD: a person's prompt for the objects of an optional effect has a button for choosing none. */

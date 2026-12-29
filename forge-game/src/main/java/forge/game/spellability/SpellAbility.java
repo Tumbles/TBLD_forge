@@ -1414,6 +1414,11 @@ public abstract class SpellAbility extends CardTraitBase implements ISpellAbilit
         if (entity == null) {
             return false;
         }
+        if (isXOpen()) {
+            // TBLD: X isn't settled yet: a target is legal if some X makes it and the targets chosen so far legal together
+            return forSomeOpenX(x -> canTarget(entity, fizzleCheck) && chosenTargetsLegal()
+                    && (isTargeting(entity) || getTargets().size() < getMaxTargets()));
+        }
 
         final SpellAbility rootAbility = this.getRootAbility();
         // 115.5. A spell or ability on the stack is an illegal target for itself.
@@ -2608,6 +2613,157 @@ public abstract class SpellAbility extends CardTraitBase implements ISpellAbilit
     }
     public void setXManaCostPaid(final Integer n) {
         xManaCostPaid = n;
+    }
+
+    /**
+     * TBLD (Brett, 2026-12-29): a person never declares X up front. While a spell or ability is being cast or activated
+     * its X stays open, between {@code xOpenMin} and {@code xOpenMax} (on the root ability), and is settled by the first of:
+     * the targets (X is what makes them legal: Twisted Myr), a cost that chooses X things (Lodestone Myr's tapped
+     * artifacts, X is how many), or the mana, paid for as it goes in. While X is open, a target or a card for a cost is
+     * offered when some X in the range makes it legal ({@link #forSomeOpenX}).
+     */
+    private Integer xOpenMin;
+    private int xOpenMax;
+    private boolean xTrying;
+    /** How far above the least X the open range is searched for legal targets and cards. */
+    public static final int OPEN_X_SEARCH = 40;
+
+    public void openX(final int min, final int max) {
+        final SpellAbility root = getRootAbility();
+        root.xOpenMin = min;
+        root.xOpenMax = Math.max(min, max);
+        root.xManaCostPaid = null;
+    }
+    /** True while X is open and not being tried out. */
+    public boolean isXOpen() {
+        final SpellAbility root = getRootAbility();
+        return root.xOpenMin != null && !root.xTrying;
+    }
+    public int getXOpenMin() {
+        return getRootAbility().xOpenMin;
+    }
+    public int getXOpenMax() {
+        return getRootAbility().xOpenMax;
+    }
+    /** Settles X: it is no longer open. */
+    public void settleX(final int x) {
+        final SpellAbility root = getRootAbility();
+        root.xOpenMin = null;
+        root.xManaCostPaid = x;
+    }
+    /** The last X value tried while X is open: {@link #OPEN_X_SEARCH} above the least, never past the most. */
+    private int openXSearchEnd() {
+        final SpellAbility root = getRootAbility();
+        return (int) Math.min(root.xOpenMax, (long) root.xOpenMin + OPEN_X_SEARCH);
+    }
+    /** Whether {@code test} holds with X set to some value of the open range. */
+    public boolean forSomeOpenX(final java.util.function.IntPredicate test) {
+        final SpellAbility root = getRootAbility();
+        if (root.xOpenMin == null || root.xTrying) {
+            return test.test(root.xManaCostPaid == null ? 0 : root.xManaCostPaid);
+        }
+        final int end = openXSearchEnd();
+        for (int x = root.xOpenMin; x <= end; x++) {
+            if (withX(x, test)) {
+                return true;
+            }
+        }
+        return false;
+    }
+    /** The least or the greatest value of {@code f} over the X values for which the targets chosen so far are legal. */
+    public int overOpenX(final boolean least, final java.util.function.IntUnaryOperator f) {
+        final SpellAbility root = getRootAbility();
+        final int end = openXSearchEnd();
+        Integer best = null;
+        for (int x = root.xOpenMin; x <= end; x++) {
+            final int[] v = new int[1];
+            if (withX(x, xx -> { v[0] = f.applyAsInt(xx); return chosenTargetsLegal(); })) {
+                best = best == null ? v[0] : least ? Math.min(best, v[0]) : Math.max(best, v[0]);
+            }
+        }
+        if (best == null) {
+            final int[] v = new int[1];
+            withX(root.xOpenMin, xx -> { v[0] = f.applyAsInt(xx); return true; });
+            best = v[0];
+        }
+        return best;
+    }
+    /** Runs {@code test} with X set to {@code x}; X is open again afterwards. */
+    public boolean withX(final int x, final java.util.function.IntPredicate test) {
+        final SpellAbility root = getRootAbility();
+        final boolean wasTrying = root.xTrying;
+        final Integer was = root.xManaCostPaid;
+        root.xTrying = true;
+        root.xManaCostPaid = x;
+        try {
+            return test.test(x);
+        } finally {
+            root.xManaCostPaid = was;
+            root.xTrying = wasTrying;
+        }
+    }
+    /**
+     * Narrows the open X to the values for which {@code legal} holds. A range open at the top stays open there; a single
+     * value settles X. Returns false when no value is legal.
+     */
+    public boolean narrowOpenX(final java.util.function.IntPredicate legal) {
+        final SpellAbility root = getRootAbility();
+        if (root.xOpenMin == null) {
+            return true;
+        }
+        final int end = openXSearchEnd();
+        int lo = -1, hi = -1;
+        for (int x = root.xOpenMin; x <= end; x++) {
+            if (withX(x, legal)) {
+                if (lo < 0) {
+                    lo = x;
+                }
+                hi = x;
+            }
+        }
+        if (lo < 0) {
+            return false;
+        }
+        final int max = hi == end ? root.xOpenMax : hi;
+        if (lo == max) {
+            settleX(lo);
+        } else {
+            root.xOpenMin = lo;
+            root.xOpenMax = max;
+        }
+        return true;
+    }
+    /** With X as it is now (tried or settled): every target chosen so far is legal and no part has more than it may. */
+    public boolean chosenTargetsLegal() {
+        for (SpellAbility part = getRootAbility(); part != null; part = part.getSubAbility()) {
+            if (!part.usesTargeting()) {
+                continue;
+            }
+            if (part.getTargets().size() > part.getMaxTargets()) {
+                return false;
+            }
+            for (final GameObject o : part.getTargets()) {
+                if (!part.canTarget(o, true)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+    /** After the targets are chosen, X narrows to the values that make them legal (Twisted Myr's X is its target's mana value). */
+    public boolean narrowOpenXByTargets() {
+        if (!isXOpen()) {
+            return true;
+        }
+        return narrowOpenX(x -> chosenTargetsLegal() && targetCountsReached());
+    }
+    private boolean targetCountsReached() {
+        for (SpellAbility part = getRootAbility(); part != null; part = part.getSubAbility()) {
+            if (part.usesTargeting() && part.getTargets().size() < part.getMinTargets()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public String getXColor() {

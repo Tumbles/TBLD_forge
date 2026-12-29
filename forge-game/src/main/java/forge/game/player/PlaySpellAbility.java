@@ -461,6 +461,14 @@ public class PlaySpellAbility {
         if (source.hasKeyword("Spend only colored mana on X. No more than one mana of each color may be spent this way.")) {
             xColor = "WUBRGX";
         }
+        if (mc.getAmountOfX() > 0 && ability.isXOpen()) {
+            // TBLD: X is paid for as the mana goes in. The cost starts with as much X as the player could pay for (within
+            // the open range), and the payment input takes out what they don't pay for when they confirm
+            final int least = ability.getXOpenMin();
+            final int most = Math.max(least, Math.min(ability.getXOpenMax(), controller.maxXToPayFor(ability)));
+            ability.settleX(most);
+            ability.setXPaidAsTheyPay(least);
+        }
         if (mc.getAmountOfX() > 0 && !"Count$xPaid".equals(xInCard)) { // announce X will overwrite whatever was in card script
             int xPaid = AbilityUtils.calculateAmount(source, xInCard, ability);
             toPay.setXManaCostPaid(xPaid, xColor);
@@ -678,6 +686,7 @@ public class PlaySpellAbility {
         boolean preCostRequisites = announceType() && announceValuesLikeX() &&
             ability.checkRestrictions(player) &&
             (!mayChooseTargets || ability.setupTargets()) &&
+            ability.narrowOpenXByTargets() && // TBLD: the targets may settle an open X
             ability.canCastTiming(player) &&
             ability.isLegalAfterStack();
 
@@ -686,6 +695,11 @@ public class PlaySpellAbility {
         final boolean prerequisitesMet = preCostRequisites && (isFree || payment.payCost(controller.getCostDecisionMaker(player, ability, ability.isTrigger())));
 
         game.clearTopLibsCast(ability);
+
+        if (ability.isXOpen()) {
+            // TBLD: nothing settled X: it is the least it may be (or, cancelled, it is no longer being chosen)
+            ability.settleX(ability.getXOpenMin());
+        }
 
         if (!prerequisitesMet) {
             // Would love to restore game state when undoing a trigger rather than just declining all costs.
@@ -751,6 +765,12 @@ public class PlaySpellAbility {
                 final String varName = aVar.trim();
                 Range<Integer> range = AbilityUtils.getAnnouncementBounds(ability, varName);
 
+                if ("X".equalsIgnoreCase(varName) && controller.paysForXAsTheyPay(ability)) {
+                    // TBLD: X isn't asked: it stays open until the targets, a cost or the mana settle it
+                    needX = false;
+                    ability.openX(range.getMinimum(), range.getMaximum());
+                    continue;
+                }
                 final Integer value = controller.announceRequirements(ability, range.getMinimum(), range.getMaximum(), varName);
                 if (value == null) {
                     return false;
@@ -774,11 +794,8 @@ public class PlaySpellAbility {
                 if (("Count$xPaid".equals(sVar) && !replacedXshard) || sVar.isEmpty()) {
                     Range<Integer> range = AbilityUtils.getAnnouncementBounds(ability, "X");
                     if (controller.paysForXAsTheyPay(ability)) {
-                        // TBLD: X isn't asked: the cost starts with as much X as the player could pay for, and the payment input
-                        // takes out what they don't pay for when they confirm
-                        final int most = Math.max(range.getMinimum(), Math.min(range.getMaximum(), controller.maxXToPayFor(ability)));
-                        ability.setXManaCostPaid(most);
-                        ability.setXPaidAsTheyPay(range.getMinimum());
+                        // TBLD: X isn't asked: it stays open until the targets, a cost or the mana settle it (SpellAbility.openX)
+                        ability.openX(range.getMinimum(), range.getMaximum());
                         return true;
                     }
                     final Integer value = controller.announceRequirements(ability, range.getMinimum(), range.getMaximum(), "X");

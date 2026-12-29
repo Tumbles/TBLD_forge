@@ -141,6 +141,13 @@ public class CostPayment extends ManaConversionMatrix {
             // if mana part is shown here it wouldn't include reductions, but that's just a minor inconvenience
             costParts = decisionMaker.getPlayer().getController().orderCosts(costParts);
         }
+        if (ability.isXOpen()) {
+            // TBLD: while X is open, the other parts (tapping or sacrificing X things, discarding a card with mana value X)
+            // are chosen first and may settle it; the mana, which counts X up as it is paid, comes last
+            final List<CostPart> manaLast = new ArrayList<>(costParts);
+            manaLast.sort(java.util.Comparator.comparing(p -> p instanceof CostPartMana));
+            costParts = manaLast;
+        }
 
         final Game game = decisionMaker.getPlayer().getGame();
 
