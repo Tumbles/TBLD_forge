@@ -2469,10 +2469,12 @@ function permanentStacks(cards, attachments) {
     // `mana` is the colour picker's per-card ability ids, not a real difference (Brett, 2026-12-12: Bleak Holds must stack)
     // `lastAb` (the ability last used, sent only while it can be played) is not a difference between permanents: one of two Myr Galvanizers has it, the other never used theirs, and they must still stack (Brett, 2026-12-15, again)
     // Whether it is a clone, a token or owned by someone else is not a difference either (Brett, 2026-12-19): they stack together
-    const { id, tapped, sick, counters, mana, lastAb, abPick, clone, token, ownedBy, ...rest } = c;
-    // Lands with the same activated abilities stack whatever their names (Brett, 2026-12-16): the name, picture, text and the
+    // Art is not a difference either (Brett, 2026-12-29: Myr tokens from two makers have two pictures): each keeps its own in the stack
+    const { id, tapped, sick, counters, mana, lastAb, abPick, clone, token, ownedBy, img, set, artist, faces, ...rest } = c;
+    if (rest.peek) { const { img: i, set: s, artist: a, ...peek } = rest.peek; rest.peek = peek; }
+    // Lands with the same activated abilities stack whatever their names (Brett, 2026-12-16): the name, text and the
     // like are left out of the comparison, and the server's abKey (the land's activated abilities) stands for them
-    if (c.abKey && !isCreature(c)) for (const f of ["name", "cost", "type", "text", "colors", "set", "img", "faces", "artist", "peek", "fx"]) delete rest[f];
+    if (c.abKey && !isCreature(c)) for (const f of ["name", "cost", "type", "text", "colors", "peek", "fx"]) delete rest[f];
     let key = attachments.has(c.id) || c.hidden ? "single:" + c.id
       : JSON.stringify([rest, counters ? Object.entries(counters).sort() : null, isCreature(c) && sick]);
     if (selecting) {
