@@ -200,6 +200,9 @@ public enum StaticAbilityMode {
     UnspentMana,
     ManaBurn,
 
+    // TBLD: "After your postcombat main phase, there is an additional beginning phase" (PhaseHandler)
+    AdditionalBeginningPhase,
+
     // StaticAbilityManaConvert
     ManaConvert,
 

@@ -281,6 +281,21 @@ public class TbldBlueCards4Test extends TbldCardTest {
     }
 
     @Test
+    public void sphinxOfTheSecondSunArrivingDuringTheSecondMainPhase() {
+        newGame();
+        final Card land = lands("Island", 1, me).get(0);
+        playUntil(opp, PhaseType.MAIN1);
+        playUntil(me, PhaseType.MAIN2);
+        creature("Sphinx of the Second Sun", me);
+        land.setTapped(true);
+        AssertJUnit.assertTrue("nothing goes on the stack", game.getStack().isEmpty());
+        final int drawn = me.getNumDrawnThisTurn();
+        playUntil(me, PhaseType.END_OF_TURN);
+        AssertJUnit.assertFalse("the additional beginning phase untapped", current(land).isTapped());
+        AssertJUnit.assertEquals("and drew", drawn + 1, me.getNumDrawnThisTurn());
+    }
+
+    @Test
     public void spyglassSiren() {
         newGame();
         final Card siren = enter("Spyglass Siren", me);

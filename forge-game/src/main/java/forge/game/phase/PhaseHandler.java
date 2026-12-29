@@ -41,6 +41,8 @@ import forge.game.replacement.ReplacementResult;
 import forge.game.replacement.ReplacementType;
 
 import forge.game.spellability.SpellAbility;
+import forge.game.staticability.StaticAbility;
+import forge.game.staticability.StaticAbilityMode;
 import forge.game.staticability.StaticAbilityNoCleanupDamage;
 import forge.game.trigger.Trigger;
 import forge.game.trigger.TriggerType;
@@ -549,6 +551,22 @@ public class PhaseHandler implements IHasForgeLog {
         }
     }
 
+    /**
+     * TBLD: Sphinx of the Second Sun's additional beginning phase is a static ability, not a trigger (Brett, 2026-12-29):
+     * nothing uses the stack, and one that arrives during the postcombat main phase still counts.
+     */
+    private void addStaticBeginningPhases() {
+        for (final Card ca : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
+            for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                if (stAb.checkConditions(StaticAbilityMode.AdditionalBeginningPhase)
+                        && stAb.matchesValidParam("ValidPlayer", playerTurn)) {
+                    addExtraPhase(PhaseType.MAIN2, PhaseType.PHASE_GROUPS.get(0),
+                            PhaseType.getNext(PhaseType.MAIN2, playerTurn.isPhasesReversed()));
+                }
+            }
+        }
+    }
+
     private void onPhaseEnd() {
         onPhaseEnd(true);
     }
@@ -591,6 +609,10 @@ public class PhaseHandler implements IHasForgeLog {
 
             case UNTAP:
                 game.getUntap().executeUntilEndOfPhase(playerTurn);
+                break;
+
+            case MAIN2:
+                addStaticBeginningPhases();
                 break;
 
             case COMBAT_END:
