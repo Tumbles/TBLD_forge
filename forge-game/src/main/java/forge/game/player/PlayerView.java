@@ -212,7 +212,8 @@ public class PlayerView extends GameEntityView {
         return get(TrackableProperty.Life);
     }
     void updateLife(Player p) {
-        set(TrackableProperty.Life, p.getLife());
+        // TBLD: life chosen in a payment prompt (Phyrexian mana) shows as gone before the payment is complete
+        set(TrackableProperty.Life, p.getLife() - p.getLifeBeingPaid());
     }
 
     public boolean getIsExtraTurn() {

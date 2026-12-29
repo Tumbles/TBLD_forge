@@ -1,5 +1,8 @@
 package forge.tbld;
 
+import forge.game.mana.ManaPool;
+import forge.game.mana.ManaCostBeingPaid;
+import forge.card.mana.ManaCost;
 import forge.card.mana.ManaAtom;
 import forge.game.card.Card;
 import forge.game.card.CounterEnumType;
@@ -609,6 +612,31 @@ public class TbldDeckCards12Test extends TbldCardTest {
         AssertJUnit.assertTrue(in(s2, ZoneType.Graveyard));
         AssertJUnit.assertEquals("not cast", 0, countNamed(me, ZoneType.Battlefield, "Arbor Elf"));
         AssertJUnit.assertEquals(13, countNamed(opp, ZoneType.Graveyard, "Arbor Elf"));
+    }
+
+    /** Brett, 2026-12-29: W, one generic, then U left B, R and G owed: the generic mana was wasted in the U symbol. */
+    @Test
+    public void genericManaInATwoBridSymbolIsNotWasted() {
+        newGame();
+        final ManaPool pool = me.getManaPool();
+        final ManaCost sen = ability(current(creature("Sen Fist of the Five Suns", me)), "Search your library for a Myr")
+                .getPayCosts().getTotalMana();
+
+        final ManaCostBeingPaid one = new ManaCostBeingPaid(sen);
+        for (final String mana : new String[] { "W", "C", "U" }) {
+            AssertJUnit.assertTrue(one.ai_payMana(mana, pool));
+        }
+        AssertJUnit.assertEquals("{1}{2/R}{2/G}", one.toString(false, pool));
+        for (final String mana : new String[] { "B", "R", "G" }) {
+            AssertJUnit.assertTrue(one.ai_payMana(mana, pool));
+        }
+        AssertJUnit.assertTrue(one.isPaid());
+
+        final ManaCostBeingPaid two = new ManaCostBeingPaid(sen);
+        for (final String mana : new String[] { "W", "C", "C", "U" }) {
+            AssertJUnit.assertTrue(two.ai_payMana(mana, pool));
+        }
+        AssertJUnit.assertEquals("two generic mana move on to a whole symbol", "{2/R}{2/G}", two.toString(false, pool));
     }
 
     @Test

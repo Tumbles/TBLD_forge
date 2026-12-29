@@ -2,6 +2,7 @@ package forge.gamemodes.match.input;
 
 import forge.card.mana.ManaAtom;
 import forge.card.mana.ManaCostShard;
+import forge.game.event.GameEventPlayerStatsChanged;
 import forge.game.mana.Mana;
 import forge.game.mana.ManaConversionMatrix;
 import forge.game.mana.ManaCostBeingPaid;
@@ -141,15 +142,23 @@ public class InputPayManaOfCostPayment extends InputPayMana {
                     this.phyLifeToLose += 2;
                 }
             }
+            showLifeBeingPaid();
 
             this.showMessage();
         }
+    }
+
+    /** TBLD: both players see the life total drop as the life is chosen. */
+    private void showLifeBeingPaid() {
+        player.setLifeBeingPaid(phyLifeToLose);
+        game.fireEvent(new GameEventPlayerStatsChanged(player));
     }
 
     @Override
     protected void done() {
         saPaidFor.setXPaidAsTheyPay(-1); // the ability keeps its X, but it isn't being paid for any more
         if (this.phyLifeToLose > 0) {
+            player.setLifeBeingPaid(0);
             player.payLife(this.phyLifeToLose, saPaidFor, this.effect);
         }
     }
@@ -157,6 +166,10 @@ public class InputPayManaOfCostPayment extends InputPayMana {
     @Override
     protected void onCancel() {
         saPaidFor.setXPaidAsTheyPay(-1);
+        if (phyLifeToLose > 0) {
+            phyLifeToLose = 0;
+            showLifeBeingPaid();
+        }
         untapTappedToPay();
         stop();
     }

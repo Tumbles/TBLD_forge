@@ -120,6 +120,10 @@ public class ManaCostBeingPaid {
     private Map<String, Integer> xManaCostPaidByColor;
     private byte sunburstMap = 0;
     private int cntX = 0;
+    // TBLD: {2/C} symbols that generic mana was paid into: one mana (1 more is owed, counted as generic) or both. Colored mana
+    // that covers such a symbol by itself takes it back, and the generic mana goes to what is still unpaid
+    private final List<ManaCostShard> halfPaid = new ArrayList<>();
+    private final List<ManaCostShard> paidByGeneric = new ArrayList<>();
 
     /**
      * Copy constructor
@@ -134,6 +138,8 @@ public class ManaCostBeingPaid {
         }
         sunburstMap = manaCostBeingPaid.sunburstMap;
         cntX = manaCostBeingPaid.cntX;
+        halfPaid.addAll(manaCostBeingPaid.halfPaid);
+        paidByGeneric.addAll(manaCostBeingPaid.paidByGeneric);
     }
 
     public ManaCostBeingPaid(ManaCost manaCost) {
@@ -211,7 +217,7 @@ public class ManaCostBeingPaid {
                 return true;
             }
         }
-        return false;
+        return genericPaidSymbol(pool.getPossibleColorUses(colorMask)) != null;
     }
 
     // isNeeded(String) still used by the Computer, might have problems activating Snow abilities
@@ -221,7 +227,7 @@ public class ManaCostBeingPaid {
                 return true;
             }
         }
-        return false;
+        return genericPaidSymbol(pool.getPossibleColorUses(colorMask)) != null;
     }
 
     public final boolean isNeeded(final Mana paid, final ManaPool pool) {
@@ -230,7 +236,8 @@ public class ManaCostBeingPaid {
                 return true;
             }
         }
-        return false;
+        final ManaCostShard covered = genericPaidSymbol(pool.getPossibleColorUses(paid.getColor()));
+        return covered != null && canBePaidWith(covered, paid, pool, xManaCostPaidByColor);
     }
 
     public final boolean isPaid() {
@@ -573,6 +580,16 @@ public class ManaCostBeingPaid {
 
     private ManaCostShard tryPayMana(final byte colorMask, Iterable<ManaCostShard> payableShards, byte possibleUses) {
         ManaCostShard chosenShard = getShardToPayByPriority(payableShards, possibleUses);
+        if (chosenShard == null || chosenShard == ManaCostShard.GENERIC
+                || chosenShard.isOr2Generic() && (chosenShard.getColorMask() & possibleUses) == 0) {
+            // This mana would only count as generic here, but may cover a whole symbol generic mana was paid into
+            final ManaCostShard covered = genericPaidSymbol(possibleUses);
+            if (covered != null) {
+                takeBackGeneric(covered);
+                this.sunburstMap |= colorMask;
+                return covered;
+            }
+        }
         if (chosenShard == null) {
             return null;
         }
@@ -590,10 +607,62 @@ public class ManaCostBeingPaid {
         decreaseShard(chosenShard, 1);
         if (chosenShard.isOr2Generic() && ( 0 == (chosenShard.getColorMask() & possibleUses) )) {
             this.increaseGenericMana(1);
+            halfPaid.add(chosenShard);
+        } else if (chosenShard == ManaCostShard.GENERIC) {
+            completeHalfPaid();
         }
 
         this.sunburstMap |= colorMask;
         return chosenShard;
+    }
+
+    /** TBLD: a symbol generic mana was paid into that mana of {@code colorUses} covers by itself, or null. */
+    private ManaCostShard genericPaidSymbol(final byte colorUses) {
+        if (unpaidShards.isEmpty()) {
+            return null;
+        }
+        for (final List<ManaCostShard> symbols : Arrays.asList(halfPaid, paidByGeneric)) {
+            for (final ManaCostShard shard : symbols) {
+                if ((shard.getColorMask() & colorUses) != 0) {
+                    return shard;
+                }
+            }
+        }
+        return null;
+    }
+
+    /** TBLD: colored mana covers {@code shard}; the generic mana that was in it pays other parts of the cost. */
+    private void takeBackGeneric(final ManaCostShard shard) {
+        final int freed;
+        if (halfPaid.remove(shard)) {
+            decreaseShard(ManaCostShard.GENERIC, 1); // what was still owed for it
+            freed = 1;
+        } else {
+            paidByGeneric.remove(shard);
+            freed = 2;
+        }
+        for (int i = 0; i < freed; i++) {
+            if (getGenericManaAmount() > 0) {
+                decreaseShard(ManaCostShard.GENERIC, 1);
+                completeHalfPaid();
+                continue;
+            }
+            for (final ManaCostShard other : unpaidShards.keySet()) {
+                if (other.isOr2Generic()) {
+                    decreaseShard(other, 1);
+                    increaseGenericMana(1);
+                    halfPaid.add(other);
+                    break;
+                }
+            }
+        }
+    }
+
+    /** TBLD: generic mana just paid completes a half paid symbol first. */
+    private void completeHalfPaid() {
+        if (!halfPaid.isEmpty()) {
+            paidByGeneric.add(halfPaid.remove(0));
+        }
     }
 
     // A shard that fewer kinds of payment can pay goes first (Brett, 2026-12-15): {C} before {C/W}, generic before {1/P}
@@ -789,6 +858,10 @@ public class ManaCostBeingPaid {
         byte result = 0;
         for (ManaCostShard s : unpaidShards.keySet()) {
             result |= s.getColorMask();
+        }
+        if (!unpaidShards.isEmpty()) {
+            for (final ManaCostShard s : halfPaid) { result |= s.getColorMask(); }
+            for (final ManaCostShard s : paidByGeneric) { result |= s.getColorMask(); }
         }
         return result;
     }

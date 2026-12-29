@@ -450,6 +450,16 @@ public class Player extends GameEntity implements Comparable<Player> {
         return getRegisteredPlayer().getDeck().getMain().countAll();
     }
 
+    // TBLD: life set aside in an open payment prompt; only the display counts it (see PlayerView.updateLife)
+    private int lifeBeingPaid;
+    public final int getLifeBeingPaid() {
+        return lifeBeingPaid;
+    }
+    public final void setLifeBeingPaid(final int amount) {
+        lifeBeingPaid = amount;
+        view.updateLife(this);
+    }
+
     public final int getLife() {
         return life;
     }
