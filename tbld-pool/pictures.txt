@@ -223,7 +223,7 @@ TBLD Blade Projection.jpg	CUSTOM/TBLD Blade Projection.png	3a255ec7ed45fd75/jpeg
 TBLD Blade-Blizzard Kitsune.jpg	CUSTOM/TBLD Blade-Blizzard Kitsune.png	884251f52ac86b11/jpeg90-375
 TBLD Blanchwood Armor.jpg	CUSTOM/TBLD Blanchwood Armor.png	c0c0a5d9e487594f/jpeg90-375
 TBLD Blaze.jpg	CUSTOM/TBLD Blaze.png	8a48753e11e4f68d/jpeg90-375
-TBLD Bleak Hold.jpg	Pictures/TBLD Bleak Hold.png	582542836be7dd2e/jpeg90-375
+TBLD Bleak Hold.jpg	Pictures/TBLD Bleak Hold.png	c41fc991c11a8e0f/jpeg90-375
 TBLD Blessed Fountain.jpg	CUSTOM/TBLD Blessed Fountain.png	372f65c7d36383fe/jpeg90-375
 TBLD Blight.jpg	CUSTOM/TBLD Blight.png	a9b521da33df905a/jpeg90-375
 TBLD Blight2.jpg	CUSTOM/TBLD Blight2.png	8cf35fcf1a92d941/jpeg90-375
@@ -598,7 +598,7 @@ TBLD Depth Defiler.jpg	Next Patch - Backup/TBLD Depth Defiler.png	329edce238d97a
 TBLD Depths of Tizerus.jpg	CUSTOM/TBLD Depths of Tizerus.png	073e3a0c752de078/jpeg90-375
 TBLD Desecrate.jpg	CUSTOM/TBLD Desecrate.png	a7cc669a821254ad/jpeg90-375
 TBLD Desert Aerie.jpg	CUSTOM/TBLD Desert Aerie.png	245c2e6c5a5e5a16/jpeg90-375
-TBLD Desert Cache.jpg	Pictures/TBLD Desert Cache.png	a849b01d29a310b2/jpeg90-375
+TBLD Desert Cache.jpg	Pictures/TBLD Desert Cache.png	acf625978dc18a86/jpeg90-375
 TBLD Deserted Fairground.jpg	Pictures/TBLD Deserted Fairground.png	b619035a2e131dd2/jpeg90-375
 TBLD Desolation Twin.jpg	CUSTOM/TBLD Desolation Twin.png	5429e2524f778349/jpeg90-375
 TBLD Despark.jpg	CUSTOM/TBLD Despark.png	f18af81b407a7f6f/jpeg90-375
@@ -1787,7 +1787,7 @@ TBLD Mountain19.jpg	CUSTOM/TBLD Mountain19.png	ec49d27f2c01a2c0/jpeg90-375
 TBLD Mountain2.jpg	CUSTOM/TBLD Mountain2.png	b86df1d5d7ffb300/jpeg90-375
 TBLD Mountain20.jpg	CUSTOM/TBLD Mountain20.png	798b592244ebeea1/jpeg90-375
 TBLD Mountain21.jpg	CUSTOM/TBLD Mountain21.png	ad97e207bbf2b151/jpeg90-375
-TBLD Mountain22.jpg	CUSTOM/TBLD Mountain22.png	5c237dcbf45ee68b/jpeg90-375
+TBLD Mountain22.jpg	Pictures/TBLD Mountain22.png	2ff39ff13b6d1f76/jpeg90-375
 TBLD Mountain23.jpg	CUSTOM/TBLD Mountain23.png	f6173b67f9981433/jpeg90-375
 TBLD Mountain24.jpg	CUSTOM/TBLD Mountain24.png	d68fa22e8f016a81/jpeg90-375
 TBLD Mountain25.jpg	CUSTOM/TBLD Mountain25.png	8275e8002e52b974/jpeg90-375
@@ -1823,7 +1823,7 @@ TBLD Mountain51.jpg	Pictures/TBLD Mountain51.png	c7336bc355fa38e4/jpeg90-375
 TBLD Mountain52.jpg	CUSTOM/TBLD Mountain52.png	483ab6249044f4df/jpeg90-375
 TBLD Mountain53.jpg	CUSTOM/TBLD Mountain53.png	ae923412be4e284a/jpeg90-375
 TBLD Mountain54.jpg	CUSTOM/TBLD Mountain54.png	25a24594c11abd4d/jpeg90-375
-TBLD Mountain55.jpg	Pictures/TBLD Mountain55.png	2ff39ff13b6d1f76/jpeg90-375
+TBLD Mountain55.jpg	Pictures/TBLD Mountain55.png	869ae9846bd81e26/jpeg90-375
 TBLD Mountain56.jpg	Next Patch - Backup/TBLD Mountain56.png	61a68801ab1aaf55/jpeg90-375
 TBLD Mountain57.jpg	Next Patch - Backup/TBLD Mountain57.png	f2e6bef27e59ae0a/jpeg90-375
 TBLD Mountain58.jpg	Next Patch - Backup/TBLD Mountain58.png	0a03e6b8e8baee20/jpeg90-375
@@ -1882,7 +1882,7 @@ TBLD Myr Landshaper.jpg	Pictures/TBLD Myr Landshaper.png	047a87646167c036/jpeg90
 TBLD Myr Propagator.jpg	Pictures/TBLD Myr Propagator.png	bd94eb700ec7a386/jpeg90-375
 TBLD Myr Reprocessors.jpg	Pictures/TBLD Myr Reprocessors.png	7f129058c97df567/jpeg90-375
 TBLD Myr Retriever.jpg	CUSTOM/TBLD Myr Retriever.png	4e38182b42c5cf60/jpeg90-375
-TBLD Myr Scrapling.jpg	Pictures/TBLD Myr Scrapling.png	a68f6c4478633fc2/jpeg90-375
+TBLD Myr Scrapling.jpg	Pictures/TBLD Myr Scrapling.png	e6a4a7ca3893f895/jpeg90-375
 TBLD Myr Servitor.jpg	Pictures/TBLD Myr Servitor.png	d4c0a897ad274ebd/jpeg90-375
 TBLD Myr Sire.jpg	Pictures/TBLD Myr Sire.png	20ac6a82e890b87b/jpeg90-375
 TBLD Myr Superion.jpg	Pictures/TBLD Myr Superion.png	b1a74d5de377f0ec/jpeg90-375
@@ -2000,7 +2000,7 @@ TBLD Outback Mesa.jpg	Next Patch - Backup/TBLD Outback Mesa.png	288105045e7465b3
 TBLD Outcaster Trailblazer.jpg	CUSTOM/TBLD Outcaster Trailblazer.png	35d28285f3ee1a52/jpeg90-375
 TBLD Outplay.jpg	Next Patch - Backup/TBLD Outplay.png	bdc2d45439586c11/jpeg90-375
 TBLD Outpost Siege.jpg	CUSTOM/TBLD Outpost Siege.png	9104af8f5e9bd9ad/jpeg90-375
-TBLD Outpost Treefort.jpg	Pictures/TBLD Outpost Treefort.png	bbdc9f417189d2af/jpeg90-375
+TBLD Outpost Treefort.jpg	Pictures/TBLD Outpost Treefort.png	a05e02791ec06af9/jpeg90-375
 TBLD Over the Brink.jpg	Next Patch - Backup/TBLD Over the Brink.png	c396d4ccbb25799d/jpeg90-375
 TBLD Over the Edge.jpg	CUSTOM/TBLD Over the Edge.png	a5c1e52c0f246ee0/jpeg90-375
 TBLD Overclock.jpg	Pictures/TBLD Overclock.png	30ebe742b50523e9/jpeg90-375
@@ -2668,7 +2668,7 @@ TBLD Souldrinker.jpg	CUSTOM/TBLD Souldrinker.png	121ca57b8d5fc91a/jpeg90-375
 TBLD Soulfire Grand Master.jpg	CUSTOM/TBLD Soulfire Grand Master.png	43d1acacd1e2b4b0/jpeg90-375
 TBLD Soulstone Sanctuary.jpg	Next Patch - Backup/TBLD Soulstone Sanctuary.png	90ad0b7392bcafcb/jpeg90-375
 TBLD Soultether Golem.jpg	Next Patch - Backup/TBLD Soultether Golem.png	32cd762fe55a7d74/jpeg90-375
-TBLD Sovereign Estate.jpg	Pictures/TBLD Sovereign Estate.png	aadc4a268196a879/jpeg90-375
+TBLD Sovereign Estate.jpg	Pictures/TBLD Sovereign Estate.png	9ef9355124b0075b/jpeg90-375
 TBLD Sower of Temptation.jpg	Next Patch - Backup/TBLD Sower of Temptation.png	d5c402775f0de713/jpeg90-375
 TBLD Sowing Salt.jpg	CUSTOM/TBLD Sowing Salt.png	313dcbf5a1ac85a6/jpeg90-375
 TBLD Spark Elemental Token.jpg	Next Patch - Backup/TBLD Spark Elemental Token.png	b09b8b4850e6820b/jpeg90-375
@@ -2793,7 +2793,7 @@ TBLD Stronghold Abbey.jpg	Pictures/TBLD Stronghold Abbey.png	92c52ea4f6acdcdd/jp
 TBLD Struggle_Survive.jpg	CUSTOM/TBLD Struggle_Survive.png	463376f07a44ef3f/jpeg90-375
 TBLD Stubborn Resistance.jpg	CUSTOM/TBLD Stubborn Resistance.png	dda0933b185e79d3/jpeg90-375
 TBLD Stubborn Specter.jpg	CUSTOM/TBLD Stubborn Specter.png	98ea1b00334e8387/jpeg90-375
-TBLD Submerged Tower.jpg	Pictures/TBLD Submerged Tower.png	e743a20815a015bd/jpeg90-375
+TBLD Submerged Tower.jpg	Pictures/TBLD Submerged Tower.png	43c084d523af88e3/jpeg90-375
 TBLD Subtown Enforcer.jpg	CUSTOM/TBLD Subtown Enforcer.png	817b35ae605a658f/jpeg90-375
 TBLD Subvert.jpg	CUSTOM/TBLD Subvert.png	cd8071e54eb09090/jpeg90-375
 TBLD Sudden Banishment.jpg	CUSTOM/TBLD Sudden Banishment.png	cd00ab40dd926346/jpeg90-375
@@ -3256,6 +3256,7 @@ TBLD Watertrap Weaver.jpg	CUSTOM/TBLD Watertrap Weaver.png	0d14f931a7e5350e/jpeg
 TBLD Wavecrash Triton.jpg	CUSTOM/TBLD Wavecrash Triton.png	daf2d5f119f9538a/jpeg90-375
 TBLD Wealthy Prelate.jpg	CUSTOM/TBLD Wealthy Prelate.png	589727c328b96a4b/jpeg90-375
 TBLD Weapon.jpg	CUSTOM/TBLD Weapon.png	b71e5b1764e4013b/jpeg90-375
+TBLD Weapon10.jpg	Pictures/TBLD Weapon10.png	2cd9ad52965d4892/jpeg90-375
 TBLD Weapon2.jpg	CUSTOM/TBLD Weapon2.png	a16b551a54288415/jpeg90-375
 TBLD Weapon3.jpg	CUSTOM/TBLD Weapon3.png	461079d2563bb550/jpeg90-375
 TBLD Weapon4.jpg	CUSTOM/TBLD Weapon4.png	d4518e3cd40b9528/jpeg90-375

@@ -189,7 +189,7 @@ Type=Custom_Set
 183 C Myr Enforcer
 184 U Myr Propagator
 185 C Myr Retriever
-186 C Myr Scrapling
+186 U Myr Scrapling
 187 C Myr Superion
 188 C Natural State
 189 C Nephalia Academy

@@ -218,36 +218,26 @@ public class TbldDeckCards2Test extends TbldCardTest {
 
     // ---- Lands of the families verified before ------------------------------------------------------------------
 
-    private void artifactLand2(final String name, final String colour, final String fetch) {
+    private void artifactLand2(final String name, final String colour) {
         newGame();
-        final String decoy = fetch.equals("Forest") ? "Swamp" : "Forest";
-        library(me, decoy, fetch);
         final Card land = enter(name, me);
         AssertJUnit.assertTrue(current(land).isArtifact() && current(land).isLand());
         AssertJUnit.assertTrue("enters tapped", current(land).isTapped());
         AssertJUnit.assertTrue(produces(land), produces(land).startsWith(colour + "|"));
         current(land).setTapped(false);
-        choices(me).prefer = called(fetch);
         mana(land, "CC");
         AssertJUnit.assertEquals("CC", 2, me.getManaPool().getAmountOfColor((byte) forge.card.mana.ManaAtom.COLORLESS));
-        AssertJUnit.assertTrue(in(land, ZoneType.Graveyard));
-        AssertJUnit.assertEquals("the " + fetch + " was exiled, not put into play", 1, countNamed(me, ZoneType.Exile, fetch));
-        AssertJUnit.assertEquals("not in play", 0, countNamed(me, ZoneType.Battlefield, fetch));
-        AssertJUnit.assertEquals("only its own land type is fetched", 1, countNamed(me, ZoneType.Library, decoy));
-        choices(me).prefer = null;
-        playUntil(me, PhaseType.END_OF_TURN);
-        AssertJUnit.assertEquals("at the next end step it goes to hand", 1, countNamed(me, ZoneType.Hand, fetch));
-        AssertJUnit.assertEquals("no longer in exile", 0, countNamed(me, ZoneType.Exile, fetch));
+        AssertJUnit.assertTrue("sacrificed for CC", in(land, ZoneType.Graveyard));
     }
 
     @Test
     public void bleakHold() {
-        artifactLand2("Bleak Hold", "B", "Swamp");
+        artifactLand2("Bleak Hold", "B");
     }
 
     @Test
     public void submergedTower() {
-        artifactLand2("Submerged Tower", "U", "Island");
+        artifactLand2("Submerged Tower", "U");
     }
 
     @Test

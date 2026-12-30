@@ -1728,6 +1728,11 @@ type=Token Artifact - Equipment
 text=Equipped creature gets +1/+1.\nEquip 2
 related=Steelarm Outfitter|Mine Corp Muscle
 
+[Weapon10]
+type=Token Artifact - Equipment
+text=Equipped creature gets +1/+1.\nEquip 2
+related=Myr Scrapling
+
 [Weapon2]
 type=Token Artifact - Equipment
 text=Equipped creature gets +1/+1.\nEquip 2

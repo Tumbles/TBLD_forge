@@ -275,42 +275,32 @@ public class TbldDeckCards1Test extends TbldCardTest {
         oneOfLand("Blessed Fountain", "W U");
     }
 
-    /** Artifact land: enters tapped; adds its colour; T, sacrifice: CC; when it goes to a graveyard, search for a Swamp,
-     *  exile it, and put it into your hand at the next end step. */
-    private void artifactLand(final String name, final String colour, final String fetch) {
+    /** Artifact land: enters tapped; adds its colour; T, sacrifice: CC. */
+    private void artifactLand(final String name, final String colour) {
         newGame();
-        library(me, "Swamp", fetch);
         final Card land = enter(name, me);
         AssertJUnit.assertTrue(current(land).isArtifact() && current(land).isLand());
         AssertJUnit.assertTrue("enters tapped", current(land).isTapped());
         AssertJUnit.assertTrue(produces(land), produces(land).startsWith(colour + "|"));
         current(land).setTapped(false);
-        choices(me).prefer = called(fetch);
         mana(land, "CC");
         AssertJUnit.assertEquals("CC", 2, me.getManaPool().getAmountOfColor((byte) forge.card.mana.ManaAtom.COLORLESS));
-        AssertJUnit.assertTrue(in(land, ZoneType.Graveyard));
-        AssertJUnit.assertEquals("the " + fetch + " was exiled, not put into play", 1, countNamed(me, ZoneType.Exile, fetch));
-        AssertJUnit.assertEquals("not in play", 0, countNamed(me, ZoneType.Battlefield, fetch));
-        AssertJUnit.assertEquals("only its own land type is fetched", 1, countNamed(me, ZoneType.Library, "Swamp"));
-        choices(me).prefer = null;
-        playUntil(me, PhaseType.END_OF_TURN);
-        AssertJUnit.assertEquals("at the next end step it goes to hand", 1, countNamed(me, ZoneType.Hand, fetch));
-        AssertJUnit.assertEquals("no longer in exile", 0, countNamed(me, ZoneType.Exile, fetch));
+        AssertJUnit.assertTrue("sacrificed for CC", in(land, ZoneType.Graveyard));
     }
 
     @Test
     public void sovereignEstate() {
-        artifactLand("Sovereign Estate", "W", "Plains");
+        artifactLand("Sovereign Estate", "W");
     }
 
     @Test
     public void desertCache() {
-        artifactLand("Desert Cache", "R", "Mountain");
+        artifactLand("Desert Cache", "R");
     }
 
     @Test
     public void outpostTreefort() {
-        artifactLand("Outpost Treefort", "G", "Forest");
+        artifactLand("Outpost Treefort", "G");
     }
 
     /** Enters tapped if a land card is in my graveyard; T, sacrifice: fetch one of two types, untapped; can't be countered. */

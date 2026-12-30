@@ -1715,7 +1715,7 @@ tags=XCOST
 
 [Bleak Hold]
 type=Artifact Land
-text=This enters tapped.\nT: Add B.\nT, Sacrifice this: Add CC.\nWhen this is put into a graveyard from play, search your library for a Swamp card and exile it. At the next end step, put it into your hand.
+text=This enters tapped.\nT: Add B.\nT, Sacrifice this: Add CC.
 rarity=Rare
 color=B
 tags=ARTIFACTS CHANGED NEW RAMP UTILITY
@@ -4409,7 +4409,7 @@ back=Dictum of the Scalelords
 
 [Desert Cache]
 type=Artifact Land
-text=This enters tapped.\nT: Add R.\nT, Sacrifice this: Add CC.\nWhen this is put into a graveyard from play, search your library for a Mountain card and exile it. At the next end step, put it into your hand.
+text=This enters tapped.\nT: Add R.\nT, Sacrifice this: Add CC.
 rarity=Rare
 color=R
 tags=ARTIFACTS CHANGED NEW RAMP UTILITY
@@ -13288,8 +13288,8 @@ tags=ARTIFACTS MYR
 cost=1
 type=Artifact Creature - Myr
 pt=1/1
-text=Sacrifice this: Put a +1/+1 counter on target creature.
-rarity=Common
+text=Sacrifice this: Arm target creature. (Create an Equipment token attached to it with equip 2 and “Equipped creature gets +1/+1.”)
+rarity=Uncommon
 color=C
 tags=ARTIFACTS CHANGED MYR NEW
 
@@ -14176,7 +14176,7 @@ color=R
 
 [Outpost Treefort]
 type=Artifact Land
-text=This enters tapped.\nT: Add G.\nT, Sacrifice this: Add CC.\nWhen this is put into a graveyard from play, search your library for a Forest card and exile it. At the next end step, put it into your hand.
+text=This enters tapped.\nT: Add G.\nT, Sacrifice this: Add CC.
 rarity=Rare
 color=G
 tags=ARTIFACTS CHANGED NEW RAMP UTILITY
@@ -18939,7 +18939,7 @@ tags=ADDED ARTIFACTS NEW
 
 [Sovereign Estate]
 type=Artifact Land
-text=This enters tapped.\nT: Add W.\nT, Sacrifice this: Add CC.\nWhen this is put into a graveyard from play, search your library for a Plains card and exile it. At the next end step, put it into your hand.
+text=This enters tapped.\nT: Add W.\nT, Sacrifice this: Add CC.
 rarity=Rare
 color=W
 tags=ARTIFACTS CHANGED NEW RAMP UTILITY
@@ -19782,7 +19782,7 @@ tags=COUNTERSPELL SPIRIT
 
 [Submerged Tower]
 type=Artifact Land
-text=This enters tapped.\nT: Add U.\nT, Sacrifice this: Add CC.\nWhen this is put into a graveyard from play, search your library for an Island card and exile it. At the next end step, put it into your hand.
+text=This enters tapped.\nT: Add U.\nT, Sacrifice this: Add CC.
 rarity=Rare
 color=U
 tags=ARTIFACTS CHANGED NEW RAMP UTILITY

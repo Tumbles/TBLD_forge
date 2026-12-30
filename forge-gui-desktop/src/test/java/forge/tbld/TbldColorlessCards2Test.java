@@ -789,10 +789,14 @@ public class TbldColorlessCards2Test extends TbldCardTest {
         newGame();
         final Card scrapling = creature("Myr Scrapling", me);
         final Card theirs = creature("Woolly Thoctar", opp);
-        activate(scrapling, "Put a +1/+1 counter", theirs);
+        activate(scrapling, "Arm target creature", theirs);
         AssertJUnit.assertTrue("sacrificed", in(scrapling, ZoneType.Graveyard));
-        AssertJUnit.assertEquals("a +1/+1 counter on the target", 1, p1p1(current(theirs)));
-        AssertJUnit.assertEquals(101, pt(creature("Myr Scrapling", me)));
+        final Card armed = current(theirs);
+        AssertJUnit.assertEquals("armed: an Equipment token attached", 1, armed.getEquippedBy().size());
+        final Card weapon = armed.getEquippedBy().iterator().next();
+        AssertJUnit.assertTrue("colourless Equipment token with equip 2",
+                weapon.isToken() && weapon.getType().hasSubtype("Equipment") && weapon.getColor().isColorless());
+        AssertJUnit.assertEquals("equipped creature gets +1/+1: 6/4 -> 7/5", 705, pt(armed));
     }
 
     @Test

@@ -1142,6 +1142,75 @@
    "name": "Myr Scrapling",
    "patch": 27,
    "at": "2026-12-30T10:25:06.875Z"
+  },
+  {
+   "kind": "token",
+   "name": "Weapon10",
+   "oldName": null,
+   "patch": 28,
+   "at": "2026-12-30T12:00:40.852Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Myr Scrapling",
+   "oldName": "Myr Scrapling",
+   "patch": 28,
+   "at": "2026-12-30T12:00:40.852Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Mountain22",
+   "oldName": "Mountain22",
+   "patch": 28,
+   "at": "2026-12-30T12:00:40.852Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Mountain55",
+   "oldName": "Mountain55",
+   "patch": 28,
+   "at": "2026-12-30T12:00:40.852Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Bleak Hold",
+   "oldName": "Bleak Hold",
+   "patch": 28,
+   "at": "2026-12-30T12:00:40.852Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Desert Cache",
+   "oldName": "Desert Cache",
+   "patch": 28,
+   "at": "2026-12-30T12:00:40.852Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Outpost Treefort",
+   "oldName": "Outpost Treefort",
+   "patch": 28,
+   "at": "2026-12-30T12:00:40.852Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Sovereign Estate",
+   "oldName": "Sovereign Estate",
+   "patch": 28,
+   "at": "2026-12-30T12:00:40.852Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Submerged Tower",
+   "oldName": "Submerged Tower",
+   "patch": 28,
+   "at": "2026-12-30T12:00:40.852Z"
+  },
+  {
+   "kind": "tokenart",
+   "name": "Myr Scrapling",
+   "patch": 28,
+   "at": "2026-12-30T12:00:40.852Z"
   }
  ]
 }
