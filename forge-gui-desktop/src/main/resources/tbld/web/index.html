@@ -440,8 +440,9 @@
      lit, edged in white, so it never reads as having priority. body.spotlight comes from the server's selection (syncSpotlight) */
   .half .card > .face, .half .piles, .half.opp .who, .half .effect { transition: filter .2s, box-shadow .12s, transform .18s ease; }
   body.spotlight #table { background: #07080b; }
-  body.spotlight .half .card:not(.selectable):not(.pick):not(.chosen):not(body.spot-combat .fighter) > .face, body.spotlight .half .piles,
-  body.spotlight .half.opp .who:not(.targetable), body.spotlight .half .effect { filter: brightness(.32) saturate(.35); }
+  /* While the pointer is on something dark (body.spot-peek) nothing is dimmed: the background stays dark and no glow is added */
+  body.spotlight:not(.spot-peek) .half .card:not(.selectable):not(.pick):not(.chosen):not(body.spot-combat .fighter) > .face,
+  body.spotlight:not(.spot-peek) .half .piles, body.spotlight:not(.spot-peek) .half.opp .who:not(.targetable), body.spotlight:not(.spot-peek) .half .effect { filter: brightness(.32) saturate(.35); }
   body.spotlight .card.selectable > .face, body.spotlight .card.pick > .face { box-shadow: 0 0 0 2px #fff, 0 0 20px 3px rgba(255, 255, 255, .55); }
   body.spotlight .card.selectable.combat-pick > .face { box-shadow: 0 0 0 2px var(--pick), 0 0 14px rgba(255, 159, 67, .6); }
   body.spotlight .card.pick::after { background: #fff; }
@@ -937,12 +938,22 @@ function setSpotlight(on, combat = false) {
   if (c.contains("spotlight") === on && c.contains("spot-combat") === combat) return;
   c.toggle("spotlight", on);
   c.toggle("spot-combat", combat);
+  if (!on) c.remove("spot-peek");
   renderDecision();
 }
 function syncSpotlight() {
   if (selection && (selection.paying || selection.payingCards || selection.declaring) && !botIsOn()) setSpotlight(true, !!selection.declaring);
   else if (document.body.classList.contains("spotlight") && !spotlightOff) spotlightOff = setTimeout(() => setSpotlight(false), 150);
 }
+// Pointing at something the spotlight has darkened lights the whole board, so it can all be read (Brett, 2026-12-29)
+const SPOT_DARK = ".half .card:not(.selectable):not(.pick):not(.chosen):not(body.spot-combat .fighter), .half .piles, .half.opp .who:not(.targetable), .half .effect";
+function peekAt(node) {
+  const c = document.body.classList;
+  const at = node && node.closest && node.closest(".card, .piles, .who, .effect");
+  c.toggle("spot-peek", c.contains("spotlight") && !!at && at.matches(SPOT_DARK));
+}
+document.addEventListener("mouseover", e => peekAt(e.target));
+document.addEventListener("mouseout", e => { if (!e.relatedTarget) peekAt(null); });
 function selectionHasContent(sel) {
   return !!sel && ((sel.cards || []).length > 0 || (sel.actionable || []).length > 0 || (sel.targets || []).length > 0);
 }

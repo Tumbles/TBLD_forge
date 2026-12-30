@@ -114,7 +114,9 @@ public class TbldSnapshotTest extends TbldCardTest {
             final InputSynchronized input, final Card marker) {
         person.getInputQueue().setInput(input);
         ch.outboundMessages().clear();
-        gui.setSelection(Selection.ofChosen(List.of(marker.getView())));
+        gui.setSelection(Selection.ofChosen(List.of(marker.getView()))); // so what the prompt sends differs and goes out
+        ch.outboundMessages().clear();
+        input.showMessageInitial();
         JsonObject last = null;
         for (final Object o : ch.outboundMessages()) {
             final JsonObject m = JsonParser.parseString(((TextWebSocketFrame) o).text()).getAsJsonObject();
@@ -141,6 +143,7 @@ public class TbldSnapshotTest extends TbldCardTest {
         final PlayerControllerHuman person = new PlayerControllerHuman(game, me, me.getLobbyPlayer());
         gui.setGameView(game.getView());
         gui.setOriginalGameController(me.getView(), person);
+        person.setGui(gui);
         person.getInputQueue().deleteObservers(); // the inputs are only looked at, never shown
         gui.openView(new TrackableCollection<>(me.getView()));
         AssertJUnit.assertFalse(selectionDuring(person, gui, ch, new InputPassPriority(person), a).get("declaring").getAsBoolean());
