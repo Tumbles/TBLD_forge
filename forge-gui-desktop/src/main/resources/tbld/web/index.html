@@ -430,6 +430,8 @@
   .paybtn { display: flex; gap: 8px; position: absolute; left: 50%; transform: translateX(-50%); z-index: 40; } .paybtn:empty { display: none; }
   /* The copies in a stack are identical, so only the top one shows power/toughness, counters and tags */
   .landstack > .card.stack-under .badges, .landstack > .card.stack-under .tags { display: none; }
+  /* and only the top one says what it is being picked for (SACRIFICE...): under it the labels were unreadable scraps (Brett, 2026-12-29) */
+  .landstack > .card.pick.stack-under::after { content: none; }
   .landstack > .stackcount { position: absolute; left: 50%; top: calc(100% - 4px); transform: translateX(-50%); z-index: 30; }
 
   /* ---- side panel ---- */
