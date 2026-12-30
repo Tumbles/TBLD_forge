@@ -2660,7 +2660,7 @@ public final class MyrPilotAi {
     /** The Dabblers' untap, with its target, in the player's main phase; or null. */
     public static SpellAbility dabblerPlay(final Player ai, final Iterable<SpellAbility> dabblers, final Predicate<SpellAbility> approve) {
         final Card target = untapTarget(ai);
-        if (target == null) {
+        if (target == null || MyrComboAi.dabblerAbilityOnStack(ai)) { // (Brett, 2026-12-30)
             return null;
         }
         for (final SpellAbility sa : dabblers) {

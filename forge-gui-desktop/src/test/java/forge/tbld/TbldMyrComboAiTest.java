@@ -130,6 +130,32 @@ public class TbldMyrComboAiTest extends TbldCardTest {
         AssertJUnit.assertTrue(MyrComboAi.galvanizerPairReady(me));
     }
 
+    /** Brett, 2026-12-30: with a Dabblers ability on the stack, no Dabblers taps the summoning sick Copper Myr again. */
+    @Test
+    public void oneDabblersTapAtATime() {
+        newGame();
+        MyrPilotAi.forceMyrDecklist(me, true);
+        creature("Myr Galvanizer", me);
+        creature("Myr Galvanizer", me);
+        creature("Palladium Myr", me);
+        creature("Myr Dabblers", me);
+        creature("Myr Dabblers", me);
+        final Card copper = enter("Copper Myr", me);
+        copper.setSickness(true);
+        me.setCounters(forge.game.card.CounterEnumType.ENERGY, 3);
+        for (int i = 0; i < 12; i++) {
+            me.getManaPool().addMana(new forge.game.mana.Mana((byte) forge.card.mana.ManaAtom.WHITE, copper, null, me));
+        }
+        final List<SpellAbility> first = me.getController().chooseSpellAbilityToPlay();
+        AssertJUnit.assertTrue("a Dabblers taps the Copper Myr first: " + first,
+                first != null && first.size() == 1 && "Myr Dabblers".equals(first.get(0).getHostCard().getName()));
+        ComputerUtil.handlePlayingSpellAbility(me, first.get(0), null);
+        AssertJUnit.assertTrue(MyrComboAi.dabblerAbilityOnStack(me));
+        final List<SpellAbility> next = me.getController().chooseSpellAbilityToPlay();
+        AssertJUnit.assertFalse("a second Dabblers tap while the first is on the stack: " + next, next != null && !next.isEmpty()
+                && "Myr Dabblers".equals(next.get(0).getHostCard().getName()));
+    }
+
     /** Brett, 2026-12-22: in the Action Round, with an untapped Dabblers, a non-Myr artifact taps for a colour short of 6 floating. */
     @Test
     public void anArtifactTapsForAColourShortOfSix() {

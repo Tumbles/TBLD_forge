@@ -432,7 +432,7 @@ public final class MyrComboAi {
      * Myr is tapped by a Myr Dabblers first, with 12 or more mana floating and fewer than 6 floating of a colour it makes.
      */
     private static SpellAbility dabblerTapsSickManaMyr(final Player ai, final Predicate<SpellAbility> approve) {
-        if (ai.getManaPool().totalMana() < 12) {
+        if (ai.getManaPool().totalMana() < 12 || dabblerAbilityOnStack(ai)) {
             return null;
         }
         final String letters = "WUBRG";
@@ -770,6 +770,17 @@ public final class MyrComboAi {
         return null;
     }
 
+    /** A Myr Dabblers ability is on the stack: no Dabblers taps or untaps anything until it resolves (Brett, 2026-12-30). */
+    public static boolean dabblerAbilityOnStack(final Player ai) {
+        for (final forge.game.spellability.SpellAbilityStackInstance si : ai.getGame().getStack()) {
+            final SpellAbility sa = si.getSpellAbility();
+            if (sa != null && sa.getHostCard() != null && named(sa.getHostCard(), "Myr Dabblers")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** A Dabblers that can pay for it untaps a tapped artifact that is not a Myr and that the AI controls (the best one by the AI's own rating), or null. */
     private static SpellAbility galvanizerActionDabblerUntapsArtifact(final Player ai, final Predicate<SpellAbility> approve) {
         final CardCollection tapped = new CardCollection();
@@ -778,7 +789,7 @@ public final class MyrComboAi {
                 tapped.add(c);
             }
         }
-        if (tapped.isEmpty()) {
+        if (tapped.isEmpty() || dabblerAbilityOnStack(ai)) {
             return null;
         }
         for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
