@@ -1941,7 +1941,7 @@ function buildPhaseBar() {
 }
 function renderPhaseBar() {
   const phaseId = state && state.phaseId;
-  const mineTurn = state && state.activePlayer === state.me;
+  const mineTurn = state && state.activePlayer === (spectating ? state.bottom : state.me);
   document.getElementById("table").classList.toggle("combat", !!phaseId && phaseId.startsWith("COMBAT_"));
   for (const ph of document.querySelectorAll("#phases .ph")) {
     const p = PHASES.find(x => x.id === ph.dataset.phase);
@@ -1955,7 +1955,7 @@ function renderPhaseBar() {
   }
   const who = document.getElementById("turnwho");
   if (state && state.players) {
-    who.textContent = mineTurn ? "Your turn" : playerName(state.activePlayer) + "'s turn";
+    who.textContent = mineTurn && !spectating ? "Your turn" : playerName(state.activePlayer) + "'s turn";
     who.className = mineTurn ? "mine" : "theirs";
   }
 }
@@ -2578,10 +2578,10 @@ function sfxUpdate() {
   sfxPrev = cur;
   // Nothing sounds for the first state of a game or a reconnect
   if (!prev || cur.turn < prev.turn || prev.players.size !== cur.players.size) return;
-  const out = new Set(), me = String(state.me);
+  const out = new Set(), viewer = spectating ? state.bottom : state.me, me = String(viewer);
   if (cur.over && !prev.over) {
     const won = [...(state.log || [])].reverse().find(l => / has won /.test(l));
-    sfxPlay([won && won.startsWith(playerName(state.me) + " ") ? "win" : "lose"]);
+    sfxPlay([won && won.startsWith(playerName(viewer) + " ") ? "win" : "lose"]);
     return;
   }
   if (cur.active !== prev.active) out.add(String(cur.active) === me ? "myTurn" : "oppTurn");
