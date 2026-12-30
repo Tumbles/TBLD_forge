@@ -166,6 +166,19 @@ const lUpMax = await page.locator('#half-me .card[data-id="3"] .face').boundingB
 check(Math.abs((lTap.y + lTap.height) - (lUp.y + lUp.height)) < 2 && lTap.x + lTap.width > lUpMax.x + lUpMax.width + 8 && lTap.x > lUp.x,
   "tapped lands lie behind the upright ones, bottoms level, sticking out to the right");
 await page.screenshot({ path: path.join(here, "out/ui-land-L.png") });
+
+// Symbols in a sentence are level with the words and with each other, whatever is drawn in them (Brett, 2026-12-30)
+const symbolLine = await page.evaluate(() => {
+  const line = document.createElement("div");
+  line.style.cssText = "position: fixed; left: 0; top: 0; font-size: 20px; white-space: nowrap";
+  line.append(...richText("Pay {3}{G}{E}{W/U}{G/P}{T}"));
+  document.body.append(line);
+  const middles = [...line.querySelectorAll(".ms")].map(m => { const b = m.getBoundingClientRect(); return b.top + b.height / 2; });
+  line.remove();
+  return middles;
+});
+check(symbolLine.length === 6 && Math.max(...symbolLine) - Math.min(...symbolLine) < 1, `symbols in a sentence are level (${symbolLine.map(y => y.toFixed(1))})`);
+
 // two clicks on the same spot tap two lands: after the first, the next untapped land is under the pointer
 const topBox = await page.locator('#half-me .card[data-id="1"] .face').boundingBox();
 
