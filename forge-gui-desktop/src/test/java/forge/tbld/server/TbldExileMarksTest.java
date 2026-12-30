@@ -377,4 +377,25 @@ public class TbldExileMarksTest extends TbldCardTest {
         AssertJUnit.assertNotNull("Summer Bloom leaves an effect that grants land plays", grant);
         AssertJUnit.assertEquals(normal + 3, me.getView().getMaxLandPlay());
     }
+
+    /**
+     * The "Combat phases" marker counts the active player's combat phases that have not begun, the normal one included, and
+     * says how many an effect added (Brett, 2026-12-30).
+     */
+    @Test
+    public void combatPhasesLeftCountTheNormalOneAndTheExtras() {
+        newGame();
+        final forge.game.phase.PhaseHandler ph = game.getPhaseHandler();
+        AssertJUnit.assertEquals("before combat: the normal one", 1, me.getView().getCombatPhasesLeft());
+        AssertJUnit.assertEquals(0, me.getView().getCombatPhasesExtra());
+        ph.addExtraPhase(forge.game.phase.PhaseType.MAIN1, forge.game.phase.PhaseType.PHASE_GROUPS.get(2), forge.game.phase.PhaseType.MAIN2);
+        ph.addExtraPhase(forge.game.phase.PhaseType.MAIN1, forge.game.phase.PhaseType.PHASE_GROUPS.get(2), forge.game.phase.PhaseType.MAIN2);
+        AssertJUnit.assertEquals(3, me.getView().getCombatPhasesLeft());
+        AssertJUnit.assertEquals(2, me.getView().getCombatPhasesExtra());
+        AssertJUnit.assertEquals("an opponent has none", 0, opp.getView().getCombatPhasesLeft());
+        choices(me).attackers = null;
+        playUntil(me, forge.game.phase.PhaseType.COMBAT_DECLARE_ATTACKERS);
+        AssertJUnit.assertEquals("the normal combat has begun", 2, me.getView().getCombatPhasesLeft());
+        AssertJUnit.assertEquals(2, me.getView().getCombatPhasesExtra());
+    }
 }

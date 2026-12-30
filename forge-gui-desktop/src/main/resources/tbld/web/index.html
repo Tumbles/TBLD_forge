@@ -2734,6 +2734,7 @@ const HOLDER_RULES = {
   "Higure Exile": "Its owner may activate its ninjutsu abilities as if it were in their hand.",
   "Playable from Exile": "Its owner may play it from exile.",
 };
+const combatLatch = {};  // player id -> the turn the "Combat phases" marker appeared on
 const landLatch = {};  // player id -> the turn the "Additional lands" marker appeared on
 function holderEffect(h) {
   return { id: h.id, effect: true, holder: true, name: h.name, type: "Effect", colors: "", plain: !!h.plain, img: h.img, count: h.exiledCards.length,
@@ -2936,6 +2937,19 @@ function renderPbar(bar, p, mine) {
       effects.push({ id: "landdrops" + p.id, effect: true, name: "Additional lands", type: "Effect", colors: "", count: left,
         text: (you ? "You may" : p.name + " may") + " play " + left + " more land" + (left > 1 ? "s" : "") + " this turn.",
         img: "/pics/TBLD%20Explore.jpg", artist: "Chernotrav" });
+    }
+  }
+  // Combat phases not yet begun this turn, the normal one included. Appears once an effect has added one, stays until none are
+  // left or the turn ends (Brett, 2026-12-30)
+  {
+    const left = p.combatPhasesLeft || 0;
+    if (combatLatch[p.id] !== state.turn) delete combatLatch[p.id];
+    if (state.activePlayer === p.id && (p.combatPhasesExtra || 0) > 0) combatLatch[p.id] = state.turn;
+    if (state.activePlayer === p.id && combatLatch[p.id] === state.turn && left > 0) {
+      const you = p.id === state.me;
+      effects.push({ id: "combatphases" + p.id, effect: true, name: "Combat phases", type: "Effect", colors: "", count: left,
+        text: (you ? "You have " : p.name + " has ") + left + " combat phase" + (left > 1 ? "s" : "") + " left this turn.",
+        img: "/pics/TBLD%20Total%20War.jpg" });
     }
   }
   for (const h of p.holders || []) effects.push(holderEffect(h));

@@ -133,6 +133,28 @@ public class PhaseHandler implements IHasForgeLog {
         if (phase == phase0) { return; }
         phase = phase0;
         game.updatePhaseForView();
+        updateCombatPhases();
+    }
+
+    /**
+     * TBLD (Brett, 2026-12-30): the combat phases the active player still has this turn that have not begun, their normal one
+     * included, and how many of them were added by effects, for the "Combat phases" marker. Kept on the active player's view;
+     * every other player has none.
+     */
+    private void updateCombatPhases() {
+        int extra = 0;
+        for (final Stack<ExtraPhase> st : extraPhases.values()) {
+            for (final ExtraPhase ep : st) {
+                if (ep.getPhase() == PhaseType.COMBAT_BEGIN) {
+                    extra++;
+                }
+            }
+        }
+        final boolean normalLeft = phase != null && phase.isBefore(PhaseType.COMBAT_BEGIN);
+        for (final Player p : game.getPlayers()) {
+            final boolean active = p.equals(playerTurn);
+            p.getView().setCombatPhases(active ? extra + (normalLeft ? 1 : 0) : 0, active ? extra : 0);
+        }
     }
 
     public final int getTurn() {
@@ -1150,7 +1172,9 @@ public class PhaseHandler implements IHasForgeLog {
         if (!extraPhases.containsKey(afterPhase)) {
             extraPhases.put(afterPhase, new Stack<>());
         }
-        return extraPhases.get(afterPhase).push(new ExtraPhase(extraPhaseList.get(0)));
+        final ExtraPhase added = extraPhases.get(afterPhase).push(new ExtraPhase(extraPhaseList.get(0)));
+        updateCombatPhases();
+        return added;
     }
 
     public final boolean hasExtraPhaseAfter(final PhaseType afterPhase, final PhaseType extraPhase) {

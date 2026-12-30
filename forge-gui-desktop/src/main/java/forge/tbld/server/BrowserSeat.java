@@ -3577,6 +3577,10 @@ public final class BrowserSeat implements IRemote {
                     p.addProperty("maxLandPlays", pv.getMaxLandPlay());
                     p.addProperty("landsPlayed", pv.getNumLandThisTurn());
                 }
+                if (pv.getCombatPhasesLeft() > 0) {
+                    p.addProperty("combatPhasesLeft", pv.getCombatPhasesLeft());
+                    p.addProperty("combatPhasesExtra", pv.getCombatPhasesExtra());
+                }
                 if (pv.getExtraTurnsBanked() > 0) {
                     p.addProperty("extraTurns", pv.getExtraTurnsBanked());
                 }

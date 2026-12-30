@@ -202,6 +202,8 @@ public enum TrackableProperty {
     IsExtraTurn(TrackableTypes.BooleanType),
     ExtraTurnCount(TrackableTypes.IntegerType),
     ExtraTurnsBanked(TrackableTypes.IntegerType),
+    CombatPhasesLeft(TrackableTypes.IntegerType),
+    CombatPhasesExtra(TrackableTypes.IntegerType),
     HasPriority(TrackableTypes.BooleanType, FreezeMode.IgnoresFreeze),
     HasLost(TrackableTypes.BooleanType),
     HasAvailableActions(TrackableTypes.BooleanType),

@@ -227,6 +227,18 @@ public class PlayerView extends GameEntityView {
     public int getExtraTurnsBanked() {
         return get(TrackableProperty.ExtraTurnsBanked);
     }
+    /** Combat phases not yet begun this turn, the normal one included (only the active player has any). */
+    public int getCombatPhasesLeft() {
+        return get(TrackableProperty.CombatPhasesLeft);
+    }
+    /** Of those, the ones an effect added. */
+    public int getCombatPhasesExtra() {
+        return get(TrackableProperty.CombatPhasesExtra);
+    }
+    public void setCombatPhases(final int left, final int extra) {
+        set(TrackableProperty.CombatPhasesLeft, left);
+        set(TrackableProperty.CombatPhasesExtra, extra);
+    }
     public void setExtraTurnsBanked(final int val) {
         set(TrackableProperty.ExtraTurnsBanked, val);
     }
