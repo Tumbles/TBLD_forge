@@ -2253,12 +2253,11 @@ public final class BrowserSeat implements IRemote {
             j.addProperty("manaOk", input instanceof forge.gamemodes.match.input.InputPassPriority
                     || input instanceof forge.gamemodes.match.input.InputPayMana);
             // Carried by the selection itself: a prompt that is ending is still the open input while it sends its last one
-            j.addProperty("paying", sel.paying() == Selection.Paying.MANA);
+            j.addProperty("paying", sel.spotlight() == Selection.Spotlight.MANA);
             // Choosing cards to tap, sacrifice, discard... as part of a cost: paying too, though not with mana
-            j.addProperty("payingCards", sel.paying() == Selection.Paying.CARDS);
+            j.addProperty("payingCards", sel.spotlight() == Selection.Spotlight.CARDS);
             // The creatures are the ones to declare as attackers or blockers, not ones with an ability to activate with priority
-            j.addProperty("declaring", input instanceof forge.gamemodes.match.input.InputAttack
-                    || input instanceof forge.gamemodes.match.input.InputBlock);
+            j.addProperty("declaring", sel.spotlight() == Selection.Spotlight.COMBAT);
             return j;
         }
         if (o instanceof PaperCard pc) {

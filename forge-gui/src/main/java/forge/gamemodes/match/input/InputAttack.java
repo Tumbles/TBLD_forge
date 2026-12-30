@@ -406,4 +406,9 @@ public class InputAttack extends InputSyncronizedBase {
 
         getController().getGui().showCombat(); // redraw sword icons
     }
+
+    @Override
+    protected Selection.Spotlight spotlight() {
+        return Selection.Spotlight.COMBAT;
+    }
 }

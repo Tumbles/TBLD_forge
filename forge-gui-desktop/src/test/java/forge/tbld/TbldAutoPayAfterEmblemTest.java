@@ -231,10 +231,10 @@ public class TbldAutoPayAfterEmblemTest extends AITest {
         final InputPayManaOfCostPayment pay = new InputPayManaOfCostPayment(controller, new ManaCostBeingPaid(spell.getManaCost()), cast, person, null, false);
         pay.showMessageInitial();
         flushEdt();
-        AssertJUnit.assertEquals(Selection.Paying.MANA, selections.get(selections.size() - 1).paying());
+        AssertJUnit.assertEquals(Selection.Spotlight.MANA, selections.get(selections.size() - 1).spotlight());
         pay.selectButtonCancel(); // paying in full ends the prompt the same way
         flushEdt();
-        AssertJUnit.assertEquals(Selection.Paying.NOTHING, selections.get(selections.size() - 1).paying());
+        AssertJUnit.assertEquals(Selection.Spotlight.OFF, selections.get(selections.size() - 1).spotlight());
     }
 
     private String describe() {

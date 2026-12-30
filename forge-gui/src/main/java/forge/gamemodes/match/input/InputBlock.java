@@ -273,4 +273,9 @@ public class InputBlock extends InputSyncronizedBase {
         }
         return Selection.ofChosen(views);
     }
+
+    @Override
+    protected Selection.Spotlight spotlight() {
+        return Selection.Spotlight.COMBAT;
+    }
 }

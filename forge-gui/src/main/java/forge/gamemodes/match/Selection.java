@@ -11,16 +11,17 @@ import java.util.List;
 
 /**
  * What the waiting prompt marks: the cards (with how many to pick), players and stack items it accepts, what is already
- * chosen, and the cards worth acting on. A card listed twice in {@code actionable} is marked more strongly. {@code paying}
- * is what the prompt is paying a cost with; it is part of the selection so that it ends with the prompt that set it.
+ * chosen, and the cards worth acting on. A card listed twice in {@code actionable} is marked more strongly. {@code spotlight}
+ * is why the client dims the rest of the board (paying a cost, declaring attackers or blockers); it is part of the selection so
+ * that it ends with the prompt that set it.
  */
 public record Selection(List<CardView> cards, int min, int max, List<TrackableObject> targets,
-                        List<TrackableObject> chosen, List<CardView> actionable, Paying paying) implements Serializable {
-    public enum Paying { NOTHING, MANA, CARDS }
+                        List<TrackableObject> chosen, List<CardView> actionable, Spotlight spotlight) implements Serializable {
+    public enum Spotlight { OFF, MANA, CARDS, COMBAT }
 
     public Selection(final List<CardView> cards, final int min, final int max, final List<TrackableObject> targets,
                      final List<TrackableObject> chosen, final List<CardView> actionable) {
-        this(cards, min, max, targets, chosen, actionable, Paying.NOTHING);
+        this(cards, min, max, targets, chosen, actionable, Spotlight.OFF);
     }
 
     @Serial
@@ -38,15 +39,15 @@ public record Selection(List<CardView> cards, int min, int max, List<TrackableOb
         }
         final List<TrackableObject> all = new ArrayList<>(chosen);
         all.addAll(more);
-        return new Selection(cards, min, max, targets, all, actionable, paying);
+        return new Selection(cards, min, max, targets, all, actionable, spotlight);
     }
 
     public Selection withActionable(final List<CardView> actionable) {
-        return new Selection(cards, min, max, targets, chosen, actionable, paying);
+        return new Selection(cards, min, max, targets, chosen, actionable, spotlight);
     }
 
-    public Selection withPaying(final Paying paying) {
-        return new Selection(cards, min, max, targets, chosen, actionable, paying);
+    public Selection withSpotlight(final Spotlight spotlight) {
+        return new Selection(cards, min, max, targets, chosen, actionable, spotlight);
     }
 
     public boolean offersStackItems() {

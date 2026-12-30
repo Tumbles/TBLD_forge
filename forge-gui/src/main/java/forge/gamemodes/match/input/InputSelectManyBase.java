@@ -71,8 +71,8 @@ public abstract class InputSelectManyBase<T extends GameEntity> extends InputSyn
     }
 
     @Override
-    protected Selection.Paying paying() {
-        return forCost ? Selection.Paying.CARDS : Selection.Paying.NOTHING;
+    protected Selection.Spotlight spotlight() {
+        return forCost ? Selection.Spotlight.CARDS : Selection.Spotlight.OFF;
     }
 
     protected void refresh() {

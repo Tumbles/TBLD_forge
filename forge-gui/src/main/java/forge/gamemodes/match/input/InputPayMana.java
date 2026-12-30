@@ -87,8 +87,8 @@ public abstract class InputPayMana extends InputSyncronizedBase {
     }
 
     @Override
-    protected Selection.Paying paying() {
-        return Selection.Paying.MANA;
+    protected Selection.Spotlight spotlight() {
+        return Selection.Spotlight.MANA;
     }
 
     @Override
