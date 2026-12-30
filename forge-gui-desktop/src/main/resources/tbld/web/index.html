@@ -263,8 +263,9 @@
   /* A permanent or emblem that can only be tapped or used for mana right now: white. One with another ability to activate is
      selectable, and its cyan wins (Brett, 2026-12-29) */
   .card.can-tap > .face { box-shadow: 0 0 0 2px #fff, 0 0 14px rgba(255, 255, 255, .5); }
-  /* A creature that can be declared as an attacker or blocker: the same glow in the orange of a card to choose (Brett, 2026-12-13) */
-  .card.selectable.combat-pick .face { box-shadow: 0 0 0 2px var(--pick), 0 0 14px rgba(255, 159, 67, .6); }
+  /* A creature that can be declared as an attacker or blocker: a soft orange glow with no border. A declared attacker has a solid border
+     with no glow, further down (Brett picked it from pictures, 2026-12-29: the two must never both glow orange) */
+  .card.selectable.combat-pick .face { box-shadow: 0 0 14px 4px rgba(255, 159, 67, .75); }
   /* Choosing a card (discard, exile, sacrifice...): orange with a word on top, so it never reads as a castable card (Brett, 2026-12-12) */
   .card.pick .face { box-shadow: 0 0 0 3px var(--pick), 0 0 16px rgba(255, 159, 67, .7); }
   .card.pick { transform: translateY(-6px); }
@@ -284,7 +285,14 @@
   .row .card.chosen::after { content: "\2713"; position: absolute; top: -7px; right: -3px; z-index: 6; width: 15px; height: 15px;
     border-radius: 50%; background: var(--gold); color: #1a1208; font-size: 11px; font-weight: 900; line-height: 15px; text-align: center;
     pointer-events: none; }
-  .card.attacking .face::after { box-shadow: inset 0 0 0 3px var(--danger); }
+  /* A declared attacker: a solid orange border, no glow and no tag. One that can also be activated or tapped keeps that glow outside
+     the border. isolation keeps the dark inner line from painting over the card in front of it in a stack */
+  .card.attacking > .face { isolation: isolate; }
+  .card.attacking > .face::after { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .85); z-index: 3; }
+  .card.attacking:not(.chosen):not(.pick) > .face { box-shadow: 0 0 0 5px var(--pick); }
+  .card.attacking.selectable:not(.chosen):not(.pick) > .face { box-shadow: 0 0 0 5px var(--pick), 0 0 14px 9px rgba(63, 210, 192, .7); }
+  .card.attacking.can-tap:not(.chosen):not(.pick) > .face,
+  body.spotlight .card.attacking.selectable:not(.chosen):not(.pick) > .face { box-shadow: 0 0 0 5px var(--pick), 0 0 14px 9px rgba(255, 255, 255, .55); }
   .card.blocking .face::after { box-shadow: inset 0 0 0 3px var(--block); }
   .half.me .card.attacking { transform: translateY(-14px); }
   .half.opp .card.attacking { transform: translateY(14px); }
@@ -321,7 +329,6 @@
   .card.tapped > .tags { top: calc(14.2% + 4px); }
   .tag { font-size: 10px; padding: 1px 6px; border-radius: 8px; white-space: nowrap; font-weight: 600; text-transform: capitalize;
     box-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
-  .tag.attacking { background: var(--danger); color: #1a0808; }
   .tag.blocking, .tag.blocked { background: var(--block); color: #07121e; }
   .tag.tapped-tag { display: none; }
   .tag.owned { background: #3a3f52; color: #e6e9f2; }
@@ -446,7 +453,7 @@
   body.spotlight:not(.spot-peek) .half .card:not(.selectable):not(.pick):not(.chosen):not(body.spot-combat .fighter) > .face,
   body.spotlight:not(.spot-peek) .half .piles, body.spotlight:not(.spot-peek) .half.opp .who:not(.targetable), body.spotlight:not(.spot-peek) .half .effect { filter: brightness(.32) saturate(.35); }
   body.spotlight .card.selectable > .face, body.spotlight .card.pick > .face { box-shadow: 0 0 0 2px #fff, 0 0 20px 3px rgba(255, 255, 255, .55); }
-  body.spotlight .card.selectable.combat-pick > .face { box-shadow: 0 0 0 2px var(--pick), 0 0 14px rgba(255, 159, 67, .6); }
+  body.spotlight .card.selectable.combat-pick > .face { box-shadow: 0 0 14px 4px rgba(255, 159, 67, .75); }
   body.spotlight .card.pick::after { background: #fff; }
   body.spotlight .who.targetable { border-color: #fff; box-shadow: 0 0 0 2px #fff, 0 0 18px rgba(255, 255, 255, .5); }
   body.spotlight .half.me .pool .ms { box-shadow: 0 0 0 2px #fff, 0 0 12px rgba(255, 255, 255, .55); }
@@ -1248,7 +1255,7 @@ function cardEl(c, ctx, extra = {}) {
     }
     d.append(b);
     const tags = el("div", "tags");
-    for (const [cls, text, full] of statusTags(c)) { if (cls === "owned") continue; const t = el("span", "tag " + cls, text); t.title = full; tags.append(t); }
+    for (const [cls, text, full] of statusTags(c)) { if (cls === "owned" || cls === "attacking") continue; const t = el("span", "tag " + cls, text); t.title = full; tags.append(t); }
     if (c.tapped) tags.append(el("span", "tag tapped-tag", "tapped"));
     d.append(tags);
   }

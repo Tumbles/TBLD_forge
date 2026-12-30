@@ -36,7 +36,7 @@ async function read(page) {
     const cards = (panel, zone) => [...(panel?.querySelectorAll(`[data-zone="${zone}"] .card`) || [])].map(c => ({
       id: c.dataset.id, name: c.dataset.name || "", type: c.dataset.type || "",
       selectable: c.classList.contains("selectable"), chosen: c.classList.contains("chosen"),
-      tapped: c.classList.contains("tapped"), tags: c.querySelector(".tags")?.textContent || "",
+      tapped: c.classList.contains("tapped"), tags: (c.querySelector(".tags")?.textContent || "") + (c.classList.contains("attacking") ? " attacking" : ""),
     }));
     const panelInfo = panel => panel && ({
       id: panel.dataset.player, life: +panel.dataset.life, active: panel.classList.contains("active"),
