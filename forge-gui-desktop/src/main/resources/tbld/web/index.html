@@ -1897,6 +1897,11 @@ function renderButtons(l1, l2, en1, en2) {
   // A greyed-out Cancel does nothing, so it isn't shown (Brett, 2026-12-29)
   if (l2 && !(l2 === "Cancel" && !en2)) { const x = el("button", "btn dbtn" + (l2 === "Select All" ? " select-all" : ""), l2); x.disabled = !en2;
     x.onclick = () => press("cancel"); b.append(x); }
+  // A second Select All above the hand (Brett, 2026-12-29), in the place Auto takes while paying
+  if (l2 === "Select All") {
+    const x = el("button", "btn dbtn select-all", l2); x.disabled = !en2; x.onclick = () => press("cancel");
+    payBox().append(x); placePayBox();
+  }
   // Declaring attackers: Reset beside Select All
   if (l2 === "Select All") {
     const me = state && state.players ? state.players.find(p => p.id === state.me) : null;
@@ -3166,7 +3171,7 @@ function renderChosen() {
   const box = document.getElementById("chosen");
   const chosen = chosenRefs();
   // Paying a mana cost: the choices are made, and Cancel is how to change them (Brett, 2026-12-11)
-  if (!chosen.length || (payBoxEl && payBoxEl.childElementCount > 0)) { box.replaceChildren(); return; }
+  if (!chosen.length || document.body.classList.contains("paying")) { box.replaceChildren(); return; }
   const cards = allCards();
   const row = el("div", "chosen-row");
   for (const o of chosen) {
