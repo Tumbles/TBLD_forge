@@ -889,7 +889,11 @@ function el(tag, cls, text) {
   if (text !== undefined) e.textContent = text;
   return e;
 }
-function send(obj) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); }
+function send(obj) {
+  // While TumbleBot's plays are still being shown, the game may already ask something this page hasn't shown: a click can't answer it
+  if (paceQueue.length && obj.t === "act" && !ACTS_ANY_TIME.has(obj.m)) return;
+  if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj));
+}
 /** A mana symbol: the coloured circle with its MTG-style glyph (sun, drop, skull, flame, tree, diamond). */
 const MANA_GLYPH = {
   W: '<circle cx="50" cy="50" r="15"/><path d="M50 8v16M50 76v16M8 50h16M76 50h16M20 20l11 11M69 69l11 11M80 20L69 31M31 69L20 80" stroke="#161616" stroke-width="8" stroke-linecap="round"/>',
@@ -1511,13 +1515,47 @@ function hidePreview() { previewFor = null; previewNode = null; if (enchantHover
 
 // ------------------------------------------------------------------ connection
 
+/*
+ * TumbleBot's plays are spaced out here (Brett, 2026-12-29; the game itself never waits). Before each play the server sends
+ * {t:"pace", ms}: what follows is shown no sooner than ms after the board shown before it. Toggles and clocks are never held.
+ */
+const ACTS_ANY_TIME = new Set(["bot", "yieldAll", "alwaysYield", "concede", "concedeMatch"]);
+const NEVER_HELD = new Set(["clock", "elapsed", "toggles"]);
+const ENDS_THE_PAGE = new Set(["refused", "replaced", "cancelled"]);
+let paceQueue = [], paceTimer = null, shownAt = 0;
+function dropPaced() { paceQueue = []; clearTimeout(paceTimer); paceTimer = null; }
+function receive(msg) {
+  if (ENDS_THE_PAGE.has(msg.t)) dropPaced();
+  if (NEVER_HELD.has(msg.t) || ENDS_THE_PAGE.has(msg.t)) { handle(msg); return; }
+  paceQueue.push(msg);
+  if (paceTimer === null) showPaced(document.hidden);
+}
+/** Shows the waiting messages up to the next pause; all: every one of them, without pauses. */
+function showPaced(all) {
+  clearTimeout(paceTimer); paceTimer = null;
+  while (paceQueue.length) {
+    const msg = paceQueue[0];
+    if (msg.t === "pace") {
+      const left = shownAt + msg.ms - performance.now();
+      if (!all && left > 0) { paceTimer = setTimeout(() => showPaced(document.hidden), left); return; }
+      shownAt = performance.now();
+    }
+    paceQueue.shift();
+    if (msg.t === "pace") continue;
+    try { handle(msg); } catch (e) { console.error(e); }
+    if (msg.t === "state") shownAt = performance.now();
+  }
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) showPaced(true); });
+
 function connect() {
+  dropPaced();
   gameLog = []; logAsked = false;   // the server may have rebuilt the game: fetch its log afresh
   ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + (onlineMatch
     ? "/ws?match=" + encodeURIComponent(onlineMatch) + "&token=" + encodeURIComponent(onlineToken)
     : "/ws?seat=" + seat));
   // Counter codes the engine puts in its text ("P1P1", "M1M1") read as people write them ("+1/+1", "-1/-1")
-  ws.onmessage = ev => handle(JSON.parse(ev.data.replace(/\b([PM])(\d)([PM])(\d)\b/g, (m, a, b, c, d) => (a === "P" ? "+" : "-") + b + "/" + (c === "P" ? "+" : "-") + d)));
+  ws.onmessage = ev => receive(JSON.parse(ev.data.replace(/\b([PM])(\d)([PM])(\d)\b/g, (m, a, b, c, d) => (a === "P" ? "+" : "-") + b + "/" + (c === "P" ? "+" : "-") + d)));
   ws.onclose = () => {
     if (stayClosed) return;
     document.getElementById("status").textContent = "Disconnected. Reconnecting...";
@@ -1553,7 +1591,10 @@ function request(msg) {
 }
 function requestPrefs(prefs) { request({ t: "pref", ...prefs }); }
 function requestYieldAll(on) { request({ t: "act", m: "yieldAll", id: on ? 1 : 0 }); }
-function requestBot(on) { request({ t: "act", m: "bot", id: on ? 1 : 0 }); }
+function requestBot(on) {
+  if (!on) showPaced(true); // the game is already past the plays still waiting to be shown: show where it is now
+  request({ t: "act", m: "bot", id: on ? 1 : 0 });
+}
 /** On, as far as the game is concerned: wanted on, or still on while switching off. */
 function toggleLive(name) { return !!toggles && (!!toggles[name] || (toggles.pending || []).includes(name)); }
 function yieldIsOn() { return toggleLive("yieldAll"); }

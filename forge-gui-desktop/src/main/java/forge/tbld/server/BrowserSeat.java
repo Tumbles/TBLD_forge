@@ -347,6 +347,9 @@ public final class BrowserSeat implements IRemote {
         if (retired) {
             return false;
         }
+        if (System.nanoTime() - shownAt < 0) {
+            return false; // the browser is still showing TumbleBot's last plays, so this player hasn't seen the question yet
+        }
         if (!pending.isEmpty()) {
             return true;
         }
@@ -380,6 +383,29 @@ public final class BrowserSeat implements IRemote {
         if (c != null && c.isActive()) {
             c.writeAndFlush(new TextWebSocketFrame(json));
         }
+    }
+
+    /** The game whose AI plays this seat paces. */
+    private forge.game.Game pacedGame;
+    /** When the browser will have shown everything sent so far, in {@link System#nanoTime}. */
+    private volatile long shownAt = System.nanoTime();
+
+    /**
+     * TumbleBot is about to make a play (Brett, 2026-12-29): the browser holds what follows until this long after what it
+     * showed before. The game goes on meanwhile.
+     */
+    private void pauseBeforeAiPlay(final int millis) {
+        final forge.game.tbld.TbldReplay r = replay;
+        if (retired || r != null && r.isReplaying()) {
+            return;
+        }
+        final JsonObject o = new JsonObject();
+        o.addProperty("t", "pace");
+        o.addProperty("ms", millis);
+        write(o.toString());
+        final long now = System.nanoTime();
+        final long at = shownAt + millis * 1_000_000L;
+        shownAt = at - now > 0 ? at : now;
     }
 
     // ------------------------------------------------------------------ engine -> browser
@@ -568,6 +594,12 @@ public final class BrowserSeat implements IRemote {
 
         if (stopsPending) {
             applyPrefsLater();
+        }
+
+        final forge.game.Game current = game();
+        if (current != null && current != pacedGame) {
+            pacedGame = current;
+            current.onPauseBeforeAiPlay(this::pauseBeforeAiPlay);
         }
 
         if (method == ProtocolMethod.applyDelta && args.length > 0 && args[0] instanceof DeltaPacket delta && delta.getEvents() != null) {
@@ -760,6 +792,10 @@ public final class BrowserSeat implements IRemote {
         final String stateJson = withoutIds(state).toString();
         lastState = stateJson;
         write(stateJson);
+        final long now = System.nanoTime();
+        if (now - shownAt > 0) {
+            shownAt = now;
+        }
     }
 
     /** The game state as this seat's player is allowed to see it now, as the next update would send it. */

@@ -1159,9 +1159,6 @@ public class PlayerControllerAi extends PlayerController {
 
     @Override
     public List<SpellAbility> chooseSpellAbilityToPlay() {
-        // TBLD (Brett, 2026-12-16): at most eight plays per second. The eighth of a second runs alongside the AI's own
-        // thinking, so it only slows the plays that would have been quicker.
-        final long start = System.nanoTime();
         List<SpellAbility> chosen = brains.chooseSpellAbilityToPlay();
         if (chosen == null || chosen.isEmpty()) {
             SpellAbility last = brains.loopWhenIdle(); // (Brett, 2026-12-17) the loop waits while 21 mana float and something else can be played
@@ -1179,24 +1176,23 @@ public class PlayerControllerAi extends PlayerController {
         // (Brett, 2026-12-16: a pass is not slowed itself; it queues the wait for the next click, a pause in the new phase)
         final boolean passed = chosen == null || chosen.isEmpty();
         final boolean wait = !passed || waitAfterPass;
-        final long floor = waitAfterPass ? MIN_AFTER_PASS_NANOS : MIN_PLAY_NANOS; // a quarter second after a pass
+        final int pause = waitAfterPass ? PAUSE_AFTER_PASS_MILLIS : PAUSE_PLAY_MILLIS;
         waitAfterPass = passed && player.getGame().getStack().isEmpty(); // only a pass with the stack empty queues it (Brett, 2026-12-16)
-        final long left = floor - (System.nanoTime() - start);
-        if (pacesPlays && wait && left > 0) {
-            try {
-                Thread.sleep(left / 1_000_000L, (int) (left % 1_000_000L));
-            } catch (final InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
+        // (Brett, 2026-12-29) no pause in the AI's own main phase while it qualifies for the Myr Galvanizer combo
+        if (wait && !(player.getGame().getPhaseHandler().isPlayerTurn(player) && player.getGame().getPhaseHandler().getPhase().isMain()
+                && MyrComboAi.galvanizerPairReady(player))) {
+            player.getGame().pauseBeforeAiPlay(pause);
         }
         return chosen;
     }
 
-    /** Whether the AI pauses so that people can follow its plays. Only the tests switch it off. */
-    public static volatile boolean pacesPlays = true;
-    private static final long MIN_PLAY_NANOS = 125_000_000L;
-    private static final long MIN_AFTER_PASS_NANOS = 250_000_000L;
-    /** The last priority decision was a pass: the next click waits the fifth of a second. */
+    /*
+     * At most eight plays per second are shown, and a play after a pass comes a quarter second later (Brett, 2026-12-16), so
+     * people can follow them. The AI itself never waits (Brett, 2026-12-29): the web client spaces the plays out.
+     */
+    private static final int PAUSE_PLAY_MILLIS = 125;
+    private static final int PAUSE_AFTER_PASS_MILLIS = 250;
+    /** The last priority decision was a pass: the next play is shown after the longer pause. */
     private boolean waitAfterPass;
 
     @Override

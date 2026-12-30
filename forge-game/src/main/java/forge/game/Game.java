@@ -242,6 +242,19 @@ public class Game {
         tbldReplay = replay;
     }
 
+    /** TBLD: told how long, in milliseconds, to pause before showing the AI's next play. The game itself doesn't wait. */
+    private final List<java.util.function.IntConsumer> aiPlayPauses = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    public void onPauseBeforeAiPlay(final java.util.function.IntConsumer listener) {
+        aiPlayPauses.add(listener);
+    }
+
+    public void pauseBeforeAiPlay(final int millis) {
+        for (final java.util.function.IntConsumer listener : aiPlayPauses) {
+            listener.accept(millis);
+        }
+    }
+
     public void stashGameState() {
         // Take a snapshot of the current state to restore to previous state
         if (EXPERIMENTAL_RESTORE_SNAPSHOT) {
