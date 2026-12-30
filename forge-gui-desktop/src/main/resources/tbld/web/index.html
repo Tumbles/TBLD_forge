@@ -1325,6 +1325,11 @@ function cardEl(c, ctx, extra = {}) {
     const source = ctx === "bf" && c.mana && c.mana.length && !c.tapped && !tapPending.has(c.id);
     if (source && (tapGap || (manaNow && !pickCardIds().has(c.id)))) { tapMana(c, d); return; }
     if (ctx === "bf" && manaNow && !c.tapped && selection && selection.paying) manaSpent(d);
+    // Choosing from a stack: the card just chosen lets the pointer through until it moves to the bottom, so a quick second
+    // click takes the next one instead of taking this one back
+    else if (ctx === "bf" && d.closest(".landstack") && selectingOnBoard() && (d.classList.contains("pick") || d.classList.contains("selectable"))
+      && !d.classList.contains("attacking") && !d.classList.contains("blocking")
+      && (selection.declaring || chosenCardIds().size < selection.max)) manaSpent(d);
     act("card", c.id);
   };
   hoverable(d, c);
@@ -2147,7 +2152,10 @@ function fxAnimate(before) {
       continue;
     }
     const moved = Math.abs(old.r.left - to.left) > 1 || Math.abs(old.r.top - to.top) > 1 || Math.abs(old.r.height - to.height) > 1;
-    if (moved && !isItem) {
+    // Reordering within a stack while selecting is instant: a card sliding away must not be caught by the next click
+    if (moved && selectingOnBoard() && old.zone === fxZone(n) && n.closest(".landstack")) {
+      // no slide
+    } else if (moved && !isItem) {
       fxMove(k, n, old.r, to, !!n.closest("#stack"), getComputedStyle(n).getPropertyValue("--ch"), old.zone !== fxZone(n));
     } else if (moved) {
       fxPlay(n, [{ transform: "translate(" + (old.r.left - to.left) + "px, " + (old.r.top - to.top) + "px)" }, { transform: "none" }], { duration: FX_MOVE_MS, easing: FX_EASE }, to);
@@ -2579,7 +2587,12 @@ function landStack(group) {
   // so the others peek out beside the front one; the tapped lands lie sideways behind them, bottoms aligned, sticking out to the right and likewise
   // 13px apart. The front land is the leftmost untapped one.
   const n = group.length, t = group.filter(c => c.tapped).length, u = n - t;
-  const byRank = [...group].sort((a, b) => bfSeen.get(a.id) - bfSeen.get(b.id));
+  // While selecting, the chosen copies go to the bottom of the stack, so the card in full view is always one not yet chosen and
+  // the same spot can be clicked again and again; unchoosing one puts it back (Brett, 2026-12-29)
+  const chosen = selectingOnBoard() ? chosenCardIds() : new Set();
+  const declaring = selectingOnBoard() && !!selection.declaring;
+  const done = c => chosen.has(c.id) || (declaring && (c.attacking !== undefined || c.blocking !== undefined)) ? 1 : 0;
+  const byRank = [...group].sort((a, b) => done(a) - done(b) || bfSeen.get(a.id) - bfSeen.get(b.id));
   const upright = byRank.filter(c => !c.tapped), lying = byRank.filter(c => c.tapped);
   // The tapped ones lie behind the upright ones, bottoms aligned, half of each sticking out to the right of the column
   const colRight = `(${u - 1} * 13px + var(--ch) * .716)`;
