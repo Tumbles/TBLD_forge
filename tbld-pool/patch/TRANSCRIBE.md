@@ -24,7 +24,8 @@ Run this on Sonnet (a Sonnet subagent, or the session itself when it already is 
 
 ## Fields
 
-- `kind`: `"card"` for an ordinary single-faced card. `"multiface"` for a card with two halves or faces in one picture (see "Two-faced pictures" below), `"token"`, `"emblem"`, or `"unreadable"`. For anything other than `"card"` and `"multiface"` only `kind` and `notes` (one sentence saying what it is) are needed. For `"card"`, `layout` is `""` and `faces` is `[]`.
+- `kind`: `"card"` for an ordinary single-faced card. `"multiface"` for a card with two halves or faces in one picture (see "Two-faced pictures" below), `"token"`, `"emblem"`, or `"unreadable"`. For `"unreadable"` only `kind` and `notes` (one sentence saying what it is) are needed.
+- Tokens and emblems (`"token"`, `"emblem"`): give `name`, `type` (the whole type line as printed, e.g. `Token Artifact - Equipment`), `pt`, `text` (as below; a symbol drawn in the text is written as its letter or digit) and `color`: the token's color as letters from `WUBRG` judged by its frame and symbols, `""` for a colorless token or an emblem. Cards always have `color` `""`. For `"card"`, `layout` is `""` and `faces` is `[]`.
 - `name`: the title at the top, as printed, except that a `*` next to the name is not part of it. Leave it out of `name` silently: never mention the asterisk in `notes` or lower `confidence` for it. The gear next to the type line is just the set symbol: do not flag or mention it, and do not report a rarity.
 - `cost`: the mana cost in Brett's notation, **no braces, no spaces**: `2R`, `XUU`, `1W/B` (a hybrid symbol is `W/B`; two of them are `W/BW/B`), `2/W`, `H/U`. Empty string for lands and other cards with no cost.
 - `type`: the whole type line, with a plain hyphen between types and subtypes: `Legendary Creature - Goblin Warrior`, `Flash Sorcery`, `Basic Land - Swamp`.
@@ -47,7 +48,7 @@ A double-faced card (modal or transforming) is dropped as two pictures, one per 
 
 ## Not needed
 
-Basic lands whose file name is a basic land plus a number (`TBLD Swamp78.png`) are staged without a transcription. Token and emblem pictures are staged as "needs Claude" and are handled by hand.
+Basic lands whose file name is a basic land plus a number (`TBLD Swamp78.png`) are staged without a transcription. Token and emblem pictures are transcribed like any other.
 
 ## Two-faced pictures
 

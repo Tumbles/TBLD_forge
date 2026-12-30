@@ -82,14 +82,14 @@ export async function saveKey(key) {
 const SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["kind", "layout", "faces", "name", "cost", "type", "pt", "text", "flavor", "tab", "confidence", "notes"],
+  required: ["kind", "layout", "faces", "name", "cost", "type", "pt", "text", "color", "flavor", "tab", "confidence", "notes"],
   properties: {
     kind: { type: "string", enum: ["card", "multiface", "token", "emblem", "unreadable"] },
     layout: { type: "string", enum: ["", "split", "aftermath", "fuse", "adventure", "double-faced"] },
     faces: { type: "array", items: { type: "object", additionalProperties: false, required: ["name", "cost", "type", "pt", "text"],
       properties: { name: { type: "string" }, cost: { type: "string" }, type: { type: "string" }, pt: { type: "string" }, text: { type: "string" } } } },
     name: { type: "string" }, cost: { type: "string" }, type: { type: "string" }, pt: { type: "string" },
-    text: { type: "string" }, flavor: { type: "string" },
+    text: { type: "string" }, color: { type: "string" }, flavor: { type: "string" },
     tab: { type: "object", additionalProperties: false, required: ["cost", "type", "text"], properties: { cost: { type: "string" }, type: { type: "string" }, text: { type: "string" } } },
     confidence: { type: "string", enum: ["high", "medium", "low"] }, notes: { type: "string" },
   },
@@ -100,8 +100,8 @@ function instructions() {
   const md = fs.readFileSync(path.join(HERE, "TRANSCRIBE.md"), "utf8");
   const rules = md.slice(md.indexOf("## Fields"));
   return "You read one picture of a Magic card from a custom card set and report its printed text as JSON.\n"
-    + "Reply with the single JSON object only (fields: kind, layout, faces, name, cost, type, pt, text, flavor, tab, confidence, notes). Do not compare with other cards, look anything up, or correct the wording.\n"
-    + "For kind \"card\", layout is \"\" and faces is []. For kind \"multiface\" give layout and faces (see below); the top-level name, cost, type, pt and text may stay empty. For kind other than \"card\" and \"multiface\", only kind and notes matter; leave the other fields empty (faces []).\n\n" + rules;
+    + "Reply with the single JSON object only (fields: kind, layout, faces, name, cost, type, pt, text, color, flavor, tab, confidence, notes). Do not compare with other cards, look anything up, or correct the wording.\n"
+    + "For kind \"card\", layout is \"\" and faces is []. For kind \"multiface\" give layout and faces (see below); the top-level name, cost, type, pt and text may stay empty. For kind \"token\" and \"emblem\" give name, type, pt, text and color (see below). For kind \"unreadable\" only kind and notes matter. color is \"\" for everything that is not a token or emblem.\n\n" + rules;
 }
 
 async function call(key, body, withFallback) {

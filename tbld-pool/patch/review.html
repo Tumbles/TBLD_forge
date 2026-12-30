@@ -137,9 +137,9 @@ document.addEventListener("DOMContentLoaded", () => {
 let bankedInfo = { total: 0, entries: [], liveEntries: [] };
 async function loadBanked() {
   try { bankedInfo = await (await fetch("/api/banked")).json(); } catch (e) { return; }
-  const b = bankedInfo, el = document.getElementById("banked"), parts = [["new", "new"], ["edit", "edit"], ["remove", "removal"], ["tags", "tag edit"], ["tokenart", "token art edit"]].filter(([k]) => b[k]).map(([k, w]) => b[k] + " " + w + (b[k] === 1 ? "" : "s"));
+  const b = bankedInfo, el = document.getElementById("banked"), parts = [["new", "new"], ["edit", "edit"], ["remove", "removal"], ["token", "token picture"], ["tags", "tag edit"], ["tokenart", "token art edit"]].filter(([k]) => b[k]).map(([k, w]) => b[k] + " " + w + (b[k] === 1 ? "" : "s"));
   document.getElementById("major").disabled = !b.total;
-  const list = b.entries.map((e) => '<li>' + esc(e.name) + ' <button class="unbank" data-n="' + esc(e.name) + '" style="padding:0 6px;font-size:12px" title="Takes it out of the next version and puts it back on this page, unticked">Take out</button> <span class="subtle">(' + (e.kind === "new" ? "new card" : e.kind === "edit" ? "edit" : e.kind === "remove" ? "removal" : e.kind === "tokenart" ? "token art" : "tags") + (e.notReady ? ", its game script still needs Claude" : "") + ')</span></li>').join("");
+  const list = b.entries.map((e) => '<li>' + esc(e.name) + ' <button class="unbank" data-n="' + esc(e.name) + '" style="padding:0 6px;font-size:12px" title="Takes it out of the next version and puts it back on this page, unticked">Take out</button> <span class="subtle">(' + (e.kind === "new" ? "new card" : e.kind === "edit" ? "edit" : e.kind === "remove" ? "removal" : e.kind === "tokenart" ? "token art" : e.kind === "token" ? "token picture" : "tags") + (e.notReady ? ", its game script still needs Claude" : "") + ')</span></li>').join("");
   const live = b.liveEntries.length ? '<div class="subtle">Also in this version, already live as patches: ' + esc([...new Set(b.liveEntries.map((l) => l.name))].join(", ")) + '</div>' : "";
   el.innerHTML = '<b>Banked for the next version:</b> ' + (b.total ? b.total + ' waiting (' + parts.join(", ") + '). Nothing here is on the website yet.' : 'nothing waiting.') + live + (b.total ? '<details><summary class="subtle">Show the list</summary><ul style="margin:4px 0 0 18px">' + list + '</ul></details>' : '');
   el.querySelectorAll(".unbank").forEach((x) => (x.onclick = async () => {
@@ -182,7 +182,7 @@ async function runAction(kind, btn, quiet, attach) {
   if (kind === "major" && !attach) {
     await loadBanked(); const b = bankedInfo;
     if (!b.total) return alert("Nothing is banked for the next version.");
-    const bits = [["new", "new card"], ["edit", "edited card"], ["remove", "removed card"], ["tags", "tag edit"], ["tokenart", "token art edit"]].filter(([k]) => b[k]).map(([k, w]) => b[k] + " " + w + (b[k] === 1 ? "" : "s"));
+    const bits = [["new", "new card"], ["edit", "edited card"], ["remove", "removed card"], ["token", "token picture"], ["tags", "tag edit"], ["tokenart", "token art edit"]].filter(([k]) => b[k]).map(([k, w]) => b[k] + " " + w + (b[k] === 1 ? "" : "s"));
     if (!confirm("Launch the major update now?\n\n" + bits.join(", ") + ".\n\nThis updates the cards on the website and restarts the game server.")) return;
   }
   const btns = ["stage", "launch", "major"].map((k) => document.getElementById(k));
@@ -203,7 +203,7 @@ async function runAction(kind, btn, quiet, attach) {
 let state = { id: 0, items: [], names: [] };
 let filter = "all";
 const open = new Set();
-const FILTERS = [["todo", "To review"], ["all", "All"], ["ok", "Approved"], ["new", "New"], ["edit", "Edits"], ["remove", "Removals"], ["tags", "Tags"], ["tokenart", "Token art"], ["look", "Need a look"]];
+const FILTERS = [["todo", "To review"], ["all", "All"], ["ok", "Approved"], ["new", "New"], ["edit", "Edits"], ["remove", "Removals"], ["token", "Tokens"], ["tags", "Tags"], ["tokenart", "Token art"], ["look", "Need a look"]];
 const LABEL = { cost: "Cost", type: "Type", pt: "P/T", text: "Text", rarity: "Rarity" };
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const q = (s) => encodeURIComponent(s);
@@ -238,7 +238,7 @@ function visible(it) {
     default: return it.kind === filter;
   }
 }
-const order = (it) => (pinned.has(it.id) ? -5 : 0) + (needsLook(it) ? 0 : 1) + ["other", "remove", "new", "edit", "tags", "tokenart"].indexOf(it.kind) / 10;
+const order = (it) => (pinned.has(it.id) ? -5 : 0) + (needsLook(it) ? 0 : 1) + ["other", "remove", "new", "edit", "token", "tags", "tokenart"].indexOf(it.kind) / 10;
 
 function pics(it) {
   const oldPic = it.picName ? `/pic?old=${q(it.picName)}` : null, newPic = it.image ? `/pic?id=${it.id}` : null;
@@ -246,6 +246,7 @@ function pics(it) {
   const backNow = it.dfcPicName ? `/pic?old=${q(it.dfcPicName)}` : null, backNew = it.dfc?.image ? `/pic?id=${it.id}&back=1` : null;
   if (it.kind === "remove" || it.kind === "tags" || it.kind === "tokenart") return one(oldPic, "Picture now");
   if (it.dfc && newPic) return (it.kind === "edit" ? one(oldPic, "Front now") + one(newPic, "Front proposed") + one(backNow, "Back now") + one(backNew, "Back proposed") : one(newPic, "Front") + one(backNew, "Back"));
+  if (it.kind === "token") return one(oldPic, "Now") + one(newPic, it.picName ? "Proposed" : "New");
   if (it.kind === "edit" && newPic) return one(oldPic, "Now") + one(newPic, "Proposed");
   if (newPic) return one(newPic, it.kind === "new" ? "New" : "Picture");
   return one(oldPic, "Picture (it is right; the text changes)");
@@ -334,6 +335,16 @@ function fields(it) {
   return h + `<button onclick="toggle('${it.id}')">Edit the proposed text</button>`;
 }
 
+function tokenFields(it) {
+  const row = (label, html) => `<div class="row"><b>${label}</b><div class="val">${html}</div></div>`;
+  const inp = (f) => `<input type="text" value="${esc(it.new[f])}" onchange="setNew('${it.id}','${f}',this.value)">`;
+  const body = open.has(it.id)
+    ? row("Type", inp("type")) + row("P/T", inp("pt")) + row("Text", `<textarea onchange="setNew('${it.id}','text',this.value)">${esc(it.new.text)}</textarea>`)
+    : ["type", "pt", "text"].map((f) => (it.old && it.old[f] !== it.new[f] ? row(LABEL[f], wdiff(it.old[f], it.new[f])) : it.new[f] ? row(LABEL[f], esc(it.new[f])) : "")).join("");
+  const after = it.old ? "" : `<div class="subtle">A new picture. No card uses it until you pick it in a card's Token art row, after it is launched.</div>`;
+  return body + after + `<button onclick="toggle('${it.id}')">${open.has(it.id) ? "Done editing" : "Edit the text"}</button>`;
+}
+
 function itemHtml(it) {
   const extra = (it.kind === "new" || it.kind === "edit") && !it.basic ? autoRow(it) + tokenRow(it) : "";
   const src = it.source === "tag-edit" ? "your tag edit" : it.source === "token-edit" ? "your token art edit" : it.source === "corrections" ? "from corrections.txt" : it.source === "remove-list" ? "removal list" : esc(it.file ?? "");
@@ -354,7 +365,7 @@ function itemHtml(it) {
     <div>
       <div class="head"><span class="badge ${it.kind}">${badge}</span><h2>${title}</h2><span class="src">${src}</span></div>
       ${probs ? `<ul class="flags err">${probs}</ul>` : ""}${flags ? `<ul class="flags">${flags}</ul>` : ""}${trace}${match}
-      ${fields(it)}${backRow(it)}${extra}
+      ${it.kind === "token" ? tokenFields(it) : fields(it) + backRow(it)}${extra}
       <div class="foot">${box}<button id="d-${it.id}" onclick="discard('${it.id}')">Discard</button></div>
     </div></article>`;
 }

@@ -243,6 +243,12 @@ function applyToPool(cards, tokens, it) {
 }
 function applyToPool1(cards, tokens, it) {
   const lc = (n) => n.toLowerCase();
+  if (it.kind === "token") { // a token or emblem picture: a new one, or new art (and maybe text) for one the list has
+    const ex = tokens.get(lc(it.name)), n = it.new;
+    if (ex?.f.backface || (!ex && cards.has(lc(it.name)))) throw new Error("this name already belongs to a card or a back face");
+    tokens.set(lc(it.name), { name: ex?.name ?? it.name, f: { ...(ex?.f ?? {}), type: normType(n.type ?? ""), pt: (n.pt ?? "").trim(), text: normText(n.text ?? ""), color: n.color ?? "" } });
+    return;
+  }
   if (it.kind === "new") {
     if (cards.has(lc(it.name))) throw new Error("a card with this name is already in the card list");
     const n = it.new;
@@ -295,6 +301,7 @@ function applyToPool1(cards, tokens, it) {
 }
 
 function verifyPoolItem(it, cards, tokens) {
+  if (it.kind === "token") { const t = tokens.get(it.name.toLowerCase()); return t && ["type", "pt", "text"].every((f) => norm[f](t.f[f] ?? "") === norm[f](it.new[f] ?? "")) ? null : "token not as set"; }
   if (it.kind === "tokenart") return Object.entries(it.choices ?? {}).every(([, p]) => relatedOf(tokens.get(p.toLowerCase())).some((r) => key(r) === key(it.name))) ? null : "token art not as set";
   if (it.kind === "tags") { const e = cards.get(it.name.toLowerCase()); return e && tagList(e.f.tags).join(" ") === tagList(it.tagsNew.join(" ")).join(" ") ? null : "tags not as set"; }
   if (it.kind === "remove") return cards.has(it.oldName.toLowerCase()) ? "still in the card list" : null;
@@ -308,10 +315,17 @@ function verifyPoolItem(it, cards, tokens) {
 /** The names a launch may change on the website: each item's card (both names when renamed); a basic land version is
  *  "Forest|TBLD Forest31.jpg", so only that version's picture may change. */
 function allowedNames(done) {
-  return done.flatMap((i) => [i.name, i.oldName]).filter(Boolean).flatMap((n) => {
+  return [...tokenUsers(done.filter((i) => i.kind === "token")), ...done.flatMap((i) => [i.name, i.oldName]).filter(Boolean)].flatMap((n) => {
     const b = BASIC.exec(n);
     return b && b[2] ? [`${b[1][0].toUpperCase()}${b[1].slice(1).toLowerCase()}|TBLD ${n}.jpg`] : [n];
   });
+}
+/** "Card|token Weapon" for every card the website shows one of these tokens' pictures on: replacing that picture changes those cards too. */
+function tokenUsers(items) {
+  const file = path.join(cfg().site || path.resolve(ROOT, "..", "tumbledmtg"), "data", "cards.json");
+  if (!items.length || !exists(file)) return [];
+  const j = JSON.parse(read(file)), pics = new Set(items.map((i) => `tbld ${i.name}.jpg`.toLowerCase()));
+  return (Array.isArray(j) ? j : j.cards).flatMap((c) => (c.tokens ?? []).filter((t) => pics.has((t.pictureFile ?? "").toLowerCase())).map((t) => `${c.name}|token ${t.name}`));
 }
 const pick = (c) => ({ cost: c.cost, type: c.type, pt: c.pt, text: c.text, rarity: c.rarity });
 const isMulti = (c) => c.type.includes(" // ") || !!c.layout || /_/.test(c.name);
@@ -363,7 +377,7 @@ function ensureDirs() {
 function moveFile(from, to) {
   try { fs.renameSync(from, to); } catch { fs.copyFileSync(from, to); fs.unlinkSync(from); }
 }
-const itemKey = (it) => it.kind === "tags" || it.kind === "tokenart" ? it.kind + ":" + key(it.name) : key(it.kind === "edit" || it.kind === "remove" ? it.oldName : it.name);
+const itemKey = (it) => it.kind === "tags" || it.kind === "tokenart" || it.kind === "token" ? it.kind + ":" + key(it.name) : key(it.kind === "edit" || it.kind === "remove" ? it.oldName : it.name);
 const tagList = (t) => [...new Set((t ?? "").split(/\s+/).filter(Boolean).map((x) => x.toUpperCase()))].sort();
 /** The tags and search color a pending new/edit item gives its card (autoTag included), or null if it can't be applied. */
 function predicted(it, c) {
@@ -494,6 +508,31 @@ function nameHalves(dir) {
   }
 }
 
+/**
+ * A dropped token or emblem picture. The file name is its entry in tokens.txt ("Weapon10"). Another picture of a token the
+ * list already has takes that token's type, P/T, text and colour (reminder text printed on the picture doesn't count as a
+ * difference). Which cards show the picture is never chosen here: that is Brett's pick in the Token art row.
+ */
+function fromToken(item, t, db) {
+  const name = item.name, flags = item.flags, tokens = readPool(TOKENS_POOL), cur = tokens.get(name.toLowerCase());
+  if (cur?.f.backface || (!cur && db.find(name))) return { ...item, kind: "other", oldName: null, old: null, new: null, flags: [...flags, `This is a ${t.kind} picture, but "${name}" is already the name of a card or a card's back face. Give the file its own name, or ask Claude.`] };
+  const head = t.kind === "emblem" ? "Emblem" : "Token";
+  let type = normType(t.type ?? "");
+  if (!new RegExp(`^${head}\\b`, "i").test(type)) type = type ? `${head} ${type}` : head;
+  const got = { type, pt: (t.pt ?? "").trim(), text: curly(normText(t.text ?? "")), color: colorField(["W", "U", "B", "R", "G"].filter((c) => (t.color ?? "").toUpperCase().includes(c))) };
+  const plain = (s) => norm.text((s ?? "").replace(/\s*\([^)]*\)/g, "")).toLowerCase();
+  const fits = (e) => norm.type(e.f.type ?? "").toLowerCase() === norm.type(got.type).toLowerCase() && norm.pt(e.f.pt ?? "") === norm.pt(got.pt) && plain(e.f.text) === plain(got.text);
+  const entry = (e) => ({ type: e.f.type ?? "", pt: e.f.pt ?? "", text: e.f.text ?? "", color: e.f.color ?? "" });
+  const siblings = [...tokens.values()].filter((e) => tokBase(e.name) === tokBase(name) && e.name !== cur?.name && new RegExp(`^${head}\\b`).test(e.f.type ?? ""));
+  const twin = cur ? (fits(cur) ? cur : null) : siblings.find(fits);
+  const nw = twin ? entry(twin) : got;
+  if (t.confidence && t.confidence !== "high") flags.push(`Transcription confidence ${t.confidence}${t.notes ? ": " + t.notes : ""}. Check the text against the picture.`);
+  if (cur && !twin) flags.push(`"${cur.name}" is already in the list and this picture reads differently. Approving replaces its picture and text.`);
+  else if (cur) flags.push(`Replaces the picture "${cur.name}" has now.`);
+  else if (!twin && siblings.length) flags.push(`This reads differently from the other "${tokBase(name)}" pictures. Check it against the picture.`);
+  return { ...item, kind: "token", name: cur?.name ?? name, oldName: null, old: cur ? entry(cur) : null, new: nw };
+}
+
 /** Builds an item from a dropped picture and its transcription (null for a basic land, which needs none). */
 function fromImage(file, t, db, hash, mf) {
   if (t && typeof t.name === "string" && t.name.includes("*")) t = { ...t, name: t.name.replace(/\s*\*+\s*/g, " ").trim() }; // the stored name never has the asterisk; it says nothing about rarity (commons can have one)
@@ -510,6 +549,7 @@ function fromImage(file, t, db, hash, mf) {
     const kind = bm[1][0].toUpperCase() + bm[1].slice(1).toLowerCase();
     return { ...item, kind: "new", oldName: null, old: null, basic: true, new: { cost: "", type: "Basic Land - " + kind, pt: "", text: "", rarity: "Basic" } };
   }
+  if (t?.kind === "token" || t?.kind === "emblem") return fromToken(item, t, db);
   if (!t || t.kind !== "card") return other(`The transcriber read this as "${t?.kind ?? "unknown"}", which the pipeline doesn't handle yet${t?.notes ? ": " + t.notes : ""}. Ask Claude.`);
   const byTitle = t.name ? db.find(dropPunct(t.name)) : null;
   if (byTitle && !hit && fileName) flags.push(`The picture's title is "${t.name}", an existing card, but the file is called "${file}". If this is an edit of ${byTitle.name}, put its name in "Matched to".`);
@@ -644,8 +684,9 @@ function stageRemovals(patch, db, names) {
  * A picture with no text change needs no review (Brett, 2026-11-29): new art for a card whose text is unchanged, or a new
  * basic land version. "stage" applies these straight away. Anything the transcriber was unsure of still goes to review.
  */
+const sameToken = (it) => ["type", "pt", "text"].every((f) => norm[f](it.new[f] ?? "") === norm[f](it.old[f] ?? ""));
 const isArtOnly = (it) => it.kind !== "remove" && it.kind !== "other" && !!it.image && !(it.flags ?? []).some((f) => /confidence|^The picture|No type line|is close to|Same cost, type/.test(f))
-  && ((it.kind === "edit" && it.source === "image" && it.name === it.oldName && !changedFields(it).length) || (it.kind === "new" && it.basic));
+  && ((it.kind === "token" && !!it.old && sameToken(it)) || (it.kind === "edit" && it.source === "image" && it.name === it.oldName && !changedFields(it).length) || (it.kind === "new" && it.basic));
 
 async function stage(args = []) {
   const C = cfg();
@@ -699,7 +740,7 @@ async function stage(args = []) {
       flags: [`This looks like one face of a double-faced card (its tab shows "${[t.tab.type, t.tab.cost].filter(Boolean).join(" ")}"), but the picture of the other face isn't in this drop. Drop both pictures together.`] };
     else item = fromImage(f, t, db, hash, mf);
     const same = (x) => mf.get(`tbld ${x.name}.jpg`.toLowerCase())?.hash === x.hash;
-    if (item.kind === "edit" && item.name === item.oldName && !changedFields(item).length && same(e) && (!pair || same(pair.back))) {
+    if (((item.kind === "edit" && item.name === item.oldName && !changedFields(item).length) || (item.kind === "token" && item.old && sameToken(item))) && same(e) && (!pair || same(pair.back))) {
       say.push(`${f}: unchanged (same picture and text as the pool), skipped`);
       for (const x of pair ? [e, pair.back] : [e]) { fs.rmSync(x.img); fs.rmSync(x.tj, { force: true }); }
       continue;
@@ -1088,7 +1129,7 @@ async function launch(args, ctx = {}) {
     Bank.armRestore();
     const b = Bank.load();
     if (bankMode) { // work on top of everything already banked: its pool changes, then its scripts, tests and pictures
-      const bc = readPool(CARDS_POOL), bt = readPool(TOKENS_POOL), order = ["remove", "edit", "new", "tags", "tokenart"];
+      const bc = readPool(CARDS_POOL), bt = readPool(TOKENS_POOL), order = ["token", "remove", "edit", "new", "tags", "tokenart"];
       for (const it of b.entries.map((e) => e.item).sort((x, y) => order.indexOf(x.kind) - order.indexOf(y.kind))) { try { applyToPool(bc, bt, it); } catch (e) { die(`STOPPED, nothing was changed: banked ${it.name}: ${e.message}`); } }
       fs.writeFileSync(CARDS_POOL, poolText(POOL_WHAT.cards, bc)); fs.writeFileSync(TOKENS_POOL, poolText(POOL_WHAT.tokens, bt));
     }
@@ -1102,7 +1143,7 @@ async function launch(args, ctx = {}) {
     if (it.kind === "new" && cards.has(it.name.toLowerCase())) { it.kind = "edit"; it.oldName = it.name; it.old = it.old ?? pick(poolDb(cards).find(it.name)); }
   }
   const done = [], failed = [];
-  for (const it of [...todo].sort((a, b) => ["remove", "edit", "new", "tags", "tokenart"].indexOf(a.kind) - ["remove", "edit", "new", "tags", "tokenart"].indexOf(b.kind))) {
+  for (const it of [...todo].sort((a, b) => ["token", "remove", "edit", "new", "tags", "tokenart"].indexOf(a.kind) - ["token", "remove", "edit", "new", "tags", "tokenart"].indexOf(b.kind))) {
     try { applyToPool(cards, tokens, it); done.push(it); } catch (e) { failed.push([it, e.message]); }
   }
   // token art is never chosen automatically (Brett, 2026-12-12): a card that makes a token with several pictures needs one picked
@@ -1123,7 +1164,7 @@ async function launch(args, ctx = {}) {
     }
   }
   const allow = [...allowedNames(done), ...cleared];
-  const line = (it) => `${it.kind === "new" ? "add   " : it.kind === "remove" ? "remove" : it.kind === "tags" ? "tags  " : it.kind === "tokenart" ? "tokens" : "edit  "} ${it.oldName && it.oldName !== it.name ? `${it.oldName} -> ` : ""}${it.name}${changedFields(it).length ? ` (${changedFields(it).join(", ")})` : ""}`;
+  const line = (it) => `${it.kind === "new" ? "add   " : it.kind === "remove" ? "remove" : it.kind === "tags" ? "tags  " : it.kind === "tokenart" ? "tokens" : it.kind === "token" ? "token " : "edit  "} ${it.oldName && it.oldName !== it.name ? `${it.oldName} -> ` : ""}${it.name}${changedFields(it).length ? ` (${changedFields(it).join(", ")})` : ""}`;
   const stamp = new Date().toISOString().slice(0, 19).replace(/[-:]/g, "").replace("T", "-");
   console.log(`${auto ? "Pictures" : "Patch " + patch.id}: ${done.length} item(s) to apply, ${failed.length} that can't be applied, ${patch.items.length - todo.length} left for later.`);
   done.forEach((it) => console.log("  " + line(it)));
@@ -1158,7 +1199,7 @@ async function launch(args, ctx = {}) {
     const xml0 = read(C.xml), eol = xml0.includes("\r\n") ? "\r\n" : "\n";
     let xml = xml0;
     for (const it of done) {
-      if (it.source === "corrections" || it.kind === "tags" || it.kind === "tokenart") continue;
+      if (it.source === "corrections" || it.kind === "tags" || it.kind === "tokenart" || it.kind === "token") continue;
       try { const next = applyItem(xml, it, eol, parseCards(xml)); const bad = verifyItem(it, parseCards(next)); if (bad) throw new Error(bad); xml = next; }
       catch (e) { xmlNotes.push(`${it.name}: ${e.message}`); }
     }
