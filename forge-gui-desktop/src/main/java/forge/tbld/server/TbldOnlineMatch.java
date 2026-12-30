@@ -820,7 +820,10 @@ public final class TbldOnlineMatch {
                 }
             }
         });
+        // Competitive games (ranked, league, tournament; the site says which) limit the TumbleBot button to one turn cycle
+        final boolean competitive = description.has("competitive") && description.get("competitive").getAsBoolean();
         for (final BrowserSeat s : seats) {
+            s.setBotLimited(competitive);
             s.setReplay(rec);
         }
         m.setGameThreadSetup(g -> {

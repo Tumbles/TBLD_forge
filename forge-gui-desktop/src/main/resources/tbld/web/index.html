@@ -1636,6 +1636,7 @@ function showToggles(t, again) {
   }
   setPill(yieldBtn, t.yieldAll, pending.has("yieldAll"));
   setPill(botBtn, t.bot, pending.has("bot"));
+  botBtn.disabled = !!t.botLocked;   // a competitive game, after TumbleBot's one turn cycle
   // Remembered for the next match, as the server confirmed them
   if (!pending.has("autoPass")) localStorage.setItem(autoPassKey, t.autoPass);
   if (!pending.has("autoStack")) localStorage.setItem(stackKey, String(!!t.autoStack));

@@ -221,6 +221,15 @@ public final class BrowserSeat implements IRemote {
      */
     private long botTs = -1;
     private volatile boolean botOn;
+    /** A competitive game's limit on the button ({@link BotTurnLimit}); null: no limit. Set per game, used by the game thread. */
+    private BotTurnLimit botLimit;
+    private volatile boolean botLocked;
+
+    /** Before each game's {@link #setReplay}: whether the button is limited to one turn cycle (competitive games). */
+    void setBotLimited(final boolean limited) {
+        botLimit = limited ? new BotTurnLimit() : null;
+        botLocked = false;
+    }
 
     /** TumbleBot is playing for this player now. */
     boolean isBotOn() {
@@ -1244,6 +1253,10 @@ public final class BrowserSeat implements IRemote {
                 actions.execute(() -> queueTap(id));
                 return;
             }
+            if ("bot".equals(m) && botLocked) {
+                sendToggles();
+                return;
+            }
             if (("yieldAll".equals(m) || "bot".equals(m)) && msg.has("id")) {
                 // A toggle request: wanted now, carried out by the game thread (see yieldWant)
                 final long q = requests.incrementAndGet();
@@ -1560,6 +1573,7 @@ public final class BrowserSeat implements IRemote {
             stepsBegan = true;
             sendToggles();
         }
+        applyBotLimit(); // first, so a request waiting for this step can't switch TumbleBot on again
         if (r.isReplaying()) {
             for (final String op : r.replaySettings(seatIndex)) {
                 runLogged(() -> runOp(op));
@@ -1585,6 +1599,20 @@ public final class BrowserSeat implements IRemote {
             runLogged(() -> runOp(o));
         }
         resetHoldPriority();
+    }
+
+    /** As a turn begins: switches TumbleBot off and locks it once its turn cycle is over ({@link BotTurnLimit}). Game thread. */
+    private void applyBotLimit() {
+        final forge.game.Game g = game();
+        if (botLimit == null || botLocked || g == null || !(getController() instanceof PlayerControllerHuman pch)) {
+            return;
+        }
+        if (botLimit.turnOf(g.getPhaseHandler().getPlayerTurn(), pch.getPlayer())) {
+            botLocked = true;
+            botWant = null;
+            setBot(pch, false);
+            sendToggles();
+        }
     }
 
     /** The turn and step of the last priority step, and whether it was this player's turn (game thread). */
@@ -1769,6 +1797,7 @@ public final class BrowserSeat implements IRemote {
         if (bw != null && bw != bot) {
             pending.add("bot");
         }
+        o.addProperty("botLocked", botLocked);
         o.add("pending", pending);
         return o;
     }
@@ -2154,8 +2183,11 @@ public final class BrowserSeat implements IRemote {
         final forge.game.Game g = pch.getGame();
         final forge.game.player.Player p = pch.getPlayer();
         if (on) {
-            if (g.isGameOver()) {
+            if (g.isGameOver() || botLocked) {
                 return;
+            }
+            if (botLimit != null) {
+                botLimit.switchedOn();
             }
             final forge.game.player.PlayerController[] ai = new forge.game.player.PlayerController[1];
             // The AI's profile is TumbleBot's (the one an AI opponent gets); making it draws no random number of the game's
