@@ -2155,7 +2155,7 @@ document.addEventListener("pointerdown", e => { if (!sfxPop.contains(e.target) &
 sfxVolBox.value = sfxGet(sfxVolKey) || "50";
 sfxVolBox.disabled = !sfxOnBox.checked;
 let sfxCtx = null, sfxOut = null, sfxPrev = null;
-function sfxLevel() { return sfxOnBox.checked ? Math.pow(Number(sfxVolBox.value) / 100, 1.5) * 0.6 : 0; }
+function sfxLevel() { return sfxOnBox.checked ? Math.pow(Number(sfxVolBox.value) / 100, 1.5) * 0.78 : 0; }
 // Browsers allow audio only after the player has clicked or pressed a key
 function sfxUnlock() {
   if (!sfxCtx) {
