@@ -4553,23 +4553,23 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
      */
     @Override
     public List<OptionalCostValue> chooseOptionalCosts(SpellAbility choosen, List<OptionalCostValue> optionalCost) {
-        // TBLD: only the optional costs the player can pay are offered, and with none there is no question
-        final List<OptionalCostValue> affordable = new ArrayList<>();
+        // TBLD: every optional cost is offered, whatever mana the player has; only a part that isn't mana (sacrifice a creature) must be possible
+        final List<OptionalCostValue> offered = new ArrayList<>();
         for (final OptionalCostValue v : optionalCost) {
-            if (canPayWithOptionalCosts(choosen, List.of(v))) {
-                affordable.add(v);
+            if (otherCostsArePossible(choosen, List.of(v))) {
+                offered.add(v);
             }
         }
-        if (affordable.isEmpty()) {
-            return affordable;
+        if (offered.isEmpty()) {
+            return offered;
         }
-        if (affordable.size() > 3) {
-            return getGui().many(localizer.getMessage("lblChooseOptionalCosts"), localizer.getMessage("lblOptionalCosts"), 0, affordable.size(),
-                    affordable, choosen.getHostCard().getView());
+        if (offered.size() > 3) {
+            return getGui().many(localizer.getMessage("lblChooseOptionalCosts"), localizer.getMessage("lblOptionalCosts"), 0, offered.size(),
+                    offered, choosen.getHostCard().getView());
         }
-        // One choice from a list: each affordable combination of the optional costs, and paying none of them
-        final List<List<OptionalCostValue>> combinations = new ArrayList<>(GameActionUtil.optionalCostCombinations(affordable));
-        combinations.removeIf(combination -> combination.size() > 1 && !canPayWithOptionalCosts(choosen, combination));
+        // One choice from a list: each combination of the optional costs, and paying none of them
+        final List<List<OptionalCostValue>> combinations = new ArrayList<>(GameActionUtil.optionalCostCombinations(offered));
+        combinations.removeIf(combination -> !otherCostsArePossible(choosen, combination));
         if (separatesAbilityText()) {
             final Map<String, List<OptionalCostValue>> ways = new LinkedHashMap<>();
             combinations.add(0, List.of());
@@ -4584,7 +4584,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         for (final List<OptionalCostValue> combination : combinations) {
             labels.add(combination.stream().map(OptionalCostValue::toString).collect(Collectors.joining(" and ")));
         }
-        labels.add(noOptionalCostLabel(affordable));
+        labels.add(noOptionalCostLabel(offered));
         final String chosen = getGui().one(localizer.getMessage("lblChooseOptionalCosts") + ": " + choosen.getHostCard().getName(), labels);
         final int index = chosen == null ? -1 : labels.indexOf(chosen);
         return index >= 0 && index < combinations.size() ? combinations.get(index) : new ArrayList<>();
@@ -4592,8 +4592,8 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
 
     /**
      * TBLD (Brett, 2026-12-30): the ways to use a card, with a spell that has optional costs listed once without them and once with each
-     * combination that the player can pay, so one menu asks everything ("Cast {1}{B}", "Entwine {2}{B}{B}"). A spell that can only be
-     * cast with such a cost (jump-start) is listed only with it.
+     * combination, so one menu asks everything ("Cast {1}{B}", "Entwine {2}{B}{B}"). They are listed whatever mana the player has. A spell
+     * that can only be cast with such a cost (jump-start) is listed only with it.
      */
     public List<SpellAbility> withOptionalCosts(final List<SpellAbility> uses) {
         if (!separatesAbilityText()) {
@@ -4606,7 +4606,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
             final List<SpellAbility> with = new ArrayList<>();
             for (final List<OptionalCostValue> combination : GameActionUtil.optionalCostCombinations(costs)) {
                 final SpellAbility way = GameActionUtil.decideOptionalCosts(sa, combination);
-                if (way.canPlay() && (!without || canPayWithOptionalCosts(sa, combination))) {
+                if (way.canPlay() && otherCostsArePossible(sa, combination)) {
                     with.add(way);
                 }
             }
@@ -4723,18 +4723,11 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         return "No optional costs";
     }
 
-    /**
-     * Whether the player could cast {@code sa} with these optional costs added, counting floating mana
-     * and the mana sources they could tap. Checked as Forge's AI would pay, so nothing is asked.
-     */
-    private boolean canPayWithOptionalCosts(final SpellAbility sa, final List<OptionalCostValue> costs) {
+    /** Whether the parts of the cost that aren't mana could be paid with these optional costs added. Mana is never judged: the payment prompt shows it. */
+    private boolean otherCostsArePossible(final SpellAbility sa, final List<OptionalCostValue> costs) {
         final SpellAbility withCosts = GameActionUtil.addOptionalCosts(sa, costs);
         withCosts.setActivatingPlayer(player);
-        final boolean[] result = new boolean[1];
-        player.runWithController(() -> result[0] = withCosts.getPayCosts().canPay(withCosts, player, false)
-                        && (!withCosts.getPayCosts().hasManaCost() || ComputerUtilMana.canPayManaCostAsPerson(withCosts, player, 0, false)),
-                new PlayerControllerAi(getGame(), player, player.getOriginalLobbyPlayer()));
-        return result[0];
+        return withCosts.getPayCosts().canPay(withCosts, player, false);
     }
 
     @Override

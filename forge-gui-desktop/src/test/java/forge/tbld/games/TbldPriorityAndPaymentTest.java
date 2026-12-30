@@ -57,14 +57,10 @@ public class TbldPriorityAndPaymentTest extends AITest {
             AssertJUnit.assertTrue("seat 1 never cast a spell with mana in its pool" + report, bot1.floatCasts >= 1);
             AssertJUnit.assertEquals("seat 1 was asked to pay {R} with red floating" + report, 0, bot1.paymentPromptsAfterFloat);
 
-            // The optional-cost question comes only when the player could pay for an optional cost
-            for (final TbldBot b : List.of(bot1, bot2)) {
-                for (final JsonObject ask : b.optionalCostAsks) {
-                    AssertJUnit.assertTrue("seat " + b.seat + " was asked about buyback with only " + ask.get("mana") + " mana" + report,
-                            ask.get("mana").getAsInt() >= 6);
-                }
-            }
-            // ... and then in the same menu as casting without it, by name and cost only (Brett, 2026-12-30)
+            // Buyback is offered whatever mana the player has
+            AssertJUnit.assertTrue("seat 1 was never offered buyback with fewer than six mana" + report,
+                    bot1.optionalCostAsks.stream().anyMatch(ask -> ask.get("mana").getAsInt() < 6));
+            // ... in the same menu as casting without it, by name and cost only (Brett, 2026-12-30)
             final JsonObject ask = buybackAsked(bot2);
             AssertJUnit.assertNotNull("seat 2 (six lands) was never asked about buyback" + report, ask);
             final List<String> options = new ArrayList<>();

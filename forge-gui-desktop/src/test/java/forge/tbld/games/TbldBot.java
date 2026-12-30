@@ -1065,8 +1065,7 @@ final class TbldBot implements WebSocket.Listener {
         asked.add("a", a);
         dialogs.add(asked);
         final int buyback = "getAbilityToPlay".equals(m) ? optionStarting(a.get(1).getAsJsonArray(), "Buyback ") : -1;
-        final boolean optionalCost = buyback >= 0;
-        if (optionalCost) {
+        if (buyback >= 0) {
             final JsonObject ask = new JsonObject();
             ask.add("a", a);
             // The Player Two emblem's mana counts too
@@ -1109,19 +1108,11 @@ final class TbldBot implements WebSocket.Listener {
             case "confirm", "showConfirmDialog" -> v = new JsonPrimitive(true);
             case "showOptionDialog" -> v = new JsonPrimitive(0);
             case "showInputDialog" -> v = new JsonPrimitive("");
-            case "getChoices" -> {
-                // A bot that floats mana for its spell declines optional costs (the last choice, "No buyback"):
-                // the emblem's mana can make buyback affordable, but Auto payment never spends the emblem
-                if (floatManaFirst && optionalCost) {
-                    final JsonArray last = new JsonArray();
-                    last.add(a.get(3).getAsJsonArray().size() - 1);
-                    v = last;
-                } else {
-                    v = indices(a.get(1).getAsInt());
-                }
-            }
+            case "getChoices" -> v = indices(a.get(1).getAsInt());
             case "chooseEntitiesForEffect" -> v = indices(Math.max(1, a.get(2).getAsInt()));
-            case "chooseSingleEntityForEffect", "getAbilityToPlay" -> v = new JsonPrimitive(Math.max(0, buyback));
+            // Buyback only with the six mana it takes with Searing Touch; Auto payment never spends the emblem
+            case "chooseSingleEntityForEffect", "getAbilityToPlay" ->
+                    v = new JsonPrimitive(!floatManaFirst && myLands(true) + pool(me()) >= 6 ? Math.max(0, buyback) : 0);
             default -> v = JsonNull.INSTANCE;
         }
         actions.add("answer " + m + " " + v);

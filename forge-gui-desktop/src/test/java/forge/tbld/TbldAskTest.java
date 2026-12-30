@@ -178,11 +178,8 @@ public class TbldAskTest extends AITest {
         AssertJUnit.assertTrue("the plain cost asks nothing more", chips.get("{1}{B}").areOptionalCostsDecided() && !chips.get("{1}{B}").isEntwine());
         AssertJUnit.assertTrue(chips.get("Entwine {2}{B}{B}").areOptionalCostsDecided() && chips.get("Entwine {2}{B}{B}").isEntwine());
 
-        // Clicking the card offers entwine only when it can be paid
-        addCards("Swamp", 3, me);
+        // Clicking the card always offers entwine, here with no mana source at all
         final List<SpellAbility> uses = thoughts.getAllPossibleAbilities(me, false);
-        AssertJUnit.assertEquals(1, person.withOptionalCosts(uses).size());
-        addCard("Swamp", me);
         person.getAbilityToPlay(thoughts, person.withOptionalCosts(uses));
         AssertJUnit.assertEquals(List.of("Cast {1}{B}", "Entwine {2}{B}{B}"), person.uses);
     }
