@@ -138,7 +138,10 @@ public final class TbldOnlineMatch {
      * nothing they send reaches the game. Players are never told who watches.
      */
     private final Set<Channel> watchers = java.util.concurrent.ConcurrentHashMap.newKeySet();
-    private final BrowserSeat spectatorView = BrowserSeat.spectator(this::watchedSeat, this::bottomPlayerId);
+    private final BrowserSeat spectatorView = BrowserSeat.spectator(this::watchedSeat, this::bottomPlayerId, this::spectatedView);
+    /** A spectator state is being built for a game nobody's seat reports (TumbleBot against itself). */
+    private final java.util.concurrent.atomic.AtomicBoolean spectatorPushing = new java.util.concurrent.atomic.AtomicBoolean();
+    private long lastSpectatorPush;
     /** The last game state sent to spectators, sent at once to one who joins. */
     private volatile String lastSpectatorState;
     private final List<RegisteredPlayer> registered = new ArrayList<>();
@@ -862,6 +865,34 @@ public final class TbldOnlineMatch {
         }
     }
 
+    /** The game's view, for spectators of a game with no person's seat to read it through. */
+    private forge.game.GameView spectatedView() {
+        final HostedMatch m = hosted;
+        final Game g = m == null ? null : m.getGame();
+        return g == null ? null : g.getView();
+    }
+
+    /**
+     * From the clock's tick: in a game no person's seat reports (TumbleBot against itself), spectators get the board a few
+     * times a second, built on the scheduler, never two at once.
+     */
+    private void pushSpectatorState(final long now) {
+        if (watchers.isEmpty() || !gameRunning || now - lastSpectatorPush < 300 || watchedSeat() != null
+                || !spectatorPushing.compareAndSet(false, true)) {
+            return;
+        }
+        lastSpectatorPush = now;
+        server.scheduler().execute(() -> {
+            try {
+                seatSentState();
+            } catch (final RuntimeException e) {
+                // The engine changed the board while it was read: the next tick tries again
+            } finally {
+                spectatorPushing.set(false);
+            }
+        });
+    }
+
     /** A person's seat, whose game view the spectators' view reads; null before the game has begun. */
     private BrowserSeat watchedSeat() {
         for (final BrowserSeat s : seats) {
@@ -874,9 +905,10 @@ public final class TbldOnlineMatch {
 
     /** The id of seat 1's player in the current game, whom spectators see at the bottom; null while unknown. */
     private Integer bottomPlayerId() {
-        final BrowserSeat s = watchedSeat();
-        if (s != null && s.getController() instanceof forge.player.PlayerControllerHuman pch && pch.getGame() != null) {
-            for (final Player p : pch.getGame().getRegisteredPlayers()) {
+        final HostedMatch m = hosted;
+        final Game g = m == null ? null : m.getGame();
+        if (g != null) {
+            for (final Player p : g.getRegisteredPlayers()) {
                 if (registered.indexOf(p.getRegisteredPlayer()) == 0) {
                     return p.getId();
                 }
@@ -1219,6 +1251,7 @@ public final class TbldOnlineMatch {
             begin();
             return;
         }
+        pushSpectatorState(now);
         if (sideboarding && now >= sideboardEndsAt) {
             log("sideboarding time is up");
             finishSideboarding();

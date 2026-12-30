@@ -275,10 +275,12 @@ public final class BrowserSeat implements IRemote {
     private final Supplier<BrowserSeat> watched;
     /** For a spectator: the id of the player shown at the bottom (seat 1), or null while unknown. */
     private final Supplier<Integer> bottomPlayer;
+    /** For a spectator: the game's view, read when no person's seat can be watched (TumbleBot against itself). */
+    private final Supplier<GameView> spectatedView;
 
     /** {@code channel} supplies this seat's current browser connection, or null while disconnected. */
     public BrowserSeat(final int seatIndex, final Supplier<Channel> channel) {
-        this(seatIndex, channel, null, null);
+        this(seatIndex, channel, null, null, null);
     }
 
     /**
@@ -286,15 +288,22 @@ public final class BrowserSeat implements IRemote {
      * supplies a person's seat of the match (its game view is read), {@code bottomPlayer} the id of seat 1's player.
      */
     public static BrowserSeat spectator(final Supplier<BrowserSeat> watched, final Supplier<Integer> bottomPlayer) {
-        return new BrowserSeat(0, () -> null, watched, bottomPlayer);
+        return spectator(watched, bottomPlayer, null);
+    }
+
+    /** As above; with no person's seat to watch (a game between two AIs), the spectator reads {@code gameView}. */
+    public static BrowserSeat spectator(final Supplier<BrowserSeat> watched, final Supplier<Integer> bottomPlayer,
+            final Supplier<GameView> gameView) {
+        return new BrowserSeat(0, () -> null, watched, bottomPlayer, gameView);
     }
 
     private BrowserSeat(final int seatIndex, final Supplier<Channel> channel, final Supplier<BrowserSeat> watched,
-            final Supplier<Integer> bottomPlayer) {
+            final Supplier<Integer> bottomPlayer, final Supplier<GameView> spectatedView) {
         this.seatIndex = seatIndex;
         this.channel = channel;
         this.watched = watched;
         this.bottomPlayer = bottomPlayer;
+        this.spectatedView = spectatedView;
         this.gui = new ProtocolGuiGame(this) {
             @Override
             public void awaitInput(final java.util.concurrent.CountDownLatch done) throws InterruptedException {
@@ -854,8 +863,18 @@ public final class BrowserSeat implements IRemote {
      * show. Built on the thread of the player's seat that has just sent its own state, as that seat builds its own.
      */
     public synchronized String spectatorState() {
-        if (watched == null || watched.get() == null) {
+        if (watched == null) {
             return null;
+        }
+        if (watched.get() == null) {
+            // Nobody's seat to read through (TumbleBot against itself): the spectator's own view of the game
+            final GameView gv = spectatedView == null ? null : spectatedView.get();
+            if (gv == null) {
+                return null;
+            }
+            if (gui.getGameView() != gv) {
+                gui.setGameView(gv);
+            }
         }
         final JsonObject state = new JsonObject();
         state.addProperty("t", "state");

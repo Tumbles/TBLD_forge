@@ -57,4 +57,20 @@ public class TbldSpectatorTest extends TbldCardTest {
         // The seat's own player still sees their hand
         AssertJUnit.assertTrue(seat.state().toString().contains("Searing Touch"));
     }
+
+    /** TumbleBot against itself: no person's seat to read through, so the spectator reads the game's view (Brett, 2026-12-30). */
+    @Test
+    public void aGameWithoutPeopleCanBeWatched() {
+        newGame();
+        hand("Searing Touch", me);
+        creature("Woolly Thoctar", me);
+        final BrowserSeat spectator = BrowserSeat.spectator(() -> null, () -> me.getId(), () -> game.getView());
+        final String sent = spectator.spectatorState();
+        AssertJUnit.assertNotNull(sent);
+        final JsonObject state = JsonParser.parseString(sent).getAsJsonObject().getAsJsonObject("state");
+        state.remove("log");
+        AssertJUnit.assertTrue(state.toString().contains("Woolly Thoctar"));
+        AssertJUnit.assertFalse(state.toString().contains("Searing Touch"));
+        AssertJUnit.assertNull(BrowserSeat.spectator(() -> null, () -> null, () -> null).spectatorState());
+    }
 }
