@@ -955,6 +955,193 @@
    "oldName": "Silver Myr",
    "patch": 26,
    "at": "2026-12-17T00:17:14.855Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Alloy Myr",
+   "oldName": "Alloy Myr",
+   "patch": 27,
+   "at": "2026-12-30T10:25:06.875Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Alpha Myr",
+   "oldName": "Alpha Myr",
+   "patch": 27,
+   "at": "2026-12-30T10:25:06.875Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Bishop of Rebirth",
+   "oldName": "Bishop of Rebirth",
+   "patch": 27,
+   "at": "2026-12-30T10:25:06.875Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Copper Myr",
+   "oldName": "Copper Myr",
+   "patch": 27,
+   "at": "2026-12-30T10:25:06.875Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Coretapper",
+   "oldName": "Coretapper",
+   "patch": 27,
+   "at": "2026-12-30T10:25:06.875Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Gold Myr",
+   "oldName": "Gold Myr",
+   "patch": 27,
+   "at": "2026-12-30T10:25:06.875Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Iron Myr",
+   "oldName": "Iron Myr",
+   "patch": 27,
+   "at": "2026-12-30T10:25:06.875Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Leaden Myr",
+   "oldName": "Leaden Myr",
+   "patch": 27,
+   "at": "2026-12-30T10:25:06.875Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Lodestone Myr",
+   "oldName": "Lodestone Myr",
+   "patch": 27,
+   "at": "2026-12-30T10:25:06.875Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Masters Call",
+   "oldName": "Masters Call",
+   "patch": 27,
+   "at": "2026-12-30T10:25:06.875Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Myr Dabblers",
+   "oldName": "Myr Dabblers",
+   "patch": 27,
+   "at": "2026-12-30T10:25:06.875Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Myr Enforcer",
+   "oldName": "Myr Enforcer",
+   "patch": 27,
+   "at": "2026-12-30T10:25:06.875Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Myr Reprocessors",
+   "oldName": "Myr Reprocessors",
+   "patch": 27,
+   "at": "2026-12-30T10:25:06.875Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Myr Superion",
+   "oldName": "Myr Superion",
+   "patch": 27,
+   "at": "2026-12-30T10:25:06.875Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Myr Winnower",
+   "oldName": "Myr Winnower",
+   "patch": 27,
+   "at": "2026-12-30T10:25:06.875Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Omega Myr",
+   "oldName": "Omega Myr",
+   "patch": 27,
+   "at": "2026-12-30T10:25:06.875Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Shimmer Myr",
+   "oldName": "Shimmer Myr",
+   "patch": 27,
+   "at": "2026-12-30T10:25:06.875Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Silver Myr",
+   "oldName": "Silver Myr",
+   "patch": 27,
+   "at": "2026-12-30T10:25:06.875Z"
+  },
+  {
+   "kind": "edit",
+   "name": "The Birth of Meletis",
+   "oldName": "The Birth of Meletis",
+   "patch": 27,
+   "at": "2026-12-30T10:25:06.875Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Twisted Myr",
+   "oldName": "Twisted Myr",
+   "patch": 27,
+   "at": "2026-12-30T10:25:06.875Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Urtet Remnant of Memnarch",
+   "oldName": "Urtet Remnant of Memnarch",
+   "patch": 27,
+   "at": "2026-12-30T10:25:06.875Z"
+  },
+  {
+   "kind": "new",
+   "name": "Extrapolate the Impossible",
+   "oldName": null,
+   "patch": 27,
+   "at": "2026-12-30T10:25:06.875Z"
+  },
+  {
+   "kind": "new",
+   "name": "Hovermyr",
+   "oldName": null,
+   "patch": 27,
+   "at": "2026-12-30T10:25:06.875Z"
+  },
+  {
+   "kind": "new",
+   "name": "Myr Landshaper",
+   "oldName": null,
+   "patch": 27,
+   "at": "2026-12-30T10:25:06.875Z"
+  },
+  {
+   "kind": "new",
+   "name": "Myr Welder",
+   "oldName": null,
+   "patch": 27,
+   "at": "2026-12-30T10:25:06.875Z"
+  },
+  {
+   "kind": "tags",
+   "name": "Myr Welder",
+   "patch": 27,
+   "at": "2026-12-30T10:25:06.875Z"
+  },
+  {
+   "kind": "tags",
+   "name": "Myr Scrapling",
+   "patch": 27,
+   "at": "2026-12-30T10:25:06.875Z"
   }
  ]
 }

@@ -1,0 +1,7 @@
+Name:Myr Welder
+ManaCost:3
+Types:Artifact Creature Myr
+PT:1/4
+A:AB$ ChangeZone | Cost$ T | ValidTgts$ Artifact | Origin$ Graveyard | Destination$ Exile | TgtPrompt$ Select target artifact card in a graveyard | SpellDescription$ Exile target artifact card from a graveyard.
+S:Mode$ Continuous | Affected$ Card.Self | GainsAllAbilitiesOf$ Card.ExiledWithSource | GainsAbilitiesOfZones$ Exile | Description$ As long as it remains exiled, this gains all of that card's abilities.
+Oracle:T: Exile target artifact card from a graveyard. As long as it remains exiled, this gains all of that card’s abilities.

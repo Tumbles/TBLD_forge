@@ -744,7 +744,6 @@ public class TbldWhiteCards1Test extends TbldCardTest {
         final Card cheap = grave("Dazzling Angel", me);
         final Card pricey = grave("Conclave Equenaut", me);
         final Card theirs = grave("Arbor Elf", opp);
-        choices(me).confirm = true;
         choices(me).targets = List.of(pricey, theirs, cheap);
         attack(me, null, b);
         AssertJUnit.assertTrue("mana value 3 or less, from my graveyard", in(cheap, ZoneType.Battlefield));
@@ -754,13 +753,13 @@ public class TbldWhiteCards1Test extends TbldCardTest {
         AssertJUnit.assertEquals("lifelink", 23, me.getLife());
         AssertJUnit.assertEquals(17, opp.getLife());
 
+        // up to one target: may return nothing
         newGame();
         final Card b2 = creature("Bishop of Rebirth", me);
         final Card cheap2 = grave("Ornithopter", me);
-        choices(me).confirm = false;
-        choices(me).targets = List.of(cheap2);
+        choices(me).targets = List.of();
         attack(me, null, b2);
-        AssertJUnit.assertTrue("you may", in(cheap2, ZoneType.Graveyard));
+        AssertJUnit.assertTrue("up to one: chose none", in(cheap2, ZoneType.Graveyard));
     }
 
     @Test

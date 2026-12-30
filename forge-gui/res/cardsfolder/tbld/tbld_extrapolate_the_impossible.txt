@@ -1,0 +1,8 @@
+Name:Extrapolate the Impossible
+ManaCost:1 B
+Types:Sorcery
+A:SP$ ChangeZone | Origin$ Sideboard | ChangeType$ Card.YouOwn | ChangeTypeDesc$ cards you own with different names | ChangeNum$ 2 | Exactly$ True | DifferentNames$ True | Hidden$ True | Reveal$ True | Imprint$ True | SubAbility$ DBVote | StackDescription$ SpellDescription | SpellDescription$ You may reveal exactly two cards you own with different names from your sideboard. Your opponents vote to choose one of them. Put it into your hand.
+SVar:DBVote:DB$ Vote | Defined$ Opponent | VoteCard$ Card.IsImprinted | Zone$ Sideboard | VoteMessage$ for a card | TieBreaker$ You | VoteSubAbility$ DBToHand
+SVar:DBToHand:DB$ ChangeZone | Defined$ Remembered | Origin$ Sideboard | Destination$ Hand | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearImprinted$ True | ClearRemembered$ True
+Oracle:You may reveal exactly two cards you own with different names from your sideboard. Your opponents vote to choose one of them. Put it into your hand. (Voting starts with the player to your left. You break ties.)

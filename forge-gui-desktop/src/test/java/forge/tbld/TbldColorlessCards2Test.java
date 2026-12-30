@@ -140,14 +140,16 @@ public class TbldColorlessCards2Test extends TbldCardTest {
         AssertJUnit.assertEquals("paid 1", 1, tappedLands(me));
         AssertJUnit.assertEquals(101, pt(current(myr)));
         current(myr).setSickness(false);
+        final Card mine = creature("Myr Enforcer", me);
+        final Card theirs = creature("Myr Enforcer", opp);
+        final Card elf = creature("Arbor Elf", me);
+        // the grant applies only while this is tapped
+        AssertJUnit.assertTrue("untapped: my Myr lacks it", current(mine).getManaAbilities().isEmpty());
         mana(current(myr), "Add");
         AssertJUnit.assertEquals(1, me.getManaPool().totalMana());
         AssertJUnit.assertEquals(1, pool(me, colour));
         // Every Myr I control has it, an opponent's Myr and my other creatures have not
-        final Card mine = creature("Myr Enforcer", me);
-        final Card theirs = creature("Myr Enforcer", opp);
-        final Card elf = creature("Arbor Elf", me);
-        AssertJUnit.assertEquals("my Myr has it", 1, current(mine).getManaAbilities().size());
+        AssertJUnit.assertEquals("tapped: my Myr has it", 1, current(mine).getManaAbilities().size());
         AssertJUnit.assertTrue("their Myr has not", current(theirs).getManaAbilities().isEmpty());
         AssertJUnit.assertTrue("a non-Myr has not", current(elf).getManaAbilities().isEmpty());
     }

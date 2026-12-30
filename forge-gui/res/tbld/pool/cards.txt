@@ -366,10 +366,10 @@ tags=ARTIFACTS
 cost=3
 type=Artifact Creature - Myr
 pt=2/2
-text=Ward 2\nMyr you control have “T: Add one mana of any color.”
+text=Metalcraft — This costs 1 less if you control three or more artifacts.\nT: Add one mana of any color.\nAs long as this is tapped, Myr you control have “T: Add one mana of any color.”
 rarity=Uncommon
 color=C
-tags=ARTIFACTS MYR RAMP
+tags=ARTIFACTS CHANGED MYR NEW RAMP
 
 [Alms of the Vein]
 cost=2B
@@ -1659,10 +1659,10 @@ tags=ARTIFACTS OOZE SACOUTLET
 cost=2WW
 type=Creature - Vampire Cleric
 pt=3/3
-text=Vigilance, lifelink\nWhenever this attacks, you may return target creature card with mana value 3 or less from your graveyard to play.
+text=Vigilance, lifelink\nWhenever this attacks, return up to one target creature card with mana value 3 or less from your graveyard to play.
 rarity=Uncommon
 color=W
-tags=REANIMATE VAMPIRE
+tags=CHANGED NEW REANIMATE VAMPIRE
 
 [Bitterwhelk]
 cost=2BB
@@ -3347,10 +3347,10 @@ tags=CHANGED NEW SPLIT
 cost=2
 type=Artifact Creature - Myr
 pt=1/1
-text=Metalcraft — This costs 1 less if you control three or more artifacts.\nMyr you control have “T: Add G.”
+text=Metalcraft — This costs 1 less if you control three or more artifacts.\nT: Add G.\nAs long as this is tapped, Myr you control have “T: Add G.”
 rarity=Uncommon
 color=C
-tags=ARTIFACTS MYR RAMP
+tags=ARTIFACTS CHANGED MYR NEW RAMP
 
 [Copper-Gobbler]
 cost=1G
@@ -5953,6 +5953,14 @@ rarity=Common
 color=MUB
 tags=XCOST
 
+[Extrapolate the Impossible]
+cost=1B
+type=Sorcery
+text=You may reveal exactly two cards you own with different names from your sideboard. Your opponents vote to choose one of them. Put it into your hand. (Voting starts with the player to your left. You break ties.)
+rarity=Common
+color=B
+tags=ADDED NEW
+
 [Extravagant Patisserie]
 type=Land
 text=You may have this enter tapped. When you do, create a Food token. (It’s an artifact with “2, T, Sacrifice this: Gain 3 life.”)\nT: Add C.
@@ -8025,10 +8033,10 @@ tags=CHANGED NEW
 cost=2
 type=Artifact Creature - Myr
 pt=1/1
-text=Metalcraft — This costs 1 less if you control three or more artifacts.\nMyr you control have “T: Add W.”
+text=Metalcraft — This costs 1 less if you control three or more artifacts.\nT: Add W.\nAs long as this is tapped, Myr you control have “T: Add W.”
 rarity=Uncommon
 color=C
-tags=ARTIFACTS MYR RAMP
+tags=ARTIFACTS CHANGED MYR NEW RAMP
 
 [Goldvein Pick]
 cost=1
@@ -9029,6 +9037,14 @@ rarity=Rare
 color=MUB
 tags=ADDED NEW
 
+[Hovermyr]
+cost=1
+type=Artifact Creature - Myr
+pt=1/2
+text=Flying, vigilance
+rarity=Uncommon
+tags=ADDED MYR NEW
+
 [Howl of the Horde]
 cost=2R
 type=Flash Sorcery
@@ -9583,10 +9599,10 @@ tags=RAMP
 cost=2
 type=Artifact Creature - Myr
 pt=1/1
-text=Metalcraft — This costs 1 less if you control three or more artifacts.\nMyr you control have “T: Add R.”
+text=Metalcraft — This costs 1 less if you control three or more artifacts.\nT: Add R.\nAs long as this is tapped, Myr you control have “T: Add R.\\”
 rarity=Uncommon
 color=C
-tags=ARTIFACTS MYR RAMP
+tags=ARTIFACTS CHANGED MYR NEW RAMP
 
 [Ironclad Augment]
 cost=1
@@ -10745,10 +10761,10 @@ tags=CHANGED NEW REANIMATE
 cost=2
 type=Artifact Creature - Myr
 pt=1/1
-text=Metalcraft — This costs 1 less if you control three or more artifacts.\nMyr you control have “T: Add B.”
+text=Metalcraft — This costs 1 less if you control three or more artifacts.\nT: Add B.\nAs long as this is tapped, Myr you control have “T: Add B.”
 rarity=Uncommon
 color=C
-tags=ARTIFACTS MYR RAMP
+tags=ARTIFACTS CHANGED MYR NEW RAMP
 
 [League Electro-Reactor]
 type=Land
@@ -13233,6 +13249,14 @@ rarity=Uncommon
 color=C
 tags=ARTIFACTS MYR
 
+[Myr Landshaper]
+cost=2
+type=Artifact Creature - Myr
+pt=1/1
+text=T: Target land becomes an artifact in addition to its other types this turn.
+rarity=Uncommon
+tags=ADDED MYR NEW
+
 [Myr Propagator]
 cost=1
 type=Artifact Creature - Myr
@@ -13246,7 +13270,7 @@ tags=ARTIFACTS MYR
 cost=1
 type=Artifact Creature - Myr
 pt=1/1
-text=At your end step, sacrifice a non-Treasure artifact. Then you get E (an energy counter) and create a Treasure token.
+text=At your end step, sacrifice a non-Treasure artifact. If you do, you get EE (two energy counters) and create a Treasure token.
 rarity=Rare
 color=C
 tags=ARTIFACTS CHANGED ENERGY MYR NEW RAMP SACOUTLET
@@ -13267,7 +13291,7 @@ pt=1/1
 text=Sacrifice this: Put a +1/+1 counter on target creature.
 rarity=Common
 color=C
-tags=ARTIFACTS MYR PLUSCOUNTER
+tags=ARTIFACTS CHANGED MYR NEW
 
 [Myr Servitor]
 cost=1
@@ -13296,11 +13320,19 @@ rarity=Common
 color=C
 tags=ARTIFACTS MYR
 
+[Myr Welder]
+cost=3
+type=Artifact Creature - Myr
+pt=1/4
+text=T: Exile target artifact card from a graveyard. As long as it remains exiled, this gains all of that card’s abilities.
+rarity=Uncommon
+tags=ADDED MYR NEW REANIMATE
+
 [Myr Winnower]
 cost=2
 type=Artifact Creature - Myr
 pt=1/1
-text=T: Put a +1/+1 counter on this. Can’t be activated at flash speed.\nWhenever this becomes tapped, you may sacrifice an artifact. If you do, put a +1/+1 counter on this.
+text=T: Put a +1/+1 counter on this. Activate only during your turn.\nWhenever this becomes tapped, you may sacrifice an artifact. If you do, put a +1/+1 counter on this.
 rarity=Rare
 color=C
 tags=ARTIFACTS CHANGED MYR NEW PLUSCOUNTER SACOUTLET
@@ -17999,7 +18031,7 @@ color=W
 cost=2
 type=Flash Artifact Creature - Myr
 pt=2/2
-text=You may cast artifact spells at flash speed.\nWhenever you cast an artifact spell, you get E (an energy counter).
+text=You may cast artifact spells at flash speed.\nWhenever you cast an artifact spell, you get E (an energy counter).\nPay EE: Return target Myr you control to its owner’s hand.
 rarity=Uncommon
 color=C
 tags=ARTIFACTS CHANGED ENERGY MYR NEW
@@ -18265,10 +18297,10 @@ tags=ADDED NEW
 cost=2
 type=Artifact Creature - Myr
 pt=1/1
-text=Metalcraft — This costs 1 less if you control three or more artifacts.\nMyr you control have “T: Add U.”
+text=Metalcraft — This costs 1 less if you control three or more artifacts.\nT: Add U.\nAs long as this is tapped, Myr you control have “T: Add U.”
 rarity=Uncommon
 color=C
-tags=ARTIFACTS MYR RAMP
+tags=ARTIFACTS CHANGED MYR NEW RAMP
 
 [Silver Plume Griffon]
 cost=1WU
@@ -20886,10 +20918,10 @@ tags=UTILITY
 [The Birth of Meletis]
 cost=1W
 type=Enchantment - Saga
-text=(As this enters and after your draw step, add a lore counter. Sacrifice after III.)\n---\nSearch your library for a Plains card, reveal it, and put it into your hand.\n---\nCreate a 0/4 colorless Wall artifact creature token with defender.\n---\nGain 2 life.
+text=(As this enters and after your draw step, add a lore counter. Sacrifice after III.)\nI - Search your library for a Plains card, reveal it, and put it into your hand.\nII - Create a 0/4 colorless Wall artifact creature token with defender.\nIII - Gain 2 life.
 rarity=Uncommon
 color=W
-tags=ARTIFACTS
+tags=ARTIFACTS CHANGED NEW
 
 [The Creation of Avacyn]
 cost=1BB
@@ -21830,7 +21862,7 @@ tags=CHANGED NEW WIPE
 cost=2HH
 type=Artifact Creature - Phyrexian Myr
 pt=3/1
-text=(H can be paid with either 1 or 2 life.)\nXHH: Return target artifact creature card with mana value X from your graveyard to play with a finality counter. Can’t be activated at flash speed.
+text=(H can be paid with either 1 or 2 life.)\nYou may cast artifact creature cards from your graveyard. As an additional cost to cast spells this way, sacrifice two artifacts.
 rarity=Rare
 color=C
 tags=ARTIFACTS CHANGED MYR NEW XCOST

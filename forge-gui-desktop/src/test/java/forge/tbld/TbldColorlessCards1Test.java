@@ -93,17 +93,6 @@ public class TbldColorlessCards1Test extends TbldCardTest {
                 .orElseThrow(() -> new AssertionError(c + " has no mana ability " + text)).getManaPart().getOrigProduced();
     }
 
-    /** Whether the opponent's Searing Touch at the permanent was stopped by ward, with this many lands to spare for ward. */
-    private boolean touchStopped(final Card target, final int spare) {
-        final long before = tappedLands(opp);
-        lands("Mountain", 1 + spare, opp);
-        choices(opp).payUnless = true;
-        put(opp, hand("Searing Touch", opp).getFirstSpellAbility(), targeting(current(target)));
-        resolve();
-        // Paying ward taps the spare lands: only the Mountain for the spell is tapped when it was stopped
-        return tappedLands(opp) - before == 1;
-    }
-
     /** Puts the land into play with one Swamp to return; the Swamp must come back to the hand. */
     private Card bounceLand(final String name) {
         newGame();
@@ -246,14 +235,24 @@ public class TbldColorlessCards1Test extends TbldCardTest {
         final Card alloy = creature("Alloy Myr", me);
         final Card squire = creature("Brass Squire", me);
         final Card feeder = creature("Arbor Elf", me);
+        // the grant to other Myr applies only while Alloy is tapped
+        AssertJUnit.assertTrue("untapped: other Myr lack the ability", current(squire).getManaAbilities().isEmpty());
         mana(alloy, "any color");
+        AssertJUnit.assertEquals("its own ability", 1, me.getManaPool().totalMana());
+        AssertJUnit.assertEquals("tapped: other Myr gain it", 1, current(squire).getManaAbilities().size());
         mana(squire, "any color");
         AssertJUnit.assertEquals("each Myr adds one mana", 2, me.getManaPool().totalMana());
-        AssertJUnit.assertTrue("a non-Myr has none", current(feeder).getManaAbilities().isEmpty());
+        AssertJUnit.assertTrue("a non-Myr never has it", current(feeder).getManaAbilities().isEmpty());
         AssertJUnit.assertEquals("any color", "Any", produced(current(squire), "any color"));
-        // Ward 2
-        AssertJUnit.assertTrue("one spare land: countered", touchStopped(alloy, 1));
-        AssertJUnit.assertFalse("two spare lands: it resolves", touchStopped(alloy, 2));
+        // Metalcraft
+        newGame();
+        swamps(2);
+        creature("Ornithopter", me);
+        creature("Ornithopter", me);
+        final Card a2 = hand("Alloy Myr", me);
+        AssertJUnit.assertFalse("two artifacts: costs 3", canPay(a2.getFirstSpellAbility()));
+        creature("Ornithopter", me);
+        AssertJUnit.assertTrue("three artifacts: costs 2", canPay(a2.getFirstSpellAbility()));
     }
 
     @Test
@@ -741,7 +740,10 @@ public class TbldColorlessCards1Test extends TbldCardTest {
         newGame();
         final Card copper = creature("Copper Myr", me);
         final Card squire = creature("Brass Squire", me);
+        // other Myr get the ability only while Copper is tapped
+        AssertJUnit.assertTrue("untapped: other Myr lack it", current(squire).getManaAbilities().isEmpty());
         mana(copper, "Add {G}");
+        AssertJUnit.assertEquals("tapped: other Myr gain it", 1, current(squire).getManaAbilities().size());
         mana(squire, "Add {G}");
         AssertJUnit.assertEquals("each Myr adds G", 2, pool(me, (byte) ManaAtom.GREEN));
         AssertJUnit.assertEquals(2, me.getManaPool().totalMana());

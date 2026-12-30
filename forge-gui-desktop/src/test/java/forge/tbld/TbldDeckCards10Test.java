@@ -695,7 +695,7 @@ public class TbldDeckCards10Test extends TbldCardTest {
         playUntil(me, PhaseType.END_OF_TURN);
         AssertJUnit.assertTrue("sacrificed the Ornithopter", in(orn, ZoneType.Graveyard));
         AssertJUnit.assertTrue(in(r, ZoneType.Battlefield));
-        AssertJUnit.assertEquals("an energy counter", 1, me.getCounters(CounterEnumType.ENERGY));
+        AssertJUnit.assertEquals("two energy counters", 2, me.getCounters(CounterEnumType.ENERGY));
         AssertJUnit.assertEquals(1, tokens(me).size());
         AssertJUnit.assertEquals("Treasure Token", tokens(me).get(0).getName());
 
@@ -706,7 +706,7 @@ public class TbldDeckCards10Test extends TbldCardTest {
         playUntil(me, PhaseType.END_OF_TURN);
         AssertJUnit.assertTrue("sacrificed itself", in(r2, ZoneType.Graveyard));
         AssertJUnit.assertTrue("the Treasure stays", in(tr, ZoneType.Battlefield));
-        AssertJUnit.assertEquals(1, me.getCounters(CounterEnumType.ENERGY));
+        AssertJUnit.assertEquals(2, me.getCounters(CounterEnumType.ENERGY));
         AssertJUnit.assertEquals("a new Treasure", 2, tokens(me).size());
     }
 

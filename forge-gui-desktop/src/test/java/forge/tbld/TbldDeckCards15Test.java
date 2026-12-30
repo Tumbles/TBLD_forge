@@ -410,14 +410,19 @@ public class TbldDeckCards15Test extends TbldCardTest {
         AssertJUnit.assertEquals("declined the sacrifice", 1, p1p1(current(w2)));
         AssertJUnit.assertTrue(in(orn2, ZoneType.Battlefield));
 
-        // can't be activated at flash speed
+        // activate only during your turn (unlike sorcery speed, usable with the stack not empty)
         newGame();
         final Card w3 = creature("Myr Winnower", me);
-        final SpellAbility ab = ability(current(w3), "Put a +1/+1");
+        SpellAbility ab = ability(current(w3), "Put a +1/+1");
         ab.setActivatingPlayer(me);
-        AssertJUnit.assertTrue(ab.canPlay());
+        AssertJUnit.assertTrue("my turn", ab.canPlay());
         oppCasts("Ornithopter");
-        AssertJUnit.assertFalse("not with something on the stack", ab.canPlay());
+        AssertJUnit.assertTrue("still my turn, stack not empty", ab.canPlay());
+        // not on the opponent's turn
+        playUntil(opp, PhaseType.MAIN1);
+        ab = ability(current(w3), "Put a +1/+1");
+        ab.setActivatingPlayer(me);
+        AssertJUnit.assertFalse("not on the opponent's turn", ab.canPlay());
     }
 
     @Test
