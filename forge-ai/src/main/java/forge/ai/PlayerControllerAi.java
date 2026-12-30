@@ -1159,6 +1159,7 @@ public class PlayerControllerAi extends PlayerController {
 
     @Override
     public List<SpellAbility> chooseSpellAbilityToPlay() {
+        final long start = System.nanoTime();
         List<SpellAbility> chosen = brains.chooseSpellAbilityToPlay();
         if (chosen == null || chosen.isEmpty()) {
             SpellAbility last = brains.loopWhenIdle(); // (Brett, 2026-12-17) the loop waits while 21 mana float and something else can be played
@@ -1173,26 +1174,12 @@ public class PlayerControllerAi extends PlayerController {
                 chosen.add(last);
             }
         }
-        // (Brett, 2026-12-16: a pass is not slowed itself; it queues the wait for the next click, a pause in the new phase)
-        final boolean passed = chosen == null || chosen.isEmpty();
-        final boolean wait = !passed || waitAfterPass;
-        final int pause = waitAfterPass ? PAUSE_AFTER_PASS_MILLIS : PAUSE_PLAY_MILLIS;
-        waitAfterPass = passed && player.getGame().getStack().isEmpty(); // only a pass with the stack empty queues it (Brett, 2026-12-16)
-        // (Brett, 2026-12-29) no pause in the AI's own main phase while it qualifies for the Myr Galvanizer combo
-        if (wait && !(player.getGame().getPhaseHandler().isPlayerTurn(player) && MyrComboAi.galvanizerComboTurn(player.getGame()))) {
-            player.getGame().pauseBeforeAiPlay(pause);
-        }
+        pace.waitBefore(chosen, start);
         return chosen;
     }
 
-    /*
-     * At most eight plays per second are shown, and a play after a pass comes a quarter second later (Brett, 2026-12-16), so
-     * people can follow them. The AI itself never waits (Brett, 2026-12-29): the web client spaces the plays out.
-     */
-    private static final int PAUSE_PLAY_MILLIS = 125;
-    private static final int PAUSE_AFTER_PASS_MILLIS = 250;
-    /** The last priority decision was a pass: the next play is shown after the longer pause. */
-    private boolean waitAfterPass;
+    /** How long the AI waits before a play, so that people can follow it. */
+    private final TumbleBotPace pace = new TumbleBotPace(player);
 
     @Override
     public boolean playChosenSpellAbility(SpellAbility sa) {

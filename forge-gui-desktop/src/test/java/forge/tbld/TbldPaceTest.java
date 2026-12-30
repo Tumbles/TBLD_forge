@@ -1,39 +1,64 @@
 package forge.tbld;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import forge.ai.MyrComboAi;
-import forge.ai.PlayerControllerAi;
+import forge.ai.TbldTimedControllerAi;
+import forge.ai.TumbleBotPace;
 import forge.game.card.Card;
 import forge.game.spellability.SpellAbility;
 import org.testng.AssertJUnit;
 import org.testng.annotations.Test;
 
-/** Brett, 2026-12-29: TumbleBot's plays are paced, except in its own main phase while it qualifies for the Myr Galvanizer combo. */
+/** TumbleBot's own rules for its slowdown (Brett, 2026-12-30). */
 public class TbldPaceTest extends TbldCardTest {
 
+    private static SpellAbility ability(final Card c, final boolean mana) {
+        for (final SpellAbility sa : c.getSpellAbilities()) {
+            if (sa.isActivatedAbility() && sa.isManaAbility() == mana) {
+                return sa;
+            }
+        }
+        throw new AssertionError("no such ability on " + c);
+    }
+
     @Test
-    public void playsArePacedExceptInTheGalvanizerCombo() {
+    public void rules() {
         newGame();
-        final List<Integer> pauses = new ArrayList<>();
-        game.onPauseBeforeAiPlay(pauses::add);
-        creature("Myr Galvanizer", me);
+        final Card galvanizer = creature("Myr Galvanizer", me);
+        final Card silver = creature("Silver Myr", me);
         creature("Palladium Myr", me);
-        creature("Silver Myr", me);
-        creature("Myr Propagator", me);
-        me.dangerouslySetController(new PlayerControllerAi(game, me, me.getLobbyPlayer()));
+        final List<SpellAbility> play = List.of(ability(galvanizer, false));
+        final List<SpellAbility> mana = List.of(ability(silver, true));
+        final List<SpellAbility> pass = List.of();
 
-        AssertJUnit.assertFalse(MyrComboAi.galvanizerPairReady(me));
-        me.getController().chooseSpellAbilityToPlay();
-        me.getController().chooseSpellAbilityToPlay(); // a play, or a second pass: both are paced
-        AssertJUnit.assertFalse("one Galvanizer: paced", pauses.isEmpty());
+        AssertJUnit.assertEquals(125, TumbleBotPace.millisBefore(me, play, false));
+        AssertJUnit.assertEquals("after a pass", 250, TumbleBotPace.millisBefore(me, play, true));
+        AssertJUnit.assertEquals("a pass itself", 0, TumbleBotPace.millisBefore(me, pass, false));
+        AssertJUnit.assertEquals("a pass in the next phase", 250, TumbleBotPace.millisBefore(me, pass, true));
+        AssertJUnit.assertEquals("tapping for mana", 0, TumbleBotPace.millisBefore(me, mana, false));
+        AssertJUnit.assertEquals("tapping for mana after a pass", 0, TumbleBotPace.millisBefore(me, mana, true));
 
-        pauses.clear();
-        final Card second = creature("Myr Galvanizer", me);
+        creature("Myr Galvanizer", me);
         AssertJUnit.assertTrue(MyrComboAi.galvanizerPairReady(me));
-        final List<SpellAbility> chosen = me.getController().chooseSpellAbilityToPlay();
-        AssertJUnit.assertTrue("the loop has begun", chosen != null && !chosen.isEmpty());
-        AssertJUnit.assertTrue("two Galvanizers (" + second + "): no pause", pauses.isEmpty());
+        AssertJUnit.assertEquals("the Galvanizer combo", 0, TumbleBotPace.millisBefore(me, play, true));
+    }
+
+    @Test
+    public void theTimerRunsDuringTheWait() {
+        newGame();
+        me.dangerouslySetController(new TbldTimedControllerAi(game, me, me.getLobbyPlayer(), me));
+        TumbleBotPace.waits = true;
+        try {
+            me.getController().chooseSpellAbilityToPlay(); // nothing to do: a pass
+            game.getTbldDecisionClock().drain();
+            final long start = System.nanoTime();
+            me.getController().chooseSpellAbilityToPlay(); // the pass after it waits a quarter second, thinking included
+            final long took = System.nanoTime() - start;
+            AssertJUnit.assertTrue("waited " + took, took >= 245_000_000L);
+            AssertJUnit.assertTrue(game.getTbldDecisionClock().drain().get(me) >= 245_000_000L);
+        } finally {
+            TumbleBotPace.waits = false;
+        }
     }
 }

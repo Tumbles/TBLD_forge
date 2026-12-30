@@ -35,6 +35,7 @@ public class AITest {
     // One-time card DB load must run outside any @Test(timeOut) window, or a timeout interrupt mid-load corrupts the shared StaticData cache.
     @BeforeMethod
     public void initializeModel() {
+        TumbleBotPace.waits = false;
         if (initialized) {
             return;
         }
