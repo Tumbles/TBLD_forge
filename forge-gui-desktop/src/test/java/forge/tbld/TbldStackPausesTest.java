@@ -61,6 +61,19 @@ public class TbldStackPausesTest extends TbldCardTest {
         AssertJUnit.assertEquals("the next turn", 400, pauses.pause(game));
     }
 
+    /** Each player's spells have their own first time, also of the same card. */
+    @Test
+    public void theOtherPlayersSameCardIsNew() {
+        start();
+        onStack(hand("Silver Myr", me));
+        AssertJUnit.assertEquals(400, pauses.pause(game));
+        onStack(hand("Silver Myr", opp));
+        AssertJUnit.assertEquals("the opponent's", 400, pauses.pause(game));
+        AssertJUnit.assertEquals("the opponent's again", 200, pauses.pause(game));
+        game.getStack().resolveStack();
+        AssertJUnit.assertEquals("mine again", 200, pauses.pause(game));
+    }
+
     /** A spell with storm: the first copy, then the rest. */
     @Test
     public void stormCopies() {
