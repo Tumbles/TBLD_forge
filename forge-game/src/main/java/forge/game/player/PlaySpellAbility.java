@@ -456,8 +456,8 @@ public class PlaySpellAbility {
             xColor = "WUBRGX";
         }
         if (mc.getAmountOfX() > 0 && ability.isXOpen()) {
-            // TBLD: X is paid for as the mana goes in. The cost starts with as much X as the player could pay for (within
-            // the open range), and the payment input takes out what they don't pay for when they confirm
+            // TBLD: X is paid for as the mana goes in. The cost starts with more X than the player could pay for (within
+            // the open range), and the payment input takes out what they don't pay for
             final int least = ability.getXOpenMin();
             final int most = Math.max(least, Math.min(ability.getXOpenMax(), controller.maxXToPayFor(ability)));
             ability.settleX(most);

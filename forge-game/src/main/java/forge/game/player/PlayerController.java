@@ -152,7 +152,7 @@ public abstract class PlayerController {
         return false;
     }
 
-    /** TBLD: the most X this player could pay for, as the starting point when X is paid for as the mana goes in. */
+    /** TBLD: the X the cost starts with when X is paid for as the mana goes in: at least as much as this player could pay for. */
     public int maxXToPayFor(final SpellAbility ability) {
         return 0;
     }

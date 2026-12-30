@@ -187,6 +187,11 @@ public abstract class InputPayMana extends InputSyncronizedBase {
         return test.payManaViaConvoke(tapToPayColor(card, test, false)) != null;
     }
 
+    /** TBLD: whether any creature or artifact could now be tapped to pay part of the cost. */
+    protected final boolean mayTapToPay() {
+        return tapsToPay() && player.getCardsIn(ZoneType.Battlefield).anyMatch(this::canTapToPay);
+    }
+
     /** The mana a tapped card pays as: colorless for improvise, else its color (a choice among several only when {@code ask}). */
     private byte tapToPayColor(final Card card, final ManaCostBeingPaid cost, final boolean ask) {
         if (!(tapCreatures && card.isCreature())) {
@@ -732,17 +737,8 @@ public abstract class InputPayMana extends InputSyncronizedBase {
      * graveyard (delve).
      */
     private Predicate<ManaCostShard> payableOtherThanByMana() {
-        boolean canTap = false;
-        if (tapsToPay()) {
-            for (final Card c : player.getCardsIn(ZoneType.Battlefield)) {
-                if (canTapToPay(c)) {
-                    canTap = true;
-                    break;
-                }
-            }
-        }
         final boolean lifeForBlack = player.hasKeyword("PayLifeInsteadOf:B");
-        final boolean tapping = canTap;
+        final boolean tapping = mayTapToPay();
         final boolean delving = mayDelve();
         return shard -> shard.isPhyrexian() || (delving && shard == ManaCostShard.GENERIC) || (lifeForBlack && shard.isColor((byte) ManaAtom.BLACK))
                 || (tapping && !shard.isSnow() && !shard.isColorless()

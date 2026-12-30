@@ -5,7 +5,6 @@ import forge.LobbyPlayer;
 import forge.StaticData;
 import forge.ai.AIOption;
 import forge.ai.AvailableActions;
-import forge.ai.ComputerUtilMana;
 import forge.game.GameState;
 import forge.ai.PlayerControllerAi;
 import forge.game.undo.UndoManager;
@@ -624,25 +623,25 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         return true;
     }
 
-    /**
-     * The most X this player could pay for: the mana they could make, less the rest of the cost, in whole X (a cost with XX
-     * needs two mana for each X). Harness may lower the cost by the power of a creature they could tap.
-     */
+    /** More mana than a player can pay by clicking in one payment, on top of what they have floating. */
+    private static final int X_WITHOUT_LIMIT = 1000;
+
+    /** TBLD: a person pays for as much X as the rules allow, so this is no estimate of their mana. The payment ends when they stop paying. */
     @Override
     public int maxXToPayFor(final SpellAbility sa) {
-        final ManaCost mana = sa.getPayCosts().getTotalMana();
-        int available = ComputerUtilMana.forPerson(() -> ComputerUtilMana.getAvailableManaEstimate(player)) - mana.getCMC();
-        if (sa.isSpell() && sa.getHostCard().hasKeyword(forge.game.keyword.Keyword.HARNESS)) {
-            int power = 0;
-            for (final Card c : CardLists.filter(player.getCardsIn(ZoneType.Battlefield), CardPredicates.CAN_TAP, CardPredicates.CREATURES)) {
-                power = Math.max(power, c.getNetPower());
+        return X_WITHOUT_LIMIT + player.getManaPool().totalMana();
+    }
+
+    /** TBLD: whether the player could still make mana with any of their cards. */
+    public boolean hasPlayableManaAbility() {
+        for (final ZoneType zone : ACTIONABLE_PAYMENT_ZONES) {
+            for (final Card c : player.getCardsIn(zone).threadSafeIterable()) {
+                if (cardHasPlayableManaAbility(c)) {
+                    return true;
+                }
             }
-            available += power;
         }
-        if (sa.isSpell() && tapsToPayWhilePaying() && sa.getHostCard().hasKeyword(forge.game.keyword.Keyword.DELVE)) {
-            available += CardLists.count(player.getCardsIn(ZoneType.Graveyard), c -> !c.equals(sa.getHostCard()));
-        }
-        return Math.max(0, available / Math.max(1, mana.countX()));
+        return false;
     }
 
     /** TBLD: a person's prompt for the objects of an optional effect has a button for choosing none. */

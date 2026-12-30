@@ -163,7 +163,6 @@ public class TbldOpenXTest extends AITest {
         final Card genesis = addCardToZone("Gelatinous Genesis", me, ZoneType.Hand); // X X G
         final SpellAbility cast = genesis.getFirstSpellAbility();
         cast.setActivatingPlayer(me);
-        AssertJUnit.assertEquals("six Forests pay G and two whole X", 2, person.maxXToPayFor(cast));
         // what the engine does as the mana payment starts (PlaySpellAbility.payManaCost)
         cast.setXManaCostPaid(2);
         cast.setXPaidAsTheyPay(0);
@@ -182,5 +181,27 @@ public class TbldOpenXTest extends AITest {
         waitUntil(pay::isPaid, "OK didn't finish the payment");
         AssertJUnit.assertEquals("three mana for XX is X = 1", Integer.valueOf(1), cast.getXManaCostPaid());
         AssertJUnit.assertEquals("the mana short of X = 2 wasn't put back in the pool", 1, me.getManaPool().totalMana());
+    }
+
+    @Test(timeOut = 60000)
+    public void aCostReductionRaisesTheMostX() throws Exception {
+        final Game game = newGame();
+        addCard("Baral Chief of Compliance", me); // instants and sorceries cost {1} less
+        final List<Card> forests = addCards("Forest", 4, me);
+        final Card genesis = addCardToZone("Gelatinous Genesis", me, ZoneType.Hand); // X X G
+        final SpellAbility cast = genesis.getFirstSpellAbility();
+        cast.setActivatingPlayer(me);
+        game.getAction().checkStateEffects(true);
+
+        final Thread t = activate(cast);
+        final InputPayManaOfCostPayment pay = waitForInput(InputPayManaOfCostPayment.class);
+        for (int i = 0; i < 4; i++) {
+            pay.selectCard(forests.get(i), null, null);
+            final int paidSoFar = i + 1;
+            waitUntil(() -> cast.getPayingMana().size() == paidSoFar || !t.isAlive(), "Forest " + paidSoFar + " didn't pay");
+        }
+        t.join(20000);
+        AssertJUnit.assertFalse("with every Forest tapped there is nothing left to confirm", t.isAlive());
+        AssertJUnit.assertEquals("four Forests and {1} less pay {G} and XX for X = 2", 2, game.getStack().peekAbility().getXManaCostPaid().intValue());
     }
 }

@@ -21,7 +21,7 @@ import java.util.List;
 public class InputPayManaOfCostPayment extends InputPayMana {
 
     /**
-     * TBLD (Brett, 2026-11-28): X is paid for as the mana goes in. The cost starts with as much X as the player could pay for
+     * TBLD (Brett, 2026-11-28): X is paid for as the mana goes in. The cost starts with more X than the player could pay for
      * ({@code xMost}); they pay the rest of the cost, then as much more mana as they want for X, and press OK, which takes
      * the mana they didn't pay out of X. X is what they paid. Auto pays only the rest of the cost. With XX (or more X
      * symbols, {@code xPer}) X goes up only for each whole X paid; on confirming, mana paid towards an X not completed goes
@@ -105,15 +105,34 @@ public class InputPayManaOfCostPayment extends InputPayMana {
     protected void onOk() {
         if (xMayBeConfirmed()) {
             if (xSoFar() >= spellAbilityMinX()) {
-                final int x = xSoFar();
-                refundPartialX(xPartial());
-                manaCost.removeUnpaidXMana();
-                saPaidFor.setXManaCostPaid(x);
+                confirmX();
                 onStateChanged();
             }
             return;
         }
         super.onOk();
+    }
+
+    /** X is what has been paid for it. */
+    private void confirmX() {
+        final int x = xSoFar();
+        refundPartialX(xPartial());
+        manaCost.removeUnpaidXMana();
+        saPaidFor.setXManaCostPaid(x);
+    }
+
+    /** With nothing left that could raise X, X is confirmed without a click. */
+    @Override
+    protected void onStateChanged() {
+        if (!autoHolding && xMayBeConfirmed() && manaCost.getUnpaidXMana() > 0 && xPartial() == 0 && xSoFar() >= spellAbilityMinX()
+                && nothingLeftToPayWith()) {
+            confirmX();
+        }
+        super.onStateChanged();
+    }
+
+    private boolean nothingLeftToPayWith() {
+        return player.getManaPool().isEmpty() && !mayDelve() && !mayTapToPay() && !getController().hasPlayableManaAbility();
     }
 
     /** Gives the last {@code n} mana paid (the mana for an X not completed: X is paid last) back to the mana pool. */
