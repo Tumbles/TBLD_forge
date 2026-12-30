@@ -2949,7 +2949,7 @@ function renderPbar(bar, p, mine) {
       const you = p.id === state.me;
       effects.push({ id: "combatphases" + p.id, effect: true, name: "Combat phases", type: "Effect", colors: "", count: left,
         text: (you ? "You have " : p.name + " has ") + left + " combat phase" + (left > 1 ? "s" : "") + " left this turn.",
-        img: "/pics/TBLD%20Total%20War.jpg" });
+        img: "/pics/TBLD%20Total%20War.jpg", artist: "Slawomir Maniak" });
     }
   }
   for (const h of p.holders || []) effects.push(holderEffect(h));
