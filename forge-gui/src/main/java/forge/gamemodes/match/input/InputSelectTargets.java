@@ -151,27 +151,37 @@ public final class InputSelectTargets extends InputSyncronizedBase {
 
         if (divisionValues != null && !divisionValues.isEmpty() && sa.getMinTargets() == 0 && sa.getTargets().size() == 0) {
             // extra logic for Divided with min targets = 0, should only work if num targets are 0 too
-            getController().getGui().updateButtons(getOwner(), true, true, false);
+            buttons(true, true, false);
         } else if (!sa.isMinTargetChosen() || (numTargets != null && targets.size() != numTargets) || (divisionValues != null && !divisionValues.isEmpty())) {
             // If reached Minimum targets, enable OK button
             if (mandatory && tgt.hasCandidates(sa)) {
                 // Player has to click on a target
-                getController().getGui().updateButtons(getOwner(), false, false, false);
+                buttons(false, false, false);
             } else {
-                getController().getGui().updateButtons(getOwner(), false, true, false);
+                buttons(false, true, false);
             }
         } else {
             if (mandatory && tgt.hasCandidates(sa)) {
                 // Player has to click on a target or ok
-                getController().getGui().updateButtons(getOwner(), true, false, true);
+                buttons(true, false, true);
             } else if (separate && targets.isEmpty() && numTargets == null) {
                 // TBLD: an optional target ("up to one"): choosing none is declining (Cancel would abandon the whole spell)
-                getController().getGui().updateButtons(getOwner(), Localizer.getInstance().getMessage("lblDecline"),
-                        Localizer.getInstance().getMessage("lblCancel"), true, true, false);
+                final String other = getController().backOutLabel(sa);
+                getController().getGui().updateButtons(getOwner(),
+                        other.equals(Localizer.getInstance().getMessage("lblCancel"))
+                                ? Localizer.getInstance().getMessage("lblDecline") : "Choose none",
+                        other, true, true, false);
             } else {
-                getController().getGui().updateButtons(getOwner(), true, true, true);
+                buttons(true, true, true);
             }
         }
+    }
+
+    /** TBLD: OK, and the other button worded for what it does here (a disabled one stays "Cancel", which is hidden). */
+    private void buttons(final boolean ok, final boolean cancel, final boolean focusOk) {
+        final Localizer l = Localizer.getInstance();
+        getController().getGui().updateButtons(getOwner(), l.getMessage("lblOK"),
+                cancel ? getController().backOutLabel(sa) : l.getMessage("lblCancel"), ok, cancel, focusOk);
     }
 
     @Override

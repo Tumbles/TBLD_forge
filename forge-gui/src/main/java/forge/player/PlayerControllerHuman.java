@@ -3180,13 +3180,32 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         final TargetChoices oldTarget = sa.getTargets();
         final TargetSelection select = new TargetSelection(this, sa);
         sa.clearTargets();
-        if (select.chooseTargets(oldTarget.size(), sa.isDividedAsYouChoose() ? Lists.newArrayList(oldTarget.getDividedValues()) : null, filter, optional, false)) {
-            return sa.getTargets();
-        } else {
-            sa.setTargets(oldTarget);
-            // Return old target, since we had to reset them above
-            return null;
+        choosingNewTargets = true;
+        try {
+            if (select.chooseTargets(oldTarget.size(), sa.isDividedAsYouChoose() ? Lists.newArrayList(oldTarget.getDividedValues()) : null, filter, optional, false)) {
+                return sa.getTargets();
+            } else {
+                sa.setTargets(oldTarget);
+                // Return old target, since we had to reset them above
+                return null;
+            }
+        } finally {
+            choosingNewTargets = false;
         }
+    }
+
+    /** TBLD: set while new targets are chosen for something that already has some (a copy, a redirect). */
+    private boolean choosingNewTargets;
+
+    /**
+     * TBLD (Brett, 2026-12-29): the label of the button that backs out of choosing targets: "Cancel" only for something the
+     * player is casting or activating.
+     */
+    public String backOutLabel(final SpellAbility sa) {
+        if (choosingNewTargets) {
+            return "Keep targets";
+        }
+        return localizer.getMessage(sa != null && sa.isTrigger() ? "lblDecline" : "lblCancel");
     }
 
     @Override

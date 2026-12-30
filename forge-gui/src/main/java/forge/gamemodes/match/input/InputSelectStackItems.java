@@ -57,7 +57,9 @@ public class InputSelectStackItems extends InputSyncronizedBase {
     protected void showMessage() {
         final String text = message.contains("%d") ? String.format(message, max - selected.size()) : message;
         showMessage(text, sa == null ? (forge.game.card.CardView) null : sa.getView().getHostCard());
-        getController().getGui().updateButtons(getOwner(), selected.size() >= min, allowCancel, true);
+        final forge.util.Localizer l = forge.util.Localizer.getInstance();
+        getController().getGui().updateButtons(getOwner(), l.getMessage("lblOK"),
+                allowCancel ? getController().backOutLabel(sa) : l.getMessage("lblCancel"), selected.size() >= min, allowCancel, true);
     }
 
     @Override

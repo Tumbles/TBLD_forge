@@ -249,7 +249,7 @@ public final class BrowserSeat implements IRemote {
     private final java.util.concurrent.atomic.AtomicLong togglesSeq = new java.util.concurrent.atomic.AtomicLong();
 
     /** The actions that answer this player's open input. The rest (yields, settings) also make sense while the game runs on. */
-    private static final Set<String> INPUT_ACTIONS = Set.of("ok", "cancel", "card", "player", "stack", "mana", "manaPick", "castPick", "abilityPick", "undo");
+    private static final Set<String> INPUT_ACTIONS = Set.of("ok", "cancel", "card", "player", "stack", "mana", "manaPick", "castPick", "abilityPick", "undo", "resetAttack");
 
     /** What the snapshot asked the engine about each card (mana symbols, cast costs), as last computed on the game thread. */
     private final Map<Integer, JsonObject> engineFacts = new ConcurrentHashMap<>();
@@ -2061,6 +2061,12 @@ public final class BrowserSeat implements IRemote {
         switch (m) {
             case "ok" -> controller.selectButtonOk();
             case "cancel" -> controller.selectButtonCancel();
+            case "resetAttack" -> {
+                if (controller instanceof PlayerControllerHuman pch
+                        && pch.getInputQueue().getInput() instanceof forge.gamemodes.match.input.InputAttack ia) {
+                    ia.reset();
+                }
+            }
             case "card" -> {
                 final CardView cv = visibleCards.get(id);
                 if (cv != null) {

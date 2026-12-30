@@ -68,7 +68,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
         final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, min, max, valid, ability);
         inp.setMessage(message);
         inp.setCancelAllowed(true);
-        inp.showAndWaitForCost();
+        inp.showAndWaitForCost(isEffect() && !mandatory);
         if (inp.hasCancelled()) {
             return null;
         }
@@ -136,7 +136,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
                 new InputSelectCardsFromList(controller, 0, list.size(), list, ability, "CMC", total);
         inp.setMessage(Localizer.getInstance().getMessage("lblCollectEvidence", total));
         inp.setCancelAllowed(true);
-        inp.showAndWaitForCost();
+        inp.showAndWaitForCost(isEffect() && !mandatory);
 
         if (inp.hasCancelled() || CardLists.getTotalCMC(inp.getSelected()) < total) {
             return null;
@@ -183,7 +183,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
                 final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, 1, 1, hand, ability);
                 inp.setMessage(Localizer.getInstance().getMessage("lblSelectOneDifferentNameCardToDiscardAlreadyChosen") + discarded);
                 inp.setCancelAllowed(true);
-                inp.showAndWaitForCost();
+                inp.showAndWaitForCost(isEffect() && !mandatory);
                 if (inp.hasCancelled()) {
                     return null;
                 }
@@ -214,7 +214,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
                 final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, 1, 1, hand, ability);
                 inp.setMessage(Localizer.getInstance().getMessage("lblSelectOneSameNameCardToDiscardAlreadyChosen") + discarded);
                 inp.setCancelAllowed(true);
-                inp.showAndWaitForCost();
+                inp.showAndWaitForCost(isEffect() && !mandatory);
                 if (inp.hasCancelled()) {
                     return null;
                 }
@@ -239,7 +239,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
             final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, c, c, hand, ability);
             inp.setMessage(Localizer.getInstance().getMessage("lblSelectNMoreTargetTypeCardToDiscard", "%d", cost.getDescriptiveType()));
             inp.setCancelAllowed(true);
-            inp.showAndWaitForCost();
+            inp.showAndWaitForCost(isEffect() && !mandatory);
             if (inp.hasCancelled() || inp.getSelected().size() != c || !narrowOpenXByCards(new CardCollection(inp.getSelected()), validType)) {
                 return null;
             }
@@ -253,7 +253,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
         final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, c, c, hand, ability);
         inp.setMessage(Localizer.getInstance().getMessage("lblSelectNMoreTargetTypeCardToDiscard", "%d", cost.getDescriptiveType()));
         inp.setCancelAllowed(!mandatory);
-        inp.showAndWaitForCost();
+        inp.showAndWaitForCost(isEffect() && !mandatory);
         if (inp.hasCancelled() || inp.getSelected().size() != c) {
             return null;
         }
@@ -382,7 +382,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
                     new InputSelectCardsFromList(controller, needed, list.size(), list, ability, "CMC", total);
             inp.setMessage(Localizer.getInstance().getMessage("lblSelectToExile", Lang.getNumeral(needed)));
             inp.setCancelAllowed(true);
-            inp.showAndWaitForCost();
+            inp.showAndWaitForCost(isEffect() && !mandatory);
 
             int sum = CardLists.getTotalCMC(inp.getSelected());
             if (inp.hasCancelled() || (sum != total && !totalCMCgreater) || (sum < total && totalCMCgreater)) {
@@ -398,7 +398,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
                     new InputSelectCardsFromList(controller, needed, list.size(), list, ability, "ManaSymbols", total);
             inp.setMessage(Localizer.getInstance().getMessage("lblSelectToExile", Lang.getNumeral(needed)));
             inp.setCancelAllowed(true);
-            inp.showAndWaitForCost();
+            inp.showAndWaitForCost(isEffect() && !mandatory);
 
             int sum = CardLists.getTotalChroma(inp.getSelected(), MagicColor.fromName(totalManaSymbolsColor));
             int right = AbilityUtils.calculateAmount(source, totalManaSymbolsCmp.substring(2) , ability);
@@ -415,7 +415,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
                 Localizer.getInstance().getMessage("lblSelectAnyNumToExile") :
                 Localizer.getInstance().getMessage("lblSelectToExile", Lang.getNumeral(nTypes)));
             inp.setCancelAllowed(true);
-            inp.showAndWaitForCost();
+            inp.showAndWaitForCost(isEffect() && !mandatory);
             if (inp.hasCancelled() ||
                 !Expressions.compare(AbilityUtils.countCardTypesFromList(inp.getSelected(), false), "GE", nTypes)) {
                     return null;
@@ -439,7 +439,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
                 final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, c, c, list, ability);
                 inp.setMessage(Localizer.getInstance().getMessage("lblExileNCardsFromYourZone", "%d", fromZone.getTranslatedName()));
                 inp.setCancelAllowed(!mandatory);
-                inp.showAndWaitForCost();
+                inp.showAndWaitForCost(isEffect() && !mandatory);
                 return inp.hasCancelled() ? null : PaymentDecision.card(inp.getSelected());
             }
 
@@ -596,7 +596,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
 
         inp.setMessage(cost.toString(nNeeded) + " (must share a card type)");
         inp.setCancelAllowed(!mandatory);
-        inp.showAndWaitForCost();
+        inp.showAndWaitForCost(isEffect() && !mandatory);
 
         if (inp.hasCancelled()) {
             return null;
@@ -667,7 +667,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
         final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, c, c, list, ability);
         inp.setMessage(Localizer.getInstance().getMessage("lblSelectACostToExert", cost.getDescriptiveType(), "%d"));
         inp.setCancelAllowed(true);
-        inp.showAndWaitForCost();
+        inp.showAndWaitForCost(isEffect() && !mandatory);
         if (inp.hasCancelled()) {
             return null;
         }
@@ -685,7 +685,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
         final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, 1, 1, list, ability);
         inp.setMessage(Localizer.getInstance().getMessage("lblSelectACostToEnlist", cost.getDescriptiveType(), "%d"));
         inp.setCancelAllowed(true);
-        inp.showAndWaitForCost();
+        inp.showAndWaitForCost(isEffect() && !mandatory);
         if (inp.hasCancelled()) {
             return null;
         }
@@ -712,7 +712,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
             final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, 1, 1, food, ability);
             inp.setMessage(Localizer.getInstance().getMessage("lblSelectATargetToSacrifice", "Food", "%d"));
             inp.setCancelAllowed(!mandatory);
-            inp.showAndWaitForCost();
+            inp.showAndWaitForCost(isEffect() && !mandatory);
             if (inp.hasCancelled()) {
                 return null;
             }
@@ -723,7 +723,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
             final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, 3, 3, exile, ability);
             inp.setMessage(Localizer.getInstance().getMessage("lblSelectToExile", 3));
             inp.setCancelAllowed(!mandatory);
-            inp.showAndWaitForCost();
+            inp.showAndWaitForCost(isEffect() && !mandatory);
             if (inp.hasCancelled()) {
                 return null;
             }
@@ -755,7 +755,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
         final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, c, validCards, ability);
         final String desc = cost.getTypeDescription() == null ? cost.getType() : cost.getTypeDescription();
         inp.setMessage(Localizer.getInstance().getMessage("lblGainNTargetControl", "%d", desc));
-        inp.showAndWaitForCost();
+        inp.showAndWaitForCost(isEffect() && !mandatory);
         if (inp.hasCancelled()) {
             return null;
         }
@@ -891,7 +891,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
             final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, c, c, list, ability);
             inp.setMessage(Localizer.getInstance().getMessage("lblPutNCardsFromYourZone", "%d", cost.from.getTranslatedName()));
             inp.setCancelAllowed(true);
-            inp.showAndWaitForCost();
+            inp.showAndWaitForCost(isEffect() && !mandatory);
             return inp.hasCancelled() ? null : PaymentDecision.card(inp.getSelected());
         }
 
@@ -982,7 +982,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
         final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, 1, 1, typeList, ability);
         inp.setMessage(Localizer.getInstance().getMessage("lblPutNTypeCounterOnTarget", c, cost.getCounter().getName(), cost.getDescriptiveType()));
         inp.setCancelAllowed(!mandatory);
-        inp.showAndWaitForCost();
+        inp.showAndWaitForCost(isEffect() && !mandatory);
 
         if (inp.hasCancelled()) {
             return null;
@@ -1027,7 +1027,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
         final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, c, c, validCards, ability);
         inp.setCancelAllowed(!mandatory);
         inp.setMessage(Localizer.getInstance().getMessage("lblNTypeCardsToHand", "%d", cost.getDescriptiveType()));
-        inp.showAndWaitForCost();
+        inp.showAndWaitForCost(isEffect() && !mandatory);
         if (inp.hasCancelled()) {
             return null;
         }
@@ -1092,7 +1092,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
             inp.setMessage(Localizer.getInstance().getMessage("lblSelectNMoreTypeCardsTpReveal", "%d", cost.getDescriptiveType()));
         }
         inp.setCancelAllowed(!mandatory);
-        inp.showAndWaitForCost();
+        inp.showAndWaitForCost(isEffect() && !mandatory);
         if (inp.hasCancelled()) {
             return null;
         }
@@ -1113,7 +1113,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
         InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, num, num, hand, ability);
         inp.setMessage(Localizer.getInstance().getMessage("lblSelectNMoreTypeCardsTpReveal", "%d", cost.getDescriptiveType()));
         inp.setCancelAllowed(!mandatory);
-        inp.showAndWaitForCost();
+        inp.showAndWaitForCost(isEffect() && !mandatory);
         if (inp.hasCancelled()) {
             return null;
         }
@@ -1146,7 +1146,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
 
         final InputSelectCardToRemoveCounter inp = new InputSelectCardToRemoveCounter(controller, c, cost, cost.counter, list, ability);
         inp.setCancelAllowed(true);
-        inp.showAndWaitForCost();
+        inp.showAndWaitForCost(isEffect() && !mandatory);
         if (inp.hasCancelled()) {
             return null;
         }
@@ -1352,7 +1352,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
         final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, 1, 1, validCards, ability);
         inp.setMessage(Localizer.getInstance().getMessage("lblRemoveCountersFromAInZoneCard", Lang.joinHomogenous(cost.zone, ZoneType::getTranslatedName)));
         inp.setCancelAllowed(true);
-        inp.showAndWaitForCost();
+        inp.showAndWaitForCost(isEffect() && !mandatory);
 
         if (inp.hasCancelled()) {
             return null;
@@ -1456,7 +1456,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
                 final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, 1, 1, list, ability);
                 inp.setMessage(Localizer.getInstance().getMessage("lblSelectATargetToSacrifice", cost.getDescriptiveType(), c));
                 inp.setCancelAllowed(true);
-                inp.showAndWaitForCost();
+                inp.showAndWaitForCost(isEffect() && !mandatory);
                 if (inp.hasCancelled()) {
                     return null;
                 }
@@ -1475,7 +1475,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
         final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, c, c, list, ability);
         inp.setMessage(Localizer.getInstance().getMessage("lblSelectATargetToSacrifice", cost.getDescriptiveType(), "%d"));
         inp.setCancelAllowed(!mandatory);
-        inp.showAndWaitForCost();
+        inp.showAndWaitForCost(isEffect() && !mandatory);
         if (inp.hasCancelled()) {
             return null;
         }
@@ -1550,7 +1550,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
                 final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, 1, 1, typeList, ability);
                 inp.setMessage(Localizer.getInstance().getMessage("lblSelectOneOfCardsToTapAlreadyChosen", tapped));
                 inp.setCancelAllowed(true);
-                inp.showAndWaitForCost();
+                inp.showAndWaitForCost(isEffect() && !mandatory);
                 if (inp.hasCancelled()) {
                     return null;
                 }
@@ -1568,7 +1568,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
             final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, 0, typeList.size(), typeList, ability);
             inp.setMessage(Localizer.getInstance().getMessage("lblSelectACreatureToTap"));
             inp.setCancelAllowed(true);
-            inp.showAndWaitForCost();
+            inp.showAndWaitForCost(isEffect() && !mandatory);
 
             if (inp.hasCancelled() || CardLists.getTotalPower(inp.getSelected(), ability) < i) {
                 return null;
@@ -1586,7 +1586,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
         final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, c, c, typeList, ability);
         inp.setCancelAllowed(!mandatory);
         inp.setMessage(Localizer.getInstance().getMessage("lblSelectATargetToTap", cost.getDescriptiveType(), "%d"));
-        inp.showAndWaitForCost();
+        inp.showAndWaitForCost(isEffect() && !mandatory);
         if (inp.hasCancelled()) {
             return null;
         }
@@ -1603,7 +1603,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
         final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, c, c, typeList, ability);
         inp.setCancelAllowed(true);
         inp.setMessage(Localizer.getInstance().getMessage("lblSelectATargetToUntap", cost.getDescriptiveType(), "%d"));
-        inp.showAndWaitForCost();
+        inp.showAndWaitForCost(isEffect() && !mandatory);
         if (inp.hasCancelled() || inp.getSelected().size() != c) {
             return null;
         }
@@ -1626,7 +1626,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
             final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, c, c, cardToUnattach, ability);
             inp.setCancelAllowed(true);
             inp.setMessage(Localizer.getInstance().getMessage("lblUnattachCardConfirm", cost.getDescriptiveType()));
-            inp.showAndWaitForCost();
+            inp.showAndWaitForCost(isEffect() && !mandatory);
             if (inp.hasCancelled() || inp.getSelected().size() != c) {
                 return null;
             }

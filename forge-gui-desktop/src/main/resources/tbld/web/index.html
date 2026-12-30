@@ -1904,20 +1904,28 @@ function renderButtons(l1, l2, en1, en2) {
   // Auto, and the button that confirms X while it is paid for as the mana goes in ("Confirm X = 2"), sit in the player's bar
   const paying = l1 && (l1 === "Auto" || l1.startsWith("Confirm X"));
   if (l1) {
-    const x = el("button", "btn dbtn" + (l1 === "Decline" ? "" : " primary"), l1); x.disabled = !en1; x.onclick = () => press("ok");
+    const x = el("button", "btn dbtn" + (l1 === "Decline" || l1 === "Choose none" ? "" : " primary"), l1); x.disabled = !en1; x.onclick = () => press("ok");
     (paying ? payBox() : b).append(x);
   }
   if (paying) placePayBox();
   document.body.classList.toggle("paying", !!paying);
   // Cancel (or Decline, for a payment for an effect) is beside Auto too, as well as in the decision panel (Brett, 2026-11-29)
-  if (paying && l2) { const x = el("button", "btn dbtn", l2); x.disabled = !en2; x.onclick = () => press("cancel"); payBox().append(x); }
+  if (paying && l2 && !(l2 === "Cancel" && !en2)) { const x = el("button", "btn dbtn", l2); x.disabled = !en2; x.onclick = () => press("cancel"); payBox().append(x); }
   // While an action can be undone, Forge's priority prompt shows Undo in End Turn's place. End Turn
   // stays in its usual place (it turns on Yield all) and Undo comes after it.
   const undo = l2 && /^Undo\b/.test(l2);
   if (undo) { const x = el("button", "btn dbtn", "End Turn"); x.onclick = () => press("yieldAll", 1); b.append(x); }
   // End Turn is the Yield all switch turning on, so switching it off again cancels it (Brett, 2026-12-15)
-  if (l2) { const x = el("button", "btn dbtn", l2); x.disabled = !en2;
+  // A greyed-out Cancel does nothing, so it isn't shown (Brett, 2026-12-29)
+  if (l2 && !(l2 === "Cancel" && !en2)) { const x = el("button", "btn dbtn", l2); x.disabled = !en2;
     x.onclick = () => press("cancel"); b.append(x); }
+  // Declaring attackers: Reset beside Select All
+  if (l2 === "Select All") {
+    const me = state && state.players ? state.players.find(p => p.id === state.me) : null;
+    const x = el("button", "btn dbtn", "Reset");
+    x.disabled = !(me && (me.battlefield || []).some(c => c.attacking !== undefined));
+    x.onclick = () => press("resetAttack"); b.append(x);
+  }
   renderDecision();
 }
 /**
@@ -3680,7 +3688,7 @@ function showDialog() {
     body.append(grid);
     const need = el("div", "need");
     actions.append(need);
-    if (none) addButton(d.decline || (min === 0 ? "Choose none" : "Cancel"), none);
+    if (none) addButton(d.decline || "Choose none", none);
     const confirm = instant ? null : addButton("Confirm", () => done(picked.slice()), true);
     if (confirm) confirm.title = "Space";
     update();

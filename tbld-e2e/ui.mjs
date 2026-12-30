@@ -750,8 +750,8 @@ await page.click('#dialog button:text-is("Don\'t copy")');
 check(!!(await waitFor(() => received.slice(beforeDecline).find(m => m.t === "reply" && m.rid === 80 && m.v === null), "the decline")), "it chooses nothing");
 send({ t: "call", m: "chooseSingleEntityForEffect", rid: 81, a: ["Choose a card", lazavChoice.map(ref), null, true] });
 await settle();
-check(await count("#dialog .p-from") === 0 && await count('#dialog button:text-is("Cancel")') === 1, "a question with no source has no label, and the usual Cancel");
-await page.click('#dialog button:text-is("Cancel")');
+check(await count("#dialog .p-from") === 0 && await count('#dialog button:text-is("Choose none")') === 1, "a question with no source has no label, and Choose none");
+await page.click('#dialog button:text-is("Choose none")');
 await settle();
 
 // the decision panel: the instruction, apart from what the ability says (small and muted, below the buttons); an optional target has Decline

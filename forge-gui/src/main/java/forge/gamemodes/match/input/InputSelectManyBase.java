@@ -20,7 +20,7 @@ public abstract class InputSelectManyBase<T extends GameEntity> extends InputSyn
     protected final int min;
     protected final int max;
     protected boolean allowCancel = false;
-    /** TBLD: names what the Cancel button does for an optional choice ("Don't sacrifice"); null leaves it Cancel. */
+    /** TBLD: names what the Cancel button does for an optional choice ("Don't sacrifice"); null: see {@link #cancelLabel}. */
     protected String declineLabel = null;
     protected SpellAbility sa = null;
     protected CardView card;
@@ -63,11 +63,29 @@ public abstract class InputSelectManyBase<T extends GameEntity> extends InputSyn
     }
 
     private boolean forCost;
+    private boolean forEffectCost;
 
     /** TBLD: {@link #showAndWait} for cards chosen to pay a cost (tapped, sacrificed, discarded...), which looks like paying mana. */
     public final void showAndWaitForCost() {
+        showAndWaitForCost(false);
+    }
+
+    /** TBLD: with {@code forEffect}, the cost is one an effect asks for ("you may sacrifice", "unless you discard"). */
+    public final void showAndWaitForCost(final boolean forEffect) {
         forCost = true;
+        forEffectCost = forEffect;
         showAndWait();
+    }
+
+    /**
+     * TBLD (Brett, 2026-12-29): "Cancel" only backs out of paying a cost. Declining an effect's cost is "Decline", and
+     * the button of an optional choice says "Choose none". A disabled button keeps "Cancel", which the client hides.
+     */
+    private String cancelLabel() {
+        if (!allowCancel || (forCost && !forEffectCost)) {
+            return Localizer.getInstance().getMessage("lblCancel");
+        }
+        return forCost ? Localizer.getInstance().getMessage("lblDecline") : "Choose none";
     }
 
     @Override
@@ -122,7 +140,8 @@ public abstract class InputSelectManyBase<T extends GameEntity> extends InputSyn
      */
     protected final void updateSelectionButtons() {
         if (declineLabel == null) {
-            getController().getGui().updateButtons(getOwner(), hasEnoughTargets(), allowCancel, true);
+            getController().getGui().updateButtons(getOwner(), Localizer.getInstance().getMessage("lblOK"), cancelLabel(),
+                    hasEnoughTargets(), allowCancel, true);
             return;
         }
         getController().getGui().updateButtons(getOwner(), Localizer.getInstance().getMessage("lblOK"), declineLabel,
@@ -165,7 +184,7 @@ public abstract class InputSelectManyBase<T extends GameEntity> extends InputSyn
         this.allowCancel = allow;
     }
 
-    /** TBLD: the label of the button that chooses nothing, for an optional choice (null: "Cancel"). */
+    /** TBLD: the label of the button that chooses nothing, for an optional choice (null: "Choose none"). */
     public final void setDeclineLabel(String label) {
         this.declineLabel = label;
     }

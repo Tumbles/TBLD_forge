@@ -88,15 +88,10 @@ public class InputAttack extends InputSyncronizedBase {
         updateMessage();
     }
 
-    //determine whether currently attackers can be called back (undeclared)
-    private boolean canCallBackAttackers() {
-        return !CardLists.filterControlledBy(combat.getAttackers(), playerAttacks).isEmpty();
-    }
-
     private void updatePrompt() {
         Localizer localizer = Localizer.getInstance();
-        String alphaLabel = canCallBackAttackers() ? localizer.getMessage("lblCallBack") : localizer.getMessage("lblAlphaStrike");
-        getController().getGui().updateButtons(getOwner(), localizer.getMessage("lblOK"), alphaLabel, true, true, true);
+        // TBLD (Brett, 2026-12-29): "Select All" here; the web client adds "Reset" beside it (see reset())
+        getController().getGui().updateButtons(getOwner(), localizer.getMessage("lblOK"), "Select All", true, true, true);
     }
 
     private void disablePrompt() {
@@ -149,14 +144,16 @@ public class InputAttack extends InputSyncronizedBase {
 
     @Override
     protected final void onCancel() {
-        //either alpha strike or undeclare all attackers based on whether any attackers have been declared
-        if (canCallBackAttackers()) {
-            //undeclare all attackers
-            for (Card c : CardLists.filterControlledBy(combat.getAttackers(), playerAttacks)) {
-                undeclareAttacker(c);
-            }
-        } else {
-            alphaStrike();
+        alphaStrike();
+    }
+
+    /** TBLD: the "Reset" button takes back every attacker this player has declared. */
+    public void reset() {
+        if (isFinished()) {
+            return;
+        }
+        for (final Card c : CardLists.filterControlledBy(combat.getAttackers(), playerAttacks)) {
+            undeclareAttacker(c);
         }
         updateMessage();
     }
