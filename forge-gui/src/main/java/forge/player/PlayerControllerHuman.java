@@ -5,6 +5,7 @@ import forge.LobbyPlayer;
 import forge.StaticData;
 import forge.ai.AIOption;
 import forge.ai.AvailableActions;
+import forge.ai.MyrComboAi;
 import forge.ai.ComputerUtilMana;
 import forge.game.GameState;
 import forge.ai.PlayerControllerAi;
@@ -2235,7 +2236,8 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
                 // pause slightly longer for spells and abilities on the stack resolving
                 delay = FControlGamePlayback.resolveDelay;
             }
-            if (delay > 0) {
+            // TBLD (Brett, 2026-12-29): no pause while an AI is comboing off with a pair of Myr Galvanizers
+            if (delay > 0 && !MyrComboAi.galvanizerComboTurn(getGame())) {
                 try {
                     Thread.sleep(delay);
                 } catch (final InterruptedException e) {

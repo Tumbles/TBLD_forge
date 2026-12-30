@@ -1179,8 +1179,7 @@ public class PlayerControllerAi extends PlayerController {
         final int pause = waitAfterPass ? PAUSE_AFTER_PASS_MILLIS : PAUSE_PLAY_MILLIS;
         waitAfterPass = passed && player.getGame().getStack().isEmpty(); // only a pass with the stack empty queues it (Brett, 2026-12-16)
         // (Brett, 2026-12-29) no pause in the AI's own main phase while it qualifies for the Myr Galvanizer combo
-        if (wait && !(player.getGame().getPhaseHandler().isPlayerTurn(player) && player.getGame().getPhaseHandler().getPhase().isMain()
-                && MyrComboAi.galvanizerPairReady(player))) {
+        if (wait && !(player.getGame().getPhaseHandler().isPlayerTurn(player) && MyrComboAi.galvanizerComboTurn(player.getGame()))) {
             player.getGame().pauseBeforeAiPlay(pause);
         }
         return chosen;
