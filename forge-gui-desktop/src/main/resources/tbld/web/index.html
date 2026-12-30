@@ -3931,6 +3931,8 @@ function showDialog() {
    * that are only revealed (not choosable) are shown dimmed among them.
    */
   function picker(title, options, min, max, preset, reveal, done, none, instant) {
+    // Choosing an ability to use without paying its cost (Spirited): the cost does not matter to the choice, so only the effect is listed (Brett, 2026-12-30)
+    if (/without paying its cost/.test(title) && options.every(o => typeof o === "string" && o.includes(":"))) options = options.map(o => o.slice(o.indexOf(":") + 1).trim());
     box.dataset.min = min; box.dataset.max = max;
     // Confirm and the decline button sit above the cards, so a long list of cards never pushes them out of reach (Brett, 2026-12-12)
     head.after(actions);
