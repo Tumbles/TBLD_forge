@@ -723,10 +723,17 @@ async function stage(args = []) {
   const toRead = fs.readdirSync(C.inbox).filter((f) => IMG.test(f) && !exists(path.join(C.inbox, f + ".json")) && !BASIC.test(f.replace(/^TBLD /i, "").replace(IMG, ""))).sort();
   if (toRead.length && !backend()) console.log("NEEDS KEY: " + toRead.length + " picture(s) need reading, and Claude Code is not signed in (and no Anthropic API key is saved).");
   else for (const f of toRead) {
+    const w = loadWaiting(); delete w.pictures; saveWaiting(w);
     const img = path.join(C.inbox, f);
     try { fs.writeFileSync(img + ".json", JSON.stringify(await transcribe(img), null, 1)); say.push(`${f}: read by Claude`); }
-    catch (e) { say.push(`${f}: could not be read (${e.message}); press Stage the drop again to retry`); if (/key|credit|limit|signed in/.test(e.message)) break; }
+    catch (e) {
+      const limited = /limit|credit/.test(e.message);
+      say.push(`${f}: could not be read (${e.message}); ${limited ? "Card Patches tries again by itself" : "press Stage the drop again to retry"}`);
+      if (limited) saveWaiting({ ...loadWaiting(), pictures: { why: e.message, since: new Date().toISOString() } });
+      if (/key|credit|limit|signed in/.test(e.message)) break;
+    }
   }
+  if (!fs.readdirSync(C.inbox).some((f) => IMG.test(f))) { const w = loadWaiting(); delete w.pictures; saveWaiting(w); }
   nameHalves(C.inbox);
   const waiting = [], mf = manifest(), entries = [];
   for (const f of fs.readdirSync(C.inbox).filter((f) => IMG.test(f)).sort()) {
@@ -873,6 +880,73 @@ function discard(patch, id) {
   if (it.source === "corrections") (patch.dropCorrections ??= []).push(it.oldName); // its line leaves corrections.txt at launch
 }
 
+/** What the usage limit (or a cut-off) left to be done: {scripts: {cards: [{name, item, tries}], bank, why, since}, pictures: {why, since}}. */
+const waitingFile = () => path.join(cfg().pending, "waiting.json");
+function loadWaiting() { try { return JSON.parse(read(waitingFile())); } catch { return {}; } }
+function saveWaiting(w) {
+  if (!w.scripts?.cards.length) delete w.scripts;
+  if (!Object.keys(w).length) return fs.rmSync(waitingFile(), { force: true });
+  mkdir(cfg().pending);
+  fs.writeFileSync(waitingFile(), JSON.stringify(w, null, 1));
+}
+/** Records a scripting run: `done` names leave the waiting list, `left` items (`Name: what is wrong`) stay on it or join it. */
+function noteWaiting(done, left, why, bank) {
+  const w = loadWaiting(), had = w.scripts?.cards ?? [], name = (i) => i.split(": ")[0];
+  const gone = new Set([...done, ...left.map(name)].map(key));
+  const cards = [...had.filter((c) => !gone.has(key(c.name))), ...left.map((item) => ({ name: name(item), item, tries: had.find((c) => key(c.name) === key(name(item)))?.tries ?? 0 }))];
+  w.scripts = { cards, bank: !!bank, why: why || w.scripts?.why, since: w.scripts?.since ?? new Date().toISOString() };
+  saveWaiting(w);
+}
+const scriptProblems = () => {
+  const chk = run(cfg().java, ["tbld-pool/TbldPool.java", "check"], { cwd: ROOT }), bad = new Set();
+  for (const l of chk.out.split(/\r?\n/)) { const m = /^tbld_(.+?)\.txt: /.exec(l); if (m) bad.add("tbld_" + m[1] + ".txt"); }
+  const v = run(cfg().java, ["tbld-pool/TbldPool.java", "verify", "--list", "placeholder"], { cwd: ROOT });
+  for (const l of v.out.split(/\r?\n/)) { const c = l.split("\t"); if (c[0] === "placeholder-no-script" && c[1]) bad.add(scriptFile(c[1].trim())); }
+  return bad;
+};
+
+/** Finishes the scripts a launch could not write (the review page runs this by itself), then publishes those cards. */
+async function finishScripts() {
+  const w = loadWaiting().scripts;
+  if (!w) return console.log("No card is waiting for a game script.");
+  const names = w.cards.map((c) => c.name);
+  if (w.bank) { // cards meant for the next version are still on the review page, ticked: bank them now
+    return launch(["--bank", "--only", names.join(";")]);
+  }
+  console.log(`Finishing the game scripts of ${names.length} card(s): ${names.join(", ")}`);
+  const C = cfg(), log = path.join(C.pending, "rescript.log");
+  const { rescript } = await import("./rescript.mjs");
+  const r = await rescript(ROOT, w.cards.map((c) => c.item + " (an earlier run was cut off, so the script or its test may be partly done: check both and finish them)"), log, console.log);
+  const left = new Set(r.unfinished.map((i) => key(i.split(": ")[0]))), bad = scriptProblems();
+  const done = names.filter((n) => !left.has(key(n)) && !bad.has(scriptFile(n)));
+  // a card Claude finished its run on but could not script, or that keeps failing for a reason other than the limit, needs a person
+  const stuck = w.cards.filter((c) => (!left.has(key(c.name)) && bad.has(scriptFile(c.name))) || (left.has(key(c.name)) && !r.limit && r.ran && c.tries >= 2)).map((c) => c.name);
+  if (done.length) {
+    const g = (a) => run("git", a, { cwd: ROOT });
+    g(["add", "-A", "forge-gui/res/cardsfolder/tbld", "forge-gui/res/editions", "forge-gui-desktop/src/test/java/forge/tbld", "tbld-pool/verified.txt"]);
+    g(["commit", "-m", `Card scripts finished after waiting: ${done.join(", ").slice(0, 300)}`]);
+    g(["pull", "--rebase", "--autostash"]);
+    const p = g(["push", "origin", "HEAD"]);
+    if (p.code !== 0) die("The scripts are written, but saving them failed, so they are not on the website yet: " + p.out.slice(-300));
+    if (!process.env.TBLD_SKIP_SITE) {
+      exportSiteCards();
+      const { publishSite } = await import("./publish-site.mjs");
+      await publishSite((l) => console.log("  " + l), { allow: done, restart: true });
+    }
+    console.log(`Game scripts finished and live: ${done.join(", ")}.`);
+  }
+  const now = loadWaiting();
+  if (now.scripts) {
+    now.scripts.cards = now.scripts.cards.filter((c) => !done.includes(c.name) && !stuck.includes(c.name));
+    for (const c of now.scripts.cards) if (!r.limit) c.tries = (c.tries ?? 0) + 1;
+    if (r.why) now.scripts.why = r.why;
+    saveWaiting(now);
+  }
+  if (stuck.length) console.log(`These need Claude; they could not be scripted automatically: ${stuck.join(", ")}.`);
+  const still = loadWaiting().scripts?.cards.length ?? 0;
+  if (still) console.log(`NOT COMPLETE: ${still} card(s) still waiting for game scripts (${r.why || "not finished"}). Card Patches tries again by itself.`);
+}
+
 let job = null;
 const lastRunFile = () => path.join(cfg().pending, "last-run.json");
 function saveLastRun() { try { fs.writeFileSync(lastRunFile(), JSON.stringify({ cmd: job.cmd, at: new Date(job.started).toISOString(), seconds: Math.round((job.ended - job.started) / 1000), code: job.code, output: job.out.replace(/\x1b\[[0-9;]*m/g, "").slice(-6000) })); } catch {} }
@@ -889,7 +963,26 @@ function review(args) {
   const port = Number(args[args.indexOf("--port") + 1]) || 8765;
   const url = `http://localhost:${port}/`;
   let idle;
-  const bump = () => { clearTimeout(idle); idle = setTimeout(() => process.exit(0), 4 * 3600e3); };
+  // it stays running while something is waiting for the usage limit to pass
+  const bump = () => { clearTimeout(idle); idle = setTimeout(() => (Object.keys(loadWaiting()).length ? bump() : process.exit(0)), 4 * 3600e3); };
+  const startJob = (cmd) => {
+    const t0 = Date.now(), args = cmd === "bank" ? ["launch", "--bank"] : [cmd];
+    job = { cmd, running: true, out: "", started: t0, last: t0 };
+    const child = spawn(process.execPath, [path.join(HERE, "patch.mjs"), ...args], { cwd: ROOT, windowsHide: true });
+    const add = (d) => { job.out += d; job.last = Date.now(); };
+    child.stdout.on("data", add); child.stderr.on("data", add);
+    child.on("error", (e) => { add("Could not start: " + e.message); job.running = false; });
+    child.on("close", (code) => { job.running = false; job.code = code; job.ended = Date.now(); saveLastRun(); });
+  };
+  /** Takes up what the usage limit left: scripts first, then unread pictures. */
+  const retry = () => {
+    if (job?.running) return false;
+    const w = loadWaiting();
+    if (!w.scripts && !w.pictures) return false;
+    startJob(w.scripts ? "scripts" : "stage");
+    return true;
+  };
+  const every = Number(process.env.TBLD_RETRY_MS) || 30 * 60e3;
   const body = (req) => new Promise((res) => { let s = ""; req.on("data", (d) => (s += d)); req.on("end", () => res(s ? JSON.parse(s) : {})); });
   const send = (res, code, data, type = "application/json") => { res.writeHead(code, { "Content-Type": type, "Cache-Control": "no-store" }); res.end(typeof data === "string" || Buffer.isBuffer(data) ? data : JSON.stringify(data)); };
   const server = http.createServer(async (req, res) => {
@@ -907,7 +1000,7 @@ function review(args) {
       if (req.method === "GET" && u.pathname === "/api/patch") {
         const patch = loadPatch(), db = loadCards(), trace = traces();
         const freq = new Map(); for (const c of db.cards.values()) for (const t of tagList(c.tags)) freq.set(t, (freq.get(t) ?? 0) + 1);
-        return send(res, 200, { lastRun: lastRun(), id: patch.id, items: patch.items.map((i) => enrich(i, db, trace, patch.items)), names: [...db.cards.values()].map((c) => c.name).sort(), tagNames: [...freq].sort((a, b) => b[1] - a[1]).map(([t]) => t) });
+        return send(res, 200, { lastRun: lastRun(), waiting: loadWaiting(), id: patch.id, items: patch.items.map((i) => enrich(i, db, trace, patch.items)), names: [...db.cards.values()].map((c) => c.name).sort(), tagNames: [...freq].sort((a, b) => b[1] - a[1]).map(([t]) => t) });
       }
       if (req.method === "GET" && u.pathname === "/pic") {
         const id = u.searchParams.get("id"), name = u.searchParams.get("old");
@@ -1000,6 +1093,7 @@ function review(args) {
         return send(res, 200, { ok: true });
       }
       if (req.method === "GET" && u.pathname === "/api/job") return send(res, 200, jobView());
+      if (req.method === "POST" && u.pathname === "/api/retry") return retry() ? send(res, 200, jobView()) : send(res, 409, { error: job?.running ? "Busy with " + job.cmd + "; try again when it finishes." : "Nothing is waiting." });
       if (req.method === "GET" && u.pathname === "/api/banked") return send(res, 200, Bank.summary());
       if (req.method === "POST" && u.pathname === "/api/unbank") {
         if (job?.running) return send(res, 409, { error: "Busy with " + job.cmd + "; try again when it finishes." });
@@ -1013,20 +1107,14 @@ function review(args) {
         // pressing Launch while the page's automatic stage is still running waits for it instead of being refused
         for (let w = 0; job?.running && w < 600; w++) await new Promise((r) => setTimeout(r, 500));
         if (job?.running) return send(res, 409, { error: "Still busy with " + job.cmd + "; try again in a minute." });
-        const t0 = Date.now();
-        job = { cmd, running: true, out: "", started: t0, last: t0 };
-        const child = spawn(process.execPath, [path.join(HERE, "patch.mjs"), ...(cmd === "bank" ? ["launch", "--bank"] : [cmd])], { cwd: ROOT, windowsHide: true });
-        const add = (d) => { job.out += d; job.last = Date.now(); };
-        child.stdout.on("data", add); child.stderr.on("data", add);
-        child.on("error", (e) => { add("Could not start: " + e.message); job.running = false; });
-        child.on("close", (code) => { job.running = false; job.code = code; job.ended = Date.now(); saveLastRun(); });
+        startJob(cmd);
         return send(res, 200, jobView());
       }
       send(res, 404, "not found", "text/plain");
     } catch (e) { send(res, 500, { error: e.message }); }
   });
   server.on("error", (e) => { if (e.code === "EADDRINUSE") { console.log(`The review page is already running: ${url}`); openUrl(url, args); setTimeout(() => process.exit(0), 200); } else die(e.message); });
-  server.listen(port, "127.0.0.1", () => { console.log(`Review page: ${url} (Ctrl+C to stop; it stops itself after 4 idle hours)`); bump(); openUrl(url, args); });
+  server.listen(port, "127.0.0.1", () => { setInterval(retry, every); setTimeout(retry, Math.min(every, 20e3)); console.log(`Review page: ${url} (Ctrl+C to stop; it stops itself after 4 idle hours)`); bump(); openUrl(url, args); });
 }
 function openUrl(url, args) {
   if (args.includes("--no-open")) return;
@@ -1127,7 +1215,9 @@ async function launch(args, ctx = {}) {
   const C = cfg(), dry = args.includes("--dry-run"), auto = false; // the picture-only shortcut (launch --auto, run by stage) is gone: launching is only ever started by Brett
   if (args.includes("--auto")) die("launch --auto no longer exists: stage never launches anything.");
   const patch = major ? { id: "major", items: ctx.items, dropCorrections: [] } : loadPatch();
-  const todo = major ? patch.items.slice() : patch.items.filter((i) => i.approved && i.kind !== "other" && (!auto || i.auto));
+  const only = args.includes("--only") ? new Set(args[args.indexOf("--only") + 1].split(";").map(key)) : null;
+  const todo = major ? patch.items.slice() : patch.items.filter((i) => i.approved && i.kind !== "other" && (!auto || i.auto) && (!only || only.has(key(i.name))));
+  if (only && !todo.length) { noteWaiting([...only], [], "", true); return console.log("The waiting cards are no longer ticked, so there is nothing to finish."); }
   for (const t of todo.filter((i) => i.kind === "tags" || i.kind === "tokenart")) { const ed = todo.find((e) => e.kind === "edit" && e.oldName === t.name && e.name !== e.oldName); if (ed) t.name = ed.name; } // a tag edit follows its card's rename
   const drop = auto ? [] : patch.dropCorrections ?? [];
   if (!todo.length && !drop.length) { if (auto) return console.log("No picture-only items waiting."); die("Nothing is approved in the pending patch."); }
@@ -1153,7 +1243,8 @@ async function launch(args, ctx = {}) {
   if (bankMode) for (const it of todo) { // a card already banked as new is an edit of it now
     if (it.kind === "new" && cards.has(it.name.toLowerCase())) { it.kind = "edit"; it.oldName = it.name; it.old = it.old ?? pick(poolDb(cards).find(it.name)); }
   }
-  const done = [], failed = [];
+  let done = [];
+  const failed = [];
   for (const it of [...todo].sort((a, b) => ["token", "remove", "edit", "new", "tags", "tokenart"].indexOf(a.kind) - ["token", "remove", "edit", "new", "tags", "tokenart"].indexOf(b.kind))) {
     try { applyToPool(cards, tokens, it); done.push(it); } catch (e) { failed.push([it, e.message]); }
   }
@@ -1297,12 +1388,12 @@ async function launch(args, ctx = {}) {
 
   // scripts: every card whose text changed gets its game script rewritten by Claude, then the pool check must pass
   let needsClaude = [];
-  let scriptLimit = false;
+  let waiting = [], waitingWhy = "";
   if (scriptItems.length && !args.includes("--skip-scripts")) {
     const { rescript } = await import("./rescript.mjs");
     const r = await rescript(ROOT, scriptItems, path.join(dir, "rescript.log"), console.log);
     if (!r.ran) console.log(r.output);
-    if (r.limit) { scriptLimit = true; console.log("Claude Code hit its monthly spend limit, so it could not write the scripts. Raise the limit at claude.ai/settings/usage and launch again; nothing else is wrong."); }
+    waiting = r.unfinished; waitingWhy = r.why;
   }
   if (!args.includes("--skip-import")) {
     const chk = run(C.java, ["tbld-pool/TbldPool.java", "check"], { cwd: ROOT });
@@ -1314,12 +1405,25 @@ async function launch(args, ctx = {}) {
     for (const b of bad) if (!needsClaude.some((n) => scriptName(n) === b)) needsClaude.push(b.replace(/_/g, " "));
     for (const n of unscripted()) if (!needsClaude.includes(n)) needsClaude.push(n); // still no script after the scripting step
   }
-  for (const n of needsClaude) followUps.push(`${n}: its game script still doesn't match the new card (needs Claude)${scriptLimit ? " - Claude Code's monthly spend limit was reached" : ""}`);
+  // cards Claude did not get to are waiting, not failed: Card Patches finishes them by itself
+  const waitingNames = waiting.map((s) => s.split(": ")[0]), isWaiting = (n) => waitingNames.some((w) => key(w) === key(n));
+  needsClaude = needsClaude.filter((n) => !isWaiting(n));
+  if (scriptItems.length && !args.includes("--skip-scripts") && !dry && !major) noteWaiting(scriptItems.map((s) => s.split(": ")[0]).filter((n) => !isWaiting(n)), waiting, waitingWhy, bankMode);
+  const notComplete = waitingNames.length ? `NOT COMPLETE: ${waitingNames.length} card(s) are waiting for game scripts because ${waitingWhy}: ${waitingNames.join(", ")}. Card Patches finishes them by itself; nothing for you to do.` : "";
+  for (const n of needsClaude) followUps.push(`${n}: its game script still doesn't match the new card (needs Claude)`);
+  for (const n of waitingNames) followUps.push(`${n}: waiting for its game script (${waitingWhy})`);
   if (major && needsClaude.length) die(`STOPPED, nothing was sent: these banked cards' game scripts don't pass the check: ${needsClaude.join(", ")}. Tell Claude.`);
 
   // Add to next version: nothing goes to the website or the game. What this run changed in scripts, tests and pictures is kept
   // as a banked change, and the repository is put back as it was.
   if (bankMode) {
+    if (waitingNames.length) {
+      for (const n of waitingNames) { // their half-written scripts are not banked
+        const f = "forge-gui/res/cardsfolder/tbld/" + scriptFile(n);
+        if (run("git", ["checkout", bankBase, "--", f], { cwd: ROOT }).code !== 0) fs.rmSync(path.join(ROOT, f), { force: true });
+      }
+      done = done.filter((i) => !isWaiting(i.name));
+    }
     const b = Bank.load(), notes = [];
     for (const it of done) if (needsClaude.some((n) => key(n) === key(it.name))) it.notReady = true;
     const file = Bank.saveDelta(b, bankBase);
@@ -1350,6 +1454,7 @@ async function launch(args, ctx = {}) {
     console.log(`Saved: ${args.includes("--skip-site") ? "not committed (test run)" : p.code === 0 ? "committed and pushed" : c.code !== 0 && !/nothing to commit/.test(c.out) ? "commit failed: " + c.out.slice(-300) : "push failed: " + p.out.slice(-300)}`);
     console.log(`Waiting for the next major update: ${waiting.total} card change(s).`);
     if (needsClaude.length) console.log(`Cards whose game script still needs Claude (${needsClaude.length}): ${needsClaude.join(", ")}. The major update will stop until they are done.`);
+    if (notComplete) console.log(notComplete);
     return;
   }
 
@@ -1386,7 +1491,8 @@ async function launch(args, ctx = {}) {
     "=== Result ===",
     `Website: ${siteLog}`,
     `Saved: ${gitLog}`,
-    needsClaude.length ? `Cards whose game script still needs Claude (${needsClaude.length}): ${needsClaude.join(", ")}. Until then they show the new text but play the old way. After their scripts are written, run: node tbld-pool/patch/patch.mjs publish --allow "${needsClaude.join(";")}" (the website still marks them unplayable in the deckbuilder until then).` : scriptItems.length ? `Game scripts rewritten for: ${scriptItems.map((s) => s.split(": ")[0]).join(", ")}.` : "No game scripts needed changing.",
+    needsClaude.length ? `Cards whose game script still needs Claude (${needsClaude.length}): ${needsClaude.join(", ")}. Until then they show the new text but play the old way. After their scripts are written, run: node tbld-pool/patch/patch.mjs publish --allow "${needsClaude.join(";")}" (the website still marks them unplayable in the deckbuilder until then).` : scriptItems.length ? `Game scripts rewritten for: ${scriptItems.map((s) => s.split(": ")[0]).filter((n) => !isWaiting(n)).join(", ") || "none yet"}.` : "No game scripts needed changing.",
+    ...(notComplete ? [notComplete] : []),
   ].join("\n");
 
   if (auto) { // the pending patch keeps its number and everything that was not a picture-only item
@@ -1580,6 +1686,7 @@ switch (cmd) {
     break;
   }
   case "launch": await launch(rest); break;
+  case "scripts": await finishScripts(); break;
   case "major": { // Launch Major Update: sends every banked change to the website (--dry-run: everything but writing and sending)
     const b = Bank.load();
     if (!b.entries.length) die("Nothing is banked for the next version.");

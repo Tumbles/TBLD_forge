@@ -51,6 +51,7 @@ export function makeCrops(file) {
 const CROP_NOTE = "The next pictures are enlarged crops of the same card: the title bar with the mana cost, then the type line and rules box. Read every mana, tap, untap and energy symbol from these crops, by the symbol sheet's colours, not from the small full picture.";
 
 function viaCli(file) {
+  if (process.env.TBLD_SIMULATE_LIMIT) throw new Error("the Claude plan's usage limit is reached; try again later");
   const crops = makeCrops(file);
   const out = spawnSync(findClaude(), ["-p", "--model", process.env.TBLD_CLI_MODEL || "sonnet", "--tools", "Read", "--allowedTools", "Read", "--add-dir", path.dirname(file), ...crops.flatMap((c) => ["--add-dir", path.dirname(c)]),
     "--no-session-persistence", "--output-format", "json", "--json-schema", JSON.stringify(SCHEMA), "--append-system-prompt", instructions()],

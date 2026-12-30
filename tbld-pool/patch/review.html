@@ -370,15 +370,32 @@ function itemHtml(it) {
     </div></article>`;
 }
 
+function waitingHtml() {
+  const w = state.waiting ?? {};
+  if (!w.scripts && !w.pictures) return "";
+  const lines = [];
+  if (w.scripts) lines.push(`<b>${w.scripts.cards.length} card(s) waiting for game scripts</b> because ${esc(w.scripts.why || "they are not finished")}: ${esc(w.scripts.cards.map((c) => c.name).join(", "))}.${w.scripts.bank ? " They stay ticked below until then." : " Their new text is live, but they play the old way until then."}`);
+  if (w.pictures) lines.push(`<b>Pictures waiting to be read</b> because ${esc(w.pictures.why)}.`);
+  return `<div style="color:#fbbf24;margin-bottom:6px">${lines.join("<br>")}<br>This finishes by itself (it tries every 30 minutes while this PC is on). <button onclick="retryNow()">Try now</button></div>`;
+}
+async function retryNow() { const j = await post("/api/retry", {}); if (j) showWorking(); }
+// a run the launcher started by itself shows like any other
+async function showWorking() {
+  const out = document.getElementById("out");
+  document.getElementById("outwrap").style.display = "block";
+  let d = await (await fetch("/api/job")).json();
+  while (true) { showJob(d, out); if (!d.running) break; await sleep(2000); d = await (await fetch("/api/job")).json(); }
+  await load();
+}
 function statusBar() {
   const left = state.items.filter((i) => !i.approved), ok = state.items.length - left.length, lr = state.lastRun;
   let h = "";
   if (lr) {
-    const when = new Date(lr.at).toLocaleString(), m = /Website: (.*)/.exec(lr.output || ""), bad = /NOT PUBLISHED|STOPPED|CAN'T APPLY|Stopped/.test(lr.output || "") || lr.code;
-    h += `<div style="color:${bad ? "#fbbf24" : "#86efac"}"><b>Last ${({ launch: "Launch", bank: "Add to next version", major: "Major update" })[lr.cmd] || "Stage"} (${when}):</b> ${esc(m ? "Website: " + m[1] : bad ? "did not finish cleanly, see below" : "finished")}${(lr.cmd === "launch" || lr.cmd === "major") && !bad && !m ? " - nothing was launched" : ""}${bad ? `<pre style="white-space:pre-wrap;font-size:12px;margin:4px 0 0;max-height:160px;overflow:auto">${esc((lr.output || "").trim().slice(-1200))}</pre>` : ""}</div>`;
+    const when = new Date(lr.at).toLocaleString(), m = /Website: (.*)/.exec(lr.output || ""), bad = /NOT COMPLETE|NOT PUBLISHED|STOPPED|CAN'T APPLY|Stopped/.test(lr.output || "") || lr.code;
+    h += `<div style="color:${bad ? "#fbbf24" : "#86efac"}"><b>Last ${({ launch: "Launch", bank: "Add to next version", major: "Major update", scripts: "Script finishing" })[lr.cmd] || "Stage"} (${when}):</b> ${esc(m ? "Website: " + m[1] : bad ? "did not finish cleanly, see below" : "finished")}${(lr.cmd === "launch" || lr.cmd === "major") && !bad && !m ? " - nothing was launched" : ""}${bad ? `<pre style="white-space:pre-wrap;font-size:12px;margin:4px 0 0;max-height:160px;overflow:auto">${esc((lr.output || "").trim().slice(-1200))}</pre>` : ""}</div>`;
   }
   h += `<div class="subtle">${ok} ticked: these go where the switch at the top says (next version, or live as a patch) when you press the button, and leave this page when it finishes. ${left.length} unticked: these stay here until you tick them (or discard them); nothing launches without a tick.</div>`;
-  document.getElementById("status").innerHTML = h;
+  document.getElementById("status").innerHTML = waitingHtml() + h;
 }
 function header() {
   statusBar();
@@ -484,7 +501,7 @@ document.getElementById("launch").onclick = (e) => runAction(mode() === "bank" ?
 document.getElementById("major").onclick = (e) => runAction("major", e.target);
 loadBanked();
 // a launch or stage already running (page reloaded, or started from another window): follow it instead of showing nothing
-fetch("/api/job").then((r) => r.json()).then((d) => { if (d.running) { staged = true; runAction(d.cmd, document.getElementById(d.cmd === "bank" ? "launch" : d.cmd), false, true); } }).catch(() => {});
+fetch("/api/job").then((r) => r.json()).then((d) => { if (d.running && d.cmd === "scripts") showWorking(); else if (d.running) { staged = true; runAction(d.cmd, document.getElementById(d.cmd === "bank" ? "launch" : d.cmd), false, true); } }).catch(() => {});
 </script>
 </body>
 </html>
