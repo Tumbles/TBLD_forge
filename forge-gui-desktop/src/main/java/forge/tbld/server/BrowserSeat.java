@@ -373,6 +373,13 @@ public final class BrowserSeat implements IRemote {
         }
     }
 
+    /** On the game thread, as it begins to wait for this player: the pauses after this decision run their timer. */
+    private void noteDeciding() {
+        if (isDeciding() && getController() instanceof PlayerControllerHuman pch) {
+            pch.getGame().getTbldDecisionClock().personDecides(pch.getPlayer());
+        }
+    }
+
     /** This seat's controller in the engine, or null before the match has started. */
     public IGameController getController() {
         final PlayerView me = player;
@@ -520,6 +527,7 @@ public final class BrowserSeat implements IRemote {
                 throw again;
             }
         }
+        noteDeciding();
         try {
             final JsonElement answer = future.get();
             if (r != null && !retired) {
@@ -1836,6 +1844,7 @@ public final class BrowserSeat implements IRemote {
      * Actions still queued when the input ends were meant for it and are dropped; settings and yields still apply.
      */
     private void runEngineTasksUntil(final java.util.concurrent.CountDownLatch done) throws InterruptedException {
+        noteDeciding();
         // Which of this player's inputs this is: a rebuilt game gives each input the clicks made for it
         final long input = ++inputNumber;
         if (!retired) {

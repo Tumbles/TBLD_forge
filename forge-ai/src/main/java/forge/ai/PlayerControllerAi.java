@@ -1159,6 +1159,7 @@ public class PlayerControllerAi extends PlayerController {
 
     @Override
     public List<SpellAbility> chooseSpellAbilityToPlay() {
+        player.getGame().getTbldStackPauses().noPause(player.getGame(), player);
         final long start = System.nanoTime();
         List<SpellAbility> chosen = brains.chooseSpellAbilityToPlay();
         if (chosen == null || chosen.isEmpty()) {

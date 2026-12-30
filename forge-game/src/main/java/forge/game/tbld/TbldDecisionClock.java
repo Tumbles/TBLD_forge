@@ -15,10 +15,39 @@ public final class TbldDecisionClock {
     private final ArrayDeque<Player> deciding = new ArrayDeque<>();
     private final Map<Player, Long> spent = new HashMap<>();
     private long since;
+    /** Whose timer ran last. */
+    private Player last;
 
     public synchronized void enter(final Player p) {
         charge();
         deciding.push(p);
+        last = p;
+    }
+
+    /** A person is deciding: their timer is the last that ran. */
+    public synchronized void personDecides(final Player p) {
+        if (p != null) {
+            last = p;
+        }
+    }
+
+    /** Pauses the game thread; the timer that ran last runs meanwhile (Brett, 2026-12-30: somebody's timer always runs). */
+    public void pause(final long millis) throws InterruptedException {
+        final boolean charged;
+        synchronized (this) {
+            charged = last != null;
+            if (charged) {
+                charge();
+                deciding.push(last);
+            }
+        }
+        try {
+            Thread.sleep(millis);
+        } finally {
+            if (charged) {
+                exit();
+            }
+        }
     }
 
     public synchronized void exit() {

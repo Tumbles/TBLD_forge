@@ -2234,12 +2234,12 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
                 }
             } else if (!yieldController.getBoolPref(FPref.YIELD_SKIP_RESOLVE_DELAY)) {
                 // pause slightly longer for spells and abilities on the stack resolving
-                delay = FControlGamePlayback.resolveDelay;
+                delay = getGame().getTbldStackPauses().pause(getGame()); // TBLD: longer only the first time in a turn
             }
             // TBLD (Brett, 2026-12-29): no pause while an AI is comboing off with a pair of Myr Galvanizers
             if (delay > 0 && !MyrComboAi.galvanizerComboTurn(getGame())) {
                 try {
-                    Thread.sleep(delay);
+                    getGame().getTbldDecisionClock().pause(delay);
                 } catch (final InterruptedException e) {
                     e.printStackTrace();
                 }
@@ -2247,6 +2247,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
             getGui().awaitNextInput();
             return null;
         }
+        getGame().getTbldStackPauses().noPause(getGame(), player);
         final UndoManager undo = getGame().getUndoManager();
         undo.setMode(undoModeFromPrefs());      // the host's setting decides, for every player in the game
         if (!isMacroActive()) {

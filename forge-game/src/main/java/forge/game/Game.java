@@ -234,6 +234,13 @@ public class Game {
         return tbldDecisionClock;
     }
 
+    private final forge.game.tbld.TbldStackPauses tbldStackPauses = new forge.game.tbld.TbldStackPauses();
+
+    /** How long to pause when a player is passed for automatically with something on the stack. */
+    public forge.game.tbld.TbldStackPauses getTbldStackPauses() {
+        return tbldStackPauses;
+    }
+
     public forge.game.tbld.TbldReplay getTbldReplay() {
         return tbldReplay;
     }
