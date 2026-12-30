@@ -68,7 +68,7 @@
     opacity: .55; background: none; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); cursor: pointer; }
   #notice .end-hide:hover { opacity: 1; color: var(--text); }
   #end-reopen { display: none; position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 1001;
-    background: var(--accent); color: #062420; border-color: var(--accent); box-shadow: 0 6px 24px rgba(0, 0, 0, .6); }
+    box-shadow: 0 6px 24px rgba(0, 0, 0, .6); }
   #end-reopen.shown { display: block; }
   #notice.end .pills { gap: 12px; margin-top: 15px; }
   #notice.end .pills a { min-height: 60px; font-size: 18.75px; padding: 6px 18px; }
@@ -493,8 +493,13 @@
   .btn:hover:not(:disabled) { border-color: var(--text); }
   .btn.primary { background: var(--accent); color: #062420; border-color: var(--accent); }
   .btn.primary:hover:not(:disabled) { filter: brightness(1.1); }
+  /* Only the button the Confirm key would press is solid (confirm-target, set by markConfirmTarget); the other buttons of
+     its kind keep just the cyan border and letters (Brett, 2026-12-29). The screens before a game have no Confirm key. */
+  .btn.primary:not(.confirm-target), .btn.primary:not(.confirm-target):hover:not(:disabled) { background: var(--panel2); color: var(--accent); border-color: var(--accent); }
+  #prematch .btn.primary, #prematch .btn.primary:hover:not(:disabled) { background: var(--accent); color: #062420; }
   /* While declaring attackers or blockers the Ok button is the orange of the creatures that can be declared (Brett, 2026-12-16) */
   body.combat-declare .btn.dbtn.primary { background: var(--pick); border-color: var(--pick); color: #1a1208; }
+  body.combat-declare .btn.dbtn.primary:not(.confirm-target) { background: var(--panel2); color: var(--pick); }
   .btn:disabled { opacity: .4; cursor: default; }
   /* First-run hint on the Confirm key button: the same cyan glow as a castable card, until it has been hovered for a second or clicked */
   .btn.hint { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent), 0 0 14px rgba(63, 210, 192, .6); }
@@ -590,8 +595,8 @@
   #settings .yield-btn { border-radius: 999px; }
   #settings .yield-btn.on { background: transparent; color: var(--accent); border-color: var(--accent); }
   #settings .yield-btn.on:hover { background: rgba(63, 210, 192, .14); border-color: var(--accent); }
-  #settings .yield-btn.on.confirm { background: var(--accent); color: #062420; }
-  #settings .yield-btn.on.confirm:hover { filter: brightness(1.1); background: var(--accent); }
+  #settings .yield-btn.on.confirm-target { background: var(--accent); color: #062420; }
+  #settings .yield-btn.on.confirm-target:hover { filter: brightness(1.1); background: var(--accent); }
   #confirm-key.capturing { border-color: var(--accent); color: var(--text); }
 
   /* Beleren Bold, for the artist credit on a preview (from the Magic Set Editor fonts) */
@@ -622,7 +627,7 @@
   #dialog.collapsed .popup { display: none; }
   #dialog .reopen { display: none; }
   #dialog.collapsed .reopen { display: block; pointer-events: auto; position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
-    background: var(--accent); color: #062420; border-color: var(--accent); box-shadow: 0 6px 24px rgba(0, 0, 0, .6); }
+    box-shadow: 0 6px 24px rgba(0, 0, 0, .6); }
   .popup { position: absolute; inset: 0; margin: auto; width: fit-content; height: fit-content; max-width: min(1180px, 94vw); min-width: 360px;
     max-height: 88vh; overflow: auto; background: #1a1d25; border: 1px solid var(--accent); border-radius: 14px;
     box-shadow: 0 0 0 1px rgba(63, 210, 192, .3), 0 20px 70px rgba(0, 0, 0, .8); padding: 16px 18px; }
@@ -821,7 +826,7 @@
 <div id="dialog"></div>
 <div id="preview"></div>
 <div id="notice"></div>
-<button id="end-reopen" class="btn" type="button">Back to the results</button>
+<button id="end-reopen" class="btn primary" type="button">Back to the results</button>
 <div id="prematch"></div>
 <button id="bug-open" title="Report a bug">Report a bug</button>
 <div id="bug-box">
@@ -1578,7 +1583,7 @@ function showToggles(t, again) {
   if (!pending.has("autoPass")) localStorage.setItem(autoPassKey, t.autoPass);
   if (!pending.has("autoStack")) localStorage.setItem(stackKey, String(!!t.autoStack));
   if (t.stops && !pending.has("stops")) localStorage.setItem(stopsKey, JSON.stringify({ own: [...stops.own], opponent: [...stops.opponent] }));
-  refreshYieldBtn();
+  markConfirmTarget();
   renderDecision();
 }
 document.getElementById("bot-off").onclick = e => { e.currentTarget.blur(); requestBot(false); };
@@ -1594,20 +1599,39 @@ function connectPrefs() {
   return { init: true, autoPass: ["off", "manaOnly", "noActions"].includes(mode) ? mode : "manaOnly",
     autoStack: localStorage.getItem(stackKey) !== "false", stops: { own: expand(saved.own), opponent: expand(saved.opponent) } };
 }
-/** Whether the Confirm key would do something other than switch Yield all off: a popup or decision button it presses. */
-function confirmHasOtherAction() {
-  if (endIsHidden()) return true;   // the key shows the hidden match results again
-  const dlg = document.getElementById("dialog");
-  if (dlg.style.display === "block") {
-    if (dlg.classList.contains("collapsed")) return true;   // the key shows the hidden popup again
-    const p = dlg.querySelector(".popup .btn.primary");
-    return !!(p && !p.disabled);
+/**
+ * What the Confirm key would do now: the button it stands for and the action, or null for nothing. The key press and the
+ * solid look both come from here, so they can't disagree.
+ */
+function confirmTarget() {
+  // While TumbleBot plays for this player, the Confirm key only ever switches it off (Brett, 2026-12-16)
+  if (botIsOn()) return { button: botBtn, press: () => requestBot(false) };
+  const dlg = document.getElementById("dialog"), viewer = document.getElementById("viewer");
+  const asking = dlg.style.display === "block", collapsed = dlg.classList.contains("collapsed");
+  const viewing = viewer.style.display === "block";
+  // A graveyard, exile or library the player opened is closed first (Brett, 2026-12-29), unless an open question covers it
+  if (viewing && viewerView && !viewerView.auto && !logOpen && !(asking && !collapsed))
+    return { button: viewer.querySelector(".p-head .btn"), press: () => closeViewer(true) };
+  if (endIsHidden()) return { button: document.getElementById("end-reopen"), press: () => setEndHidden(false) };
+  if (asking) {
+    // A hidden popup is shown again first, so nothing is confirmed unseen
+    if (collapsed) return { button: dlg.querySelector(".reopen"), press: () => dlg.classList.remove("collapsed") };
+    const primary = dlg.querySelector(".popup .btn.primary");
+    if (primary && !primary.disabled) return { button: primary, press: () => primary.click() };
+  } else {
+    if (viewing) return null;   // the game log, or a prompt's own viewer: the key leaves both alone
+    const ok = document.querySelector("button.dbtn.primary");
+    if (ok && !ok.disabled) return { button: ok, press: () => ok.click() };
   }
-  if (document.getElementById("viewer").style.display === "block") return true;   // it closes a pile the player opened; for a prompt's own viewer it does nothing
-  const ok = document.querySelector("button.dbtn.primary");
-  return !!(ok && !ok.disabled);
+  // The Confirm key has nothing else to do: it switches Yield all off (Brett, 2026-12-15)
+  return yieldIsOn() ? { button: yieldBtn, press: () => requestYieldAll(false) } : null;
 }
-function refreshYieldBtn() { yieldBtn.classList.toggle("confirm", yieldIsOn() && !botIsOn() && !confirmHasOtherAction()); }
+/** Makes the button the Confirm key stands for the only solid one. */
+function markConfirmTarget() {
+  const t = confirmTarget(), button = t && t.button;
+  for (const x of document.querySelectorAll(".confirm-target")) if (x !== button) x.classList.remove("confirm-target");
+  if (button) button.classList.toggle("confirm-target", true);
+}
 // The TumbleBot button (Brett, 2026-12-16): while it is on, TumbleBot's AI plays for this player; each game starts with it off.
 // The Confirm key always switches it off. The first click an account ever makes only explains it.
 botBtn.onclick = () => {
@@ -1619,7 +1643,7 @@ botBtn.onclick = () => {
   }
   requestBot(!botIsOn());
 };
-new MutationObserver(refreshYieldBtn).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "style", "disabled"] });
+new MutationObserver(markConfirmTarget).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "style", "disabled"] });
 
 // ------------------------------------------------------------------ priority stops
 
@@ -1927,26 +1951,8 @@ document.addEventListener("keydown", e => {
   confirmPress();
 });
 function confirmPress() {
-  // While TumbleBot plays for this player, the Confirm key only ever switches it off (Brett, 2026-12-16)
-  if (botIsOn()) { requestBot(false); return; }
-  if (endIsHidden()) { setEndHidden(false); return; }
-  const dlg = document.getElementById("dialog");
-  if (dlg.style.display === "block") {
-    // A hidden popup is shown again first, so nothing is confirmed unseen
-    if (dlg.classList.contains("collapsed")) { dlg.classList.remove("collapsed"); return; }
-    const primary = dlg.querySelector(".popup .btn.primary");
-    if (primary && !primary.disabled) { primary.click(); return; }
-  } else {
-    if (document.getElementById("viewer").style.display === "block") {
-      // The Confirm key closes a graveyard or exile pile the player opened; nothing else open in the viewer is touched
-      if (viewerView && !viewerView.auto && !logOpen) closeViewer(true);
-      return;
-    }
-    const ok = document.querySelector("button.dbtn.primary");
-    if (ok && !ok.disabled) { ok.click(); return; }
-  }
-  // The Confirm key has nothing else to do: it switches Yield all off (Brett, 2026-12-15)
-  if (yieldIsOn()) requestYieldAll(false);
+  const t = confirmTarget();
+  if (t) t.press();
 }
 // A focused button would also be pressed by the space bar when the key comes up
 document.addEventListener("keyup", e => { if ((e.key === " " || keyIsConfirm(e)) && !isTyping(e)) e.preventDefault(); });
@@ -3347,7 +3353,7 @@ function showDialog() {
   const body = el("div", "p-body");
   const actions = el("div", "p-actions");
   pop.append(head, body, actions);
-  const reopen = el("button", "btn reopen", "Back to the question");
+  const reopen = el("button", "btn primary reopen", "Back to the question");
   reopen.onclick = () => box.classList.remove("collapsed");
   box.replaceChildren(pop, reopen);
   box.style.display = "block";
