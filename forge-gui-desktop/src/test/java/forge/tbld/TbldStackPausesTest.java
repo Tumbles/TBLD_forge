@@ -9,7 +9,7 @@ import org.testng.annotations.Test;
 
 /**
  * The pause before a player is passed for with something on the stack (Brett, 2026-12-30): 0.4 seconds once per turn for the
- * same spell or ability, 0.2 after that, on the timer that ran last. The examples are his.
+ * same spell or ability, 0.3 after that, on the timer that ran last. The examples are his.
  */
 public class TbldStackPausesTest extends TbldCardTest {
 
@@ -39,8 +39,8 @@ public class TbldStackPausesTest extends TbldCardTest {
         pauses.noPause(game, opp);
         AssertJUnit.assertEquals("Spell B is new to Player A", 400, pauses.pause(game));
         game.getStack().resolveStack();
-        AssertJUnit.assertEquals("Spell A, Player A", 200, pauses.pause(game));
-        AssertJUnit.assertEquals("Spell A, Player B", 200, pauses.pause(game));
+        AssertJUnit.assertEquals("Spell A, Player A", 300, pauses.pause(game));
+        AssertJUnit.assertEquals("Spell A, Player B", 300, pauses.pause(game));
     }
 
     /** Three of the same card one after another; the next turn it is new again. */
@@ -50,7 +50,7 @@ public class TbldStackPausesTest extends TbldCardTest {
         for (int i = 0; i < 3; i++) {
             onStack(hand("Silver Myr", me));
             pauses.noPause(game, me);
-            AssertJUnit.assertEquals("cast " + i, i == 0 ? 400 : 200, pauses.pause(game));
+            AssertJUnit.assertEquals("cast " + i, i == 0 ? 400 : 300, pauses.pause(game));
             game.getStack().resolveStack();
         }
         onStack(hand("Copper Myr", me));
@@ -69,9 +69,9 @@ public class TbldStackPausesTest extends TbldCardTest {
         AssertJUnit.assertEquals(400, pauses.pause(game));
         onStack(hand("Silver Myr", opp));
         AssertJUnit.assertEquals("the opponent's", 400, pauses.pause(game));
-        AssertJUnit.assertEquals("the opponent's again", 200, pauses.pause(game));
+        AssertJUnit.assertEquals("the opponent's again", 300, pauses.pause(game));
         game.getStack().resolveStack();
-        AssertJUnit.assertEquals("mine again", 200, pauses.pause(game));
+        AssertJUnit.assertEquals("mine again", 300, pauses.pause(game));
     }
 
     /** A spell with storm: the first copy, then the rest. */
@@ -87,7 +87,7 @@ public class TbldStackPausesTest extends TbldCardTest {
         }
         AssertJUnit.assertEquals(4, game.getStack().size());
         for (int i = 0; i < 4; i++) {
-            AssertJUnit.assertEquals("copy " + i, i == 0 ? 400 : 200, pauses.pause(game));
+            AssertJUnit.assertEquals("copy " + i, i == 0 ? 400 : 300, pauses.pause(game));
             game.getStack().resolveStack();
         }
     }

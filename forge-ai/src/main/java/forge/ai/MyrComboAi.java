@@ -412,15 +412,6 @@ public final class MyrComboAi {
     }
 
     /**
-     * Whether an AI whose main phase it is qualifies for the Galvanizer combo: its plays aren't slowed down for people to
-     * follow (Brett, 2026-12-29).
-     */
-    public static boolean galvanizerComboTurn(final Game game) {
-        final PhaseHandler ph = game.getPhaseHandler();
-        return ph.getPhase() != null && ph.getPhase().isMain() && galvanizerPairReady(ph.getPlayerTurn());
-    }
-
-    /**
      * Myr in play at which a Myr Propagator never copies itself again (Brett, 2026-12-16): the opponent's life total
      * plus the creatures they control plus seven (with several opponents, the largest of those numbers).
      */

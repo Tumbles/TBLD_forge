@@ -10,13 +10,13 @@ import forge.game.spellability.SpellAbilityStackInstance;
 
 /**
  * How long the game pauses when a player is passed for automatically with a spell or ability on the stack (Brett, 2026-12-30):
- * the full pause once per turn for the same spell or ability, by its controller, card name and ability text; half of it
- * after that. A player who gets priority without a pause has had the first time too, except its own controller: a player who
+ * the full pause once per turn for the same spell or ability, by its controller, card name and ability text; a
+ * shorter one after that. A player who gets priority without a pause has had the first time too, except its own controller: a player who
  * casts a spell and passes doesn't use up the pause the other player gets.
  */
 public final class TbldStackPauses {
     public static final int FIRST_MILLIS = 400;
-    public static final int LATER_MILLIS = 200;
+    public static final int LATER_MILLIS = 300;
 
     private final Set<String> had = new HashSet<>();
     private int turn = -1;

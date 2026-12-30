@@ -3,7 +3,6 @@ package forge.ai;
 import java.util.List;
 
 import forge.game.Game;
-import forge.game.phase.PhaseHandler;
 import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
 import forge.game.tbld.TbldReplay;
@@ -37,11 +36,6 @@ public final class TumbleBotPace {
      * @param afterPass whether it follows a pass with the stack empty
      */
     public static int millisBefore(final Player ai, final List<SpellAbility> play, final boolean afterPass) {
-        final PhaseHandler ph = ai.getGame().getPhaseHandler();
-        // (Brett, 2026-12-29) in its own main phase while it qualifies for the Myr Galvanizer combo
-        if (ph.isPlayerTurn(ai) && MyrComboAi.galvanizerComboTurn(ai.getGame())) {
-            return 0;
-        }
         // (Brett, 2026-12-30) tapping for mana
         if (tapsForMana(play)) {
             return 0;

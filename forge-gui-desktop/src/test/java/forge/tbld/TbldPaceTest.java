@@ -41,7 +41,7 @@ public class TbldPaceTest extends TbldCardTest {
 
         creature("Myr Galvanizer", me);
         AssertJUnit.assertTrue(MyrComboAi.galvanizerPairReady(me));
-        AssertJUnit.assertEquals("the Galvanizer combo", 0, TumbleBotPace.millisBefore(me, play, true));
+        AssertJUnit.assertEquals("no exception for the Galvanizer combo", 125, TumbleBotPace.millisBefore(me, play, false));
     }
 
     @Test
