@@ -84,7 +84,13 @@ public final class BrowserSeat implements IRemote {
 
     /** Calls that are answered on the server, without asking the browser. */
     private static final java.util.Set<ProtocolMethod> AUTO_ANSWERED = java.util.EnumSet.of(
-            ProtocolMethod.assignGenericAmount, ProtocolMethod.sideboard, ProtocolMethod.manipulateCardList);
+            ProtocolMethod.sideboard, ProtocolMethod.manipulateCardList);
+
+    /**
+     * Whether a person is asked how to divide damage, counters or mana. Off until the client can show the question
+     * (its look is Brett's choice); until then it is divided in order.
+     */
+    private static final boolean ASK_SPLITS = Boolean.getBoolean("tbld.askSplits");
 
     /** Calls that only update state and have no meaning to the browser on their own. */
     private static final java.util.Set<ProtocolMethod> STATE_ONLY = java.util.EnumSet.of(
@@ -94,7 +100,7 @@ public final class BrowserSeat implements IRemote {
     /** Questions about a choice: the browser is told which card and ability ask them ({@code source}) and how to word declining. */
     private static final java.util.Set<ProtocolMethod> CHOICE_DIALOGS = java.util.EnumSet.of(
             ProtocolMethod.getChoices, ProtocolMethod.chooseEntitiesForEffect, ProtocolMethod.chooseSingleEntityForEffect,
-            ProtocolMethod.showOptionDialog, ProtocolMethod.showInputDialog, ProtocolMethod.getInteger);
+            ProtocolMethod.showOptionDialog, ProtocolMethod.showInputDialog, ProtocolMethod.getInteger, ProtocolMethod.assignGenericAmount);
 
     /** Logs prompts, buttons and selections to standard output. Set with -Dtbld.debug=true. */
     private static final boolean DEBUG = Boolean.getBoolean("tbld.debug");
@@ -986,18 +992,8 @@ public final class BrowserSeat implements IRemote {
                 final Map<Object, Integer> targets = (Map<Object, Integer>) a[1];
                 final int amount = (Integer) a[2];
                 final boolean atLeastOne = (Boolean) a[3];
-                final Map<Object, Integer> result = new LinkedHashMap<>();
-                int remaining = amount;
-                for (final Object t : targets.keySet()) {
-                    final int give = atLeastOne ? 1 : 0;
-                    result.put(t, give);
-                    remaining -= give;
-                }
-                if (!result.isEmpty()) {
-                    final Object first = result.keySet().iterator().next();
-                    result.put(first, result.get(first) + remaining);
-                }
-                return result;
+                return ASK_SPLITS && !AmountSplit.onlyOneWay(targets, amount, atLeastOne)
+                        ? null : AmountSplit.inOrder(targets, amount, atLeastOne);
             }
             case sideboard: {
                 final CardPool main = (CardPool) a[1];
@@ -1051,6 +1047,11 @@ public final class BrowserSeat implements IRemote {
             case getAbilityToPlay: {
                 final List<Object> picked = pick(asList(a[1]), v);
                 return picked.isEmpty() ? null : picked.get(0);
+            }
+            case assignGenericAmount: {
+                @SuppressWarnings("unchecked")
+                final Map<Object, Integer> max = (Map<Object, Integer>) a[1];
+                return AmountSplit.decode(max, (Integer) a[2], (Boolean) a[3], v);
             }
             case assignCombatDamage: {
                 @SuppressWarnings("unchecked")
