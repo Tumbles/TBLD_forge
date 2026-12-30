@@ -156,6 +156,20 @@ public class TbldMyrComboAiTest extends TbldCardTest {
                 && "Myr Dabblers".equals(next.get(0).getHostCard().getName()));
     }
 
+    /** Brett, 2026-12-30: abilities that can't be activated (Magus of Silent Stone) count like summoning sickness. */
+    @Test
+    public void magusOfSilentStoneStopsTheLoop() {
+        newGame();
+        MyrPilotAi.forceMyrDecklist(me, true);
+        final Card galvanizer = creature("Myr Galvanizer", me);
+        creature("Myr Galvanizer", me);
+        creature("Palladium Myr", me);
+        AssertJUnit.assertTrue(MyrComboAi.galvanizerPairReady(me));
+        creature("Magus of Silent Stone", opp);
+        AssertJUnit.assertTrue(MyrComboAi.cantAct(galvanizer));
+        AssertJUnit.assertFalse(MyrComboAi.galvanizerPairReady(me));
+    }
+
     /** Brett, 2026-12-22: in the Action Round, with an untapped Dabblers, a non-Myr artifact taps for a colour short of 6 floating. */
     @Test
     public void anArtifactTapsForAColourShortOfSix() {

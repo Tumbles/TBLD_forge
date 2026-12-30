@@ -83,6 +83,34 @@ public final class MyrComboAi {
         return c.getType().hasCreatureType("Myr");
     }
 
+    /**
+     * (Brett, 2026-12-30) A permanent whose abilities can't be activated now: summoning sick, or under something like Arrest
+     * or Magus of Silent Stone. Every rule that cares about summoning sickness cares about this.
+     */
+    public static boolean cantAct(final Card c) {
+        if (c.isSick()) {
+            return true;
+        }
+        final Player owner = c.getController();
+        if (owner == null) {
+            return false;
+        }
+        boolean any = false;
+        for (final SpellAbility sa : com.google.common.collect.Iterables.concat(c.getSpellAbilities(), c.getManaAbilities())) {
+            if (sa.isActivatedAbility() || sa.isManaAbility()) {
+                any = true;
+                if (forge.game.staticability.StaticAbilityCantBeCast.cantBeActivatedAbility(sa, c, owner)) {
+                    return true;
+                }
+            }
+        }
+        if (!any) { // no ability of its own: one it could be given (a mana Myr's) is checked instead
+            final SpellAbility probe = forge.game.ability.AbilityFactory.getAbility("AB$ Mana | Cost$ T | Produced$ C", c);
+            return probe != null && forge.game.staticability.StaticAbilityCantBeCast.cantBeActivatedAbility(probe, c, owner);
+        }
+        return false;
+    }
+
     private static boolean named(final Card c, final String name) {
         return name.equals(c.getName());
     }
@@ -387,7 +415,7 @@ public final class MyrComboAi {
         final CardCollection out = new CardCollection();
         final CardCollection rest = new CardCollection();
         for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
-            if (c.isCreature() && isMyr(c) && !isPairGalvanizer(ai, c) && !c.isSick() && !tapManaAbilities(c).isEmpty()) {
+            if (c.isCreature() && isMyr(c) && !isPairGalvanizer(ai, c) && !cantAct(c) && !tapManaAbilities(c).isEmpty()) {
                 (isManaMyr(c) ? out : rest).add(c);
             }
         }
@@ -408,14 +436,14 @@ public final class MyrComboAi {
     private static int roundMana(final Player ai) {
         boolean granted = false;
         for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
-            if (c.isCreature() && grantsWhileTapped(c) && (c.isTapped() || !c.isSick())) {
+            if (c.isCreature() && grantsWhileTapped(c) && (c.isTapped() || !cantAct(c))) {
                 granted = true;
                 break;
             }
         }
         int mana = 0;
         for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
-            if (!c.isCreature() || !isMyr(c) || isPairGalvanizer(ai, c) || c.isSick()) {
+            if (!c.isCreature() || !isMyr(c) || isPairGalvanizer(ai, c) || cantAct(c)) {
                 continue;
             }
             if (!tapManaAbilities(c).isEmpty()) {
@@ -437,7 +465,7 @@ public final class MyrComboAi {
         }
         final String letters = "WUBRG";
         for (final Card myr : ai.getCardsIn(ZoneType.Battlefield)) {
-            if (!myr.isCreature() || !grantsWhileTapped(myr) || !myr.isSick() || myr.isTapped()) {
+            if (!myr.isCreature() || !grantsWhileTapped(myr) || !cantAct(myr) || myr.isTapped()) {
                 continue;
             }
             boolean short6 = false;
@@ -454,7 +482,7 @@ public final class MyrComboAi {
                 continue;
             }
             for (final Card d : ai.getCardsIn(ZoneType.Battlefield)) {
-                if (named(d, "Myr Dabblers") && d.isCreature() && !d.isSick() && !d.isTapped() && d != myr) {
+                if (named(d, "Myr Dabblers") && d.isCreature() && !cantAct(d) && !d.isTapped() && d != myr) {
                     final SpellAbility sa = ability(d, ApiType.TapOrUntap);
                     if (sa == null) {
                         continue;
@@ -491,7 +519,7 @@ public final class MyrComboAi {
         }
         int galvanizers = 0;
         for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
-            if (named(c, GALVANIZER) && c.isCreature() && !c.isSick() && ability(c, ApiType.UntapAll) != null) {
+            if (named(c, GALVANIZER) && c.isCreature() && !cantAct(c) && ability(c, ApiType.UntapAll) != null) {
                 galvanizers++;
             }
         }
@@ -548,12 +576,12 @@ public final class MyrComboAi {
      * the only Galvanizers the bans on tapping for mana apply to, so a third can tap for mana in the loop.
      */
     public static boolean isPairGalvanizer(final Player ai, final Card c) {
-        if (c == null || !named(c, GALVANIZER) || !c.isInZone(ZoneType.Battlefield) || c.isSick()) {
+        if (c == null || !named(c, GALVANIZER) || !c.isInZone(ZoneType.Battlefield) || cantAct(c)) {
             return false;
         }
         int before = 0;
         for (final Card other : ai.getCardsIn(ZoneType.Battlefield)) {
-            if (named(other, GALVANIZER) && !other.isSick() && other.getId() < c.getId()) {
+            if (named(other, GALVANIZER) && !cantAct(other) && other.getId() < c.getId()) {
                 before++;
             }
         }
@@ -563,7 +591,7 @@ public final class MyrComboAi {
     /** One of the first two Myr Galvanizers is never tapped for mana while the loop is on the table. */
     public static boolean galvanizerKeepsUntapped(final Player ai, final Card source) {
         return isPairGalvanizer(ai, source)
-                && (galvanizerPairReady(ai) || countInPlay(ai, c -> c.isCreature() && isMyr(c) && !c.isSick()) >= 3); // (Brett, 2026-12-17) three Myr without summoning sickness
+                && (galvanizerPairReady(ai) || countInPlay(ai, c -> c.isCreature() && isMyr(c) && !cantAct(c)) >= 3); // (Brett, 2026-12-17) three Myr without summoning sickness
     }
 
     /** Per player: the turn and the ids of the Galvanizers that did their untap before combat in this first main phase. */
@@ -703,7 +731,7 @@ public final class MyrComboAi {
         if (st[1] == 2) {
             if (st[2] < 2 && !atMyrLimit(ai)) {
                 for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
-                    if (named(c, PROPAGATOR) && c.isCreature() && !c.isSick() && !c.isTapped()) {
+                    if (named(c, PROPAGATOR) && c.isCreature() && !cantAct(c) && !c.isTapped()) {
                         final SpellAbility copy = ability(c, ApiType.CopyPermanent);
                         if (copy != null) {
                             copy.setActivatingPlayer(ai);
@@ -739,7 +767,7 @@ public final class MyrComboAi {
      * artifact that is not a Myr taps for mana of that colour, if one can; one tap at a time, the pool looked at again after each.
      */
     private static SpellAbility galvanizerActionArtifactMana(final Player ai, final Predicate<SpellAbility> approve) {
-        if (!any(ai.getCardsIn(ZoneType.Battlefield), c -> named(c, "Myr Dabblers") && c.isCreature() && !c.isSick() && !c.isTapped())) {
+        if (!any(ai.getCardsIn(ZoneType.Battlefield), c -> named(c, "Myr Dabblers") && c.isCreature() && !cantAct(c) && !c.isTapped())) {
             return null;
         }
         final String letters = "WUBRG";
@@ -748,7 +776,7 @@ public final class MyrComboAi {
                 continue;
             }
             for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
-                if (!c.isArtifact() || isMyr(c) || c.isTapped() || c.isSick() && c.isCreature()) {
+                if (!c.isArtifact() || isMyr(c) || c.isTapped() || cantAct(c) && c.isCreature()) {
                     continue;
                 }
                 for (final SpellAbility m : c.getManaAbilities()) {
@@ -793,7 +821,7 @@ public final class MyrComboAi {
             return null;
         }
         for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
-            if (named(c, "Myr Dabblers") && c.isCreature() && !c.isSick() && !c.isTapped()) {
+            if (named(c, "Myr Dabblers") && c.isCreature() && !cantAct(c) && !c.isTapped()) {
                 final SpellAbility sa = ability(c, ApiType.TapOrUntap);
                 if (sa == null) {
                     continue;
@@ -826,11 +854,11 @@ public final class MyrComboAi {
      * them while a Myr Dabblers can activate its abilities (untapped, no summoning sickness).
      */
     private static boolean galvanizerPairColourTargetsMet(final Player ai) {
-        final boolean dabbler = any(ai.getCardsIn(ZoneType.Battlefield), c -> named(c, "Myr Dabblers") && c.isCreature() && !c.isSick() && !c.isTapped());
+        final boolean dabbler = any(ai.getCardsIn(ZoneType.Battlefield), c -> named(c, "Myr Dabblers") && c.isCreature() && !cantAct(c) && !c.isTapped());
         final java.util.Map<String, Byte> colours = java.util.Map.of("Copper Myr", MagicColor.GREEN, "Leaden Myr", MagicColor.BLACK,
                 "Gold Myr", MagicColor.WHITE, "Silver Myr", MagicColor.BLUE, "Iron Myr", MagicColor.RED);
         for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
-            if (!dabbler && c.isSick()) {
+            if (!dabbler && cantAct(c)) {
                 continue;
             }
             if (named(c, "Alloy Myr")) {
@@ -850,7 +878,7 @@ public final class MyrComboAi {
 
     private static SpellAbility dabblerAbility(final Player ai, final ApiType api, final Predicate<SpellAbility> approve) {
         for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
-            if (named(c, "Myr Dabblers") && c.isCreature() && !c.isSick() && !c.isTapped()) {
+            if (named(c, "Myr Dabblers") && c.isCreature() && !cantAct(c) && !c.isTapped()) {
                 final SpellAbility sa = ability(c, api);
                 if (sa != null) {
                     sa.setActivatingPlayer(ai);
@@ -921,7 +949,7 @@ public final class MyrComboAi {
         Card galvanizer = null;
         SpellAbility untap = null;
         for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
-            if (named(c, GALVANIZER) && c.isCreature() && !c.isSick() && !c.isTapped() && !used.contains(c.getId())) {
+            if (named(c, GALVANIZER) && c.isCreature() && !cantAct(c) && !c.isTapped() && !used.contains(c.getId())) {
                 final SpellAbility sa = ability(c, ApiType.UntapAll);
                 if (sa != null) {
                     sa.setActivatingPlayer(ai);
@@ -996,7 +1024,7 @@ public final class MyrComboAi {
             return null;
         }
         for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
-            if (named(c, GALVANIZER) && c.isCreature() && !c.isSick() && !c.isTapped() && !galvanizerPreCombatUsed(ai).contains(c.getId())) {
+            if (named(c, GALVANIZER) && c.isCreature() && !cantAct(c) && !c.isTapped() && !galvanizerPreCombatUsed(ai).contains(c.getId())) {
                 final SpellAbility sa = ability(c, ApiType.UntapAll);
                 if (sa != null) {
                     sa.setActivatingPlayer(ai);
@@ -1035,7 +1063,7 @@ public final class MyrComboAi {
         Card galvanizer = null;
         SpellAbility untap = null;
         for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
-            if (named(c, GALVANIZER) && c.isCreature() && !c.isSick() && !c.isTapped()) {
+            if (named(c, GALVANIZER) && c.isCreature() && !cantAct(c) && !c.isTapped()) {
                 final SpellAbility sa = ability(c, ApiType.UntapAll);
                 if (sa != null) {
                     sa.setActivatingPlayer(ai);
@@ -1100,7 +1128,7 @@ public final class MyrComboAi {
             boolean galvanizer = false;
             boolean manaMyr = false;
             for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
-                if (c.isCreature() && !c.isSick() && !c.isTapped()) {
+                if (c.isCreature() && !cantAct(c) && !c.isTapped()) {
                     galvanizer |= named(c, GALVANIZER) && ability(c, ApiType.UntapAll) != null;
                     manaMyr |= isManaMyr(c);
                 }
@@ -1129,7 +1157,7 @@ public final class MyrComboAi {
             return null; // the untap needs at least two floating mana (Brett, 2026-12-18)
         }
         for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
-            if (named(c, GALVANIZER) && c.isCreature() && !c.isSick() && !c.isTapped()) {
+            if (named(c, GALVANIZER) && c.isCreature() && !cantAct(c) && !c.isTapped()) {
                 final SpellAbility untap = ability(c, ApiType.UntapAll);
                 if (untap != null) {
                     untap.setActivatingPlayer(ai);

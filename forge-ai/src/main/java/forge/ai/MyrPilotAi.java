@@ -1593,7 +1593,7 @@ public final class MyrPilotAi {
             return false;
         }
         for (final Card c : play(ai)) {
-            if (c.isCreature() && MyrComboAi.isMyr(c) && !MyrComboAi.isPairGalvanizer(ai, c) && !c.isSick() && !c.isTapped()
+            if (c.isCreature() && MyrComboAi.isMyr(c) && !MyrComboAi.isPairGalvanizer(ai, c) && !MyrComboAi.cantAct(c) && !c.isTapped()
                     && !c.getManaAbilities().isEmpty()) {
                 return false;
             }
@@ -1921,7 +1921,7 @@ public final class MyrPilotAi {
             return true;
         }
         if (named(c, MyrComboAi.GALVANIZER)
-                && count(play(ai), g -> g.isCreature() && named(g, MyrComboAi.GALVANIZER) && !g.isSick()) != 1) {
+                && count(play(ai), g -> g.isCreature() && named(g, MyrComboAi.GALVANIZER) && !MyrComboAi.cantAct(g)) != 1) {
             return false; // (Brett, 2026-12-16) only while exactly one Galvanizer could use its ability (tapped counts)
         }
         if (c.isLand() && mostManaFromTap(ai, c) < 3) {
