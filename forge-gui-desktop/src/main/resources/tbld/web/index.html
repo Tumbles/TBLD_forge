@@ -4579,7 +4579,7 @@ function refused(msg) {
   const triedKey = "tbld.refreshed." + onlineMatch;
   if (msg.reason === "token" && msg.returnUrl && Date.now() - Number(sessionStorage.getItem(triedKey) || 0) > 60000) {
     sessionStorage.setItem(triedKey, String(Date.now()));
-    location.href = msg.returnUrl.replace(/\/$/, "") + "/play";
+    location.href = msg.returnUrl.replace(/\/$/, "") + (spectating ? "/watch" : "/play");
     return;
   }
   notice(msg.reason === "nowatch" ? "This match can't be watched."
