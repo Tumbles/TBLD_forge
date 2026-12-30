@@ -1179,7 +1179,10 @@ public class GameAction {
                 }
                 if (affectedHere != null) {
                     affectedPerLayer.computeIfAbsent(layer, l -> Sets.newHashSet()).addAll(affectedHere);
-                    for (final Card c : affectedHere) {
+                    // TBLD: an effect that only grants activated abilities gives no card a new static ability to look for. Looking
+                    // anyway rebuilt every Myr's list of abilities once for each coloured Myr
+                    final boolean noNewStatics = toAdd.isEmpty() && onlyGrantsAbility(stAb);
+                    for (final Card c : noNewStatics ? CardCollection.EMPTY : affectedHere) {
                         for (final StaticAbility st2 : c.getStaticAbilities()) {
                             if (!staticAbilities.contains(st2) && st2.checkMode(StaticAbilityMode.Continuous) && st2.zonesCheck()) {
                                 toAdd.add(st2);
@@ -1315,6 +1318,12 @@ public class GameAction {
             return first;
         }
 
+        // TBLD (Brett, 2026-12-29, TumbleBot's Myr combo slowing down as Myr pile up): "Myr you control have {T}: Add {U}" can't
+        // depend on another like it. Trying each pair out took the number of such Myr squared, times the permanents
+        if (layer == StaticAbilityLayer.ABILITIES && staticsForLayer.stream().allMatch(GameAction::onlyGrantsAbility)) {
+            return first;
+        }
+
         DefaultDirectedGraph<StaticAbility, DefaultEdge> dependencyGraph = new DefaultDirectedGraph<>(DefaultEdge.class);
 
         for (StaticAbility stAb : staticsForLayer) {
@@ -1332,9 +1341,10 @@ public class GameAction {
                 compareAffected = true;
             }
             Iterable<Object> effectResults = generateContinuousEffectChanges(layer, stAb);
+            final boolean onlyGrants = layer == StaticAbilityLayer.ABILITIES && onlyGrantsAbility(stAb);
 
             for (StaticAbility otherStAb : staticsForLayer) {
-                if (stAb == otherStAb) {
+                if (stAb == otherStAb || onlyGrants && onlyGrantsAbility(otherStAb)) {
                     continue;
                 }
 
@@ -1413,6 +1423,18 @@ public class GameAction {
         statics.sort(Comparator.comparing(StaticAbility::getTimestamp));
 
         return statics.get(0);
+    }
+
+    private static final Set<String> ONLY_GRANTS_PARAMS = Set.of("Mode", "Affected", "AddAbility", "Description");
+    private static final java.util.regex.Pattern TYPE_YOU_CONTROL = java.util.regex.Pattern.compile("[A-Za-z]+\\.(Other\\+)?YouCtrl");
+
+    /**
+     * Whether this only gives activated abilities to permanents of a type its controller has, without conditions. What it applies
+     * to and whether it exists can't change when another such ability is applied, so the two never depend on each other (CR 613.8a).
+     */
+    private static boolean onlyGrantsAbility(final StaticAbility stAb) {
+        return stAb.hasParam("AddAbility") && stAb.hasParam("Affected") && ONLY_GRANTS_PARAMS.containsAll(stAb.getMapParams().keySet())
+                && TYPE_YOU_CONTROL.matcher(stAb.getParam("Affected")).matches();
     }
 
     private Iterable<Object> generateContinuousEffectChanges(StaticAbilityLayer layer, StaticAbility stAb) {

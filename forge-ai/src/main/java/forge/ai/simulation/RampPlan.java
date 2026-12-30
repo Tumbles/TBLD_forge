@@ -546,10 +546,16 @@ public final class RampPlan {
             return null;
         }
         try {
-            final int mana = ComputerUtilMana.getAvailableManaEstimate(ai);
+            int mana = -1; // counted only once such a card is in hand: with many permanents the count is slow
             for (final Card maker : ai.getCardsIn(ZoneType.Hand)) {
                 final int bonus = maker.isLand() ? 0 : tokenMana(maker);
-                if (bonus <= 0 || maker.getCMC() > mana) {
+                if (bonus <= 0) {
+                    continue;
+                }
+                if (mana < 0) {
+                    mana = ComputerUtilMana.getAvailableManaEstimate(ai);
+                }
+                if (maker.getCMC() > mana) {
                     continue;
                 }
                 // another card that only fits because of the token: more than the lands pay, no more than lands and token

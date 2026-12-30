@@ -3066,7 +3066,9 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
                     continue;
                 }
                 for (final StaticAbility stAb : ca.getStaticAbilities()) {
-                    if (!stAb.checkConditions()) {
+                    // TBLD: the kind of ability first, as checking the conditions of every ability in play is slow
+                    if (!stAb.checkMode(StaticAbilityMode.CantBlockBy) && !stAb.checkMode(StaticAbilityMode.MinMaxBlocker)
+                            || !stAb.checkConditions()) {
                         continue;
                     }
 
@@ -7562,8 +7564,13 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
     public List<SpellAbility> getAllPossibleAbilities(final Player player, final boolean removeUnplayable, final Multimap<SpellAbility, SpellAbility> unhiddenAltCost) {
         CardState oState = getOriginalState(CardStateName.Original);
         final List<SpellAbility> abilities = Lists.newArrayList();
+        // TBLD: looked up once for the card, not for each of its abilities (a Myr can have dozens)
+        final boolean abilitiesHaveAltCosts = StaticAbilityAlternativeCost.anyFor(this) || player.hasKeyword("Piracy");
         Consumer<SpellAbility> consumer = sa -> {
             abilities.add(sa);
+            if (!abilitiesHaveAltCosts && !sa.isSpell() && !sa.isLandAbility()) {
+                return;
+            }
             //add alternative costs as additional spell abilities
             List<SpellAbility> altCost = GameActionUtil.getAlternativeCosts(sa, player, false);
             abilities.addAll(altCost);
@@ -7656,7 +7663,8 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
             sa.setActivatingPlayer(player);
             // fix things like retrace
             // check only if SA can't be cast normally
-            return !sa.canPlay(true) && (removeUnplayable || !sa.isPossible());
+            // TBLD: isPossible first, as an activated ability answers it at once and canPlay looks at every card in play
+            return (removeUnplayable || !sa.isPossible()) && !sa.canPlay(true);
         });
 
         return abilities;

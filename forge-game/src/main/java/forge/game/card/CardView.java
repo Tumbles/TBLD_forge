@@ -1651,6 +1651,11 @@ public class CardView extends GameEntityView {
         }
         void updateKeywords(Card c, CardState state) {
             c.updateKeywordsCache(state);
+            // TBLD (Brett, 2026-12-29, TumbleBot's Myr combo slowing down): a check of what could be cast from another zone runs
+            // the static abilities twice and throws the view's changes away, so the card texts aren't written for it
+            if (getTracker() != null && getTracker().isDiscarding()) {
+                return;
+            }
             set(TrackableProperty.Keywords, state.getCachedKeywords().getView());
             // deeper check for Idris
             set(TrackableProperty.HasAnnihilator, c.hasKeyword(Keyword.ANNIHILATOR, state) || state.getTriggers().anyMatch(t -> t.isKeyword(Keyword.ANNIHILATOR)));

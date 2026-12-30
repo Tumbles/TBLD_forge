@@ -16,6 +16,20 @@ import forge.game.zone.ZoneType;
 
 public class StaticAbilityAlternativeCost {
 
+    /** Whether any static ability that gives alternative costs could apply to abilities of this card. */
+    public static boolean anyFor(final Card source) {
+        final CardCollection list = new CardCollection(source);
+        list.addAll(source.getGame().getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES));
+        for (final Card ca : list) {
+            for (final StaticAbility stAb : ca.getStaticAbilities()) {
+                if (stAb.checkMode(StaticAbilityMode.AlternativeCost)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     public static List<SpellAbility> alternativeCosts(final SpellAbility sa, final Card source, final Player pl) {
         List<SpellAbility> result = Lists.newArrayList();
         // add source first in case it's LKI (alternate host)

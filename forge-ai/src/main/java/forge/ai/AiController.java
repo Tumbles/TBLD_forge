@@ -2429,9 +2429,10 @@ public class AiController {
         }
 
         // TBLD (Brett, 2026-12-16): what a Myr deck plays before anything else (MyrPilotAi)
+        List<SpellAbility> allPlays = null; // listed once per decision: slow with many cards that can be cast from another zone
         if (MyrPilotAi.isAi(player)) {
-            final SpellAbility myrFirst = MyrPilotAi.priorityPlay(player, ComputerUtilAbility.getSpellAbilities(cards, player),
-                    this::loopApproved);
+            allPlays = ComputerUtilAbility.getSpellAbilities(cards, player);
+            final SpellAbility myrFirst = MyrPilotAi.priorityPlay(player, Lists.newArrayList(allPlays), this::loopApproved);
             if (myrFirst != null) {
                 final SpellAbility spendFirst = MyrComboAi.spendAllGuard(player, myrFirst, this::loopApproved);
                 return spendFirst != null ? spendFirst : myrFirst; // (Brett, 2026-12-19) the spend-all guard applies here too
@@ -2449,7 +2450,7 @@ public class AiController {
             // in a scripted timed fashion.
 
             if (!mustRespond) {
-                saList = ComputerUtilAbility.getSpellAbilities(cards, player); // get the SA list early to check for copy SAs
+                saList = allPlays != null ? allPlays : ComputerUtilAbility.getSpellAbilities(cards, player); // get the SA list early to check for copy SAs
                 if (ComputerUtilAbility.getFirstCopySASpell(saList) == null) {
                     // TBLD (Brett, 2026-12-28): a spell or effect of its own that untaps all its lands: the lands are tapped first
                     final SpellAbility landsFirst = MyrPilotAi.tapLandsBeforeUntapAll(player, this::loopApproved);
@@ -2477,7 +2478,7 @@ public class AiController {
         }
 
         if (saList.isEmpty()) {
-            saList = ComputerUtilAbility.getSpellAbilities(cards, player);
+            saList = allPlays != null ? allPlays : ComputerUtilAbility.getSpellAbilities(cards, player);
         }
 
         // TBLD (Brett, 2026-12-16): the Myr Galvanizer loop of a Myr combo deck, see MyrComboAi

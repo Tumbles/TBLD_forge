@@ -70,9 +70,29 @@ public class Tracker {
         objLookups.put(type, id, val);
     }
 
+    /** The freeze whose queued changes will be cleared, not applied, or 0; see {@link #discardChangesOfThisFreeze}. */
+    private int discardedFreeze = 0;
+
+    /**
+     * Says that every change queued during the freeze just begun will be thrown away with {@link #clearDelayed}, so that
+     * costly values that only the view uses need not be worked out ({@link #isDiscarding}). Ends with that freeze.
+     */
+    public void discardChangesOfThisFreeze() {
+        if (discardedFreeze == 0) {
+            discardedFreeze = freezeCounter;
+        }
+    }
+
+    public boolean isDiscarding() {
+        return discardedFreeze > 0 && freezeCounter >= discardedFreeze;
+    }
+
     public void unfreeze() {
         if (!isFrozen()) {
             return;
+        }
+        if (freezeCounter <= discardedFreeze) {
+            discardedFreeze = 0;
         }
         if (!freezeMarks.isEmpty()) {
             freezeMarks.pop();
