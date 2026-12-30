@@ -517,9 +517,9 @@
      its kind keep just the cyan border and letters (Brett, 2026-12-29). The screens before a game have no Confirm key. */
   .btn.primary:not(.confirm-target), .btn.primary:not(.confirm-target):hover:not(:disabled) { background: var(--panel2); color: var(--accent); border-color: var(--accent); }
   #prematch .btn.primary, #prematch .btn.primary:hover:not(:disabled) { background: var(--accent); color: #062420; }
-  /* While declaring attackers or blockers the Ok button is the orange of the creatures that can be declared (Brett, 2026-12-16) */
-  body.combat-declare .btn.dbtn.primary { background: var(--pick); border-color: var(--pick); color: #1a1208; }
-  body.combat-declare .btn.dbtn.primary:not(.confirm-target) { background: var(--panel2); color: var(--pick); }
+  /* Select All is the orange of the creatures it would declare, until there are none left to add (Brett, 2026-12-29) */
+  .btn.select-all:not(:disabled) { color: var(--pick); border-color: var(--pick); }
+  .btn.select-all:hover:not(:disabled) { border-color: var(--pick); filter: brightness(1.2); }
   .btn:disabled { opacity: .4; cursor: default; }
   /* First-run hint on the Confirm key button: the same cyan glow as a castable card, until it has been hovered for a second or clicked */
   .btn.hint { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent), 0 0 14px rgba(63, 210, 192, .6); }
@@ -1877,7 +1877,6 @@ let spentTimer = null;
 function renderButtons(l1, l2, en1, en2) {
   if (spentTimer) { clearTimeout(spentTimer); spentTimer = null; }
   lightHand();
-  markCombatDeclare();
   const b = document.getElementById("buttons");
   clearButtons();
   // Auto, and the button that confirms X while it is paid for as the mana goes in ("Confirm X = 2"), sit in the player's bar
@@ -1896,7 +1895,7 @@ function renderButtons(l1, l2, en1, en2) {
   if (undo) { const x = el("button", "btn dbtn", "End Turn"); x.onclick = () => press("yieldAll", 1); b.append(x); }
   // End Turn is the Yield all switch turning on, so switching it off again cancels it (Brett, 2026-12-15)
   // A greyed-out Cancel does nothing, so it isn't shown (Brett, 2026-12-29)
-  if (l2 && !(l2 === "Cancel" && !en2)) { const x = el("button", "btn dbtn", l2); x.disabled = !en2;
+  if (l2 && !(l2 === "Cancel" && !en2)) { const x = el("button", "btn dbtn" + (l2 === "Select All" ? " select-all" : ""), l2); x.disabled = !en2;
     x.onclick = () => press("cancel"); b.append(x); }
   // Declaring attackers: Reset beside Select All
   if (l2 === "Select All") {
@@ -2406,7 +2405,7 @@ function render() {
   renderLog();
   syncViewer();
   paintSplit();
-  requestAnimationFrame(() => { fitAll(); placeHandCount(); markCombatDeclare(); fxAnimate(fxBefore); drawArrows(); });
+  requestAnimationFrame(() => { fitAll(); placeHandCount(); fxAnimate(fxBefore); drawArrows(); });
   sfxUpdate();
 }
 
@@ -2464,8 +2463,6 @@ function handIsLit(p) {
   const inHand = new Set(Array.isArray(p.hand) ? p.hand.map(c => c.id) : []);
   return !!(state && state.mulligan) || (!!selection && (selection.cards || []).some(id => inHand.has(id)));
 }
-/** True while the board offers creatures to declare as attackers or blockers: the Ok button then turns orange. */
-function markCombatDeclare() { document.body.classList.toggle("combat-declare", !!document.querySelector("#half-me .card.combat-pick")); }
 function lightHand() {
   const me = state && state.players ? state.players.find(p => p.id === state.me) : null;
   const hand = document.querySelector("#half-me .hand");
@@ -3183,7 +3180,9 @@ function renderChosen() {
   }
   const clear = el("button", "btn", "Undo all");
   clear.onclick = () => { for (const o of chosen) { if (o.card !== undefined) act("card", o.card); else if (o.player !== undefined) act("player", o.player); } };
-  box.replaceChildren(el("div", "zone-label", "Chosen (click one to undo)"), row, clear);
+  // Declaring attackers has no "Undo all"; Reset takes the attackers back (Brett, 2026-12-29)
+  const attacking = !!document.querySelector("#buttons .select-all");
+  box.replaceChildren(el("div", "zone-label", "Chosen (click one to undo)"), row, ...(attacking ? [] : [clear]));
 }
 
 // "Always yield" (as on MTGO): the player passes priority whenever that source's triggered ability is on top of the

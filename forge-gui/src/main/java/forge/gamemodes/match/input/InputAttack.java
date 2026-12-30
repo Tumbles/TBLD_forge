@@ -91,7 +91,10 @@ public class InputAttack extends InputSyncronizedBase {
     private void updatePrompt() {
         Localizer localizer = Localizer.getInstance();
         // TBLD (Brett, 2026-12-29): "Select All" here; the web client adds "Reset" beside it (see reset())
-        getController().getGui().updateButtons(getOwner(), localizer.getMessage("lblOK"), "Select All", true, true, true);
+        // greyed out once every creature that can attack is attacking (Brett, 2026-12-29)
+        final boolean canSelectMore = playerAttacks.getCreaturesInPlay().stream()
+                .anyMatch(c -> !combat.isAttacking(c) && CombatUtil.canAttack(c));
+        getController().getGui().updateButtons(getOwner(), localizer.getMessage("lblOK"), "Select All", true, canSelectMore, true);
     }
 
     private void disablePrompt() {
@@ -355,7 +358,8 @@ public class InputAttack extends InputSyncronizedBase {
     @Override
     protected Selection getSelection() {
         final List<TrackableObject> chosen = new ArrayList<>();
-        if (currentDefender != null) {
+        // with a single defender there is nothing to choose, so it isn't listed
+        if (currentDefender != null && defenders.size() > 1) {
             chosen.add(GameEntityView.get(currentDefender));
         }
         if (activeBand != null) {
@@ -383,7 +387,10 @@ public class InputAttack extends InputSyncronizedBase {
 
     private void updateMessage() {
         Localizer localizer = Localizer.getInstance();
-        String message = localizer.getMessage("lblSelectAttackCreatures") + " " + currentDefender + " " + localizer.getMessage("lblSelectAttackTarget");
+        String message = localizer.getMessage("lblSelectAttackCreatures");
+        if (defenders.size() > 1) {
+            message += " " + currentDefender + " " + localizer.getMessage("lblSelectAttackTarget");
+        }
         if (potentialBanding) {
             message += localizer.getMessage("lblSelectBandingTarget");
         }
