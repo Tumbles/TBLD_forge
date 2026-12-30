@@ -811,12 +811,17 @@ public final class MyrComboAi {
     /**
      * (Brett, 2026-12-21) The colours the Mana Round keeps making mana for, whichever cutoff is in use: 6 of a colour for
      * each Copper (green), Leaden (black), Gold (white), Silver (blue) and Iron Myr (red) the AI controls, 6 of every colour
-     * with an Alloy Myr. Summoning sickness makes no difference: these Myr grant their colour to the other Myr.
+     * with an Alloy Myr. (Brett, 2026-12-30) Only for a mana Myr that can tap for mana (no summoning sickness), or any of
+     * them while a Myr Dabblers can activate its abilities (untapped, no summoning sickness).
      */
     private static boolean galvanizerPairColourTargetsMet(final Player ai) {
+        final boolean dabbler = any(ai.getCardsIn(ZoneType.Battlefield), c -> named(c, "Myr Dabblers") && c.isCreature() && !c.isSick() && !c.isTapped());
         final java.util.Map<String, Byte> colours = java.util.Map.of("Copper Myr", MagicColor.GREEN, "Leaden Myr", MagicColor.BLACK,
                 "Gold Myr", MagicColor.WHITE, "Silver Myr", MagicColor.BLUE, "Iron Myr", MagicColor.RED);
         for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
+            if (!dabbler && c.isSick()) {
+                continue;
+            }
             if (named(c, "Alloy Myr")) {
                 for (final byte color : MagicColor.WUBRG) {
                     if (ai.getManaPool().getAmountOfColor(color) < GALVANIZER_PAIR_COLOUR_TARGET) {
@@ -1012,12 +1017,8 @@ public final class MyrComboAi {
         if (cost <= 0) {
             return null;
         }
-        int capacity = 0;
         final CardCollection others = otherManaMyr(ai);
-        for (final Card c : others) {
-            capacity += manaFromTap(c, ai);
-        }
-        if (capacity < 2) {
+        if (roundMana(ai) < 2) { // (Brett, 2026-12-30) counting the mana a tapped mana Myr gives
             return null;
         }
         Card galvanizer = null;
