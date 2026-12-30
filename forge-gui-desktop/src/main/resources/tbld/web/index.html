@@ -2619,6 +2619,11 @@ function render() {
   const me = state.players.find(p => p.id === (spectating ? state.bottom : state.me)) || state.players[0];
   document.body.classList.toggle("declaring", !!(selection && selection.declaring));
   const opp = state.players.find(p => p !== me);
+  if (spectating) {
+    // A spectator plays neither half: each half's turn tag names its player
+    document.querySelector("#half-me .turn-tag").textContent = me.name + "'s turn";
+    if (opp) document.querySelector("#half-opp .turn-tag").textContent = opp.name + "'s turn";
+  }
   showToggles(state.toggles);
 
   // Auras and equipment are shown with the permanent they are attached to
