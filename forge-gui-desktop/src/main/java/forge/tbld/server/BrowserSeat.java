@@ -2248,6 +2248,7 @@ public final class BrowserSeat implements IRemote {
             j.add("targets", encode(sel.targets()));
             j.add("chosen", encode(sel.chosen()));
             j.add("actionable", ids(sel.actionable()));
+            j.add("manaSources", ids(sel.manaSources()));
             // Mana abilities may be activated exactly while this player has priority or is paying a cost
             final Object input = getController() instanceof PlayerControllerHuman pch ? pch.getInputQueue().getInput() : null;
             j.addProperty("manaOk", input instanceof forge.gamemodes.match.input.InputPassPriority

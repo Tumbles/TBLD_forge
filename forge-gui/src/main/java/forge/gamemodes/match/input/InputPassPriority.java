@@ -165,6 +165,11 @@ public class InputPassPriority extends InputSyncronizedBase {
         return pendingSuggestion == null ? getController().getActionableCards(false, null) : List.of();
     }
 
+    @Override
+    protected List<CardView> getManaSources() {
+        return pendingSuggestion == null ? getController().getManaSourceCards() : List.of();
+    }
+
     private void showNormalPrompt() {
         pendingSuggestion = null;
         pendingSuggestionMessage = null;

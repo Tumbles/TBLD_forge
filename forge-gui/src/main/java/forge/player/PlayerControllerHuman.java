@@ -2105,6 +2105,22 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
      *  Card#getAllPossibleAbilities is not: for spells it can run a full checkStaticAbilities
      *  (stack look-ahead in GameActionUtil#getAlternativeCosts), which walks the zone lists and
      *  rewrites layer state. Use the same mana-ability predicate the payment input uses for clicks. */
+    /** This player's permanents and emblems with a mana ability they could activate now, by the rules payment uses. */
+    public List<CardView> getManaSourceCards() {
+        final List<CardView> result = Lists.newArrayList();
+        if (!yieldController.getBoolPref(FPref.UI_SHOW_ACTIONABLE_HIGHLIGHTS)) {
+            return result;
+        }
+        for (final ZoneType zone : new ZoneType[] { ZoneType.Battlefield, ZoneType.Command }) {
+            for (final Card c : player.getCardsIn(zone).threadSafeIterable()) {
+                if (cardHasPlayableManaAbility(c)) {
+                    result.add(c.getView());
+                }
+            }
+        }
+        return result;
+    }
+
     private boolean cardHasPlayableManaAbility(Card c) {
         return !InputPayMana.getAllManaAbilities(c, player).isEmpty();
     }

@@ -16,12 +16,13 @@ import java.util.List;
  * that it ends with the prompt that set it.
  */
 public record Selection(List<CardView> cards, int min, int max, List<TrackableObject> targets,
-                        List<TrackableObject> chosen, List<CardView> actionable, Spotlight spotlight) implements Serializable {
+                        List<TrackableObject> chosen, List<CardView> actionable, Spotlight spotlight,
+                        List<CardView> manaSources) implements Serializable {
     public enum Spotlight { OFF, MANA, CARDS, COMBAT }
 
     public Selection(final List<CardView> cards, final int min, final int max, final List<TrackableObject> targets,
                      final List<TrackableObject> chosen, final List<CardView> actionable) {
-        this(cards, min, max, targets, chosen, actionable, Spotlight.OFF);
+        this(cards, min, max, targets, chosen, actionable, Spotlight.OFF, List.of());
     }
 
     @Serial
@@ -39,15 +40,20 @@ public record Selection(List<CardView> cards, int min, int max, List<TrackableOb
         }
         final List<TrackableObject> all = new ArrayList<>(chosen);
         all.addAll(more);
-        return new Selection(cards, min, max, targets, all, actionable, spotlight);
+        return new Selection(cards, min, max, targets, all, actionable, spotlight, manaSources);
     }
 
     public Selection withActionable(final List<CardView> actionable) {
-        return new Selection(cards, min, max, targets, chosen, actionable, spotlight);
+        return new Selection(cards, min, max, targets, chosen, actionable, spotlight, manaSources);
     }
 
     public Selection withSpotlight(final Spotlight spotlight) {
-        return new Selection(cards, min, max, targets, chosen, actionable, spotlight);
+        return new Selection(cards, min, max, targets, chosen, actionable, spotlight, manaSources);
+    }
+
+    /** The permanents and emblems whose mana abilities the prompt lets the player activate. */
+    public Selection withManaSources(final List<CardView> manaSources) {
+        return new Selection(cards, min, max, targets, chosen, actionable, spotlight, manaSources);
     }
 
     public boolean offersStackItems() {

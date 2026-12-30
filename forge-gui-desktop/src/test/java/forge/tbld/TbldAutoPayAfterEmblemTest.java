@@ -225,6 +225,11 @@ public class TbldAutoPayAfterEmblemTest extends AITest {
         final Player person = game.getPlayers().get(0);
         final PlayerControllerHuman controller = (PlayerControllerHuman) person.getController();
         controller.setGui(recordingGui());
+        final Card untapped = addCardToZone("Mountain", person, ZoneType.Battlefield);
+        final Card tapped = addCardToZone("Mountain", person, ZoneType.Battlefield);
+        tapped.tap(true, null, null);
+        controller.getYieldController().setPref(forge.localinstance.properties.ForgePreferences.FPref.UI_SHOW_ACTIONABLE_HIGHLIGHTS, "true"); // as on the server
+        AssertJUnit.assertEquals("only what can be tapped now glows white", List.of(untapped.getView()), controller.getManaSourceCards());
         final Card spell = addCardToZone("Rodeo Pyromancers", person, ZoneType.Hand);
         final SpellAbility cast = spell.getFirstSpellAbility();
         cast.setActivatingPlayer(person);

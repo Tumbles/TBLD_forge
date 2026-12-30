@@ -104,6 +104,11 @@ public abstract class InputBase implements java.io.Serializable, Input {
         return List.of();
     }
 
+    /** The permanents and emblems to mark as usable for mana, where that isn't already marked by {@link #getActionable}. */
+    protected List<CardView> getManaSources() {
+        return List.of();
+    }
+
     /** Why the client dims the rest of the board while this prompt is up. */
     protected Selection.Spotlight spotlight() {
         return Selection.Spotlight.OFF;
@@ -112,7 +117,8 @@ public abstract class InputBase implements java.io.Serializable, Input {
     /** Sends this prompt's marks, with the targets kept marked while a spell's cost is paid. */
     protected final void showSelection() {
         controller.getGui().setSelection(getSelection().withChosen(controller.getKeptMarks()).withActionable(getActionable())
-                .withSpotlight(isFinished() ? Selection.Spotlight.OFF : spotlight()));
+                .withSpotlight(isFinished() ? Selection.Spotlight.OFF : spotlight())
+                .withManaSources(isFinished() ? List.of() : getManaSources()));
     }
 
     @Override

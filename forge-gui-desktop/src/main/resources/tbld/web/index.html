@@ -260,6 +260,9 @@
   #preview .card.land { width: var(--ch); height: calc(var(--ch) * .716); }
   #preview .card.land .face { width: 100%; height: 100%; }
   .card.selectable .face { box-shadow: 0 0 0 2px var(--accent), 0 0 14px rgba(63, 210, 192, .6); }
+  /* A permanent or emblem that can only be tapped or used for mana right now: white. One with another ability to activate is
+     selectable, and its cyan wins (Brett, 2026-12-29) */
+  .card.can-tap > .face { box-shadow: 0 0 0 2px #fff, 0 0 14px rgba(255, 255, 255, .5); }
   /* A creature that can be declared as an attacker or blocker: the same glow in the orange of a card to choose (Brett, 2026-12-13) */
   .card.selectable.combat-pick .face { box-shadow: 0 0 0 2px var(--pick), 0 0 14px rgba(255, 159, 67, .6); }
   /* Choosing a card (discard, exile, sacrifice...): orange with a word on top, so it never reads as a castable card (Brett, 2026-12-12) */
@@ -1151,7 +1154,8 @@ function cardEl(c, ctx, extra = {}) {
   // names them too, which turned creatures with an ability to activate orange (Brett, 2026-12-29)
   const combatPick = selectable && ctx === "bf" && !!(selection && selection.declaring);
   const queued = ctx === "bf" && tapPending.has(c.id);
-  const key = JSON.stringify([c, chosen, selectable, extra.noClick || false, extra.cls || "", extra.title || "", manaNow, abilNow, heldLit, word, combatPick, queued]);
+  const canTap = ctx === "bf" && !selectable && !chosen && !picking && !queued && !!(selection && (selection.manaSources || []).includes(c.id));
+  const key = JSON.stringify([c, chosen, selectable, extra.noClick || false, extra.cls || "", extra.title || "", manaNow, abilNow, heldLit, word, combatPick, queued, canTap]);
   const cacheKey = ctx + ":" + c.id;
   const cached = ctx ? cardCache.get(cacheKey) : null;
   if (cached && cached.key === key) return cached.el;
@@ -1173,6 +1177,7 @@ function cardEl(c, ctx, extra = {}) {
   if (chosen) d.classList.add("chosen");
   else if (picking) { d.classList.add("pick"); d.dataset.pick = word; }
   else if (selectable) { d.classList.add("selectable"); if (combatPick) d.classList.add("combat-pick"); }
+  else if (canTap) d.classList.add("can-tap");
   const isCreature = c.power !== undefined;
   if (ctx === "bf" && c.sick && isCreature) d.classList.add("sick");
   if (ctx === "bf" && (c.hidden || /\bCreature\b/.test(c.type || ""))) d.classList.add("fighter");
