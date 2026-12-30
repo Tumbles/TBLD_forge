@@ -54,6 +54,11 @@ await confirm();   // then brings the question back
 assert.equal(await pg.evaluate(() => document.getElementById("dialog").classList.contains("collapsed")), false);
 assert.deepEqual((await look()).solid, ["OK"]);
 
+// While TumbleBot plays, the key switches it off, so its "Turn off" button is the solid one
+await pg.evaluate(() => { toggles = { bot: true, pending: [] }; document.getElementById("decision").classList.add("bot"); markConfirmTarget(); });
+assert((await look()).solid.includes("Turn off TumbleBot"));
+assert(!(await look()).solid.includes("OK"));
+
 assert.deepEqual(errors, []);
 console.log("ok");
 await b.close();

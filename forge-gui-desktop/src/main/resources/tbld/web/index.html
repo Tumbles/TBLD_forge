@@ -773,7 +773,7 @@
       <div id="chosen"></div>
       <div id="buttons"></div>
       <div id="about"></div>
-      <div id="botpanel"><div>You are being controlled by TumbleBot</div><button class="btn" id="bot-off">Turn off TumbleBot</button></div>
+      <div id="botpanel"><div>You are being controlled by TumbleBot</div><button class="btn primary" id="bot-off">Turn off TumbleBot</button></div>
     </div>
     <div class="panel" id="stack-panel">
       <div class="zone-label stack-head">Stack <button id="log-open" title="Show the game log">Game log</button></div>
@@ -1605,7 +1605,7 @@ function connectPrefs() {
  */
 function confirmTarget() {
   // While TumbleBot plays for this player, the Confirm key only ever switches it off (Brett, 2026-12-16)
-  if (botIsOn()) return { button: botBtn, press: () => requestBot(false) };
+  if (botIsOn()) return { button: document.getElementById("bot-off"), press: () => requestBot(false) };
   const dlg = document.getElementById("dialog"), viewer = document.getElementById("viewer");
   const asking = dlg.style.display === "block", collapsed = dlg.classList.contains("collapsed");
   const viewing = viewer.style.display === "block";
