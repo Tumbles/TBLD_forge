@@ -747,6 +747,11 @@
   .popup .drop-mark { position: absolute; border-radius: 2px; background: var(--gold); box-shadow: 0 0 10px var(--gold); pointer-events: none; z-index: 7; }
   .popup input[type=text], .popup input[type=number] { font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(--line);
     background: #10131a; color: var(--text); min-width: 260px; }
+  /* Watching a match: nothing that would play, and no hand of the player at the bottom */
+  body.spectating #autopass-label, body.spectating #yieldall, body.spectating #hold-label, body.spectating #bot-btn,
+  body.spectating #autopay-label, body.spectating #autostack-label, body.spectating #confirm-key,
+  body.spectating #concede, body.spectating #yields, body.spectating #concede-match, body.spectating #botpanel,
+  body.spectating .stop, body.spectating #half-me .hand, body.spectating #handcount { display: none !important; }
 </style>
 </head>
 <body>
@@ -1052,7 +1057,17 @@ const onlineToken = onlineMatch ? sessionStorage.getItem(tokenKey) : null;
 function tokenSeat(t) {
   try { return String(JSON.parse(atob(t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).seat); } catch (e) { return null; }
 }
-const seat = onlineMatch ? (onlineToken ? tokenSeat(onlineToken) : null) : new URLSearchParams(location.search).get("seat");
+/**
+ * A spectator's watch link (Brett, 2026-12-30): its token says `watch`. The page then only shows the game as everyone sees it
+ * (the server sends no hand, library or face-down card), seat 1 at the bottom, with nothing to click or decide.
+ */
+const spectating = (() => {
+  try { return !!(onlineToken && JSON.parse(atob(onlineToken.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).watch); } catch (e) { return false; }
+})();
+if (spectating) document.body.classList.add("spectating");
+const seat = spectating ? "1" : onlineMatch ? (onlineToken ? tokenSeat(onlineToken) : null) : new URLSearchParams(location.search).get("seat");
+/** "Ann vs Bo", for a spectator's page. */
+const watchedNames = () => (online && online.names ? online.names.join(" vs ") : "the players");
 /** The online match as the server described it (hello), its latest game result and the clocks. */
 let online = null;
 let matchResult = null;
@@ -1092,7 +1107,11 @@ function el(tag, cls, text) {
   if (text !== undefined) e.textContent = text;
   return e;
 }
-function send(obj) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); }
+function send(obj) {
+  // A spectator only asks for the game log (the server ignores anything else it sends)
+  if (spectating && obj.t !== "log") return;
+  if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj));
+}
 /** A mana symbol: the coloured circle with its MTG-style glyph (sun, drop, skull, flame, tree, diamond). */
 const MANA_GLYPH = {
   W: '<circle cx="50" cy="50" r="15"/><path d="M50 8v16M50 76v16M8 50h16M76 50h16M20 20l11 11M69 69l11 11M80 20L69 31M31 69L20 80" stroke="#161616" stroke-width="8" stroke-linecap="round"/>',
@@ -1983,6 +2002,14 @@ async function playChance(rolls) {
 
 function handle(msg) {
   if (msg.t === "hello") {
+    if (msg.spectator) {
+      online = msg;
+      if (msg.returnUrl) sessionStorage.setItem("tbld.return." + onlineMatch, msg.returnUrl);
+      document.title = "Watching " + watchedNames();
+      document.getElementById("status").textContent = msg.game ? "Game " + msg.game : "Waiting for the players to connect...";
+      if (!state && !msg.ready && !msg.game) notice("Waiting for the players to connect...");
+      return;
+    }
     if (msg.online) {
       online = msg;
       if (msg.returnUrl) sessionStorage.setItem("tbld.return." + onlineMatch, msg.returnUrl);
@@ -2589,7 +2616,7 @@ function render() {
   document.getElementById("lobby").style.display = "none";
   document.getElementById("game").style.display = "grid";
   if (!state.players || !state.players.length) return;
-  const me = state.players.find(p => p.id === state.me) || state.players[0];
+  const me = state.players.find(p => p.id === (spectating ? state.bottom : state.me)) || state.players[0];
   document.body.classList.toggle("declaring", !!(selection && selection.declaring));
   const opp = state.players.find(p => p !== me);
   showToggles(state.toggles);
@@ -2679,7 +2706,7 @@ function renderHalf(sec, p, mine, attachments) {
   const backNodes = stacked(lands);
   if (backNodes.length && (others.length || emblems.length)) backNodes.push(spacerFor(sec));
   backNodes.push(...stacked(others));
-  backNodes.push(...emblems.map(c => emblemSlot(c, mine)));
+  backNodes.push(...emblems.map(c => emblemSlot(c, mine && !spectating)));
   setChildren(back, backNodes);
 
   if (mine && Array.isArray(p.hand)) {
@@ -2866,7 +2893,9 @@ function avatarEl(p) {
   return d;
 }
 
-function renderPbar(bar, p, mine) {
+function renderPbar(bar, p, bottom) {
+  // A spectator's bottom player is shown like the other one: hand as card backs, nothing clickable
+  const mine = bottom && !spectating;
   const targets = targetIds("player");
   const chosenPlayers = new Set(chosenRefs().filter(o => o && o.player !== undefined).map(o => o.player));
   const nodes = [];
@@ -2877,14 +2906,15 @@ function renderPbar(bar, p, mine) {
   who.append(avatarEl(p), el("div", "pname", p.name), el("div", "life" + (p.life <= 5 ? " low" : ""), String(p.life)));
   if (online && !online.clock) {
     const up = el("div", "clock elapsed");
-    up.dataset.side = mine ? "mine" : "opp";
-    up.title = (mine ? "Your" : "Your opponent's") + " time spent deciding in this match";
+    up.dataset.side = bottom ? "mine" : "opp";
+    up.title = (spectating ? p.name + "'s" : mine ? "Your" : "Your opponent's") + " time spent deciding in this match";
     who.append(up);
     paintElapsed(up);
   }
   if (online && online.clock) {
     const clock = el("div", "clock");
-    clock.dataset.side = mine ? "mine" : "opp";
+    clock.dataset.side = bottom ? "mine" : "opp";
+    if (spectating) clock.dataset.player = p.name;
     paintClock(clock);
     who.append(clock);
   }
@@ -2914,7 +2944,7 @@ function renderPbar(bar, p, mine) {
   // The Journey effect is not shown: the Journeyed Cards holder already says its rule (Brett, 2026-12-16)
   const effects = (p.command || []).filter(c => !isEmblem(c) && c.name !== "Journey");
   // Day or night is the game's, not a player's: shown with the effects of the player at the bottom
-  if (mine && state.daytime) {
+  if (bottom && state.daytime) {
     const night = /night/i.test(state.daytime);
     effects.push({ id: "daynight", effect: true, name: night ? "Night" : "Day", type: "Effect", colors: "", text: night ? "It is night." : "It is day.",
       plain: true, artist: night ? "Ninoslav Stankovi\u0107" : "Matt Mocarski",
@@ -3363,6 +3393,17 @@ window.addEventListener("resize", () => requestAnimationFrame(fitAll));
 
 function renderDecision() {
   const box = document.getElementById("decision");
+  if (spectating) {
+    // A spectator decides nothing: the panel only says what they are watching
+    box.classList.remove("mine", "bot");
+    box.classList.add("waiting");
+    const over = state && state.gameOver;
+    document.getElementById("dhead-text").textContent = over ? "Game over" : "Watching";
+    setPrompt(matchResult ? resultText(matchResult) : over ? "The game is over."
+      : "You are watching " + watchedNames() + ". Hands, libraries and face-down cards are hidden.");
+    document.getElementById("dnote").textContent = "";
+    return;
+  }
   const hasButtons = document.querySelectorAll("button.dbtn").length > 0;
   const bot = botIsOn() && !(state && state.gameOver);
   box.classList.toggle("bot", bot);
@@ -4501,6 +4542,7 @@ function endLinks() {
   };
   pill(base + "/matches/" + m, "Match Summary");
   pill(base + "/play", "Play Online");
+  if (spectating) { document.getElementById("notice").append(row); return; }
   const pair = el("div", "pair");
   pill(base + "/matches/" + m + "/deck?who=mine", "Deckbuilder", "(your deck)", pair);
   pill(base + "/matches/" + m + "/deck?who=opponent", "Deckbuilder", "(opponent's deck)", pair);
@@ -4540,14 +4582,33 @@ function refused(msg) {
     location.href = msg.returnUrl.replace(/\/$/, "") + "/play";
     return;
   }
-  notice(msg.reason === "token" ? "This seat isn't yours, or your link has expired." : "This match isn't on the game server any more.", ...backLink());
+  notice(msg.reason === "nowatch" ? "This match can't be watched."
+    : msg.reason === "token" ? (spectating ? "Your watch link has expired. Open the match again from the site." : "This seat isn't yours, or your link has expired.")
+    : "This match isn't on the game server any more.", ...backLink());
 }
 
 const isMe = s => Number(s) === Number(seat);
 
+/** For a spectator: how a game, and the match when it is over, ended, by the players' names. */
+function watchedResultText(r) {
+  const name = s => (online && online.names && online.names[Number(s) - 1]) || "Player " + s;
+  const how = { concede: " by concession", timeout: " on time", disconnect: " by disconnection" }[r.reason] || "";
+  const game = r.bestOf > 1 ? " game " + r.game : "";
+  let text = r.winnerSeat ? name(r.winnerSeat) + " won" + game + how + "."
+    : r.game ? (r.bestOf > 1 ? "Game " + r.game + " is a draw." : "The game is a draw.") : "";
+  if (r.bestOf > 1 && r.game) text += " Games: " + name(1) + " " + r.wins[0] + "–" + r.wins[1] + " " + name(2) + ".";
+  if (!r.matchOver) return text + " The next game starts in a moment.";
+  if (r.matchWinnerSeat && (r.bestOf > 1 || r.matchReason !== r.reason)) {
+    const why = { concede: ": " + name(r.matchWinnerSeat === 1 ? 2 : 1) + " conceded", disconnect: ": " + name(r.matchWinnerSeat === 1 ? 2 : 1) + " stayed disconnected" }[r.matchReason] || "";
+    text += " " + name(r.matchWinnerSeat) + " won the match" + why + ".";
+  }
+  return text.trim();
+}
+
 /** How a game, and the match when it is over, ended, from this player's side. */
 function resultText(r) {
   if (r.reason === "abandoned") return "Nobody connected to the match.";
+  if (spectating) return watchedResultText(r);
   const how = { concede: " by concession", timeout: " on time", disconnect: " by disconnection" }[r.reason] || "";
   const mine = r.wins[Number(seat) - 1], theirs = r.wins[isMe(1) ? 1 : 0];
   const game = r.bestOf > 1 ? " game " + r.game : "";
@@ -4597,7 +4658,7 @@ function paintClock(c) {
   c.textContent = clockText(ms);
   c.classList.toggle("running", clocks.running === c.dataset.side);
   c.classList.toggle("low", ms < 60000);
-  c.title = (c.dataset.side === "mine" ? "Your" : "Your opponent's") + " time left for this match";
+  c.title = (c.dataset.player ? c.dataset.player + "'s" : c.dataset.side === "mine" ? "Your" : "Your opponent's") + " time left for this match";
 }
 
 /** The ready countdown (tournament matches) or sideboarding: a panel over the board with its own countdown. */
@@ -4618,6 +4679,19 @@ function countdown(node, ms) {
 }
 function showReady(msg) {
   const box = document.getElementById("prematch");
+  if (spectating) {
+    // No Ready button: the match starts when both players are ready, or when the countdown ends
+    const inner = el("div", "box");
+    const count = el("div", "countdown");
+    const ready = s => (online && online.names ? online.names[s] : "Player " + (s + 1)) + (msg.ready[s] ? " is ready." : " isn't ready yet.");
+    inner.append(el("h2", "", "Match starts in"), count,
+      el("div", "sub", "The first game starts when both players are ready, or when the countdown ends."),
+      el("div", "sub", ready(0) + " " + ready(1)));
+    box.className = "shown ready";
+    box.replaceChildren(inner);
+    countdown(count, msg.left);
+    return;
+  }
   const meReady = msg.ready[Number(seat) - 1], oppReady = msg.ready[isMe(1) ? 1 : 0];
   const inner = el("div", "box");
   const count = el("div", "countdown");

@@ -267,10 +267,34 @@ public final class BrowserSeat implements IRemote {
     /** What the snapshot asked the engine about each card (mana symbols, cast costs), as last computed on the game thread. */
     private final Map<Integer, JsonObject> engineFacts = new ConcurrentHashMap<>();
 
+    /**
+     * A spectator's view of a match (Brett, 2026-12-30), null for a player's seat: the seat whose game view and engine it reads.
+     * A spectator sees only what every player sees: no hand, no library, no face-down card, nothing shown to one player
+     * ({@link #shows}). It never answers the engine and changes nothing in the game.
+     */
+    private final Supplier<BrowserSeat> watched;
+    /** For a spectator: the id of the player shown at the bottom (seat 1), or null while unknown. */
+    private final Supplier<Integer> bottomPlayer;
+
     /** {@code channel} supplies this seat's current browser connection, or null while disconnected. */
     public BrowserSeat(final int seatIndex, final Supplier<Channel> channel) {
+        this(seatIndex, channel, null, null);
+    }
+
+    /**
+     * A spectator's view of a match: builds the game state that spectators are sent ({@link #spectatorState}). {@code watched}
+     * supplies a person's seat of the match (its game view is read), {@code bottomPlayer} the id of seat 1's player.
+     */
+    public static BrowserSeat spectator(final Supplier<BrowserSeat> watched, final Supplier<Integer> bottomPlayer) {
+        return new BrowserSeat(0, () -> null, watched, bottomPlayer);
+    }
+
+    private BrowserSeat(final int seatIndex, final Supplier<Channel> channel, final Supplier<BrowserSeat> watched,
+            final Supplier<Integer> bottomPlayer) {
         this.seatIndex = seatIndex;
         this.channel = channel;
+        this.watched = watched;
+        this.bottomPlayer = bottomPlayer;
         this.gui = new ProtocolGuiGame(this) {
             @Override
             public void awaitInput(final java.util.concurrent.CountDownLatch done) throws InterruptedException {
@@ -384,8 +408,12 @@ public final class BrowserSeat implements IRemote {
         }
     }
 
-    /** This seat's controller in the engine, or null before the match has started. */
+    /** This seat's controller in the engine, or null before the match has started. A spectator reads the game through a player's. */
     public IGameController getController() {
+        if (watched != null) {
+            final BrowserSeat w = watched.get();
+            return w == null ? null : w.getController();
+        }
         final PlayerView me = player;
         return me == null ? null : gui.getGameController(me);
     }
@@ -801,6 +829,71 @@ public final class BrowserSeat implements IRemote {
         final String stateJson = withoutIds(state).toString();
         lastState = stateJson;
         write(stateJson);
+        final Runnable after = afterState;
+        final forge.game.tbld.TbldReplay r = replay;
+        // Not while a game is rebuilt (spectators get the board once it is live) nor from a seat that has been replaced
+        if (after != null && !retired && !(r != null && r.isReplaying())) {
+            try {
+                after.run();
+            } catch (final RuntimeException e) {
+                // Spectators must never disturb the players
+                e.printStackTrace();
+            }
+        }
+    }
+
+    /** Called after each game state this seat sends (the match updates its spectators); null for none. */
+    private volatile Runnable afterState;
+
+    void setAfterState(final Runnable r) {
+        afterState = r;
+    }
+
+    /**
+     * For a spectator: the {@code {t:"state"}} message spectators are sent now, without ids, or null when there is no game to
+     * show. Built on the thread of the player's seat that has just sent its own state, as that seat builds its own.
+     */
+    public synchronized String spectatorState() {
+        if (watched == null || watched.get() == null) {
+            return null;
+        }
+        final JsonObject state = new JsonObject();
+        state.addProperty("t", "state");
+        // Never draws from the game's random numbers (a saved game is rebuilt from them)
+        withOwnRandom(() -> state.add("state", snapshot()));
+        return withoutIds(state).toString();
+    }
+
+    /** For a spectator: the {@code {t:"log"}} message with every log line from {@code from} on. */
+    public String spectatorLog(final int from) {
+        final List<String> lines = logLines(viewGui().getGameView());
+        final int start = Math.max(0, Math.min(from, lines.size()));
+        final JsonObject o = new JsonObject();
+        o.addProperty("t", "log");
+        o.addProperty("from", start);
+        o.add("log", logFrom(lines, start));
+        return o.toString();
+    }
+
+    /**
+     * Whether this seat's player may see {@code cv}'s face. A spectator sees a card only where everyone sees it (battlefield,
+     * graveyard, stack, command zone, face-up exile): never a hand, a library or a face-down card, nor anything shown to one player.
+     */
+    private boolean shows(final CardView cv) {
+        if (watched != null) {
+            return isPublic(cv.getZone(), cv);
+        }
+        final PlayerView me = player;
+        return me == null || cv.canBeShownTo(me);
+    }
+
+    /** The game view this seat reads: its own, or for a spectator the watched seat's. */
+    private ProtocolGuiGame viewGui() {
+        if (watched != null) {
+            final BrowserSeat w = watched.get();
+            return w == null ? gui : w.gui;
+        }
+        return gui;
     }
 
     /** The game state as this seat's player is allowed to see it now, as the next update would send it. */
@@ -2407,7 +2500,7 @@ public final class BrowserSeat implements IRemote {
 
     /** The source of a stack item: its face for every player who may see it, which learns nothing about a hidden zone. */
     private JsonObject stackSourceRef(final CardView cv) {
-        if (!stackSourceVisible(cv, player) || cv.canBeShownTo(player)) {
+        if (!stackSourceVisible(cv, player) || shows(cv) || watched != null && cv.isFaceDown()) {
             return cardRef(cv);
         }
         final JsonObject j = new JsonObject();
@@ -2470,8 +2563,7 @@ public final class BrowserSeat implements IRemote {
     private JsonObject cardRef(final CardView cv) {
         final JsonObject j = new JsonObject();
         j.addProperty("card", cv.getId());
-        final PlayerView me = player;
-        if (me == null || cv.canBeShownTo(me) || isEntering(cv.getId())) {
+        if (shows(cv) || isEntering(cv.getId())) {
             noteShown(cv);
             final CardStateView s = cv.getCurrentState();
             j.addProperty("name", s == null ? "?" : shownName(s.getName()));
@@ -3170,7 +3262,7 @@ public final class BrowserSeat implements IRemote {
         final JsonObject j = new JsonObject();
         j.addProperty("id", cv.getId());
         final PlayerView me = player;
-        if (!known && me != null && !cv.canBeShownTo(me) && !isEntering(cv.getId())) {
+        if (!known && !shows(cv) && !isEntering(cv.getId())) {
             j.addProperty("hidden", true);
             // Foretold is public information: the card stays face down, and says so
             final JsonArray publicMarks = ExileMarks.publicOf(cv);
@@ -3521,12 +3613,21 @@ public final class BrowserSeat implements IRemote {
         // inside a state-effects pass) still have their old zone and no face until it is flushed: they showed as face-down
         // or "no picture" cards in your own hand (Brett, 2026-12-12)
         final JsonObject j = new JsonObject();
-        final GameView gv = gui.getGameView();
+        final ProtocolGuiGame vg = viewGui();
+        final GameView gv = vg.getGameView();
         if (gv != null && gv.getTracker() != null) {
             gv.getTracker().applyDelayedNow();
         }
         final PlayerView me = player;
         j.addProperty("me", me == null ? -1 : me.getId());
+        if (watched != null) {
+            // A spectator: which player is shown at the bottom (seat 1's)
+            j.addProperty("spectator", true);
+            final Integer bottom = bottomPlayer == null ? null : bottomPlayer.get();
+            if (bottom != null) {
+                j.addProperty("bottom", bottom);
+            }
+        }
         if (gv == null) {
             return j;
         }
@@ -3538,8 +3639,8 @@ public final class BrowserSeat implements IRemote {
         final Set<CardView> inOtherHands = Collections.newSetFromMap(new IdentityHashMap<>());
 
         j.addProperty("turn", gv.getTurn());
-        if (gui.getDayTime() != null && !gui.getDayTime().isBlank()) {
-            j.addProperty("daytime", gui.getDayTime());
+        if (vg.getDayTime() != null && !vg.getDayTime().isBlank()) {
+            j.addProperty("daytime", vg.getDayTime());
         }
         j.addProperty("phase", gv.getPhase() == null ? "" : gv.getPhase().nameForUi);
         j.addProperty("phaseId", gv.getPhase() == null ? "" : gv.getPhase().name());
@@ -3548,12 +3649,15 @@ public final class BrowserSeat implements IRemote {
         // The mulligans, from the first hand to the last card put on the bottom: the client lights the hand up for all of it
         j.addProperty("mulligan", gv.getGame() != null && gv.getGame().getAge() == GameStage.Mulligan);
         // This player is passing priority until the end of the turn ("Yield all", or End Turn)
-        final IGameController controller = getController();
+        // A spectator has no settings: it reads the game through a player's controller, whose settings are that player's own
+        final IGameController controller = watched != null ? null : getController();
         j.addProperty("yieldAll", controller != null && controller.getYieldController().autoPassUntilEndOfTurn());
         // TumbleBot is playing for this player
-        j.addProperty("bot", botOn);
+        j.addProperty("bot", watched == null && botOn);
         // Every toggle as the server holds it: what the browser shows (see togglesJson)
-        j.add("toggles", togglesJson());
+        if (watched == null) {
+            j.add("toggles", togglesJson());
+        }
 
         final JsonArray ps = new JsonArray();
         if (gv.getPlayers() != null) {

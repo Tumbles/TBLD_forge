@@ -18,8 +18,14 @@ public final class TbldSeatToken {
     private TbldSeatToken() {
     }
 
-    /** What a valid token says. */
-    public record Claims(String userId, String matchId, int seat, String name) {
+    /**
+     * What a valid token says. {@code watch}: a spectator's token (the site's watch link), which names the match but no seat; a
+     * spectator sees only what every player sees and can do nothing in the game.
+     */
+    public record Claims(String userId, String matchId, int seat, String name, boolean watch) {
+        public Claims(final String userId, final String matchId, final int seat, final String name) {
+            this(userId, matchId, seat, name, false);
+        }
     }
 
     /** The claims of a token with a valid signature whose {@code exp} is after {@code nowMillis}, or null. */
@@ -44,8 +50,9 @@ public final class TbldSeatToken {
             if (p.get("exp").getAsLong() * 1000 <= nowMillis) {
                 return null;
             }
-            return new Claims(p.get("sub").getAsString(), p.get("match").getAsString(), p.get("seat").getAsInt(),
-                    p.has("name") ? p.get("name").getAsString() : "");
+            final boolean watch = p.has("watch") && p.get("watch").getAsBoolean();
+            return new Claims(p.get("sub").getAsString(), p.get("match").getAsString(), watch ? 0 : p.get("seat").getAsInt(),
+                    p.has("name") ? p.get("name").getAsString() : "", watch);
         } catch (final RuntimeException e) {
             return null;
         }
@@ -60,7 +67,11 @@ public final class TbldSeatToken {
         final JsonObject p = new JsonObject();
         p.addProperty("sub", c.userId());
         p.addProperty("match", c.matchId());
-        p.addProperty("seat", c.seat());
+        if (c.watch()) {
+            p.addProperty("watch", true);
+        } else {
+            p.addProperty("seat", c.seat());
+        }
         p.addProperty("name", c.name());
         p.addProperty("iat", iatSeconds);
         p.addProperty("exp", expSeconds);

@@ -74,6 +74,11 @@ public class TbldOnlineMatchTest extends AITest {
             }
             AssertJUnit.assertTrue(noMatch.closedWithin(5));
             AssertJUnit.assertEquals("unknown", noMatch.first("refused").get("reason").getAsString());
+            // A spectator is refused where the site didn't allow watching (ranked and league matches)
+            final Listener watcher = listen(http, port, "match=m1&token=" + forge.tbld.server.TbldSeatToken.sign(
+                    new forge.tbld.server.TbldSeatToken.Claims("viewer", "m1", 0, "", true), now, now + 3600, SECRET));
+            AssertJUnit.assertTrue(watcher.closedWithin(5));
+            AssertJUnit.assertEquals("nowatch", watcher.first("refused").get("reason").getAsString());
 
             // A second connection for a seat replaces the first
             final Listener first = listen(http, port, "match=m1&token=" + token("u1", "m1", 1, now + 3600, SECRET));

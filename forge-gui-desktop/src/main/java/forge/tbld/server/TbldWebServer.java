@@ -82,6 +82,8 @@ public final class TbldWebServer {
 
     private static final AttributeKey<Integer> SEAT = AttributeKey.valueOf("tbldSeat");
     private static final AttributeKey<OnlineSeat> ONLINE = AttributeKey.valueOf("tbldOnlineSeat");
+    /** A spectator's connection: the match it watches. */
+    private static final AttributeKey<TbldOnlineMatch> WATCHING = AttributeKey.valueOf("tbldWatching");
 
     /** A connection's seat in an online match. */
     private record OnlineSeat(TbldOnlineMatch match, int seat) {
@@ -546,6 +548,14 @@ public final class TbldWebServer {
             final TbldSeatToken.Claims c = TbldSeatToken.verify(param(q, "token"), secret, System.currentTimeMillis());
             if (m == null) {
                 refuse(ctx, "unknown", null);
+            } else if (c != null && c.watch() && c.matchId().equals(m.getId())) {
+                // A spectator (Brett, 2026-12-30): only in a match the site allows watching (not ranked or league)
+                if (!m.allowsSpectators()) {
+                    refuse(ctx, "nowatch", m.getReturnUrl());
+                } else {
+                    ctx.channel().attr(WATCHING).set(m);
+                    m.watch(ctx.channel());
+                }
             } else if (c == null || !c.matchId().equals(m.getId()) || !m.hasPlayer(c.seat(), c.userId())) {
                 refuse(ctx, "token", m.getReturnUrl());
             } else {
@@ -568,6 +578,16 @@ public final class TbldWebServer {
             if (msg instanceof TextWebSocketFrame frame) {
                 final OnlineSeat online = ctx.channel().attr(ONLINE).get();
                 final Integer index = ctx.channel().attr(SEAT).get();
+                final TbldOnlineMatch watching = ctx.channel().attr(WATCHING).get();
+                if (watching != null) {
+                    // A spectator can only ask for the game log; nothing it sends reaches the game
+                    try {
+                        watching.fromSpectator(ctx.channel(), JsonParser.parseString(frame.text()).getAsJsonObject());
+                    } catch (final RuntimeException e) {
+                        // ignored
+                    }
+                    return;
+                }
                 if (online == null && index == null) {
                     return;
                 }
@@ -612,6 +632,10 @@ public final class TbldWebServer {
             final OnlineSeat online = ctx.channel().attr(ONLINE).get();
             if (online != null) {
                 online.match().disconnected(online.seat(), ctx.channel());
+            }
+            final TbldOnlineMatch watching = ctx.channel().attr(WATCHING).get();
+            if (watching != null) {
+                watching.unwatch(ctx.channel());
             }
             super.channelInactive(ctx);
         }

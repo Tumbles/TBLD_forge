@@ -1,0 +1,60 @@
+package forge.tbld.server;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import forge.game.card.Card;
+import forge.gamemodes.net.ProtocolGuiGame;
+import forge.tbld.TbldCardTest;
+import forge.trackable.TrackableCollection;
+import io.netty.channel.embedded.EmbeddedChannel;
+import org.testng.AssertJUnit;
+import org.testng.annotations.Test;
+
+/** A spectator is sent only what every player sees (Brett, 2026-12-30): never a hand, a library or a face-down card. */
+public class TbldSpectatorTest extends TbldCardTest {
+
+    @Test
+    public void aSpectatorSeesNoHiddenCard() {
+        newGame();
+        hand("Searing Touch", me);
+        hand("Stand Together", opp);
+        final Card faceDown = creature("Arbor Elf", opp);
+        faceDown.turnFaceDown(true);
+        creature("Woolly Thoctar", me);
+
+        final EmbeddedChannel ch = new EmbeddedChannel();
+        final BrowserSeat seat = new BrowserSeat(1, () -> ch);
+        final ProtocolGuiGame gui = (ProtocolGuiGame) seat.getGui();
+        gui.setGameView(game.getView());
+        gui.openView(new TrackableCollection<>(me.getView()));
+        final BrowserSeat spectator = BrowserSeat.spectator(() -> seat, () -> me.getId());
+
+        final String sent = spectator.spectatorState();
+        AssertJUnit.assertNotNull(sent);
+        final JsonObject state = JsonParser.parseString(sent).getAsJsonObject().getAsJsonObject("state");
+        AssertJUnit.assertTrue(state.get("spectator").getAsBoolean());
+        AssertJUnit.assertEquals(me.getId(), state.get("bottom").getAsInt());
+        AssertJUnit.assertFalse("no player's settings", state.has("toggles"));
+        // Both hands are counts only, and no library is listed
+        for (final JsonElement e : state.getAsJsonArray("players")) {
+            final JsonObject p = e.getAsJsonObject();
+            AssertJUnit.assertTrue(p.get("hand").isJsonPrimitive());
+            AssertJUnit.assertFalse(p.has("handKnown"));
+            AssertJUnit.assertFalse(p.has("libraryCards"));
+            AssertJUnit.assertFalse(p.has("libraryTop"));
+        }
+        // Nothing names a card in a hand or the face-down creature (the game log is the one both players read: this test
+        // put the creature into play face up before turning it face down)
+        state.remove("log");
+        final String board = state.toString();
+        AssertJUnit.assertFalse(board, board.contains("Searing Touch"));
+        AssertJUnit.assertFalse(board, board.contains("Stand Together"));
+        AssertJUnit.assertFalse(board, board.contains("Arbor Elf"));
+        // What everyone sees is there
+        AssertJUnit.assertTrue(board.contains("Woolly Thoctar"));
+
+        // The seat's own player still sees their hand
+        AssertJUnit.assertTrue(seat.state().toString().contains("Searing Touch"));
+    }
+}

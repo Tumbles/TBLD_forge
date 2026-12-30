@@ -131,7 +131,16 @@ public final class TbldOnlineMatch {
 
     /** Each seat's browser connection, indexed by seat number minus one. */
     private final AtomicReferenceArray<Channel> channels;
-    private final List<BrowserSeat> seats = new ArrayList<>();
+    /** Read by the spectators' view from any thread, so a list that is safe to read while a crashed game's seats are replaced. */
+    private final List<BrowserSeat> seats = new java.util.concurrent.CopyOnWriteArrayList<>();
+    /**
+     * Spectators' connections (Brett, 2026-12-30): they see only what every player sees ({@link BrowserSeat#spectator}), and
+     * nothing they send reaches the game. Players are never told who watches.
+     */
+    private final Set<Channel> watchers = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private final BrowserSeat spectatorView = BrowserSeat.spectator(this::watchedSeat, this::bottomPlayerId);
+    /** The last game state sent to spectators, sent at once to one who joins. */
+    private volatile String lastSpectatorState;
     private final List<RegisteredPlayer> registered = new ArrayList<>();
     /** Posts this match's events to the site, one at a time, in order. */
     private final ExecutorService events;
@@ -259,7 +268,9 @@ public final class TbldOnlineMatch {
         }
         for (int i = 0; i < n; i++) {
             final int index = i;
-            seats.add(new BrowserSeat(i + 1, () -> channels.get(index)));
+            final BrowserSeat seat = new BrowserSeat(i + 1, () -> channels.get(index));
+            seat.setAfterState(this::seatSentState);
+            seats.add(seat);
             final Seat p = players.get(i);
             registered.add(new RegisteredPlayer(p.deck()).setPlayer(p.ai()
                     ? GamePlayerUtil.createAiPlayer(p.name(), 0) : new LobbyPlayerHuman(p.name())));
@@ -733,10 +744,152 @@ public final class TbldOnlineMatch {
         }
     }
 
+    /** To every player and spectator: only what everyone may know (the ready countdown, a game's result, a new game). */
     private void broadcast(final JsonObject msg) {
         for (int i = 0; i < channels.length(); i++) {
             write(channels.get(i), msg);
         }
+        toWatchers(msg);
+    }
+
+    private void toWatchers(final JsonObject msg) {
+        if (watchers.isEmpty()) {
+            return;
+        }
+        final String text = msg.toString();
+        for (final Channel ch : watchers) {
+            writeText(ch, text);
+        }
+    }
+
+    private static void writeText(final Channel ch, final String text) {
+        if (ch != null && ch.isActive()) {
+            ch.writeAndFlush(new TextWebSocketFrame(text));
+        }
+    }
+
+    // ------------------------------------------------------------------ spectators
+
+    /**
+     * Whether the site allows watching this match (Brett, 2026-12-30: tournament and non-competitive games can be watched,
+     * ranked and league games can't). The site says so with {@code spectators}; without it, nobody may watch.
+     */
+    boolean allowsSpectators() {
+        return description.has("spectators") && description.get("spectators").getAsBoolean();
+    }
+
+    /** A spectator has connected with a valid watch token. The players are not told. */
+    void watch(final Channel ch) {
+        final JsonObject hello = message("hello");
+        hello.addProperty("online", true);
+        hello.addProperty("spectator", true);
+        hello.addProperty("match", id);
+        hello.addProperty("bestOf", bestOf);
+        hello.addProperty("returnUrl", returnUrl);
+        final JsonArray names = new JsonArray();
+        final JsonObject avatars = new JsonObject();
+        for (final Seat p : players) {
+            names.add(p.name());
+            if (p.avatar() != null) {
+                avatars.addProperty(p.name(), p.avatar());
+            }
+        }
+        hello.add("names", names);
+        hello.add("avatars", avatars);
+        synchronized (this) {
+            if (deleted) {
+                ch.close();
+                return;
+            }
+            hello.addProperty("game", game);
+            hello.addProperty("clock", clockMillis > 0);
+            hello.addProperty("ready", readyMillis > 0 && !started);
+            watchers.add(ch);
+            write(ch, hello);
+            if (lastResult != null && !gameRunning) {
+                write(ch, lastResult);
+            }
+            write(ch, clockMillis > 0 ? clocks(0, lastRunning) : elapsedMessage(0, lastElapsedRunning));
+            if (readyMillis > 0 && !started) {
+                write(ch, readyMessage());
+            }
+        }
+        log("a spectator joined (" + watchers.size() + " watching)");
+        // The board as it stands, built away from the game and the network threads
+        server.scheduler().execute(() -> {
+            try {
+                final String state = spectatorView.spectatorState();
+                if (state != null) {
+                    lastSpectatorState = state;
+                    writeText(ch, state);
+                } else if (lastSpectatorState != null) {
+                    writeText(ch, lastSpectatorState);
+                }
+            } catch (final RuntimeException e) {
+                e.printStackTrace();
+            }
+        });
+    }
+
+    /** A spectator's connection closed. */
+    void unwatch(final Channel ch) {
+        if (watchers.remove(ch)) {
+            log("a spectator left (" + watchers.size() + " watching)");
+        }
+    }
+
+    /** A message from a spectator: it may only ask for the game log ({@code {t:"log", from}}). */
+    void fromSpectator(final Channel ch, final JsonObject msg) {
+        if (watchers.contains(ch) && msg.has("t") && "log".equals(msg.get("t").getAsString())) {
+            writeText(ch, spectatorView.spectatorLog(msg.has("from") ? msg.get("from").getAsInt() : 0));
+        }
+    }
+
+    /** After a player's seat has sent its game state: the spectators get theirs (built on the same thread). */
+    private void seatSentState() {
+        if (watchers.isEmpty()) {
+            return;
+        }
+        synchronized (spectatorView) {
+            final String state = spectatorView.spectatorState();
+            if (state == null || state.equals(lastSpectatorState)) {
+                return;
+            }
+            lastSpectatorState = state;
+            for (final Channel ch : watchers) {
+                writeText(ch, state);
+            }
+        }
+    }
+
+    /** A person's seat, whose game view the spectators' view reads; null before the game has begun. */
+    private BrowserSeat watchedSeat() {
+        for (final BrowserSeat s : seats) {
+            if (s.getController() instanceof forge.player.PlayerControllerHuman) {
+                return s;
+            }
+        }
+        return null;
+    }
+
+    /** The id of seat 1's player in the current game, whom spectators see at the bottom; null while unknown. */
+    private Integer bottomPlayerId() {
+        final BrowserSeat s = watchedSeat();
+        if (s != null && s.getController() instanceof forge.player.PlayerControllerHuman pch && pch.getGame() != null) {
+            for (final Player p : pch.getGame().getRegisteredPlayers()) {
+                if (registered.indexOf(p.getRegisteredPlayer()) == 0) {
+                    return p.getId();
+                }
+            }
+        }
+        return null;
+    }
+
+    private void closeWatchers() {
+        for (final Channel ch : watchers) {
+            ch.close();
+        }
+        watchers.clear();
     }
 
     private boolean connected(final int i) {
@@ -1149,6 +1302,8 @@ public final class TbldOnlineMatch {
                     for (int i = 0; i < seats.size(); i++) {
                         write(channels.get(i), elapsedMessage(i, running));
                     }
+                    // Spectators see seat 1 at the bottom
+                    toWatchers(elapsedMessage(0, running));
                 }
             } else if (ranOut || running != lastRunning || now - lastClockSent >= 1000) {
                 lastRunning = running;
@@ -1156,6 +1311,7 @@ public final class TbldOnlineMatch {
                 for (int i = 0; i < seats.size(); i++) {
                     write(channels.get(i), clocks(i, running));
                 }
+                toWatchers(clocks(0, running));
             }
         }
     }
@@ -1323,6 +1479,12 @@ public final class TbldOnlineMatch {
                 c.writeAndFlush(new TextWebSocketFrame(message("cancelled").toString())).addListener(ChannelFutureListener.CLOSE);
             }
         }
+        for (final Channel ch : watchers) {
+            if (ch.isActive()) {
+                ch.writeAndFlush(new TextWebSocketFrame(message("cancelled").toString())).addListener(ChannelFutureListener.CLOSE);
+            }
+        }
+        watchers.clear();
         release(true);
         return running;
     }
@@ -1345,6 +1507,7 @@ public final class TbldOnlineMatch {
                 c.close();
             }
         }
+        closeWatchers();
         release(false);
     }
 
@@ -1361,6 +1524,7 @@ public final class TbldOnlineMatch {
                 c.close();
             }
         }
+        closeWatchers();
         release(false);
         server.forget(id);
     }
@@ -1624,6 +1788,7 @@ public final class TbldOnlineMatch {
             final int index = i;
             final BrowserSeat old = seats.get(i);
             final BrowserSeat fresh = new BrowserSeat(i + 1, () -> channels.get(index));
+            fresh.setAfterState(this::seatSentState);
             fresh.copySettingsFrom(old);
             seats.set(i, fresh);
             old.retire();
