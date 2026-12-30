@@ -368,6 +368,11 @@
   .ms.ms-gen { background: #cfc8c4; }
   .ms.ms-hyb { background: linear-gradient(135deg, var(--h1) 50%, var(--h2) 50%); font-size: 7px; }
   .ms.ms-phy { font-size: 12px; font-weight: 900; }
+  .ms-E { background: #f2c14e; }
+  /* A symbol inside a sentence sits on the line, sized with the words around it */
+  .rt .ms { width: 1.6em; height: 1.6em; font-size: .72em; vertical-align: -.3em; margin: 0 .07em; font-style: normal; line-height: 1; text-shadow: none; }
+  .rt .ms.ms-phy { font-size: .9em; width: 1.28em; height: 1.28em; vertical-align: -.2em; }
+  .rt .ms.ms-hyb { font-size: .5em; width: 2.3em; height: 2.3em; }
 
   /* The colours a permanent can make, on the card while it is hovered: a click on one activates the ability with that colour */
   .mana-pick { display: none; position: absolute; left: 3%; right: 3%; bottom: calc(24% - 14px); z-index: 8;
@@ -984,10 +989,10 @@ function pickWordFor(prompt, sourceName) {
 }
 /** True while a mulligan asks which cards go on the bottom of the library. */
 function mulliganBottomPrompt() {
-  return !!(state && state.mulligan) && /bottom/i.test((document.getElementById("prompt") || {}).textContent || "");
+  return !!(state && state.mulligan) && /bottom/i.test(promptText());
 }
 function pickWord() {
-  return pickWordFor((document.getElementById("prompt") || {}).textContent, promptCard && promptCard.name);
+  return pickWordFor(promptText(), promptCard && promptCard.name);
 }
 function selectableCardIds() { return new Set(selection ? [...(selection.cards || []), ...(selection.actionable || [])] : []); }
 function targetIds(kind) { return new Set(((selection && selection.targets) || []).filter(o => o && o[kind] !== undefined).map(o => o[kind])); }
@@ -1382,7 +1387,7 @@ function showPreview(c, e) {
     if (c.img) art.style.backgroundImage = 'url("' + c.img + '")';
     if (c.plain) art.classList.add("plain-art");
     const about = el("div", "pv-info");
-    about.append(el("div", "pv-name", c.name || "Effect")); if (c.text) about.append(el("div", "", c.text));
+    about.append(el("div", "pv-name", c.name || "Effect")); if (c.text) about.append(richEl("div", "", c.text));
     // The artist's credit at the bottom left of the enlarged art, as on a card (a brush and the name)
     let shown = art;
     if (c.artist) {
@@ -1418,7 +1423,7 @@ function showPreview(c, e) {
     for (const m of c.effectMarks || []) extra.push(m.label);
     for (const m of c.exileMarks || []) extra.push(m.label);
     if (c.counters) for (const [k, v] of Object.entries(c.counters)) extra.push(v + " " + k + " counter" + (v > 1 ? "s" : ""));
-    note.textContent = extra.join("\n");
+    setRich(note, extra.join("\n"));
     note.style.whiteSpace = "pre-wrap";
     pv.replaceChildren(row, note);
     pv.style.display = "block";
@@ -1446,7 +1451,7 @@ function showPreview(c, e) {
   if (c.counters) for (const [k, v] of Object.entries(c.counters)) lines.push(v + " " + k + " counter" + (v > 1 ? "s" : ""));
   if (c.token) lines.push("Token");
   if (c.known) lines.push("Your opponent knows this card");
-  info.textContent = lines.join("\n");
+  setRich(info, lines.join("\n"));
   info.style.whiteSpace = "pre-wrap";
   pv.replaceChildren(big, info);
   pv.style.display = "block";
@@ -1714,7 +1719,7 @@ function handle(msg) {
     dialogQueue = []; selection = null; promptCard = null; promptAbout = "";
     setSpotlight(false);
     closeDialogBox();
-    document.getElementById("prompt").textContent = "";
+    setPrompt("");
     clearButtons();
     document.getElementById("status").textContent = "Starting a new game...";
     cardCache.clear();
@@ -1729,7 +1734,7 @@ function handle(msg) {
   switch (msg.m) {
     case "showPromptMessage":
       cancelAwait(); waiting = false;
-      document.getElementById("prompt").textContent = viewerText(a[1] || "");
+      setPrompt(viewerText(a[1] || ""));
       promptCard = a[2] && a[2].card !== undefined && !a[2].hidden ? a[2] : null;
       promptAbout = msg.about || "";
       renderDecision();
@@ -1744,7 +1749,7 @@ function handle(msg) {
         waiting = true;
         endTapGap();
         promptCard = null; promptAbout = "";
-        document.getElementById("prompt").textContent = "Waiting for opponent...";
+        setPrompt("Waiting for opponent...");
         clearButtons();
         renderDecision();
       }, 250);
@@ -2712,14 +2717,55 @@ function costSym(tok) {
   }
   return el("span", "ms ms-gen", t);
 }
-/** Text with its {W}, {2}, {T}... tokens drawn as symbols, as nodes to append (an option's face name and cost, Brett 2026-12-12). */
-function richText(str) {
-  return String(str).split(/(\{[^}]+\})/).filter(p => p !== "").map(p => {
-    if (!/^\{[^}]+\}$/.test(p)) return document.createTextNode(p);
-    if (p.toUpperCase() === "{T}") return el("span", "ms ms-gen", "\u21B7");
-    return costSym(p);
-  });
+/** Text with its mana, tap and energy codes drawn as symbols, as nodes to append (Brett, 2026-12-29). The engine writes them in
+ *  braces ({1/P}, {T}); TumbledMTG card text writes them bare (CC, 1H/G, T, EEEE). Only capitals standing on their own count. */
+const BRACED = /^\{(\d+|[WUBRGCXETQH]|[WUBRGC0-9]\/[WUBRGCP](\/P)?)\}$/i;
+const CODE = /(\{[^{}]*\}|(?<![\p{L}\p{N}_'’{\/+\-])[0-9A-Z]+(?:\/[0-9A-Z]+)*(?![\p{L}\p{N}_'’}\/+\-]))/u;
+/** The braced symbols a bare word stands for, or null when it is an ordinary word or number. */
+function bareCodes(w, before, after) {
+  if (w === "T" || w === "Q") return ["{" + w + "}"];
+  if (/^E+$/.test(w)) return [...w].map(() => "{E}");
+  // A plain number (or X) is a symbol only as part of a cost: "2, T: ..." and "1, Sacrifice this: ..."
+  if (/^(\d+|X)$/.test(w))
+    return /^, [TQ]\b/.test(after) || (/(^|\n|[—“"] ?| - )$/.test(before) && /^(:|, [^.\n]*:)/.test(after)) ? ["{" + w + "}"] : null;
+  const units = w.match(/\d+\/[WUBRGC]|\d+|[XWUBRGCH](\/[WUBRGCH])?|./g);
+  if (!units.every(u => /^(\d+\/[WUBRGC]|\d+|[XWUBRGCH](\/[WUBRGCH])?)$/.test(u)) || !/[WUBRGCH]/.test(w)) return null;
+  // H is TumbledMTG's Phyrexian mana: H/G is green or 2 life, H alone one mana of any type or 2 life
+  return units.map(u => u === "H" ? "{1/P}" : u.startsWith("H/") ? "{" + u.slice(2) + "/P}" : "{" + u + "}");
 }
+function codeSym(t) {
+  const k = t.slice(1, -1).toUpperCase();
+  if (k === "T" || k === "Q") return el("span", "ms ms-gen", k === "T" ? "\u21B7" : "\u21B6");
+  if (k === "E") { const m = el("span", "ms ms-E"); m.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M58 6L22 56h22l-6 38 40-54H54z"/></svg>'; m.title = "Energy"; return m; }
+  return costSym(t);
+}
+function richText(str) {
+  str = String(str);
+  const parts = str.split(new RegExp(CODE, "gu"));
+  const names = new Set(((state && state.players) || []).map(p => p.name));
+  const out = [];
+  let text = "", at = 0, found = false;
+  const flush = () => { if (text) out.push(document.createTextNode(text)); text = ""; };
+  parts.forEach((p, i) => {
+    const codes = i % 2 === 0 || names.has(p) ? null : p[0] === "{" ? (BRACED.test(p) ? [p] : null) : bareCodes(p, str.slice(0, at), str.slice(at + p.length));
+    at += p.length;
+    if (!codes) { text += p; return; }
+    flush(); found = true;
+    out.push(...codes.map(codeSym));
+  });
+  flush();
+  if (!found) return out;
+  // One span, so a flex parent doesn't pull the sentence apart
+  const span = el("span", "rt");
+  span.append(...out);
+  return [span];
+}
+function setRich(node, str) { node.replaceChildren(...richText(str)); return node; }
+function richEl(tag, cls, str) { return setRich(el(tag, cls), str === undefined || str === null ? "" : str); }
+/** The prompt is shown with symbols; what reads it wants the engine's own words. */
+function setPrompt(str) { const p = document.getElementById("prompt"); p.dataset.raw = str || ""; setRich(p, str || ""); }
+function promptText() { const p = document.getElementById("prompt"); return (p && p.dataset.raw) || ""; }
+
 /** The cost overlay of a castable card: its cost now (the engine's, after reductions and taxes), then each alternative cost. */
 function costTip(costs, cardId, lands) {
   const tip = el("div", "cost-tip");
@@ -2741,10 +2787,10 @@ function costTip(costs, cardId, lands) {
       row.title = c.ab ? "Use this ability" : "Cast this way";
       row.onclick = e => { e.stopPropagation(); send({ t: "act", m: "castPick", id: cardId, key: c.key }); };
     }
-    if (c.alt) row.append(el("div", "ct-note", c.alt));
+    if (c.alt) row.append(richEl("div", "ct-note", c.alt));
     const toks = (c.mana || "").match(/\{[^}]+\}/g) || [];
     if (toks.length) { const m = el("div", "ct-mana"); for (const t of toks) m.append(costSym(t)); row.append(m); }
-    if (c.extra) row.append(el("div", "ct-note", c.extra));
+    if (c.extra) row.append(richEl("div", "ct-note", c.extra));
     if (c.dot) { row.classList.add("dotted"); row.title += " (has other costs)"; }
     tip.append(row);
   }
@@ -2997,9 +3043,9 @@ function renderDecision() {
   document.getElementById("dhead-text").textContent = mine ? (document.body.classList.contains("spotlight") ? "Pay the cost" : "Your decision") : (state && state.gameOver ? "Game over" : "Waiting for opponent");
   if (state && state.gameOver && !hasButtons && !dialogQueue.length) {
     const won = [...(state.log || [])].reverse().find(l => / has won /.test(l));
-    document.getElementById("prompt").textContent = online
+    setPrompt(online
       ? (matchResult ? resultText(matchResult) : "The game is over.")
-      : (won ? won.replace(/\.?\s*$/, ".") : "The game is over.");
+      : (won ? won.replace(/\.?\s*$/, ".") : "The game is over."));
   }
   const note = document.getElementById("dnote");
   note.textContent = dialogQueue.length ? "Answer the question in the popup" + (dialogQueue.length > 1 ? " (" + dialogQueue.length + " waiting)" : "") + "." : "";
@@ -3007,7 +3053,7 @@ function renderDecision() {
   const focus = document.getElementById("focus");
   setChildren(focus, promptCard ? [cardEl({ ...promptCard, id: promptCard.card }, "focus", { noClick: true })] : []);
   document.getElementById("dsource").textContent = mine && promptCard && promptCard.name ? promptCard.name : "";
-  document.getElementById("about").textContent = mine ? promptAbout : "";
+  setRich(document.getElementById("about"), mine ? promptAbout : "");
   renderChosen();
   syncPayLife();
   try { queueArrows(); } catch (e) { /* the arrows are set up later */ }
@@ -3025,7 +3071,7 @@ function allCards() {
  * pays 2 life for one Phyrexian shard (Brett, 2026-12-11).
  */
 function payingWithLife(life) {
-  return !!payBoxEl && payBoxEl.childElementCount > 0 && life >= 2 && /\/P\}/.test(document.getElementById("prompt").textContent || "");
+  return !!payBoxEl && payBoxEl.childElementCount > 0 && life >= 2 && /\/P\}/.test(promptText());
 }
 /** Lights or dims the own life pill as the payment prompt changes; the pill is otherwise rebuilt with the board. */
 function syncPayLife() {
@@ -3095,7 +3141,7 @@ function stackItem(s, top, targetable) {
   const who = s.controller !== undefined ? playerName(s.controller) : "";
   info.append(el("div", "si-kind", (s.ability ? (s.trigger ? "Triggered ability" : "Activated ability") : "Spell") + (who ? " · " + who : "")));
   if (src && !src.hidden) info.append(el("div", "si-name", src.name));
-  if (s.ability || !src) info.append(el("div", "si-text", s.text));
+  if (s.ability || !src) info.append(richEl("div", "si-text", s.text));
   if (s.targets) info.append(el("div", "si-targets", "Targets: " + s.targets.join(", ")));
   if (s.yieldKey) {
     const y = el("button", "ayield" + (s.alwaysYield ? " on" : ""), s.alwaysYield ? "Always yield ✓" : "Always yield");
@@ -3129,10 +3175,10 @@ function renderLog() {
   // Only what changed is redrawn: a long game has thousands of lines
   const rows = log.children;
   let keep = Math.min(rows.length, gameLog.length);
-  while (keep && rows[keep - 1].textContent !== gameLog[keep - 1]) keep--;
+  while (keep && rows[keep - 1].dataset.t !== gameLog[keep - 1]) keep--;
   while (rows.length > keep) log.lastChild.remove();
   const more = document.createDocumentFragment();
-  for (let i = keep; i < gameLog.length; i++) more.append(el("div", "", gameLog[i]));
+  for (let i = keep; i < gameLog.length; i++) { const row = richEl("div", "", gameLog[i]); row.dataset.t = gameLog[i]; more.append(row); }
   log.append(more);
   if (atBottom) log.scrollTop = log.scrollHeight;
 }
@@ -3294,8 +3340,8 @@ function showDialog() {
   hidePreview();
 
   const answer = (v, extra) => { reply(d.rid, v, extra); closeDialog(); };
-  const setTitle = (t, sub) => { titleBox.textContent = viewerText(t || ""); if (sub) titleBox.append(el("div", "p-sub", viewerText(sub))); };
-  const addButton = (text, f, primary) => { const b = el("button", "btn" + (primary ? " primary" : ""), text); b.onclick = f; actions.append(b); return b; };
+  const setTitle = (t, sub) => { setRich(titleBox, viewerText(t || "")); if (sub) titleBox.append(richEl("div", "p-sub", viewerText(sub))); };
+  const addButton = (text, f, primary) => { const b = richEl("button", "btn" + (primary ? " primary" : ""), text); b.onclick = f; actions.append(b); return b; };
   const ref = c => { if (isCardRef(c) && !c.hidden) { const r = el("div", "p-ref"); r.append(cardEl(asCard(c), null, { noClick: true })); body.append(r); } };
 
   switch (d.kind) {
@@ -3319,7 +3365,7 @@ function showDialog() {
       if (a[4] && a[4].length) {
         box.dataset.need = "1";
         const list = el("div", "list");
-        a[4].forEach((o, i) => { const b = el("button", "btn opt", String(o)); b.dataset.index = i; b.onclick = () => answer(String(o)); list.append(b); });
+        a[4].forEach((o, i) => { const b = richEl("button", "btn opt", String(o)); b.dataset.index = i; b.onclick = () => answer(String(o)); list.append(b); });
         body.append(list);
         addButton("Cancel", () => answer(null));
       } else {
@@ -3339,7 +3385,7 @@ function showDialog() {
         // Nothing to choose: Forge only shows these items
         setTitle(a[0]);
         const grid = el("div", options.every(isCardRef) ? "choices" : "list");
-        for (const o of options) grid.append(isCardRef(o) ? cardEl(asCard(o), null, { noClick: true }) : el("div", "btn", label(o)));
+        for (const o of options) grid.append(isCardRef(o) ? cardEl(asCard(o), null, { noClick: true }) : richEl("div", "btn", label(o)));
         body.append(grid);
         addButton("OK", () => answer([]), true);
         // OK above the cards, as in the other pickers (Brett, 2026-12-13)
@@ -3451,7 +3497,7 @@ function showDialog() {
     from.append(el("b", "", d.source.name));
     if (d.source.kind) from.append(" · " + d.source.kind.toLowerCase());
     titleBox.prepend(from);
-    if (d.source.text) titleBox.append(el("div", "p-sub p-about", d.source.text));
+    if (d.source.text) titleBox.append(richEl("div", "p-sub p-about", d.source.text));
   }
 
   /**
@@ -3526,7 +3572,7 @@ function showDialog() {
         n.classList.add("opt");
         n.ondblclick = () => { if (!picked.includes(i)) toggle(i); if (!confirm.disabled) done(picked.slice()); };
       } else {
-        n = el("button", "btn opt", MANA_COLORS.has(o) ? o.charAt(0) + o.slice(1).toLowerCase() : label(o));
+        n = richEl("button", "btn opt", MANA_COLORS.has(o) ? o.charAt(0) + o.slice(1).toLowerCase() : label(o));
         // An option the creature already has (a counter or keyword it has now)
         if ((d.has || []).includes(i)) { n.append(el("span", "has-it", "\u2713 has it")); n.title = "It already has this"; }
       }
@@ -3769,9 +3815,9 @@ function showDialog() {
         const when = el("div", "sa-when");
         when.append(el("div", "sa-rank", pos === 0 ? "Resolves first" : pos === count - 1 ? "Resolves last" : "Resolves " + ordinal(pos + 1)),
           el("div", "sa-sub", pos === 0 ? "goes on the stack last, on top" : pos === count - 1 ? "goes on the stack first" : ""));
-        n.append(when, el("div", "sa-text", label(o)));
+        n.append(when, richEl("div", "sa-text", label(o)));
       } else {
-        n = isCards ? cardEl(asCard(o), null, { noClick: true }) : el("button", "btn", label(o));
+        n = isCards ? cardEl(asCard(o), null, { noClick: true }) : richEl("button", "btn", label(o));
       }
       n.dataset.index = i;
       if (!pureOrder) {
