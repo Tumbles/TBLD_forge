@@ -55,6 +55,7 @@ import forge.util.Lang;
 import forge.util.TextUtil;
 import org.apache.commons.lang3.StringUtils;
 
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
@@ -571,6 +572,33 @@ public final class GameActionUtil {
         return result;
     }
 
+    /** TBLD: a copy of the spell with these optional costs (none: an empty list) settled, so casting it asks about none of them. */
+    public static SpellAbility decideOptionalCosts(final SpellAbility sa, final List<OptionalCostValue> costs) {
+        final SpellAbility result = costs.isEmpty() ? sa.copy() : addOptionalCosts(sa, costs);
+        result.setOptionalCostsDecided();
+        return result;
+    }
+
+    /** TBLD: every combination of the optional costs that a player could pay, the smallest first, without the empty one. With more than three costs, only each by itself. */
+    public static List<List<OptionalCostValue>> optionalCostCombinations(final List<OptionalCostValue> costs) {
+        final List<List<OptionalCostValue>> all = new ArrayList<>();
+        for (int size = 1; size <= (costs.size() > 3 ? 1 : costs.size()); size++) {
+            for (int mask = 1; mask < 1 << costs.size(); mask++) {
+                if (Integer.bitCount(mask) != size) {
+                    continue;
+                }
+                final List<OptionalCostValue> combination = new ArrayList<>();
+                for (int i = 0; i < costs.size(); i++) {
+                    if ((mask & 1 << i) != 0) {
+                        combination.add(costs.get(i));
+                    }
+                }
+                all.add(combination);
+            }
+        }
+        return all;
+    }
+
     public static List<SpellAbility> getAdditionalCostSpell(final SpellAbility sa) {
         final List<SpellAbility> abilities = Lists.newArrayList(sa);
         if (sa.isSpell()) {
@@ -587,6 +615,7 @@ public final class GameActionUtil {
                         final Cost cost = new Cost(s, false);
                         newSA.setDescription(sa.getDescription() + " (Additional cost: " + cost.toSimpleString() + ")");
                         newSA.getPayCosts().add(cost);
+                        newSA.setAdditionalCost(cost);
                         if (newSA.canPlay()) {
                             abilities.add(newSA);
                         }

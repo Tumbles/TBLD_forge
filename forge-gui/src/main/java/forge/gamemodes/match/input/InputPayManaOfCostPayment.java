@@ -190,6 +190,7 @@ public class InputPayManaOfCostPayment extends InputPayMana {
 
     @Override
     protected void done() {
+        saPaidFor.setDelvedWhilePaying(delved);
         saPaidFor.setXPaidAsTheyPay(-1); // the ability keeps its X, but it isn't being paid for any more
         if (this.phyLifeToLose > 0) {
             player.setLifeBeingPaid(0);
@@ -227,6 +228,9 @@ public class InputPayManaOfCostPayment extends InputPayMana {
             }
         }
         msg.append(localizer.getMessage("lblPayManaCost")).append(" ").append(displayMana);
+        if (mayDelve()) {
+            msg.append(", or exile cards from your graveyard");
+        }
         if (this.phyLifeToLose > 0) {
             msg.append(" ").append(String.format(localizer.getMessage("lblLifePaidForPhyrexianMana"), this.phyLifeToLose));
         }

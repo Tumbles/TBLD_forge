@@ -68,6 +68,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -621,6 +622,9 @@ public final class BrowserSeat implements IRemote {
         if (isScryOrSurveil(g)) {
             // The browser shows both piles at once, each in order, instead of two questions
             call.addProperty("arrange", true);
+        }
+        if (method == ProtocolMethod.getAbilityToPlay && args[0] instanceof CardView card && card.getZone() != ZoneType.Battlefield) {
+            call.addProperty("brief", true); // names and costs only, without the card's picture
         }
         if (rid != null && CHOICE_DIALOGS.contains(method)) {
             addPromptSource(call, method, args);
@@ -2953,7 +2957,7 @@ public final class BrowserSeat implements IRemote {
         try {
             final java.util.List<SpellAbility> spells = new java.util.ArrayList<>();
             final JsonArray lands = new JsonArray();
-            for (final SpellAbility sa : card.getAllPossibleAbilities(card.getOwner(), true)) {
+            for (final SpellAbility sa : CardOptions.uses(card, card.getOwner())) {
                 if (sa.isSpell() && sa.getPayCosts() != null && !sa.isCastFaceDown()) {
                     spells.add(sa);
                 } else if ((sa.isActivatedAbility() || sa.isForetelling()) && !sa.isLandAbility() && !sa.isManaAbility() && sa.getPayCosts() != null) {
@@ -2973,7 +2977,7 @@ public final class BrowserSeat implements IRemote {
             }
             int plain = 0;
             for (final SpellAbility sa : spells) {
-                if (sa.isSpell() && sa.getAlternativeCost() == null) {
+                if (sa.isSpell() && sa.getAlternativeCost() == null && !sa.getOptionalCosts().iterator().hasNext()) {
                     plain++;
                 }
             }
@@ -3009,9 +3013,9 @@ public final class BrowserSeat implements IRemote {
                 final String label;
                 final boolean ability = !sa.isSpell();
                 if (ability) {
-                    label = abilityLabel(sa);
-                } else if (sa.getAlternativeCost() != null) {
-                    label = sa.getAlternativeCost().name();
+                    label = Objects.requireNonNullElse(TbldAsk.abilityName(sa), "Ability");
+                } else if (sa.getAlternativeCost() != null || sa.getOptionalCosts().iterator().hasNext()) {
+                    label = TbldAsk.useName(sa);
                 } else if (plain > 1 && sa.getCardState() != null) {
                     label = sa.getCardState().getName();
                 } else {
@@ -3109,20 +3113,6 @@ public final class BrowserSeat implements IRemote {
             pch.getInputProxy().selectAbility(chosen);
         }
     }
-
-    /** What an ability used from hand, graveyard or exile is called on its cost chip: its keyword (Cycling), else the word before the dash in its text (Channel). */
-    private static String abilityLabel(final SpellAbility sa) {
-        if (sa.getKeyword() != null && sa.getKeyword().getKeyword() != null) {
-            return sa.getKeyword().getKeyword().toString();
-        }
-        final String d = sa.getDescription() == null ? "" : sa.getDescription();
-        final int dash = d.indexOf(" \u2014 ");
-        if (dash > 0 && dash <= 24) {
-            return d.substring(0, dash);
-        }
-        return "Ability";
-    }
-
 
     /** What the game thread last found for a card in exile or a graveyard: see {@link #heldFacts}. */
     private record HeldFacts(ZoneType zone, JsonObject facts) {

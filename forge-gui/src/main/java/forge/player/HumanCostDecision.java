@@ -159,6 +159,10 @@ public class HumanCostDecision extends CostDecisionMakerBase {
 
     @Override
     public PaymentDecision visit(final CostDiscard cost) {
+        final Card clicked = controller.takeCostCard(ability, cost);
+        if (clicked != null) {
+            return PaymentDecision.card(clicked);
+        }
         CardCollectionView hand = player.getCardsIn(ZoneType.Hand);
         final String discardType = cost.getType();
 
@@ -1029,6 +1033,10 @@ public class HumanCostDecision extends CostDecisionMakerBase {
 
     @Override
     public PaymentDecision visit(final CostReveal cost) {
+        final Card clicked = controller.takeCostCard(ability, cost);
+        if (clicked != null) {
+            return PaymentDecision.card(clicked);
+        }
         if (cost.payCostFromSource()) {
             return PaymentDecision.card(source);
         }
@@ -1399,6 +1407,10 @@ public class HumanCostDecision extends CostDecisionMakerBase {
 
     @Override
     public PaymentDecision visit(final CostSacrifice cost) {
+        final Card clicked = controller.takeCostCard(ability, cost);
+        if (clicked != null) {
+            return PaymentDecision.card(clicked);
+        }
         final String amount = cost.getAmount();
         String type = cost.getType();
 

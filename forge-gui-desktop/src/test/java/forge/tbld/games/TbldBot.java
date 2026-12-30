@@ -390,7 +390,7 @@ final class TbldBot implements WebSocket.Listener {
                         if (prompt.contains("Parent Targeted") || prompt.contains("Targeted:")) {
                             promptsWithEngineText.add(prompt);
                         }
-                        if (floatCastPending && prompt.toLowerCase().contains("pay mana cost")) {
+                        if (floatCastPending && prompt.startsWith("Pay ")) {
                             paymentPromptsAfterFloat++;
                         }
                         if (prompt.contains("Return ") && prompt.contains("bottom of your library")) {
@@ -808,7 +808,7 @@ final class TbldBot implements WebSocket.Listener {
             act("cancel", -1, "decline yield suggestion");
             return;
         }
-        if (pl.contains("pay mana cost") && "Cancel".equals(label2) && b.get(4).getAsBoolean()) {
+        if (pl.startsWith("pay ") && "Cancel".equals(label2) && b.get(4).getAsBoolean()) {
             act("cancel", -1, "cancel unpayable spell");
             return;
         }
@@ -1064,7 +1064,8 @@ final class TbldBot implements WebSocket.Listener {
         asked.addProperty("m", m);
         asked.add("a", a);
         dialogs.add(asked);
-        final boolean optionalCost = "getChoices".equals(m) && !a.get(0).isJsonNull() && a.get(0).getAsString().toLowerCase().contains("optional cost");
+        final int buyback = "getAbilityToPlay".equals(m) ? optionStarting(a.get(1).getAsJsonArray(), "Buyback ") : -1;
+        final boolean optionalCost = buyback >= 0;
         if (optionalCost) {
             final JsonObject ask = new JsonObject();
             ask.add("a", a);
@@ -1120,7 +1121,7 @@ final class TbldBot implements WebSocket.Listener {
                 }
             }
             case "chooseEntitiesForEffect" -> v = indices(Math.max(1, a.get(2).getAsInt()));
-            case "chooseSingleEntityForEffect", "getAbilityToPlay" -> v = new JsonPrimitive(0);
+            case "chooseSingleEntityForEffect", "getAbilityToPlay" -> v = new JsonPrimitive(Math.max(0, buyback));
             default -> v = JsonNull.INSTANCE;
         }
         actions.add("answer " + m + " " + v);
@@ -1132,6 +1133,16 @@ final class TbldBot implements WebSocket.Listener {
             o.add("top", topOrder);
         }
         timer.schedule(() -> send(o), 20, TimeUnit.MILLISECONDS);
+    }
+
+    private static int optionStarting(final JsonArray options, final String start) {
+        for (int i = 0; i < options.size(); i++) {
+            final JsonObject option = options.get(i).getAsJsonObject();
+            if (option.has("text") && option.get("text").getAsString().startsWith(start)) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     private static JsonArray indices(final int n) {

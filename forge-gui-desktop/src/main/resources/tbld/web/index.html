@@ -652,6 +652,8 @@
   /* The viewer that opens by itself for a choice from a graveyard: no dimming, and clicks reach what is behind it */
   #viewer.auto { background: none; pointer-events: none; }
   #viewer.auto .popup { pointer-events: auto; }
+  /* Paying with graveyard cards (delve): at the top, so the lands stay in reach */
+  body.spotlight #viewer.auto .popup { margin: 14px auto auto; right: 300px; }
   #dialog.collapsed { background: none; pointer-events: none; }
   #dialog.collapsed .popup { display: none; }
   #dialog .reopen { display: none; }
@@ -1202,14 +1204,18 @@ function pickCardIds() { return new Set(selection ? selection.cards || [] : []);
  * "Sacrifice a creature" -> SACRIFICE), never from the ability's text, which names other actions too (Skittering Infestor's
  * "return a land" also says "Sacrifice this: Add C."); when the instruction names no action, the word is CHOOSE (Brett, 2026-12-14).
  */
-function pickWordFor(prompt, sourceName) {
+function pickWordFor(prompt, sourceName, inHand) {
   const VERBS = "discard|exile|sacrifice|return|reveal|destroy|tap|untap|put|attack|block";
   // Only the instruction's first line; targeting prompts may start with the source's name ("Return to Dust - Choose target ...")
   let t = String(prompt || "").split("\n")[0].trim().toLowerCase();
   const name = String(sourceName || "").toLowerCase();
   if (name && t.startsWith(name + " - ")) t = t.slice(name.length + 3);
+  // "Discard a card or sacrifice a permanent": the word of the part that this card would pay
+  const either = t.match(/^(discard|reveal|sacrifice) .* or (discard|reveal|sacrifice) /);
+  if (either) return ((either[1] === "sacrifice") === !inHand ? either[1] : either[2]).toUpperCase();
   const m = t.match(new RegExp("\\bto (" + VERBS + ")\\b")) || t.match(new RegExp("^(" + VERBS + ")\\b"));
   if (m) return m[1].toUpperCase();
+  if (/^pay .*, or exile /.test(t)) return "EXILE"; // delve
   if (/\btargets?\b/.test(t)) return "TARGET";
   return "CHOOSE";
 }
@@ -1217,8 +1223,8 @@ function pickWordFor(prompt, sourceName) {
 function mulliganBottomPrompt() {
   return !!(state && state.mulligan) && /bottom/i.test(promptText());
 }
-function pickWord() {
-  return pickWordFor(promptText(), promptCard && promptCard.name);
+function pickWord(inHand) {
+  return pickWordFor(promptText(), promptCard && promptCard.name, inHand);
 }
 function selectableCardIds() { return new Set(selection ? [...(selection.cards || []), ...(selection.actionable || [])] : []); }
 function targetIds(kind) { return new Set(((selection && selection.targets) || []).filter(o => o && o[kind] !== undefined).map(o => o[kind])); }
@@ -1362,7 +1368,7 @@ function cardEl(c, ctx, extra = {}) {
   const pictured = ctx === "focus" || /^stack/.test(ctx || "");
   // Every card of the hand is orange while choosing which to put on the bottom after a mulligan (Brett, 2026-12-16)
   const picking = !chosen && !pictured && (pickCardIds().has(c.id) || (ctx === "hand" && mulliganBottomPrompt()));
-  const word = picking ? pickWord() : "";
+  const word = picking ? pickWord(ctx === "hand") : "";
   const selectable = !chosen && !picking && !pictured && selectableCardIds().has(c.id);
   // Mana symbols only while a mana ability can be used: while this player has priority or is paying a cost (the server says so in
   // manaOk), not while choosing targets or answering another question
@@ -2061,7 +2067,7 @@ function handle(msg) {
       heldSelection = null; tapGap = false; clearTimeout(tapGapTimer);
       selection = a[0]; if (state) render(); break;
     default:
-      if (msg.rid !== undefined) queueDialog({ kind: msg.m, rid: msg.rid, a, arrange: msg.arrange, source: msg.source, decline: msg.decline, cancel: msg.cancel, exact: msg.exact, has: msg.has });
+      if (msg.rid !== undefined) queueDialog({ kind: msg.m, rid: msg.rid, a, arrange: msg.arrange, source: msg.source, decline: msg.decline, cancel: msg.cancel, exact: msg.exact, brief: msg.brief, has: msg.has });
   }
 }
 
@@ -2103,7 +2109,7 @@ function renderButtons(l1, l2, en1, en2, reset) {
   // Auto, and the button that confirms X while it is paid for as the mana goes in ("Confirm X = 2"), sit in the player's bar
   const paying = l1 && (l1 === "Auto" || l1.startsWith("Confirm X"));
   if (l1) {
-    const x = el("button", "btn dbtn primary", l1); x.disabled = !en1; x.onclick = () => press("ok");
+    const x = richEl("button", "btn dbtn primary", l1); x.disabled = !en1; x.onclick = () => press("ok");
     (paying ? payBox() : b).append(x);
   }
   // Reset takes back what is chosen so far, where the player decides how many to choose (Brett, 2026-12-29)
@@ -3788,8 +3794,9 @@ function showDialog() {
       break;
     }
     case "getAbilityToPlay": {
-      setTitle("Choose an ability" + (a[0] && a[0].name ? " of " + a[0].name : ""));
-      ref(a[0]);
+      // A card in hand, graveyard or exile: just its name, then each use by name and cost (Brett, 2026-12-30)
+      if (d.brief && a[0]) setTitle(a[0].name);
+      else { setTitle("Choose an ability" + (a[0] && a[0].name ? " of " + a[0].name : "")); ref(a[0]); }
       box.dataset.need = "1";
       const list = el("div", "list");
       // The ability used last from this permanent is highlighted and is the one the confirm key picks (Brett, 2026-12-15)

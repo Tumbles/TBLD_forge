@@ -90,6 +90,48 @@ public class TbldConvokePaymentTest extends AITest {
         AssertJUnit.assertEquals(2, person.getCardsIn(ZoneType.Battlefield).stream().filter(c -> c.isLand() && c.isTapped()).count());
     }
 
+    /** Brett, 2026-12-30: delve is paid in the payment prompt too; each graveyard card clicked pays {1}, and a second click takes it back. */
+    @Test(timeOut = 60000)
+    public void delveIsPaidInThePaymentPrompt() throws Exception {
+        Thread.currentThread().setName("Game-test"); // payments run on the game thread, as on the server
+        final Game game = initAndCreateGame();
+        final Player person = game.getPlayers().get(1);
+        final PlayerControllerHuman controller = new PlayerControllerHuman(game, person, person.getLobbyPlayer());
+        person.dangerouslySetController(controller);
+        controller.setGui((IGuiGame) Proxy.newProxyInstance(IGuiGame.class.getClassLoader(), new Class<?>[] { IGuiGame.class }, (proxy, method, args) -> {
+            final Class<?> type = method.getReturnType();
+            return type == boolean.class ? false : type == int.class ? 0 : null;
+        }));
+        controller.getYieldController().setPref(FPref.YIELD_TAP_TO_PAY_WHILE_PAYING, "true");
+        final Card first = addCardToZone("Forest", person, ZoneType.Graveyard);
+        final Card second = addCardToZone("Ornithopter", person, ZoneType.Graveyard);
+        final Card immense = addCardToZone("Become Immense", person, ZoneType.Hand);
+        AssertJUnit.assertTrue("asked before the payment", controller.chooseCardsToDelve(5, new CardCollection(List.of(first, second))).isEmpty());
+
+        final SpellAbility cast = immense.getFirstSpellAbility();
+        cast.setActivatingPlayer(person);
+        final ManaCostBeingPaid cost = new ManaCostBeingPaid(immense.getManaCost());
+        final InputPayManaOfCostPayment pay = new InputPayManaOfCostPayment(controller, cost, cast, person, null, false);
+        pay.showMessageInitial();
+        SwingUtilities.invokeAndWait(() -> { });
+        final Card[] clicks = { first, second, second };
+        final int[] left = { 5, 4, 5 };
+        for (int i = 0; i < clicks.length; i++) {
+            pay.selectCard(clicks[i], null, null);
+            final int expected = left[i];
+            waitFor(() -> cost.getConvertedManaCost() == expected && !pay.isActivatingManaAbility());
+            AssertJUnit.assertEquals("after click " + (i + 1), expected, cost.getConvertedManaCost());
+            SwingUtilities.invokeAndWait(() -> { });
+        }
+        AssertJUnit.assertTrue("exiled before the cost is paid", first.isInZone(ZoneType.Graveyard));
+        for (int i = 0; i < 5; i++) {
+            person.getManaPool().addMana(new forge.game.mana.Mana((byte) forge.card.mana.ManaAtom.GREEN, immense, null, person));
+            pay.useManaFromPool((byte) forge.card.mana.ManaAtom.GREEN);
+        }
+        waitFor(cost::isPaid);
+        AssertJUnit.assertEquals("the clicked card is exiled once the cost is paid", List.of(first), List.copyOf(cast.takeDelvedWhilePaying()));
+    }
+
     /**
      * Brett, 2026-12-14 (the sixth report): casting Conclave Stone-Seeder with GGGG floating and creatures out spent the pool by
      * itself. Floating mana waits for a click: the prompt opens with the pool untouched, and a pool click pays.

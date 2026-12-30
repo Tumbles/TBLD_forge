@@ -354,7 +354,7 @@ public class InputPassPriority extends InputSyncronizedBase {
             return false;
         }
 
-        final SpellAbility ability = getController().getAbilityToPlay(card, abilities, triggerEvent);
+        final SpellAbility ability = getController().getAbilityToPlay(card, getController().withOptionalCosts(abilities), triggerEvent);
         if (ability != null) {
             chosenSa = new ArrayList<>();
             chosenSa.add(ability);

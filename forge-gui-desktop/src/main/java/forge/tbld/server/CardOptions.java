@@ -5,8 +5,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
+import forge.game.GameActionUtil;
 import forge.game.card.Card;
 import forge.game.player.Player;
+import forge.game.spellability.OptionalCost;
+import forge.game.spellability.OptionalCostValue;
 import forge.game.spellability.SpellAbility;
 
 /**
@@ -40,12 +43,40 @@ public final class CardOptions {
             k.append('|').append(sa.getMayPlay().getHostCard() == null ? -1 : sa.getMayPlay().getHostCard().getId()).append(params);
         }
         k.append('|').append(sa.getPayCosts() == null ? "" : sa.getPayCosts().toSimpleString());
+        for (final OptionalCost cost : sa.getOptionalCosts()) {
+            k.append('|').append(cost.name());
+        }
         return Integer.toHexString(k.toString().hashCode());
     }
 
-    /** Every option the card offers this player now: what clicking the card itself could do, and its mana abilities that can be used. */
+    /**
+     * What clicking the card could do, with a spell that has optional costs listed once without them (when it can be cast so) and once
+     * with each combination of them. Each settles those costs, so choosing one asks nothing more about them (Brett, 2026-12-30).
+     */
+    public static List<SpellAbility> uses(final Card card, final Player player) {
+        final List<SpellAbility> uses = new ArrayList<>();
+        for (final SpellAbility sa : card.getAllPossibleAbilities(player, true)) {
+            final List<OptionalCostValue> costs = GameActionUtil.getOptionalCostValues(sa);
+            if (costs.isEmpty()) {
+                uses.add(sa);
+                continue;
+            }
+            if (sa.canPlay()) {
+                uses.add(GameActionUtil.decideOptionalCosts(sa, List.of()));
+            }
+            for (final List<OptionalCostValue> combination : GameActionUtil.optionalCostCombinations(costs)) {
+                final SpellAbility way = GameActionUtil.decideOptionalCosts(sa, combination);
+                if (way.canPlay()) {
+                    uses.add(way);
+                }
+            }
+        }
+        return uses;
+    }
+
+    /** Every option the card offers this player now: its {@link #uses}, and its mana abilities that can be used. */
     public static List<SpellAbility> all(final Card card, final Player player) {
-        final List<SpellAbility> all = new ArrayList<>(card.getAllPossibleAbilities(player, true));
+        final List<SpellAbility> all = uses(card, player);
         for (final SpellAbility sa : card.getManaAbilities()) {
             sa.setActivatingPlayer(player);
             if (!all.contains(sa) && sa.canPlay()) {

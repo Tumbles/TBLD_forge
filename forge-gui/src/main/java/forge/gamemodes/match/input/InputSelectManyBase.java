@@ -208,6 +208,11 @@ public abstract class InputSelectManyBase<T extends GameEntity> extends InputSyn
         this.stop();
     }
 
+    /** The main button was pressed with nothing chosen. */
+    protected void onNone() {
+        onCancel();
+    }
+
     public final boolean hasCancelled() {
         return bCancelled;
     }
@@ -218,7 +223,7 @@ public abstract class InputSelectManyBase<T extends GameEntity> extends InputSyn
     @Override
     protected final void onOk() {
         if (getController().separatesAbilityText() && getSelected().isEmpty() && allowCancel && noneLabel() != null) {
-            onCancel();
+            onNone();
             return;
         }
         // The button is disabled until enough is chosen, but a remote client can still send the press

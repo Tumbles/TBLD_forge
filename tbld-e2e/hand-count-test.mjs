@@ -106,7 +106,7 @@ check(await px("#handcount", "fontSize") === await px("#half-opp .zones-right .z
 await page.setViewportSize({ width: 900, height: 800 });
 const mana = makeState(); mana.players[0].mana = { R: 12, G: 3, U: 4, W: 5 };
 send({ t: "state", state: mana });
-call("showPromptMessage", [{ player: 1 }, "Pay Mana Cost: {R}", null]);
+call("showPromptMessage", [{ player: 1 }, "Pay {R}", null]);
 call("updateButtons", [{ player: 1 }, "Auto", "Cancel", true, true, true]);
 await settle(400);
 const poolSyms = await page.locator("#half-me .pool .ms").evaluateAll(xs => xs.map(x => { const r = x.getBoundingClientRect(), n = x.querySelector(".n").getBoundingClientRect(); return Math.max(r.right, n.right); }));

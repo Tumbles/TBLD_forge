@@ -1,6 +1,5 @@
 package forge.tbld.games;
 
-import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import forge.ai.AITest;
@@ -10,6 +9,7 @@ import org.testng.AssertJUnit;
 import org.testng.annotations.Test;
 
 import java.net.http.HttpClient;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -64,16 +64,12 @@ public class TbldPriorityAndPaymentTest extends AITest {
                             ask.get("mana").getAsInt() >= 6);
                 }
             }
-            // ... and is one choice from a list that ends with not paying it
+            // ... and then in the same menu as casting without it, by name and cost only (Brett, 2026-12-30)
             final JsonObject ask = buybackAsked(bot2);
             AssertJUnit.assertNotNull("seat 2 (six lands) was never asked about buyback" + report, ask);
-            final JsonArray a = ask.getAsJsonArray("a");
-            AssertJUnit.assertEquals("the buyback question is a single choice: " + a, 1, a.get(1).getAsInt());
-            AssertJUnit.assertEquals("the buyback question is a single choice: " + a, 1, a.get(2).getAsInt());
-            final JsonArray options = a.get(3).getAsJsonArray();
-            AssertJUnit.assertEquals("buyback options: " + options, 2, options.size());
-            AssertJUnit.assertTrue("buyback options: " + options, options.get(0).getAsString().startsWith("Buyback"));
-            AssertJUnit.assertEquals("buyback options: " + options, "No buyback", options.get(1).getAsString());
+            final List<String> options = new ArrayList<>();
+            ask.getAsJsonArray("a").get(1).getAsJsonArray().forEach(o -> options.add(o.getAsJsonObject().get("text").getAsString()));
+            AssertJUnit.assertEquals(List.of("Cast {R}", "Buyback {4}{R}{R}"), options);
 
             // Without "Hold priority", casting passes priority; with it, the caster gets priority back
             AssertJUnit.assertTrue("seat 1 cast nothing" + report, bot1.promptsAfterCast >= 1);
@@ -109,12 +105,7 @@ public class TbldPriorityAndPaymentTest extends AITest {
     }
 
     private static JsonObject buybackAsked(final TbldBot b) {
-        for (final JsonObject ask : b.optionalCostAsks) {
-            if (ask.getAsJsonArray("a").get(3).getAsJsonArray().toString().contains("No buyback")) {
-                return ask;
-            }
-        }
-        return null;
+        return b.optionalCostAsks.isEmpty() ? null : b.optionalCostAsks.get(0);
     }
 
     /**

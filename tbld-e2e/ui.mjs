@@ -754,6 +754,15 @@ check(await count("#dialog .p-from") === 0 && await count('#dialog button:text-i
 await page.click('#dialog button:text-is("Choose none")');
 await settle();
 
+// a hand card with several uses: its name, then each use by name and cost, without the card's picture
+send({ t: "call", m: "getAbilityToPlay", rid: 82, brief: true, a: [ref(lazavChoice[0]), [{ sa: 1, text: "Cast {R}" }, { sa: 2, text: "Cycling {2}" }], null] });
+await settle();
+check(await page.locator("#dialog .popup img:visible").count() === 0 && (await page.locator("#dialog .p-title").textContent()) === lazavChoice[0].name, "a hand card's menu is its name, without its picture");
+const beforeUse = received.length;
+await page.locator("#dialog .opt").nth(1).click();
+check(!!(await waitFor(() => received.slice(beforeUse).find(m => m.t === "reply" && m.rid === 82 && m.v === 1), "the use")), "and a click uses it");
+await settle();
+
 // the decision panel: the instruction, apart from what the ability says (small and muted, below the buttons); an optional target has Decline
 const essence = creature(10, "Essence Capture", 0, 0, { type: "Sorcery", cost: "{1}{U}{U}" });
 send({ t: "call", m: "showPromptMessage", a: [{ player: 1 }, "Select target creature you control", ref(essence)],
@@ -1010,7 +1019,7 @@ n = received.length;
 await page.click('#buttons button:text-is("Undo (1)")');
 check(!!(await waitFor(() => received.slice(n).find(m => m.t === "act" && m.m === "cancel"), "Undo")), "Undo still undoes");
 // paying a cost: Auto sits in the player's bar, between the hand and the lands; Cancel stays in the panel
-call("showPromptMessage", [{ player: 1 }, "Pay Mana Cost: {R}", null]);
+call("showPromptMessage", [{ player: 1 }, "Pay {R}", null]);
 call("updateButtons", [{ player: 1 }, "Auto", "Cancel", true, true, true]);
 await settle();
 const autoBox = await page.locator('#half-me .pbar #paybtn button:text-is("Auto")').boundingBox();

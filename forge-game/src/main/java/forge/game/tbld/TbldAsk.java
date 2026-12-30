@@ -5,16 +5,19 @@ import forge.game.ability.AbilityKey;
 import forge.game.ability.AbilityUtils;
 import forge.game.ability.ApiType;
 import forge.game.card.Card;
+import forge.game.cost.Cost;
 import forge.game.cost.CostDiscard;
 import forge.game.cost.CostExile;
 import forge.game.cost.CostGainControl;
 import forge.game.cost.CostPart;
+import forge.game.cost.CostPartMana;
 import forge.game.cost.CostPutCardToLib;
 import forge.game.cost.CostReturn;
 import forge.game.cost.CostReveal;
 import forge.game.cost.CostSacrifice;
 import forge.game.cost.CostTapType;
 import forge.game.player.Player;
+import forge.game.spellability.OptionalCost;
 import forge.game.spellability.SpellAbility;
 import forge.game.trigger.WrappedAbility;
 import forge.game.zone.ZoneType;
@@ -23,6 +26,7 @@ import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -119,6 +123,62 @@ public final class TbldAsk {
             return part.toString();
         }
         return act(verb, n, noun, where);
+    }
+
+    /** What paying this cost is, one of the additional costs to choose from: "Discard a card", "Pay {5}", "Pay 3 life". */
+    public static String pay(final Cost cost) {
+        final CostPart part = cost.getCostParts().get(0);
+        return part instanceof CostPartMana mana ? "Pay " + mana.getMana() : pay(part, 1);
+    }
+
+    /** The choice of an additional cost: "Discard a card or sacrifice a permanent". */
+    public static String payOneOf(final Collection<Cost> costs) {
+        final StringBuilder sb = new StringBuilder();
+        for (final Cost cost : costs) {
+            final String pay = pay(cost);
+            sb.append(sb.isEmpty() ? pay : " or " + pay.substring(0, 1).toLowerCase(Locale.ROOT) + pay.substring(1));
+        }
+        return sb.toString();
+    }
+
+    /** What a way to use a card from hand, graveyard or exile is called: "Cast", "Entwine", "Flashback", "Cycling", "Play land"; null when it has no name. */
+    public static String useName(final SpellAbility sa) {
+        final Card host = sa.getHostCard();
+        final String face = sa.getCardState() != null && host.hasAlternateState() ? sa.getCardState().getName() : null;
+        if (sa.isLandAbility()) {
+            return "Play " + (face == null ? "land" : face);
+        }
+        if (!sa.isSpell()) {
+            return abilityName(sa);
+        }
+        if (sa.isCastFaceDown()) {
+            return "Cast face down";
+        }
+        final List<String> names = new ArrayList<>();
+        if (sa.getAlternativeCost() != null) {
+            names.add(sa.getAlternativeCost().name());
+        }
+        names.addAll(optionalCostNames(sa));
+        return !names.isEmpty() ? String.join(" and ", names) : face == null ? "Cast" : "Cast " + face;
+    }
+
+    /** The optional costs this spell is cast with, by name: "Kicker", "Buyback". */
+    public static Collection<String> optionalCostNames(final SpellAbility sa) {
+        final Collection<String> names = new LinkedHashSet<>();
+        for (final OptionalCost cost : sa.getOptionalCosts()) {
+            names.add(cost == OptionalCost.Generic || cost.getName().isEmpty() || cost.getName().startsWith("(") ? "Extra cost" : cost.getName());
+        }
+        return names;
+    }
+
+    /** An ability used from hand, graveyard or exile: its keyword (Cycling), else the word before the dash in its text (Channel), else null. */
+    public static String abilityName(final SpellAbility sa) {
+        if (sa.getKeyword() != null && sa.getKeyword().getKeyword() != null) {
+            return sa.getKeyword().getKeyword().toString();
+        }
+        final String text = sa.getDescription() == null ? "" : sa.getDescription();
+        final int dash = text.indexOf(" \u2014 ");
+        return dash > 0 && dash <= 24 ? text.substring(0, dash) : null;
     }
 
     /** "Choose an attacking creature to destroy": what an effect lets the player choose, and what the next part of it does to that. */

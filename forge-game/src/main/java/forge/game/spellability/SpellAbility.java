@@ -241,6 +241,36 @@ public abstract class SpellAbility extends CardTraitBase implements ISpellAbilit
     public final SpellAbility getOptionOrigin() {
         return optionOrigin;
     }
+
+    /** TBLD: whether the player has already chosen which optional costs (kicker, buyback, entwine ...) to pay, so casting it doesn't ask. */
+    private boolean optionalCostsDecided;
+    public final boolean areOptionalCostsDecided() {
+        return optionalCostsDecided;
+    }
+    public final void setOptionalCostsDecided() {
+        optionalCostsDecided = true;
+    }
+
+    /** TBLD: the graveyard cards a player clicked to pay for this spell with delve, to be exiled now that the cost is paid. */
+    private CardCollectionView delvedWhilePaying = CardCollection.EMPTY;
+    public final void setDelvedWhilePaying(final CardCollectionView cards) {
+        delvedWhilePaying = cards;
+    }
+    public final CardCollectionView takeDelvedWhilePaying() {
+        final CardCollectionView cards = delvedWhilePaying;
+        delvedWhilePaying = CardCollection.EMPTY;
+        return cards;
+    }
+
+    /** TBLD: the additional cost of this version of a spell that has a choice of them ("discard a card or sacrifice a permanent"), or null. */
+    private Cost additionalCost;
+    public final Cost getAdditionalCost() {
+        return additionalCost;
+    }
+    public final void setAdditionalCost(final Cost cost) {
+        additionalCost = cost;
+    }
+
     private static final int CLASS_HASH = SpellAbility.class.hashCode();
     @Override
     public int hashCode() {

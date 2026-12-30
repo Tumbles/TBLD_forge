@@ -268,10 +268,11 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         }
         // TBLD (Brett, 2026-12-12): each option names its face and shows its cost. Done after getMap, because SpellAbility.getView()
         // rewrites the view's description every time it is called (the earlier label was lost there).
+        final Map<SpellAbility, String> names = separatesAbilityText() && !hostCard.isInPlay() ? useLabels(spellViewCache.values()) : Map.of();
         for (final Map.Entry<SpellAbilityView, SpellAbility> e : spellViewCache.entrySet()) {
             final SpellAbility sa = e.getValue();
             final String text = e.getKey().getDescription();
-            final String label = optionLabel(sa, hostCard, text);
+            final String label = names.containsKey(sa) ? names.get(sa) : optionLabel(sa, hostCard, text);
             if (text != null && !label.equals(text)) {
                 e.getKey().setDescription(label);
             }
@@ -351,18 +352,26 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
     }
     private final Map<Integer, long[]> lastActivated = new java.util.concurrent.ConcurrentHashMap<>();
 
-    /** TBLD: the text of an option in the "choose an ability" prompt: the face's name, then the cost (the engine's, after reductions), then what it does. */
-    private String optionLabel(final SpellAbility sa, final Card hostCard, final String text) {
-        if (text == null || sa.isManaAbility() || sa.isLandAbility()) {
-            return text;
+    /**
+     * TBLD (Brett, 2026-12-30): the ways to use a card from hand, graveyard or exile, by name and cost only: "Cast {R}", "Cycling {2}",
+     * "Entwine {2}{B}{B}". Those without a name of their own, or that would read the same as another, are left out and keep their text.
+     */
+    private Map<SpellAbility, String> useLabels(final Collection<SpellAbility> uses) {
+        final Map<SpellAbility, String> labels = new IdentityHashMap<>();
+        for (final SpellAbility sa : uses) {
+            final String name = TbldAsk.useName(sa);
+            if (name != null) {
+                final String cost = sa.isLandAbility() ? "" : costText(sa);
+                labels.put(sa, cost.isEmpty() ? name : name + " " + cost);
+            }
         }
-        final CardState face = sa.getCardState();
-        final boolean named = face != null && hostCard.hasAlternateState();
-        if (!sa.isSpell()) {
-            // an activated ability already starts with its cost
-            final String lead = named ? face.getName() + ": " : "";
-            return named && !text.startsWith(lead) ? lead + text : text;
-        }
+        final List<String> all = new ArrayList<>(labels.values());
+        labels.values().removeIf(label -> Collections.frequency(all, label) > 1);
+        return labels;
+    }
+
+    /** TBLD: what casting or activating this costs now, reductions and taxes included, as the options and cost buttons show it. */
+    private String costText(final SpellAbility sa) {
         String cost = "";
         try {
             final Cost adjusted = sa.getPayCosts() == null ? null : CostAdjustment.adjust(sa.getPayCosts(), sa, false);
@@ -376,14 +385,31 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
             }
             if (adjusted != null) {
                 for (final CostPart part : adjusted.getCostParts()) {
-                    if (!(part instanceof CostPartMana)) {
+                    // "Discard this card" is what using an ability from the hand means
+                    if (!(part instanceof CostPartMana) && (sa.isSpell() || !(part instanceof CostDiscard && part.payCostFromSource()))) {
                         cost += (cost.isEmpty() ? "" : ", ") + part;
                     }
                 }
             }
         } catch (final RuntimeException ex) {
-            cost = "";
+            return "";
         }
+        return cost;
+    }
+
+    /** TBLD: the text of an option in the "choose an ability" prompt: the face's name, then the cost (the engine's, after reductions), then what it does. */
+    private String optionLabel(final SpellAbility sa, final Card hostCard, final String text) {
+        if (text == null || sa.isManaAbility() || sa.isLandAbility()) {
+            return text;
+        }
+        final CardState face = sa.getCardState();
+        final boolean named = face != null && hostCard.hasAlternateState();
+        if (!sa.isSpell()) {
+            // an activated ability already starts with its cost
+            final String lead = named ? face.getName() + ": " : "";
+            return named && !text.startsWith(lead) ? lead + text : text;
+        }
+        final String cost = costText(sa);
         final StringBuilder sb = new StringBuilder();
         if (named) {
             sb.append("Cast ").append(face.getName());
@@ -613,6 +639,9 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
             }
             available += power;
         }
+        if (sa.isSpell() && tapsToPayWhilePaying() && sa.getHostCard().hasKeyword(forge.game.keyword.Keyword.DELVE)) {
+            available += CardLists.count(player.getCardsIn(ZoneType.Graveyard), c -> !c.equals(sa.getHostCard()));
+        }
         return Math.max(0, available / Math.max(1, mana.countX()));
     }
 
@@ -688,14 +717,16 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
 
         final String inpMessage = min == max ? TbldAsk.act(action, max, message, "") : action + " " + TbldAsk.range(min, max, valid.size(), message);
 
-        final InputSelectCardsFromList inp = new InputSelectCardsFromList(this, min, max, valid, sa);
+        // TBLD: emerge's sacrifice is a cost, so choosing none is taking the spell back
+        final boolean emerge = min == 0 && sa != null && sa.isEmerge();
+        final InputSelectCardsFromList inp = new InputSelectCardsFromList(this, emerge ? 1 : min, max, valid, sa);
         inp.setMessage(inpMessage);
         inp.setCancelAllowed(min == 0);
         if (min == 0) {
             inp.setDeclineLabel(declineLabel(sa));
         }
-        if (min == 0 && sa != null && sa.isEmerge()) {
-            inp.showAndWaitForCost(); // choosing none takes back the spell
+        if (emerge) {
+            inp.showAndWaitForCost();
         } else {
             inp.showAndWait();
         }
@@ -873,7 +904,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
     }
 
     /**
-     * TBLD: whether convoke and improvise are paid in the payment prompt itself (Brett, 2026-12-13, from Conclave Stone-Seeder,
+     * TBLD: whether convoke, improvise and delve are paid in the payment prompt itself (Brett, 2026-12-13, from Conclave Stone-Seeder,
      * whose own "tap creatures" prompt came before the payment and left out the lands): {@link #chooseCardsForConvokeOrImprovise}
      * then chooses nothing, and {@code InputPayMana} lets the player click a creature (or artifact) to pay part of the cost.
      */
@@ -1735,6 +1766,9 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
 
     @Override
     public CardCollectionView chooseCardsToDelve(final int genericAmount, final CardCollection grave) {
+        if (tapsToPayWhilePaying()) {
+            return CardCollection.EMPTY; // paid in the payment prompt (InputPayMana.delve)
+        }
         final int cardsInGrave = Math.min(genericAmount, grave.size());
         if (cardsInGrave == 0) {
             return CardCollection.EMPTY;
@@ -4533,23 +4567,18 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
             return getGui().many(localizer.getMessage("lblChooseOptionalCosts"), localizer.getMessage("lblOptionalCosts"), 0, affordable.size(),
                     affordable, choosen.getHostCard().getView());
         }
-        // One choice from a list: each affordable combination of the optional costs, then paying none of them
-        final List<List<OptionalCostValue>> combinations = new ArrayList<>();
-        for (int size = 1; size <= affordable.size(); size++) {
-            for (int mask = 1; mask < 1 << affordable.size(); mask++) {
-                if (Integer.bitCount(mask) != size) {
-                    continue;
-                }
-                final List<OptionalCostValue> combination = new ArrayList<>();
-                for (int i = 0; i < affordable.size(); i++) {
-                    if ((mask & 1 << i) != 0) {
-                        combination.add(affordable.get(i));
-                    }
-                }
-                if (size == 1 || canPayWithOptionalCosts(choosen, combination)) {
-                    combinations.add(combination);
-                }
+        // One choice from a list: each affordable combination of the optional costs, and paying none of them
+        final List<List<OptionalCostValue>> combinations = new ArrayList<>(GameActionUtil.optionalCostCombinations(affordable));
+        combinations.removeIf(combination -> combination.size() > 1 && !canPayWithOptionalCosts(choosen, combination));
+        if (separatesAbilityText()) {
+            final Map<String, List<OptionalCostValue>> ways = new LinkedHashMap<>();
+            combinations.add(0, List.of());
+            for (final List<OptionalCostValue> combination : combinations) {
+                final SpellAbility way = GameActionUtil.decideOptionalCosts(choosen, combination);
+                ways.put((TbldAsk.useName(way) + " " + costText(way)).trim(), combination);
             }
+            final List<OptionalCostValue> way = ways.get(getGui().one(choosen.getHostCard().getName(), new ArrayList<>(ways.keySet())));
+            return way == null ? new ArrayList<>() : way;
         }
         final List<String> labels = new ArrayList<>();
         for (final List<OptionalCostValue> combination : combinations) {
@@ -4559,6 +4588,129 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         final String chosen = getGui().one(localizer.getMessage("lblChooseOptionalCosts") + ": " + choosen.getHostCard().getName(), labels);
         final int index = chosen == null ? -1 : labels.indexOf(chosen);
         return index >= 0 && index < combinations.size() ? combinations.get(index) : new ArrayList<>();
+    }
+
+    /**
+     * TBLD (Brett, 2026-12-30): the ways to use a card, with a spell that has optional costs listed once without them and once with each
+     * combination that the player can pay, so one menu asks everything ("Cast {1}{B}", "Entwine {2}{B}{B}"). A spell that can only be
+     * cast with such a cost (jump-start) is listed only with it.
+     */
+    public List<SpellAbility> withOptionalCosts(final List<SpellAbility> uses) {
+        if (!separatesAbilityText()) {
+            return uses;
+        }
+        final List<SpellAbility> all = new ArrayList<>();
+        for (final SpellAbility sa : uses) {
+            final List<OptionalCostValue> costs = sa.isSpell() && !sa.areOptionalCostsDecided() ? GameActionUtil.getOptionalCostValues(sa) : List.of();
+            final boolean without = costs.isEmpty() || sa.canPlay();
+            final List<SpellAbility> with = new ArrayList<>();
+            for (final List<OptionalCostValue> combination : GameActionUtil.optionalCostCombinations(costs)) {
+                final SpellAbility way = GameActionUtil.decideOptionalCosts(sa, combination);
+                if (way.canPlay() && (!without || canPayWithOptionalCosts(sa, combination))) {
+                    with.add(way);
+                }
+            }
+            if (with.isEmpty()) {
+                all.add(sa);
+                continue;
+            }
+            if (without) {
+                all.add(GameActionUtil.decideOptionalCosts(sa, List.of()));
+            }
+            all.addAll(with);
+        }
+        return all;
+    }
+
+    /** TBLD: the card clicked to choose an additional cost, which then pays it. */
+    private record CostCard(Card host, Class<? extends CostPart> cost, Card card) {
+    }
+    private CostCard costCard;
+
+    /**
+     * TBLD (Brett, 2026-12-30, from Radioactive Decay): a spell with a choice of additional costs asks for the payment itself, not first
+     * for which one: clicking a card in hand discards it, clicking a permanent sacrifices it. A cost paid without a card is a button.
+     */
+    @Override
+    public SpellAbility chooseAdditionalCost(final SpellAbility original, final List<SpellAbility> versions) {
+        costCard = null;
+        final Map<Card, SpellAbility> payments = new LinkedHashMap<>();
+        final List<Cost> costs = new ArrayList<>();
+        SpellAbility other = null;
+        boolean clickable = versions.size() == 2 && separatesAbilityText();
+        for (final SpellAbility version : versions) {
+            final Cost cost = version.getAdditionalCost();
+            if (!clickable || cost == null || cost.getCostParts().size() != 1) {
+                clickable = false;
+                break;
+            }
+            costs.add(cost);
+            final CostPart part = cost.getCostParts().get(0);
+            if (part instanceof CostDiscard || part instanceof CostSacrifice || part instanceof CostReveal) {
+                clickable = part.getAmount().equals("1") && !part.payCostFromSource();
+                for (final Card c : cardsFor(part, version)) {
+                    clickable &= payments.put(c, version) == null;
+                }
+            } else {
+                clickable &= other == null;
+                other = version;
+            }
+        }
+        if (!clickable || payments.isEmpty()) {
+            return getAbilityToPlay(original.getHostCard(), versions);
+        }
+        final String button = other == null ? null : TbldAsk.pay(other.getAdditionalCost());
+        final boolean[] pressed = new boolean[1];
+        final InputSelectCardsFromList input = new InputSelectCardsFromList(this, 1, 1, new CardCollection(payments.keySet()), original) {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            protected String noneLabel() {
+                return button;
+            }
+
+            @Override
+            protected void onNone() {
+                pressed[0] = true;
+                stop();
+            }
+        };
+        input.setMessage(TbldAsk.payOneOf(costs));
+        input.setCancelAllowed(true);
+        input.showAndWaitForCost();
+        if (pressed[0]) {
+            return other;
+        }
+        final Card card = input.hasCancelled() ? null : input.getFirstSelected();
+        final SpellAbility chosen = card == null ? null : payments.get(card);
+        if (chosen != null) {
+            costCard = new CostCard(original.getHostCard(), chosen.getAdditionalCost().getCostParts().get(0).getClass(), card);
+        }
+        return chosen;
+    }
+
+    /** The cards that can pay this cost of discarding, sacrificing or revealing one card. */
+    private List<Card> cardsFor(final CostPart part, final SpellAbility sa) {
+        final List<Card> cards = new ArrayList<>();
+        for (final Card c : player.getCardsIn(part instanceof CostSacrifice ? ZoneType.Battlefield : ZoneType.Hand)) {
+            if (!c.equals(sa.getHostCard()) && c.isValid(part.getType().split(";"), player, sa.getHostCard(), sa)
+                    && (!(part instanceof CostSacrifice) || c.canBeSacrificedBy(sa, false))
+                    && (!(part instanceof CostDiscard) || c.canBeDiscardedBy(sa, false))) {
+                cards.add(c);
+            }
+        }
+        return cards;
+    }
+
+    /** The card the player already clicked to pay this cost, if it still can, or null. */
+    Card takeCostCard(final SpellAbility sa, final CostPart part) {
+        final CostCard clicked = costCard;
+        if (clicked == null || clicked.cost() != part.getClass() || !clicked.host().equals(sa.getHostCard())) {
+            return null;
+        }
+        costCard = null;
+        final Card card = getGame().getCardState(clicked.card());
+        return cardsFor(part, sa).contains(card) ? card : null;
     }
 
     /** "No buyback" when every optional cost on offer is of one kind, otherwise "No optional costs". */

@@ -142,7 +142,10 @@ public class PlaySpellAbility {
         // choose alternative additional cost
         final List<SpellAbility> abilities = GameActionUtil.getAdditionalCostSpell(original);
 
-        final SpellAbility choosen = c.getAbilityToPlay(original.getHostCard(), abilities);
+        final SpellAbility choosen = c.chooseAdditionalCost(original, abilities);
+        if (choosen == null || choosen.areOptionalCostsDecided()) {
+            return choosen;
+        }
 
         List<OptionalCostValue> list = GameActionUtil.getOptionalCostValues(choosen);
         if (!list.isEmpty()) {
@@ -503,6 +506,8 @@ public class PlaySpellAbility {
             if (!controller.applyManaToCost(toPay, ability, prompt, matrix, effect)) {
                 return handleOfferingConvokeAndDelve(ability, cardsToDelve, true);
             }
+
+            cardsToDelve.addAll(ability.takeDelvedWhilePaying());
 
             source.setXManaCostPaidByColor(toPay.getXManaCostPaidByColor());
         }

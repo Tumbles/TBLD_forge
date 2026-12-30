@@ -1,27 +1,44 @@
 package forge.tbld;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import forge.ai.AITest;
 import forge.game.Game;
+import forge.game.GameActionUtil;
 import forge.game.ability.AbilityFactory;
 import forge.game.ability.AbilityUtils;
 import forge.game.card.Card;
 import forge.game.card.CardCollection;
+import forge.game.cost.CostDiscard;
+import forge.game.cost.CostPart;
+import forge.game.cost.CostSacrifice;
+import forge.game.cost.PaymentDecision;
+import forge.game.phase.PhaseType;
 import forge.game.player.DelayedReveal;
 import forge.game.player.Player;
 import forge.game.player.PlayerController;
 import forge.game.spellability.SpellAbility;
+import forge.game.spellability.SpellAbilityView;
 import forge.game.tbld.TbldAsk;
 import forge.game.trigger.Trigger;
 import forge.game.zone.ZoneType;
 import forge.gamemodes.match.input.InputSelectCardsFromList;
 import forge.gui.interfaces.IGuiGame;
 import forge.player.PlayerControllerHuman;
+import forge.tbld.server.BrowserSeat;
+import forge.tbld.server.CardOptions;
 import org.testng.AssertJUnit;
 import org.testng.annotations.Test;
 
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 
 /** How a person is asked for choices (Brett, 2026-12-30): the buttons of a selection prompt, the wording, and coins that flip without a call. */
 public class TbldAskTest extends AITest {
@@ -29,7 +46,9 @@ public class TbldAskTest extends AITest {
     /** A person whose client records the buttons it is sent, and who picks the first card offered. */
     private static final class Person extends PlayerControllerHuman {
         /** The latest buttons: the main one, the second one, and whether the main one is enabled. */
-        String buttons;
+        volatile String buttons;
+        /** The options of the latest menu of ways to use a card. */
+        final List<String> uses = new ArrayList<>();
         final List<String> offered = new ArrayList<>();
         int calls;
 
@@ -38,6 +57,13 @@ public class TbldAskTest extends AITest {
             setGui((IGuiGame) Proxy.newProxyInstance(IGuiGame.class.getClassLoader(), new Class<?>[] { IGuiGame.class }, (proxy, method, args) -> {
                 if (method.getName().equals("updateButtons") && args.length == 6) {
                     buttons = args[1] + "/" + args[2] + "/" + args[3];
+                }
+                if (method.getName().equals("awaitInput")) {
+                    ((CountDownLatch) args[0]).await();
+                }
+                if (method.getName().equals("getAbilityToPlay")) {
+                    uses.clear();
+                    ((List<?>) args[1]).forEach(view -> uses.add(((SpellAbilityView) view).getDescription()));
                 }
                 final Class<?> type = method.getReturnType();
                 return type == boolean.class ? (Object) false : type == int.class ? (Object) 0 : null;
@@ -124,6 +150,84 @@ public class TbldAskTest extends AITest {
         AssertJUnit.assertTrue(TbldAsk.asksForSeveralTargets(glory));
         AssertJUnit.assertEquals("to get +5/+0", TbldAsk.purpose(glory));
         AssertJUnit.assertEquals("to get +0/+5", TbldAsk.purpose(glory.getSubAbility()));
+    }
+
+    /** The cost buttons on a card in hand, as "name cost", with the option each of them uses. */
+    private static Map<String, SpellAbility> chips(final Card card, final Player player) {
+        final JsonObject json = new JsonObject();
+        BrowserSeat.addCastCosts(json, card, player.getId());
+        final Map<String, SpellAbility> chips = new LinkedHashMap<>();
+        for (final JsonElement e : json.getAsJsonArray("costs")) {
+            final JsonObject chip = e.getAsJsonObject();
+            chips.put((chip.has("alt") ? chip.get("alt").getAsString() + " " : "") + chip.get("mana").getAsString(),
+                    CardOptions.find(card, player, chip.get("key").getAsString()));
+        }
+        return chips;
+    }
+
+    @Test
+    public void entwineIsInTheMenuAndOnTheCard() {
+        final Game game = initAndCreateGame();
+        final Player me = game.getPlayers().get(1);
+        final Person person = new Person(game, me);
+        final Card thoughts = addCardToZone("Addled Thoughts", me, ZoneType.Hand);
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN1, me);
+
+        final Map<String, SpellAbility> chips = chips(thoughts, me);
+        AssertJUnit.assertEquals(List.of("{1}{B}", "Entwine {2}{B}{B}"), List.copyOf(chips.keySet()));
+        AssertJUnit.assertTrue("the plain cost asks nothing more", chips.get("{1}{B}").areOptionalCostsDecided() && !chips.get("{1}{B}").isEntwine());
+        AssertJUnit.assertTrue(chips.get("Entwine {2}{B}{B}").areOptionalCostsDecided() && chips.get("Entwine {2}{B}{B}").isEntwine());
+
+        // Clicking the card offers entwine only when it can be paid
+        addCards("Swamp", 3, me);
+        final List<SpellAbility> uses = thoughts.getAllPossibleAbilities(me, false);
+        AssertJUnit.assertEquals(1, person.withOptionalCosts(uses).size());
+        addCard("Swamp", me);
+        person.getAbilityToPlay(thoughts, person.withOptionalCosts(uses));
+        AssertJUnit.assertEquals(List.of("Cast {1}{B}", "Entwine {2}{B}{B}"), person.uses);
+    }
+
+    /** Plays the choice of an additional cost on a game thread, with {@code click} given the open prompt. */
+    private static SpellAbility additionalCost(final Person person, final Card card, final Consumer<InputSelectCardsFromList> click) throws Exception {
+        final SpellAbility spell = card.getFirstSpellAbility();
+        spell.setActivatingPlayer(person.getPlayer());
+        final CompletableFuture<SpellAbility> chosen = new CompletableFuture<>();
+        final Thread game = new Thread(() -> chosen.complete(person.chooseAdditionalCost(spell, GameActionUtil.getAdditionalCostSpell(spell))), "Game-cost");
+        game.setDaemon(true);
+        game.start();
+        for (int i = 0; i < 200 && !(person.getInputQueue().getInput() instanceof InputSelectCardsFromList && person.buttons != null); i++) {
+            Thread.sleep(20);
+        }
+        click.accept((InputSelectCardsFromList) person.getInputQueue().getInput());
+        return chosen.get(5, TimeUnit.SECONDS);
+    }
+
+    @Test(timeOut = 60000)
+    public void clickingACardPaysTheAdditionalCost() throws Exception {
+        final Game game = initAndCreateGame();
+        final Player me = game.getPlayers().get(1);
+        final Person person = new Person(game, me);
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN1, me);
+        final Card land = addCard("Mountain", me);
+        final Card mountain = addCardToZone("Mountain", me, ZoneType.Hand);
+
+        // Radioactive Decay: the permanent clicked is sacrificed without another question
+        final SpellAbility decay = additionalCost(person, addCardToZone("Radioactive Decay", me, ZoneType.Hand), input -> input.selectCard(land, null, null));
+        final CostPart sacrifice = decay.getAdditionalCost().getCostParts().get(0);
+        AssertJUnit.assertTrue(sacrifice instanceof CostSacrifice);
+        AssertJUnit.assertEquals("//false", person.buttons.replace("/Cancel/", "//"));
+        final PaymentDecision paid = sacrifice.accept(person.getCostDecisionMaker(me, decay, false, null));
+        AssertJUnit.assertEquals(List.of(land), List.copyOf(paid.cards));
+
+        // Lightning Axe: a card in hand is discarded, and paying {5} instead is a button
+        person.buttons = null;
+        final Card axe = addCardToZone("Lightning Axe", me, ZoneType.Hand);
+        AssertJUnit.assertTrue(additionalCost(person, axe, input -> input.selectCard(mountain, null, null)).getAdditionalCost().getCostParts().get(0) instanceof CostDiscard);
+        AssertJUnit.assertEquals("Pay {5}/Cancel/true", person.buttons);
+        person.buttons = null;
+        AssertJUnit.assertEquals(6, additionalCost(person, axe, InputSelectCardsFromList::selectButtonOK).getPayCosts().getTotalMana().getCMC());
+        person.buttons = null;
+        AssertJUnit.assertNull("Cancel backs out", additionalCost(person, axe, InputSelectCardsFromList::selectButtonCancel));
     }
 
     @Test

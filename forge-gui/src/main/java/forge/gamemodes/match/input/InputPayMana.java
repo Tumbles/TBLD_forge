@@ -66,6 +66,11 @@ public abstract class InputPayMana extends InputSyncronizedBase {
     /** TBLD: what this prompt tapped that way, untapped again if the payment is cancelled. */
     protected final CardCollection tappedToPay = new CardCollection();
 
+    /** TBLD (Brett, 2026-12-30): whether each card clicked in the player's graveyard pays {1} here (delve). */
+    private final boolean delves;
+    /** TBLD: the graveyard cards clicked so far; they are exiled when the cost is paid. */
+    protected final CardCollection delved = new CardCollection();
+
     protected InputPayMana(final PlayerControllerHuman controller, final SpellAbility saPaidFor0, final Player player0, final boolean effect) {
         super(controller);
         player = player0;
@@ -78,6 +83,8 @@ public abstract class InputPayMana extends InputSyncronizedBase {
         final Card host = tapping ? saPaidFor0.getHostCard() : null;
         tapCreatures = tapping && ((saPaidFor0.isSpell() && host.hasKeyword(Keyword.CONVOKE)) || saPaidFor0.hasParam("TapCreaturesForMana"));
         tapArtifacts = tapping && saPaidFor0.isSpell() && host.hasKeyword(Keyword.IMPROVISE);
+
+        delves = tapping && saPaidFor0.isSpell() && host.hasKeyword(Keyword.DELVE);
 
         //if player is floating mana, show mana pool to make it easier to use that mana
         wasFloatingMana = !player.getManaPool().isEmpty();
@@ -106,6 +113,9 @@ public abstract class InputPayMana extends InputSyncronizedBase {
 
     @Override
     protected boolean onCardSelected(final Card card, final List<Card> otherCardsToSelect, final ITriggerEvent triggerEvent) {
+        if (delved.contains(card) || canDelve(card)) {
+            return delve(card);
+        }
         if (getController().getGui().isLibgdxPort()) {
             // Mobile Forge allows to tap cards underneath the current card even if the current one is tapped
             if (otherCardsToSelect != null) {
@@ -198,6 +208,61 @@ public abstract class InputPayMana extends InputSyncronizedBase {
             }
         }
         return colors.getColor();
+    }
+
+    /** TBLD: whether clicking {@code card} now exiles it from the graveyard to pay {1}. */
+    private boolean canDelve(final Card card) {
+        return delves && card != null && manaCost != null && manaCost.getUnpaidShards(ManaCostShard.GENERIC) > 0
+                && !delved.contains(card) && player.getZone(ZoneType.Graveyard).contains(card);
+    }
+
+    /** TBLD: whether a graveyard card can still pay part of the cost. */
+    protected final boolean mayDelve() {
+        return delves && player.getZone(ZoneType.Graveyard).getCards().anyMatch(this::canDelve);
+    }
+
+    /** TBLD: {@code card} pays {1}, or no longer does if it was clicked before. */
+    private boolean delve(final Card card) {
+        if (locked) {
+            return false;
+        }
+        locked = true;
+        game.getAction().invoke(() -> {
+            try {
+                if (delved.remove(card)) {
+                    if (delvedForX.remove(card)) {
+                        manaCost.addUnpaidXMana(1);
+                    } else {
+                        manaCost.increaseGenericMana(1);
+                    }
+                } else if (canDelve(card)) {
+                    final int unpaidX = manaCost.getUnpaidXMana();
+                    manaCost.decreaseGenericMana(1);
+                    delved.add(card);
+                    if (manaCost.getUnpaidXMana() < unpaidX) {
+                        delvedForX.add(card);
+                    }
+                }
+                invalidateAutoPayManaSources();
+            } finally {
+                showMessage();
+            }
+        });
+        return true;
+    }
+    /** The cards of {@link #delved} that paid for X. */
+    private final CardCollection delvedForX = new CardCollection();
+
+    @Override
+    protected Selection getSelection() {
+        if (!mayDelve()) {
+            return super.getSelection();
+        }
+        final List<CardView> cards = new ArrayList<>();
+        for (final Card c : player.getCardsIn(ZoneType.Graveyard)) {
+            cards.add(c.getView());
+        }
+        return new Selection(cards, 0, cards.size(), List.of(), new ArrayList<>(CardView.getCollection(delved)), List.of());
     }
 
     /** TBLD: taps {@code card} to pay one mana of the cost (convoke or improvise), on the game thread. */
@@ -663,7 +728,8 @@ public abstract class InputPayMana extends InputSyncronizedBase {
 
     /**
      * TBLD (Brett, 2026-12-15): the parts of the cost something besides mana could pay: life (Phyrexian mana, or black mana
-     * for a player who may pay life for it), or a creature or artifact this prompt could tap (convoke, improvise).
+     * for a player who may pay life for it), a creature or artifact this prompt could tap (convoke, improvise), or a card in the
+     * graveyard (delve).
      */
     private Predicate<ManaCostShard> payableOtherThanByMana() {
         boolean canTap = false;
@@ -677,7 +743,8 @@ public abstract class InputPayMana extends InputSyncronizedBase {
         }
         final boolean lifeForBlack = player.hasKeyword("PayLifeInsteadOf:B");
         final boolean tapping = canTap;
-        return shard -> shard.isPhyrexian() || (lifeForBlack && shard.isColor((byte) ManaAtom.BLACK))
+        final boolean delving = mayDelve();
+        return shard -> shard.isPhyrexian() || (delving && shard == ManaCostShard.GENERIC) || (lifeForBlack && shard.isColor((byte) ManaAtom.BLACK))
                 || (tapping && !shard.isSnow() && !shard.isColorless()
                     && (tapCreatures || shard.canBePaidWithManaOfColor((byte) ManaAtom.COLORLESS)));
     }

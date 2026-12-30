@@ -97,6 +97,10 @@ public abstract class PlayerController {
     public void endTempShowCards() { }
 
     public final SpellAbility getAbilityToPlay(final Card hostCard, final List<SpellAbility> abilities) { return getAbilityToPlay(hostCard, abilities, null); }
+    /** TBLD: the spell or ability to use, given its versions with each additional cost it can have ("discard a card or sacrifice a permanent"); often there is only one. */
+    public SpellAbility chooseAdditionalCost(final SpellAbility original, final List<SpellAbility> versions) {
+        return getAbilityToPlay(original.getHostCard(), versions);
+    }
     public abstract SpellAbility getAbilityToPlay(Card hostCard, List<SpellAbility> abilities, ITriggerEvent triggerEvent);
 
     public abstract void playSpellAbilityNoStack(SpellAbility effectSA, boolean mayChoseNewTargets);
