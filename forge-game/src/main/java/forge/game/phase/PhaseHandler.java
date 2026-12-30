@@ -71,6 +71,8 @@ public class PhaseHandler implements IHasForgeLog {
 
     // Start turn at 0, since we start even before first untap
     private PhaseType phase = null;
+    /** TBLD: how many combat phases have begun this turn (the "Combat phases" marker, Brett 2026-12-30). */
+    private int combatsBegunThisTurn = 0;
     private int turn = 0;
 
     private final Stack<ExtraTurn> extraTurns = new Stack<>();
@@ -132,6 +134,9 @@ public class PhaseHandler implements IHasForgeLog {
     private void setPhase(final PhaseType phase0) {
         if (phase == phase0) { return; }
         phase = phase0;
+        if (phase0 == PhaseType.COMBAT_BEGIN) {
+            combatsBegunThisTurn++;
+        }
         game.updatePhaseForView();
         updateCombatPhases();
     }
@@ -142,18 +147,37 @@ public class PhaseHandler implements IHasForgeLog {
      * every other player has none.
      */
     private void updateCombatPhases() {
-        int extra = 0;
-        for (final Stack<ExtraPhase> st : extraPhases.values()) {
-            for (final ExtraPhase ep : st) {
-                if (ep.getPhase() == PhaseType.COMBAT_BEGIN) {
-                    extra++;
-                }
-            }
+        // Walk the rest of the turn the way the phases will run (extra phases come LIFO, as in nextPhase) and count the combat
+        // phases that will begin; the combat phase now in progress, or already over, is not counted
+        final Map<PhaseType, Stack<ExtraPhase>> ahead = Maps.newEnumMap(PhaseType.class);
+        for (final Map.Entry<PhaseType, Stack<ExtraPhase>> e : extraPhases.entrySet()) {
+            final Stack<ExtraPhase> copy = new Stack<>();
+            copy.addAll(e.getValue());
+            ahead.put(e.getKey(), copy);
         }
-        final boolean normalLeft = phase != null && phase.isBefore(PhaseType.COMBAT_BEGIN);
+        final boolean topsy = playerTurn != null && playerTurn.isPhasesReversed();
+        int left = 0;
+        PhaseType cur = phase;
+        for (int guard = 0; cur != null && guard < 200; guard++) {
+            final Stack<ExtraPhase> st = ahead.get(cur);
+            final PhaseType next;
+            if (st != null && !st.isEmpty()) {
+                next = st.pop().getPhase();
+            } else if (PhaseType.isLast(cur, topsy)) {
+                break;
+            } else {
+                next = PhaseType.getNext(cur, topsy);
+            }
+            if (next == PhaseType.COMBAT_BEGIN) {
+                left++;
+            }
+            cur = next;
+        }
+        // An effect has added one when the turn has (or had) more than the normal combat phase
+        final boolean granted = combatsBegunThisTurn + left > 1;
         for (final Player p : game.getPlayers()) {
             final boolean active = p.equals(playerTurn);
-            p.getView().setCombatPhases(active ? extra + (normalLeft ? 1 : 0) : 0, active ? extra : 0);
+            p.getView().setCombatPhases(active ? left : 0, active && granted ? 1 : 0);
         }
     }
 
@@ -249,6 +273,7 @@ public class PhaseHandler implements IHasForgeLog {
 
             if (turnEnded) {
                 turn++;
+                combatsBegunThisTurn = 0;
                 extraPhases.clear();
                 game.updateTurnForView();
                 game.fireEvent(new GameEventTurnBegan(PlayerView.get(playerTurn), turn));

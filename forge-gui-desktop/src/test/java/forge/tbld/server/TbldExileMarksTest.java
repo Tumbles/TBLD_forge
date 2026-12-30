@@ -388,14 +388,14 @@ public class TbldExileMarksTest extends TbldCardTest {
         final forge.game.phase.PhaseHandler ph = game.getPhaseHandler();
         AssertJUnit.assertEquals("before combat: the normal one", 1, me.getView().getCombatPhasesLeft());
         AssertJUnit.assertEquals(0, me.getView().getCombatPhasesExtra());
-        ph.addExtraPhase(forge.game.phase.PhaseType.MAIN1, forge.game.phase.PhaseType.PHASE_GROUPS.get(2), forge.game.phase.PhaseType.MAIN2);
-        ph.addExtraPhase(forge.game.phase.PhaseType.MAIN1, forge.game.phase.PhaseType.PHASE_GROUPS.get(2), forge.game.phase.PhaseType.MAIN2);
+        ph.addExtraPhase(forge.game.phase.PhaseType.MAIN1, forge.game.phase.PhaseType.PHASE_GROUPS.get(2), forge.game.phase.PhaseType.COMBAT_BEGIN);
+        ph.addExtraPhase(forge.game.phase.PhaseType.MAIN1, forge.game.phase.PhaseType.PHASE_GROUPS.get(2), forge.game.phase.PhaseType.COMBAT_BEGIN);
         AssertJUnit.assertEquals(3, me.getView().getCombatPhasesLeft());
-        AssertJUnit.assertEquals(2, me.getView().getCombatPhasesExtra());
+        AssertJUnit.assertEquals(1, me.getView().getCombatPhasesExtra());
         AssertJUnit.assertEquals("an opponent has none", 0, opp.getView().getCombatPhasesLeft());
         choices(me).attackers = null;
         playUntil(me, forge.game.phase.PhaseType.COMBAT_DECLARE_ATTACKERS);
-        AssertJUnit.assertEquals("the normal combat has begun", 2, me.getView().getCombatPhasesLeft());
-        AssertJUnit.assertEquals(2, me.getView().getCombatPhasesExtra());
+        AssertJUnit.assertEquals("one extra combat has begun, one extra and the normal one are left", 2, me.getView().getCombatPhasesLeft());
+        AssertJUnit.assertEquals("still marked as granted", 1, me.getView().getCombatPhasesExtra());
     }
 }
