@@ -2879,7 +2879,7 @@ type=Land
 text=This enters tapped.\nWhen this enters, you may pay UU. When you do, if this is in play, put target nonland permanent into its owner’s library beneath the top three cards. Its controller investigates. (They create a Clue enchantment token with “2, Sacrifice this: Scan, then draw a card.”)\nT: Add U.
 rarity=Rare
 color=U
-tags=ARTIFACTS CHANGED NEW UTILITY
+tags=CHANGED NEW UTILITY
 
 [Circu the Lobotomist]
 cost=1U/BU/B
@@ -3245,7 +3245,7 @@ type=Flash Sorcery
 text=This spell can’t be countered.\nCounter target spell.\nInvestigate three times. (Create three colorless Clue enchantment tokens with “2, Sacrifice this: Scan, then draw a card.”)
 rarity=Uncommon
 color=U
-tags=ARTIFACTS CHANGED COUNTERSPELL NEW
+tags=CHANGED COUNTERSPELL NEW
 
 [Confound]
 cost=1U
@@ -3751,7 +3751,7 @@ type=Enchantment - Aura
 text=Enchant creature\nEnchanted creature gets +2/+1 and has “Whenever this deals combat damage to a player, investigate.” (Create a colorless Clue enchantment token with “2, Sacrifice this: Draw a card.”)
 rarity=Uncommon
 color=U
-tags=ADDED ARTIFACTS NEW
+tags=ADDED NEW
 
 [Curse of Malware]
 cost=1R
@@ -7623,7 +7623,7 @@ type=Flash Sorcery
 text=Choose two —\n• Creatures your opponents control get -2/-0 this turn.\n• Create a 1/1 blue Merfolk token with hexproof. It explores.\n• Investigate twice.\n• Counter target noncreature spell. Its controller draws a card.
 rarity=Rare
 color=U
-tags=ARTIFACTS CHANGED COUNTERSPELL MERFOLK NEW PLUSCOUNTER
+tags=CHANGED COUNTERSPELL MERFOLK NEW PLUSCOUNTER
 
 [Gilt-Leaf Curator]
 cost=G
@@ -8465,7 +8465,7 @@ type=Flash Sorcery
 text=Create a 0/3 blue Crab token.\nInvestigate. (Create a colorless Clue enchantment token with “2, Sacrifice this: Scan, then draw a card.”)
 rarity=Uncommon
 color=U
-tags=ARTIFACTS CHANGED NEW
+tags=CHANGED NEW
 
 [Hardened Tactician]
 cost=1WB
@@ -9027,7 +9027,7 @@ type=Flash Sorcery
 text=Target creature gets -2/-0 this turn.\nTarget creature gets -0/-2 this turn.\nInvestigate (Create a Clue enchantment token with “2, Sacrifice this: Scan, then draw a card.”)
 rarity=Rare
 color=MUB
-tags=ADDED ARTIFACTS NEW
+tags=ADDED NEW
 
 [Howl of the Horde]
 cost=2R
@@ -9461,7 +9461,7 @@ pt=2/1
 text=When this enters, investigate. (Create a Clue enchantment token with “2, Sacrifice this: Scan, then draw a card.”)
 rarity=Rare
 color=U
-tags=ARTIFACTS CHANGED MERFOLK NEW
+tags=CHANGED MERFOLK NEW
 
 [Inquisitive Sprite]
 cost=U
@@ -10739,7 +10739,7 @@ pt=2/3
 text=Whenever this attacks, exile target card from a graveyard, then investigate.\nWhenever you sacrifice a Clue, this turn, you may have this become a copy of a creature card exiled by this, except it’s a Shapeshifter in addition to its other types.
 rarity=Uncommon
 color=MUB
-tags=ARTIFACTS CHANGED NEW REANIMATE
+tags=CHANGED NEW REANIMATE
 
 [Leaden Myr]
 cost=2
@@ -12091,7 +12091,7 @@ type=Sorcery
 text=Search your library for up to three creature cards with different names and put them into your graveyard.\nInvestigate. (Create a colorless Clue enchantment token with “2, Sacrifice this: Scan, then draw a card.”)
 rarity=Rare
 color=B
-tags=ARTIFACTS CHANGED NEW
+tags=CHANGED NEW
 
 [Midnight Ride]
 cost=U
@@ -13311,7 +13311,7 @@ type=Flash Sorcery
 text=Target creature’s owner shuffles it into their library, then investigates. (They create a Clue enchantment token with “2, Sacrifice this: Scan, then draw a card.”)\nScry 2. (Look at the top two cards of your library, then put any number of them on the bottom and the rest on top in any order.)
 rarity=Rare
 color=W
-tags=ARTIFACTS CHANGED NEW
+tags=CHANGED NEW
 
 [Mystic Monastery]
 type=Land
@@ -13681,7 +13681,7 @@ type=Sorcery
 text=Each player who controls the most creatures investigates. Then destroy all creatures. (To investigate, create a Clue enchantment token with “2, Sacrifice this: Scan, then draw a card.”)
 rarity=Common
 color=W
-tags=ARTIFACTS CHANGED NEW WIPE
+tags=CHANGED NEW WIPE
 
 [Nomad Outpost]
 type=Land
@@ -16744,7 +16744,7 @@ type=Sorcery
 text=This spell can’t be countered.\nDestroy target artifact or enchantment.\nInvestigate. (Create a Clue enchantment token with “2, Sacrifice this: Scan, then draw a card.”)
 rarity=Rare
 color=G
-tags=ARTIFACTS CHANGED NEW
+tags=CHANGED NEW
 
 [Root Snare]
 cost=1G
@@ -17460,7 +17460,7 @@ type=Flash Sorcery
 text=Regenerate target creature. (The next time it would be destroyed this turn, it isn’t. Instead tap it.)\nInvestigate (Create a colorless Clue enchantment token with “2, Sacrifice this: Scan, then draw a card.”)
 rarity=Rare
 color=G
-tags=ARTIFACTS CHANGED NEW
+tags=CHANGED NEW
 
 [Scrappy Calf]
 cost=W
@@ -18563,7 +18563,7 @@ pt=2/2
 text=Whenever this enters, deals combat damage to a player, or transforms into Sleuthing Woodsman, investigate.\nDaybound (If a player casts no spells during their own turn, it becomes night next turn.)\n---\nWhenever you sacrifice a Clue, this fights up to one other target creature.\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)
 rarity=Rare
 color=G
-tags=ARTIFACTS CHANGED NEW WEREWOLF
+tags=CHANGED NEW WEREWOLF
 layout=double-faced
 back=Gleeful Predator
 
@@ -20537,7 +20537,7 @@ pt=4/4
 text=Extort (Whenever you cast a spell, you may pay W/B. If you do, each opponent loses 1 life and you gain 1 life.)\nAt each end step, if you gained 3 or more life this turn, investigate. (Create a Clue enchantment token with “2, Sacrifice this: Scan, then draw a card.”)
 rarity=Uncommon
 color=HWB
-tags=ARTIFACTS CHANGED NEW
+tags=CHANGED NEW
 
 [Syndicate Treasury]
 type=Land
@@ -20931,7 +20931,7 @@ pt=2/1
 text=Flying\nNoncreature spells your opponents cast cost 1 more. Any opponent may have you investigate to ignore this effect this turn. (To investigate, create a colorless Clue enchantment token with “2, Sacrifice this: Scan, then draw a card.”)\nWhenever you sacrifice a Clue, counter target spell unless its controller pays 1.
 rarity=Rare
 color=W
-tags=ADDED ARTIFACTS COUNTERSPELL NEW SPIRIT
+tags=ADDED COUNTERSPELL NEW SPIRIT
 
 [The Rack]
 cost=1
@@ -21925,7 +21925,7 @@ pt=1/3
 text=Changeling (This is every creature type at all times.)\nWhen this enters, investigate.\nWhenever you sacrifice a Clue, create a 2/2 colorless Shapeshifter token with changeling.
 rarity=Rarity
 color=W
-tags=ANGEL ARTIFACTS CAT CHANGED DRAGON DWARF ELDRAZI ELF FAERIE FUNGUS GOBLIN HYDRA MERFOLK MINOTAUR MYR NEW OOZE PLANT RAT SPIRIT VAMPIRE WEREWOLF ZOMBIE
+tags=ANGEL CAT CHANGED DRAGON DWARF ELDRAZI ELF FAERIE FUNGUS GOBLIN HYDRA MERFOLK MINOTAUR MYR NEW OOZE PLANT RAT SPIRIT VAMPIRE WEREWOLF ZOMBIE
 
 [Undead Butler]
 cost=1B
