@@ -1753,7 +1753,12 @@ function handle(msg) {
     case "flashIncorrectAction": flash(); break;
     case "setSelection":
       // Between a mana tap and the next prompt the old highlights stay: only a selection with something to act on replaces them
-      if (tapGap && !selectionHasContent(a[0])) { heldSelection = a[0]; break; }
+      if (tapGap && !selectionHasContent(a[0])) {
+        heldSelection = a[0];
+        // Only the highlights are held: a payment that has ended takes the spotlight with it at once
+        if (selection && !a[0].paying && !a[0].payingCards) { selection.paying = selection.payingCards = false; syncSpotlight(); }
+        break;
+      }
       heldSelection = null; tapGap = false; clearTimeout(tapGapTimer);
       selection = a[0]; if (state) render(); break;
     default:

@@ -104,9 +104,15 @@ public abstract class InputBase implements java.io.Serializable, Input {
         return List.of();
     }
 
+    /** What this prompt is paying a cost with. */
+    protected Selection.Paying paying() {
+        return Selection.Paying.NOTHING;
+    }
+
     /** Sends this prompt's marks, with the targets kept marked while a spell's cost is paid. */
     protected final void showSelection() {
-        controller.getGui().setSelection(getSelection().withChosen(controller.getKeptMarks()).withActionable(getActionable()));
+        controller.getGui().setSelection(getSelection().withChosen(controller.getKeptMarks()).withActionable(getActionable())
+                .withPaying(isFinished() ? Selection.Paying.NOTHING : paying()));
     }
 
     @Override

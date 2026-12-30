@@ -19,6 +19,7 @@ import forge.game.player.RegisteredPlayer;
 import forge.game.spellability.SpellAbility;
 import forge.game.tbld.TbldEmblems;
 import forge.game.zone.ZoneType;
+import forge.gamemodes.match.Selection;
 import forge.gamemodes.match.input.InputPayManaOfCostPayment;
 import forge.gui.interfaces.IGuiGame;
 import forge.player.LobbyPlayerHuman;
@@ -42,10 +43,15 @@ public class TbldAutoPayAfterEmblemTest extends AITest {
     /** A recording stand-in for the client: every {@code updateButtons} call as {label1, enable1}. */
     private final List<Object[]> buttons = Collections.synchronizedList(new ArrayList<>());
 
+    private final List<Selection> selections = Collections.synchronizedList(new ArrayList<>());
+
     private IGuiGame recordingGui() {
         return (IGuiGame) Proxy.newProxyInstance(IGuiGame.class.getClassLoader(), new Class<?>[] { IGuiGame.class }, (proxy, method, args) -> {
             if ("updateButtons".equals(method.getName()) && args != null && args.length >= 6) {
                 buttons.add(new Object[] { args[1], args[3] });
+            }
+            if ("setSelection".equals(method.getName())) {
+                selections.add((Selection) args[0]);
             }
             if ("getAbilityToPlay".equals(method.getName()) && args != null && args[1] instanceof List<?> offered && !offered.isEmpty()) {
                 return offered.get(0); // the client uses a single ability as it is
@@ -204,6 +210,33 @@ public class TbldAutoPayAfterEmblemTest extends AITest {
         AssertJUnit.assertTrue("Myr not tapped", myr.isTapped());
         AssertJUnit.assertEquals("exactly one mana spent", 3, person.getManaPool().totalMana());
     }
+    /** Brett, 2026-12-29: the spotlight stayed on after a cost was paid: the ending prompt still said it was being paid. */
+    @Test(timeOut = 60000)
+    public void theSelectionStopsSayingPayingWhenThePaymentEnds() throws Exception {
+        Thread.currentThread().setName("Game-test"); // payments run on the game thread, as on the server
+        initAndCreateGame();
+        final List<RegisteredPlayer> players = Lists.newArrayList(
+                new RegisteredPlayer(new Deck()).setPlayer(new LobbyPlayerHuman("person")),
+                new RegisteredPlayer(new Deck()).setPlayer(new LobbyPlayerAi("ai", null)));
+        final GameRules rules = new GameRules(GameType.Constructed);
+        final Game game = new Game(players, rules, new Match(rules, players, "Test"));
+        game.setAge(GameStage.Play);
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN1, game.getPlayers().get(0));
+        final Player person = game.getPlayers().get(0);
+        final PlayerControllerHuman controller = (PlayerControllerHuman) person.getController();
+        controller.setGui(recordingGui());
+        final Card spell = addCardToZone("Rodeo Pyromancers", person, ZoneType.Hand);
+        final SpellAbility cast = spell.getFirstSpellAbility();
+        cast.setActivatingPlayer(person);
+        final InputPayManaOfCostPayment pay = new InputPayManaOfCostPayment(controller, new ManaCostBeingPaid(spell.getManaCost()), cast, person, null, false);
+        pay.showMessageInitial();
+        flushEdt();
+        AssertJUnit.assertEquals(Selection.Paying.MANA, selections.get(selections.size() - 1).paying());
+        pay.selectButtonCancel(); // paying in full ends the prompt the same way
+        flushEdt();
+        AssertJUnit.assertEquals(Selection.Paying.NOTHING, selections.get(selections.size() - 1).paying());
+    }
+
     private String describe() {
         final StringBuilder sb = new StringBuilder();
         synchronized (buttons) {

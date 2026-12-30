@@ -1,6 +1,7 @@
 package forge.gamemodes.match.input;
 
 import com.google.common.collect.Lists;
+import forge.gamemodes.match.Selection;
 import forge.ai.ComputerUtilMana;
 import forge.ai.PlayerControllerAi;
 import forge.card.ColorSet;
@@ -83,6 +84,11 @@ public abstract class InputPayMana extends InputSyncronizedBase {
         if (wasFloatingMana) {
             getController().getGui().showManaPool(PlayerView.get(player));
         }
+    }
+
+    @Override
+    protected Selection.Paying paying() {
+        return Selection.Paying.MANA;
     }
 
     @Override

@@ -70,8 +70,9 @@ public abstract class InputSelectManyBase<T extends GameEntity> extends InputSyn
         showAndWait();
     }
 
-    public final boolean isForCost() {
-        return forCost;
+    @Override
+    protected Selection.Paying paying() {
+        return forCost ? Selection.Paying.CARDS : Selection.Paying.NOTHING;
     }
 
     protected void refresh() {

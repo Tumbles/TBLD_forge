@@ -2252,9 +2252,10 @@ public final class BrowserSeat implements IRemote {
             final Object input = getController() instanceof PlayerControllerHuman pch ? pch.getInputQueue().getInput() : null;
             j.addProperty("manaOk", input instanceof forge.gamemodes.match.input.InputPassPriority
                     || input instanceof forge.gamemodes.match.input.InputPayMana);
-            j.addProperty("paying", input instanceof forge.gamemodes.match.input.InputPayMana);
+            // Carried by the selection itself: a prompt that is ending is still the open input while it sends its last one
+            j.addProperty("paying", sel.paying() == Selection.Paying.MANA);
             // Choosing cards to tap, sacrifice, discard... as part of a cost: paying too, though not with mana
-            j.addProperty("payingCards", input instanceof forge.gamemodes.match.input.InputSelectManyBase<?> choice && choice.isForCost());
+            j.addProperty("payingCards", sel.paying() == Selection.Paying.CARDS);
             // The creatures are the ones to declare as attackers or blockers, not ones with an ability to activate with priority
             j.addProperty("declaring", input instanceof forge.gamemodes.match.input.InputAttack
                     || input instanceof forge.gamemodes.match.input.InputBlock);
