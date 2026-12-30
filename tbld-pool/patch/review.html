@@ -162,6 +162,8 @@ function findWarning(t) {
   const line = (re) => (t.split("\n").find((l) => re.test(l)) || "").trim();
   let m;
   if (/NEEDS KEY/.test(t)) return "Sign in with the yellow box at the top, then press Stage the drop again.";
+  if (/NOT COMPLETE:/.test(t)) return line(/NOT COMPLETE:/).slice(0, 320);
+  if (/usage limit is reached/.test(t)) return "Some pictures wait for the Claude usage limit to pass. Card Patches reads them by itself.";
   if ((m = /NEEDS TRANSCRIPTION \((\d+)\)/.exec(t))) return m[1] + " picture(s) could not be read. Press Stage the drop again to retry.";
   if (/!! NOTHING WAS BANKED|!! THE MAJOR UPDATE DID NOT FINISH/.test(t)) return "Nothing on the website changed by this step: " + line(/STOPPED|NOT BANKED|NOT finished|rror/).slice(0, 240) + " Tell Claude.";
   if (/!! LAUNCH DID NOT GO THROUGH|STOPPED|NOT PUBLISHED|The pool import failed/.test(t)) return "The launch did not go through and nothing was changed on the website: " + line(/STOPPED|NOT PUBLISHED|The pool import failed|rror/).slice(0, 220) + " Tell Claude.";
