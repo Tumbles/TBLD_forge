@@ -41,7 +41,7 @@ import forge.game.zone.ZoneType;
  * <ul>
  *   <li>{@link #forbids}: when a card may be cast or an ability activated at all (Industry Charm, Outplay
  *       and the Myr Dabblers' tap/untap only through {@link #priorityPlay} and {@link #dabblerPlay}; Myr
- *       Propagator in the end step of the opponent to the right, outside the loop; Cryptic Lich, Sail into the West,
+ *       Propagator in the end step before its own turn, outside the loop; Cryptic Lich, Sail into the West,
  *       Unbidden Recollection, Hardy Renewal, Jetsam Trove and the Dabblers' other abilities on their conditions;
  *       Bestial Uprising is never foretold).</li>
  *   <li>{@link #priorityPlay}: what is played before anything else (Industry Charm saving Myr or copying the
@@ -497,13 +497,13 @@ public final class MyrPilotAi {
         return keep;
     }
 
-    /** The end step of the opponent whose turn comes just before this player's ("the opponent to their right"). */
+    /**
+     * (Brett, 2026-12-30) Any player's end step after which this player takes the next turn (an extra turn included, so
+     * also their own end step before an extra turn). It was the end step of the opponent to their right.
+     */
     public static boolean inRightOpponentsEndStep(final Player ai) {
-        final Game game = ai.getGame();
-        final PhaseHandler ph = game.getPhaseHandler();
-        final Player turn = ph.getPlayerTurn();
-        return ph.is(PhaseType.END_OF_TURN) && turn != null && turn.isOpponentOf(ai)
-                && ai.equals(game.getNextPlayerAfter(turn));
+        final PhaseHandler ph = ai.getGame().getPhaseHandler();
+        return ph.is(PhaseType.END_OF_TURN) && ai.equals(ph.getNextTurn());
     }
 
     private static boolean inOwnMainPhase(final Player ai) {
@@ -2387,7 +2387,7 @@ public final class MyrPilotAi {
                 return sa;
             }
         }
-        // 4. Industry Charm copies the only Galvanizer in the end step of the opponent to the right
+        // 4. Industry Charm copies the only Galvanizer in the end step before TumbleBot's turn
         if (deck && inRightOpponentsEndStep(ai) && top == null) {
             final CardCollection galvanizers = CardLists.filter(play(ai), c -> named(c, MyrComboAi.GALVANIZER));
             if (galvanizers.size() == 1) {
