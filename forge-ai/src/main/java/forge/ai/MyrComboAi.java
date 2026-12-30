@@ -382,15 +382,94 @@ public final class MyrComboAi {
         return most;
     }
 
-    /** The Myr other than the Galvanizers that can be tapped for mana this turn. */
+    /** The Myr other than the Galvanizers that can be tapped for mana this turn, the mana Myr first (Brett, 2026-12-30). */
     private static CardCollection otherManaMyr(final Player ai) {
         final CardCollection out = new CardCollection();
+        final CardCollection rest = new CardCollection();
         for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
             if (c.isCreature() && isMyr(c) && !isPairGalvanizer(ai, c) && !c.isSick() && !tapManaAbilities(c).isEmpty()) {
-                out.add(c);
+                (isManaMyr(c) ? out : rest).add(c);
             }
         }
+        out.addAll(rest);
         return out;
+    }
+
+    /** A mana Myr that gives the other Myr its mana ability while it is tapped: every one but Palladium Myr (Brett, 2026-12-30). */
+    private static boolean grantsWhileTapped(final Card c) {
+        return isManaMyr(c) && !named(c, "Palladium Myr");
+    }
+
+    /**
+     * (Brett, 2026-12-30) The mana the Myr other than the first two Galvanizers make in one round, counting the mana
+     * abilities a mana Myr gives them once it is tapped: a Myr without summoning sickness and without a mana ability of
+     * its own counts 1 while a mana Myr is tapped or can tap itself (untapped, without summoning sickness).
+     */
+    private static int roundMana(final Player ai) {
+        boolean granted = false;
+        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
+            if (c.isCreature() && grantsWhileTapped(c) && (c.isTapped() || !c.isSick())) {
+                granted = true;
+                break;
+            }
+        }
+        int mana = 0;
+        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
+            if (!c.isCreature() || !isMyr(c) || isPairGalvanizer(ai, c) || c.isSick()) {
+                continue;
+            }
+            if (!tapManaAbilities(c).isEmpty()) {
+                mana += manaFromTap(c, ai);
+            } else if (granted) {
+                mana += 1;
+            }
+        }
+        return mana;
+    }
+
+    /**
+     * (Brett, 2026-12-30) Before a round of tapping Myr for mana: a summoning sick, untapped mana Myr other than Palladium
+     * Myr is tapped by a Myr Dabblers first, with 12 or more mana floating and fewer than 6 floating of a colour it makes.
+     */
+    private static SpellAbility dabblerTapsSickManaMyr(final Player ai, final Predicate<SpellAbility> approve) {
+        if (ai.getManaPool().totalMana() < 12) {
+            return null;
+        }
+        final String letters = "WUBRG";
+        for (final Card myr : ai.getCardsIn(ZoneType.Battlefield)) {
+            if (!myr.isCreature() || !grantsWhileTapped(myr) || !myr.isSick() || myr.isTapped()) {
+                continue;
+            }
+            boolean short6 = false;
+            for (final SpellAbility m : myr.getManaAbilities()) {
+                final String produced = producedOf(m);
+                for (int i = 0; i < letters.length(); i++) {
+                    if ((produced.indexOf(letters.charAt(i)) >= 0 || produced.contains("Any"))
+                            && ai.getManaPool().getAmountOfColor(MagicColor.WUBRG[i]) < GALVANIZER_PAIR_COLOUR_TARGET) {
+                        short6 = true;
+                    }
+                }
+            }
+            if (!short6) {
+                continue;
+            }
+            for (final Card d : ai.getCardsIn(ZoneType.Battlefield)) {
+                if (named(d, "Myr Dabblers") && d.isCreature() && !d.isSick() && !d.isTapped() && d != myr) {
+                    final SpellAbility sa = ability(d, ApiType.TapOrUntap);
+                    if (sa == null) {
+                        continue;
+                    }
+                    sa.setActivatingPlayer(ai);
+                    sa.resetTargets();
+                    sa.getTargets().add(myr);
+                    if (!RunawayLoop.exceeded(sa, SAFETY_LIMIT) && approve.test(sa)) {
+                        return sa;
+                    }
+                    sa.resetTargets();
+                }
+            }
+        }
+        return null;
     }
 
     private static SpellAbility ability(final Card c, final ApiType api) {
@@ -419,14 +498,7 @@ public final class MyrComboAi {
         if (galvanizers < 2) {
             return false;
         }
-        int mana = 0;
-        for (final Card c : otherManaMyr(ai)) {
-            mana += manaFromTap(c, ai);
-            if (mana >= 2) {
-                return true;
-            }
-        }
-        return false;
+        return roundMana(ai) >= 2; // (Brett, 2026-12-30) counting the mana abilities a tapped mana Myr gives
     }
 
     /**
@@ -554,6 +626,12 @@ public final class MyrComboAi {
         if (!enoughMana && !actionActive || inRound) {
             // the Mana Round: a mana round (it starts with less than thirty floating and is finished however much floats by then):
             // tap every other Myr for mana, then untap them all
+            if (others.stream().noneMatch(Card::isTapped)) {
+                final SpellAbility dab = dabblerTapsSickManaMyr(ai, approve);
+                if (dab != null) {
+                    return dab;
+                }
+            }
             for (final Card c : others) {
                 if (!c.isTapped()) {
                     final SpellAbility tap = manaAbility(ai, c);
@@ -843,6 +921,12 @@ public final class MyrComboAi {
         if (galvanizer == null || tapFirst && mana.isEmpty()) {
             return null;
         }
+        if (tapFirst && mana.stream().noneMatch(Card::isTapped)) {
+            final SpellAbility dab = dabblerTapsSickManaMyr(ai, approve);
+            if (dab != null) {
+                return dab;
+            }
+        }
         for (final Card c : tapFirst ? mana : new CardCollection()) {
             if (!c.isTapped()) {
                 final SpellAbility tap = manaAbility(ai, c);
@@ -960,6 +1044,12 @@ public final class MyrComboAi {
         if (cost < available) {
             return null;
         }
+        if (others.stream().noneMatch(Card::isTapped)) {
+            final SpellAbility dab = dabblerTapsSickManaMyr(ai, approve);
+            if (dab != null) {
+                return dab;
+            }
+        }
         for (final Card c : others) {
             if (!c.isTapped()) {
                 final SpellAbility tap = manaAbility(ai, c);
@@ -1006,6 +1096,12 @@ public final class MyrComboAi {
             st[1] = galvanizer && manaMyr ? 2 : 1;
             if (st[1] == 1) {
                 return null;
+            }
+        }
+        if (otherManaMyr(ai).stream().noneMatch(Card::isTapped)) {
+            final SpellAbility dab = dabblerTapsSickManaMyr(ai, approve);
+            if (dab != null) {
+                return dab;
             }
         }
         for (final Card c : otherManaMyr(ai)) {

@@ -118,6 +118,18 @@ public class TbldMyrComboAiTest extends TbldCardTest {
                 me.getManaPool().getAmountOfColor(forge.card.MagicColor.GREEN) >= 6);
     }
 
+    /** Brett, 2026-12-30: Copper Myr gives its mana ability only while tapped; tapping it first lets another Myr add the second mana. */
+    @Test
+    public void aCopperMyrAndAnotherMyrQualifyForTheLoop() {
+        newGame();
+        MyrPilotAi.forceMyrDecklist(me, true);
+        creature("Myr Galvanizer", me);
+        creature("Myr Galvanizer", me);
+        creature("Myr Propagator", me);
+        creature("Copper Myr", me);
+        AssertJUnit.assertTrue(MyrComboAi.galvanizerPairReady(me));
+    }
+
     /** Brett, 2026-12-22: in the Action Round, with an untapped Dabblers, a non-Myr artifact taps for a colour short of 6 floating. */
     @Test
     public void anArtifactTapsForAColourShortOfSix() {
