@@ -151,6 +151,8 @@ public class TbldMyrComboAiTest extends TbldCardTest {
                 first != null && first.size() == 1 && "Myr Dabblers".equals(first.get(0).getHostCard().getName()));
         ComputerUtil.handlePlayingSpellAbility(me, first.get(0), null);
         AssertJUnit.assertTrue(MyrComboAi.dabblerAbilityOnStack(me));
+        // (Brett, 2026-12-30) and no mana loop while it waits
+        AssertJUnit.assertNull(MyrComboAi.galvanizerPairNextStep(me, x -> true));
         final List<SpellAbility> next = me.getController().chooseSpellAbilityToPlay();
         AssertJUnit.assertFalse("a second Dabblers tap while the first is on the stack: " + next, next != null && !next.isEmpty()
                 && "Myr Dabblers".equals(next.get(0).getHostCard().getName()));

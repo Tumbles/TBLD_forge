@@ -630,7 +630,7 @@ public final class MyrComboAi {
 
     /** {@code force}: the AI has nothing else to play, so the loop goes on whatever floats. */
     public static SpellAbility galvanizerPairNextStep(final Player ai, final Predicate<SpellAbility> approve, final boolean force) {
-        if (!isAi(ai)) {
+        if (!isAi(ai) || ownDabblerAbilityOnStack(ai)) { // (Brett, 2026-12-30) no mana loop while their Dabblers ability waits
             return null;
         }
         final Game game = ai.getGame();
@@ -809,6 +809,17 @@ public final class MyrComboAi {
         return false;
     }
 
+    /** A Myr Dabblers ability this player activated is on the stack. */
+    public static boolean ownDabblerAbilityOnStack(final Player ai) {
+        for (final forge.game.spellability.SpellAbilityStackInstance si : ai.getGame().getStack()) {
+            final SpellAbility sa = si.getSpellAbility();
+            if (sa != null && ai.equals(si.getActivatingPlayer()) && sa.getHostCard() != null && named(sa.getHostCard(), "Myr Dabblers")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** A Dabblers that can pay for it untaps a tapped artifact that is not a Myr and that the AI controls (the best one by the AI's own rating), or null. */
     private static SpellAbility galvanizerActionDabblerUntapsArtifact(final Player ai, final Predicate<SpellAbility> approve) {
         final CardCollection tapped = new CardCollection();
@@ -935,7 +946,7 @@ public final class MyrComboAi {
      * done it, it can't be activated for the rest of the phase.
      */
     public static SpellAbility galvanizerLastUntapBeforeCombat(final Player ai, final Predicate<SpellAbility> approve) {
-        if (!isAi(ai)) {
+        if (!isAi(ai) || ownDabblerAbilityOnStack(ai)) { // (Brett, 2026-12-30) no mana loop while their Dabblers ability waits
             return null;
         }
         final Game game = ai.getGame();
@@ -1044,7 +1055,7 @@ public final class MyrComboAi {
      * one mana more than the {1} it costs, so it ends.
      */
     public static SpellAbility spendAllGuard(final Player ai, final SpellAbility chosen, final Predicate<SpellAbility> approve) {
-        if (!isAi(ai) || chosen == null || chosen.isManaAbility() || chosen.getHostCard() == null
+        if (!isAi(ai) || ownDabblerAbilityOnStack(ai) || chosen == null || chosen.isManaAbility() || chosen.getHostCard() == null
                 || chosen.getPayCosts() == null || chosen.getPayCosts().getTotalMana() == null) {
             return null;
         }
@@ -1109,7 +1120,7 @@ public final class MyrComboAi {
      * floating, a Galvanizer untaps them. Once each turn.
      */
     public static SpellAbility galvanizerStartOfMainTaps(final Player ai, final Predicate<SpellAbility> approve) {
-        if (!isAi(ai)) {
+        if (!isAi(ai) || ownDabblerAbilityOnStack(ai)) { // (Brett, 2026-12-30) no mana loop while their Dabblers ability waits
             return null;
         }
         final PhaseHandler ph = ai.getGame().getPhaseHandler();
