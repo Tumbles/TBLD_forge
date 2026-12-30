@@ -21,6 +21,8 @@ import forge.game.card.CounterType;
 import forge.card.CardStateName;
 import forge.game.combat.CombatView;
 import forge.game.event.GameEventCardChangeZone;
+import forge.game.event.GameEventFlipCoin;
+import forge.game.event.GameEventRollDie;
 import forge.game.event.GameEventShuffle;
 import forge.game.phase.PhaseType;
 import forge.game.player.DelayedReveal;
@@ -28,6 +30,7 @@ import forge.game.player.PlayerView;
 import forge.game.spellability.SpellAbility;
 import forge.game.spellability.SpellAbilityView;
 import forge.game.spellability.StackItemView;
+import forge.game.tbld.TbldAsk;
 import forge.game.tbld.TbldEmblems;
 import forge.game.zone.ZoneType;
 import forge.gamemodes.match.Selection;
@@ -258,7 +261,7 @@ public final class BrowserSeat implements IRemote {
     private final java.util.concurrent.atomic.AtomicLong togglesSeq = new java.util.concurrent.atomic.AtomicLong();
 
     /** The actions that answer this player's open input. The rest (yields, settings) also make sense while the game runs on. */
-    private static final Set<String> INPUT_ACTIONS = Set.of("ok", "cancel", "card", "player", "stack", "mana", "manaPick", "castPick", "abilityPick", "undo", "resetAttack");
+    private static final Set<String> INPUT_ACTIONS = Set.of("ok", "cancel", "card", "player", "stack", "mana", "manaPick", "castPick", "abilityPick", "undo", "reset", "resetAttack");
 
     /** What the snapshot asked the engine about each card (mana symbols, cast costs), as last computed on the game thread. */
     private final Map<Integer, JsonObject> engineFacts = new ConcurrentHashMap<>();
@@ -589,6 +592,7 @@ public final class BrowserSeat implements IRemote {
 
         if (method == ProtocolMethod.applyDelta && args.length > 0 && args[0] instanceof DeltaPacket delta && delta.getEvents() != null) {
             noteZoneChanges(delta.getEvents());
+            sendChance(delta.getEvents());
         }
 
         sendState();
@@ -627,6 +631,10 @@ public final class BrowserSeat implements IRemote {
                 call.addProperty("about", about);
             }
         }
+        if (method == ProtocolMethod.updateButtons && getController() instanceof PlayerControllerHuman pch
+                && pch.getInputQueue().getInput() instanceof forge.gamemodes.match.input.InputBase input && input.resetButton() != null) {
+            call.addProperty("reset", input.resetButton());
+        }
         final String callJson = withoutIds(call).toString();
         if (DEBUG && (method == ProtocolMethod.setSelection || method == ProtocolMethod.updateButtons
                 || method == ProtocolMethod.showPromptMessage)) {
@@ -660,6 +668,15 @@ public final class BrowserSeat implements IRemote {
             source = enteringSource();
         }
         addHasMarks(call, method, args, pch.getGame().getStack().getResolvingAbility());
+        if (pch.choiceCancels()) {
+            call.addProperty("cancel", true);
+        }
+        if (source != null && (pch.choiceNamesSource() || TbldAsk.isOwnDoing(pch.getGame().getStack().getResolvingAbility(), pch.getPlayer()))) {
+            // The browser marks the card, and writes nothing about it (Brett, 2026-12-29: no text that isn't part of the decision)
+            source.remove("name");
+            source.remove("kind");
+            source.remove("text");
+        }
         if (source != null) {
             call.add("source", source);
         }
@@ -668,7 +685,10 @@ public final class BrowserSeat implements IRemote {
             case chooseEntitiesForEffect -> args.length > 2 && args[2] instanceof Integer min && min <= 0;
             default -> false;
         };
-        final String decline = optional ? PlayerControllerHuman.declineLabel(pch.getAsking()) : null;
+        if (pch.choicePaysCost()) {
+            call.addProperty("exact", true);
+        }
+        final String decline = pch.choicePaysCost() ? "Decline" : optional ? PlayerControllerHuman.declineLabel(pch.getAsking()) : null;
         if (decline != null) {
             call.addProperty("decline", decline);
         }
@@ -814,6 +834,33 @@ public final class BrowserSeat implements IRemote {
                     }
                 }
             }
+        }
+    }
+
+    /**
+     * The coins flipped and dice rolled in these events, which the browser plays in the decision panel before it shows anything
+     * sent after them. The toss for the starting player is not among them, nor are dice for which there is no animation.
+     */
+    private void sendChance(final List<Object> events) {
+        final JsonArray rolls = new JsonArray();
+        for (final Object e : events) {
+            final JsonObject roll = new JsonObject();
+            if (e instanceof GameEventFlipCoin flip && !flip.startingToss()) {
+                roll.addProperty("kind", "coin");
+                roll.addProperty("result", flip.heads() ? "heads" : "tails");
+            } else if (e instanceof GameEventRollDie die && die.planar() == null && (die.sides() == 6 || die.sides() == 20)) {
+                roll.addProperty("kind", "d" + die.sides());
+                roll.addProperty("result", die.result());
+            } else {
+                continue;
+            }
+            rolls.add(roll);
+        }
+        if (!rolls.isEmpty()) {
+            final JsonObject out = new JsonObject();
+            out.addProperty("t", "chance");
+            out.add("rolls", rolls);
+            write(out.toString());
         }
     }
 
@@ -2058,10 +2105,10 @@ public final class BrowserSeat implements IRemote {
         switch (m) {
             case "ok" -> controller.selectButtonOk();
             case "cancel" -> controller.selectButtonCancel();
-            case "resetAttack" -> {
+            case "reset", "resetAttack" -> {
                 if (controller instanceof PlayerControllerHuman pch
-                        && pch.getInputQueue().getInput() instanceof forge.gamemodes.match.input.InputAttack ia) {
-                    ia.reset();
+                        && pch.getInputQueue().getInput() instanceof forge.gamemodes.match.input.InputBase input) {
+                    input.reset();
                 }
             }
             case "card" -> {

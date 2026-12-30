@@ -35,7 +35,7 @@ public class InputSelectStackItems extends InputSyncronizedBase {
         this.sa = sa;
     }
 
-    public void setMessage(final String message0) { message = message0; }
+    public void setMessage(final String message0) { message = message0.replaceFirst("^Select ", "Choose "); }
     public void setCancelAllowed(final boolean allow) { allowCancel = allow; }
     public boolean hasCancelled() { return cancelled; }
     public List<SpellAbilityStackInstance> getSelected() { return selected; }
@@ -58,6 +58,15 @@ public class InputSelectStackItems extends InputSyncronizedBase {
         final String text = message.contains("%d") ? String.format(message, max - selected.size()) : message;
         showMessage(text, sa == null ? (forge.game.card.CardView) null : sa.getView().getHostCard());
         final forge.util.Localizer l = forge.util.Localizer.getInstance();
+        if (getController().separatesAbilityText()) {
+            final boolean several = max > 1 && min < max;
+            final boolean none = min == 0 && selected.isEmpty();
+            final String other = allowCancel ? getController().backOutLabel(sa) : "";
+            final boolean declines = selected.isEmpty() && !none && other.equals(l.getMessage("lblDecline"));
+            getController().getGui().updateButtons(getOwner(), none ? "Choose none" : declines ? other : several ? l.getMessage("lblOK") : "",
+                    declines || none ? "" : other, none || declines || several && selected.size() >= min, allowCancel && !declines && !none, true);
+            return;
+        }
         getController().getGui().updateButtons(getOwner(), l.getMessage("lblOK"),
                 allowCancel ? getController().backOutLabel(sa) : l.getMessage("lblCancel"), selected.size() >= min, allowCancel, true);
     }
@@ -90,7 +99,27 @@ public class InputSelectStackItems extends InputSyncronizedBase {
     }
 
     @Override
+    public Boolean resetButton() {
+        return max > 1 && min < max ? !selected.isEmpty() : null;
+    }
+
+    @Override
+    public void reset() {
+        if (!isFinished() && !selected.isEmpty()) {
+            selected.clear();
+            showSelection();
+            showMessage();
+        }
+    }
+
+    @Override
     protected void onOk() {
+        if (selected.isEmpty() && min > 0) {
+            if (allowCancel) {
+                onCancel();
+            }
+            return;
+        }
         stop();
     }
 

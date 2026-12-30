@@ -32,6 +32,10 @@ public class AttachEffect extends SpellAbilityEffect {
         "PlayerChoices", "RememberAttached",
     };
 
+    private static String attachTitle(final CardCollectionView attachments) {
+        return "Choose what to attach " + (attachments.size() == 1 ? attachments.getFirst().getTranslatedName() : "them") + " to";
+    }
+
     @Override
     public void resolve(SpellAbility sa) {
         final Player activator = sa.getActivatingPlayer();
@@ -52,7 +56,7 @@ public class AttachEffect extends SpellAbilityEffect {
             if (sa.hasParam("ChoiceZone")) {
                 choiceZone = ZoneType.smartValueOf(sa.getParam("ChoiceZone"));
             }
-            String title = sa.hasParam("ChoiceTitle") ? sa.getParam("ChoiceTitle") : Localizer.getInstance().getMessage("lblChoose") + " ";
+            String title = sa.hasParam("ChoiceTitle") ? sa.getParam("ChoiceTitle") : "Choose what to attach";
 
             CardCollection choices = CardLists.getValidCards(game.getCardsIn(choiceZone), sa.getParam("Choices"), activator, source, sa);
 
@@ -80,7 +84,7 @@ public class AttachEffect extends SpellAbilityEffect {
                 choiceZone = ZoneType.smartValueOf(sa.getParam("ChoiceZone"));
             }
             String title = sa.hasParam("ChoiceTitle") ? sa.getParam("ChoiceTitle") :
-                    Localizer.getInstance().getMessage("lblChoose") + " ";
+                    attachTitle(attachments);
 
             FCollection<GameEntity> choices = new FCollection<>();
             if (sa.hasParam("PlayerChoices")) {
@@ -117,7 +121,7 @@ public class AttachEffect extends SpellAbilityEffect {
             if (targets.isEmpty()) {
                 return;
             }
-            String title = Localizer.getInstance().getMessage("lblChoose");
+            String title = attachTitle(attachments);
             Map<String, Object> params = Maps.newHashMap();
             params.put("Attachments", attachments);
             attachTo = chooser.getController().chooseSingleEntityForEffect(targets, sa, title, params);

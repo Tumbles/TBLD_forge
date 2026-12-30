@@ -52,6 +52,7 @@ import forge.game.replacement.ReplacementEffect;
 import forge.game.replacement.ReplacementEffectView;
 import forge.game.replacement.ReplacementLayer;
 import forge.game.spellability.*;
+import forge.game.tbld.TbldAsk;
 import forge.game.staticability.StaticAbility;
 import forge.game.staticability.StaticAbilityMode;
 import forge.game.staticability.StaticAbilityView;
@@ -645,15 +646,17 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
                 if (destination == null) {
                     return null;
                 }
+                if (sa.hasParam("Upload")) {
+                    return "Choose none";
+                }
                 switch (destination) {
                     case Battlefield:
-                        return l.getMessage("lblDontPutOntoBattlefield");
                     case Hand:
-                        return l.getMessage("lblDontPutIntoHand");
+                        final List<ZoneType> origin = ZoneType.listValueOf(sa.getParamOrDefault("Origin", "Library"));
+                        return origin.equals(List.of(ZoneType.Graveyard)) || origin.equals(List.of(ZoneType.Battlefield)) ? "Don't return" : "Choose none";
                     case Graveyard:
-                        return l.getMessage("lblDontPutIntoGraveyard");
                     case Library:
-                        return l.getMessage("lblDontPutIntoLibrary");
+                        return "Choose none";
                     case Exile:
                         return l.getMessage("lblDontExile");
                     default:
@@ -667,7 +670,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
     @Override
     public CardCollectionView choosePermanentsToSacrifice(final SpellAbility sa, final int min, final int max,
                                                           final CardCollectionView valid, final String message) {
-        return choosePermanentsTo(min, max, valid, message, localizer.getMessage("lblSacrifice").toLowerCase(), sa);
+        return choosePermanentsTo(min, max, valid, message, localizer.getMessage("lblSacrifice"), sa);
     }
 
     @Override
@@ -683,8 +686,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
             return CardCollection.EMPTY;
         }
 
-        String inpMessage = localizer.getMessage((min == 0 ? "lblSelectUpToNumTargetToAction" :
-                "lblSelectNumTargetToAction"), message, action);
+        final String inpMessage = min == max ? TbldAsk.act(action, max, message, "") : action + " " + TbldAsk.range(min, max, valid.size(), message);
 
         final InputSelectCardsFromList inp = new InputSelectCardsFromList(this, min, max, valid, sa);
         inp.setMessage(inpMessage);
@@ -692,7 +694,11 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         if (min == 0) {
             inp.setDeclineLabel(declineLabel(sa));
         }
-        inp.showAndWait();
+        if (min == 0 && sa != null && sa.isEmerge()) {
+            inp.showAndWaitForCost(); // choosing none takes back the spell
+        } else {
+            inp.showAndWait();
+        }
         return new CardCollection(inp.getSelected());
     }
 
@@ -898,6 +904,61 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
      */
     public SpellAbility getAsking() {
         return asking;
+    }
+
+    private volatile boolean choiceNamesSource;
+    private volatile boolean choiceCancels;
+    private volatile boolean choicePaysCost;
+
+    /** TBLD: whether the title of the question now being asked names its card, so that the browser shows nothing else about the source. */
+    public boolean choiceNamesSource() {
+        return choiceNamesSource;
+    }
+
+    /** TBLD: whether the question now being asked has a Cancel button, which takes back the spell or ability. An empty answer is that. */
+    public boolean choiceCancels() {
+        return choiceCancels;
+    }
+
+    /** TBLD: whether the cards of the question now being asked pay a cost: exactly that many, or none. */
+    public boolean choicePaysCost() {
+        return choicePaysCost;
+    }
+
+    /** TBLD: the cards that pay a cost of exiling {@code n} cards from a graveyard or another open zone; fewer than n when it isn't paid. */
+    public List<Card> chooseCardsToExileForCost(final List<ZoneType> origin, final SpellAbility sa, final CardCollection cards, final int n,
+                                                final boolean mandatory, final boolean forEffect, final String title) {
+        choicePaysCost = !mandatory;
+        choiceCancels = !mandatory && !forEffect;
+        try {
+            return chooseCardsForZoneChange(ZoneType.Exile, origin, sa, cards, mandatory ? n : 0, n, null, title, null);
+        } finally {
+            choicePaysCost = false;
+            choiceCancels = false;
+        }
+    }
+
+    /**
+     * TBLD (Brett, 2026-12-29): the modes, or the options of a "choose one", in one list with nothing else: the title names the card
+     * and says how many, and an option says "This" for the card's name.
+     */
+    private <T extends SpellAbility> List<T> chooseOptions(final Card host, final String title, final int min, final int max,
+                                                           final Map<SpellAbilityView, T> options, final boolean cancels) {
+        for (final SpellAbilityView view : options.keySet()) {
+            view.setDescription(TbldAsk.option(view.getDescription(), host));
+        }
+        choiceNamesSource = true;
+        choiceCancels = cancels;
+        try {
+            final List<T> chosen = Lists.newArrayList();
+            for (final SpellAbilityView view : getGui().getChoices(title, min, max, Lists.newArrayList(options.keySet()))) {
+                chosen.add(options.get(view));
+            }
+            return chosen;
+        } finally {
+            choiceNamesSource = false;
+            choiceCancels = false;
+        }
     }
 
     @Override
@@ -1120,6 +1181,11 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
             }
         }
 
+        if (separatesAbilityText() && sa.getApi() == ApiType.GenericChoice && !sa.hasParam("ShowCurrentCard")) {
+            return chooseOptions(sa.getHostCard(), sa.hasParam("ChoicePrompt") ? title : TbldAsk.modesTitle(sa.getHostCard(), num, num, spells.size()),
+                    num, num, spellViewCache, false);
+        }
+
         //override generic
         List<SpellAbilityView> chosen = getGui().getChoices(title, num, num, Lists.newArrayList(spellViewCache.keySet()));
 
@@ -1145,7 +1211,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         if (cardToShow != null) {
             tempShowCard(cardToShow);
             boolean result = options.isEmpty() ? InputConfirm.confirm(this, cardToShow.getView(), sa, message)
-                    : InputConfirm.confirm(this, cardToShow.getView(), message, true, options);
+                    : InputConfirm.confirm(this, cardToShow.getView(), sa, message, true, options);
             endTempShowCards();
             recordConfirm(cardToShow.getView(), result);
             logConfirmation(sa, message, options, cardToShow, result);
@@ -1195,6 +1261,17 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         // triggers with costs can always be declined by not paying the cost
         if (sa.hasParam("Cost") && !sa.getParam("Cost").equals("0")) {
             return true;
+        }
+
+        if (separatesAbilityText()) {
+            // TBLD (Brett, 2026-12-29): the question is the ability's own "you may ...", with the card it is about in the panel
+            TbldAsk.Question ask = TbldAsk.may(regtrig.toString(), sa);
+            if (ask == null) {
+                ask = TbldAsk.ask("Use " + Lang.getInstance().getPossesive(regtrig.getHostCard().getTranslatedName()) + " ability?", "use");
+            }
+            final boolean result = InputConfirm.confirm(this, regtrig.getHostCard().getView(), wrapper, ask.text(), true, ask.buttons());
+            recordConfirm(wrapper.getCardView(), result);
+            return result;
         }
 
         final StringBuilder buildQuestion = new StringBuilder(localizer.getMessage("lblUseTriggeredAbilityOf") + " ");
@@ -1486,7 +1563,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
             tempShowCard(c);
             getGui().setCard(view);
             boolean result = InputConfirm.confirm(this, view, localizer.getMessage("lblPutCardsOnTheTopLibraryOrGraveyard", CardTranslation.getTranslatedName(view.getName())),
-                    true, List.of(localizer.getMessage("lblLibrary"), localizer.getMessage("lblGraveyard")));
+                    true, List.of("Keep on top", "Put into graveyard"));
             if (result) {
                 toTop = topN;
             } else {
@@ -1523,7 +1600,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         getGui().setCard(c.getView());
 
         boolean result = InputConfirm.confirm(this, view, localizer.getMessage("lblPutCardOnTopOrBottomLibrary", CardTranslation.getTranslatedName(view.getName())),
-                true, List.of(localizer.getMessage("lblTop"), localizer.getMessage("lblBottom")));
+                true, List.of("Keep on top", "Put on the bottom"));
 
         endTempShowCards();
         return result;
@@ -1629,14 +1706,14 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
             tempShowCards(valid);
             if (selectFromDisplay) {
                 final InputSelectCardsFromList inp = new InputSelectCardsFromList(this, min, max, valid, sa);
-                inp.setMessage(String.format(localizer.getMessage("lblChooseMinCardToDiscard"), optional ? max : min));
+                inp.setMessage(discardMessage(sa, valid, min, max));
                 inp.setCancelAllowed(optional);
                 inp.showAndWait();
                 endTempShowCards();
                 return new CardCollection(inp.getSelected());
             }
             GameEntityViewMap<Card, CardView> gameCacheDiscard = GameEntityView.getMap(valid);
-            List<CardView> views = getGui().many(String.format(localizer.getMessage("lblChooseMinCardToDiscard"), optional ? max : min),
+            List<CardView> views = getGui().many(TbldAsk.range(min, max, valid.size(), "card").replaceFirst("^", "Discard "),
                     localizer.getMessage("lblDiscarded"), min, max, gameCacheDiscard.getTrackableKeys(), null);
             endTempShowCards();
             final CardCollection choices = new CardCollection();
@@ -1645,9 +1722,15 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         }
 
         final InputSelectCardsFromList inp = new InputSelectCardsFromList(this, min, max, valid, sa);
-        inp.setMessage(sa.hasParam("AnyNumber") ? localizer.getMessage("lblDiscardUpToNCards") : localizer.getMessage("lblDiscardNCards"));
+        inp.setMessage(discardMessage(sa, valid, min, max));
         inp.showAndWait();
         return new CardCollection(inp.getSelected());
+    }
+
+    private static String discardMessage(final SpellAbility sa, final CardCollection valid, final int min, final int max) {
+        final String type = sa == null ? null : sa.getParam("DiscardValid");
+        final String noun = type == null ? "card" : TbldAsk.noun(type, true);
+        return min == max ? TbldAsk.act("Discard", max, noun, "") : "Discard " + TbldAsk.range(min, max, valid.size(), noun);
     }
 
     @Override
@@ -1719,7 +1802,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
             }
             n++;
         }
-        target.setMessage(localizer.getMessage("lblSelectNCardsToDiscardUnlessDiscarduType", promptType));
+        target.setMessage("Discard " + TbldAsk.count(num, "card") + " or " + TbldAsk.count(1, promptType + " card") + (num > 1 ? " (%d left)" : ""));
         target.showAndWait();
         return new CardCollection(target.getSelected());
     }
@@ -1991,6 +2074,10 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
             else //fallback
                 cardView = effectSA == null ? null : effectSA.getCardView();
             return this.getGui().confirm(cardView, question.replaceAll("\n", " "));
+        }
+        final TbldAsk.Question ask = separatesAbilityText() ? TbldAsk.may(replacementEffect.getDescription(), effectSA) : null;
+        if (ask != null) {
+            return InputConfirm.confirm(this, replacementEffect.getHostCard().getView(), effectSA, ask.text(), true, ask.buttons());
         }
         return InputConfirm.confirm(this, effectSA, question);
     }
@@ -2518,8 +2605,17 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
             return chosen;
         }
         final List<AbilitySub> chosen = Lists.newArrayListWithCapacity(num);
+        final boolean atOnce = separatesAbilityText() && !allowRepeat && !sa.hasParam("Pawprint");
+        if (atOnce) {
+            // A spell or ability that this player is casting or activating can still be taken back
+            final boolean cancels = min > 0 && !sa.isTrigger() && player.equals(sa.getActivatingPlayer());
+            chosen.addAll(chooseOptions(sa.getHostCard(), TbldAsk.modesTitle(sa.getHostCard(), min, num, possible.size()), min, num, spellViewCache, cancels));
+            if (cancels && chosen.isEmpty()) {
+                return null;
+            }
+        }
         int chosenPawprint = 0;
-        for (int i = 0; i < num; i++) {
+        for (int i = 0; i < num && !atOnce; i++) {
             if (sa.hasParam("Pawprint")) {
                 final int tmpPaw = chosenPawprint;
                 spellViewCache.values().removeIf(ab -> Integer.parseInt(ab.getParam("Pawprint")) > num - tmpPaw);
@@ -2528,7 +2624,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
 
             SpellAbilityView a;
             if (i < min) {
-                a = getGui().one(modeTitle, choices);
+                a = getGui().one(separatesAbilityText() ? sa.getHostCard().getTranslatedName() + ": choose a mode (" + (i + 1) + " of " + num + ")" : modeTitle, choices);
             } else {
                 a = getGui().oneOrNone(modeTitle, choices);
             }
@@ -3306,7 +3402,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         inp.setMessage(prompt);
         inp.setCancelAllowed(isOptional);
 
-        inp.showAndWaitForCost();
+        inp.showAndWaitForCost(true);
 
         if(inp.hasCancelled() || inp.getSelected().size() != amount)
             return null;
@@ -4787,8 +4883,8 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
 
     @Override
     public boolean confirmIgnoreResult(final SpellAbility sa, final Card source, final int sides, final int result) {
-        return getGui().confirm(CardView.get(source), source.getName() + ": the " + (sides == 2 ? "coin flip" : "roll") + " result is "
-                + forge.game.tbld.TbldLuck.describe(result, sides) + ". Ignore it and have an opponent choose the result? You get a luck counter.");
+        return getGui().confirm(CardView.get(source), (sides != 2 ? "You rolled " + result : result == 1 ? "You won the flip" : "You lost the flip")
+                + ". Let an opponent choose the result instead and get a luck counter?");
     }
 
     @Override

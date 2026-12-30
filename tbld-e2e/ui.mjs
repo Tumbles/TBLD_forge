@@ -452,7 +452,7 @@ const withKey = (on, yields = []) => { const st = makeState({ alwaysYields: yiel
 send({ t: "state", state: withKey(false) });
 await settle();
 check(await count("#stack .stack-item .ayield") === 1 && (await count('#stack .stack-item[data-stack="101"] .ayield')) === 1, "only the triggered ability offers Always yield");
-check(!(await visible("#yields")), "the settings list no abilities while none is yielded to");
+check(await page.locator("#yields").isDisabled(), "Cancel always yields is off while no ability is yielded to");
 // an activated ability offers it too (Brett, 2026-11-28), a spell does not
 const withActivated = withKey(false);
 withActivated.stack.push({ id: 102, text: "Flamekin Brawler gets +1/+0 this turn.", ability: true, trigger: false, controller: 1, source: ref(creature(14, "Flamekin Brawler", 0, 2)),
@@ -468,15 +468,15 @@ check(!!(await waitFor(() => received.slice(ny).find(m => m.t === "act" && m.m =
   "Always yield tells the game, with the ability's key");
 check(!received.slice(ny).some(m => m.t === "act" && m.m === "stack"), "clicking Always yield does not select the stack item");
 check(await count('#stack .stack-item[data-stack="101"] .ayield.on') === 1, "Always yield shows as on at once");
-check(await visible("#yields") && (await page.locator("#yields .ychip").textContent()).includes("Raging Goblin"), "the settings list the ability at once");
+check(!(await page.locator("#yields").isDisabled()), "Cancel always yields can be used at once");
 await page.screenshot({ path: path.join(here, "out/ui-always-yield.png") });
 send({ t: "state", state: withKey(true, [{ key: goblinKey, name: "Raging Goblin", text: "When it attacks, it deals 1 damage." }]) });
 await settle();
 ny = received.length;
-await page.click("#yields .ychip");
+await page.click("#yields");
 check(!!(await waitFor(() => received.slice(ny).find(m => m.t === "act" && m.m === "alwaysYield" && m.key === goblinKey && m.on === false), "always yield off")),
   "the list switches Always yield off");
-check(!(await visible("#yields")) && (await count('#stack .stack-item[data-stack="101"] .ayield.on')) === 0, "switched off, it leaves the list and the stack shows it off");
+check(await page.locator("#yields").isDisabled() && (await count('#stack .stack-item[data-stack="101"] .ayield.on')) === 0, "switched off, the button is off and the stack shows it off");
 send({ t: "state", state: makeState() });
 await settle();
 
@@ -758,7 +758,7 @@ await settle();
 const essence = creature(10, "Essence Capture", 0, 0, { type: "Sorcery", cost: "{1}{U}{U}" });
 send({ t: "call", m: "showPromptMessage", a: [{ player: 1 }, "Select target creature you control", ref(essence)],
   about: "Counter target creature spell. Put a +1/+1 counter on up to one target creature you control." });
-call("updateButtons", [{ player: 1 }, "Decline", "Cancel", true, true, false]);
+send({ t: "call", m: "updateButtons", a: [{ player: 1 }, "Decline", "Cancel", true, true, true], reset: false });
 await settle();
 check((await page.locator("#prompt").textContent()) === "Select target creature you control", "the prompt is just the instruction");
 check(!(await page.locator("#prompt").textContent()).includes("Parent Targeted") && !(await page.locator("#prompt").textContent()).includes("Counter target"), "with no engine text and no ability text");
@@ -769,8 +769,17 @@ check(await page.evaluate(() => {
     && !!(buttons.compareDocumentPosition(about) & Node.DOCUMENT_POSITION_FOLLOWING) && !about.closest(".dbody");
 }), "which is smaller, muted and below the buttons");
 check((await page.locator("#dsource").textContent()) === "Essence Capture", "the card it is for is named above the instruction");
-check(await count('#buttons button:text-is("Decline")') === 1 && await count('#buttons button.primary:text-is("Decline")') === 0, "an optional target has a Decline button, which isn't the main one");
+check(JSON.stringify(await page.locator("#buttons button").allTextContents()) === '["Decline","Reset","Cancel"]' && await count('#buttons button.primary:text-is("Decline")') === 1,
+  "an optional target has Decline as the main button, then Reset");
+check(await page.locator('#buttons button:text-is("Reset")').isDisabled(), "Reset is greyed out until something is chosen");
 await page.screenshot({ path: path.join(here, "out/ui-decision.png") });
+// a coin flip or die roll plays in the decision panel's place; what was sent after it shows once it has ended, with no click
+send({ t: "chance", rolls: [{ kind: "coin", result: "heads" }] });
+send({ t: "call", m: "showPromptMessage", a: [{ player: 1 }, "After the flip", null] });
+await settle(300);
+check(await page.locator("#chance canvas").isVisible() && !(await page.locator("#decision").innerText()).includes("After the flip"), "a coin flip replaces the decision panel's contents");
+await settle(1700);
+check(await count("#chance canvas") === 0 && (await page.locator("#prompt").textContent()) === "After the flip", "and the game goes on by itself");
 call("updateButtons", [{ player: 1 }, "", "", false, false, false]);
 send({ t: "call", m: "awaitNextInput", a: [] });
 await settle(400);

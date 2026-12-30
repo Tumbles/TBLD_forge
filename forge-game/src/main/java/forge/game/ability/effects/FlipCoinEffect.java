@@ -11,14 +11,14 @@ import forge.game.ability.AbilityKey;
 import forge.game.ability.AbilityUtils;
 import forge.game.ability.SpellAbilityEffect;
 import forge.game.card.Card;
+import forge.game.GameLogEntryType;
+import forge.game.event.GameEventAddLog;
 import forge.game.event.GameEventFlipCoin;
 import forge.game.player.Player;
 import forge.game.player.PlayerCollection;
-import forge.game.player.PlayerController;
 import forge.game.spellability.SpellAbility;
 import forge.game.staticability.StaticAbilityFlipCoinMod;
 import forge.game.trigger.TriggerType;
-import forge.util.Localizer;
 import forge.util.MyRandom;
 
 public class FlipCoinEffect extends SpellAbilityEffect {
@@ -93,8 +93,7 @@ public class FlipCoinEffect extends SpellAbilityEffect {
                 PlayerCollection lostFor = new PlayerCollection();
 
                 for (final Player p : AbilityUtils.getDefinedPlayers(host, sa.getParam("ForEachPlayer"), sa)) {
-                    final String info = " (" + p.getName() +")";
-                    final int win = flipCoins(flipper, sa, 1, info);
+                    final int win = flipCoins(flipper, sa, 1);
 
                     if (win > 0) {
                         countWins++;
@@ -169,17 +168,13 @@ public class FlipCoinEffect extends SpellAbilityEffect {
     }
 
     public static int flipCoins(final Player flipper, final SpellAbility sa, final int amount) {
-        return flipCoins(flipper, sa, amount, "");
-    }
-    public static int flipCoins(final Player flipper, final SpellAbility sa, final int amount, final String info) {
         int multiplier = StaticAbilityFlipCoinMod.getFlipMultiplier(flipper);
         int result = 0;
         boolean won = false;
         do {
             Boolean fixedResult = StaticAbilityFlipCoinMod.fixedResult(flipper);
             for (int i = 0; i < amount; i++) {
-                String iterationInfo = amount > 1 ? " " + (i+1) + "/"  + amount : "";
-                won = flipCoin(flipper, sa, multiplier, fixedResult, info + iterationInfo);
+                won = flipCoin(flipper, sa, multiplier, fixedResult);
                 if (won) {
                     result++;
                 }
@@ -200,22 +195,19 @@ public class FlipCoinEffect extends SpellAbilityEffect {
      * @param multiplier
      * @return a boolean.
      */
-    private static boolean flipCoin(final Player flipper, final SpellAbility sa, int multiplier, Boolean fixedResult, final String info) {
+    private static boolean flipCoin(final Player flipper, final SpellAbility sa, int multiplier, Boolean fixedResult) {
         Set<Boolean> flipResults = new HashSet<>();
         boolean noCall = sa.hasParam("NoCall");
         if (fixedResult == null) {
             // TBLD luck counters: the result (a win, or heads) chosen with a luck counter before the flip; no call then
             fixedResult = forge.game.tbld.TbldLuck.beforeFlip(flipper, sa, !noCall);
         }
-        boolean choice = true;
+        // TBLD (Brett, 2026-12-29): nobody is asked to call heads or tails. The call is always heads, so the coin that the players see
+        // shows heads for a won flip
+        final boolean choice = true;
         if (fixedResult != null) {
             flipResults.add(fixedResult);
         } else {
-            // no reason to ask if result is fixed anyway
-            if (!noCall) {
-                choice = flipper.getController().chooseBinary(sa, sa.getHostCard().getDisplayName() + " - " + Localizer.getInstance().getMessage("lblCallCoinFlip") + info, PlayerController.BinaryChoiceType.HeadsOrTails);
-            }
-
             for (int i = 0; i < multiplier; i++) {
                 flipResults.add(MyRandom.getRandom().nextBoolean());
             }
@@ -227,15 +219,11 @@ public class FlipCoinEffect extends SpellAbilityEffect {
         wonOrHeads = forge.game.tbld.TbldLuck.afterFlip(flipper, sa, wonOrHeads);
         result = wonOrHeads == choice;
 
-        String outcome;
-        if (noCall) {
-            outcome = wonOrHeads ? Localizer.getInstance().getMessage("lblHeads") : Localizer.getInstance().getMessage("lblTails");
-        } else {
-            outcome = wonOrHeads ? Localizer.getInstance().getMessage("lblWin") : Localizer.getInstance().getMessage("lblLose");
-        }
-
         flipper.getGame().fireEvent(new GameEventFlipCoin(flipper.getView(), result, false));
-        flipper.getGame().getAction().notifyOfValue(sa, flipper, outcome, null);
+        // TBLD (Brett, 2026-12-29): the result goes in the game log and nobody confirms it
+        flipper.getGame().fireEvent(new GameEventAddLog(GameLogEntryType.LAND, flipper + " flipped " + (result ? "heads" : "tails")
+                + (noCall ? "." : wonOrHeads ? " and won the flip." : " and lost the flip.")));
+        flipper.getGame().getUndoManager().barrier("Coin flipped");
 
         flipper.flip();
 

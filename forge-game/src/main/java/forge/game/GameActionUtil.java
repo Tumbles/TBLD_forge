@@ -43,6 +43,7 @@ import forge.game.replacement.ReplacementEffect;
 import forge.game.replacement.ReplacementHandler;
 import forge.game.replacement.ReplacementLayer;
 import forge.game.spellability.*;
+import forge.game.tbld.TbldAsk;
 import forge.game.staticability.StaticAbility;
 import forge.game.staticability.StaticAbilityAlternativeCost;
 import forge.game.staticability.StaticAbilityLayer;
@@ -642,7 +643,7 @@ public final class GameActionUtil {
                 final String casualtyCost = "Sac<1/Creature.powerGE" + n + "/creature with power " + n +
                         " or greater>";
                 final Cost cost = new Cost(casualtyCost, false);
-                String str = "Pay for Casualty? " + cost.toSimpleString();
+                String str = cost.toSimpleString() + " for casualty?";
 
                 if (pc.addKeywordCost(sa, cost, ki, str)) {
                     if (result == null) {
@@ -656,7 +657,7 @@ public final class GameActionUtil {
                 final String conspireCost = "tapXType<2/Creature.SharesColorWith/" +
                     "creature that shares a color with " + host.getDisplayName() + ">";
                 final Cost cost = new Cost(conspireCost, false);
-                String str = "Pay for Conspire? " + cost.toSimpleString();
+                String str = cost.toSimpleString() + " to conspire?";
 
                 if (pc.addKeywordCost(sa, cost, ki, str)) {
                     if (result == null) {
@@ -670,7 +671,7 @@ public final class GameActionUtil {
                 String costStr = o.split(":")[1];
                 final Cost cost = new Cost(costStr, false);
 
-                String str = "Choose Amount for Multikicker: " + cost.toSimpleString();
+                String str = TbldAsk.times("Multikicker", cost.toSimpleString());
 
                 int v = pc.chooseNumberForKeywordCost(sa, cost, ki, str, Integer.MAX_VALUE);
 
@@ -688,7 +689,7 @@ public final class GameActionUtil {
             } else if (o.startsWith("Offspring")) {
                 String[] k = o.split(":");
                 final Cost cost = new Cost(k[1], false);
-                String str = "Pay for Offspring? " + cost.toSimpleString();
+                String str = "Pay " + cost.toSimpleString() + " for offspring?";
 
                 if (pc.addKeywordCost(sa, cost, ki, str)) {
                     if (result == null) {
@@ -702,7 +703,7 @@ public final class GameActionUtil {
                 String costStr = o.split(":")[1];
                 final Cost cost = new Cost(costStr, false);
 
-                String str = "Choose Amount for Replicate: " + cost.toSimpleString();
+                String str = TbldAsk.times("Replicate", cost.toSimpleString());
 
                 int v = pc.chooseNumberForKeywordCost(sa, cost, ki, str, Integer.MAX_VALUE);
 
@@ -720,7 +721,7 @@ public final class GameActionUtil {
                 String costStr = o.split(":")[1];
                 final Cost cost = new Cost(costStr, false);
 
-                String str = "Choose amount for Squad: " + cost.toSimpleString();
+                String str = TbldAsk.times("Squad", cost.toSimpleString());
 
                 int v = pc.chooseNumberForKeywordCost(sa, cost, ki, str, Integer.MAX_VALUE);
 
@@ -765,7 +766,7 @@ public final class GameActionUtil {
                 for (KeywordInterface ki : c.getKeywords()) {
                     if (kw.equals(ki.getOriginal())) {
                         final Cost cost = new Cost(ManaCost.ONE, false);
-                        String str = "Choose Amount for " + c.getDisplayName() + ": " + cost.toSimpleString();
+                        String str = TbldAsk.times(c.getDisplayName(), cost.toSimpleString());
 
                         int v = pc.chooseNumberForKeywordCost(sa, cost, ki, str, Integer.MAX_VALUE);
 

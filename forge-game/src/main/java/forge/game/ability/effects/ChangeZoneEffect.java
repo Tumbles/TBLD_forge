@@ -20,6 +20,7 @@ import forge.game.replacement.ReplacementEffect;
 import forge.game.replacement.ReplacementType;
 import forge.game.spellability.SpellAbility;
 import forge.game.spellability.SpellAbilityStackInstance;
+import forge.game.tbld.TbldAsk;
 import forge.game.trigger.TriggerType;
 import forge.game.zone.Zone;
 import forge.game.zone.ZoneType;
@@ -972,7 +973,7 @@ public class ChangeZoneEffect extends SpellAbilityEffect {
         if (sa.hasParam("Chooser")) {
             final FCollectionView<Player> choosers = AbilityUtils.getDefinedPlayers(source, sa.getParam("Chooser"), sa);
             if (!choosers.isEmpty()) {
-                chooser = sa.getActivatingPlayer().getController().chooseSingleEntityForEffect(choosers, null, sa, Localizer.getInstance().getMessage("lblChooser") + ":", false, null, null);
+                chooser = sa.getActivatingPlayer().getController().chooseSingleEntityForEffect(choosers, null, sa, Localizer.getInstance().getMessage("lblChooser"), false, null, null);
             }
         }
 
@@ -1156,7 +1157,8 @@ public class ChangeZoneEffect extends SpellAbilityEffect {
                 source.clearRemembered();
             }
 
-            String selectPrompt = sa.hasParam("SelectPrompt") ? sa.getParam("SelectPrompt") : sa.hasParam("Upload") ? "Choose a card to upload" : MessageUtil.formatMessage(Localizer.getInstance().getMessage("lblSelectCardFromPlayerZone", "{player's}", Lang.joinHomogenous(origin, ZoneType::getTranslatedName).toLowerCase()), decider, player);
+            String selectPrompt = sa.hasParam("SelectPrompt") ? sa.getParam("SelectPrompt") : sa.hasParam("Upload") ? "Upload " + TbldAsk.count(1, TbldAsk.changed(sa, changeType, true))
+                    : askToMove(sa, TbldAsk.count(1, TbldAsk.changed(sa, changeType, !origin.contains(ZoneType.Battlefield))), origin, destination, libraryPos, decider, player);
             final String totalcmc = sa.getParam("WithTotalCMC");
             final String totalpower = sa.getParam("WithTotalPower");
             final String totalCardTypes = sa.getParam("WithTotalCardTypes");
@@ -1187,6 +1189,9 @@ public class ChangeZoneEffect extends SpellAbilityEffect {
             } else if (changeType.startsWith("EACH")) {
                 String[] eachTypes = changeType.substring(5).split(" & ");
                 for (String thisType : eachTypes) {
+                    if (!sa.hasParam("SelectPrompt")) {
+                        selectPrompt = askToMove(sa, TbldAsk.count(1, TbldAsk.noun(thisType, true)), origin, destination, libraryPos, decider, player);
+                    }
                     for (int i = 0; i < changeNum; i++) {
                         CardCollection thisList = (CardCollection) AbilityUtils.filterListByType(fetchList, thisType, sa);
                         if (!chosenCards.isEmpty()) {
@@ -1204,14 +1209,18 @@ public class ChangeZoneEffect extends SpellAbilityEffect {
                 // only multi-select if player can select more than one
                 List<Card> selectedCards;
                 if (!sa.hasParam("SelectPrompt")) {
-                    // new default messaging for multi select
-                    if (fetchList.size() > changeNum) {
-                        //Select (up to) %changeNum cards from %players %origin
-                        final String promptKey = sa.hasParam("Mandatory") ? "lblSelectNumCardFromPlayerZone" : "lblSelectUpToNumCardFromPlayerZone";
-                        selectPrompt = MessageUtil.formatMessage(Localizer.getInstance().getMessage(promptKey, String.valueOf(changeNum), "{player's}", Lang.joinHomogenous(origin, ZoneType::getTranslatedName).toLowerCase()), decider, player);
-                    } else {
-                        selectPrompt = MessageUtil.formatMessage(Localizer.getInstance().getMessage("lblSelectCardsFromPlayerZone", "{player's}", Lang.joinHomogenous(origin, ZoneType::getTranslatedName).toLowerCase()), decider, player);
+                    selectPrompt = askToMove(sa, TbldAsk.range(sa.hasParam("Mandatory") ? changeNum : 0, changeNum, fetchList.size(),
+                            TbldAsk.changed(sa, changeType, !origin.contains(ZoneType.Battlefield))), origin, destination, libraryPos, decider, player);
+                }
+                if (sa.hasParam("DifferentNames")) {
+                    // One card of each name is offered, so that no choice breaks the restriction
+                    final CardCollection oneOfEach = new CardCollection();
+                    for (final Card c : fetchList) {
+                        if (!oneOfEach.anyMatch(CardPredicates.sharesNameWith(c))) {
+                            oneOfEach.add(c);
+                        }
                     }
+                    fetchList = oneOfEach;
                 }
                 // ensure that selection is within maximum allowed changeNum
                 final int multiMin = sa.hasParam("Mandatory") ? Math.min(changeNum, fetchList.size()) : 0;
@@ -1639,10 +1648,17 @@ public class ChangeZoneEffect extends SpellAbilityEffect {
         ZoneType destination;
     }
 
+    /** The instruction for choosing the cards, which says where they go (TBLD, Brett, 2026-12-29). */
+    private static String askToMove(final SpellAbility sa, final String what, final List<ZoneType> origin, final ZoneType destination,
+                                    final int libraryPos, final Player decider, final Player player) {
+        final boolean ownZones = origin.contains(ZoneType.Library) || origin.contains(ZoneType.Hand) || sa.hasParam("DefinedPlayer");
+        return TbldAsk.move(what, origin, sa.hasParam("DestinationAlternative") ? null : destination, decider, ownZones ? player : null,
+                libraryPos, sa.hasParam("Shuffle") && !"False".equals(sa.getParam("Shuffle")));
+    }
+
     private static boolean allowMultiSelect(Player decider, SpellAbility sa) {
         return !decider.getController().isAI()
                 && !sa.hasParam("ShareLandType")
-                && !sa.hasParam("DifferentNames")
                 && !sa.hasParam("DifferentPower")
                 && !sa.hasParam("DifferentCMC")
                 && !sa.hasParam("AtRandom")

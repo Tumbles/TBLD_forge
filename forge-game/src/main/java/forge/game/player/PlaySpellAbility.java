@@ -37,10 +37,10 @@ import forge.game.mana.ManaRefundService;
 import forge.game.spellability.OptionalCostValue;
 import forge.game.spellability.SpellAbility;
 import forge.game.staticability.StaticAbilityManaConvert;
+import forge.game.tbld.TbldAsk;
 import forge.game.zone.Zone;
 import forge.game.zone.ZoneType;
 import forge.util.Aggregates;
-import forge.util.Lang;
 import forge.util.Localizer;
 import forge.util.TextUtil;
 import org.apache.commons.lang3.Range;
@@ -49,7 +49,6 @@ import org.apache.commons.lang3.StringUtils;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -168,15 +167,13 @@ public class PlaySpellAbility {
         if (!parts.isEmpty()) {
             costPart = parts.get(0);
         }
-        String orString = getOrStringFromCost(sourceAbility, prompt);
-
         if (costPart == null || (costPart.getAmount().equals("0") && parts.size() < 2)) {
-            return p.getController().confirmPayment(costPart, Localizer.getInstance().getMessage("lblDoYouWantPay") + " {0}?" + orString, sourceAbility);
+            return p.getController().confirmPayment(costPart, Localizer.getInstance().getMessage("lblDoYouWantPay") + " {0}?", sourceAbility);
         }
         // 0 mana costs were slipping through because CostPart.getAmount returns 1
         else if (costPart instanceof CostPartMana && parts.size() < 2) {
             if (((CostPartMana) costPart).getMana().isZero()) {
-                return p.getController().confirmPayment(costPart, Localizer.getInstance().getMessage("lblDoYouWantPay") + " {0}?" + orString, sourceAbility);
+                return p.getController().confirmPayment(costPart, Localizer.getInstance().getMessage("lblDoYouWantPay") + " {0}?", sourceAbility);
             }
         }
 
@@ -216,10 +213,7 @@ public class PlaySpellAbility {
                 part.payAsDecided(p, pd, sourceAbility, hcd.isEffect());
             }
             else if (part instanceof CostAddMana) {
-                String desc = part.toString();
-                desc = desc.substring(0, 1).toLowerCase() + desc.substring(1);
-
-                if (!p.getController().confirmPayment(part, Localizer.getInstance().getMessage("lblDoyouWantTo") + " " + desc + "?" + orString, sourceAbility)) {
+                if (!p.getController().confirmPayment(part, part.toString() + "?", sourceAbility)) {
                     return false;
                 }
                 PaymentDecision pd = part.accept(hcd);
@@ -256,9 +250,7 @@ public class PlaySpellAbility {
                         list = list.subList(0, nNeeded);
                         costExile.payAsDecided(p, PaymentDecision.card(list), sourceAbility, hcd.isEffect());
                     } else {
-                        List<String> zoneNames = fromZones.stream().map(ZoneType::getTranslatedName).collect(Collectors.toList());
-                        String exilePrompt = Localizer.getInstance().getMessage("lblExileFromZone", Lang.joinHomogenous(zoneNames));
-                        CardCollectionView chosen = controller.chooseCardsForCost(list, sourceAbility, costExile, nNeeded, !mandatory, exilePrompt);
+                        CardCollectionView chosen = controller.chooseCardsForCost(list, sourceAbility, costExile, nNeeded, !mandatory, TbldAsk.pay(costExile, nNeeded));
                         if(chosen == null || chosen.size() < nNeeded)
                             return false;
                         costExile.payAsDecided(p, PaymentDecision.card(chosen), sourceAbility, hcd.isEffect());
@@ -295,8 +287,7 @@ public class PlaySpellAbility {
 
                     CardCollection typeList = CardLists.filter(list, CardPredicates.isOwner(chosen));
 
-                    String cardPrompt = Localizer.getInstance().getMessage("lblPutCardToLibrary");
-                    CardCollectionView cards = controller.chooseCardsForCost(typeList, sourceAbility, (CostPutCardToLib) part, amount, true, cardPrompt);
+                    CardCollectionView cards = controller.chooseCardsForCost(typeList, sourceAbility, (CostPutCardToLib) part, amount, true, TbldAsk.pay(part, amount));
 
                     //401.4 - Owner chooses order of cards.
                     cards = GameActionUtil.orderCardsByTheirOwners(p.getGame(), cards, ZoneType.Library, sourceAbility);
@@ -306,7 +297,7 @@ public class PlaySpellAbility {
                         p.getGame().getAction().moveToLibrary(c, libPosition, sourceAbility);
                 }
                 else { // Tainted Specter, Gurzigost, etc.
-                    boolean hasPaid = payCostPart(controller, p, sourceAbility, hcd.isEffect(), (CostPartWithList)part, amount, list, Localizer.getInstance().getMessage("lblPutIntoLibrary") + orString);
+                    boolean hasPaid = payCostPart(controller, p, sourceAbility, hcd.isEffect(), (CostPartWithList)part, amount, list);
                     if (!hasPaid) {
                         return false;
                     }
@@ -315,13 +306,13 @@ public class PlaySpellAbility {
             else if (part instanceof CostGainControl) {
                 int amount = Integer.parseInt(part.getAmount());
                 CardCollectionView list = CardLists.getValidCards(p.getGame().getCardsIn(ZoneType.Battlefield), part.getType(), p, source, sourceAbility);
-                boolean hasPaid = payCostPart(controller, p, sourceAbility, hcd.isEffect(), (CostPartWithList)part, amount, list, Localizer.getInstance().getMessage("lblGainControl") + orString);
+                boolean hasPaid = payCostPart(controller, p, sourceAbility, hcd.isEffect(), (CostPartWithList)part, amount, list);
                 if (!hasPaid) { return false; }
             }
             else if (part instanceof CostReturn) {
                 CardCollectionView list = CardLists.getValidCards(p.getCardsIn(ZoneType.Battlefield), part.getType(), p, source, sourceAbility);
                 int amount = part.getAbilityAmount(sourceAbility);
-                boolean hasPaid = payCostPart(controller, p, sourceAbility, hcd.isEffect(), (CostPartWithList)part, amount, list, Localizer.getInstance().getMessage("lblReturnToHand") + orString);
+                boolean hasPaid = payCostPart(controller, p, sourceAbility, hcd.isEffect(), (CostPartWithList)part, amount, list);
                 if (!hasPaid) { return false; }
             }
             else if (part instanceof CostDiscard) {
@@ -340,21 +331,21 @@ public class PlaySpellAbility {
                     part.payAsDecided(p, PaymentDecision.card(Aggregates.random(p.getCardsIn(ZoneType.Hand), amount)), sourceAbility, true);
                 } else {
                     CardCollectionView list = CardLists.getValidCards(p.getCardsIn(ZoneType.Hand), part.getType().split(";"), p, source, sourceAbility);
-                    boolean hasPaid = payCostPart(controller, p, sourceAbility, hcd.isEffect(), (CostPartWithList)part, amount, list, Localizer.getInstance().getMessage("lbldiscard") + orString);
+                    boolean hasPaid = payCostPart(controller, p, sourceAbility, hcd.isEffect(), (CostPartWithList)part, amount, list);
                     if (!hasPaid) { return false; }
                 }
             }
             else if (part instanceof CostReveal costReveal) {
                 CardCollectionView list = CardLists.getValidCards(p.getCardsIn(costReveal.getRevealFrom()), part.getType().split(";"), p, source, sourceAbility);
                 int amount = part.getAbilityAmount(sourceAbility);
-                boolean hasPaid = payCostPart(controller, p, sourceAbility, hcd.isEffect(), (CostPartWithList)part, amount, list, Localizer.getInstance().getMessage("lblReveal") + orString);
+                boolean hasPaid = payCostPart(controller, p, sourceAbility, hcd.isEffect(), (CostPartWithList)part, amount, list);
                 if (!hasPaid) { return false; }
             }
             else if (part instanceof CostTapType) {
                 CardCollectionView list = CardLists.getValidCards(p.getCardsIn(ZoneType.Battlefield), part.getType().split(";"), p, source, sourceAbility);
                 list = CardLists.filter(list, CardPredicates.CAN_TAP);
                 int amount = part.getAbilityAmount(sourceAbility);
-                boolean hasPaid = payCostPart(controller, p, sourceAbility, hcd.isEffect(), (CostPartWithList)part, amount, list, Localizer.getInstance().getMessage("lblTap") + orString);
+                boolean hasPaid = payCostPart(controller, p, sourceAbility, hcd.isEffect(), (CostPartWithList)part, amount, list);
                 if (!hasPaid) { return false; }
             }
             else if (part instanceof CostPartMana) {
@@ -366,7 +357,8 @@ public class PlaySpellAbility {
                 CounterType counterType = ((CostPayEnergy) part).getCounterType();
                 int amount = part.getAbilityAmount(sourceAbility);
 
-                if (!mandatory && !p.getController().confirmPayment(part, Localizer.getInstance().getMessage("lblDoYouWantSpendNTargetTypeCounter", amount, counterType.getName()), sourceAbility)) {
+                if (!mandatory && !p.getController().confirmPayment(part, counterType == CounterEnumType.ENERGY ? "Pay " + "{E}".repeat(amount) + "?"
+                        : Localizer.getInstance().getMessage("lblDoYouWantSpendNTargetTypeCounter", amount, counterType.getName()), sourceAbility)) {
                     return false;
                 }
                 if (p.getCounters(counterType) < amount) {
@@ -439,12 +431,11 @@ public class PlaySpellAbility {
         return orString;
     }
 
-    private static boolean payCostPart(final PlayerController controller, Player p, SpellAbility sourceAbility, boolean effect, CostPartWithList cpl, int amount, CardCollectionView list, String actionName) {
+    private static boolean payCostPart(final PlayerController controller, Player p, SpellAbility sourceAbility, boolean effect, CostPartWithList cpl, int amount, CardCollectionView list) {
         if (list.size() < amount)
             return false; // unable to pay (not enough cards)
 
-        String cardDesc = cpl.getDescriptiveType().equalsIgnoreCase("Card") ? "" : cpl.getDescriptiveType();
-        CardCollectionView chosen = controller.chooseCardsForCost(list, sourceAbility, cpl, amount, true, Localizer.getInstance().getMessage("lblSelectNSpecifyTypeCardsToAction", cardDesc, actionName));
+        CardCollectionView chosen = controller.chooseCardsForCost(list, sourceAbility, cpl, amount, true, TbldAsk.pay(cpl, amount));
         if(chosen == null)
             return false;
 

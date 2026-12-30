@@ -21,6 +21,7 @@ import com.google.common.collect.ImmutableList;
 import forge.game.card.Card;
 import forge.game.card.CardView;
 import forge.game.spellability.SpellAbility;
+import forge.game.tbld.TbldAsk;
 import forge.localinstance.properties.ForgePreferences;
 import forge.model.FModel;
 import forge.player.PlayerControllerHuman;
@@ -78,7 +79,11 @@ public class InputConfirm extends InputSyncronizedBase {
              return controller.getGui().confirm(dialogCard, message, defaultIsYes, options);
          }
          InputConfirm inp;
-         if (options.size() == 2) {
+         // TBLD: the buttons say what they do ("Draw", "Don't draw") where the question starts with that
+         final List<String> named = options == defaultOptions && controller.separatesAbilityText() ? TbldAsk.buttons(message) : null;
+         if (named != null) {
+             inp = new InputConfirm(controller, message, named.get(0), named.get(1), defaultIsYes, card, sa);
+         } else if (options.size() == 2) {
              inp = new InputConfirm(controller, message, options.get(0), options.get(1), defaultIsYes, card, sa);
          } else {
              inp = new InputConfirm(controller, message, defaultOptions.get(0), defaultOptions.get(1), defaultIsYes, card, sa);
@@ -106,7 +111,10 @@ public class InputConfirm extends InputSyncronizedBase {
     @Override
     protected final void showMessage() {
         getController().getGui().updateButtons(getOwner(), yesButtonText, noButtonText, true, true, defaultYes);
-        if (FModel.getPreferences().getPrefBoolean(ForgePreferences.FPref.UI_DETAILED_SPELLDESC_IN_PROMPT) && card != null) {
+        if (getController().separatesAbilityText()) {
+            // TBLD: just the question, with the card it is about and, for a triggered ability, what the ability says
+            showMessage(message, card != null ? card : sa != null && sa.getHostCard() != null ? sa.getHostCard().getView() : null, aboutText(sa));
+        } else if (FModel.getPreferences().getPrefBoolean(ForgePreferences.FPref.UI_DETAILED_SPELLDESC_IN_PROMPT) && card != null) {
             final StringBuilder sb = new StringBuilder();
             sb.append(sa != null ? sa.getHostCard().toString() : card.toString());
             if (sa != null && sa.toString().length() > 1) { // some spell abilities have no useful string value

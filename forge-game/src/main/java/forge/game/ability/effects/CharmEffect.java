@@ -218,6 +218,12 @@ public class CharmEffect extends SpellAbilityEffect {
         chooser.getGame().getTriggerHandler().runTrigger(TriggerType.FacesDilemma, runParams, true);
     }
 
+    private static void useUp(final Card effect) {
+        if (effect != null) {
+            effect.getGame().getAction().exile(effect, null, null);
+        }
+    }
+
     public static boolean makeChoices(SpellAbility sa) {
         // CR 700.2g
         if (sa.isCopied()) {
@@ -243,11 +249,12 @@ public class CharmEffect extends SpellAbilityEffect {
         final int min = sa.hasParam("MinCharmNum") ? AbilityUtils.calculateAmount(source, sa.getParam("MinCharmNum"), sa) : num;
 
         // TBLD Knack Charm: "The next time you cast a Charm spell this turn, you may choose an additional mode for it."
+        Card extraMode = null;
         if (sa.isSpell() && source.getType().hasSubtype("Charm")) {
             for (final Card eff : activator.getCardsIn(forge.game.zone.ZoneType.Command)) {
                 if (eff.hasSVar("TbldExtraCharmMode")) {
                     num += 1;
-                    activator.getGame().getAction().exile(eff, null, null);
+                    extraMode = eff;
                     break;
                 }
             }
@@ -274,6 +281,7 @@ public class CharmEffect extends SpellAbilityEffect {
                 random = Expressions.compare(value, compare.substring(0, 2), Integer.parseInt(compare.substring(2)));
             }
             if (random) {
+                useUp(extraMode);
                 List<AbilitySub> randomChosen = Aggregates.random(choices, num);
                 chainAbilities(sa, randomChosen);
                 if (!randomChosen.isEmpty()) {
@@ -296,6 +304,11 @@ public class CharmEffect extends SpellAbilityEffect {
         }
 
         List<AbilitySub> chosen = chooser.getController().chooseModeForAbility(sa, choices, min, num, canRepeat);
+        if (chosen == null && !chooser.getController().isAI()) {
+            // TBLD: the person took the spell or ability back
+            return false;
+        }
+        useUp(extraMode);
         chainAbilities(sa, chosen);
 
         if (chosen != null && !chosen.isEmpty()) {

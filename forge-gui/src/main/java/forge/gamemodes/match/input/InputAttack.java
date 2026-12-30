@@ -151,6 +151,7 @@ public class InputAttack extends InputSyncronizedBase {
     }
 
     /** TBLD: the "Reset" button takes back every attacker this player has declared. */
+    @Override
     public void reset() {
         if (isFinished()) {
             return;

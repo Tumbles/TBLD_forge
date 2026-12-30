@@ -25,6 +25,7 @@ import forge.game.player.PlayerController;
 import forge.game.spellability.SpellAbility;
 import forge.game.spellability.TargetRestrictions;
 import forge.game.staticability.StaticAbilityAdapt;
+import forge.game.tbld.TbldAsk;
 import forge.game.trigger.Trigger;
 import forge.game.trigger.TriggerHandler;
 import forge.game.trigger.TriggerType;
@@ -226,7 +227,13 @@ public class CountersPutEffect extends SpellAbilityEffect {
             if (sa.hasParam("ChoiceTitle")) {
                 title = sa.getParam("ChoiceTitle");
             }
-            if ((sa.hasParam("ChoiceTitle") || sa.hasParam("SpecifyCounter")) && counterType != null) {
+            if (counterType != null && !title.contains(" to ") && !title.contains(" for ")) {
+                final String kind = counterType.getName();
+                final String on = sa.hasParam("ChoiceTitle") && title.startsWith("Choose ") ? title.substring(7).trim()
+                        : TbldAsk.range(m, n, choices.size(), TbldAsk.noun(sa.getParam("Choices"), false));
+                title = "Put " + TbldAsk.count(Math.max(1, counterAmount), (kind.startsWith("+") || kind.startsWith("-") ? kind : kind.toLowerCase()) + " counter")
+                        + " on " + (n > 1 && !on.startsWith("up to") ? "each of " : "") + on;
+            } else if ((sa.hasParam("ChoiceTitle") || sa.hasParam("SpecifyCounter")) && counterType != null) {
                 title += " (" + counterType.getName() + ")";
             } else if (putOnEachOther || putOnDefined) {
                 title += Localizer.getInstance().getMessage("lblWithKindCounter");

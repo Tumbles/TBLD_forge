@@ -240,7 +240,7 @@ public class PlayEffect extends SpellAbilityEffect {
             }
 
             controller.getController().tempShowCards(showCards);
-            Card tgtCard = controller.getController().chooseSingleEntityForEffect(tgtCards, sa, Localizer.getInstance().getMessage("lblSelectCardToPlay"), !singleOption && optional, params);
+            Card tgtCard = controller.getController().chooseSingleEntityForEffect(tgtCards, sa, "Choose a card to " + (tgtCards.anyMatch(Card::isLand) ? "play" : "cast"), !singleOption && optional, params);
             controller.getController().endTempShowCards();
             if (tgtCard == null) {
                 break;
@@ -255,8 +255,8 @@ public class PlayEffect extends SpellAbilityEffect {
             if (sa.hasParam("ShowCardToActivator")) {
                 game.getAction().revealTo(tgtCard, controller);
             }
-            String prompt = sa.hasParam("CastTransformed") ? "lblDoYouWantPlayCardTransformed" : "lblDoYouWantPlayCard";
-            if (singleOption && !controller.getController().confirmAction(sa, null, Localizer.getInstance().getMessage(prompt, tgtCard.getTranslatedName()), tgtCard, null)) {
+            if (singleOption && !controller.getController().confirmAction(sa, null, (tgtCard.isLand() ? "Play " : "Cast ") + tgtCard.getTranslatedName()
+                    + (sa.hasParam("CastTransformed") ? " transformed?" : "?"), tgtCard, null)) {
                 if (wasFaceDown) {
                     tgtCard.turnFaceDownNoUpdate();
                     tgtCard.updateStateForView();

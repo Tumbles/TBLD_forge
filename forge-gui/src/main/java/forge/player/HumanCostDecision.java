@@ -14,6 +14,7 @@ import forge.game.card.*;
 import forge.game.cost.*;
 import forge.game.player.*;
 import forge.game.spellability.SpellAbility;
+import forge.game.tbld.TbldAsk;
 import forge.game.spellability.SpellAbilityStackInstance;
 import forge.game.zone.ZoneType;
 import forge.gamemodes.match.input.InputConfirm;
@@ -44,6 +45,17 @@ public class HumanCostDecision extends CostDecisionMakerBase {
      */
     private boolean ownCost() {
         return !isEffect() && ability != null && (ability.isActivatedAbility() || ability.isSpell());
+    }
+
+    /** What the player is to do for this part of the cost: "Sacrifice a creature", "Exile 2 cards from your graveyard (%d left)". */
+    private String act(final String verb, final int n, final CostPart cost, final boolean cards, final String where) {
+        String noun = cost.getTypeDescription();
+        if (noun == null) {
+            noun = TbldAsk.noun(cost.getType(), cards);
+        } else if (cards && !noun.contains("card")) {
+            noun += " card";
+        }
+        return TbldAsk.act(verb, n, noun, where);
     }
 
     private boolean confirmCost(final CostPart cost, final String question) {
@@ -78,7 +90,8 @@ public class HumanCostDecision extends CostDecisionMakerBase {
 
     /** "Tap any number (untapped artifact you control). X is how many you choose." */
     private static String openXMessage(final String verb, final CostPart cost) {
-        return verb + " any number (" + cost.getDescriptiveType() + "). X is how many you choose.";
+        return verb + " " + TbldAsk.anyNumber(cost.getTypeDescription() != null ? cost.getTypeDescription() : TbldAsk.noun(cost.getType(), "Discard".equals(verb)))
+                + ". X is how many you choose.";
     }
 
     /**
@@ -181,7 +194,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
             final CardCollection discarded = new CardCollection();
             while (c > 0) {
                 final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, 1, 1, hand, ability);
-                inp.setMessage(Localizer.getInstance().getMessage("lblSelectOneDifferentNameCardToDiscardAlreadyChosen") + discarded);
+                inp.setMessage(discarded.isEmpty() ? "Discard a card" : "Discard a card with a different name");
                 inp.setCancelAllowed(true);
                 inp.showAndWaitForCost(isEffect() && !mandatory);
                 if (inp.hasCancelled()) {
@@ -212,7 +225,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
             final CardCollection discarded = new CardCollection();
             while (c > 0) {
                 final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, 1, 1, hand, ability);
-                inp.setMessage(Localizer.getInstance().getMessage("lblSelectOneSameNameCardToDiscardAlreadyChosen") + discarded);
+                inp.setMessage(discarded.isEmpty() ? "Discard a card" : "Discard another " + discarded.getFirst().getTranslatedName());
                 inp.setCancelAllowed(true);
                 inp.showAndWaitForCost(isEffect() && !mandatory);
                 if (inp.hasCancelled()) {
@@ -237,7 +250,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
                 return selectOpenX(hand, openXMessage("Discard", cost));
             }
             final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, c, c, hand, ability);
-            inp.setMessage(Localizer.getInstance().getMessage("lblSelectNMoreTargetTypeCardToDiscard", "%d", cost.getDescriptiveType()));
+            inp.setMessage(act("Discard", c, cost, true, ""));
             inp.setCancelAllowed(true);
             inp.showAndWaitForCost(isEffect() && !mandatory);
             if (inp.hasCancelled() || inp.getSelected().size() != c || !narrowOpenXByCards(new CardCollection(inp.getSelected()), validType)) {
@@ -251,7 +264,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
         }
 
         final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, c, c, hand, ability);
-        inp.setMessage(Localizer.getInstance().getMessage("lblSelectNMoreTargetTypeCardToDiscard", "%d", cost.getDescriptiveType()));
+        inp.setMessage(act("Discard", c, cost, true, ""));
         inp.setCancelAllowed(!mandatory);
         inp.showAndWaitForCost(isEffect() && !mandatory);
         if (inp.hasCancelled() || inp.getSelected().size() != c) {
@@ -281,14 +294,10 @@ public class HumanCostDecision extends CostDecisionMakerBase {
         List<Player> res = cost.getPotentialPlayers(player, ability);
 
         String message;
-        if (orString != null && !orString.isEmpty()) {
-            if (res.contains(player)) {
-                message = Localizer.getInstance().getMessage("lblDoYouWantLetThatPlayerDrawNCardOrDoAction", c, orString);
-            } else {
-                message = Localizer.getInstance().getMessage("lblDoYouWantDrawNCardOrDoAction", c, orString);
-            }
+        if (orString != null && !orString.isEmpty() && res.contains(player)) {
+            message = "Let that player draw " + TbldAsk.count(c, "card") + "?";
         } else {
-            message = Localizer.getInstance().getMessage("lblDrawNCardsConfirm", c);
+            message = "Draw " + TbldAsk.count(c, "card") + "?";
         }
 
         if (!confirmCost(cost, message)) {
@@ -380,7 +389,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
             final int total = AbilityUtils.calculateAmount(source, totalM, ability);
             final InputSelectCardsFromList inp =
                     new InputSelectCardsFromList(controller, needed, list.size(), list, ability, "CMC", total);
-            inp.setMessage(Localizer.getInstance().getMessage("lblSelectToExile", Lang.getNumeral(needed)));
+            inp.setMessage(act("Exile", needed, cost, true, ""));
             inp.setCancelAllowed(true);
             inp.showAndWaitForCost(isEffect() && !mandatory);
 
@@ -396,7 +405,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
             final int total = AbilityUtils.calculateAmount(source, totalM, ability);
             final InputSelectCardsFromList inp =
                     new InputSelectCardsFromList(controller, needed, list.size(), list, ability, "ManaSymbols", total);
-            inp.setMessage(Localizer.getInstance().getMessage("lblSelectToExile", Lang.getNumeral(needed)));
+            inp.setMessage(act("Exile", needed, cost, true, ""));
             inp.setCancelAllowed(true);
             inp.showAndWaitForCost(isEffect() && !mandatory);
 
@@ -437,7 +446,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
             ZoneType fromZone = cost.from.get(0);
             if (fromZone == ZoneType.Battlefield || fromZone == ZoneType.Hand) {
                 final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, c, c, list, ability);
-                inp.setMessage(Localizer.getInstance().getMessage("lblExileNCardsFromYourZone", "%d", fromZone.getTranslatedName()));
+                inp.setMessage(act("Exile", c, cost, fromZone == ZoneType.Hand, fromZone == ZoneType.Hand ? "from your hand" : ""));
                 inp.setCancelAllowed(!mandatory);
                 inp.showAndWaitForCost(isEffect() && !mandatory);
                 return inp.hasCancelled() ? null : PaymentDecision.card(inp.getSelected());
@@ -559,17 +568,8 @@ public class HumanCostDecision extends CostDecisionMakerBase {
 
         if (!sharedType) {
             final List<ZoneType> origin = Lists.newArrayList(cost.from);
-            final List<Card> chosen = controller.chooseCardsForZoneChange(
-                    ZoneType.Exile,
-                    origin,
-                    ability,
-                    typeList,
-                    mandatory ? nNeeded : 0,
-                    nNeeded,
-                    null,
-                    cost.toString(nNeeded),
-                    null
-            );
+            final List<Card> chosen = controller.chooseCardsToExileForCost(origin, ability, typeList, nNeeded, mandatory, isEffect(),
+                    TbldAsk.pay(cost, nNeeded).replace(" (%d left)", ""));
 
             if (chosen.size() < nNeeded) {
                 return null;
@@ -665,7 +665,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
             return null;
         }
         final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, c, c, list, ability);
-        inp.setMessage(Localizer.getInstance().getMessage("lblSelectACostToExert", cost.getDescriptiveType(), "%d"));
+        inp.setMessage(act("Exert", c, cost, false, ""));
         inp.setCancelAllowed(true);
         inp.showAndWaitForCost(isEffect() && !mandatory);
         if (inp.hasCancelled()) {
@@ -710,7 +710,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
         if (!food.isEmpty() && controller.confirmPayment(cost, "Sacrifice Food", ability)) {
             // Sacrifice Food logic
             final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, 1, 1, food, ability);
-            inp.setMessage(Localizer.getInstance().getMessage("lblSelectATargetToSacrifice", "Food", "%d"));
+            inp.setMessage("Sacrifice a Food");
             inp.setCancelAllowed(!mandatory);
             inp.showAndWaitForCost(isEffect() && !mandatory);
             if (inp.hasCancelled()) {
@@ -721,7 +721,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
         } if (exile.size() >= 3) {
             // Sacrifice Food logic
             final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, 3, 3, exile, ability);
-            inp.setMessage(Localizer.getInstance().getMessage("lblSelectToExile", 3));
+            inp.setMessage("Exile 3 cards from your graveyard");
             inp.setCancelAllowed(!mandatory);
             inp.showAndWaitForCost(isEffect() && !mandatory);
             if (inp.hasCancelled()) {
@@ -789,12 +789,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
     public PaymentDecision visit(final CostMill cost) {
         Integer c = cost.getAbilityAmount(ability);
 
-        String message = null;
-        if (orString != null && !orString.isEmpty()) {
-            message = Localizer.getInstance().getMessage("lblDoYouWantMillNCardsOrDoAction", c, orString);
-        } else {
-            message = Localizer.getInstance().getMessage("lblMillNCardsFromYourLibraryConfirm", c);
-        }
+        final String message = "Mill " + TbldAsk.count(c, "card") + "?";
 
         if (!confirmCost(cost, message)) {
             return null;
@@ -810,12 +805,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
             return PaymentDecision.number(c);
         }
 
-        String message = null;
-        if (orString != null && !orString.isEmpty()) {
-            message = Localizer.getInstance().getMessage("lblDoYouWantPayNLife", c, orString);
-        } else {
-            message = Localizer.getInstance().getMessage("lblPayNLifeConfirm", c);
-        }
+        final String message = Localizer.getInstance().getMessage("lblPayNLifeConfirm", c);
 
         // for costs declared mandatory, this is only reachable with a valid amount
         if (player.canPayLife(c, isEffect(), ability) && confirmCost(cost, message)) {
@@ -834,10 +824,13 @@ public class HumanCostDecision extends CostDecisionMakerBase {
         int c = cost.getAbilityAmount(ability);
 
         if (cost.isLuck()) {
-            if (cost.canPay(ability, player, isEffect()) && confirmCost(cost, cost + "? (You have " + player.getCounters(cost.getCounterType()) + ")")) {
+            if (cost.canPay(ability, player, isEffect()) && confirmCost(cost, cost + "?")) {
                 return PaymentDecision.number(c);
             }
             return null;
+        }
+        if (c == 0) {
+            return PaymentDecision.number(0);
         }
         if (player.canPayEnergy(c) &&
                 confirmCost(cost, Localizer.getInstance().getMessage("lblPayEnergyConfirm", cost, player.getCounters(CounterEnumType.ENERGY), "{E}"))) {
@@ -889,7 +882,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
 
         if (cost.from == ZoneType.Hand) {
             final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, c, c, list, ability);
-            inp.setMessage(Localizer.getInstance().getMessage("lblPutNCardsFromYourZone", "%d", cost.from.getTranslatedName()));
+            inp.setMessage(act("Put", c, cost, true, "from your hand " + (cost.getLibPos().equals("-1") ? "on the bottom of" : "on top of") + " your library"));
             inp.setCancelAllowed(true);
             inp.showAndWaitForCost(isEffect() && !mandatory);
             return inp.hasCancelled() ? null : PaymentDecision.card(inp.getSelected());
@@ -964,7 +957,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
 
         if (cost.payCostFromSource()) {
             // UnlessCost so player might not want to pay (Fabricate)
-            if (isEffect() && ability.hasParam("UnlessCost") && !controller.confirmPayment(cost, Localizer.getInstance().getMessage("lblPutNTypeCounterOnTarget", c, cost.getCounter().getName(), ability.getHostCard().getDisplayName()), ability)) {
+            if (isEffect() && ability.hasParam("UnlessCost") && !controller.confirmPayment(cost, TbldAsk.counters("Put", c, cost.getCounter().getName(), "on " + ability.getHostCard().getDisplayName()) + "?", ability)) {
                 return null;
             }
             return PaymentDecision.card(source);
@@ -980,7 +973,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
         }
 
         final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, 1, 1, typeList, ability);
-        inp.setMessage(Localizer.getInstance().getMessage("lblPutNTypeCounterOnTarget", c, cost.getCounter().getName(), cost.getDescriptiveType()));
+        inp.setMessage("Put " + TbldAsk.count(c, cost.getCounter().getName() + " counter") + " on " + TbldAsk.count(1, cost.getTypeDescription() != null ? cost.getTypeDescription() : TbldAsk.noun(cost.getType(), false)));
         inp.setCancelAllowed(!mandatory);
         inp.showAndWaitForCost(isEffect() && !mandatory);
 
@@ -993,7 +986,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
     @Override
     public PaymentDecision visit(CostPutCounterYou cost) {
         int c = cost.getAbilityAmount(ability);
-        if (!confirmCost(cost, Localizer.getInstance().getMessage("lblPutNTypeCounterOnTarget", c, cost.getCounter().getName(), controller.getPlayer().toString()))) {
+        if (!confirmCost(cost, TbldAsk.counters("Put", c, cost.getCounter().getName(), "on yourself") + "?")) {
             return null;
         }
         return PaymentDecision.number(c);
@@ -1026,7 +1019,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
 
         final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, c, c, validCards, ability);
         inp.setCancelAllowed(!mandatory);
-        inp.setMessage(Localizer.getInstance().getMessage("lblNTypeCardsToHand", "%d", cost.getDescriptiveType()));
+        inp.setMessage(act("Return", c, cost, false, "to your hand"));
         inp.showAndWaitForCost(isEffect() && !mandatory);
         if (inp.hasCancelled()) {
             return null;
@@ -1070,7 +1063,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
                     return super.onCardSelected(c, otherCardsToSelect, triggerEvent);
                 }
             };
-            inp.setMessage(Localizer.getInstance().getMessage("lblSelectNCardOfSameColorToReveal", num));
+            inp.setMessage("Reveal " + num + " cards that share a color");
         } else {
             int num = cost.getAbilityAmount(ability);
 
@@ -1089,7 +1082,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
             }
 
             inp = new InputSelectCardsFromList(controller, num, num, hand, ability);
-            inp.setMessage(Localizer.getInstance().getMessage("lblSelectNMoreTypeCardsTpReveal", "%d", cost.getDescriptiveType()));
+            inp.setMessage(act("Reveal", num, cost, true, ""));
         }
         inp.setCancelAllowed(!mandatory);
         inp.showAndWaitForCost(isEffect() && !mandatory);
@@ -1111,7 +1104,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
         }
 
         InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, num, num, hand, ability);
-        inp.setMessage(Localizer.getInstance().getMessage("lblSelectNMoreTypeCardsTpReveal", "%d", cost.getDescriptiveType()));
+        inp.setMessage(act("Reveal", num, cost, true, ""));
         inp.setCancelAllowed(!mandatory);
         inp.showAndWaitForCost(isEffect() && !mandatory);
         if (inp.hasCancelled()) {
@@ -1171,8 +1164,8 @@ public class HumanCostDecision extends CostDecisionMakerBase {
                 fromWhat = sa.getHostCard().getTranslatedName();
             }
 
-            setMessage(Localizer.getInstance().getMessage("lblRemoveNTargetCounterFromCardPayCostSelect",
-                    "%d", counterType == null ? "" : " " + counterType.getName().toLowerCase(), fromWhat));
+            setMessage(TbldAsk.counters("Remove", cntCounters, counterType == null ? "" : counterType.getName().toLowerCase(), "from " + fromWhat)
+                    + (cntCounters > 1 ? " (%d left)" : ""));
         }
 
         @Override
@@ -1454,7 +1447,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
             final CardCollection chosen = new CardCollection();
             while (c > 0) {
                 final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, 1, 1, list, ability);
-                inp.setMessage(Localizer.getInstance().getMessage("lblSelectATargetToSacrifice", cost.getDescriptiveType(), c));
+                inp.setMessage(act("Sacrifice", 1, cost, false, chosen.isEmpty() ? "" : "with a different name"));
                 inp.setCancelAllowed(true);
                 inp.showAndWaitForCost(isEffect() && !mandatory);
                 if (inp.hasCancelled()) {
@@ -1473,7 +1466,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
         }
 
         final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, c, c, list, ability);
-        inp.setMessage(Localizer.getInstance().getMessage("lblSelectATargetToSacrifice", cost.getDescriptiveType(), "%d"));
+        inp.setMessage(act("Sacrifice", c, cost, false, ""));
         inp.setCancelAllowed(!mandatory);
         inp.showAndWaitForCost(isEffect() && !mandatory);
         if (inp.hasCancelled()) {
@@ -1548,7 +1541,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
             final CardCollection tapped = new CardCollection();
             while (c > 0) {
                 final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, 1, 1, typeList, ability);
-                inp.setMessage(Localizer.getInstance().getMessage("lblSelectOneOfCardsToTapAlreadyChosen", tapped));
+                inp.setMessage(tapped.isEmpty() ? "Tap a creature" : "Tap another creature that shares a creature type");
                 inp.setCancelAllowed(true);
                 inp.showAndWaitForCost(isEffect() && !mandatory);
                 if (inp.hasCancelled()) {
@@ -1565,8 +1558,15 @@ public class HumanCostDecision extends CostDecisionMakerBase {
 
         if (totalPower) {
             final int i = Integer.parseInt(totalP);
-            final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, 0, typeList.size(), typeList, ability);
-            inp.setMessage(Localizer.getInstance().getMessage("lblSelectACreatureToTap"));
+            final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, 0, typeList.size(), typeList, ability) {
+                private static final long serialVersionUID = 1L;
+
+                @Override
+                protected boolean hasEnoughTargets() {
+                    return CardLists.getTotalPower(selected, ability) >= i;
+                }
+            };
+            inp.setMessage("Tap creatures with total power " + i + " or more");
             inp.setCancelAllowed(true);
             inp.showAndWaitForCost(isEffect() && !mandatory);
 
@@ -1585,7 +1585,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
 
         final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, c, c, typeList, ability);
         inp.setCancelAllowed(!mandatory);
-        inp.setMessage(Localizer.getInstance().getMessage("lblSelectATargetToTap", cost.getDescriptiveType(), "%d"));
+        inp.setMessage(act("Tap", c, cost, false, ""));
         inp.showAndWaitForCost(isEffect() && !mandatory);
         if (inp.hasCancelled()) {
             return null;
@@ -1602,7 +1602,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
         int c = cost.getAbilityAmount(ability);
         final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, c, c, typeList, ability);
         inp.setCancelAllowed(true);
-        inp.setMessage(Localizer.getInstance().getMessage("lblSelectATargetToUntap", cost.getDescriptiveType(), "%d"));
+        inp.setMessage(act("Untap", c, cost, false, ""));
         inp.showAndWaitForCost(isEffect() && !mandatory);
         if (inp.hasCancelled() || inp.getSelected().size() != c) {
             return null;

@@ -15,6 +15,7 @@ import forge.game.player.DelayedReveal;
 import forge.game.player.Player;
 import forge.game.player.PlayerView;
 import forge.game.spellability.SpellAbility;
+import forge.game.tbld.TbldAsk;
 import forge.game.zone.ZoneType;
 import forge.util.Lang;
 import forge.util.Localizer;
@@ -236,7 +237,7 @@ public class DigEffect extends SpellAbilityEffect {
                 if (sa.hasParam("Choser")) {
                     final FCollectionView<Player> choosers = AbilityUtils.getDefinedPlayers(host, sa.getParam("Choser"), sa);
                     if (!choosers.isEmpty()) {
-                        chooser = activator.getController().chooseSingleEntityForEffect(choosers, null, sa, Localizer.getInstance().getMessage("lblChooser") + ":", false, p, null);
+                        chooser = activator.getController().chooseSingleEntityForEffect(choosers, null, sa, Localizer.getInstance().getMessage("lblChooser"), false, p, null);
                     }
                     if (sa.hasParam("SetChosenPlayer")) {
                         host.setChosenPlayer(chooser);
@@ -344,25 +345,12 @@ public class DigEffect extends SpellAbilityEffect {
                     if (sa.hasParam("PrimaryPrompt")) {
                         prompt = sa.getParam("PrimaryPrompt");
                     } else {
-                        prompt = Localizer.getInstance().getMessage("lblChooseCardsPutIntoZone", destZone1.getTranslatedName());
+                        prompt = TbldAsk.move(TbldAsk.range(anyNumber || optional ? 0 : destZone1ChangeNum, destZone1ChangeNum, valid.size(),
+                                TbldAsk.noun(changeValid, true)), List.of(ZoneType.Library), destZone1, chooser, p, libraryPosition, false);
                     if (sa.hasParam("Upload")) {
                         // TBLD Upload: the cards are uploaded, not just exiled
-                        prompt = destZone1ChangeNum == 1 ? "Choose a card to upload"
-                                : "Choose " + (anyNumber ? "any number of cards" : Lang.getNumeral(destZone1ChangeNum) + " cards") + " to upload";
+                        prompt = "Upload " + (anyNumber ? TbldAsk.anyNumber("card") : TbldAsk.count(destZone1ChangeNum, "card"));
                     }
-                        if (destZone1.equals(ZoneType.Library)) {
-                            if (!destZone2.equals(ZoneType.Library) && destZone1ChangeNum == 1) {
-                                if (libraryPosition == 0) {
-                                    prompt = Localizer.getInstance().getMessage("lblChooseACardToLeaveTargetLibraryTop", p.getName());
-                                } else {
-                                    prompt = Localizer.getInstance().getMessage("lblChooseACardLeaveTarget", p.getName(), destZone1.getTranslatedName());
-                                }
-                            } else if (libraryPosition == -1) {
-                                prompt = Localizer.getInstance().getMessage("lblChooseCardPutOnTargetLibraryBottom", p.getName());
-                            } else if (libraryPosition == 0) {
-                                prompt = Localizer.getInstance().getMessage("lblChooseCardPutOnTargetLibraryTop", p.getName());
-                            }
-                        }
                     }
 
                     movedCards = new CardCollection();

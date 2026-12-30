@@ -800,6 +800,10 @@ final class TbldBot implements WebSocket.Listener {
             act("ok", -1, "auto-pay");
             return;
         }
+        if (okEnabled && ("Decline".equals(label1) || "Choose none".equals(label1))) {
+            act("ok", -1, "choose nothing");
+            return;
+        }
         if ("Decline".equals(label2)) {
             act("cancel", -1, "decline yield suggestion");
             return;

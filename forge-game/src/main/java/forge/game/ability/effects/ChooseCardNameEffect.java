@@ -19,6 +19,7 @@ import forge.game.card.CardLists;
 import forge.game.event.GameEventAddLog;
 import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
+import forge.game.tbld.TbldAsk;
 import forge.util.*;
 import org.apache.commons.lang3.StringUtils;
 
@@ -52,7 +53,7 @@ public class ChooseCardNameEffect extends SpellAbilityEffect {
             } else if (null == validDesc) {
                 message = Localizer.getInstance().getMessage("lblChooseACardName");
             } else {
-                message = Localizer.getInstance().getMessage("lblChooseASpecificCard", validDesc);
+                message = validDesc.startsWith("other than") ? "Name a card " + validDesc : "Name " + TbldAsk.count(1, validDesc + " card");
             }
         }
 

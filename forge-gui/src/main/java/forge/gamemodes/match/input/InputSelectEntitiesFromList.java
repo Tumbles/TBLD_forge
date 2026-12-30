@@ -138,7 +138,7 @@ public class InputSelectEntitiesFromList<T extends GameEntity> extends InputSele
         if (sa != null) {
             if (sa.getPayCosts().hasSpecificCostType(CostTapType.class) &&
                 (sa.isCrew() || sa.isKeyword(Keyword.SADDLE))) {
-                msg.append(sa.isCrew() ? "\nCrewing: " : "\nSaddling: ");
+                msg.append(sa.isCrew() ? "\nPower: " : "\nPower: ");
                 msg.append(CardLists.getTotalPower((FCollection<Card>)getSelected(), sa));
                 msg.append(" / ").append(TextUtil.fastReplace(sa.getPayCosts().
                     getCostPartByType(CostTapType.class).getType(), 
@@ -185,8 +185,15 @@ public class InputSelectEntitiesFromList<T extends GameEntity> extends InputSele
      */
     private void updateMassSelectButton() {
         String selectButtonLabel = massSelectMode.next().getTranslatedName();
-        getController().getGui().updateButtons(getOwner(), Localizer.getInstance().getMessage("lblOK"),
+        final boolean none = getController().separatesAbilityText() && selected.isEmpty();
+        getController().getGui().updateButtons(getOwner(), none ? noneLabel() : Localizer.getInstance().getMessage("lblOK"),
                 selectButtonLabel, hasEnoughTargets(), allowCancel, true);
+    }
+
+    @Override
+    protected String noneLabel() {
+        // With the mass-select button, which is in the place of Cancel, choosing none is pressing the main button with nothing chosen
+        return massSelectMode != null ? "Choose none" : super.noneLabel();
     }
 
     /**

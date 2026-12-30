@@ -176,7 +176,7 @@ public class DiscardEffect extends SpellAbilityEffect {
             int numCards = 1;
             if (sa.hasParam("NumCards")) {
                 numCards = AbilityUtils.calculateAmount(source, sa.getParam("NumCards"), sa);
-                numCards = Math.min(numCards, numCardsInHand);
+                numCards = Math.max(0, Math.min(numCards, numCardsInHand));
             }
 
             if (mode.equals("Random")) {

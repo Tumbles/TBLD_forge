@@ -18,6 +18,7 @@ import forge.game.player.Player;
 import forge.game.player.PlayerActionConfirmMode;
 import forge.game.player.PlayerCollection;
 import forge.game.spellability.SpellAbility;
+import forge.game.tbld.TbldAsk;
 import forge.game.zone.ZoneType;
 import forge.util.Aggregates;
 import forge.util.Lang;
@@ -253,7 +254,7 @@ public class ChooseCardEffect extends SpellAbilityEffect {
                 chosen = new CardCollection(Aggregates.random(pChoices, validAmount));
                 dontRevealToOwner = false;
             } else {
-                String title = sa.hasParam("ChoiceTitle") ? sa.getParam("ChoiceTitle") : Localizer.getInstance().getMessage("lblChooseaCard") + " ";
+                String title = sa.hasParam("ChoiceTitle") ? sa.getParam("ChoiceTitle") : TbldAsk.choose(sa, minAmount, validAmount, pChoices);
                 if (sa.hasParam("ChoiceTitleAppend")) {
                     String tag = "";
                     String value = sa.getParam("ChoiceTitleAppend");

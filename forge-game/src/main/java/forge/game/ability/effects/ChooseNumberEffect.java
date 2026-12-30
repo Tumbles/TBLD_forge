@@ -68,6 +68,9 @@ public class ChooseNumberEffect extends SpellAbilityEffect {
                 p.getGame().getAction().notifyOfValue(sa, p, Integer.toString(chosen), null);
             } else {
                 String title = sa.hasParam("ListTitle") ? sa.getParam("ListTitle") : Localizer.getInstance().getMessage("lblChooseNumber");
+                if (title.startsWith("amount of ")) {
+                    title = "Choose the " + title;
+                }
                 if (anyNumber) {
                     Integer value = p.getController().announceRequirements(sa, min, max, title);
                     chosen = value == null ? 0 : value;

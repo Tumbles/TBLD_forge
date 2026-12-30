@@ -25,6 +25,7 @@ import forge.game.player.Player;
 import forge.game.player.PlayerView;
 import forge.game.spellability.SpellAbility;
 import forge.game.spellability.SpellAbilityView;
+import forge.game.tbld.TbldAsk;
 import forge.gamemodes.match.Selection;
 import forge.localinstance.properties.ForgePreferences;
 import forge.model.FModel;
@@ -92,6 +93,18 @@ public abstract class InputBase implements java.io.Serializable, Input {
     /** Whether an action this input started is still running. That action shows the input again when it ends. */
     protected boolean isBusy() {
         return false;
+    }
+
+    /**
+     * TBLD (Brett, 2026-12-29): whether the client shows a Reset button beside the main one, which takes back everything chosen so far:
+     * null for none, false for a greyed-out one (nothing is chosen yet).
+     */
+    public Boolean resetButton() {
+        return null;
+    }
+
+    /** TBLD: the Reset button was pressed. */
+    public void reset() {
     }
 
     /** What this prompt marks. */
@@ -177,7 +190,7 @@ public abstract class InputBase implements java.io.Serializable, Input {
      * null for any other client, whose prompt has it in the message, or when there is nothing to say.
      */
     protected final String aboutText(final SpellAbility sa) {
-        if (sa == null || !controller.separatesAbilityText()) {
+        if (sa == null || !controller.separatesAbilityText() || TbldAsk.isOwnDoing(sa, controller.getPlayer())) {
             return null;
         }
         String text = sa.toString();

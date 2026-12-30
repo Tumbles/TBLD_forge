@@ -13,6 +13,7 @@ import forge.game.player.PlayerView;
 import forge.game.spellability.SpellAbility;
 import forge.game.spellability.SpellAbilityStackInstance;
 import forge.game.spellability.TargetRestrictions;
+import forge.game.tbld.TbldAsk;
 import forge.gamemodes.match.Selection;
 import forge.localinstance.properties.ForgeConstants;
 import forge.localinstance.properties.ForgePreferences;
@@ -29,6 +30,12 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 public final class InputSelectTargets extends InputSyncronizedBase {
+    /** An instruction that says how many targets there are. */
+    private static final java.util.regex.Pattern COUNTED = java.util.regex.Pattern.compile("\\b(up to|any number|two|three|four|five|\\d+|X)\\b");
+
+    /** What an instruction adds that the ability says anyway, or the purpose does: "(2 damage)", and a final period. */
+    private static final java.util.regex.Pattern AMOUNT_NOTE = java.util.regex.Pattern.compile(" \\(\\d+ [\\w ]+\\)|\\.$");
+
     private final List<Card> choices;
     // some cards can be targeted several times (eg: distribute damage as you choose)
     private final Set<GameEntity> targets = Sets.newHashSet();
@@ -103,9 +110,18 @@ public final class InputSelectTargets extends InputSyncronizedBase {
         final StringBuilder sb = new StringBuilder();
         // TBLD: just the instruction; the chosen targets are shown as such and the ability's text apart from it
         final boolean separate = getController().separatesAbilityText();
+        String about = aboutText(sa);
         if (separate) {
-            final String instruction = tgt.getVTSelection();
+            final String instruction = AMOUNT_NOTE.matcher(tgt.getVTSelection()).replaceAll("");
             sb.append(instruction.startsWith("Select ") ? "Choose " + instruction.substring("Select ".length()) : instruction);
+            if (TbldAsk.asksForSeveralTargets(sa) && !instruction.contains(" to ")) {
+                final String purpose = TbldAsk.purpose(sa);
+                if (purpose != null) {
+                    sb.append(" ").append(purpose);
+                } else {
+                    about = sa.getDescription();
+                }
+            }
         } else if (FModel.getPreferences().getPrefBoolean(ForgePreferences.FPref.UI_DETAILED_SPELLDESC_IN_PROMPT)) {
             // sb.append(sa.getStackDescription().replace("(Targeting ERROR)", "")).append("\n").append(tgt.getVTSelection());
             // Apparently <b>...</b> tags do not work in mobile Forge, so don't include them (for now)
@@ -139,7 +155,7 @@ public final class InputSelectTargets extends InputSyncronizedBase {
 
         final int maxTargets = Objects.requireNonNullElse(numTargets, sa.getMaxTargets());
         final int targeted = sa.getTargets().size();
-        if (maxTargets > 1) {
+        if (maxTargets > 1 && !(separate && (COUNTED.matcher(sb).find() || maxTargets >= choices.size() + 2))) {
             sb.append(TextUtil.concatNoSpace("\n(", String.valueOf(maxTargets - targeted), " more can be targeted)"));
         }
 
@@ -147,8 +163,12 @@ public final class InputSelectTargets extends InputSyncronizedBase {
         String message = TextUtil.fastReplace(TextUtil.fastReplace(sb.toString(),
                 "CARDNAME", name), "(Targeting ERROR)", "");
         message = TextUtil.fastReplace(message, "NICKNAME", Lang.getInstance().getNickName(name));
-        showMessage(message, sa.getView().getHostCard(), aboutText(sa));
+        showMessage(message, sa.getView().getHostCard(), about);
 
+        if (separate) {
+            updateMainButton();
+            return;
+        }
         if (divisionValues != null && !divisionValues.isEmpty() && sa.getMinTargets() == 0 && sa.getTargets().size() == 0) {
             // extra logic for Divided with min targets = 0, should only work if num targets are 0 too
             buttons(true, true, false);
@@ -164,13 +184,6 @@ public final class InputSelectTargets extends InputSyncronizedBase {
             if (mandatory && tgt.hasCandidates(sa)) {
                 // Player has to click on a target or ok
                 buttons(true, false, true);
-            } else if (separate && targets.isEmpty() && numTargets == null) {
-                // TBLD: an optional target ("up to one"): choosing none is declining (Cancel would abandon the whole spell)
-                final String other = getController().backOutLabel(sa);
-                getController().getGui().updateButtons(getOwner(),
-                        other.equals(Localizer.getInstance().getMessage("lblCancel"))
-                                ? Localizer.getInstance().getMessage("lblDecline") : "Choose none",
-                        other, true, true, false);
             } else {
                 buttons(true, true, true);
             }
@@ -184,6 +197,55 @@ public final class InputSelectTargets extends InputSyncronizedBase {
                 cancel ? getController().backOutLabel(sa) : l.getMessage("lblCancel"), ok, cancel, focusOk);
     }
 
+    /** Whether the number of targets is up to the player, who then has to say when they are done. */
+    private boolean severalToChoose() {
+        return initialMax > 1 && initialMin < initialMax && numTargets == null;
+    }
+
+    private boolean hasEnoughTargets() {
+        return sa.isMinTargetChosen() && (numTargets == null || targets.size() == numTargets)
+                && (divisionValues == null || divisionValues.isEmpty() || sa.getMinTargets() == 0 && targets.isEmpty());
+    }
+
+    /** The label of the button that abandons what is choosing targets, or null when the player has to choose. */
+    private String leaveLabel() {
+        return mandatory && tgt.hasCandidates(sa) ? null : getController().backOutLabel(sa);
+    }
+
+    /**
+     * TBLD (Brett, 2026-12-29): one main button, never Decline and OK together. A choice that ends with a click has no OK, only the
+     * button that chooses nothing, where there is one. Where the player decides how many to choose, that button turns into OK once
+     * something is chosen, and Reset is beside it. "Cancel" takes back the whole spell or ability and is a second button.
+     */
+    private void updateMainButton() {
+        final Localizer l = Localizer.getInstance();
+        final String leave = leaveLabel();
+        final boolean enough = hasEnoughTargets();
+        final boolean declines = l.getMessage("lblDecline").equals(leave);
+        final boolean cancels = leave != null && !declines;
+        final String label;
+        if (targets.isEmpty() && (enough || declines)) {
+            label = l.getMessage("lblDecline");
+        } else {
+            label = severalToChoose() ? l.getMessage("lblOK") : "";
+        }
+        getController().getGui().updateButtons(getOwner(), label, cancels ? leave : "", enough || targets.isEmpty() && declines, cancels, true);
+    }
+
+    @Override
+    public Boolean resetButton() {
+        return severalToChoose() ? !targets.isEmpty() : null;
+    }
+
+    @Override
+    public void reset() {
+        for (final GameEntity target : List.copyOf(targets)) {
+            if (!isFinished()) {
+                removeTarget(target);
+            }
+        }
+    }
+
     @Override
     protected void onCancel() {
         bCancel = true;
@@ -192,6 +254,13 @@ public final class InputSelectTargets extends InputSyncronizedBase {
 
     @Override
     protected void onOk() {
+        if (getController().separatesAbilityText() && !hasEnoughTargets()) {
+            // Nothing is chosen for an ability that needs a target: its Decline. Otherwise a press sent before the latest change
+            if (targets.isEmpty() && Localizer.getInstance().getMessage("lblDecline").equals(leaveLabel())) {
+                onCancel();
+            }
+            return;
+        }
         bOk = true;
         this.done();
     }

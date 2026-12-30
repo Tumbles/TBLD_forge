@@ -75,7 +75,7 @@ public class UploadEffect extends SpellAbilityEffect {
             final int n = Math.min(cards.size(), AbilityUtils.calculateAmount(host, sa.getParam("ChoiceAmount"), sa));
             final int min = sa.hasParam("UpTo") ? 0 : n;
             cards = new CardCollection(chooser.getController().chooseCardsForEffect(cards, sa,
-                    "Choose " + (min == 0 ? "up to " : "") + n + " card(s) to upload", min, n, min == 0, null));
+                    "Upload " + forge.game.tbld.TbldAsk.range(min, n, cards.size(), "card"), min, n, min == 0, null));
         }
 
         final Map<AbilityKey, Object> moveParams = AbilityKey.newMap();

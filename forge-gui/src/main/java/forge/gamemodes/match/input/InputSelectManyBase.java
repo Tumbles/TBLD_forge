@@ -94,7 +94,7 @@ public abstract class InputSelectManyBase<T extends GameEntity> extends InputSyn
     }
 
     protected void refresh() {
-        if (hasAllTargets()) {
+        if (hasAllTargets() && hasEnoughTargets()) {
             selectButtonOK();
         } else {
             this.showMessage();
@@ -139,6 +139,10 @@ public abstract class InputSelectManyBase<T extends GameEntity> extends InputSyn
      * labelled button is the way to choose nothing.
      */
     protected final void updateSelectionButtons() {
+        if (getController().separatesAbilityText()) {
+            updateMainButton();
+            return;
+        }
         if (declineLabel == null) {
             getController().getGui().updateButtons(getOwner(), Localizer.getInstance().getMessage("lblOK"), cancelLabel(),
                     hasEnoughTargets(), allowCancel, true);
@@ -146,6 +150,55 @@ public abstract class InputSelectManyBase<T extends GameEntity> extends InputSyn
         }
         getController().getGui().updateButtons(getOwner(), Localizer.getInstance().getMessage("lblOK"), declineLabel,
                 hasEnoughTargets() && !getSelected().isEmpty(), allowCancel, true);
+    }
+
+    /** Whether the number of objects is up to the player, who then has to say when they are done. */
+    private boolean severalToChoose() {
+        return max > 1 && (min < max || hasEnoughTargets());
+    }
+
+    /** The label of the button that chooses nothing, or null when the player has to choose or can only back out of a cost. */
+    protected String noneLabel() {
+        if (allowCancel && (!forCost || forEffectCost)) {
+            return declineLabel != null ? declineLabel : cancelLabel();
+        }
+        return hasEnoughTargets() && getSelected().isEmpty() ? "Choose none" : null;
+    }
+
+    /**
+     * TBLD (Brett, 2026-12-29): one main button, never Decline and OK together. A choice that ends with a click has no OK, only the
+     * button that chooses nothing, where there is one. Where the player decides how many to choose, that button turns into OK once
+     * something is chosen, and Reset is beside it. "Cancel" only backs out of paying a cost.
+     */
+    private void updateMainButton() {
+        final Localizer l = Localizer.getInstance();
+        final boolean backsOut = allowCancel && forCost && !forEffectCost;
+        final String none = noneLabel();
+        final String label;
+        final boolean enabled;
+        if (severalToChoose() && (none == null || !getSelected().isEmpty())) {
+            label = l.getMessage("lblOK");
+            enabled = hasEnoughTargets();
+        } else {
+            label = none == null ? "" : none;
+            enabled = none != null;
+        }
+        getController().getGui().updateButtons(getOwner(), label, backsOut ? l.getMessage("lblCancel") : "", enabled, backsOut, true);
+    }
+
+    @Override
+    public Boolean resetButton() {
+        return severalToChoose() ? !getSelected().isEmpty() : null;
+    }
+
+    @Override
+    public void reset() {
+        if (isFinished() || getSelected().isEmpty()) {
+            return;
+        }
+        getSelected().clear();
+        showSelection();
+        showMessage();
     }
 
     @Override
@@ -164,6 +217,10 @@ public abstract class InputSelectManyBase<T extends GameEntity> extends InputSyn
 
     @Override
     protected final void onOk() {
+        if (getController().separatesAbilityText() && getSelected().isEmpty() && allowCancel && noneLabel() != null) {
+            onCancel();
+            return;
+        }
         // The button is disabled until enough is chosen, but a remote client can still send the press
         if (!hasEnoughTargets() || (declineLabel != null && getSelected().isEmpty())) {
             return;
