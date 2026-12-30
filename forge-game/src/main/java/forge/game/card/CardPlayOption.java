@@ -120,7 +120,10 @@ public final class CardPlayOption {
                 }
                 if (sta.hasParam("RaiseCost")) {
                     String desc = sta.getParam("Description");
-                    sb.append(" (").append(desc, desc.indexOf("by ") + desc.indexOf("pay "), desc.indexOf(".")).append(")");
+                    final int from = desc.indexOf("by ") + desc.indexOf("pay ");
+                    final int to = desc.indexOf(".");
+                    // only a description worded "... by paying ..." has a part to quote; any other is quoted whole
+                    sb.append(" (").append(from >= 0 && from <= to ? desc.substring(from, to) : desc).append(")");
                 }
                 break;
             case NO:

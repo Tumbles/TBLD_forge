@@ -103,11 +103,15 @@ public class TbldOpenXTest extends AITest {
     @Test(timeOut = 60000)
     public void theTargetSettlesX() throws Exception {
         final Game game = newGame();
-        final Card myr = addCard("Twisted Myr", me); // X H H: return target artifact creature card with mana value X
+        final Card myr = addCard("Twisted Myr", me); // gets an X H H ability below
         final Card lodestone = addCardToZone("Lodestone Myr", me, ZoneType.Graveyard); // mana value 3
         final Card thoctar = addCardToZone("Woolly Thoctar", me, ZoneType.Graveyard); // not an artifact
         addCards("Swamp", 5, me);
-        final SpellAbility ability = myr.getSpellAbilities().stream().filter(SpellAbility::isActivatedAbility).findFirst().get();
+        // no card in the set has this ability since card patch 27 changed Twisted Myr, so the test gives it one
+        myr.setSVar("X", "Count$xPaid");
+        final SpellAbility ability = forge.game.ability.AbilityFactory.getAbility("AB$ ChangeZone | Cost$ X 1P 1P | Origin$ Graveyard | Destination$ Battlefield"
+                + " | ValidTgts$ Artifact.Creature+YouOwn+cmcEQX | TgtPrompt$ Select target artifact creature card", myr);
+        ability.setActivatingPlayer(me);
 
         final Thread t = activate(ability);
         final InputSelectTargets targets = waitForInput(InputSelectTargets.class);

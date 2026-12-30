@@ -156,6 +156,8 @@ public class TbldDeckCards7Test extends TbldCardTest {
         final Card myr = creature("Silver Myr", me);
         final Card other = creature("Scrappy Myr", me);
         final Card thoctar = creature("Woolly Thoctar", me);
+        AssertJUnit.assertTrue("untapped: other Myr get nothing", current(other).getManaAbilities().stream()
+                .noneMatch(m -> m.getDescription().contains("Add {U}")));
         mana(current(myr), "Add");
         AssertJUnit.assertEquals("Silver Myr taps for U", 1, pool(me, forge.card.MagicColor.BLUE));
         me.getManaPool().clearPool(false);

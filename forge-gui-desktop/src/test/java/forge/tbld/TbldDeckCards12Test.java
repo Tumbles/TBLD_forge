@@ -704,6 +704,19 @@ public class TbldDeckCards12Test extends TbldCardTest {
         cast(hand("Ornithopter", opp));
         AssertJUnit.assertEquals("an opponent's artifact spell", 2, me.getCounters(CounterEnumType.ENERGY));
 
+        // Pay EE: return a Myr I control to my hand
+        newGame();
+        final Card shimmer = creature("Shimmer Myr", me);
+        final Card own = creature("Silver Myr", me);
+        final Card theirMyr = creature("Silver Myr", opp);
+        me.setCounters(CounterEnumType.ENERGY, 2, me, false);
+        final SpellAbility back = ability(current(shimmer), "Return target Myr");
+        back.setActivatingPlayer(me);
+        AssertJUnit.assertFalse("only my Myr", back.canTarget(current(theirMyr)));
+        activate(shimmer, "Return target Myr", own);
+        AssertJUnit.assertTrue(in(own, ZoneType.Hand));
+        AssertJUnit.assertEquals(0, me.getCounters(CounterEnumType.ENERGY));
+
         // artifact spells at flash speed
         newGame();
         creature("Shimmer Myr", me);

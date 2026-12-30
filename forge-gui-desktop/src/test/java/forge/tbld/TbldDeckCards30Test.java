@@ -188,17 +188,19 @@ public class TbldDeckCards30Test extends TbldCardTest {
         final Card myr = creature("Twisted Myr", me);
         AssertJUnit.assertEquals(4, myr.getCMC());
         final Card alloy = grave("Alloy Myr", me);
-        final Card memnite = grave("Memnite", me);
-        lands("Swamp", 5, me);
-        final SpellAbility sa = ability(current(myr), "Return target artifact creature");
-        sa.setActivatingPlayer(me);
-        AssertJUnit.assertTrue("sorcery speed", sa.getRestrictions().isSorcerySpeed());
-        sa.setXManaCostPaid(3);
-        AssertJUnit.assertFalse("mana value 0 isn't X = 3", sa.canTarget(current(memnite)));
-        cast(me, sa, targeting(current(alloy)));
+        lands("Swamp", 3, me);
+        creature("Ornithopter", me);
+        final SpellAbility cast = current(alloy).getFirstSpellAbility();
+        cast.setActivatingPlayer(me);
+        AssertJUnit.assertTrue("artifact creature cards in my graveyard can be cast", current(alloy).mayPlay(me).size() > 0);
+        final Card theirs = grave("Alloy Myr", opp);
+        AssertJUnit.assertTrue("not the opponent's", current(theirs).mayPlay(me).isEmpty());
+        final SpellAbility may = forge.game.GameActionUtil.getAlternativeCosts(cast, me, false).stream().findFirst().orElse(null);
+        AssertJUnit.assertNotNull("offered from the graveyard", may);
+        may.setActivatingPlayer(me);
+        cast(me, may, targeting());
         AssertJUnit.assertTrue(in(alloy, ZoneType.Battlefield));
-        AssertJUnit.assertEquals("finality counter", 1, current(alloy).getCounters(CounterEnumType.FINALITY));
-        AssertJUnit.assertEquals("3 + two H: five mana, or 2 life for each H", 5, tapped(me) + (20 - me.getLife()) / 2);
+        AssertJUnit.assertEquals("two artifacts sacrificed", 2, count(me, ZoneType.Graveyard));
     }
 
     @Test

@@ -283,7 +283,7 @@ public class TbldChoicePromptsTest extends AITest {
         final Game game = initAndCreateGame();
         final Player me = game.getPlayers().get(1);
         final Card myr = addCard("Gold Myr", me);
-        addCard("Gold Myr", me);
+        addCard("Gold Myr", me).setTapped(true); // its ability is given only while it is tapped
         game.getAction().checkStaticAbilities();
         final List<SpellAbilityView> views = new ArrayList<>();
         for (final SpellAbility sa : myr.getManaAbilities()) {
