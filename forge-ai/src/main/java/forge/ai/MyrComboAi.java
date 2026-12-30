@@ -34,7 +34,7 @@ import forge.game.zone.ZoneType;
  *             Will (mana value 3 or more);</li>
  *         <li>to the hand, with a mana Myr: a sorcery of mana value 3 or more.</li>
  *       </ol>
- *       (The list in {@link #pick} is the current one, for a Myr decklist only: Brett, 2026-12-18.)</li>
+ *       (The list in {@link #ranked} is the current one, for a Myr decklist only: Brett, 2026-12-18 and 2026-12-30.)</li>
  *   <li><b>Infinite mana with a pair of Myr Galvanizers</b> (Mana Round and Action Round; {@link #galvanizerPairReady}, {@link #galvanizerPairNextStep}): two Myr Galvanizers without summoning
  *       sickness, and other Myr without it that tap for two mana or more together. Then the Galvanizers are never
  *       tapped for mana; in the first main phase, while less than thirty mana floats, every other Myr is tapped for
@@ -133,7 +133,14 @@ public final class MyrComboAi {
         if (candidates.isEmpty()) {
             return null;
         }
-        final boolean toHand = destination == ZoneType.Hand;
+        return ranked(ai, candidates, destination == ZoneType.Hand, Integer.MAX_VALUE);
+    }
+
+    /**
+     * The choose list itself (Brett, 2026-12-18; 2026-12-30: Unbidden Recollection, fog effects and the second Galvanizer
+     * moved here from the return list). Only rules numbered {@code limit} or less are tried.
+     */
+    private static Card ranked(final Player ai, final CardCollection candidates, final boolean toHand, final int limit) {
         final boolean hasManaMyr = countInHandOrPlay(ai, MyrComboAi::isManaMyr) > 0;
         final int lands = countLandsInHandOrPlay(ai);
         final boolean controlsManaMyr = countInPlay(ai, MyrComboAi::isManaMyr) > 0;
@@ -146,9 +153,15 @@ public final class MyrComboAi {
                 return emrakul;
             }
         }
-        // (Brett, 2026-12-30) the Twisted Myr rule is gone (backup: tbld-ai-backups/twisted-myr-rules-2026-12-30.md)
+        // 2. a Galvanizer, with exactly one in play and none in hand (Brett, 2026-12-30, from the return list)
+        if (limit >= 2 && countInPlay(ai, c -> named(c, GALVANIZER)) == 1 && countInHand(ai, c -> named(c, GALVANIZER)) == 0) {
+            final Card galvanizer = best(candidates, c -> named(c, GALVANIZER));
+            if (galvanizer != null) {
+                return galvanizer;
+            }
+        }
         // 3. an Isochron Scepter, with a flash sorcery card of mana value 2 or less in hand, while none is in hand or in play (no X in its cost)
-        if (countInHandOrPlay(ai, c -> named(c, MyrPilotAi.SCEPTER)) == 0
+        if (limit >= 3 && countInHandOrPlay(ai, c -> named(c, MyrPilotAi.SCEPTER)) == 0
                 && any(ai.getCardsIn(ZoneType.Hand), c -> MyrPilotAi.isFlashSorcery(c) && c.getCMC() <= 2 && !MyrPilotAi.hasX(c))) {
             final Card scepter = best(candidates, c -> named(c, MyrPilotAi.SCEPTER));
             if (scepter != null) {
@@ -156,21 +169,21 @@ public final class MyrComboAi {
             }
         }
         // 4. a flash sorcery of mana value 2 without X in its cost, with a Scepter in hand and fewer than two cards in hand to imprint
-        if (countInHand(ai, c -> named(c, MyrPilotAi.SCEPTER)) > 0 && countInHand(ai, MyrPilotAi::imprintable) < 2) {
+        if (limit >= 4 && countInHand(ai, c -> named(c, MyrPilotAi.SCEPTER)) > 0 && countInHand(ai, MyrPilotAi::imprintable) < 2) {
             final Card flash = best(candidates, c -> MyrPilotAi.isFlashSorcery(c) && c.getCMC() == 2 && !MyrPilotAi.hasX(c));
             if (flash != null) {
                 return flash;
             }
         }
         // 5. no mana Myr: one
-        if (!hasManaMyr) {
+        if (limit >= 5 && !hasManaMyr) {
             final Card myr = best(candidates, MyrComboAi::isManaMyr);
             if (myr != null) {
                 return toHand || !highOther(candidates, MyrComboAi::isManaMyr) ? myr : null;
             }
         }
         // 6. a mana Myr and at most one Galvanizer: a Galvanizer
-        if (hasManaMyr && countInHandOrPlay(ai, c -> named(c, GALVANIZER)) <= 1) {
+        if (limit >= 6 && hasManaMyr && countInHandOrPlay(ai, c -> named(c, GALVANIZER)) <= 1) {
             final Card galvanizer = best(candidates, c -> named(c, GALVANIZER));
             if (galvanizer != null && (toHand || !highOther(candidates, c -> named(c, GALVANIZER))
                     || countInPlay(ai, c -> named(c, GALVANIZER)) == 1)) {
@@ -178,64 +191,85 @@ public final class MyrComboAi {
             }
         }
         // 7. Emrakul Unfathomable Will
-        if (hasManaMyr && countInHandOrPlay(ai, c -> named(c, EMRAKUL)) == 0) {
+        if (limit >= 7 && hasManaMyr && countInHandOrPlay(ai, c -> named(c, EMRAKUL)) == 0) {
             final Card emrakul = best(candidates, c -> named(c, EMRAKUL) && c.getCMC() >= 3);
             if (emrakul != null) {
                 return emrakul;
             }
         }
         // 8. a sorcery of mana value 3 or more
-        if (hasManaMyr) {
+        if (limit >= 8 && hasManaMyr) {
             final Card sorcery = best(candidates, c -> c.isSorcery() && c.getCMC() >= 3);
             if (sorcery != null) {
                 return sorcery;
             }
         }
         // 9. a land, with no mana Myr in play and fewer than three lands in hand and in play
-        final Card fewLands = !controlsManaMyr && lands < 3 ? best(candidates, Card::isLand) : null;
+        final Card fewLands = limit >= 9 && !controlsManaMyr && lands < 3 ? best(candidates, Card::isLand) : null;
         if (fewLands != null) {
             return fewLands;
         }
         // 10. a creature card with power 3 or more, or a legendary card
-        final Card big = best(candidates, c -> c.isCreature() && c.getNetPower() >= 3 || c.getType().isLegendary());
+        final Card big = limit >= 10 ? best(candidates, c -> c.isCreature() && c.getNetPower() >= 3 || c.getType().isLegendary()) : null;
         if (big != null) {
             return big;
         }
         // 11. a land, with no mana Myr in play and fewer than five lands in hand and in play
-        final Card someLands = !controlsManaMyr && lands < 5 ? best(candidates, Card::isLand) : null;
+        final Card someLands = limit >= 11 && !controlsManaMyr && lands < 5 ? best(candidates, Card::isLand) : null;
         if (someLands != null) {
             return someLands;
         }
         // 12. Depleted Weald
-        final Card weald = best(candidates, c -> named(c, MyrPilotAi.DEPLETED_WEALD));
+        final Card weald = limit >= 12 ? best(candidates, c -> named(c, MyrPilotAi.DEPLETED_WEALD)) : null;
         if (weald != null) {
             return weald;
         }
-        // 13. a creature card, with fewer than three creature cards in hand and creatures in play
-        final Card creature = creatures < 3 ? best(candidates, Card::isCreature) : null;
+        // 13. a fog effect (Brett, 2026-12-30, from the return list)
+        final Card fog = limit >= 13 ? best(candidates, MyrPilotAi::isFog) : null;
+        if (fog != null) {
+            return fog;
+        }
+        // 14. a creature card, with fewer than three creature cards in hand and creatures in play
+        final Card creature = limit >= 14 && creatures < 3 ? best(candidates, Card::isCreature) : null;
         if (creature != null) {
             return creature;
         }
-        // 14. Combine Concourse, with two or more creature cards in hand and creatures in play
+        if (limit < 15) {
+            return null;
+        }
+        // 15. Unbidden Recollection, only while a card in the graveyard is taken by one of the rules above (Brett, 2026-12-30)
+        final Card recollection = best(candidates, c -> named(c, MyrPilotAi.RECOLLECTION));
+        if (recollection != null) {
+            final CardCollection yard = new CardCollection();
+            for (final Card c : ai.getCardsIn(ZoneType.Graveyard)) {
+                if (c != recollection && !named(c, MyrPilotAi.RECOLLECTION)) {
+                    yard.add(c);
+                }
+            }
+            if (!yard.isEmpty() && ranked(ai, yard, true, 14) != null) {
+                return recollection;
+            }
+        }
+        // 16. Combine Concourse, with two or more creature cards in hand and creatures in play
         final Card concourse = best(candidates, c -> named(c, ConcourseAi.CONCOURSE));
         if (creatures >= 2 && concourse != null) {
             return concourse;
         }
-        // 15. a sorcery
+        // 17. a sorcery
         final Card anySorcery = best(candidates, Card::isSorcery);
         if (anySorcery != null) {
             return anySorcery;
         }
-        // 16. Combine Concourse
+        // 18. Combine Concourse
         if (concourse != null) {
             return concourse;
         }
-        // 17. a double-faced card
+        // 19. a double-faced card
         final Card dfc = best(candidates, c -> c.isTransformable() || c.isModal());
         if (dfc != null) {
             return dfc;
         }
-        // 18. a nonland card
+        // 20. a nonland card
         return best(candidates, c -> !c.isLand());
     }
 

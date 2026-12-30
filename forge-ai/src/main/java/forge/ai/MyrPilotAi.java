@@ -574,7 +574,7 @@ public final class MyrPilotAi {
         return cardHasApi(c, ApiType.AddTurn);
     }
 
-    private static boolean isFog(final Card c) {
+    static boolean isFog(final Card c) {
         return cardHasApi(c, ApiType.Fog) || named(c, REPULSION_WAVE); // Repulsion Wave is a fog effect (Brett, 2026-12-19)
     }
 
@@ -758,10 +758,6 @@ public final class MyrPilotAi {
         if (isUnitClone(sa)) {
             return deck; // only the listed targets, chosen by priorityPlay
         }
-        if (deck && sa.usesTargeting() && graveyardToHand(sa) && !sa.getParamOrDefault("ValidTgts", "").contains("Opp")
-                && !returnListPresent(ai)) {
-            return true; // a targeted return effect picks only from the return list (Brett, 2026-12-18)
-        }
         switch (name) {
             case INDUSTRY_CHARM:
                 return deck && sa.isSpell(); // only the two ways of priorityPlay
@@ -773,8 +769,6 @@ public final class MyrPilotAi {
                 return deck && sa.isSpell() && !sailAllowed(ai, sa);
             case RECOLLECTION:
                 return deck && sa.isSpell() && recollectionTarget(ai) == null;
-            case HARDY_RENEWAL:
-                return deck && sa.isSpell() && !returnListPresent(ai);
             case JETSAM_TROVE:
                 return deck && sa.getApi() == ApiType.Token && !jetsamAllowed(ai);
             case DABBLERS:
@@ -1122,15 +1116,15 @@ public final class MyrPilotAi {
     static Card recollectionTarget(final Player ai) {
         if (inRightOpponentsEndStep(ai)) {
             Card best = null;
-            int bestRank = Integer.MAX_VALUE;
             for (final Card c : yard(ai)) {
-                if (c.isSorcery()) {
-                    final int rank = returnRank(ai, c);
-                    if (best == null || rank < bestRank || (rank == bestRank && c.getCMC() > best.getCMC())) {
-                        best = c;
-                        bestRank = rank;
-                    }
+                if (c.isSorcery() && (best == null || c.getCMC() > best.getCMC())) {
+                    best = c;
                 }
+            }
+            // (Brett, 2026-12-30) the choose list picks among the sorceries; otherwise the one of highest mana value
+            final Card listed = MyrComboAi.pick(ai, CardLists.filter(yard(ai), Card::isSorcery), ZoneType.Hand);
+            if (listed != null) {
+                return listed;
             }
             if (best != null) {
                 return best;
@@ -1190,8 +1184,9 @@ public final class MyrPilotAi {
     // ------------------------------------------------------------------ the cards to return
 
     /**
-     * Where a card in the player's graveyard stands in the order Hardy Renewal, Sail into the West and Unbidden
-     * Recollection return cards (1 first), or {@link Integer#MAX_VALUE} for a card not on the list.
+     * The Sail into the West list (Brett, 2026-12-30: once the return list, now for Sail into the West only, Myr decklists only):
+     * where a card in the player's graveyard stands in the order Sail returns cards (1 first), or {@link Integer#MAX_VALUE}
+     * for a card not on the list.
      */
     static int returnRank(final Player ai, final Card c) {
         final CardCollectionView mine = play(ai);
@@ -1296,29 +1291,6 @@ public final class MyrPilotAi {
                 && MyrComboAi.ruleZone(sa, ZoneType.smartValueOf(dest.split(",")[0].trim())) == ZoneType.Hand;
     }
 
-    /**
-     * The card in the graveyard that leads the return list (Brett, 2026-12-18: the list applies whenever a Myr
-     * decklist's player chooses a card from the graveyard to put into the hand), or null when none of {@code options}
-     * is on it.
-     */
-    public static Card graveyardCard(final Player ai, final Iterable<Card> options, final ZoneType destination) {
-        if (destination != ZoneType.Hand || !isAi(ai) || !myrDecklist(ai) || options == null) {
-            return null;
-        }
-        Card best = null;
-        int bestRank = Integer.MAX_VALUE;
-        for (final Card c : options) {
-            if (c != null && c.isInZone(ZoneType.Graveyard) && ai.equals(c.getOwner())) {
-                final int rank = returnRank(ai, c);
-                if (rank < bestRank) {
-                    best = c;
-                    bestRank = rank;
-                }
-            }
-        }
-        return bestRank == Integer.MAX_VALUE ? null : best;
-    }
-
     /** The card Hardy Renewal or Unbidden Recollection targets next among {@code options}, or null. */
     public static Card returnTarget(final Player ai, final SpellAbility sa, final Iterable<Card> options) {
         if (!returnsCards(sa) || !isAi(ai) || !myrDecklist(ai)) {
@@ -1334,19 +1306,7 @@ public final class MyrPilotAi {
                 }
             }
         }
-        Card best = null;
-        int bestRank = Integer.MAX_VALUE;
-        for (final Card c : options) {
-            if (!ai.equals(c.getOwner()) || sa.getTargets().contains(c)) {
-                continue;
-            }
-            final int rank = returnRank(ai, c);
-            if (rank < bestRank) {
-                best = c;
-                bestRank = rank;
-            }
-        }
-        return best;
+        return null; // (Brett, 2026-12-30) the return list is Sail into the West's only: the choose list picks the rest
     }
 
     /** Sail into the West's "up to two cards" to return, in the order of the list; null for another choice. */

@@ -404,7 +404,7 @@ public class PlayerControllerAi extends PlayerController {
             final CardCollection back = new CardCollection();
             final CardCollection left = new CardCollection(sourceList);
             while (back.size() < max) {
-                final Card next = MyrPilotAi.graveyardCard(player, left, myrDestination(sa));
+                final Card next = MyrComboAi.pick(player, left, myrDestination(sa)); // (Brett, 2026-12-30) the choose list
                 if (next == null) {
                     break;
                 }
