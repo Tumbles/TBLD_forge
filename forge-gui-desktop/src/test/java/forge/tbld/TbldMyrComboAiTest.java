@@ -172,6 +172,32 @@ public class TbldMyrComboAiTest extends TbldCardTest {
         AssertJUnit.assertFalse(MyrComboAi.galvanizerPairReady(me));
     }
 
+    /** Brett, 2026-12-30: a Myr decklist plays its first main phase as the second, so Back to Roots gets Overclock back before combat. */
+    @Test
+    public void myrDecklistCastsBackToRootsInTheFirstMainPhase() {
+        newGame();
+        MyrPilotAi.forceMyrDecklist(me, true);
+        for (int i = 0; i < 4; i++) {
+            creature("Forest", me);
+        }
+        creature("Copper Myr", me);
+        final Card overclock = grave("Overclock", me);
+        hand("Back to Roots", me);
+        hand("Woolly Thoctar", me);
+        AssertJUnit.assertTrue(MyrComboAi.spendsBeforeCombat(me));
+        for (int i = 0; i < 5 && !me.getCardsIn(ZoneType.Hand).contains(overclock); i++) {
+            final List<SpellAbility> chosen = me.getController().chooseSpellAbilityToPlay();
+            if (chosen == null || chosen.isEmpty()) {
+                break;
+            }
+            for (final SpellAbility sa : chosen) {
+                ComputerUtil.handlePlayingSpellAbility(me, sa, null);
+            }
+            resolve();
+        }
+        AssertJUnit.assertTrue("Overclock came back", me.getCardsIn(ZoneType.Hand).anyMatch(c -> "Overclock".equals(c.getName())));
+    }
+
     /** Brett, 2026-12-22: in the Action Round, with an untapped Dabblers, a non-Myr artifact taps for a colour short of 6 floating. */
     @Test
     public void anArtifactTapsForAColourShortOfSix() {

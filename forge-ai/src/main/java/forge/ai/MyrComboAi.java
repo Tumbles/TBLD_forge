@@ -931,13 +931,19 @@ public final class MyrComboAi {
     /** The turn in which a player's AI is in the middle of a round of tapping every other Myr for mana. */
     private static final PlayerKeyed<Integer> GALVANIZER_PAIR_MANA_ROUND = new PlayerKeyed<>();
 
-    /** Whether this player's AI chooses its first main phase plays as if in the second: it controls a Myr Galvanizer. */
+    /**
+     * Whether this player's AI chooses its first main phase plays as if in the second: always with a Myr decklist
+     * (Brett, 2026-12-30), otherwise with an empty stack while it controls a Myr Galvanizer (2026-12-16).
+     */
     public static boolean spendsBeforeCombat(final Player ai) {
-        if (!isAi(ai) || !ai.getGame().getStack().isEmpty() || !ai.getGame().getPhaseHandler().isPlayerTurn(ai)
+        if (!isAi(ai) || !ai.getGame().getPhaseHandler().isPlayerTurn(ai)
                 || ai.getGame().getPhaseHandler().getPhase() != PhaseType.MAIN1) {
             return false;
         }
-        return countInPlay(ai, c -> named(c, GALVANIZER) && c.isCreature()) > 0;
+        if (MyrPilotAi.myrDecklist(ai)) {
+            return true;
+        }
+        return ai.getGame().getStack().isEmpty() && countInPlay(ai, c -> named(c, GALVANIZER) && c.isCreature()) > 0;
     }
 
     /**
