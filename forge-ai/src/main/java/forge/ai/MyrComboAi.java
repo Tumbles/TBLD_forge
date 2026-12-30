@@ -26,7 +26,6 @@ import forge.game.zone.ZoneType;
  *       battlefield, these rules, in this order, say which card is taken (a card put on top of the library counts as
  *       one put into the hand, Brett 2026-12-16; see {@link #ruleZone}):
  *       <ol>
- *         <li>no mana Myr and no Twisted Myr in hand or in play, but a mana Myr in the graveyard: Twisted Myr;</li>
  *         <li>no mana Myr in hand or in play: a mana Myr (onto the battlefield, not over a card of mana value 5 or
  *             more);</li>
  *         <li>a mana Myr, and at most one Myr Galvanizer in hand and in play together: Myr Galvanizer (onto the
@@ -147,22 +146,7 @@ public final class MyrComboAi {
                 return emrakul;
             }
         }
-        // 2. a mana Myr only in the graveyard: Twisted Myr brings it back
-        if (!hasManaMyr && countInHandOrPlay(ai, c -> named(c, TWISTED)) == 0) {
-            boolean inGraveyard = false;
-            for (final Card c : ai.getCardsIn(ZoneType.Graveyard)) {
-                if (isManaMyr(c)) {
-                    inGraveyard = true;
-                    break;
-                }
-            }
-            if (inGraveyard) {
-                final Card twisted = best(candidates, c -> named(c, TWISTED));
-                if (twisted != null) {
-                    return twisted;
-                }
-            }
-        }
+        // (Brett, 2026-12-30) the Twisted Myr rule is gone (backup: tbld-ai-backups/twisted-myr-rules-2026-12-30.md)
         // 3. an Isochron Scepter, with a flash sorcery card of mana value 2 or less in hand, while none is in hand or in play (no X in its cost)
         if (countInHandOrPlay(ai, c -> named(c, MyrPilotAi.SCEPTER)) == 0
                 && any(ai.getCardsIn(ZoneType.Hand), c -> MyrPilotAi.isFlashSorcery(c) && c.getCMC() <= 2 && !MyrPilotAi.hasX(c))) {

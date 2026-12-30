@@ -39,14 +39,13 @@ import forge.game.zone.ZoneType;
  * has the card choices and the Galvanizer loop; this class has the rest. The rules for specific cards (see
  * {@link #myrDecklist}, a placeholder) apply to a player whose decisions TumbleBot's AI makes.
  * <ul>
- *   <li>{@link #forbids}: when a card may be cast or an ability activated at all (Industry Charm, Outplay, Buried
- *       Ruin and the Myr Dabblers' tap/untap only through {@link #priorityPlay} and {@link #dabblerPlay}; Myr
+ *   <li>{@link #forbids}: when a card may be cast or an ability activated at all (Industry Charm, Outplay
+ *       and the Myr Dabblers' tap/untap only through {@link #priorityPlay} and {@link #dabblerPlay}; Myr
  *       Propagator in the end step of the opponent to the right, outside the loop; Cryptic Lich, Sail into the West,
  *       Unbidden Recollection, Hardy Renewal, Jetsam Trove and the Dabblers' other abilities on their conditions;
  *       Bestial Uprising is never foretold).</li>
  *   <li>{@link #priorityPlay}: what is played before anything else (Industry Charm saving Myr or copying the
- *       Galvanizer, Outplay, Cryptic Lich, Recollection, Sail, Jetsam Trove, Ancestral Altar, Twisted Myr, Buried
- *       Ruin).</li>
+ *       Galvanizer, Outplay, Cryptic Lich, Recollection, Sail, Jetsam Trove, Ancestral Altar).</li>
  *   <li>Choices: the sacrifice order ({@link #sacrificeRank}), the cards returned by Hardy Renewal, Sail and
  *       Recollection ({@link #returnRank}), Industry Charm's and Outplay's modes and targets, Cryptic Lich's exploit,
  *       the Dabblers' Spirited ability, untap target and attacks, Depleted Weald kept for Hardy Renewal.</li>
@@ -768,8 +767,6 @@ public final class MyrPilotAi {
                 return deck && sa.isSpell(); // only the two ways of priorityPlay
             case OUTPLAY:
                 return deck && sa.isSpell(); // only as priorityPlay decides
-            case BURIED_RUIN:
-                return deck && sa.getApi() == ApiType.ChangeZone; // only as priorityPlay decides
             case CRYPTIC_LICH:
                 return deck && sa.isSpell() && !lichAllowed(ai);
             case SAIL:
@@ -2270,16 +2267,6 @@ public final class MyrPilotAi {
             return;
         }
         for (final Card g : attackers) {
-            if (named(g, "Twisted Myr")) { // stays home against any untapped creature with power 1 or more (Brett, 2026-12-17)
-                boolean opposed = false;
-                for (final Player opp : ai.getOpponents()) {
-                    opposed |= !CardLists.filter(opp.getCreaturesInPlay(), b -> !b.isTapped() && b.getNetCombatDamage() >= 1).isEmpty();
-                }
-                if (opposed) {
-                    combat.removeFromCombat(g);
-                }
-                continue;
-            }
             if (!named(g, MyrComboAi.GALVANIZER) && !named(g, "Palladium Myr")) { // Galvanizer, Palladium Myr
                 continue;
             }
@@ -2484,37 +2471,10 @@ public final class MyrPilotAi {
                 }
             }
         }
-        // 6. Twisted Myr returns a Myr before the mana goes anywhere else
-        if (top == null && inOwnMainPhase(ai)) {
-            for (final SpellAbility sa : all) {
-                if (named(sa.getHostCard(), MyrComboAi.TWISTED) && sa.isActivatedAbility() && sa.getApi() == ApiType.ChangeZone) {
-                    final SpellAbility twisted = twistedReturn(ai, sa, approve);
-                    if (twisted != null) {
-                        return twisted;
-                    }
-                }
-            }
-        }
         if (deck && top == null) {
             final SpellAbility unit = unitCopy(ai, all, approve);
             if (unit != null) {
                 return unit;
-            }
-        }
-        // 7. Buried Ruin only for Twisted Myr, Myr Propagator or Myr Galvanizer
-        if (deck && top == null && (inOwnMainPhase(ai) || inRightOpponentsEndStep(ai))) {
-            final Card wanted = buriedRuinTarget(ai);
-            if (wanted != null) {
-                for (final SpellAbility sa : all) {
-                    if (named(sa.getHostCard(), BURIED_RUIN) && sa.getApi() == ApiType.ChangeZone) {
-                        sa.resetTargets();
-                        sa.getTargets().add(wanted);
-                        if (approve.test(sa)) {
-                            return sa;
-                        }
-                        sa.resetTargets();
-                    }
-                }
             }
         }
         // 7b. a full hand with a Galvanizer in play: extra turn spells first, then creatures (Brett, 2026-12-17)
@@ -2553,57 +2513,6 @@ public final class MyrPilotAi {
                 return sub;
             }
         }
-        return null;
-    }
-
-    private static Card buriedRuinTarget(final Player ai) {
-        final CardCollectionView yard = yard(ai);
-        for (final Card c : yard) {
-            if (named(c, MyrComboAi.TWISTED)) {
-                return c;
-            }
-        }
-        for (final Card c : yard) {
-            if (named(c, MyrComboAi.PROPAGATOR)) {
-                return c;
-            }
-        }
-        final boolean galvanizerOk = any(hand(ai), c -> named(c, INDUSTRY_CHARM))
-                || any(hand(ai), c -> named(c, MyrComboAi.GALVANIZER)) || any(play(ai), c -> named(c, MyrComboAi.GALVANIZER));
-        if (galvanizerOk) {
-            for (final Card c : yard) {
-                if (named(c, MyrComboAi.GALVANIZER)) {
-                    return c;
-                }
-            }
-        }
-        return null;
-    }
-
-    /** Twisted Myr's return of the best Myr it can pay for, X set to its mana value. */
-    private static SpellAbility twistedReturn(final Player ai, final SpellAbility sa, final Predicate<SpellAbility> approve) {
-        final List<Card> myr = new ArrayList<>();
-        for (final Card c : yard(ai)) {
-            if (MyrComboAi.isMyr(c) && c.isArtifact() && c.isCreature()) {
-                myr.add(c);
-            }
-        }
-        final Card preferred = MyrComboAi.pick(ai, myr, ZoneType.Battlefield);
-        if (preferred != null) {
-            myr.remove(preferred);
-            myr.add(0, preferred);
-        }
-        for (final Card c : myr) {
-            sa.setActivatingPlayer(ai);
-            sa.setXManaCostPaid(c.getCMC());
-            sa.resetTargets();
-            sa.getTargets().add(c);
-            if (approve.test(sa)) {
-                return sa;
-            }
-        }
-        sa.resetTargets();
-        sa.setXManaCostPaid(null);
         return null;
     }
 
