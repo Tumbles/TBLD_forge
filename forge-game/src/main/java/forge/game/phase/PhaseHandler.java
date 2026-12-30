@@ -193,6 +193,7 @@ public class PhaseHandler implements IHasForgeLog {
         if (playerTurn == playerTurn0) { return; }
         playerTurn = playerTurn0;
         game.updatePlayerTurnForView();
+        updateCombatPhases();
         resetPriority();
     }
 
