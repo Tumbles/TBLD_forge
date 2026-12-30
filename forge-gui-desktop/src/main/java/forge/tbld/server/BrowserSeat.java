@@ -86,12 +86,6 @@ public final class BrowserSeat implements IRemote {
     private static final java.util.Set<ProtocolMethod> AUTO_ANSWERED = java.util.EnumSet.of(
             ProtocolMethod.sideboard, ProtocolMethod.manipulateCardList);
 
-    /**
-     * Whether a person is asked how to divide damage, counters or mana. Off until the client can show the question
-     * (its look is Brett's choice); until then it is divided in order.
-     */
-    private static final boolean ASK_SPLITS = Boolean.getBoolean("tbld.askSplits");
-
     /** Calls that only update state and have no meaning to the browser on their own. */
     private static final java.util.Set<ProtocolMethod> STATE_ONLY = java.util.EnumSet.of(
             ProtocolMethod.setGameView, ProtocolMethod.applyDelta, ProtocolMethod.applyYieldUpdate,
@@ -992,7 +986,7 @@ public final class BrowserSeat implements IRemote {
                 final Map<Object, Integer> targets = (Map<Object, Integer>) a[1];
                 final int amount = (Integer) a[2];
                 final boolean atLeastOne = (Boolean) a[3];
-                return ASK_SPLITS && !AmountSplit.onlyOneWay(targets, amount, atLeastOne)
+                return !AmountSplit.onlyOneWay(targets, amount, atLeastOne)
                         ? null : AmountSplit.inOrder(targets, amount, atLeastOne);
             }
             case sideboard: {

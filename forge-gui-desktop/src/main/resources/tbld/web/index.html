@@ -488,6 +488,16 @@
   #about::before { content: "Ability text"; display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 3px; opacity: .8; }
   #dnote { color: var(--accent); font-size: 13px; margin-top: 6px; cursor: pointer; }
   #dnote:empty { display: none; }
+  #dnote .btn { display: block; margin-top: 8px; color: var(--text); }
+  /* Dividing damage, counters or a shield: what each target has been given so far */
+  .split-target { cursor: pointer; }
+  .card.split-target > .face { box-shadow: 0 0 0 3px var(--accent); border-radius: inherit; }
+  .who.split-target { position: relative; box-shadow: 0 0 0 2px var(--accent); }
+  .split-amt { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); min-width: 40px; height: 40px; border-radius: 20px;
+    display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; background: rgba(10, 12, 16, .92);
+    border: 2px solid var(--accent); color: var(--text); z-index: 30; pointer-events: none; }
+  .who > .split-amt { left: auto; right: -46px; transform: translateY(-50%); }
+  .popup .split-opt { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-width: 260px; font-size: 26px; }
   #decision.waiting #prompt { color: var(--muted); }
   /* While TumbleBot plays, this takes the decision panel's place, and the payment buttons in the player bar go too
      (Brett, 2026-12-27). The prompt and buttons are kept up to date underneath, for when it is switched off. */
@@ -2395,6 +2405,7 @@ function render() {
   hideStalePreview();
   renderLog();
   syncViewer();
+  paintSplit();
   requestAnimationFrame(() => { fitAll(); placeHandCount(); markCombatDeclare(); fxAnimate(fxBefore); drawArrows(); });
   sfxUpdate();
 }
@@ -2547,6 +2558,8 @@ function permanentStacks(cards, attachments) {
       if (heldStackKeys.has(c.id)) key = heldStackKeys.get(c.id);
       else heldStackKeys.set(c.id, key);
     }
+    const split = currentSplit();
+    if (split && split.board && split.keys.includes("c" + c.id)) key = "single:" + c.id;
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(c);
   }
@@ -3112,6 +3125,15 @@ function renderDecision() {
   const note = document.getElementById("dnote");
   note.textContent = dialogQueue.length ? "Answer the question in the popup" + (dialogQueue.length > 1 ? " (" + dialogQueue.length + " waiting)" : "") + "." : "";
   note.onclick = () => document.getElementById("dialog").classList.remove("collapsed");
+  const split = currentSplit();
+  if (split && split.board) {
+    const source = split.source && split.source.name ? split.source.name + ": " : "";
+    setPrompt(source + splitTitle(split) + ". Click a target to add 1.");
+    const reset = el("button", "btn", "Reset");
+    reset.onclick = splitReset;
+    note.replaceChildren(el("div", "", splitLeft(split) + " left"), reset);
+    note.onclick = null;
+  }
   const focus = document.getElementById("focus");
   setChildren(focus, promptCard ? [cardEl({ ...promptCard, id: promptCard.card }, "focus", { noClick: true })] : []);
   document.getElementById("dsource").textContent = mine && promptCard && promptCard.name ? promptCard.name : "";
@@ -3278,6 +3300,67 @@ function queueDialog(d) { dialogQueue.push(d); if (dialogQueue.length === 1) sho
 function closeDialogBox() { const box = document.getElementById("dialog"); box.style.display = "none"; box.classList.remove("collapsed"); box.replaceChildren(); hidePreview(); }
 function closeDialog() { dialogQueue.shift(); closeDialogBox(); if (dialogQueue.length) showDialog(); renderDecision(); }
 
+/*
+ * Dividing damage, counters, a shield or mana (assignGenericAmount; Brett, 2026-12-29): each click on a target or a mana
+ * color adds 1, and the answer goes by itself when the last one is placed. Targets on the board are clicked there; mana,
+ * and a target that isn't on the board, is clicked in a popup. Reset starts over.
+ */
+const currentSplit = () => (dialogQueue.length && dialogQueue[0].split) || null;
+const splitKey = o => o && typeof o === "object" ? (o.card !== undefined ? "c" + o.card : o.player !== undefined ? "p" + o.player : "e" + o.entity) : String(o);
+function newSplit(d) {
+  const [source, options, amount, atLeastOne, what] = d.a;
+  // With "at least one", every target starts with the one it has to get
+  const start = options.map(() => atLeastOne ? 1 : 0);
+  const onBoard = new Set((state && state.players || []).flatMap(p => ["p" + p.id, ...p.battlefield.map(c => "c" + c.id)]));
+  const keys = options.map(o => splitKey(o[0]));
+  return { source, options, keys, amount, what: what || "", start, got: start.slice(), board: keys.every(k => onBoard.has(k)) };
+}
+const splitLeft = s => s.amount - s.got.reduce((x, y) => x + y, 0);
+const splitTitle = s => (s.what === "mana" ? "Add " + s.amount + " mana" : "Divide " + s.amount + " " + s.what.replace(/^counters$/, s.amount === 1 ? "counter" : "counters"));
+function splitAdd(i) {
+  const d = dialogQueue[0], s = d && d.split;
+  if (!s) return;
+  if (splitLeft(s) <= 0 || s.got[i] >= s.options[i][1]) { flash(); return; }
+  s.got[i]++;
+  if (splitLeft(s) === 0) {
+    reply(d.rid, s.got.slice());
+    closeDialog();
+    if (s.board) { setPrompt(""); if (state) render(); }
+  } else splitChanged();
+}
+function splitReset() {
+  const s = currentSplit();
+  if (s) { s.got = s.start.slice(); splitChanged(); }
+}
+function splitChanged() {
+  if (!currentSplit().board) showDialog();
+  paintSplit();
+  renderDecision();
+}
+/** The running amount on each target on the board. */
+function paintSplit() {
+  for (const x of document.querySelectorAll(".split-amt")) x.remove();
+  for (const x of document.querySelectorAll(".split-target")) { x.classList.remove("split-target"); delete x.dataset.split; }
+  const s = currentSplit();
+  if (!s || !s.board) return;
+  s.keys.forEach((k, i) => {
+    const n = k[0] === "p" ? document.querySelector('.who[data-player-name="' + k.slice(1) + '"]')
+      : document.querySelector('#game .half .row .card[data-id="' + k.slice(1) + '"]');
+    if (!n) return;
+    n.classList.add("split-target");
+    n.dataset.split = i;
+    n.append(el("div", "split-amt", String(s.got[i])));
+  });
+}
+// A click on a target is its point of damage (or counter), and nothing else
+document.addEventListener("click", e => {
+  const n = currentSplit() && e.target.closest && e.target.closest(".split-target");
+  if (!n) return;
+  e.stopPropagation();
+  e.preventDefault();
+  splitAdd(Number(n.dataset.split));
+}, true);
+
 const isCardRef = o => o && typeof o === "object" && o.card !== undefined;
 // The colours of mana, as the server names them (MagicColor.Color)
 const MANA_COLORS = new Set(["WHITE", "BLUE", "BLACK", "RED", "GREEN", "COLORLESS"]);
@@ -3384,6 +3467,14 @@ function showDialog() {
   delete box.dataset.min; delete box.dataset.max;
   box.dataset.need = "0";
   const a = d.a || [];
+  if (d.kind === "assignGenericAmount") {
+    if (!d.split) {
+      d.split = newSplit(d);
+      // Unstacked, so each target can be clicked and shows its own amount
+      if (d.split.board) { cancelAwait(); clearButtons(); render(); }
+    }
+    if (d.split.board) { box.replaceChildren(); box.style.display = "none"; paintSplit(); return; }
+  }
   const pop = el("div", "popup");
   const head = el("div", "p-head");
   const titleBox = el("div", "p-title");
@@ -3548,6 +3639,24 @@ function showDialog() {
       break;
     }
     case "assignCombatDamage": damageDialog(a, answer); break;
+    case "assignGenericAmount": {
+      const s = d.split, left = splitLeft(s);
+      setTitle(splitTitle(s), left + " left" + (s.source && s.source.name && !d.source ? " · " + s.source.name : ""));
+      const list = el("div", "list");
+      s.options.forEach(([o, max], i) => {
+        const b = el("button", "btn opt split-opt");
+        b.dataset.index = i;
+        const mana = MANA_COLORS.has(o);
+        b.append(mana ? richEl("span", "", "{" + { WHITE: "W", BLUE: "U", BLACK: "B", RED: "R", GREEN: "G", COLORLESS: "C" }[o] + "}") : el("span", "", label(o)),
+          el("b", "", String(s.got[i])));
+        b.disabled = s.got[i] >= max;
+        b.onclick = () => splitAdd(i);
+        list.append(b);
+      });
+      body.append(list);
+      addButton("Reset", splitReset);
+      break;
+    }
     default:
       setTitle("Unsupported request: " + d.kind);
       addButton("Skip", () => answer(null), true);
