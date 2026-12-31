@@ -243,6 +243,16 @@ public class Game {
 
     /** TBLD (Brett, 2026-12-31): an admin's repeating TumbleBot vs TumbleBot match, watched to see how TumbleBot plays. */
     private volatile boolean tbldObserved;
+    private volatile java.util.function.BiConsumer<String, String> tbldBugSink;
+
+    /** Where a bug the game notices by itself is reported (message, details); null outside an online match. */
+    public java.util.function.BiConsumer<String, String> getTbldBugSink() {
+        return tbldBugSink;
+    }
+
+    public void setTbldBugSink(final java.util.function.BiConsumer<String, String> sink) {
+        tbldBugSink = sink;
+    }
 
     /** Whether this is an observed game: TumbleBot then pauses like a person who is passed for automatically (0.4 / 0.3 / 0.2 seconds). */
     public boolean isTbldObserved() {

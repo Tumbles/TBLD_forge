@@ -105,6 +105,8 @@ public class TbldPaceTest extends TbldCardTest {
         AssertJUnit.assertEquals("cut off", 1501, asked[0]);
 
         newGame();
+        final java.util.List<String> reports = new java.util.ArrayList<>(); // each such pass files a bug report
+        game.setTbldBugSink((message, details) -> reports.add(message));
         hand("Forest", me); // TumbleBot always wants to play a land
         game.getPhaseHandler().devModeSet(forge.game.phase.PhaseType.MAIN1, me);
         forge.ai.PlayerControllerAi.maxActionsInARow = 1;
@@ -113,6 +115,7 @@ public class TbldPaceTest extends TbldCardTest {
             me.dangerouslySetController(bot);
             AssertJUnit.assertNotNull("an action", bot.chooseSpellAbilityToPlay());
             AssertJUnit.assertNull("then its own pass", bot.chooseSpellAbilityToPlay());
+            AssertJUnit.assertEquals("filed as a bug: " + reports, 1, reports.size());
         } finally {
             forge.ai.PlayerControllerAi.maxActionsInARow = 999;
         }

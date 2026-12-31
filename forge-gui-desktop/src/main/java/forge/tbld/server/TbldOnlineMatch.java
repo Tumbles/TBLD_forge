@@ -1040,6 +1040,12 @@ public final class TbldOnlineMatch {
             MyRandom.setRandom(new Random(seed));
             g.setTbldReplay(rec);
             g.setTbldObserved(observed);
+            g.setTbldBugSink((message, details) -> {
+                final JsonObject bug = event("bug");
+                bug.addProperty("message", message);
+                bug.addProperty("details", details);
+                post(bug);
+            });
         });
         final int loser = previousLoser;
         saveSoon();

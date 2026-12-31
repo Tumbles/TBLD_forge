@@ -1197,6 +1197,7 @@ public class PlayerControllerAi extends PlayerController {
         if (actionsInARow >= maxActionsInARow) {
             // a program can go on for ever: TumbleBot chooses to pass (the game itself has no limit)
             System.out.println("TumbleBot: passing after " + actionsInARow + " actions in a row");
+            reportRunaway(); // (Brett, 2026-12-31) every time this happens it comes with a bug report
             actionsInARow = 0;
             return null;
         }
@@ -1228,7 +1229,43 @@ public class PlayerControllerAi extends PlayerController {
             return null;
         }
         actionsInARow++;
+        for (final SpellAbility sa : chosen) {
+            if (recentActions.size() >= 40) {
+                recentActions.removeFirst();
+            }
+            recentActions.add(sa.getHostCard() + ": " + sa);
+        }
         return chosen;
+    }
+
+    private final java.util.ArrayDeque<String> recentActions = new java.util.ArrayDeque<>();
+
+    /** Files a bug report with the last actions, both boards and the end of the game log. */
+    private void reportRunaway() {
+        final Game game = player.getGame();
+        final java.util.function.BiConsumer<String, String> sink = game.getTbldBugSink();
+        if (sink == null || !TumbleBotPace.isLive(game)) {
+            return;
+        }
+        final StringBuilder d = new StringBuilder("Turn " + game.getPhaseHandler().getTurn() + ", " + game.getPhaseHandler().getPhase()
+                + "\n\nLast actions of " + player.getName() + ":\n");
+        recentActions.forEach(a -> d.append(a).append('\n'));
+        for (final Player p : game.getPlayers()) {
+            d.append('\n').append(p.getName()).append(": life ").append(p.getLife()).append(", floating mana ").append(p.getManaPool().totalMana())
+                    .append(", energy ").append(p.getCounters(forge.game.card.CounterEnumType.ENERGY)).append('\n');
+            for (final ZoneType zone : new ZoneType[] {ZoneType.Battlefield, ZoneType.Hand, ZoneType.Graveyard}) {
+                d.append(zone).append(": ");
+                for (final Card c : p.getCardsIn(zone)) {
+                    d.append(c).append(c.isTapped() ? " (tapped)" : "").append(c.isSick() && zone == ZoneType.Battlefield ? " (sick)" : "").append("; ");
+                }
+                d.append('\n');
+            }
+        }
+        final java.util.List<String> log = forge.game.GameLogClean.humanLines(game.getGameLog().getAllEntries(), 0);
+        d.append("\nGame log (end):\n");
+        log.subList(Math.max(0, log.size() - 100), log.size()).forEach(l -> d.append(l).append('\n'));
+        sink.accept("TumbleBot passed after " + maxActionsInARow + " actions in a row (" + player.getName() + ", turn "
+                + game.getPhaseHandler().getTurn() + ").", d.toString());
     }
 
     /** How many times in a row TumbleBot acts before it passes of its own accord. Only the tests change it. */
