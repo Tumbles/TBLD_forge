@@ -1202,6 +1202,37 @@ function verifyItem(it, after) {
   return null;
 }
 
+/**
+ * Commits only the given paths (a thread working on the engine in this checkout may have other files staged: those must not
+ * ride along) and pushes. If origin has moved on, the commit is put on top of it: by rebasing when the checkout has no
+ * uncommitted tracked changes, otherwise in a scratch worktree (the checkout is never stashed or touched). Returns the
+ * line for the launch result ("committed and pushed" or what went wrong).
+ */
+function commitAndPush(message, paths) {
+  const g = (a, o = {}) => run("git", a, { cwd: ROOT, ...o });
+  g(["add", "-A", "--", ...paths]);
+  const c = g(["commit", "-m", message, "--", ...paths]);
+  if (c.code !== 0 && !/nothing (added )?to commit/.test(c.out)) return "commit failed: " + c.out.slice(-300);
+  let p = g(["push", "origin", "HEAD"]);
+  if (p.code === 0) return "committed and pushed";
+  g(["fetch", "-q", "origin"]);
+  const dirty = g(["status", "--porcelain", "--untracked-files=no"]).stdout.trim();
+  if (!dirty) {
+    if (g(["pull", "--rebase", "-q"]).code !== 0) { g(["rebase", "--abort"]); return "NOT SAVED: push failed and the rebase onto origin did not apply: " + p.out.slice(-200); }
+    p = g(["push", "origin", "HEAD"]);
+    return p.code === 0 ? "committed and pushed" : "NOT SAVED: push failed: " + p.out.slice(-300);
+  }
+  const up = g(["rev-parse", "--abbrev-ref", "@{u}"]).stdout.trim(), sha = g(["rev-parse", "HEAD"]).stdout.trim(); // e.g. origin/master
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tbld-push-"));
+  try {
+    if (!up || g(["worktree", "add", "-q", "--detach", tmp, up]).code !== 0) return "NOT SAVED: push failed and the checkout has other uncommitted changes: " + p.out.slice(-200);
+    const w = (a) => run("git", a, { cwd: tmp });
+    if (w(["cherry-pick", sha]).code !== 0) { w(["cherry-pick", "--abort"]); return "NOT SAVED: push failed and the commit does not apply on top of origin: " + p.out.slice(-200); }
+    const q = w(["push", "origin", "HEAD:" + up.split("/").slice(1).join("/")]);
+    return q.code === 0 ? "committed and pushed (on top of newer commits from elsewhere; this checkout is behind until its next pull)" : "NOT SAVED: push failed: " + q.out.slice(-300);
+  } finally { g(["worktree", "remove", "--force", tmp]); fs.rmSync(tmp, { recursive: true, force: true }); }
+}
+
 const portOpen = (port) => new Promise((res) => { const s = net.connect(port, "127.0.0.1"); s.on("connect", () => { s.destroy(); res(true); }); s.on("error", () => res(false)); s.setTimeout(1500, () => { s.destroy(); res(false); }); });
 
 function run(cmd, args, opts) {
@@ -1464,12 +1495,8 @@ async function launch(args, ctx = {}) {
   // the standing rule: finished work is committed and pushed (the website's game server pulls it)
   let gitLog = "skipped";
   if (!dry && !args.includes("--skip-site")) {
-    const g = (a) => run("git", a, { cwd: ROOT });
-    g(["add", "-A", "forge-gui/res/tbld", "forge-gui/res/cardsfolder/tbld", "forge-gui/res/editions", "forge-gui-desktop/src/test/java/forge/tbld", "tbld-pool"]);
-    const c = g(["commit", "-m", major ? `Major update: ${done.map((i) => i.name).join(", ").slice(0, 300)}` : `Card patch ${auto ? "(pictures)" : patch.id}: ${done.map((i) => i.name).join(", ").slice(0, 300)}`]);
-    const p = g(["push", "origin", "HEAD"]);
-    gitLog = p.code === 0 ? "committed and pushed" : "push failed: " + p.out.slice(-300);
-    if (c.code !== 0 && !/nothing to commit/.test(c.out)) gitLog = "commit failed: " + c.out.slice(-300);
+    gitLog = commitAndPush(major ? `Major update: ${done.map((i) => i.name).join(", ").slice(0, 300)}` : `Card patch ${auto ? "(pictures)" : patch.id}: ${done.map((i) => i.name).join(", ").slice(0, 300)}`,
+      ["forge-gui/res/tbld", "forge-gui/res/cardsfolder/tbld", "forge-gui/res/editions", "forge-gui-desktop/src/test/java/forge/tbld", "tbld-pool"]);
   }
 
   // the website is the only copy of the site: publish there, changing pictures only for this patch's cards
@@ -1493,6 +1520,7 @@ async function launch(args, ctx = {}) {
     `Saved: ${gitLog}`,
     needsClaude.length ? `Cards whose game script still needs Claude (${needsClaude.length}): ${needsClaude.join(", ")}. Until then they show the new text but play the old way. After their scripts are written, run: node tbld-pool/patch/patch.mjs publish --allow "${needsClaude.join(";")}" (the website still marks them unplayable in the deckbuilder until then).` : scriptItems.length ? `Game scripts rewritten for: ${scriptItems.map((s) => s.split(": ")[0]).filter((n) => !isWaiting(n)).join(", ") || "none yet"}.` : "No game scripts needed changing.",
     ...(notComplete ? [notComplete] : []),
+    ...(/^(NOT SAVED|commit failed)/.test(gitLog) ? ["NOT COMPLETE: the change is on the website but was not saved to the repository, so the live game does not have it. Tell Claude."] : []),
   ].join("\n");
 
   if (auto) { // the pending patch keeps its number and everything that was not a picture-only item
