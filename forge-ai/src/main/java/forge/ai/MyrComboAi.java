@@ -605,7 +605,10 @@ public final class MyrComboAi {
                 && (galvanizerPairReady(ai) || countInPlay(ai, c -> c.isCreature() && isMyr(c) && !cantAct(c)) >= 3); // (Brett, 2026-12-17) three Myr without summoning sickness
     }
 
-    /** Per player: the turn and the ids of the Galvanizers that did their untap before combat in this first main phase. */
+    /**
+     * Per player: {turn, 1 while the last untap before combat has tapped Myr and not untapped them yet}, and the ids of the
+     * Galvanizers that did their untap before combat in this first main phase.
+     */
     private static final PlayerKeyed<int[]> GALVANIZER_PRE_COMBAT_TURN = new PlayerKeyed<>();
     private static final PlayerKeyed<java.util.Set<Integer>> GALVANIZER_PRE_COMBAT_USED = new PlayerKeyed<>();
 
@@ -637,6 +640,12 @@ public final class MyrComboAi {
         final PhaseHandler ph = game.getPhaseHandler();
         // (Brett, 2026-12-16: not dependent on an empty stack; only the loop's own untap or copy waiting on it holds it back)
         if (galvanizerPairLoopOnStack(ai) || !ph.isPlayerTurn(ai) || !ph.is(PhaseType.MAIN1) || !galvanizerPairReady(ai)) {
+            return null;
+        }
+        final int[] last = GALVANIZER_PRE_COMBAT_TURN.get(ai);
+        if (last != null && last[0] == ph.getTurn() && last[1] == 1) {
+            // the last untap before combat has begun to tap the Myr and ends with its own untap. The Action Round's untap came
+            // in between instead, so no Galvanizer ever had its last untap and it began again, for ever (Brett, 2026-12-31)
             return null;
         }
         final int floating = ai.getManaPool().totalMana();
@@ -985,6 +994,7 @@ public final class MyrComboAi {
         if (tapFirst && mana.stream().noneMatch(Card::isTapped)) {
             final SpellAbility dab = dabblerTapsSickManaMyr(ai, approve);
             if (dab != null) {
+                GALVANIZER_PRE_COMBAT_TURN.get(ai)[1] = 1;
                 return dab;
             }
         }
@@ -997,7 +1007,7 @@ public final class MyrComboAi {
                 }
             }
         }
-        GALVANIZER_PRE_COMBAT_TURN.get(ai)[1] = 1;
+        GALVANIZER_PRE_COMBAT_TURN.get(ai)[1] = 0;
         used.add(galvanizer.getId());
         return untap;
     }
