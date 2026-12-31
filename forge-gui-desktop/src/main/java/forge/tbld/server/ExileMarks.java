@@ -136,7 +136,7 @@ final class ExileMarks {
         }
         // Exiled by an effect that brings it back when something happens (Tribunal Hierarch's "until you control no creatures")
         final Card holder = rememberingEffect(card);
-        if (holder != null && marks.isEmpty()) {
+        if (holder != null && marks.isEmpty() && !timedMayPlayEffect(holder)) {
             // Tribunal Hierarch has its own holder (Brett, 2026-12-12); once exiled the card doesn't depend on the Hierarch
             add(marks, "Tribunal Hierarch".equals(holder.getEffectSource() == null ? "" : holder.getEffectSource().getName()) ? "hierarch" : "delayed",
                     "Temporarily exiled by " + holder.getName() + ": it comes back later");
@@ -173,6 +173,44 @@ final class ExileMarks {
                     : "Exiled with " + host.getName());
         }
         return marks;
+    }
+
+    /**
+     * An effect card that lets its controller play the cards it remembers from exile for a limited time (Glowing Sunrise's "until
+     * the end of your next turn", Abbot of Keral Keep's "until end of turn"). Those cards are held by the shared Playable from
+     * Exile holder and the effect has no tile of its own (Brett, 2026-12-31); an effect that lasts "for as long as it remains
+     * exiled" (Thief of Sanity, `Duration$ Permanent`) still attaches the cards to its permanent.
+     */
+    static boolean timedMayPlayEffect(final Card effect) {
+        if (effect == null || !effect.isImmutable() || effect.isEmblem()) {
+            return false;
+        }
+        boolean mayPlay = false;
+        for (final forge.game.staticability.StaticAbility st : effect.getStaticAbilities()) {
+            mayPlay |= st.hasParam("MayPlay");
+        }
+        if (!mayPlay) {
+            return false;
+        }
+        final forge.game.spellability.SpellAbility made = effect.getEffectSourceAbility();
+        return made == null || !"Permanent".equals(made.getParam("Duration"));
+    }
+
+    /** Whether this effect card is a limited-time may-play grant for cards that are in exile now (shown by the holder instead). */
+    static boolean holderCoversEffect(final Card effect) {
+        if (!timedMayPlayEffect(effect)) {
+            return false;
+        }
+        boolean any = false;
+        for (final Object o : effect.getRemembered()) {
+            if (o instanceof Card c) {
+                if (!c.isInZone(ZoneType.Exile)) {
+                    return false;
+                }
+                any = true;
+            }
+        }
+        return any;
     }
 
     /** The effect in a command zone that remembers this exiled card (it will bring it back), or null. */
@@ -225,6 +263,9 @@ final class ExileMarks {
             if (source != null) {
                 return source;
             }
+            if (timedMayPlayEffect(sta.getHostCard())) {
+                continue; // "play it until end of turn" is held by the Playable from Exile holder, not by the permanent
+            }
             final Card behind = effectSourceInPlay(card, sta.getHostCard());
             if (behind != null) {
                 return behind;
@@ -233,7 +274,7 @@ final class ExileMarks {
         // An effect that remembers the card to bring it back or act on it later: the permanent that made it (not Tribunal Hierarch,
         // which has its own holder)
         final Card effect = rememberingEffect(card);
-        if (effect != null) {
+        if (effect != null && !timedMayPlayEffect(effect)) {
             final Card behind = effectSourceInPlay(card, effect);
             if (behind != null) {
                 return behind;

@@ -3522,7 +3522,7 @@ public final class BrowserSeat implements IRemote {
                     }
                     // An effect that grants additional land plays (Explore, Summer Bloom) has no card of its own: the player's
                     // "Additional lands" marker counts it with every other source (Brett, 2026-12-16)
-                    if (grantsLandPlays(effect)) {
+                    if (grantsLandPlays(effect) || ExileMarks.holderCoversEffect(effect)) {
                         hidden.add(ev.getId());
                         continue;
                     }

@@ -259,16 +259,33 @@ public class TbldExileMarksTest extends TbldCardTest {
         AssertJUnit.assertNull(ExileMarks.host(plain));
     }
 
-    /** A card played from exile by a permanent's effect is attached to that permanent (Thief of Sanity's; Abbot of Keral Keep's). */
+    /**
+     * A card a permanent lets you play from exile for a limited time (Abbot of Keral Keep's "until end of turn", Glowing Sunrise's
+     * "until the end of your next turn") is held by the Playable from Exile holder, not attached to the permanent, and the
+     * effect has no tile of its own (Brett, 2026-12-31). One that lasts as long as it stays exiled (Thief of Sanity) still attaches.
+     */
     @Test
-    public void aCardAPermanentLetsYouPlayFromExileIsAttachedToIt() {
+    public void aCardPlayableFromExileForAWhileIsHeldByTheHolder() {
         newGame();
         library(me, "Plains");
-        final Card abbot = enter("Abbot of Keral Keep", me);
+        enter("Abbot of Keral Keep", me);
         final forge.game.card.CardCollectionView exile = me.getCardsIn(ZoneType.Exile);
         AssertJUnit.assertEquals("nothing was exiled: " + exile, 1, exile.size());
-        AssertJUnit.assertNotNull("not attached to the Abbot", ExileMarks.host(exile.getFirst()));
-        AssertJUnit.assertEquals(abbot.getId(), ExileMarks.host(exile.getFirst()).getId());
+        AssertJUnit.assertNull("attached to the Abbot", ExileMarks.host(exile.getFirst()));
+        AssertJUnit.assertTrue(holderOf(ExileMarks.of(exile.getFirst())).startsWith("Playable from Exile"));
+        boolean covered = false;
+        for (final Card c : me.getZone(ZoneType.Command).getCards()) {
+            covered |= ExileMarks.holderCoversEffect(c);
+        }
+        AssertJUnit.assertTrue("the Abbot's effect tile is hidden", covered);
+
+        newGame();
+        library(me, "Plains");
+        enter("Glowing Sunrise", me);
+        final forge.game.card.CardCollectionView exile2 = me.getCardsIn(ZoneType.Exile);
+        AssertJUnit.assertEquals("nothing was exiled: " + exile2, 1, exile2.size());
+        AssertJUnit.assertNull("attached to Glowing Sunrise", ExileMarks.host(exile2.getFirst()));
+        AssertJUnit.assertTrue(holderOf(ExileMarks.of(exile2.getFirst())).startsWith("Playable from Exile"));
     }
 
     /** Higure's face-down card stays usable when Higure is gone, so it is held by a holder then (Brett, 2026-12-12). */
