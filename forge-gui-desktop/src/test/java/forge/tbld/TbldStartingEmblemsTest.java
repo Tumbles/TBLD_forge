@@ -217,6 +217,37 @@ public class TbldStartingEmblemsTest extends AITest {
     }
 
     @Test
+    public void playerThreeCostsNothingAndWorksOnAnyTurn() {
+        final Game game = game(2);
+        final Player one = game.getPlayers().get(0);
+        final Player two = game.getPlayers().get(1);
+        final Card emblem = TbldEmblems.give(game, one, 2);
+        fillLibrary(one, 10);
+        fillLibrary(two, 10);
+        // The opponent's turn, and no mana at all
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN1, two);
+        game.getPhaseHandler().onStackResolved();
+        final SpellAbility sa = ability(emblem, one);
+        AssertJUnit.assertEquals("Exile this: Take an extra turn after this one. The next time you would begin a turn that isn't an extra turn, "
+                + "skip that turn. This ability can't be countered.", emblem.getOracleText());
+        AssertJUnit.assertFalse(sa.getPayCosts().hasManaCost());
+        AssertJUnit.assertTrue("not playable on the opponent's turn", sa.canPlay());
+        AssertJUnit.assertTrue(ComputerUtil.playStack(sa, one, game));
+        game.getStack().resolveStack();
+
+        final List<Player> turns = new ArrayList<>();
+        for (int i = 0; i < 3; i++) {
+            final int turn = game.getPhaseHandler().getTurn();
+            do {
+                game.getPhaseHandler().mainLoopStep();
+            } while (!game.isGameOver() && game.getPhaseHandler().getTurn() == turn);
+            turns.add(game.getPhaseHandler().getPlayerTurn());
+        }
+        // The extra turn after the opponent's, whose normal turn after it is skipped, then the opponent, then back to normal
+        AssertJUnit.assertEquals(List.of(one, two, one), turns);
+    }
+
+    @Test
     public void bankedExtraTurnsAreCountedForTheClientMarker() {
         final Game game = game(2);
         final Player one = game.getPlayers().get(0);

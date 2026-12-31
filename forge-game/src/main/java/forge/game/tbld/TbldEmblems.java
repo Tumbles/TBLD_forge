@@ -67,11 +67,11 @@ public final class TbldEmblems {
         Name:Player Three
         ManaCost:no cost
         Types:
-        A:AB$ AddTurn | ActivationZone$ Command | Cost$ 2 ExileFromCommand<1/CARDNAME> | CostDesc$ {2}, Exile this: | PlayerTurn$ True | CantBeCountered$ True | Defined$ You | NumTurns$ 1 | SubAbility$ DBSkipNextTurn | SpellDescription$ Take an extra turn after this one. The next time you would begin a turn that isn't an extra turn, skip that turn. Activate only during your turn. This ability can't be countered.
+        A:AB$ AddTurn | ActivationZone$ Command | Cost$ ExileFromCommand<1/CARDNAME> | CostDesc$ Exile this: | CantBeCountered$ True | Defined$ You | NumTurns$ 1 | SubAbility$ DBSkipNextTurn | SpellDescription$ Take an extra turn after this one. The next time you would begin a turn that isn't an extra turn, skip that turn. This ability can't be countered.
         SVar:DBSkipNextTurn:DB$ Effect | Name$ Player Three's Effect | ReplacementEffects$ RSkipNextTurn | Duration$ Permanent
         SVar:RSkipNextTurn:Event$ BeginTurn | ActiveZones$ Command | ValidPlayer$ You | ExtraTurn$ False | Layer$ Control | ReplaceWith$ ExileEffect | Description$ The next time you would begin a turn that isn't an extra turn, skip that turn.
         SVar:ExileEffect:DB$ ChangeZone | Defined$ Self | Origin$ Command | Destination$ Exile
-        Oracle:{2}, Exile this: Take an extra turn after this one. The next time you would begin a turn that isn't an extra turn, skip that turn. Activate only during your turn. This ability can't be countered.
+        Oracle:Exile this: Take an extra turn after this one. The next time you would begin a turn that isn't an extra turn, skip that turn. This ability can't be countered.
         """,
         // Emblem — Crown of Influence
         """
