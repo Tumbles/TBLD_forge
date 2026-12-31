@@ -17,7 +17,7 @@ public class TbldLastUntapEndsTest extends TbldCardTest {
     @Test
     public void theLastUntapBeforeCombatEnds() {
         newGame();
-        MyrPilotAi.forceMyrDecklist(me, true);
+        MyrPilotAi.forceGalvanizerComboDecklist(me, true);
         creature("Myr Galvanizer", me);
         creature("Myr Galvanizer", me);
         creature("Myr Dabblers", me);
@@ -41,7 +41,7 @@ public class TbldLastUntapEndsTest extends TbldCardTest {
                 resolve();
             }
         }
-        MyrPilotAi.forceMyrDecklist(me, false);
+        MyrPilotAi.forceGalvanizerComboDecklist(me, false);
         AssertJUnit.assertTrue("still going: " + done, passed);
     }
 
@@ -49,7 +49,7 @@ public class TbldLastUntapEndsTest extends TbldCardTest {
     @Test
     public void aTappedThirdGalvanizerIsNotUntappedForItsOwnSake() {
         newGame();
-        MyrPilotAi.forceMyrDecklist(me, true);
+        MyrPilotAi.forceGalvanizerComboDecklist(me, true);
         final Card first = creature("Myr Galvanizer", me);
         final Card second = creature("Myr Galvanizer", me);
         creature("Myr Galvanizer", me);
@@ -76,7 +76,7 @@ public class TbldLastUntapEndsTest extends TbldCardTest {
                 resolve();
             }
         }
-        MyrPilotAi.forceMyrDecklist(me, false);
+        MyrPilotAi.forceGalvanizerComboDecklist(me, false);
         AssertJUnit.assertTrue("still going: " + done, passed);
     }
 }

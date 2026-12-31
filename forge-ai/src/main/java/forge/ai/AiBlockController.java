@@ -1251,11 +1251,11 @@ public class AiBlockController {
     }
 
     /**
-     * (Brett, 2026-12-21) A Myr decklist does not block with a Myr Galvanizer that is expected to die (a trade included),
+     * (Brett, 2026-12-21) A Galvanizer Combo decklist does not block with a Myr Galvanizer that is expected to die (a trade included),
      * unless the block is needed to avoid lethal damage or the player controls more than two Galvanizers.
      */
     private void keepGalvanizersOutOfLosingBlocks(final Combat combat) {
-        if (!MyrPilotAi.myrDecklist(ai)
+        if (!MyrPilotAi.galvanizerComboDecklist(ai)
                 || CardLists.count(ai.getCardsIn(ZoneType.Battlefield), c -> MyrComboAi.GALVANIZER.equals(c.getName())) > 2) {
             return;
         }

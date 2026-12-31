@@ -1031,7 +1031,7 @@ public class AiController {
     private boolean loopApproved(final SpellAbility sa) {
         try {
             sa.setActivatingPlayer(player);
-            return !hasFailedToCast(sa) && !MyrPilotAi.tokenRuleForbids(player, sa) && !MyrPilotAi.scepterRuleForbids(player, sa) && !MyrPilotAi.foretellRuleForbids(player, sa) && !MyrPilotAi.transmuteRuleForbids(player, sa) && !(MyrPilotAi.myrDecklist(player) && MyrPilotAi.counterReserveForbids(player, sa)) && sa.canPlay() && ComputerUtilCost.canPayCost(sa, player, false)
+            return !hasFailedToCast(sa) && !MyrPilotAi.tokenRuleForbids(player, sa) && !MyrPilotAi.scepterRuleForbids(player, sa) && !MyrPilotAi.foretellRuleForbids(player, sa) && !MyrPilotAi.transmuteRuleForbids(player, sa) && !(MyrPilotAi.galvanizerComboDecklist(player) && MyrPilotAi.counterReserveForbids(player, sa)) && sa.canPlay() && ComputerUtilCost.canPayCost(sa, player, false)
                     && game.getStack().hasLegalTargeting(sa);
         } catch (final RuntimeException e) {
             return false;
@@ -1160,7 +1160,7 @@ public class AiController {
 
     public AiPlayDecision canPlaySa(SpellAbility sa) {
         if (MyrPilotAi.forbids(player, sa)) {
-            return AiPlayDecision.CantPlayAi; // TBLD (Brett, 2026-12-16): the Myr deck's rules for when a card is played
+            return AiPlayDecision.CantPlayAi; // TBLD (Brett, 2026-12-16): the Galvanizer Combo decklist's rules for when a card is played
         }
         if (hasFailedToCast(sa)) {
             return AiPlayDecision.CantPlayAi; // it could not be put on the stack earlier this turn
@@ -2428,7 +2428,7 @@ public class AiController {
             }
         }
 
-        // TBLD (Brett, 2026-12-16): what a Myr deck plays before anything else (MyrPilotAi)
+        // TBLD (Brett, 2026-12-16): what a Galvanizer Combo decklist plays before anything else (MyrPilotAi)
         List<SpellAbility> allPlays = null; // listed once per decision: slow with many cards that can be cast from another zone
         if (MyrPilotAi.isAi(player)) {
             allPlays = ComputerUtilAbility.getSpellAbilities(cards, player);
@@ -4236,7 +4236,7 @@ public class AiController {
         if (simPicker != null) {
             return simPicker.chooseModeForAbility(sa, possible, min, num, allowRepeat);
         }
-        return MyrPilotAi.chooseModes(player, sa, possible); // Cryptic Lich's exploit mode (Myr deck), else null
+        return MyrPilotAi.chooseModes(player, sa, possible); // Cryptic Lich's exploit mode (Galvanizer Combo decklist), else null
     }
 
     public CardCollectionView chooseSacrificeType(String type, SpellAbility ability, boolean effect, int amount, final CardCollectionView exclude) {
@@ -4244,8 +4244,8 @@ public class AiController {
             return simPicker.chooseSacrificeType(type, ability, effect, amount, exclude);
         }
         final CardCollection chosen = ComputerUtil.chooseSacrificeType(player, type, ability, ability.getTargetCard(), effect, amount, exclude);
-        // TBLD (Brett, 2026-12-16): a Myr deck sacrifices in its own order
-        if (chosen != null && !chosen.isEmpty() && MyrPilotAi.isAi(player) && MyrPilotAi.myrDecklist(player) && !type.contains("CARDNAME")) {
+        // TBLD (Brett, 2026-12-16): a Galvanizer Combo decklist sacrifices in its own order
+        if (chosen != null && !chosen.isEmpty() && MyrPilotAi.isAi(player) && MyrPilotAi.galvanizerComboDecklist(player) && !type.contains("CARDNAME")) {
             try {
                 CardCollection valid = CardLists.getValidCards(player.getCardsIn(ZoneType.Battlefield), type.split(";"),
                         player, ability.getHostCard(), ability);

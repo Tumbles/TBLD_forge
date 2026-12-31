@@ -33,11 +33,14 @@ import forge.game.spellability.SpellAbilityStackInstance;
 import forge.game.trigger.Trigger;
 import forge.game.trigger.TriggerType;
 import forge.game.zone.ZoneType;
+import forge.item.PaperCard;
+import forge.deck.DeckSection;
+import forge.deck.Deck;
 
 /**
  * TBLD (Brett, 2026-12-16, second list): how TumbleBot pilots the cards around a Myr combo deck. {@link MyrComboAi}
  * has the card choices and the Galvanizer loop; this class has the rest. The rules for specific cards (see
- * {@link #myrDecklist}, a placeholder) apply to a player whose decisions TumbleBot's AI makes.
+ * {@link #galvanizerComboDecklist}) apply to a player whose decisions TumbleBot's AI makes.
  * <ul>
  *   <li>{@link #forbids}: when a card may be cast or an ability activated at all (Industry Charm, Outplay
  *       and the Myr Dabblers' tap/untap only through {@link #priorityPlay} and {@link #dabblerPlay}; Myr
@@ -134,11 +137,46 @@ public final class MyrPilotAi {
     private static final PlayerKeyed<Boolean> DECKLIST = new PlayerKeyed<>();
 
     /**
-     * The Myr decklist check (Brett, 2026-12-18): the player's decklist, main deck and sideboard together, has at least
-     * ten Myr creature cards (a Changeling does not count here) and at least two of them are Myr Galvanizers. The rules
-     * for specific cards ask this.
+     * The ways a decklist meets the second condition of the Galvanizer Combo decklist check, any one being enough
+     * (Brett, 2026-12-31; he may add ways). Each counts the main deck and sideboard together.
      */
-    public static boolean myrDecklist(final Player ai) {
+    private static final List<Predicate<Deck>> GALVANIZER_COMBO_WAYS = List.of(
+            deck -> cardsNamed(deck, MyrComboAi.GALVANIZER) >= 4,
+            deck -> cardsNamed(deck, "Isochron Scepter") >= 1);
+
+    private static int cardsNamed(final Deck deck, final String name) {
+        return cardsMatching(deck, c -> name.equals(c.getName()));
+    }
+
+    private static int cardsMatching(final Deck deck, final Predicate<PaperCard> wanted) {
+        int count = 0;
+        for (final DeckSection section : new DeckSection[] {DeckSection.Main, DeckSection.Sideboard}) {
+            if (!deck.has(section)) {
+                continue;
+            }
+            for (final Map.Entry<PaperCard, Integer> e : deck.get(section)) {
+                if (wanted.test(e.getKey())) {
+                    count += e.getValue();
+                }
+            }
+        }
+        return count;
+    }
+
+    /**
+     * Whether a decklist is a Galvanizer Combo decklist: at least ten Myr creature cards (a Changeling does not count
+     * here), at least two of them Myr Galvanizers (Brett, 2026-12-18), and one of {@link #GALVANIZER_COMBO_WAYS}
+     * (Brett, 2026-12-31).
+     */
+    public static boolean isGalvanizerComboDeck(final Deck deck) {
+        final int myr = cardsMatching(deck, c -> c.getRules().getType().isCreature()
+                && c.getRules().getType().hasCreatureType("Myr") && !c.getRules().hasKeyword("Changeling"));
+        return myr >= 10 && cardsNamed(deck, MyrComboAi.GALVANIZER) >= 2
+                && GALVANIZER_COMBO_WAYS.stream().anyMatch(way -> way.test(deck));
+    }
+
+    /** Whether the player's decklist is a Galvanizer Combo decklist. The rules for specific cards ask this. */
+    public static boolean galvanizerComboDecklist(final Player ai) {
         if (!isAi(ai)) {
             return false;
         }
@@ -150,25 +188,7 @@ public final class MyrPilotAi {
         }
         boolean result = false;
         try {
-            final forge.deck.Deck deck = ai.getRegisteredPlayer().getDeck();
-            int myr = 0;
-            int galvanizers = 0;
-            for (final forge.deck.DeckSection section : new forge.deck.DeckSection[] {forge.deck.DeckSection.Main,
-                    forge.deck.DeckSection.Sideboard}) {
-                if (!deck.has(section)) {
-                    continue;
-                }
-                for (final Map.Entry<forge.item.PaperCard, Integer> e : deck.get(section)) {
-                    final forge.card.CardRules rules = e.getKey().getRules();
-                    if (rules.getType().isCreature() && rules.getType().hasCreatureType("Myr") && !rules.hasKeyword("Changeling")) {
-                        myr += e.getValue();
-                        if (MyrComboAi.GALVANIZER.equals(e.getKey().getName())) {
-                            galvanizers += e.getValue();
-                        }
-                    }
-                }
-            }
-            result = myr >= 10 && galvanizers >= 2;
+            result = isGalvanizerComboDeck(ai.getRegisteredPlayer().getDeck());
         } catch (final RuntimeException e) {
             result = false; // no decklist to read
         }
@@ -178,8 +198,8 @@ public final class MyrPilotAi {
         return result;
     }
 
-    /** Sets the answer of {@link #myrDecklist} for a player (a test game has no decklist to read). */
-    public static void forceMyrDecklist(final Player ai, final boolean value) {
+    /** Sets the answer of {@link #galvanizerComboDecklist} for a player (a test game has no decklist to read). */
+    public static void forceGalvanizerComboDecklist(final Player ai, final boolean value) {
         synchronized (DECKLIST) {
             DECKLIST.put(ai, value);
         }
@@ -365,7 +385,7 @@ public final class MyrPilotAi {
 
     /**
      * The foretell rules (Brett, 2026-12-19). Every deck: a card is only foretold with an empty stack, and Repulsion Wave is
-     * never foretold with exactly four mana available. A Myr decklist in the exception to never foretelling Bestial Uprising
+     * never foretold with exactly four mana available. A Galvanizer Combo decklist in the exception to never foretelling Bestial Uprising
      * (see {@link #bestialForetellException}) can't cast it from the hand.
      */
     public static boolean foretellRuleForbids(final Player ai, final SpellAbility sa) {
@@ -385,12 +405,12 @@ public final class MyrPilotAi {
             }
             return false;
         }
-        return sa.isSpell() && named(sa.getHostCard(), BESTIAL_UPRISING) && !bestialFromExile(sa) && myrDecklist(ai)
+        return sa.isSpell() && named(sa.getHostCard(), BESTIAL_UPRISING) && !bestialFromExile(sa) && galvanizerComboDecklist(ai)
                 && bestialForetellException(ai);
     }
 
     /**
-     * Myr decklist (Brett, 2026-12-19): with a counterspell in the hand, no extra turn banked and a Myr Galvanizer in play,
+     * Galvanizer Combo decklist (Brett, 2026-12-19): with a counterspell in the hand, no extra turn banked and a Myr Galvanizer in play,
      * during its own main phases, TumbleBot saves the mana of the cheapest counterspell in its hand (by mana value): a spell or
      * ability that costs mana is ruled out when it would leave less than that available, unless it is an extra turn spell or
      * saving would stop an extra turn spell in the hand from being cast. With less than that available already, nothing is saved.
@@ -436,7 +456,7 @@ public final class MyrPilotAi {
     /**
      * Fewer than three creatures in play, no Myr card in the hand, and permanents that make at least seven mana together with
      * all of them untapped (each counted once, for the most mana one tap of it makes): Bestial Uprising may be foretold, with
-     * a Myr decklist (Brett, 2026-12-19).
+     * a Galvanizer Combo decklist (Brett, 2026-12-19).
      */
     static boolean bestialForetellException(final Player ai) {
         if (smallLibrary(ai)) {
@@ -459,7 +479,7 @@ public final class MyrPilotAi {
 
     /**
      * The options for a card put onto the battlefield without the ones the rules rule out (Brett, 2026-12-18): an Isochron
-     * Scepter without a flash sorcery card of mana value 2 or less in hand (every deck); with a Myr decklist, no sorcery, and no
+     * Scepter without a flash sorcery card of mana value 2 or less in hand (every deck); with a Galvanizer Combo decklist, no sorcery, and no
      * land unless nothing else is left. Without any rule-out left to choose from, all stay.
      */
     public static CardCollection optionFilter(final Player ai, final Iterable<Card> options, final ZoneType destination) {
@@ -473,7 +493,7 @@ public final class MyrPilotAi {
             return all;
         }
         final boolean scepterOk = scepterAllowed(ai);
-        final boolean deck = myrDecklist(ai);
+        final boolean deck = galvanizerComboDecklist(ai);
         boolean fromLibraryOrYard = true;
         for (final Card c : all) {
             fromLibraryOrYard &= c.isInZone(ZoneType.Library) || c.isInZone(ZoneType.Graveyard);
@@ -707,7 +727,7 @@ public final class MyrPilotAi {
         if (transmuteRuleForbids(ai, sa)) {
             return true; // no transmuting Muddle the Mixture (Brett, 2026-12-19)
         }
-        if (myrDecklist(ai) && counterReserveForbids(ai, sa)) {
+        if (galvanizerComboDecklist(ai) && counterReserveForbids(ai, sa)) {
             return true; // mana saved for the cheapest counterspell in hand (Brett, 2026-12-19)
         }
         if (sa != null && sa.isSpell() && sa.getHostCard() != null && SAIL.equals(nameOf(sa)) && isAi(ai)
@@ -724,7 +744,7 @@ public final class MyrPilotAi {
         if (sa == null || sa.getHostCard() == null || !isAi(ai)) {
             return false;
         }
-        final boolean deck = myrDecklist(ai);
+        final boolean deck = galvanizerComboDecklist(ai);
         final String name = nameOf(sa);
         if (MyrComboAi.isPropagatorCopy(sa)) {
             return !inRightOpponentsEndStep(ai); // the Galvanizer loop plays its copies itself
@@ -1181,7 +1201,7 @@ public final class MyrPilotAi {
     // ------------------------------------------------------------------ the cards to return
 
     /**
-     * The Sail into the West list (Brett, 2026-12-30: once the return list, now for Sail into the West only, Myr decklists only):
+     * The Sail into the West list (Brett, 2026-12-30: once the return list, now for Sail into the West only, Galvanizer Combo decklists only):
      * where a card in the player's graveyard stands in the order Sail returns cards (1 first), or {@link Integer#MAX_VALUE}
      * for a card not on the list.
      */
@@ -1290,7 +1310,7 @@ public final class MyrPilotAi {
 
     /** The card Hardy Renewal or Unbidden Recollection targets next among {@code options}, or null. */
     public static Card returnTarget(final Player ai, final SpellAbility sa, final Iterable<Card> options) {
-        if (!returnsCards(sa) || !isAi(ai) || !myrDecklist(ai)) {
+        if (!returnsCards(sa) || !isAi(ai) || !galvanizerComboDecklist(ai)) {
             return null;
         }
         if (RECOLLECTION.equals(nameOf(sa))) {
@@ -1308,7 +1328,7 @@ public final class MyrPilotAi {
 
     /** Sail into the West's "up to two cards" to return, in the order of the list; null for another choice. */
     public static CardCollectionView returnChoices(final Player ai, final SpellAbility sa, final CardCollectionView options, final int max) {
-        if (!SAIL.equals(nameOf(sa)) || sa.getApi() != ApiType.ChooseCard || !isAi(ai) || !myrDecklist(ai)) {
+        if (!SAIL.equals(nameOf(sa)) || sa.getApi() != ApiType.ChooseCard || !isAi(ai) || !galvanizerComboDecklist(ai)) {
             return null;
         }
         final CardCollection ranked = new CardCollection();
@@ -1448,7 +1468,7 @@ public final class MyrPilotAi {
     /** The sacrifice choices of an effect (exploit, edicts) in the Myr order; null to keep the AI's own. */
     public static CardCollectionView sacrificeForEffect(final Player ai, final SpellAbility sa, final int min, final int max,
             final CardCollectionView valid, final CardCollectionView aiChoice) {
-        if (!isAi(ai) || !myrDecklist(ai) || valid == null || valid.isEmpty()) {
+        if (!isAi(ai) || !galvanizerComboDecklist(ai) || valid == null || valid.isEmpty()) {
             return null;
         }
         final Card host = sa == null ? null : sa.getHostCard();
@@ -1485,7 +1505,7 @@ public final class MyrPilotAi {
         if (bestial != null) {
             return bestial;
         }
-        if (sa != null && named(sa.getHostCard(), INDUSTRY_CHARM) && isAi(ai) && myrDecklist(ai) && possible != null && sa.getChosenList() == null) {
+        if (sa != null && named(sa.getHostCard(), INDUSTRY_CHARM) && isAi(ai) && galvanizerComboDecklist(ai) && possible != null && sa.getChosenList() == null) {
             final Card target = copyTarget(ai, sa, 0);
             if (target != null) {
                 for (final AbilitySub sub : possible) {
@@ -1498,7 +1518,7 @@ public final class MyrPilotAi {
             }
             return null;
         }
-        if (sa == null || !named(sa.getHostCard(), CRYPTIC_LICH) || !isAi(ai) || !myrDecklist(ai) || possible == null) {
+        if (sa == null || !named(sa.getHostCard(), CRYPTIC_LICH) || !isAi(ai) || !galvanizerComboDecklist(ai) || possible == null) {
             return null;
         }
         SpellAbility toCounter = null;
@@ -1566,7 +1586,7 @@ public final class MyrPilotAi {
 
     /** Cryptic Lich's exploit is accepted when one of its modes would do something (Brett, 2026-12-16). */
     public static boolean acceptsLichExploit(final Player ai, final SpellAbility sa) {
-        return isAi(ai) && myrDecklist(ai) && sa != null && sa.getApi() == ApiType.Sacrifice && named(sa.getHostCard(), CRYPTIC_LICH)
+        return isAi(ai) && galvanizerComboDecklist(ai) && sa != null && sa.getApi() == ApiType.Sacrifice && named(sa.getHostCard(), CRYPTIC_LICH)
                 && sa.hasParam("Optional") && lichExploitUseful(ai);
     }
 
@@ -1600,7 +1620,7 @@ public final class MyrPilotAi {
 
     /** Brass Overseer's rule is on: it, a Myr, and three artifact creatures (the Overseer counts). */
     public static boolean overseerRule(final Player ai) {
-        return isAi(ai) && myrDecklist(ai) && any(play(ai), c -> named(c, OVERSEER)) && artifactCreatures(ai) >= 3;
+        return isAi(ai) && galvanizerComboDecklist(ai) && any(play(ai), c -> named(c, OVERSEER)) && artifactCreatures(ai) >= 3;
     }
 
     public static boolean isOverseerCounters(final SpellAbility sa) {
@@ -1875,7 +1895,7 @@ public final class MyrPilotAi {
 
     /** Industry Charm's copy of a Galvanizer is always paid for when it can be. Null: the AI's own decision. */
     public static Boolean paysUnlessCost(final Player ai, final SpellAbility sa) {
-        if (sa == null || !named(sa.getHostCard(), INDUSTRY_CHARM) || sa.getApi() != ApiType.CopyPermanent || !isAi(ai) || !myrDecklist(ai)) {
+        if (sa == null || !named(sa.getHostCard(), INDUSTRY_CHARM) || sa.getApi() != ApiType.CopyPermanent || !isAi(ai) || !galvanizerComboDecklist(ai)) {
             return null;
         }
         return any(sa.getTargets().getTargetCards(), c -> copyRank(ai, c) != Integer.MAX_VALUE) ? Boolean.TRUE : null;
@@ -2023,12 +2043,12 @@ public final class MyrPilotAi {
     }
 
     /**
-     * Myr decklist (Brett, 2026-12-19): TumbleBot never uses a counterspell to counter an ability, or a spell with mana value 2
+     * Galvanizer Combo decklist (Brett, 2026-12-19): TumbleBot never uses a counterspell to counter an ability, or a spell with mana value 2
      * or less, unless it would counter a spell TumbleBot controls, or destroy, exile, deal damage to or reduce the toughness of a
      * Myr TumbleBot controls.
      */
     public static boolean counterNotWorthIt(final Player ai, final SpellAbility top) {
-        if (top == null || top.getHostCard() == null || !isAi(ai) || !myrDecklist(ai)) {
+        if (top == null || top.getHostCard() == null || !isAi(ai) || !galvanizerComboDecklist(ai)) {
             return false;
         }
         if (top.isSpell() && top.getHostCard().getCMC() > 2) {
@@ -2057,11 +2077,11 @@ public final class MyrPilotAi {
     }
 
     /**
-     * Myr decklist (Brett, 2026-12-19): a black spell with mana value 2 or less that reveals or looks at TumbleBot's hand is
+     * Galvanizer Combo decklist (Brett, 2026-12-19): a black spell with mana value 2 or less that reveals or looks at TumbleBot's hand is
      * always countered, whatever the chance would be.
      */
     public static boolean alwaysCounter(final Player ai, final SpellAbility top) {
-        if (top == null || !top.isSpell() || top.getHostCard() == null || !isAi(ai) || !myrDecklist(ai)
+        if (top == null || !top.isSpell() || top.getHostCard() == null || !isAi(ai) || !galvanizerComboDecklist(ai)
                 || top.getHostCard().getCMC() > 2 || !top.getHostCard().isBlack()) {
             return false;
         }
@@ -2272,7 +2292,7 @@ public final class MyrPilotAi {
 
     /** Depleted Weald is kept for Hardy Renewal while the player's permanents can make 1GG (tapped ones count). */
     public static CardCollection keepWeald(final Player ai, final CardCollection lands) {
-        if (lands == null || lands.isEmpty() || !isAi(ai) || !myrDecklist(ai) || !any(lands, c -> named(c, DEPLETED_WEALD))) {
+        if (lands == null || lands.isEmpty() || !isAi(ai) || !galvanizerComboDecklist(ai) || !any(lands, c -> named(c, DEPLETED_WEALD))) {
             return lands;
         }
         int sources = 0;
@@ -2321,7 +2341,7 @@ public final class MyrPilotAi {
         if (!isAi(ai)) {
             return null;
         }
-        final boolean deck = myrDecklist(ai); // the rules for specific cards (Brett, 2026-12-18)
+        final boolean deck = galvanizerComboDecklist(ai); // the rules for specific cards (Brett, 2026-12-18)
         final Game game = ai.getGame();
         final SpellAbility top = game.getStack().isEmpty() ? null : game.getStack().peekAbility();
         final List<SpellAbility> all = Lists.newArrayList(options);

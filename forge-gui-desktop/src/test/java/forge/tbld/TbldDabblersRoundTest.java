@@ -15,7 +15,7 @@ public class TbldDabblersRoundTest extends TbldCardTest {
     @Test
     public void theOtherMyrTapForTheColourBeforeTheUntap() {
         newGame();
-        MyrPilotAi.forceMyrDecklist(me, true);
+        MyrPilotAi.forceGalvanizerComboDecklist(me, true);
         for (final String name : new String[] {"Myr Galvanizer", "Myr Galvanizer", "Palladium Myr", "Palladium Myr", "Myr Superion", "Myr Superion"}) {
             creature(name, me).setSickness(false);
         }
@@ -32,7 +32,7 @@ public class TbldDabblersRoundTest extends TbldCardTest {
             resolve();
         }
         final int green = me.getManaPool().getAmountOfColor(MagicColor.GREEN);
-        MyrPilotAi.forceMyrDecklist(me, false);
+        MyrPilotAi.forceGalvanizerComboDecklist(me, false);
         AssertJUnit.assertTrue("green floating: " + green, green >= 6);
     }
 }

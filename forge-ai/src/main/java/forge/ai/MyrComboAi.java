@@ -34,7 +34,7 @@ import forge.game.zone.ZoneType;
  *             Will (mana value 3 or more);</li>
  *         <li>to the hand, with a mana Myr: a sorcery of mana value 3 or more.</li>
  *       </ol>
- *       (The list in {@link #ranked} is the current one, for a Myr decklist only: Brett, 2026-12-18 and 2026-12-30.)</li>
+ *       (The list in {@link #ranked} is the current one, for a Galvanizer Combo decklist only: Brett, 2026-12-18 and 2026-12-30.)</li>
  *   <li><b>Infinite mana with a pair of Myr Galvanizers</b> (Mana Round and Action Round; {@link #galvanizerPairReady}, {@link #galvanizerPairNextStep}): two Myr Galvanizers without summoning
  *       sickness, and other Myr without it that tap for two mana or more together. Then the Galvanizers are never
  *       tapped for mana; in the first main phase, while less than thirty mana floats, every other Myr is tapped for
@@ -149,8 +149,8 @@ public final class MyrComboAi {
      */
     public static Card pick(final Player ai, final Iterable<Card> options, final ZoneType destination) {
         if (!isAi(ai) || options == null || (destination != ZoneType.Hand && destination != ZoneType.Battlefield)
-                || !MyrPilotAi.myrDecklist(ai)) {
-            return null; // the list is for a Myr decklist (Brett, 2026-12-18)
+                || !MyrPilotAi.galvanizerComboDecklist(ai)) {
+            return null; // the list is for a Galvanizer Combo decklist (Brett, 2026-12-18)
         }
         final CardCollection candidates = new CardCollection();
         for (final Card c : MyrPilotAi.optionFilter(ai, options, destination)) {
@@ -363,8 +363,8 @@ public final class MyrComboAi {
         if (!isAi(ai) || lands == null || lands.size() < 2) {
             return lands;
         }
-        // (Brett, 2026-12-21, Myr decklists) with a Myr Galvanizer or a Palladium Myr, or an extra turn banked, Combine Concourse comes first
-        if (MyrPilotAi.myrDecklist(ai) && (countInPlay(ai, c -> named(c, GALVANIZER) || named(c, "Palladium Myr")) > 0
+        // (Brett, 2026-12-21, Galvanizer Combo decklists) with a Myr Galvanizer or a Palladium Myr, or an extra turn banked, Combine Concourse comes first
+        if (MyrPilotAi.galvanizerComboDecklist(ai) && (countInPlay(ai, c -> named(c, GALVANIZER) || named(c, "Palladium Myr")) > 0
                 || ai.getGame().getPhaseHandler().getExtraTurnsBanked(ai) >= 1)) {
             final CardCollection concourse = new CardCollection();
             for (final Card land : lands) {
@@ -942,7 +942,7 @@ public final class MyrComboAi {
     private static final PlayerKeyed<Integer> GALVANIZER_PAIR_MANA_ROUND = new PlayerKeyed<>();
 
     /**
-     * Whether this player's AI chooses its first main phase plays as if in the second: always with a Myr decklist
+     * Whether this player's AI chooses its first main phase plays as if in the second: always with a Galvanizer Combo decklist
      * (Brett, 2026-12-30), otherwise with an empty stack while it controls a Myr Galvanizer (2026-12-16).
      */
     public static boolean spendsBeforeCombat(final Player ai) {
@@ -950,7 +950,7 @@ public final class MyrComboAi {
                 || ai.getGame().getPhaseHandler().getPhase() != PhaseType.MAIN1) {
             return false;
         }
-        if (MyrPilotAi.myrDecklist(ai)) {
+        if (MyrPilotAi.galvanizerComboDecklist(ai)) {
             return true;
         }
         return ai.getGame().getStack().isEmpty() && countInPlay(ai, c -> named(c, GALVANIZER) && c.isCreature()) > 0;

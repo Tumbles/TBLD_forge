@@ -20,7 +20,7 @@ public class TbldMyrComboAiTest extends TbldCardTest {
     @Test
     public void tumbleBotPilotsTheMyrCombo() {
         newGame();
-        MyrPilotAi.forceMyrDecklist(me, true);
+        MyrPilotAi.forceGalvanizerComboDecklist(me, true);
         // no mana Myr: one to the hand, but not over a mana value 5+ card onto the battlefield
         final Card silver = addCardToZone("Silver Myr", me, ZoneType.Library);
         final Card emrakul = addCardToZone("Emrakul Unfathomable Will", me, ZoneType.Library);
@@ -97,7 +97,7 @@ public class TbldMyrComboAiTest extends TbldCardTest {
     @Test
     public void threeGalvanizersAndACopperMyrGoOff() {
         newGame();
-        MyrPilotAi.forceMyrDecklist(me, true);
+        MyrPilotAi.forceGalvanizerComboDecklist(me, true);
         creature("Myr Galvanizer", me);
         creature("Myr Galvanizer", me);
         final Card third = creature("Myr Galvanizer", me);
@@ -122,7 +122,7 @@ public class TbldMyrComboAiTest extends TbldCardTest {
     @Test
     public void aCopperMyrAndAnotherMyrQualifyForTheLoop() {
         newGame();
-        MyrPilotAi.forceMyrDecklist(me, true);
+        MyrPilotAi.forceGalvanizerComboDecklist(me, true);
         creature("Myr Galvanizer", me);
         creature("Myr Galvanizer", me);
         creature("Myr Propagator", me);
@@ -134,7 +134,7 @@ public class TbldMyrComboAiTest extends TbldCardTest {
     @Test
     public void oneDabblersTapAtATime() {
         newGame();
-        MyrPilotAi.forceMyrDecklist(me, true);
+        MyrPilotAi.forceGalvanizerComboDecklist(me, true);
         creature("Myr Galvanizer", me);
         creature("Myr Galvanizer", me);
         creature("Palladium Myr", me);
@@ -162,7 +162,7 @@ public class TbldMyrComboAiTest extends TbldCardTest {
     @Test
     public void magusOfSilentStoneStopsTheLoop() {
         newGame();
-        MyrPilotAi.forceMyrDecklist(me, true);
+        MyrPilotAi.forceGalvanizerComboDecklist(me, true);
         final Card galvanizer = creature("Myr Galvanizer", me);
         creature("Myr Galvanizer", me);
         creature("Palladium Myr", me);
@@ -176,7 +176,7 @@ public class TbldMyrComboAiTest extends TbldCardTest {
     @Test
     public void aGalvanizerIsNotLockedAfterItsLastUntap() {
         newGame();
-        MyrPilotAi.forceMyrDecklist(me, true);
+        MyrPilotAi.forceGalvanizerComboDecklist(me, true);
         creature("Myr Galvanizer", me);
         creature("Myr Galvanizer", me);
         final Card copper = creature("Copper Myr", me);
@@ -193,7 +193,7 @@ public class TbldMyrComboAiTest extends TbldCardTest {
     @Test
     public void aDabblersWithoutEnergyGetsOneFirst() {
         newGame();
-        MyrPilotAi.forceMyrDecklist(me, true);
+        MyrPilotAi.forceGalvanizerComboDecklist(me, true);
         creature("Myr Galvanizer", me);
         creature("Myr Galvanizer", me);
         creature("Palladium Myr", me);
@@ -213,7 +213,7 @@ public class TbldMyrComboAiTest extends TbldCardTest {
     @Test
     public void switchedOnTumbleBotStartsAfresh() throws Exception {
         newGame();
-        MyrPilotAi.forceMyrDecklist(me, true);
+        MyrPilotAi.forceGalvanizerComboDecklist(me, true);
         creature("Myr Galvanizer", me);
         creature("Myr Galvanizer", me);
         creature("Palladium Myr", me);
@@ -235,11 +235,11 @@ public class TbldMyrComboAiTest extends TbldCardTest {
         AssertJUnit.assertTrue("a Myr taps for mana first: " + step, step != null && step.isManaAbility());
     }
 
-    /** Brett, 2026-12-30: a Myr decklist plays its first main phase as the second, so Back to Roots gets Overclock back before combat. */
+    /** Brett, 2026-12-30: a Galvanizer Combo decklist plays its first main phase as the second, so Back to Roots gets Overclock back before combat. */
     @Test
-    public void myrDecklistCastsBackToRootsInTheFirstMainPhase() {
+    public void galvanizerComboDecklistCastsBackToRootsInTheFirstMainPhase() {
         newGame();
-        MyrPilotAi.forceMyrDecklist(me, true);
+        MyrPilotAi.forceGalvanizerComboDecklist(me, true);
         for (int i = 0; i < 4; i++) {
             creature("Forest", me);
         }
@@ -265,7 +265,7 @@ public class TbldMyrComboAiTest extends TbldCardTest {
     @Test
     public void anArtifactTapsForAColourShortOfSix() {
         newGame();
-        MyrPilotAi.forceMyrDecklist(me, true);
+        MyrPilotAi.forceGalvanizerComboDecklist(me, true);
         creature("Myr Galvanizer", me);
         creature("Myr Galvanizer", me);
         creature("Silver Myr", me);
