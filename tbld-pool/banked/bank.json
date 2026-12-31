@@ -1211,6 +1211,12 @@
    "name": "Myr Scrapling",
    "patch": 28,
    "at": "2026-12-30T12:00:40.852Z"
+  },
+  {
+   "kind": "tokenart",
+   "name": "Extravagant Patisserie",
+   "patch": 29,
+   "at": "2026-12-31T06:28:05.242Z"
   }
  ]
 }

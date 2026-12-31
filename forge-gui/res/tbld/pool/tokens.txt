@@ -579,7 +579,7 @@ related=Gilded Goose
 [Food2]
 type=Token Artifact - Food
 text=2, T, Sacrifice this: Gain 3 life.
-related=Regal Comfort
+related=Regal Comfort|Extravagant Patisserie
 
 [Food3]
 type=Token Artifact - Food
