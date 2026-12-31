@@ -268,6 +268,9 @@ public class PhaseHandler implements IHasForgeLog {
                 setPhase(nextPhase);
             } else {
                 turnEnded = PhaseType.isLast(phase, isTopsy);
+                if (turnEnded) {
+                    combatsBegunThisTurn = 0; // before the new turn's first phase, whose marker counts from zero
+                }
                 setPhase(PhaseType.getNext(phase, isTopsy));
             }
 

@@ -398,4 +398,25 @@ public class TbldExileMarksTest extends TbldCardTest {
         AssertJUnit.assertEquals("one extra combat has begun, one extra and the normal one are left", 2, me.getView().getCombatPhasesLeft());
         AssertJUnit.assertEquals("still marked as granted", 1, me.getView().getCombatPhasesExtra());
     }
+
+    /** With no extra combat granted, the marker's "granted" flag is never set, on any step of several turns, for either player. */
+    @Test
+    public void noExtraCombatMeansNoCombatPhasesMarkerOnAnyStep() {
+        newGame();
+        choices(me).attackers = null;
+        choices(opp).attackers = null;
+        final forge.game.phase.PhaseHandler ph = game.getPhaseHandler();
+        final StringBuilder seen = new StringBuilder();
+        final int startTurn = ph.getTurn();
+        for (int i = 0; i < 6000 && ph.getTurn() < startTurn + 4; i++) {
+            ph.mainLoopStep();
+            for (final forge.game.player.Player p : game.getPlayers()) {
+                if (p.getView().getCombatPhasesExtra() != 0 || p.getView().getCombatPhasesLeft() > 1) {
+                    seen.append("turn ").append(ph.getTurn()).append(' ').append(ph.getPhase()).append(' ').append(p.getName())
+                            .append(" left=").append(p.getView().getCombatPhasesLeft()).append(" extra=").append(p.getView().getCombatPhasesExtra()).append('\n');
+                }
+            }
+        }
+        AssertJUnit.assertEquals("no marker expected:\n" + seen, "", seen.toString());
+    }
 }
