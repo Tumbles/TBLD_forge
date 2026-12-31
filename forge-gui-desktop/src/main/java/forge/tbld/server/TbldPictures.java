@@ -2,6 +2,7 @@ package forge.tbld.server;
 
 import forge.localinstance.properties.ForgeConstants;
 
+import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -14,6 +15,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -23,14 +25,18 @@ import java.util.regex.Pattern;
  * {@code res/tbld/pics}, where the pool tool ({@code tbld-pool/TbldPool.java import}) puts them as
  * JPEG files. Files are named as in Brett's card files: "TBLD Searing Touch.jpg", and a split card
  * "Fire // Ice" is "TBLD Fire_Ice.jpg". A card with several versions in the TBLD set (each basic land
- * has 80) has one file per version, numbered by its art index: "TBLD Mountain69.jpg". The server
- * looks a file up once and remembers the result, so it must be restarted after pictures are added.
+ * has 80) has one file per version, numbered by its art index: "TBLD Mountain69.jpg". New pictures and
+ * changes to the token list are picked up while the server runs.
  */
 public final class TbldPictures {
 
     public static final String URL_PREFIX = "/pics/";
     private static final List<String> EXTENSIONS = List.of(".png", ".jpg", ".jpeg", ".webp");
-    private static final Map<String, Boolean> EXISTS = new ConcurrentHashMap<>();
+    /** Files found, which are not looked for again. */
+    private static final Set<String> FOUND = ConcurrentHashMap.newKeySet();
+    /** Files not found, by when: looked for again after a few seconds, so a new picture appears without a restart. */
+    private static final Map<String, Long> MISSED = new ConcurrentHashMap<>();
+    private static final long MISS_MILLIS = 5000;
 
     private TbldPictures() {
     }
@@ -71,7 +77,24 @@ public final class TbldPictures {
         } catch (final InvalidPathException e) {
             return null;
         }
-        return EXISTS.computeIfAbsent(fileName, f -> Files.isRegularFile(p)) ? p : null;
+        return found(fileName, p, System.currentTimeMillis()) ? p : null;
+    }
+
+    static boolean found(final String key, final Path p, final long now) {
+        if (FOUND.contains(key)) {
+            return true;
+        }
+        final Long missed = MISSED.get(key);
+        if (missed != null && now - missed < MISS_MILLIS) {
+            return false;
+        }
+        if (Files.isRegularFile(p)) {
+            FOUND.add(key);
+            MISSED.remove(key);
+            return true;
+        }
+        MISSED.put(key, now);
+        return false;
     }
 
     private static volatile Map<String, String> poolColors;
@@ -108,40 +131,90 @@ public final class TbldPictures {
     private record PoolToken(String name, String base, int number, String pt, String colors, java.util.Set<String> related) {
     }
 
-    private static volatile List<PoolToken> poolTokens;
+    /**
+     * The token list of one file, read again when the file changes. A file that is missing, half written or can't be read
+     * leaves the list as it was and is tried again. Safe for games on several threads.
+     */
+    static final class TokenFile {
+        private final Path file;
+        private volatile List<PoolToken> good = List.of();
+        private volatile String stamp = "";
 
-    private static List<PoolToken> poolTokens() {
-        List<PoolToken> result = poolTokens;
-        if (result != null) {
-            return result;
+        TokenFile(final Path file) {
+            this.file = file;
         }
-        result = new ArrayList<>();
-        final Path file = Paths.get(ForgeConstants.RES_DIR, "tbld", "pool", "tokens.txt");
-        try {
-            String name = null;
-            final Map<String, String> fields = new HashMap<>();
-            final List<String> lines = new ArrayList<>(Files.readAllLines(file, StandardCharsets.UTF_8));
-            lines.add("[]");
-            for (final String line : lines) {
-                if (line.startsWith("[") && line.endsWith("]")) {
-                    if (name != null && fields.getOrDefault("type", "").startsWith("Token")) {
-                        final Matcher m = VERSION.matcher(name);
-                        m.matches();
-                        result.add(new PoolToken(name, m.group(1), m.group(2).isEmpty() ? 0 : Integer.parseInt(m.group(2)),
-                                fields.getOrDefault("pt", ""), sortedColors(fields.getOrDefault("color", "")), relatedCards(fields.get("related"))));
-                    }
-                    name = line.substring(1, line.length() - 1);
-                    fields.clear();
-                } else if (line.contains("=")) {
-                    fields.put(line.substring(0, line.indexOf('=')), line.substring(line.indexOf('=') + 1));
+
+        private String stampNow() throws IOException {
+            return Files.getLastModifiedTime(file).toMillis() + "/" + Files.size(file);
+        }
+
+        private List<PoolToken> tokens() {
+            try {
+                if (!stampNow().equals(stamp)) {
+                    reload();
                 }
+            } catch (final IOException e) {
+                // no file just now (or a test without resources): the last good list
             }
-        } catch (final Exception e) {
-            // no pool here (a test without resources): tokens have no pictures
+            return good;
+        }
+
+        private synchronized void reload() throws IOException {
+            final String before = stampNow();
+            if (before.equals(stamp)) {
+                return;
+            }
+            final String text = Files.readString(file, StandardCharsets.UTF_8);
+            final List<PoolToken> read = text.endsWith("\n") ? parse(text) : null;
+            if (read != null && !read.isEmpty() && before.equals(stampNow())) {
+                good = read;
+                stamp = before;
+            }
+        }
+
+        /** The names of the tokens listed. */
+        List<String> names() {
+            return tokens().stream().map(PoolToken::name).toList();
+        }
+    }
+
+    /** The tokens of a token list, or null if a line of it is not one the list can have. */
+    private static List<PoolToken> parse(final String text) {
+        final List<PoolToken> result = new ArrayList<>();
+        String name = null;
+        final Map<String, String> fields = new HashMap<>();
+        final List<String> lines = new ArrayList<>(text.lines().toList());
+        lines.add("[]");
+        for (final String line : lines) {
+            if (line.isBlank() || line.startsWith("#")) {
+                continue;
+            }
+            if (line.startsWith("[") && line.endsWith("]")) {
+                if (name != null && fields.getOrDefault("type", "").startsWith("Token")) {
+                    final Matcher m = VERSION.matcher(name);
+                    m.matches();
+                    result.add(new PoolToken(name, m.group(1), m.group(2).isEmpty() ? 0 : Integer.parseInt(m.group(2)),
+                            fields.getOrDefault("pt", ""), sortedColors(fields.getOrDefault("color", "")), relatedCards(fields.get("related"))));
+                }
+                name = line.substring(1, line.length() - 1);
+                fields.clear();
+            } else if (name != null && line.contains("=")) {
+                fields.put(line.substring(0, line.indexOf('=')), line.substring(line.indexOf('=') + 1));
+            } else {
+                return null;
+            }
         }
         result.sort(Comparator.comparingInt(PoolToken::number));
-        poolTokens = result;
-        return result;
+        return List.copyOf(result);
+    }
+
+    /** Made on first use: the resource folder is only known once the game has started up. */
+    private static final class PoolFile {
+        static final TokenFile TOKENS = new TokenFile(Paths.get(ForgeConstants.RES_DIR, "tbld", "pool", "tokens.txt"));
+    }
+
+    private static List<PoolToken> poolTokens() {
+        return PoolFile.TOKENS.tokens();
     }
 
     private static final Pattern VERSION = Pattern.compile("(.*?)(\\d*)");

@@ -20,7 +20,7 @@ public class ChooseDirectionEffect extends SpellAbilityEffect {
         final FCollection<Player> left = new FCollection<>(game.getPlayers());
         // TODO: We'd better set up turn order UI here
         final String info = Localizer.getInstance().getMessage("lblLeftClockwise") + ": " + left + "\r\n" + Localizer.getInstance().getMessage("lblRightAntiClockwise") + ":" + Lists.reverse(left);
-        sa.getActivatingPlayer().getController().notifyOfValue(sa, source, info);
+        sa.getHostCard().getGame().getAction().notifyPlayer(sa.getActivatingPlayer(), sa, source, info);
 
         boolean chosen = sa.getActivatingPlayer().getController().chooseBinary(sa,
                 Localizer.getInstance().getMessage("lblChooseDirection"), BinaryChoiceType.LeftOrRight);

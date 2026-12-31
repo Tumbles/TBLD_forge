@@ -1190,7 +1190,7 @@ public class PlayerControllerAi extends PlayerController {
     @Override
     public List<SpellAbility> chooseSpellAbilityToPlay() {
         if (passesForOnlyManaAbilities()) {
-            return new java.util.ArrayList<>();
+            return null; // a pass, as a person's is: an empty list would be asked again, and count as acting
         }
         if (!player.getGame().isTbldObserved()) { // an observed game decides this once TumbleBot has chosen (TumbleBotPace)
             player.getGame().getTbldStackPauses().noPause(player.getGame(), player);
@@ -1211,7 +1211,7 @@ public class PlayerControllerAi extends PlayerController {
             }
         }
         pace.waitBefore(chosen, start);
-        return chosen;
+        return chosen == null || chosen.isEmpty() ? null : chosen;
     }
 
     /** How long the AI waits before a play, so that people can follow it. */
@@ -1508,7 +1508,8 @@ public class PlayerControllerAi extends PlayerController {
         if (sa.getChosenList() == null) {
             getAi().doTrigger(sa, true);
         }
-        return sa.getChosenList();
+        // never null: that is how a chooser says they are taking the spell back, which the AI does not do
+        return sa.getChosenList() == null ? new ArrayList<>() : sa.getChosenList();
     }
 
     @Override
@@ -1933,6 +1934,13 @@ public class PlayerControllerAi extends PlayerController {
             }
             return false; // didn't play spell
         }
+        if (tgtSA.isActivatedAbility() && !tgtSA.isLandAbility()) {
+            // an ability an effect has the player activate: played only once its targets are chosen
+            if (usesTargeting(tgtSA) && !chooseTargetsFor(tgtSA)) {
+                return false;
+            }
+            return playChosenSpellAbility(tgtSA);
+        }
         return true;
     }
 
@@ -1948,6 +1956,21 @@ public class PlayerControllerAi extends PlayerController {
     public TargetChoices chooseNewTargetsFor(SpellAbility ability, Predicate<GameObject> filter, boolean optional) {
         // AI currently can't do this. But when it can it will need to be based on Ability API
         return null;
+    }
+
+    @Override
+    public List<CardCollection> chooseCamouflagePiles(SpellAbility sa, Player defender, Combat combat, CardCollection pool) {
+        // the AI works out its blocks as usual, and they become its piles
+        final List<CardCollection> piles = new ArrayList<>();
+        declareBlockers(defender, combat);
+        for (final Card attacker : combat.getAttackers()) {
+            final CardCollection blockers = combat.getBlockers(attacker);
+            piles.add(blockers);
+            for (final Card blocker : blockers) {
+                combat.removeFromCombat(blocker);
+            }
+        }
+        return piles;
     }
 
     @Override
@@ -2034,11 +2057,6 @@ public class PlayerControllerAi extends PlayerController {
             }
         }
         return kept;
-    }
-
-    @Override
-    public CardCollectionView cheatShuffle(CardCollectionView list) {
-        return brains.cheatShuffle(list);
     }
 
     @Override
@@ -2305,8 +2323,22 @@ public class PlayerControllerAi extends PlayerController {
     public List<Card> chooseCardsForZoneChange(
 	    ZoneType destination, List<ZoneType> origin, SpellAbility sa, CardCollection fetchList, int min, int max,
             DelayedReveal delayedReveal, String selectPrompt, Player decider) {
-        // this isn't used
-        return null;
+        // several cards asked for at once: the AI picks them one after another
+        final List<Card> chosen = new ArrayList<>();
+        final CardCollection left = new CardCollection(fetchList);
+        while (chosen.size() < max && !left.isEmpty()) {
+            final Card c = chooseSingleCardForZoneChange(destination, origin, sa, left, chosen.isEmpty() ? delayedReveal : null,
+                    selectPrompt, chosen.size() >= min, decider);
+            if (c == null) {
+                break;
+            }
+            left.remove(c);
+            if (delayedReveal != null) {
+                delayedReveal.remove(forge.game.card.CardView.get(c));
+            }
+            chosen.add(c);
+        }
+        return chosen;
     }
 
     @Override

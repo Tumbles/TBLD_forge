@@ -88,4 +88,45 @@ public class TbldSpectatorTest extends TbldCardTest {
         AssertJUnit.assertTrue(board, board.contains("/pics/TBLD%20Wolf3.jpg"));
         AssertJUnit.assertFalse(board, board.contains("/pics/TBLD%20Wolf.jpg"));
     }
+
+    /**
+     * The same game is drawn the same whether or not a person plays in it (Brett, 2026-12-31): the board, Day/Night, and
+     * the log with its reveals and choices, which the game writes itself. What is hidden stays hidden.
+     */
+    @Test
+    public void aGameIsDrawnTheSameWithAndWithoutAPerson() {
+        newGame();
+        game.setDayTime(true);
+        lands("Forest", 5, me);
+        choices(me).modes.add("Create two");
+        cast(hand("Bestial Uprising", me));
+        hand("Searing Touch", me);
+        hand("Arbor Elf", opp);
+        game.getAction().reveal(new forge.game.card.CardCollection(hand("Stand Together", opp)), opp);
+        game.getAction().revealTo(new forge.game.card.CardCollection(hand("Overclock", opp)), me);
+        game.getAction().notifyOfValue(null, null, "A choice was made", null);
+
+        final EmbeddedChannel ch = new EmbeddedChannel();
+        final BrowserSeat seat = new BrowserSeat(1, () -> ch);
+        final ProtocolGuiGame gui = (ProtocolGuiGame) seat.getGui();
+        gui.setGameView(game.getView());
+        gui.openView(new TrackableCollection<>(me.getView()));
+        final JsonObject with = JsonParser.parseString(BrowserSeat.spectator(() -> seat, () -> me.getId()).spectatorState())
+                .getAsJsonObject().getAsJsonObject("state");
+        final JsonObject without = JsonParser.parseString(
+                BrowserSeat.spectator(() -> null, () -> me.getId(), () -> game.getView()).spectatorState())
+                .getAsJsonObject().getAsJsonObject("state");
+
+        AssertJUnit.assertEquals(with.toString(), without.toString());
+        AssertJUnit.assertEquals("Night", without.get("daytime").getAsString());
+        final String log = without.get("log").toString();
+        AssertJUnit.assertTrue(log, log.contains("Stand Together"));
+        AssertJUnit.assertTrue(log, log.contains("A choice was made"));
+        AssertJUnit.assertFalse("a look one player got", log.contains("Overclock"));
+        without.remove("log");
+        final String board = without.toString();
+        for (final String hidden : new String[] {"Searing Touch", "Arbor Elf", "Overclock"}) {
+            AssertJUnit.assertFalse(board, board.contains(hidden));
+        }
+    }
 }

@@ -142,8 +142,6 @@ public class PlayEffect extends SpellAbilityEffect {
                 int nCopied = AbilityUtils.calculateAmount(source, num, sa);
                 for (PaperCard cp : cards.collect(StreamUtil.random(nCopied))) {
                     final Card possibleCard = Card.fromPaperCard(cp, sa.getActivatingPlayer());
-                    if (sa.getActivatingPlayer().isAI() && possibleCard.getRules() != null && possibleCard.getRules().getAiHints().getRemAIDecks())
-                        continue;
                     // Need to temporarily set the Owner so the Game is set
                     possibleCard.setOwner(sa.getActivatingPlayer());
                     choice.add(possibleCard);

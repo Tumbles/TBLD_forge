@@ -304,8 +304,8 @@ public class CharmEffect extends SpellAbilityEffect {
         }
 
         List<AbilitySub> chosen = chooser.getController().chooseModeForAbility(sa, choices, min, num, canRepeat);
-        if (chosen == null && !chooser.getController().isAI()) {
-            // TBLD: the person took the spell or ability back
+        if (chosen == null) {
+            // TBLD: the chooser took the spell or ability back
             return false;
         }
         useUp(extraMode);

@@ -15,7 +15,10 @@ public class GameRules {
     private boolean anteIncludeBasicLands = false;
     private boolean AISideboardingEnabled = false;
     private boolean sideboardForAI = false;
-    private boolean allowCheatShuffle = false;
+    /** TBLD: a match carried on after a restart starts a later game, so it sideboards although this is its first. */
+    private boolean tbldSideboardDue = false;
+    /** TBLD: what an AI swapped stays out of the game log, as a person's swaps do. */
+    private boolean tbldQuietSideboarding = false;
     private final Set<GameType> appliedVariants = EnumSet.noneOf(GameType.class);
     private int simTimeout = 120;
     /** TBLD: each player starts with the emblem for their place in turn order ({@code forge.game.tbld.TbldEmblems}). */
@@ -95,6 +98,18 @@ public class GameRules {
         sideboardForAI = sideboard;
     }
 
+    public boolean isTbldSideboardDue() {
+        return tbldSideboardDue;
+    }
+    public void setTbldSideboardDue(final boolean due) {
+        tbldSideboardDue = due;
+    }
+    public boolean isTbldQuietSideboarding() {
+        return tbldQuietSideboarding;
+    }
+    public void setTbldQuietSideboarding(final boolean quiet) {
+        tbldQuietSideboarding = quiet;
+    }
     public boolean getAISideboardingEnabled() {
         return AISideboardingEnabled;
     }
@@ -102,12 +117,6 @@ public class GameRules {
         AISideboardingEnabled = aiSideboarding;
     }
 
-    public boolean isAllowCheatShuffle() {
-        return allowCheatShuffle;
-    }
-    public void setAllowCheatShuffle(boolean allowCheatShuffle) {
-        this.allowCheatShuffle = allowCheatShuffle;
-    }
 
     public int getGamesToWinMatch() {
         return gamesToWinMatch;

@@ -1724,7 +1724,7 @@ public class Player extends GameEntity implements Comparable<Player> {
         // Note: Shuffling once is sufficient.
         Collections.shuffle(list, MyRandom.getRandom());
 
-        getZone(ZoneType.Library).setCards(getController().cheatShuffle(list));
+        getZone(ZoneType.Library).setCards(list);
 
         // Always Run triggers (701.20e)
         final Map<AbilityKey, Object> runParams = AbilityKey.mapFromPlayer(this);

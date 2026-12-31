@@ -465,8 +465,32 @@ public abstract class PlayerController {
 
     public abstract void revealUnsupported(Map<Player, List<PaperCard>> unsupported);
 
+    /**
+     * The piles of blockers for Camouflage, one for each attacker, out of {@code pool}: asked one pile at a time, a creature
+     * staying available while it may block more.
+     */
+    public List<CardCollection> chooseCamouflagePiles(SpellAbility sa, Player defender, forge.game.combat.Combat combat, CardCollection pool) {
+        final List<CardCollection> piles = new java.util.ArrayList<>();
+        final List<Integer> blockedSoFar = new java.util.ArrayList<>(java.util.Collections.nCopies(pool.size(), 0));
+        for (int i = 0; i < combat.getAttackers().size(); i++) {
+            final CardCollection blockers = new CardCollection(chooseCardsForEffect(pool, sa,
+                    forge.util.Localizer.getInstance().getMessage("lblChooseBlockersForPile", String.valueOf(i + 1)), 0, pool.size(), false, null));
+            piles.add(blockers);
+            for (final Card blocker : blockers) {
+                final int index = pool.indexOf(blocker);
+                final int blockedCount = blockedSoFar.get(index) + 1;
+                if (!blocker.canBlockAny() && blocker.canBlockAdditional() < blockedCount) {
+                    pool.remove(index);
+                    blockedSoFar.remove(index);
+                } else {
+                    blockedSoFar.set(index, blockedCount);
+                }
+            }
+        }
+        return piles;
+    }
+
     // These 2 are for AI
-    public CardCollectionView cheatShuffle(CardCollectionView list) { return list; }
     public Map<DeckSection, List<? extends PaperCard>> complainCardsCantPlayWell(Deck myDeck) { return null; }
 
     public void resetAtEndOfTurn() {

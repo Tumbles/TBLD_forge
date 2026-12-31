@@ -118,16 +118,7 @@ public class ActivateAbilityEffect extends SpellAbilityEffect {
             p.getController().playSpellAbilityNoStack(copy, true);
             return;
         }
-        if (!p.getController().isAI()) {
-            p.getController().playSaFromPlayEffect(copy);
-            return;
-        }
-        if (copy.usesTargeting() || hasTargetingSub(copy)) {
-            if (!p.getController().chooseTargetsFor(copy)) {
-                return;
-            }
-        }
-        p.getGame().getStack().add(copy);
+        p.getController().playSaFromPlayEffect(copy);
     }
 
     /**
@@ -159,21 +150,8 @@ public class ActivateAbilityEffect extends SpellAbilityEffect {
             final SpellAbility copy = chosen.copy(host, p, false);
             copy.setRestrictions(new forge.game.spellability.SpellAbilityRestriction()); // any time: no sorcery-speed limit
             copy.setActivatingPlayer(p);
-            if (!p.getController().isAI()) {
-                p.getController().playSaFromPlayEffect(copy);
-            } else if (!copy.usesTargeting() || p.getController().chooseTargetsFor(copy)) {
-                // the AI plays an ability only once its targets are chosen
-                p.getController().playChosenSpellAbility(copy);
-            }
+            p.getController().playSaFromPlayEffect(copy);
         }
     }
 
-    private static boolean hasTargetingSub(final SpellAbility sa) {
-        for (SpellAbility sub = sa.getSubAbility(); sub != null; sub = sub.getSubAbility()) {
-            if (sub.usesTargeting()) {
-                return true;
-            }
-        }
-        return false;
-    }
 }

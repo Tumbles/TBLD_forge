@@ -133,16 +133,6 @@ public class TbldTimedControllerAi extends PlayerControllerAi {
     }
 
     @Override
-    public forge.game.card.CardCollectionView cheatShuffle(final forge.game.card.CardCollectionView a0) {
-        clock().enter(decider);
-        try {
-            return super.cheatShuffle(a0);
-        } finally {
-            clock().exit();
-        }
-    }
-
-    @Override
     public boolean chooseBinary(final forge.game.spellability.SpellAbility a0, final java.lang.String a1, final forge.game.player.PlayerController.BinaryChoiceType a2, final java.lang.Boolean a3) {
         clock().enter(decider);
         try {

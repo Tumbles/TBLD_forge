@@ -295,7 +295,7 @@ public class DigEffect extends SpellAbilityEffect {
                 } else if (totalCMC) {
                     movedCards = new CardCollection();
                     if (valid.isEmpty()) {
-                        chooser.getController().notifyOfValue(sa, null,
+                        game.getAction().notifyPlayer(chooser, sa, null,
                                 Localizer.getInstance().getMessage("lblNoValidCards"));
                     }
                     while (!valid.isEmpty() && (anyNumber || movedCards.size() < destZone1ChangeNum)) {
@@ -355,7 +355,7 @@ public class DigEffect extends SpellAbilityEffect {
 
                     movedCards = new CardCollection();
                     if (valid.isEmpty()) {
-                        chooser.getController().notifyOfValue(sa, null, Localizer.getInstance().getMessage("lblNoValidCards"));
+                        game.getAction().notifyPlayer(chooser, sa, null, Localizer.getInstance().getMessage("lblNoValidCards"));
                     } else {
                         int max = anyNumber ? valid.size() : Math.min(valid.size(), destZone1ChangeNum);
                         int min = (anyNumber || optional) ? 0 : max;

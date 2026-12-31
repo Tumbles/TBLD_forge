@@ -1205,6 +1205,17 @@ public class Game {
     public int nextCardId() {
         return ++cardIdCounter;
     }
+    /** Runs {@code task}, which may make cards of its own to look at, leaving the card id counters where they were. */
+    public <T> T keepingCardIds(final java.util.function.Supplier<T> task) {
+        final int cards = cardIdCounter;
+        final int hidden = hiddenCardIdCounter;
+        try {
+            return task.get();
+        } finally {
+            cardIdCounter = cards;
+            hiddenCardIdCounter = hidden;
+        }
+    }
     public int nextHiddenCardId() {
         return ++hiddenCardIdCounter;
     }

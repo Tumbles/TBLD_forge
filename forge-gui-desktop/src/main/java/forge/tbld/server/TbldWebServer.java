@@ -391,15 +391,15 @@ public final class TbldWebServer {
      */
     static void startHostedMatch(final HostedMatch match, final List<BrowserSeat> seats, final List<RegisteredPlayer> players,
             final int gamesPerMatch) {
-        startHostedMatch(match, seats, players, gamesPerMatch, -1);
+        startHostedMatch(match, seats, players, gamesPerMatch, -1, false);
     }
 
     /**
      * As above; {@code previousLoser}, the index of the player who lost the game before (a later game of a match rebuilt
-     * after a restart), chooses who goes first, or -1.
+     * after a restart), chooses who goes first, or -1; {@code sideboardDue} says the game follows sideboarding.
      */
     static void startHostedMatch(final HostedMatch match, final List<BrowserSeat> seats, final List<RegisteredPlayer> players,
-            final int gamesPerMatch, final int previousLoser) {
+            final int gamesPerMatch, final int previousLoser, final boolean sideboardDue) {
         // The web client outlines playable cards using the selection's actionable list
         FModel.getPreferences().setPref(FPref.UI_SHOW_ACTIONABLE_HIGHLIGHTS, true);
         // Cards are picked on the board only from the battlefield and the player's own hand. Cards in
@@ -431,6 +431,10 @@ public final class TbldWebServer {
         // TBLD: copies (clones, token copies) don't interact with the legend rule
         rules.setTbldCopiesIgnoreLegendRule(true);
         rules.setTbldPreviousLoser(previousLoser);
+        // TumbleBot sideboards between games (Brett, 2026-12-31); it alone may read the opponent's decklist, and only for that
+        rules.setAISideboardingEnabled(true);
+        rules.setTbldSideboardDue(sideboardDue);
+        rules.setTbldQuietSideboarding(true);
         // A match between two AIs has nobody to watch it: Forge would open a desktop window for it
         match.setLocalSpectator(false);
         match.startMatch(rules, null, all, guis, null);

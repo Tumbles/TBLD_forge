@@ -500,10 +500,6 @@ public final class BrowserSeat implements IRemote {
                         noteShown(cv);
                     }
                 }
-                if (shownToAll) {
-                    // A look that only this player gets stays out of the shared log (Brett, 2026-12-12)
-                    logPublicReveal(g);
-                }
                 sendState();
                 if (isHandReveal(g)) {
                     // The owner of the revealed cards sees at once that they are known
@@ -1090,29 +1086,6 @@ public final class BrowserSeat implements IRemote {
             }
         }
         return true;
-    }
-
-    /** Puts a public reveal in the game log (once, even though both players are told). */
-    private void logPublicReveal(final GuiGameEvent g) {
-        final GameView view = gui.getGameView();
-        final forge.game.Game game = view == null ? null : view.getGame();
-        if (game == null) {
-            return;
-        }
-        final Object[] a = g.getObjects();
-        final StringBuilder names = new StringBuilder();
-        for (final Object o : asList(a[3])) {
-            if (names.length() > 0) {
-                names.append(", ");
-            }
-            names.append(o instanceof CardView cv ? cv.getName() : String.valueOf(o));
-        }
-        final String title = a[0] instanceof String t ? t.trim() : "";
-        final String message = (title.isEmpty() ? "Revealed" : title) + ": " + names;
-        final List<forge.game.GameLogEntry> logged = game.getGameLog().getLogEntries(null);
-        if (logged.isEmpty() || !message.equals(logged.get(0).message())) {
-            game.fireEvent(new forge.game.event.GameEventAddLog(forge.game.GameLogEntryType.STACK_RESOLVE, message));
-        }
     }
 
     /**
@@ -2561,10 +2534,8 @@ public final class BrowserSeat implements IRemote {
 
     /** The cards part-way onto the battlefield (an "as this enters" choice is pending), which both players see in play meanwhile. */
     private List<Card> enteringCards() {
-        if (getController() instanceof PlayerControllerHuman pch && pch.getGame() != null) {
-            return pch.getGame().getReplacementHandler().getCardsEntering();
-        }
-        return List.of();
+        final forge.game.Game game = shownGame();
+        return game == null ? List.of() : game.getReplacementHandler().getCardsEntering();
     }
 
     private boolean isEntering(final int id) {
@@ -2577,14 +2548,12 @@ public final class BrowserSeat implements IRemote {
     }
 
     /**
-     * The game whose cards are drawn: this seat's controller's, or, for a spectator with no person's seat to read through
-     * (TumbleBot against itself), the game of the view it reads. Only for reading what everyone sees.
+     * The game that is drawn, from the view this seat reads: the same for a person's seat and for a spectator, whoever
+     * plays. Only for reading what the viewer may see.
      */
     private forge.game.Game shownGame() {
-        if (getController() instanceof PlayerControllerHuman pch) {
-            return pch.getGame();
-        }
-        final GameView view = watched != null && watched.get() == null ? gui.getGameView() : null;
+        final ProtocolGuiGame vg = viewGui();
+        final GameView view = vg == null ? null : vg.getGameView();
         return view == null ? null : view.getGame();
     }
 
@@ -2935,8 +2904,9 @@ public final class BrowserSeat implements IRemote {
         }
         String key = null;
         if (forge.util.ThreadUtil.isGameThread()) {
-            if (getController() instanceof PlayerControllerHuman pch && pch.getGame() != null) {
-                final Card card = pch.getGame().findById(cv.getId());
+            final forge.game.Game game = shownGame();
+            if (game != null) {
+                final Card card = game.findById(cv.getId());
                 if (card != null) {
                     final String name = card.getName();
                     final List<String> parts = new ArrayList<>();
@@ -3292,10 +3262,11 @@ public final class BrowserSeat implements IRemote {
             }
         }
         final JsonObject facts = new JsonObject();
-        if (!(getController() instanceof PlayerControllerHuman pch) || pch.getGame() == null) {
+        final forge.game.Game game = shownGame();
+        if (game == null) {
             return facts;
         }
-        final Card card = pch.getGame().findById(cv.getId());
+        final Card card = game.findById(cv.getId());
         if (zone == ZoneType.Exile) {
             final JsonArray marks = ExileMarks.of(card);
             if (!marks.isEmpty()) {
@@ -3541,8 +3512,9 @@ public final class BrowserSeat implements IRemote {
     private void findPermanentEffects() {
         final Map<Integer, JsonArray> marks = new HashMap<>();
         final Set<Integer> hidden = new HashSet<>();
-        if (getController() instanceof PlayerControllerHuman pch && pch.getGame() != null) {
-            for (final forge.game.player.Player owner : pch.getGame().getPlayers()) {
+        final forge.game.Game game = shownGame();
+        if (game != null) {
+            for (final forge.game.player.Player owner : game.getPlayers()) {
                 for (final Card effect : owner.getZone(ZoneType.Command).getCards()) {
                     final CardView ev = effect.getView();
                     if (!ev.isImmutable() || ev.isEmblem()) {
@@ -3700,8 +3672,9 @@ public final class BrowserSeat implements IRemote {
         final Set<CardView> inOtherHands = Collections.newSetFromMap(new IdentityHashMap<>());
 
         j.addProperty("turn", gv.getTurn());
-        if (vg.getDayTime() != null && !vg.getDayTime().isBlank()) {
-            j.addProperty("daytime", vg.getDayTime());
+        final forge.game.Game shown = shownGame();
+        if (shown != null && !shown.isNeitherDayNorNight()) {
+            j.addProperty("daytime", shown.isDay() ? "Day" : "Night");
         }
         j.addProperty("phase", gv.getPhase() == null ? "" : gv.getPhase().nameForUi);
         j.addProperty("phaseId", gv.getPhase() == null ? "" : gv.getPhase().name());

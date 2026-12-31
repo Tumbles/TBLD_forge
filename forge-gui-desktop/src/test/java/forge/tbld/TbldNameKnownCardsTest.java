@@ -51,6 +51,29 @@ public class TbldNameKnownCardsTest extends TbldCardTest {
     }
 
     @Test
+    public void runedHaloAndTibaltsCommandNameOnlyShownCards() {
+        newGame();
+        hand("Overclock", opp);
+        creature("Alpha Myr", me);
+        final PlayerControllerAi ai = new PlayerControllerAi(game, me, me.getLobbyPlayer());
+        for (final String name : new String[] {"Runed Halo", "Tibalts Command"}) {
+            final Card card = hand(name, me);
+            SpellAbility naming = null;
+            if ("Runed Halo".equals(name)) {
+                naming = card.getReplacementEffects().get(0).getOverridingAbility();
+            } else {
+                naming = forge.game.ability.AbilityFactory.getAbility(card.getSVar("DBName"), card);
+            }
+            naming.setActivatingPlayer(me);
+            final String named = ai.chooseCardName(naming, f -> true, naming.getParamOrDefault("ValidCards", ""), "");
+            for (final ZoneType hidden : new ZoneType[] {ZoneType.Hand, ZoneType.Library}) {
+                AssertJUnit.assertFalse(name + " named " + named + ", a hidden card",
+                        opp.getCardsIn(hidden).anyMatch(c -> c.getName().equals(named)));
+            }
+        }
+    }
+
+    @Test
     public void theseCardsAreMarkedAsNotUsedWell() {
         newGame();
         for (final String name : MARKED) {

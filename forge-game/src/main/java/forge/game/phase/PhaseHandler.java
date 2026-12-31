@@ -1365,10 +1365,11 @@ public class PhaseHandler implements IHasForgeLog {
                     game.copyLastState();
                 }
                 loopCount++;
-            } while (loopCount < 999 || !pPlayerPriority.getController().isAI());
+            } while (loopCount < 999);
 
-            if (loopCount >= 999 && pPlayerPriority.getController().isAI()) {
-                aiLog.warn("AI looped too much with: " + chosenSa);
+            // the same for every player: after this many actions in a row, priority passes
+            if (loopCount >= 999) {
+                aiLog.warn("Too many actions without passing, last: " + chosenSa);
             }
 
             if (DEBUG_PHASES) {

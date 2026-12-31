@@ -2271,6 +2271,10 @@ public class GameAction {
 
         final ZoneType zone = cards.getFirst().getZone().getZoneType();
         final Player owner = cards.getFirst().getOwner();
+        // cards anyone can see anyway: the line is for everyone
+        if (cards.stream().allMatch(c -> !c.isFaceDown() && c.getZone() != null && !c.getZone().getZoneType().isHidden())) {
+            logReveal(cards, zone, owner, messagePrefix, addSuffix);
+        }
         for (final Player p : to) {
             if (zone == ZoneType.Library) {
                 forge.game.tbld.TbldLucid.lookedAtLibrary(p, owner);
@@ -2303,6 +2307,9 @@ public class GameAction {
         if (!cards.isEmpty()) {
             forge.game.tbld.TbldLucid.revealed(cardOwner);
         }
+        if (!cards.isEmpty()) {
+            logReveal(cards, zt, cardOwner, messagePrefix, msgAddSuffix);
+        }
         forge.game.tbld.TbldLucid.PUBLIC_REVEAL.set(true);
         try {
             for (Player p : game.getPlayers()) {
@@ -2314,6 +2321,24 @@ public class GameAction {
         } finally {
             forge.game.tbld.TbldLucid.PUBLIC_REVEAL.set(false);
         }
+    }
+
+    /** A reveal to everyone is a line in the game log, whoever plays. A look that one player gets is not. */
+    private void logReveal(final CardCollectionView cards, final ZoneType zt, final Player owner, final String prefix, final boolean addSuffix) {
+        final Localizer localizer = Localizer.getInstance();
+        final String zone = zt.getTranslatedName().toLowerCase();
+        String title = prefix;
+        if (title == null || title.isBlank()) {
+            title = localizer.getMessage("lblLookCardInPlayerZone", "{player's}", zone);
+        } else if (addSuffix) {
+            title += " " + localizer.getMessage("lblPlayerZone", "{player's}", zone);
+        }
+        final StringBuilder names = new StringBuilder();
+        for (final Card c : cards) {
+            names.append(names.length() > 0 ? ", " : "").append(c.getView().getName());
+        }
+        game.fireEvent(new GameEventAddLog(GameLogEntryType.STACK_RESOLVE,
+                forge.util.MessageUtil.formatMessage(title, (Player) null, owner).trim() + ": " + names));
     }
 
     public void revealUnplayableByAI(String title, Map<Player, Map<DeckSection, List<? extends PaperCard>>> unplayableCards) {
@@ -2344,9 +2369,27 @@ public class GameAction {
             value = TextUtil.fastReplace(value, "CARDNAME", name);
             value = TextUtil.fastReplace(value, "NICKNAME", Lang.getInstance().getNickName(name));
         }
+        if (game.getPlayers().stream().anyMatch(p -> p != playerExcept)) {
+            logNotice(saSource, relatedTarget, value);
+        }
         for (Player p : game.getPlayers()) {
             if (playerExcept == p) continue;
             p.getController().notifyOfValue(saSource, relatedTarget, value);
+        }
+    }
+
+    /** A notice for one player: in the game log whoever that player is. */
+    public void notifyPlayer(final Player to, final SpellAbility saSource, final GameObject relatedTarget, final String value) {
+        logNotice(saSource, relatedTarget, value);
+        to.getController().notifyOfValue(saSource, relatedTarget, value);
+    }
+
+    /** A choice somebody made ("Goblin Token picked {W}") goes in the game log, whoever plays; an identical line once. */
+    public void logNotice(final SpellAbility saSource, final GameObject relatedTarget, final String value) {
+        final String message = forge.util.MessageUtil.formatNotificationMessage(saSource, (Player) null, relatedTarget, value);
+        final List<forge.game.GameLogEntry> logged = game.getGameLog().getLogEntries(null);
+        if (logged.isEmpty() || !message.equals(logged.get(0).message())) {
+            game.fireEvent(new GameEventAddLog(GameLogEntryType.LAND, message));
         }
     }
 
@@ -2561,16 +2604,12 @@ public class GameAction {
                 c.setChosenNumber(chosen);
             }
             for (Card c : spires) {
-                // TODO: only do this for the AI, for the player part, get the encoded color from the deck file and pass
-                //  it to either player or the papercard object so it feels like rule based for the player side..
                 if (!c.hasMarkedColor()) {
-                    if (takesAction.isAI()) {
-                        String prompt = c.getTranslatedName() + ": " +
-                                Localizer.getInstance().getMessage("lblChooseNColors", Lang.getNumeral(2));
-                        SpellAbility sa = new SpellAbility.EmptySa(ApiType.ChooseColor, c, takesAction);
-                        sa.putParam("AILogic", "MostProminentInComputerDeck");
-                        c.setMarkedColors(takesAction.getController().chooseColors(prompt, sa, 2, 2, ColorSet.WUBRG));
-                    }
+                    String prompt = c.getTranslatedName() + ": " +
+                            Localizer.getInstance().getMessage("lblChooseNColors", Lang.getNumeral(2));
+                    SpellAbility sa = new SpellAbility.EmptySa(ApiType.ChooseColor, c, takesAction);
+                    sa.putParam("AILogic", "MostProminentInComputerDeck");
+                    c.setMarkedColors(takesAction.getController().chooseColors(prompt, sa, 2, 2, ColorSet.WUBRG));
                 }
             }
             takesAction = game.getNextPlayerAfter(takesAction);

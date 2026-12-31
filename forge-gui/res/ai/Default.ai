@@ -80,9 +80,6 @@ AI_IN_DANGER_THRESHOLD=4
 # for each evaluation, introducing some unpredictability.
 AI_IN_DANGER_MAX_THRESHOLD=4
 
-# Only works when AI cheating is enabled in preferences, otherwise does nothing
-CHEAT_WITH_MANA_ON_SHUFFLE=true
-
 # The chance for the AI to attempt to hold land drops until Main 2 when it's safe and when it has nothing to potentially
 # do with the extra mana
 HOLD_LAND_DROP_FOR_MAIN2_IF_UNUSED=100

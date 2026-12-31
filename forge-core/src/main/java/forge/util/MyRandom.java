@@ -68,6 +68,17 @@ public class MyRandom {
         }
     };
 
+    /** Runs {@code task} with a random source of its own: this thread's stream is left exactly where it was. */
+    public static <T> T onSeparateStream(final java.util.function.Supplier<T> task) {
+        final CountingRandom own = random.get();
+        random.set(new CountingRandom(new SecureRandom()));
+        try {
+            return task.get();
+        } finally {
+            random.set(own);
+        }
+    }
+
     /** Number of random draws made so far on the current thread's stream. Used by undo to detect that randomness was consumed. */
     public static long callCount() { return random.get().callCount(); }
 

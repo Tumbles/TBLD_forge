@@ -253,7 +253,7 @@ public class Match {
         final List<RegisteredPlayer> playersConditions = game.getMatch().getPlayers();
 
         boolean isFirstGame = gameOutcomes.isEmpty();
-        boolean canSideBoard = !isFirstGame && rules.getGameType().isSideboardingAllowed();
+        boolean canSideBoard = (!isFirstGame || rules.isTbldSideboardDue()) && rules.getGameType().isSideboardingAllowed();
         // Only allow this if feature flag is on AND for certain match types
         boolean sideboardForAIs = rules.getSideboardForAI() &&
             rules.getGameType().getDeckFormat().equals(DeckFormat.Constructed);
@@ -307,8 +307,13 @@ public class Match {
                     toChange.get(DeckSection.Sideboard).clear();
                     toChange.get(DeckSection.Sideboard).addAll(sideboard);
                 }
-                List<PaperCard> newMain = person.sideboard(toChange, rules.getGameType(), player.getName());
-                if (byItself && toChange.has(DeckSection.Sideboard)) {
+                // sideboarding is not part of the game (a game rebuilt from its record skips it), so what it draws and the
+                // cards it makes to look at must leave the game's random stream and card ids where they were
+                final PlayerController chooser = person;
+                final Deck deck = toChange;
+                List<PaperCard> newMain = game.keepingCardIds(() -> forge.util.MyRandom.onSeparateStream(
+                        () -> chooser.sideboard(deck, rules.getGameType(), player.getName())));
+                if (byItself && !rules.isTbldQuietSideboarding() && toChange.has(DeckSection.Sideboard)) {
                     // show what the AI did with its sideboard, so that nobody has to guess what changed between games
                     for (final String line : person.getSideboardingReport()) {
                         game.fireEvent(new GameEventAddLog(GameLogEntryType.SIDEBOARD, player.getName() + " " + line));

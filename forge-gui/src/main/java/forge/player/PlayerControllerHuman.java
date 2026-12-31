@@ -2578,15 +2578,10 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         getGame().getUndoManager().barrier("Information revealed");
         yieldController.maybeInterruptOnReveal();
         final String message = MessageUtil.formatNotificationMessage(sa, player, realtedTarget, value);
-        if (sa != null && sa.isManaAbility()) {
-            getGame().fireEvent(new GameEventAddLog(GameLogEntryType.LAND, message));
-        } else if (getGui() instanceof ProtocolGuiGame) {
-            // The browser client: a choice somebody made ("Unbridled Growth picked {W}") goes in the game log, not a popup
-            // (Brett, 2026-12-11). When every player is told, the identical line is logged once.
-            final List<GameLogEntry> logged = getGame().getGameLog().getLogEntries(null);
-            if (logged.isEmpty() || !message.equals(logged.get(0).message())) {
-                getGame().fireEvent(new GameEventAddLog(GameLogEntryType.LAND, message));
-            }
+        if (sa != null && sa.isManaAbility() || getGui() instanceof ProtocolGuiGame) {
+            // The browser client: a choice somebody made goes in the game log, not a popup (Brett, 2026-12-11). The same
+            // line whoever is told, so it is logged once (GameAction.notifyOfValue has usually logged it already).
+            getGame().getAction().logNotice(sa, realtedTarget, value);
         } else if (sa != null && sa.getHostCard() != null && getGui().isLibgdxPort()) {
             CardView cardView;
             IPaperCard iPaperCard = sa.getHostCard().getPaperCard();

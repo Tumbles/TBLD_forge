@@ -601,7 +601,7 @@ public final class TbldOnlineMatch {
         boolean any = false;
         for (int i = 0; i < players.size(); i++) {
             final Deck d = registered.get(i).getDeck();
-            // The AI keeps its deck between games
+            // The AI sideboards in the engine as the next game starts
             sideboardDone[i] = players.get(i).ai() || !d.has(DeckSection.Sideboard) || d.get(DeckSection.Sideboard).isEmpty();
             chosenMain[i] = null;
             any |= !sideboardDone[i];
@@ -1019,6 +1019,17 @@ public final class TbldOnlineMatch {
             s.setBotLimited(competitive);
             s.setReplay(rec);
         }
+        final java.util.concurrent.atomic.AtomicBoolean saved = new java.util.concurrent.atomic.AtomicBoolean();
+        rec.addPriorityHook(() -> {
+            // The decks are saved as they are once play starts: TumbleBot sideboards as the game starts
+            if (!saved.getAndSet(true)) {
+                saveSoon();
+            }
+            // With no person's seat to report the game, spectators hear of it from here, on the game thread like a seat does
+            if (watchedSeat() == null) {
+                seatSentState();
+            }
+        });
         final boolean observed = endless();
         m.setGameThreadSetup(g -> {
             MyRandom.setRandom(new Random(seed));
@@ -1035,7 +1046,9 @@ public final class TbldOnlineMatch {
                         broadcast(reset);
                     }
                     MyRandom.setRandom(new Random(seed));
-                    TbldWebServer.startHostedMatch(m, seats, registered, bestOf, number > 1 && !observed ? loser : -1);
+                    // A game rebuilt from its record has its sideboarding in the saved decks already
+                    TbldWebServer.startHostedMatch(m, seats, registered, bestOf, number > 1 && !observed ? loser : -1,
+                            number > 1 && !rebuilding);
                 } else {
                     broadcast(reset);
                     m.continueMatch();

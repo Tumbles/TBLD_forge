@@ -1205,7 +1205,7 @@ public class ChangeZoneEffect extends SpellAbilityEffect {
                         chosenCards.add(c);
                     }
                 }
-            } else if (changeNum > 1 && allowMultiSelect(decider, sa)) {
+            } else if (changeNum > 1 && allowMultiSelect(sa)) {
                 // only multi-select if player can select more than one
                 List<Card> selectedCards;
                 if (!sa.hasParam("SelectPrompt")) {
@@ -1656,9 +1656,8 @@ public class ChangeZoneEffect extends SpellAbilityEffect {
                 libraryPos, sa.hasParam("Shuffle") && !"False".equals(sa.getParam("Shuffle")));
     }
 
-    private static boolean allowMultiSelect(Player decider, SpellAbility sa) {
-        return !decider.getController().isAI()
-                && !sa.hasParam("ShareLandType")
+    private static boolean allowMultiSelect(SpellAbility sa) {
+        return !sa.hasParam("ShareLandType")
                 && !sa.hasParam("DifferentPower")
                 && !sa.hasParam("DifferentCMC")
                 && !sa.hasParam("AtRandom")

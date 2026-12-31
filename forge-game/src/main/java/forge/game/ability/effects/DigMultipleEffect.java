@@ -76,7 +76,7 @@ public class DigMultipleEffect extends SpellAbilityEffect {
             }
 
             if (validMap.isEmpty()) {
-                chooser.getController().notifyOfValue(sa, null, Localizer.getInstance().getMessage("lblNoValidCards"));
+                game.getAction().notifyPlayer(chooser, sa, null, Localizer.getInstance().getMessage("lblNoValidCards"));
             } else {
                 CardCollection chosen;
                 //ensure choosing something when possible and not optional
@@ -90,7 +90,7 @@ public class DigMultipleEffect extends SpellAbilityEffect {
                         break;
                     }
                     if (chooseOptional) break;
-                    chooser.getController().notifyOfValue(sa, null,
+                    game.getAction().notifyPlayer(chooser, sa, null,
                             Localizer.getInstance().getMessage("lblMustChoose"));
                 }
 

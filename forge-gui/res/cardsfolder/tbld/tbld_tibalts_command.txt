@@ -2,7 +2,7 @@ Name:Tibalts Command
 ManaCost:1 R R R
 Types:Sorcery
 A:SP$ Charm | Choices$ DBName,DBControl,DBDevils,DBWheel | CharmNum$ 2
-SVar:DBName:DB$ NameCard | Defined$ You | ValidCards$ Artifact | SubAbility$ DBDestroy | SpellDescription$ Name an artifact card, then destroy all artifacts with that name.
+SVar:DBName:DB$ NameCard | AIKnownOnly$ True | Defined$ You | ValidCards$ Artifact | SubAbility$ DBDestroy | SpellDescription$ Name an artifact card, then destroy all artifacts with that name.
 SVar:DBDestroy:DB$ DestroyAll | ValidCards$ Artifact.NamedCard
 SVar:DBControl:DB$ GainControl | ValidTgts$ Creature | TgtPrompt$ Select target creature | LoseControl$ EOT | AddKWs$ Haste | SubAbility$ DBUntap | SpellDescription$ This turn, gain control of target creature and it gains haste. Untap and goad that creature.
 SVar:DBUntap:DB$ Untap | Defined$ Targeted | SubAbility$ DBGoad

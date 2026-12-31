@@ -1,7 +1,5 @@
 package forge.game.ability.effects;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 import forge.game.ability.AbilityUtils;
@@ -59,43 +57,10 @@ public class CamouflageEffect extends SpellAbilityEffect {
         Player defender = AbilityUtils.getDefinedPlayers(hostCard, sa.getParam("Defender"), sa).get(0);
         Combat combat = hostCard.getGame().getCombat();
         List<Card> attackers = combat.getAttackers();
-        List<CardCollection> blockerPiles = new ArrayList<>();
-
-        if (declarer.isAI()) {
-            // For AI player, just let it declare blockers normally, then randomize it later.
-            declarer.getController().declareBlockers(defender, combat);
-            // Remove all blockers first
-            for (final Card attacker : attackers) {
-                CardCollection blockers = combat.getBlockers(attacker);
-                blockerPiles.add(blockers);
-                for (final Card blocker : blockers) {
-                    combat.removeFromCombat(blocker);
-                }
-            }
-        } else { // Human player
-            CardCollection pool = new CardCollection(defender.getCreaturesInPlay());
-            // remove all blockers that can't block
-            pool.removeIf(blocker -> !CombatUtil.canBlock(blocker));
-            List<Integer> blockedSoFar = new ArrayList<>(Collections.nCopies(pool.size(), 0));
-
-            for (int i = 0; i < attackers.size(); i++) {
-                int size = pool.size();
-                CardCollection blockers = new CardCollection(declarer.getController().chooseCardsForEffect(
-                    pool, sa, Localizer.getInstance().getMessage("lblChooseBlockersForPile", String.valueOf(i + 1)), 0, size, false, null));
-                blockerPiles.add(blockers);
-                // Remove chosen creatures, unless it can block additional attackers
-                for (final Card blocker : blockers) {
-                    int index = pool.indexOf(blocker);
-                    int blockedCount = blockedSoFar.get(index) + 1;
-                    if (!blocker.canBlockAny() && blocker.canBlockAdditional() < blockedCount) {
-                        pool.remove(index);
-                        blockedSoFar.remove(index);
-                    } else {
-                        blockedSoFar.set(index, blockedCount);
-                    }
-                }
-            }
-        }
+        // remove all blockers that can't block
+        CardCollection pool = new CardCollection(defender.getCreaturesInPlay());
+        pool.removeIf(blocker -> !CombatUtil.canBlock(blocker));
+        List<CardCollection> blockerPiles = declarer.getController().chooseCamouflagePiles(sa, defender, combat, pool);
 
         randomizeBlockers(sa, combat, declarer, defender, attackers, blockerPiles);
     }

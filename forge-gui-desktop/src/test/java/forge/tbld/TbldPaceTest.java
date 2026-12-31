@@ -75,7 +75,7 @@ public class TbldPaceTest extends TbldCardTest {
         TumbleBotPace.waits = true;
         try {
             final long start = System.nanoTime();
-            AssertJUnit.assertTrue("a pass", me.getController().chooseSpellAbilityToPlay().isEmpty());
+            AssertJUnit.assertNull("a pass", me.getController().chooseSpellAbilityToPlay());
             AssertJUnit.assertTrue("the person's 0.2 seconds, waited " + (System.nanoTime() - start), System.nanoTime() - start >= 195_000_000L);
         } finally {
             TumbleBotPace.waits = false;
