@@ -24,6 +24,10 @@ public final class ScepterAi {
     private ScepterAi() {
     }
 
+    static void forget(final Player ai) {
+        ACTIVE.remove(ai);
+    }
+
     private static boolean isAi(final Player ai) {
         return ai != null && ai.getController() instanceof PlayerControllerAi;
     }

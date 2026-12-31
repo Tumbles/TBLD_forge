@@ -2326,6 +2326,7 @@ public final class BrowserSeat implements IRemote {
                     .createMindSlaveController(p, p));
             botTs = g.getNextTimestamp();
             p.addController(botTs, p, ai[0], false);
+            forge.ai.MyrComboAi.startFresh(p); // (Brett, 2026-12-30) a blank slate each time TumbleBot is switched on
             botOn = true;
             final Object open = openInput();
             if (open instanceof forge.gamemodes.match.input.InputPassPriority ipp) {

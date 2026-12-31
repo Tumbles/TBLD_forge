@@ -172,6 +172,52 @@ public class TbldMyrComboAiTest extends TbldCardTest {
         AssertJUnit.assertFalse(MyrComboAi.galvanizerPairReady(me));
     }
 
+    /** Brett, 2026-12-30: with no energy for the tap, the Dabblers that would tap the Copper Myr gets an energy instead. */
+    @Test
+    public void aDabblersWithoutEnergyGetsOneFirst() {
+        newGame();
+        MyrPilotAi.forceMyrDecklist(me, true);
+        creature("Myr Galvanizer", me);
+        creature("Myr Galvanizer", me);
+        creature("Palladium Myr", me);
+        creature("Myr Dabblers", me);
+        final Card copper = enter("Copper Myr", me);
+        copper.setSickness(true);
+        me.setCounters(forge.game.card.CounterEnumType.ENERGY, 0);
+        for (int i = 0; i < 12; i++) {
+            me.getManaPool().addMana(new forge.game.mana.Mana((byte) forge.card.mana.ManaAtom.WHITE, copper, null, me));
+        }
+        final SpellAbility step = MyrComboAi.galvanizerPairNextStep(me, x -> true);
+        AssertJUnit.assertTrue("the Dabblers gets an energy: " + step, step != null && "Myr Dabblers".equals(step.getHostCard().getName())
+                && step.getApi() == forge.game.ability.ApiType.PutCounter);
+    }
+
+    /** Brett, 2026-12-30: TumbleBot switched on forgets an Action Round it was in the middle of, so a Mana Round starts. */
+    @Test
+    public void switchedOnTumbleBotStartsAfresh() throws Exception {
+        newGame();
+        MyrPilotAi.forceMyrDecklist(me, true);
+        creature("Myr Galvanizer", me);
+        creature("Myr Galvanizer", me);
+        creature("Palladium Myr", me);
+        creature("Silver Myr", me);
+        final Card copper = enter("Copper Myr", me);
+        copper.setSickness(true);
+        copper.tap(true, null, null);
+        for (int i = 0; i < 4; i++) {
+            me.getManaPool().addMana(new forge.game.mana.Mana((byte) forge.card.mana.ManaAtom.GREEN, copper, null, me));
+        }
+        final java.lang.reflect.Field f = MyrComboAi.class.getDeclaredField("GALVANIZER_ACTION_ROUND");
+        f.setAccessible(true);
+        final Object keyed = f.get(null);
+        final java.lang.reflect.Method put = keyed.getClass().getDeclaredMethod("put", forge.game.player.Player.class, Object.class);
+        put.setAccessible(true);
+        put.invoke(keyed, me, new int[] {game.getPhaseHandler().getTurn(), 4, 0, 0});
+        MyrComboAi.startFresh(me);
+        final SpellAbility step = MyrComboAi.galvanizerPairNextStep(me, x -> true);
+        AssertJUnit.assertTrue("a Myr taps for mana first: " + step, step != null && step.isManaAbility());
+    }
+
     /** Brett, 2026-12-30: a Myr decklist plays its first main phase as the second, so Back to Roots gets Overclock back before combat. */
     @Test
     public void myrDecklistCastsBackToRootsInTheFirstMainPhase() {

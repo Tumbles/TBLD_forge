@@ -483,6 +483,17 @@ public final class MyrComboAi {
             }
             for (final Card d : ai.getCardsIn(ZoneType.Battlefield)) {
                 if (named(d, "Myr Dabblers") && d.isCreature() && !cantAct(d) && !d.isTapped() && d != myr) {
+                    if (ai.getCounters(forge.game.card.CounterEnumType.ENERGY) <= 0) {
+                        // (Brett, 2026-12-30) no energy to pay for the tap: this Dabblers gets an energy instead
+                        final SpellAbility energy = ability(d, ApiType.PutCounter);
+                        if (energy != null) {
+                            energy.setActivatingPlayer(ai);
+                            if (!RunawayLoop.exceeded(energy, SAFETY_LIMIT) && approve.test(energy)) {
+                                return energy;
+                            }
+                        }
+                        continue;
+                    }
                     final SpellAbility sa = ability(d, ApiType.TapOrUntap);
                     if (sa == null) {
                         continue;
@@ -1119,6 +1130,21 @@ public final class MyrComboAi {
     }
 
     private static final PlayerKeyed<int[]> GALVANIZER_START_TURN = new PlayerKeyed<>();
+
+    /**
+     * (Brett, 2026-12-30) TumbleBot switched on starts from a blank slate: it forgets every task it was in the middle of this
+     * turn (the Mana and Action Rounds, the untaps before combat, the start-of-main taps, the Scepter activation and the counts
+     * of the safety limit).
+     */
+    public static void startFresh(final Player ai) {
+        GALVANIZER_PRE_COMBAT_TURN.remove(ai);
+        GALVANIZER_PRE_COMBAT_USED.remove(ai);
+        GALVANIZER_ACTION_ROUND.remove(ai);
+        GALVANIZER_PAIR_MANA_ROUND.remove(ai);
+        GALVANIZER_START_TURN.remove(ai);
+        ScepterAi.forget(ai);
+        RunawayLoop.forget(ai);
+    }
 
     /**
      * (Brett, 2026-12-18) At the start of the precombat main phase, with a Galvanizer and a mana Myr both untapped and

@@ -32,6 +32,16 @@ public final class RunawayLoop {
                 + sa.getDescription();
     }
 
+    /** Forgets this player's counts (TumbleBot switched on starts afresh, Brett 2026-12-30). */
+    static void forget(final Player ai) {
+        synchronized (COUNTS) {
+            final Map<String, Integer> turn = COUNTS.get(ai.getGame());
+            if (turn != null) {
+                turn.keySet().removeIf(k -> k.split("\\|", 3)[1].equals(String.valueOf(ai.getId())));
+            }
+        }
+    }
+
     /** Notes that the AI is activating the ability. */
     public static void note(final Player ai, final SpellAbility sa) {
         if (ai == null || sa == null || sa.getHostCard() == null || !sa.isActivatedAbility()) {
