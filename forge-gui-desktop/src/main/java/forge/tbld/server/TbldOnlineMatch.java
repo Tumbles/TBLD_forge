@@ -145,6 +145,10 @@ public final class TbldOnlineMatch {
     /** The last game state sent to spectators, sent at once to one who joins. */
     private volatile String lastSpectatorState;
     private final List<RegisteredPlayer> registered = new ArrayList<>();
+    /** An endless match of best-of-three matches: the decks as the match began, which each new match starts with. */
+    private final List<Deck> originalDecks = new ArrayList<>();
+    /** An endless match of best-of-three matches: the games played in the match in progress (0 when a match has just been decided). */
+    private int seriesGames;
     /** Posts this match's events to the site, one at a time, in order. */
     private final ExecutorService events;
     /** The site answered 404: it doesn't know this match, so nothing more is sent. */
@@ -275,6 +279,7 @@ public final class TbldOnlineMatch {
             seat.setAfterState(this::seatSentState);
             seats.add(seat);
             final Seat p = players.get(i);
+            originalDecks.add(new Deck(p.deck()));
             registered.add(new RegisteredPlayer(p.deck()).setPlayer(p.ai()
                     ? GamePlayerUtil.createAiPlayer(p.name(), 0) : new LobbyPlayerHuman(p.name())));
         }
@@ -1048,7 +1053,7 @@ public final class TbldOnlineMatch {
                     MyRandom.setRandom(new Random(seed));
                     // A game rebuilt from its record has its sideboarding in the saved decks already
                     TbldWebServer.startHostedMatch(m, seats, registered, bestOf, number > 1 && !observed ? loser : -1,
-                            number > 1 && !rebuilding);
+                            number > 1 && !rebuilding && (!endless() || (bestOf > 1 && seriesGames > 0)));
                 } else {
                     broadcast(reset);
                     m.continueMatch();
@@ -1122,6 +1127,11 @@ public final class TbldOnlineMatch {
         if (winner != null) {
             wins[winner - 1]++;
         }
+        boolean seriesOver = false;
+        if (endless() && bestOf > 1) {
+            seriesGames++;
+            seriesOver = (winner != null && wins[winner - 1] * 2 > bestOf) || (seriesGames >= bestOf && wins[0] != wins[1]);
+        }
         // Forge: the loser chooses who goes first in the next game (after a draw, the first player)
         previousLoser = winner == null ? 0 : other(winner - 1);
         final JsonObject e = event("game_ended");
@@ -1131,6 +1141,21 @@ public final class TbldOnlineMatch {
         e.add("log", log);
         addGameFacts(e);
         post(e);
+        if (seriesOver) {
+            // A match of the repeating TumbleBot match is decided: the next starts with the decks as they were, and no sideboarding
+            seriesGames = 0;
+            Arrays.fill(wins, 0);
+            for (int i = 0; i < players.size(); i++) {
+                final Deck d = registered.get(i).getDeck();
+                d.getMain().clear();
+                d.getMain().addAll(originalDecks.get(i).getMain());
+                final CardPool side = d.getOrCreate(DeckSection.Sideboard);
+                side.clear();
+                if (originalDecks.get(i).has(DeckSection.Sideboard)) {
+                    side.addAll(originalDecks.get(i).get(DeckSection.Sideboard));
+                }
+            }
+        }
         // No drawn matches: once "best of" games are played, games go on until a player leads
         // An endless match (an admin's TumbleBot against itself) goes on until the admin stops it
         final boolean done = matchLoser >= 0 || (!endless() && ((winner != null && wins[winner - 1] * 2 > bestOf)
@@ -1649,6 +1674,7 @@ public final class TbldOnlineMatch {
         o.addProperty("gameRunning", gameRunning);
         o.addProperty("over", over);
         o.addProperty("previousLoser", previousLoser);
+        o.addProperty("seriesGames", seriesGames);
         o.addProperty("matchLoser", matchLoser);
         o.addProperty("matchLoseReason", matchLoseReason);
         final JsonArray w = new JsonArray();
@@ -1754,6 +1780,7 @@ public final class TbldOnlineMatch {
             m.gameRunning = o.get("gameRunning").getAsBoolean();
             m.over = o.get("over").getAsBoolean();
             m.previousLoser = o.get("previousLoser").getAsInt();
+            m.seriesGames = o.has("seriesGames") ? o.get("seriesGames").getAsInt() : 0;
             m.matchLoser = o.get("matchLoser").getAsInt();
             m.matchLoseReason = str(o, "matchLoseReason");
             for (int i = 0; i < m.players.size(); i++) {

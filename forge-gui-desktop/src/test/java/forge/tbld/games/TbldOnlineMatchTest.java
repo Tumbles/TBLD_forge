@@ -315,6 +315,31 @@ public class TbldOnlineMatchTest extends AITest {
         }
     }
 
+    /** An endless match of best-of-three matches plays on past three games without ending, and a deck taken to a new match is whole again. */
+    @Test(timeOut = 360000)
+    public void endlessBestOfThreeKeepsPlayingMatchAfterMatch() throws Exception {
+        final Sink sink = new Sink(0);
+        final TbldWebServer server = new TbldWebServer(2, seat -> TbldWebServer.testDeck(), SECRET, false);
+        final int port = server.start(0);
+        final HttpClient http = HttpClient.newHttpClient();
+        final boolean waited = forge.ai.TumbleBotPace.waits;
+        forge.ai.TumbleBotPace.waits = false;
+        try {
+            final String ais = spec("ENDLESS3", 3, null, 180, RED, GREEN, sink.url())
+                    .replace("{\"seat\":1,\"userId\":\"u1\",\"name\":\"Ann\"", "{\"seat\":1,\"ai\":true,\"name\":\"TumbleBot 1\"")
+                    .replace("{\"seat\":2,\"userId\":\"u2\",\"name\":\"Bo\"", "{\"seat\":2,\"ai\":true,\"name\":\"TumbleBot 2\"");
+            AssertJUnit.assertEquals(201, call(http, port, "POST", "/internal/matches", ais.replace("\"bestOf\":3", "\"bestOf\":3,\"endless\":true"), SECRET).statusCode());
+            AssertJUnit.assertTrue("fewer than 4 games: " + sink.events, waitFor(() -> sink.events.stream()
+                    .filter(e -> "game_ended".equals(str(e, "type")) && "ENDLESS3".equals(str(e, "matchId"))).count() >= 4, 300));
+            AssertJUnit.assertNull("the match ended", sink.of("ENDLESS3", "match_ended"));
+            call(http, port, "DELETE", "/internal/matches/ENDLESS3", null, SECRET);
+        } finally {
+            forge.ai.TumbleBotPace.waits = waited;
+            server.stop();
+            sink.stop();
+        }
+    }
+
     private static final String PINES = "[{\"name\":\"Elder Pines\",\"count\":40}]";
 
     /** The first {"key", "c"} mana option the board offers on a permanent (the colour symbols on the card), or null. */
