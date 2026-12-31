@@ -20,8 +20,8 @@ const SSH = ["-i", KEY, "-o", "IdentitiesOnly=yes", "-o", "BatchMode=yes", "-o",
 const REMOTE = "/opt/tumbledmtg/deploy";
 export const LIVE_URL = "https://tumbledmtg.com";
 
-const ssh = (cmd) => {
-  const r = spawnSync("ssh", [...SSH, HOST, cmd], { encoding: "utf8", maxBuffer: 64e6, windowsHide: true });
+const ssh = (cmd, input) => {
+  const r = spawnSync("ssh", [...SSH, HOST, cmd], { encoding: "utf8", maxBuffer: 64e6, windowsHide: true, ...(input === undefined ? {} : { input }) });
   if (r.status !== 0) throw new Error(`ssh failed: ${(r.stderr || r.stdout || "").trim().slice(0, 400)}`);
   return (r.stdout ?? "").trim();
 };
@@ -106,11 +106,19 @@ export function fetchLiveCards() {
   return JSON.parse(ssh(`cat ${REMOTE}/data/cards.json`));
 }
 
+/** Off until the game re-reads tokens.txt on its own (restart-policy.json); then only a launch of token art alone (and tags) may skip the restart. */
+export function skipsRestart({ tokenArtOnly, changedRes, policy } = {}) {
+  try { policy ??= JSON.parse(fs.readFileSync(path.join(HERE, "restart-policy.json"), "utf8")); } catch { return false; }
+  if (!policy.skipRestartForTokenArtOnly || !tokenArtOnly || !changedRes) return false;
+  // what the server's checkout really changed under forge-gui/res must be the token list (and the card list, for tags) and nothing else
+  return changedRes.every((f) => f === "forge-gui/res/tbld/pool/tokens.txt" || f === "forge-gui/res/tbld/pool/cards.txt");
+}
+
 /** Brings the live website up to date. Calls log(line) as it goes; throws if it could not.
  *  allow: the names of the cards this publish may change (the launched patch's cards, both names of a renamed card, and
  *  "Forest|TBLD Forest31.jpg" for one basic land picture). Any other change to the website's card list stops the publish
  *  before anything is sent, and the database import refuses it again on its own. */
-export async function publishSite(log = () => {}, { renames = {}, allow = [], restart = true } = {}) {
+export async function publishSite(log = () => {}, { renames = {}, allow = [], restart = true, tokenArtOnly = false } = {}) {
   if (!fs.existsSync(KEY)) throw new Error(`SSH key not found at ${KEY}`);
   const cardsJson = path.join(SITE_REPO, "data", "cards.json");
   const picsDir = path.join(WEB, "pictures");
@@ -170,7 +178,14 @@ export async function publishSite(log = () => {}, { renames = {}, allow = [], re
   if (gone.length) throw new Error(`${gone.length} picture(s) in the card list are not on the server: ${gone.slice(0, 5).join(", ")}`);
 
   log("Updating the game server's card pool...");
-  try { ssh("cd /opt/tbld-forge && git pull --ff-only -q"); } catch (e) { log("The game server's pool was not updated: " + e.message); }
+  // tokens.txt is replaced in one step (temp file + rename) and after every picture, because a running game may read it (pull-pool.sh)
+  let changedRes = null;
+  try {
+    const out = ssh("bash -s -- /opt/tbld-forge forge-gui/res/tbld/pool/tokens.txt", fs.readFileSync(path.join(HERE, "pull-pool.sh"), "utf8").replace(/\r/g, ""));
+    changedRes = out.split(/\r?\n/).filter((l) => l.startsWith("changed-res: ")).map((l) => l.slice(13));
+    if (!/pulled|up to date/.test(out)) throw new Error(out.split(/\r?\n/).pop());
+  } catch (e) { changedRes = null; log("The game server's pool was not updated: " + e.message); }
+  if (restart && skipsRestart({ tokenArtOnly, changedRes })) { log("Token art only: the game server re-reads tokens.txt by itself, so it is not restarted."); restart = false; }
   if (restart) await restartGame(log); // a tags-only publish needs no restart: tags don't affect play
   return missing.length;
 }

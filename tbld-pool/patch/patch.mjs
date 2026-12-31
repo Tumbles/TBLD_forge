@@ -1507,7 +1507,7 @@ async function launch(args, ctx = {}) {
     try {
       exportSiteCards();
       const { publishSite, checkLive } = await import("./publish-site.mjs");
-      await publishSite((l) => console.log("  " + l), { renames, allow, restart: done.some((i) => i.kind !== "tags") }); // tags don't affect play: no game restart for a tags-only launch
+      await publishSite((l) => console.log("  " + l), { renames, allow, restart: done.some((i) => i.kind !== "tags"), tokenArtOnly: done.every((i) => i.kind === "tokenart" || i.kind === "tags") }); // tags don't affect play: no game restart for a tags-only launch
       const bad = await checkLive(done.filter((i) => i.kind === "new").map((i) => i.name), done.filter((i) => i.kind === "remove").map((i) => i.oldName));
       siteLog = bad.length ? "published, but the website doesn't show: " + bad.join("; ") : "published to tumbledmtg.com and checked";
     } catch (e) { siteLog = "NOT PUBLISHED: " + e.message; }
