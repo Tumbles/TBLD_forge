@@ -710,9 +710,6 @@ public final class MyrPilotAi {
         if (myrDecklist(ai) && counterReserveForbids(ai, sa)) {
             return true; // mana saved for the cheapest counterspell in hand (Brett, 2026-12-19)
         }
-        if (isAi(ai) && MyrComboAi.galvanizerTapLockForbids(ai, sa)) {
-            return true; // the untap before combat was the last: no Myr taps until the phase changes
-        }
         if (sa != null && sa.isSpell() && sa.getHostCard() != null && SAIL.equals(nameOf(sa)) && isAi(ai)
                 && !ai.getGame().getStack().isEmpty()) {
             return true; // never with anything on the stack (Brett, 2026-12-16)

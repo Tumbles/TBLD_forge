@@ -619,17 +619,6 @@ public final class MyrComboAi {
         return GALVANIZER_PRE_COMBAT_USED.get(ai);
     }
 
-    /** The taps and untaps before combat have begun in this phase: the combo loop leaves the rest to them. */
-    private static boolean galvanizerPreCombatActive(final Player ai) {
-        galvanizerPreCombatUsed(ai);
-        return GALVANIZER_PRE_COMBAT_TURN.get(ai)[1] == 1;
-    }
-
-    /** A Galvanizer that did its untap before combat can't be activated for the rest of the phase (Brett, 2026-12-17). */
-    public static boolean galvanizerTapLockForbids(final Player ai, final SpellAbility sa) {
-        return sa != null && sa.isActivatedAbility() && !sa.isManaAbility() && sa.getHostCard() != null
-                && named(sa.getHostCard(), GALVANIZER) && galvanizerPreCombatUsed(ai).contains(sa.getHostCard().getId());
-    }
 
     /**
      * The next step of the Galvanizer loop in the AI's first main phase, or null: a Myr tapped for mana, a
@@ -647,7 +636,7 @@ public final class MyrComboAi {
         final Game game = ai.getGame();
         final PhaseHandler ph = game.getPhaseHandler();
         // (Brett, 2026-12-16: not dependent on an empty stack; only the loop's own untap or copy waiting on it holds it back)
-        if (galvanizerPairLoopOnStack(ai) || !ph.isPlayerTurn(ai) || !ph.is(PhaseType.MAIN1) || !galvanizerPairReady(ai) || galvanizerPreCombatActive(ai)) {
+        if (galvanizerPairLoopOnStack(ai) || !ph.isPlayerTurn(ai) || !ph.is(PhaseType.MAIN1) || !galvanizerPairReady(ai)) {
             return null;
         }
         final int floating = ai.getManaPool().totalMana();
@@ -959,8 +948,8 @@ public final class MyrComboAi {
 
     /**
      * Before combat (Brett, 2026-12-17): every Myr that can taps for mana, then a Galvanizer that has not yet done so
-     * untaps them, again and again until every Galvanizer has had its one untap of the phase. Once a Galvanizer has
-     * done it, it can't be activated for the rest of the phase.
+     * untaps them, again and again until every Galvanizer has had its one untap of the phase. (Brett, 2026-12-31) A
+     * Galvanizer that has done it only can't do this last untap again; it can still be used for anything else.
      */
     public static SpellAbility galvanizerLastUntapBeforeCombat(final Player ai, final Predicate<SpellAbility> approve) {
         if (!isAi(ai) || ownDabblerAbilityOnStack(ai)) { // (Brett, 2026-12-30) no mana loop while their Dabblers ability waits
@@ -1052,7 +1041,7 @@ public final class MyrComboAi {
             return null;
         }
         for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
-            if (named(c, GALVANIZER) && c.isCreature() && !cantAct(c) && !c.isTapped() && !galvanizerPreCombatUsed(ai).contains(c.getId())) {
+            if (named(c, GALVANIZER) && c.isCreature() && !cantAct(c) && !c.isTapped()) {
                 final SpellAbility sa = ability(c, ApiType.UntapAll);
                 if (sa != null) {
                     sa.setActivatingPlayer(ai);

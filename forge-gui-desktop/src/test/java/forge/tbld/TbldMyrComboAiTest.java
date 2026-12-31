@@ -172,6 +172,23 @@ public class TbldMyrComboAiTest extends TbldCardTest {
         AssertJUnit.assertFalse(MyrComboAi.galvanizerPairReady(me));
     }
 
+    /** Brett, 2026-12-31: after a Galvanizer's last untap before combat the loop can go on; only that untap isn't done again. */
+    @Test
+    public void aGalvanizerIsNotLockedAfterItsLastUntap() {
+        newGame();
+        MyrPilotAi.forceMyrDecklist(me, true);
+        creature("Myr Galvanizer", me);
+        creature("Myr Galvanizer", me);
+        final Card copper = creature("Copper Myr", me);
+        creature("Silver Myr", me);
+        for (int i = 0; i < 25; i++) {
+            me.getManaPool().addMana(new forge.game.mana.Mana((byte) forge.card.mana.ManaAtom.GREEN, copper, null, me));
+        }
+        final SpellAbility last = MyrComboAi.galvanizerLastUntapBeforeCombat(me, x -> true);
+        AssertJUnit.assertNotNull(last);
+        AssertJUnit.assertNotNull("the loop stopped after the last untap", MyrComboAi.galvanizerPairNextStep(me, x -> true));
+    }
+
     /** Brett, 2026-12-30: with no energy for the tap, the Dabblers that would tap the Copper Myr gets an energy instead. */
     @Test
     public void aDabblersWithoutEnergyGetsOneFirst() {
