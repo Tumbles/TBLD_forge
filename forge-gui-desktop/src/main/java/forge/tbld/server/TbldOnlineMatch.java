@@ -976,6 +976,11 @@ public final class TbldOnlineMatch {
         lastRunning = -2;
         if (resumeLog == null) {
             Arrays.fill(botUsed, false);
+            if (endless()) {
+                // (Brett, 2026-12-31) timers don't carry over from one game of an endless match to the next
+                Arrays.fill(playedMillis, 0L);
+                lastElapsedSent = 0;
+            }
         }
         // A new Forge match for game 1, and for a game rebuilt after a restart or a crash
         final boolean fresh = hosted == null;
