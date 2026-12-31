@@ -1165,10 +1165,10 @@ public class PlayerControllerAi extends PlayerController {
         if (chosen == null || chosen.isEmpty()) {
             SpellAbility last = brains.loopWhenIdle(); // (Brett, 2026-12-17) the loop waits while 21 mana float and something else can be played
             if (last == null) {
-                last = brains.lastUntapBeforeCombat();
+                last = brains.concourseInsteadOfPassing(); // (Brett, 2026-12-18)
             }
             if (last == null) {
-                last = brains.concourseInsteadOfPassing(); // (Brett, 2026-12-18)
+                last = brains.lastUntapBeforeCombat(); // (Brett, 2026-12-30) ultra low priority: after the Concourse draws
             }
             if (last != null) {
                 chosen = new java.util.ArrayList<>();
