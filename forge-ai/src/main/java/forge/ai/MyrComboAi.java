@@ -689,9 +689,9 @@ public final class MyrComboAi {
         if (actionStep != null) {
             return actionStep;
         }
-        // the last thing before combat: the Myr are untapped
+        // the last thing before combat: the Myr are untapped (a tapped Galvanizer alone is no reason to)
         for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
-            if (c.isTapped() && isMyr(c) && !isPairGalvanizer(ai, c)) {
+            if (c.isTapped() && isMyr(c) && !named(c, GALVANIZER)) {
                 return untap(ai, approve);
             }
         }
@@ -763,9 +763,10 @@ public final class MyrComboAi {
             }
             st[1] = 4;
         }
-        // the untap of every Myr ends the round
+        // the untap of every Myr ends the round. (Brett, 2026-12-31) A tapped Galvanizer is not counted, not even a third one:
+        // it was tapped for its own untap, and untapping it cost the {1} that started the Mana Round again, for ever
         GALVANIZER_ACTION_ROUND.remove(ai);
-        if (any(ai.getCardsIn(ZoneType.Battlefield), c -> c.isCreature() && isMyr(c) && !isPairGalvanizer(ai, c) && c.isTapped())) {
+        if (any(ai.getCardsIn(ZoneType.Battlefield), c -> c.isCreature() && isMyr(c) && !named(c, GALVANIZER) && c.isTapped())) {
             return untap(ai, approve, false);
         }
         return null;
