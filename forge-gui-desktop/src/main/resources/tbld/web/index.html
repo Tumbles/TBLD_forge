@@ -2488,7 +2488,9 @@ sfxBtn.onclick = e => {
   sfxPop.style.display = "flex";
   const r = sfxBtn.getBoundingClientRect();
   sfxPop.style.left = Math.max(4, Math.min(innerWidth - 178, r.right - 170)) + "px";
-  sfxPop.style.top = (r.bottom + 6) + "px";
+  // Below the button when it fits, else above it; always kept wholly on screen (a button at the bottom of the window)
+  const h = sfxPop.offsetHeight, below = r.bottom + 6;
+  sfxPop.style.top = Math.max(4, Math.min(innerHeight - h - 4, below + h > innerHeight - 4 ? r.top - h - 6 : below)) + "px";
 };
 document.addEventListener("pointerdown", e => { if (!sfxPop.contains(e.target) && !sfxBtn.contains(e.target)) sfxPop.style.display = "none"; });
 sfxVolBox.value = sfxGet(sfxVolKey) || "50";
