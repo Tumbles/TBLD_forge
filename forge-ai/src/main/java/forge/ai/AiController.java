@@ -1162,6 +1162,9 @@ public class AiController {
         if (MyrPilotAi.forbids(player, sa)) {
             return AiPlayDecision.CantPlayAi; // TBLD (Brett, 2026-12-16): the Galvanizer Combo decklist's rules for when a card is played
         }
+        if (TumbleBotEmblemRules.forbids(player, sa)) {
+            return AiPlayDecision.CantPlayAi; // TBLD (Brett, 2026-12-31): the Player Three emblem only while a criterion of its list holds
+        }
         if (hasFailedToCast(sa)) {
             return AiPlayDecision.CantPlayAi; // it could not be put on the stack earlier this turn
         }
