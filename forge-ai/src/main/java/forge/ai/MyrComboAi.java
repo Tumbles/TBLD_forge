@@ -689,9 +689,13 @@ public final class MyrComboAi {
         if (actionStep != null) {
             return actionStep;
         }
-        // the last thing before combat: the Myr are untapped (a tapped Galvanizer alone is no reason to)
+        // the last thing before combat: the Myr are untapped. With an empty stack the Action Round above has already decided
+        // that with its own untap (Brett, 2026-12-31)
+        if (game.getStack().isEmpty()) {
+            return null;
+        }
         for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
-            if (c.isTapped() && isMyr(c) && !named(c, GALVANIZER)) {
+            if (c.isTapped() && isMyr(c) && !isPairGalvanizer(ai, c)) {
                 return untap(ai, approve);
             }
         }
@@ -699,10 +703,17 @@ public final class MyrComboAi {
     }
 
     /**
-     * Per player: {turn, stage, copies made, 0} of the Action Round in progress. Stages: 0 a Dabblers untaps a tapped artifact,
+     * Per player: {turn, stage, copies made, 1 once the round has tapped something} of the Action Round in progress. Stages: 0 a Dabblers untaps a tapped artifact,
      * 1 the Dabblers draw, 2 Propagator copies, 3 Dabblers energy, 4 the Galvanizer untaps every Myr.
      */
     private static final PlayerKeyed<int[]> GALVANIZER_ACTION_ROUND = new PlayerKeyed<>();
+
+    private static SpellAbility taps(final int[] round, final SpellAbility step) {
+        if (step.getPayCosts() != null && step.getPayCosts().hasTapCost()) {
+            round[3] = 1;
+        }
+        return step;
+    }
 
     private static SpellAbility galvanizerActionRound(final Player ai, final Predicate<SpellAbility> approve) {
         if (!ai.getGame().getStack().isEmpty()) {
@@ -719,12 +730,12 @@ public final class MyrComboAi {
             // (Brett, 2026-12-22) immediately before that: with an untapped Dabblers, non-Myr artifacts tap for the colours short of 6
             final SpellAbility artifactMana = galvanizerActionArtifactMana(ai, approve);
             if (artifactMana != null) {
-                return artifactMana;
+                return taps(st, artifactMana);
             }
             final SpellAbility untapArtifact = galvanizerActionDabblerUntapsArtifact(ai, approve);
             if (untapArtifact != null) {
                 st[1] = 4;
-                return untapArtifact;
+                return taps(st, untapArtifact);
             }
             st[1] = 1;
         }
@@ -733,7 +744,7 @@ public final class MyrComboAi {
             if (drawWanted(ai)) {
                 final SpellAbility draw = dabblerAbility(ai, ApiType.Draw, approve);
                 if (draw != null) {
-                    return draw;
+                    return taps(st, draw);
                 }
             }
         }
@@ -746,7 +757,7 @@ public final class MyrComboAi {
                             copy.setActivatingPlayer(ai);
                             if (!RunawayLoop.exceeded(copy, SAFETY_LIMIT) && approve.test(copy)) {
                                 st[2]++;
-                                return copy;
+                                return taps(st, copy);
                             }
                         }
                     }
@@ -758,15 +769,14 @@ public final class MyrComboAi {
             if (!energyEnough(ai)) {
                 final SpellAbility energy = dabblerAbility(ai, ApiType.PutCounter, approve);
                 if (energy != null) {
-                    return energy;
+                    return taps(st, energy);
                 }
             }
             st[1] = 4;
         }
-        // the untap of every Myr ends the round. (Brett, 2026-12-31) A tapped Galvanizer is not counted, not even a third one:
-        // it was tapped for its own untap, and untapping it cost the {1} that started the Mana Round again, for ever
+        // the untap of every Myr ends the round, and is skipped if the round tapped nothing (Brett, 2026-12-31)
         GALVANIZER_ACTION_ROUND.remove(ai);
-        if (any(ai.getCardsIn(ZoneType.Battlefield), c -> c.isCreature() && isMyr(c) && !named(c, GALVANIZER) && c.isTapped())) {
+        if (st[3] == 1 && any(ai.getCardsIn(ZoneType.Battlefield), c -> c.isCreature() && isMyr(c) && !isPairGalvanizer(ai, c) && c.isTapped())) {
             return untap(ai, approve, false);
         }
         return null;
