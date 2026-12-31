@@ -1291,7 +1291,6 @@ public class PhaseHandler implements IHasForgeLog {
 
             List<SpellAbility> chosenSa = null;
 
-            int loopCount = 0;
             do {
                 if (checkStateBasedEffects()) {
                     // state-based effects check could lead to game over
@@ -1364,13 +1363,7 @@ public class PhaseHandler implements IHasForgeLog {
                 if (!rollback) {
                     game.copyLastState();
                 }
-                loopCount++;
-            } while (loopCount < 999);
-
-            // the same for every player: after this many actions in a row, priority passes
-            if (loopCount >= 999) {
-                aiLog.warn("Too many actions without passing, last: " + chosenSa);
-            }
+            } while (true); // no limit on actions in a row: TumbleBot keeps its own (PlayerControllerAi)
 
             if (DEBUG_PHASES) {
                 sw.stop();

@@ -1189,7 +1189,19 @@ public class PlayerControllerAi extends PlayerController {
 
     @Override
     public List<SpellAbility> chooseSpellAbilityToPlay() {
+        final String step = player.getGame().getPhaseHandler().getTurn() + " " + player.getGame().getPhaseHandler().getPhase();
+        if (!step.equals(actionsStep)) {
+            actionsStep = step;
+            actionsInARow = 0;
+        }
+        if (actionsInARow >= maxActionsInARow) {
+            // a program can go on for ever: TumbleBot chooses to pass (the game itself has no limit)
+            System.out.println("TumbleBot: passing after " + actionsInARow + " actions in a row");
+            actionsInARow = 0;
+            return null;
+        }
         if (passesForOnlyManaAbilities()) {
+            actionsInARow = 0;
             return null; // a pass, as a person's is: an empty list would be asked again, and count as acting
         }
         if (!player.getGame().isTbldObserved()) { // an observed game decides this once TumbleBot has chosen (TumbleBotPace)
@@ -1211,8 +1223,18 @@ public class PlayerControllerAi extends PlayerController {
             }
         }
         pace.waitBefore(chosen, start);
-        return chosen == null || chosen.isEmpty() ? null : chosen;
+        if (chosen == null || chosen.isEmpty()) {
+            actionsInARow = 0;
+            return null;
+        }
+        actionsInARow++;
+        return chosen;
     }
+
+    /** How many times in a row TumbleBot acts before it passes of its own accord. Only the tests change it. */
+    public static volatile int maxActionsInARow = 999;
+    private int actionsInARow;
+    private String actionsStep = "";
 
     /** How long the AI waits before a play, so that people can follow it. */
     private final TumbleBotPace pace = new TumbleBotPace(player);

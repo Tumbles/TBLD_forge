@@ -82,6 +82,42 @@ public class TbldPaceTest extends TbldCardTest {
         }
     }
 
+    /** The game never cuts a player off; TumbleBot itself passes after many actions in a row (2026-12-31). */
+    @Test
+    public void onlyTumbleBotStopsItselfAfterManyActions() {
+        newGame();
+        final int[] asked = {0};
+        // a person's prompt can come back many times without a pass (each an empty list of actions)
+        me.dangerouslySetController(new forge.ai.PlayerControllerAi(game, me, me.getLobbyPlayer()) {
+            @Override
+            public List<SpellAbility> chooseSpellAbilityToPlay() {
+                return ++asked[0] <= 1500 ? new java.util.ArrayList<>() : null;
+            }
+        });
+        opp.dangerouslySetController(new forge.ai.PlayerControllerAi(game, opp, opp.getLobbyPlayer()) {
+            @Override
+            public List<SpellAbility> chooseSpellAbilityToPlay() {
+                return null;
+            }
+        });
+        game.getPhaseHandler().devModeSet(forge.game.phase.PhaseType.MAIN1, me);
+        game.getPhaseHandler().mainLoopStep();
+        AssertJUnit.assertEquals("cut off", 1501, asked[0]);
+
+        newGame();
+        hand("Forest", me); // TumbleBot always wants to play a land
+        game.getPhaseHandler().devModeSet(forge.game.phase.PhaseType.MAIN1, me);
+        forge.ai.PlayerControllerAi.maxActionsInARow = 1;
+        try {
+            final forge.ai.PlayerControllerAi bot = new forge.ai.PlayerControllerAi(game, me, me.getLobbyPlayer());
+            me.dangerouslySetController(bot);
+            AssertJUnit.assertNotNull("an action", bot.chooseSpellAbilityToPlay());
+            AssertJUnit.assertNull("then its own pass", bot.chooseSpellAbilityToPlay());
+        } finally {
+            forge.ai.PlayerControllerAi.maxActionsInARow = 999;
+        }
+    }
+
     @Test
     public void theTimerRunsDuringTheWait() {
         newGame();
