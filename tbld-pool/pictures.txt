@@ -974,7 +974,7 @@ TBLD Forest57.jpg	Pictures/TBLD Forest57.png	875789f0702ae361/jpeg90-375
 TBLD Forest58.jpg	Pictures/TBLD Forest58.png	43e8fb9485d66dd4/jpeg90-375
 TBLD Forest59.jpg	CUSTOM/TBLD Forest59.png	ee7321730d9f63dc/jpeg90-375
 TBLD Forest6.jpg	CUSTOM/TBLD Forest6.png	a9fecf28b06e64f8/jpeg90-375
-TBLD Forest60.jpg	Pictures/TBLD Forest60.png	1c4f2d56a50983a0/jpeg90-375
+TBLD Forest60.jpg	Pictures/TBLD Forest60.png	eba20ecc76692db9/jpeg90-375
 TBLD Forest61.jpg	CUSTOM/TBLD Forest61.png	d644dff003e1db6e/jpeg90-375
 TBLD Forest62.jpg	CUSTOM/TBLD Forest62.png	8833f7b861d04cfd/jpeg90-375
 TBLD Forest63.jpg	CUSTOM/TBLD Forest63.png	ee6f07fb8c786022/jpeg90-375
@@ -996,7 +996,7 @@ TBLD Forest77.jpg	CUSTOM/TBLD Forest77.png	a79db9797cf9ce96/jpeg90-375
 TBLD Forest78.jpg	CUSTOM/TBLD Forest78.png	79cc8dcff9b29092/jpeg90-375
 TBLD Forest79.jpg	CUSTOM/TBLD Forest79.png	34abb2fa2dcf1d0f/jpeg90-375
 TBLD Forest8.jpg	CUSTOM/TBLD Forest8.png	ff8ed40f7a1de0d1/jpeg90-375
-TBLD Forest80.jpg	Pictures/TBLD Forest80.png	c0f582b71c9385c1/jpeg90-375
+TBLD Forest80.jpg	Pictures/TBLD Forest80.png	b37c48aacf5af74f/jpeg90-375
 TBLD Forest9.jpg	CUSTOM/TBLD Forest9.png	87e096762c477789/jpeg90-375
 TBLD Foretell Cards.jpg	CUSTOM/TBLD Foretell Cards.png	94ea4e62ce4dd749/jpeg90-375
 TBLD Forger of Glory.jpg	Next Patch - Backup/TBLD Forger of Glory.png	fecbbed06d616eb0/jpeg90-375
@@ -1408,16 +1408,16 @@ TBLD Island54.jpg	CUSTOM/TBLD Island54.png	f688249ef4447cf1/jpeg90-375
 TBLD Island55.jpg	CUSTOM/TBLD Island55.png	1f75b41adda82f9f/jpeg90-375
 TBLD Island56.jpg	Pictures/TBLD Island56.png	cc97a4ce1cbdedf8/jpeg90-375
 TBLD Island57.jpg	Pictures/TBLD Island57.png	9fbf0974b344d2a1/jpeg90-375
-TBLD Island58.jpg	CUSTOM/TBLD Island58.png	5166134e47262b4b/jpeg90-375
-TBLD Island59.jpg	CUSTOM/TBLD Island59.png	f9494f76f0a3c31a/jpeg90-375
+TBLD Island58.jpg	Pictures/TBLD Island58.png	b99bb7beccbd373b/jpeg90-375
+TBLD Island59.jpg	Pictures/TBLD Island59.png	dd693dc9fda973f6/jpeg90-375
 TBLD Island6.jpg	CUSTOM/TBLD Island6.png	6c1aad92b7f17c6b/jpeg90-375
 TBLD Island60.jpg	CUSTOM/TBLD Island60.png	2248d7bcd72131f6/jpeg90-375
 TBLD Island61.jpg	CUSTOM/TBLD Island61.png	2f8f376285c6cdd5/jpeg90-375
 TBLD Island62.jpg	CUSTOM/TBLD Island62.png	7f8d1e7909ab5dc4/jpeg90-375
 TBLD Island63.jpg	Next Patch - Backup/TBLD Island63.png	215c4399755ef3c5/jpeg90-375
-TBLD Island64.jpg	CUSTOM/TBLD Island64.png	91228fcc3fd29666/jpeg90-375
-TBLD Island65.jpg	CUSTOM/TBLD Island65.png	9c3f3881fc96c055/jpeg90-375
-TBLD Island66.jpg	CUSTOM/TBLD Island66.png	b734facf9dd65270/jpeg90-375
+TBLD Island64.jpg	Pictures/TBLD Island64.png	2ef80ec78fdac97e/jpeg90-375
+TBLD Island65.jpg	Pictures/TBLD Island65.png	390a637f93646108/jpeg90-375
+TBLD Island66.jpg	Pictures/TBLD Island66.png	921cb107b01cb4a9/jpeg90-375
 TBLD Island67.jpg	Pictures/TBLD Island67.png	7afedbf99baa3829/jpeg90-375
 TBLD Island68.jpg	CUSTOM/TBLD Island68.png	3c2b74ecd06f5732/jpeg90-375
 TBLD Island69.jpg	CUSTOM/TBLD Island69.png	99b2487352ac1ede/jpeg90-375
@@ -1826,8 +1826,8 @@ TBLD Mountain54.jpg	CUSTOM/TBLD Mountain54.png	25a24594c11abd4d/jpeg90-375
 TBLD Mountain55.jpg	Pictures/TBLD Mountain55.png	869ae9846bd81e26/jpeg90-375
 TBLD Mountain56.jpg	Next Patch - Backup/TBLD Mountain56.png	61a68801ab1aaf55/jpeg90-375
 TBLD Mountain57.jpg	Next Patch - Backup/TBLD Mountain57.png	f2e6bef27e59ae0a/jpeg90-375
-TBLD Mountain58.jpg	Next Patch - Backup/TBLD Mountain58.png	0a03e6b8e8baee20/jpeg90-375
-TBLD Mountain59.jpg	CUSTOM/TBLD Mountain59.png	9924d6e716ba706b/jpeg90-375
+TBLD Mountain58.jpg	Pictures/TBLD Mountain58.png	52baa310ad79d934/jpeg90-375
+TBLD Mountain59.jpg	Pictures/TBLD Mountain59.png	0a03e6b8e8baee20/jpeg90-375
 TBLD Mountain6.jpg	CUSTOM/TBLD Mountain6.png	00821bf4eea83a3d/jpeg90-375
 TBLD Mountain60.jpg	Next Patch - Backup/TBLD Mountain60.png	ba0098a16c5e8db5/jpeg90-375
 TBLD Mountain61.jpg	Next Patch - Backup/TBLD Mountain61.png	0c4c01af4e351d8d/jpeg90-375
