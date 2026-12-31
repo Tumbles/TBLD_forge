@@ -73,4 +73,19 @@ public class TbldSpectatorTest extends TbldCardTest {
         AssertJUnit.assertFalse(state.toString().contains("Searing Touch"));
         AssertJUnit.assertNull(BrowserSeat.spectator(() -> null, () -> null, () -> null).spectatorState());
     }
+
+    /** In TumbleBot against itself, Bestial Uprising's Wolves showed another card's Wolf picture (Brett, 2026-12-30). */
+    @Test
+    public void tokensShowTheirMakersArtInAGameWithoutPeople() {
+        newGame();
+        lands("Forest", 5, me);
+        choices(me).modes.add("Create two");
+        cast(hand("Bestial Uprising", me));
+        final BrowserSeat spectator = BrowserSeat.spectator(() -> null, () -> me.getId(), () -> game.getView());
+        final JsonObject state = JsonParser.parseString(spectator.spectatorState()).getAsJsonObject().getAsJsonObject("state");
+        state.remove("log");
+        final String board = state.toString();
+        AssertJUnit.assertTrue(board, board.contains("/pics/TBLD%20Wolf3.jpg"));
+        AssertJUnit.assertFalse(board, board.contains("/pics/TBLD%20Wolf.jpg"));
+    }
 }

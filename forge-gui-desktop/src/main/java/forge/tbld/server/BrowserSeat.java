@@ -2577,15 +2577,27 @@ public final class BrowserSeat implements IRemote {
     }
 
     /**
+     * The game whose cards are drawn: this seat's controller's, or, for a spectator with no person's seat to read through
+     * (TumbleBot against itself), the game of the view it reads. Only for reading what everyone sees.
+     */
+    private forge.game.Game shownGame() {
+        if (getController() instanceof PlayerControllerHuman pch) {
+            return pch.getGame();
+        }
+        final GameView view = watched != null && watched.get() == null ? gui.getGameView() : null;
+        return view == null ? null : view.getGame();
+    }
+
+    /**
      * A token shows the art assigned to the card that made it (Food: each card has its own Food picture); a clone or a token
      * copy shows the picture of the card it copies (Brett, 2026-12-12). Used for every card sent, in popups as on the board.
      */
     private void addCopyPicture(final JsonObject j, final CardView cv) {
-        if (!cv.isToken() && !cv.isCloned() || cv.isFaceDown()
-                || !(getController() instanceof PlayerControllerHuman pch) || pch.getGame() == null) {
+        final forge.game.Game game = !cv.isToken() && !cv.isCloned() || cv.isFaceDown() ? null : shownGame();
+        if (game == null) {
             return;
         }
-        final Card card = pch.getGame().findById(cv.getId());
+        final Card card = game.findById(cv.getId());
         if (card == null) {
             return;
         }
@@ -3334,9 +3346,9 @@ public final class BrowserSeat implements IRemote {
         }
         addCopyPicture(j, cv);
         // A permanent that is a copy of another card says what it copies (the client marks it a clone)
-        if ((cv.isCloned() || cv.isToken()) && cv.getZone() == ZoneType.Battlefield && getController() instanceof PlayerControllerHuman pch
-                && pch.getGame() != null) {
-            final Card copy = pch.getGame().findById(cv.getId());
+        final forge.game.Game game = (cv.isCloned() || cv.isToken()) && cv.getZone() == ZoneType.Battlefield ? shownGame() : null;
+        if (game != null) {
+            final Card copy = game.findById(cv.getId());
             final String copied = copiedName(copy);
             if (copied != null) {
                 j.addProperty("clone", copied);
