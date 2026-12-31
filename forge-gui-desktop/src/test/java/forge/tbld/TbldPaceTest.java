@@ -47,6 +47,7 @@ public class TbldPaceTest extends TbldCardTest {
     @Test
     public void anObservedGamePassesLikeAPerson() {
         newGame();
+        forge.ai.PlayerControllerAi.ONLY_MANA_ABILITIES_PASS = false; // this is about the passes TumbleBot decides on itself
         me.dangerouslySetController(new TbldTimedControllerAi(game, me, me.getLobbyPlayer(), me));
         TumbleBotPace.waits = true;
         try {
@@ -61,12 +62,30 @@ public class TbldPaceTest extends TbldCardTest {
             AssertJUnit.assertTrue("waited " + took, took >= 195_000_000L);
         } finally {
             TumbleBotPace.waits = false;
+            forge.ai.PlayerControllerAi.ONLY_MANA_ABILITIES_PASS = true;
+        }
+    }
+
+    /** TumbleBot always has "Auto-pass: If only mana abilities" on (Brett, 2026-12-31): passed for with only a mana ability left, with the person's pause. */
+    @Test
+    public void passedForWhenOnlyManaAbilitiesAreLeft() {
+        newGame();
+        lands("Forest", 2, me); // nothing in hand, nothing but mana abilities in play
+        me.dangerouslySetController(new TbldTimedControllerAi(game, me, me.getLobbyPlayer(), me));
+        TumbleBotPace.waits = true;
+        try {
+            final long start = System.nanoTime();
+            AssertJUnit.assertTrue("a pass", me.getController().chooseSpellAbilityToPlay().isEmpty());
+            AssertJUnit.assertTrue("the person's 0.2 seconds, waited " + (System.nanoTime() - start), System.nanoTime() - start >= 195_000_000L);
+        } finally {
+            TumbleBotPace.waits = false;
         }
     }
 
     @Test
     public void theTimerRunsDuringTheWait() {
         newGame();
+        forge.ai.PlayerControllerAi.ONLY_MANA_ABILITIES_PASS = false;
         me.dangerouslySetController(new TbldTimedControllerAi(game, me, me.getLobbyPlayer(), me));
         TumbleBotPace.waits = true;
         try {
@@ -79,6 +98,7 @@ public class TbldPaceTest extends TbldCardTest {
             AssertJUnit.assertTrue(game.getTbldDecisionClock().drain().get(me) >= 245_000_000L);
         } finally {
             TumbleBotPace.waits = false;
+            forge.ai.PlayerControllerAi.ONLY_MANA_ABILITIES_PASS = true;
         }
     }
 }

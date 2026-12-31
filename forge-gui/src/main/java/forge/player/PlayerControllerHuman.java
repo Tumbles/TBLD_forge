@@ -4800,9 +4800,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
      *  over every auto-pass, yield and skipped phase, so floating mana is never passed away unseen: the pool empties when the step ends.
      *  With something on the stack passing only resolves it and the pool stays, so neither is a stop (Brett, 2026-12-29). */
     public boolean stopsInThisStep() {
-        final forge.game.player.Player p = player;
-        if (p == null || !getGame().getStack().isEmpty()) return false;
-        return !p.getManaPool().isEmpty() || yieldController.getBoolPref(FPref.YIELD_HOLD_PRIORITY);
+        return forge.game.tbld.TbldAutoPass.stopsInThisStep(player, yieldController.getBoolPref(FPref.YIELD_HOLD_PRIORITY));
     }
 
     /** An auto-yielded ability on top of the stack, or a phase set to be skipped with the stack empty.
@@ -5008,10 +5006,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         int prefMs;
         try { prefMs = Integer.parseInt(prefStr); } catch (NumberFormatException e) { prefMs = 0; }
         if (prefMs > 0) return prefMs;
-        int cardCount = p.getCardsIn(ZoneType.Hand).size()
-                + p.getCardsIn(ZoneType.Battlefield).size()
-                + p.getCardsIn(ZoneType.Flashback).size();
-        return Math.min(1500L, Math.max(50L, 50L * cardCount));
+        return forge.game.tbld.TbldAutoPass.defaultAvailableActionsBudgetMs(p);
     }
 
     /** TBLD luck: asks whether to pay a luck counter, then for the result. */

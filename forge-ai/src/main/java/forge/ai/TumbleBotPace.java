@@ -88,7 +88,7 @@ public final class TumbleBotPace {
     }
 
     /** Not a game the AI only thinks through, nor one being rebuilt after a restart. */
-    private static boolean isLive(final Game game) {
+    static boolean isLive(final Game game) {
         final TbldReplay replay = game.getTbldReplay();
         return !game.isSimulationCopy() && (replay == null || !replay.isReplaying());
     }

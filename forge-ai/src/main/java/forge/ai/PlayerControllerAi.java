@@ -1157,8 +1157,41 @@ public class PlayerControllerAi extends PlayerController {
         }
     }
 
+    /**
+     * (Brett, 2026-12-31) TumbleBot always has "Auto-pass: If only mana abilities" on: it is passed for, as a person is, when nothing but
+     * mana abilities is left to do (the same sweep for available actions and the same stop for floating mana as the person's), with the
+     * person's pauses: 0.2 seconds with the stack empty, 0.4 the first time this turn for a spell or ability on the stack and 0.3 after.
+     */
+    private boolean passesForOnlyManaAbilities() {
+        final Game game = player.getGame();
+        if (!ONLY_MANA_ABILITIES_PASS || game.isSimulationCopy() || game.isGameOver() || forge.game.tbld.TbldAutoPass.stopsInThisStep(player, false)) {
+            return false;
+        }
+        if (AvailableActions.compute(player, forge.game.tbld.TbldAutoPass.defaultAvailableActionsBudgetMs(player))) {
+            return false;
+        }
+        final int delay = game.getStack().isEmpty() ? PASS_WITH_EMPTY_STACK_MILLIS : game.getTbldStackPauses().pause(game);
+        if (TumbleBotPace.waits && TumbleBotPace.isLive(game)) {
+            try {
+                game.getTbldDecisionClock().pause(delay);
+            } catch (final InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+        return true;
+    }
+
+    /** Whether TumbleBot is passed for when only mana abilities are left. Only the tests switch it off, to test its other decisions. */
+    public static volatile boolean ONLY_MANA_ABILITIES_PASS = true;
+
+    /** The person's pause when passed for with nothing on the stack (FControlGamePlayback.phasesDelay). */
+    static final int PASS_WITH_EMPTY_STACK_MILLIS = 200;
+
     @Override
     public List<SpellAbility> chooseSpellAbilityToPlay() {
+        if (passesForOnlyManaAbilities()) {
+            return new java.util.ArrayList<>();
+        }
         if (!player.getGame().isTbldObserved()) { // an observed game decides this once TumbleBot has chosen (TumbleBotPace)
             player.getGame().getTbldStackPauses().noPause(player.getGame(), player);
         }
