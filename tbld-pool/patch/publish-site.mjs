@@ -7,6 +7,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import net from "node:net";
+import crypto from "node:crypto";
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
@@ -107,18 +108,61 @@ export function fetchLiveCards() {
 }
 
 /** Off until the game re-reads tokens.txt on its own (restart-policy.json); then only a launch of token art alone (and tags) may skip the restart. */
-export function skipsRestart({ tokenArtOnly, changedRes, policy } = {}) {
+export function skipsRestart({ artOnly, changedRes, policy } = {}) {
   try { policy ??= JSON.parse(fs.readFileSync(path.join(HERE, "restart-policy.json"), "utf8")); } catch { return false; }
-  if (!policy.skipRestartForTokenArtOnly || !tokenArtOnly || !changedRes) return false;
+  if (!policy.skipRestartForTokenArtOnly || !artOnly || !changedRes) return false;
   // what the server's checkout really changed under forge-gui/res must be the token list (and the card list, for tags) and nothing else
-  return changedRes.every((f) => f === "forge-gui/res/tbld/pool/tokens.txt" || f === "forge-gui/res/tbld/pool/cards.txt");
+  return changedRes.every((f) => f === "forge-gui/res/tbld/pool/tokens.txt" || f === "forge-gui/res/tbld/pool/cards.txt" || (f.startsWith("forge-gui/res/tbld/pics/") && !f.slice(24).includes("/")));
+}
+
+const sha = (buf) => crypto.createHash("sha256").update(buf).digest("hex");
+
+/**
+ * Asks the live game for what the launch changed: the token list on its disk must be the one just launched, and the game's own
+ * /pics/ answer for each picture of the patch must be the launched file, byte for byte. A picture it has not seen yet is looked
+ * for again after 5 s (TbldPictures.MISS_MILLIS), so a mismatch is retried for about 30 s. The pictures are fetched inside the
+ * website's container from the game's port, where players' browsers keep a picture for an hour (max-age=3600): that is the
+ * browsers', the answer here is never cached. Returns {ok, what, why}. `io` is for tests.
+ */
+export async function gameHasChange({ pictureFiles = [] } = {}, log = () => {}, io = {}) {
+  const run = io.ssh ?? ssh, wait = io.wait ?? ((ms) => new Promise((r) => setTimeout(r, ms))), tries = io.tries ?? 6;
+  const picDir = path.join(FORGE, "forge-gui", "res", "tbld", "pics"), want = {};
+  const tok = path.join(FORGE, "forge-gui", "res", "tbld", "pool", "tokens.txt");
+  if (!fs.existsSync(tok)) return { ok: false, why: "the token list is not in this checkout" };
+  // the committed bytes: this PC's working copy may have Windows line endings, the server's has not
+  const blob = spawnSync("git", ["show", "HEAD:forge-gui/res/tbld/pool/tokens.txt"], { cwd: FORGE, maxBuffer: 1 << 28, windowsHide: true });
+  const tokSha = io.tokSha ?? (blob.status === 0 ? sha(blob.stdout) : null);
+  if (!tokSha) return { ok: false, why: "could not read the committed token list" };
+  for (const f of pictureFiles) {
+    const fp = path.join(picDir, f);
+    if (!fs.existsSync(fp)) return { ok: false, why: "the launched picture " + f + " is not in this checkout" };
+    want[f] = sha(fs.readFileSync(fp));
+  }
+  const fetchJs = "const c=require('crypto');const fs=JSON.parse(process.argv[1]);(async()=>{const o={};for(const f of fs){try{const r=await fetch('http://game:8091/pics/'+encodeURIComponent(f).replace(/%20/g,'%20'));o[f]=r.ok?c.createHash('sha256').update(Buffer.from(await r.arrayBuffer())).digest('hex'):'HTTP '+r.status}catch(e){o[f]='down'}}console.log(JSON.stringify(o))})()";
+  let why = "";
+  for (let i = 0; i < tries; i++) {
+    why = "";
+    try {
+      const remote = run("sha256sum /opt/tbld-forge/forge-gui/res/tbld/pool/tokens.txt").split(/\s+/)[0];
+      if (remote !== tokSha) why = "the game server's token list is not the launched one";
+      const names = Object.keys(want);
+      if (!why && names.length) {
+        const got = JSON.parse(run("docker exec deploy-web-1 node -e " + JSON.stringify(fetchJs) + " " + JSON.stringify(JSON.stringify(names))).split(/\r?\n/).pop());
+        const bad = names.filter((f) => got[f] !== want[f]);
+        if (bad.length) why = "the live game does not serve " + bad.slice(0, 3).join(", ") + " as launched (" + got[bad[0]] + ")";
+      }
+    } catch (e) { why = "could not ask the live game: " + e.message.slice(0, 120); }
+    if (!why) return { ok: true, what: `Its token list matches${Object.keys(want).length ? ` and it serves ${Object.keys(want).length} launched picture(s) unchanged` : ""}.` };
+    if (i < tries - 1) await wait(5500);
+  }
+  return { ok: false, why };
 }
 
 /** Brings the live website up to date. Calls log(line) as it goes; throws if it could not.
  *  allow: the names of the cards this publish may change (the launched patch's cards, both names of a renamed card, and
  *  "Forest|TBLD Forest31.jpg" for one basic land picture). Any other change to the website's card list stops the publish
  *  before anything is sent, and the database import refuses it again on its own. */
-export async function publishSite(log = () => {}, { renames = {}, allow = [], restart = true, tokenArtOnly = false } = {}) {
+export async function publishSite(log = () => {}, { renames = {}, allow = [], restart = true, artOnly = false, pictureFiles = [] } = {}) {
   if (!fs.existsSync(KEY)) throw new Error(`SSH key not found at ${KEY}`);
   const cardsJson = path.join(SITE_REPO, "data", "cards.json");
   const picsDir = path.join(WEB, "pictures");
@@ -185,8 +229,14 @@ export async function publishSite(log = () => {}, { renames = {}, allow = [], re
     changedRes = out.split(/\r?\n/).filter((l) => l.startsWith("changed-res: ")).map((l) => l.slice(13));
     if (!/pulled|up to date/.test(out)) throw new Error(out.split(/\r?\n/).pop());
   } catch (e) { changedRes = null; log("The game server's pool was not updated: " + e.message); }
-  if (restart && skipsRestart({ tokenArtOnly, changedRes })) { log("Token art only: the game server re-reads tokens.txt by itself, so it is not restarted."); restart = false; }
-  if (restart) await restartGame(log); // a tags-only publish needs no restart: tags don't affect play
+  let fellBack = false;
+  if (restart && skipsRestart({ artOnly, changedRes })) {
+    // the game re-reads tokens.txt and looks again for a missing picture (TbldPictures); it must show it has the change before the launch is done
+    const proof = await gameHasChange({ pictureFiles }, log);
+    if (proof.ok) { log("Pictures and token art only: the live game has the change, so it is not restarted. " + proof.what); restart = false; }
+    else { log("Could not confirm that the live game has the change (" + proof.why + "), so it is restarted the normal way."); fellBack = true; }
+  }
+  if (restart && !(await restartGame(log)) && fellBack) throw new Error("NOT COMPLETE: the website is updated, but the live game could not be restarted (games are still running) and does not show the change yet. Run publish again when no game is running."); // a tags-only publish needs no restart: tags don't affect play
   return missing.length;
 }
 

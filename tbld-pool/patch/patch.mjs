@@ -1241,6 +1241,9 @@ function run(cmd, args, opts) {
   return { code: r.status ?? 1, out: (r.stdout ?? "") + (r.stderr ?? ""), stdout: r.stdout ?? "" };
 }
 
+/** Items that change only token pictures, a card's picture or its tags: the live game can pick them up without a restart (restart-policy.json decides). */
+const isArtItem = (it) => it.kind === "tokenart" || it.kind === "tags" || it.kind === "token" || (it.kind === "edit" && !!it.old && !!it.new && it.name === it.oldName && !changedFields(it).length);
+
 async function launch(args, ctx = {}) {
   const bankMode = args.includes("--bank"), major = !!ctx.major;
   const C = cfg(), dry = args.includes("--dry-run"), auto = false; // the picture-only shortcut (launch --auto, run by stage) is gone: launching is only ever started by Brett
@@ -1507,7 +1510,7 @@ async function launch(args, ctx = {}) {
     try {
       exportSiteCards();
       const { publishSite, checkLive } = await import("./publish-site.mjs");
-      await publishSite((l) => console.log("  " + l), { renames, allow, restart: done.some((i) => i.kind !== "tags"), tokenArtOnly: done.every((i) => i.kind === "tokenart" || i.kind === "tags") }); // tags don't affect play: no game restart for a tags-only launch
+      await publishSite((l) => console.log("  " + l), { renames, allow, restart: done.some((i) => i.kind !== "tags"), artOnly: done.every(isArtItem), pictureFiles: done.filter((i) => i.kind !== "remove").flatMap((i) => [i.image && `TBLD ${i.name}.jpg`, i.dfc?.image && `TBLD ${i.dfc.name}.jpg`]).filter(Boolean) }); // tags don't affect play: no game restart for a tags-only launch
       const bad = await checkLive(done.filter((i) => i.kind === "new").map((i) => i.name), done.filter((i) => i.kind === "remove").map((i) => i.oldName));
       siteLog = bad.length ? "published, but the website doesn't show: " + bad.join("; ") : "published to tumbledmtg.com and checked";
     } catch (e) { siteLog = "NOT PUBLISHED: " + e.message; }

@@ -1,4 +1,4 @@
 {
-  "skipRestartForTokenArtOnly": false,
-  "note": "Set to true ONLY once the live game server re-reads res/tbld/pool/tokens.txt when it changes (TbldPictures.poolTokens). Then a launch whose items are all token art (and tags) pulls the game server's pool without restarting it. Anything else the game loads at startup (card text, scripts, new pictures: the picture lookup remembers a missing file) still restarts."
+  "skipRestartForTokenArtOnly": true,
+  "note": "On since the live game re-reads tokens.txt when it changes and looks again for a missing picture after 5 s (game commit 6d1338a63e4, live 2026-12-31 07:17 UTC). A launch whose items are all token art, a card's picture or tags, and whose server-side file changes are only tokens.txt, cards.txt and pictures, pulls the game server's pool without restarting it, then asks the live game for the token list and the launched pictures; if that does not match it restarts the normal way. Anything else (card text, scripts, editions) restarts. Set to false to restart every launch."
 }
