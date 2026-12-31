@@ -2049,6 +2049,7 @@ public final class BrowserSeat implements IRemote {
                     }
                     runLogged(() -> runOp(task.op()));
                 }
+                runWaitingSettings(r, input);
                 if (done.getCount() > 0 && runQueuedTap(r, input)) {
                     continue;
                 }
@@ -2092,6 +2093,34 @@ public final class BrowserSeat implements IRemote {
         }
         // A retired seat answers nothing: the game ends and releases the input
         done.await();
+    }
+
+    /**
+     * Carries out the settings and toggle requests that came while this player had no input open (see {@link #submit}) and
+     * are still waiting, now that one is open: a request that arrived between two prompts, or just as this one opened, was
+     * left for the next priority step and showed as switching while the player already had priority (Brett, 2026-12-31).
+     * Run on every turn of the input's loop, so whatever is waiting while the player is being asked is carried out. Game thread.
+     */
+    private void runWaitingSettings(final forge.game.tbld.TbldReplay r, final long input) {
+        if (r != null && r.isReplaying()) {
+            return;
+        }
+        boolean prefsApplied = false;
+        for (String op; (op = pendingSettings.poll()) != null; ) {
+            if (isPrefsOp(op)) {
+                if (prefsApplied) {
+                    continue; // the newest settings are applied once, as at a priority step
+                }
+                prefsApplied = true;
+                op = prefsOp();
+            }
+            final String o = op;
+            if (r != null) {
+                final forge.game.Game g = game();
+                r.recordAct(seatIndex, o, g == null ? null : forge.game.tbld.TbldReplay.check(g), input);
+            }
+            runLogged(() -> runOp(o));
+        }
     }
 
     /**
