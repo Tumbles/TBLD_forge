@@ -2154,6 +2154,11 @@ public class PlayerControllerAi extends PlayerController {
 
     @Override
     public String chooseCardName(SpellAbility sa, Predicate<ICardFace> cpp, String valid, String message) {
+        if (sa.hasParam("AIKnownOnly")) {
+            // TBLD (Brett, 2026-12-31): no look at the opponents' hands, libraries or decklists
+            final String known = NamedDiscard.nameFromKnownCards(player, sa, valid);
+            return known.isEmpty() ? "Morphling" : known;
+        }
         if (sa.hasParam("AILogic")) {
             CardCollectionView aiLibrary = player.getCardsIn(ZoneType.Library);
             CardCollectionView oppLibrary = player.getStrongestOpponent().getCardsIn(ZoneType.Library);

@@ -8,4 +8,5 @@ A:AB$ ChangeZone | Cost$ 2 T | Defined$ Self | Origin$ Battlefield | Destination
 SVar:DBReturn:DB$ ChangeZone | Defined$ Remembered | Origin$ Exile | Destination$ Battlefield | Tapped$ True | SubAbility$ DBCleanup
 SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
 K:Cycling:2
+AI:RemoveDeck:All
 Oracle:As this enters, choose a card name.\nAs long as this is untapped, activated abilities of sources with the chosen name can't be activated unless they're mana abilities.\n2, T: Exile this, then return it to play tapped. Can't be activated at flash speed.\nCycling 2 (2, Discard this: Draw a card.)

@@ -68,18 +68,7 @@ public class ClashAi extends SpellAbilityAi {
                 return p;
         }
 
-    	CardCollectionView col = ai.getCardsIn(ZoneType.Library);
-        if (!col.isEmpty() && col.getFirst().mayPlayerLook(ai)) {
-            final Card top = col.get(0);
-            for (Player p : options) {
-                final Card oppTop = p.getCardsIn(ZoneType.Library).getFirst();
-                // TODO add logic for SplitCards
-                if (top.getCMC() > oppTop.getCMC()) {
-                    return p;
-                }
-            }
-        }
-
+        // TBLD (Brett, 2026-12-31): the top cards of the opponents' libraries are hidden, so they are not looked at
         return Iterables.getFirst(options, null);
     }
 

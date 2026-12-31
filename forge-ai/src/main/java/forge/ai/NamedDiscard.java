@@ -98,6 +98,40 @@ public final class NamedDiscard {
         return best;
     }
 
+    /**
+     * TBLD (Brett, 2026-12-31), for card scripts with "AIKnownOnly$ True": a name among the opponents' cards that the AI has
+     * been shown. Cards revealed from a hand and still there come first, then the best card in a public zone. Hidden cards
+     * and decklists are not looked at. Empty when no such card fits.
+     */
+    public static String nameFromKnownCards(final Player ai, final SpellAbility sa, final String valid) {
+        final Set<String> taken = SpecialCardAi.namesTakenByOtherCopies(ai, sa);
+        if (sa.hasParam("ExcludeChosen")) {
+            taken.addAll(sa.getHostCard().getNamedCards());
+        }
+        final CardCollection hand = new CardCollection();
+        final CardCollection open = new CardCollection();
+        for (final Player opp : ai.getOpponents()) {
+            hand.addAll(knownInHand(ai, opp));
+            for (final ZoneType zone : new ZoneType[] {ZoneType.Battlefield, ZoneType.Graveyard, ZoneType.Exile, ZoneType.Stack}) {
+                for (final Card c : opp.getCardsIn(zone)) {
+                    if (!c.isLand() && !c.isToken() && !c.isFaceDown()) {
+                        open.add(c);
+                    }
+                }
+            }
+        }
+        for (final CardCollection known : new CardCollection[] {hand, open}) {
+            CardCollectionView fitting = CardLists.filter(known, c -> !taken.contains(c.getName()));
+            if (valid != null && !valid.isEmpty()) {
+                fitting = CardLists.getValidCards(fitting, valid, ai, sa.getHostCard(), sa);
+            }
+            if (!fitting.isEmpty()) {
+                return known == hand ? bestKnownName(new CardCollection(fitting)) : ComputerUtilCard.getBestAI(fitting).getName();
+            }
+        }
+        return "";
+    }
+
     private static ComboPlan combosOf(final Player ai) {
         return ai.getController() instanceof PlayerControllerAi
                 ? ((PlayerControllerAi) ai.getController()).getAi().deckPlan(ai).combos : ComboPlan.EMPTY;
