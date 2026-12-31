@@ -862,10 +862,10 @@ public final class MyrComboAi {
      * (Brett, 2026-12-21) The colours the Mana Round keeps making mana for, whichever cutoff is in use: 6 of a colour for
      * each Copper (green), Leaden (black), Gold (white), Silver (blue) and Iron Myr (red) the AI controls, 6 of every colour
      * with an Alloy Myr. (Brett, 2026-12-30) Only for a mana Myr that can tap for mana (no summoning sickness), or any of
-     * them while a Myr Dabblers can activate its abilities (untapped, no summoning sickness).
+     * them while there is a Myr Dabblers without summoning sickness, tapped or not (Brett, 2026-12-31).
      */
     private static boolean galvanizerPairColourTargetsMet(final Player ai) {
-        final boolean dabbler = any(ai.getCardsIn(ZoneType.Battlefield), c -> named(c, "Myr Dabblers") && c.isCreature() && !cantAct(c) && !c.isTapped());
+        final boolean dabbler = any(ai.getCardsIn(ZoneType.Battlefield), c -> named(c, "Myr Dabblers") && c.isCreature() && !cantAct(c)); // tapped or not (Brett, 2026-12-31)
         final java.util.Map<String, Byte> colours = java.util.Map.of("Copper Myr", MagicColor.GREEN, "Leaden Myr", MagicColor.BLACK,
                 "Gold Myr", MagicColor.WHITE, "Silver Myr", MagicColor.BLUE, "Iron Myr", MagicColor.RED);
         for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {

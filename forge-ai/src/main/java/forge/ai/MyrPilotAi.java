@@ -1881,12 +1881,17 @@ public final class MyrPilotAi {
         return any(sa.getTargets().getTargetCards(), c -> copyRank(ai, c) != Integer.MAX_VALUE) ? Boolean.TRUE : null;
     }
 
-    /** The Myr Dabblers' tap/untap never taps. Null: not the Dabblers. */
+    /**
+     * The Myr Dabblers' tap/untap untaps, except on the player's own untapped, summoning sick mana Myr, which the
+     * Galvanizer loop has it tap (Brett, 2026-12-30; it resolved as an untap until 2026-12-31). Null: not the Dabblers.
+     */
     public static Boolean tapOrUntap(final Player ai, final SpellAbility sa) {
         if (sa == null || !named(sa.getHostCard(), DABBLERS) || !isAi(ai)) {
             return null;
         }
-        return Boolean.FALSE;
+        final Card target = sa.getTargetCard();
+        return target != null && ai.equals(target.getController()) && !target.isTapped() && target.isSick()
+                && MyrComboAi.isManaMyr(target);
     }
 
     private static boolean hasTapAbility(final Card c) {
