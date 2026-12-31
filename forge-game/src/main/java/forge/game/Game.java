@@ -241,6 +241,18 @@ public class Game {
         return tbldStackPauses;
     }
 
+    /** TBLD (Brett, 2026-12-31): an admin's repeating TumbleBot vs TumbleBot match, watched to see how TumbleBot plays. */
+    private volatile boolean tbldObserved;
+
+    /** Whether this is an observed game: TumbleBot then pauses like a person who is passed for automatically (0.4 / 0.3 / 0.2 seconds). */
+    public boolean isTbldObserved() {
+        return tbldObserved;
+    }
+
+    public void setTbldObserved(final boolean observed) {
+        tbldObserved = observed;
+    }
+
     public forge.game.tbld.TbldReplay getTbldReplay() {
         return tbldReplay;
     }

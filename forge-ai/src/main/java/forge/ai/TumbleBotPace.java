@@ -20,6 +20,8 @@ public final class TumbleBotPace {
     static final int PLAY_MILLIS = 125;
     /** A decision after a pass with the stack empty: a pause in the new phase (Brett, 2026-12-16). */
     static final int AFTER_PASS_MILLIS = 250;
+    /** Observed games: a pass with nothing on the stack waits like a person who is passed for automatically (the client's 0.2 seconds). */
+    static final int OBSERVED_EMPTY_STACK_PASS_MILLIS = 200;
 
     private final Player ai;
     /** The last pass was with the stack empty, and nothing has been slowed since. */
@@ -46,6 +48,20 @@ public final class TumbleBotPace {
         return play.isEmpty() ? 0 : PLAY_MILLIS; // (Brett, 2026-12-16) a pass is not slowed itself
     }
 
+    /**
+     * Observed games (Brett, 2026-12-31) take away TumbleBot's exemption from the pauses a person gets: a pass over a spell or
+     * ability on the stack waits 0.4 seconds the first time this turn for that spell or ability and 0.3 after that, and a pass
+     * with the stack empty waits 0.2. A play is not a pass: it only marks the top of the stack as seen, as in other games.
+     */
+    private int observedPassMillis(final List<SpellAbility> play) {
+        final Game game = ai.getGame();
+        if (!play.isEmpty()) {
+            game.getTbldStackPauses().noPause(game, ai);
+            return 0;
+        }
+        return game.getStack().isEmpty() ? OBSERVED_EMPTY_STACK_PASS_MILLIS : game.getTbldStackPauses().pause(game);
+    }
+
     private static boolean tapsForMana(final List<SpellAbility> play) {
         return !play.isEmpty() && play.stream().allMatch(sa -> sa.isManaAbility() && sa.getPayCosts() != null && sa.getPayCosts().hasTapCost());
     }
@@ -53,7 +69,10 @@ public final class TumbleBotPace {
     /** Waits before {@code chosen} is made; {@code start} is when TumbleBot began deciding, in {@link System#nanoTime}. */
     void waitBefore(final List<SpellAbility> chosen, final long start) {
         final List<SpellAbility> play = chosen == null ? List.of() : chosen;
-        final int millis = millisBefore(ai, play, afterPass);
+        int millis = millisBefore(ai, play, afterPass);
+        if (ai.getGame().isTbldObserved()) {
+            millis = Math.max(millis, observedPassMillis(play));
+        }
         if (!tapsForMana(play)) { // the pause in a new phase comes before the first play that isn't tapping for mana
             afterPass = play.isEmpty() && ai.getGame().getStack().isEmpty();
         }

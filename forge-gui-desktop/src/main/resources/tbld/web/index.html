@@ -4601,7 +4601,7 @@ function watchedResultText(r) {
   const game = r.bestOf > 1 ? " game " + r.game : "";
   let text = r.winnerSeat ? name(r.winnerSeat) + " won" + game + how + "."
     : r.game ? (r.bestOf > 1 ? "Game " + r.game + " is a draw." : "The game is a draw.") : "";
-  if (r.bestOf > 1 && r.game) text += " Games: " + name(1) + " " + r.wins[0] + "–" + r.wins[1] + " " + name(2) + ".";
+  if ((r.bestOf > 1 || r.endless) && r.game) text += " Games: " + name(1) + " " + r.wins[0] + "–" + r.wins[1] + " " + name(2) + ".";
   if (!r.matchOver) return text + " The next game starts in a moment.";
   if (r.matchWinnerSeat && (r.bestOf > 1 || r.matchReason !== r.reason)) {
     const why = { concede: ": " + name(r.matchWinnerSeat === 1 ? 2 : 1) + " conceded", disconnect: ": " + name(r.matchWinnerSeat === 1 ? 2 : 1) + " stayed disconnected" }[r.matchReason] || "";

@@ -45,6 +45,26 @@ public class TbldPaceTest extends TbldCardTest {
     }
 
     @Test
+    public void anObservedGamePassesLikeAPerson() {
+        newGame();
+        me.dangerouslySetController(new TbldTimedControllerAi(game, me, me.getLobbyPlayer(), me));
+        TumbleBotPace.waits = true;
+        try {
+            final long plain = System.nanoTime();
+            me.getController().chooseSpellAbilityToPlay(); // a pass with nothing on the stack: no wait in an ordinary game
+            AssertJUnit.assertTrue("waited " + (System.nanoTime() - plain), System.nanoTime() - plain < 150_000_000L);
+            game.setTbldObserved(true);
+            me.dangerouslySetController(new TbldTimedControllerAi(game, me, me.getLobbyPlayer(), me)); // a first pass, not one after a pass
+            final long start = System.nanoTime();
+            me.getController().chooseSpellAbilityToPlay(); // an observed game: the 0.2 seconds a person is passed for automatically
+            final long took = System.nanoTime() - start;
+            AssertJUnit.assertTrue("waited " + took, took >= 195_000_000L);
+        } finally {
+            TumbleBotPace.waits = false;
+        }
+    }
+
+    @Test
     public void theTimerRunsDuringTheWait() {
         newGame();
         me.dangerouslySetController(new TbldTimedControllerAi(game, me, me.getLobbyPlayer(), me));

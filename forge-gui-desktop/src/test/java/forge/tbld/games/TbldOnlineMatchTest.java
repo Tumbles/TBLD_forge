@@ -286,6 +286,35 @@ public class TbldOnlineMatchTest extends AITest {
         }
     }
 
+    /** An endless match between two AIs (an admin watching TumbleBot) goes on to a second game in the same match; a human can't be in one. */
+    @Test(timeOut = 240000)
+    public void endlessMatchBetweenTwoAisKeepsPlaying() throws Exception {
+        final Sink sink = new Sink(0);
+        final TbldWebServer server = new TbldWebServer(2, seat -> TbldWebServer.testDeck(), SECRET, false);
+        final int port = server.start(0);
+        final HttpClient http = HttpClient.newHttpClient();
+        final boolean waited = forge.ai.TumbleBotPace.waits;
+        forge.ai.TumbleBotPace.waits = false; // the pauses are tested in TbldPaceTest
+        try {
+            final String ais = spec("ENDLESS", 1, null, 180, RED, GREEN, sink.url())
+                    .replace("{\"seat\":1,\"userId\":\"u1\",\"name\":\"Ann\"", "{\"seat\":1,\"ai\":true,\"name\":\"TumbleBot 1\"")
+                    .replace("{\"seat\":2,\"userId\":\"u2\",\"name\":\"Bo\"", "{\"seat\":2,\"ai\":true,\"name\":\"TumbleBot 2\"");
+            final String withPerson = spec("ENDLESS2", 1, null, 180, RED, GREEN, sink.url()).replace("\"bestOf\":1", "\"bestOf\":1,\"endless\":true");
+            AssertJUnit.assertEquals(400, call(http, port, "POST", "/internal/matches", withPerson, SECRET).statusCode());
+            AssertJUnit.assertEquals(201, call(http, port, "POST", "/internal/matches", ais.replace("\"bestOf\":1", "\"bestOf\":1,\"endless\":true"), SECRET).statusCode());
+            AssertJUnit.assertTrue("events: " + sink.events, waitFor(() -> sink.of("ENDLESS", "game_ended") != null, 120));
+            AssertJUnit.assertTrue("no second game: " + sink.events, waitFor(() -> sink.events.stream()
+                    .filter(e -> "game_ended".equals(str(e, "type")) && "ENDLESS".equals(str(e, "matchId"))).count() >= 2, 120));
+            AssertJUnit.assertNull("the match ended", sink.of("ENDLESS", "match_ended"));
+            final int deleted = call(http, port, "DELETE", "/internal/matches/ENDLESS", null, SECRET).statusCode();
+            AssertJUnit.assertTrue("deleted: " + deleted, deleted == 200 || deleted == 204); // 200 with the game in progress
+        } finally {
+            forge.ai.TumbleBotPace.waits = waited;
+            server.stop();
+            sink.stop();
+        }
+    }
+
     private static final String PINES = "[{\"name\":\"Elder Pines\",\"count\":40}]";
 
     /** The first {"key", "c"} mana option the board offers on a permanent (the colour symbols on the card), or null. */

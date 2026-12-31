@@ -353,6 +353,9 @@ public final class TbldOnlineMatch {
                     throw new BadMatch("Every player needs a userId.", List.of());
                 }
             }
+            if (o.has("endless") && o.get("endless").getAsBoolean() && !players.stream().allMatch(Seat::ai)) {
+                throw new BadMatch("An endless match is between two AI players.", List.of());
+            }
             final TbldOnlineMatch match = new TbldOnlineMatch(server, id, bestOf, clock, disconnect, readyMillis,
                     sideboardMillis, players, str(o, "eventsUrl"), str(o, "returnUrl"), o.deepCopy());
             // Games each seat has before game 1 (a tournament Grand Final's head start)
@@ -1011,9 +1014,11 @@ public final class TbldOnlineMatch {
             s.setBotLimited(competitive);
             s.setReplay(rec);
         }
+        final boolean observed = endless();
         m.setGameThreadSetup(g -> {
             MyRandom.setRandom(new Random(seed));
             g.setTbldReplay(rec);
+            g.setTbldObserved(observed);
         });
         final int loser = previousLoser;
         saveSoon();
@@ -1025,7 +1030,7 @@ public final class TbldOnlineMatch {
                         broadcast(reset);
                     }
                     MyRandom.setRandom(new Random(seed));
-                    TbldWebServer.startHostedMatch(m, seats, registered, bestOf, number > 1 ? loser : -1);
+                    TbldWebServer.startHostedMatch(m, seats, registered, bestOf, number > 1 && !observed ? loser : -1);
                 } else {
                     broadcast(reset);
                     m.continueMatch();
@@ -1109,8 +1114,9 @@ public final class TbldOnlineMatch {
         addGameFacts(e);
         post(e);
         // No drawn matches: once "best of" games are played, games go on until a player leads
-        final boolean done = matchLoser >= 0 || (winner != null && wins[winner - 1] * 2 > bestOf)
-                || (game >= bestOf && wins[0] != wins[1]);
+        // An endless match (an admin's TumbleBot against itself) goes on until the admin stops it
+        final boolean done = matchLoser >= 0 || (!endless() && ((winner != null && wins[winner - 1] * 2 > bestOf)
+                || (game >= bestOf && wins[0] != wins[1])));
         if (!done) {
             lastResult = result(winner, reason, false, null);
             broadcast(lastResult);
@@ -1206,10 +1212,21 @@ public final class TbldOnlineMatch {
         }
         o.add("wins", w);
         o.addProperty("bestOf", bestOf);
+        o.addProperty("endless", endless());
         o.addProperty("matchOver", matchOver);
         o.addProperty("matchWinnerSeat", matchWinner);
         o.addProperty("returnUrl", returnUrl);
         return o;
+    }
+
+    /**
+     * An admin's TumbleBot against itself (Brett, 2026-12-31), watched to see how TumbleBot plays: the games go on one after
+     * another in this one match, so a spectator stays connected, until the site deletes the match. Each game's first player is
+     * chosen at random, as in a game 1, since the loser choosing would skew the player one / player two statistics. TumbleBot
+     * pauses as a person would be (see {@link forge.game.Game#isTbldObserved}).
+     */
+    private boolean endless() {
+        return description.has("endless") && description.get("endless").getAsBoolean();
     }
 
     private int other(final int index) {
