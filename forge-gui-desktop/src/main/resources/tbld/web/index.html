@@ -85,7 +85,8 @@
     border-radius: 8px; color: #a4e3a0; font-size: 17px; font-weight: 600; text-align: center; text-decoration: none; }
   #notice .guest-end a.plain { border-color: #6b6b6b; color: #fff; }
   #notice .guest-end a:hover { background: rgba(164, 227, 160, .12); }
-  #notice a.guest-home { display: inline-block; margin: 14px 0 0; font-size: 14px; text-decoration: underline; }
+  #notice .guest-title { font-size: 34px; font-weight: 800; line-height: 1.2; }
+  #notice a.guest-home { display: inline-block; margin: 14px 0 0; color: #a4e3a0; font-size: 14px; text-decoration: underline; }
   @media (max-width: 560px) { #notice .guest-end { grid-template-columns: 1fr; } }
   /* Before game 1 (ready countdown) and between games (sideboarding) */
   #prematch { display: none; position: fixed; inset: 0; z-index: 90; background: rgba(6, 8, 12, .72); align-items: center; justify-content: center; }
@@ -4647,10 +4648,16 @@ function resultText(r) {
 function showResult() {
   if (!matchResult) return;
   if (!matchResult.matchOver) { notice(resultText(matchResult)); return; }
+  const guest = !spectating && online && online.guest;
   notice("Match over. " + resultText(matchResult));
   const box = document.getElementById("notice");
   box.classList.add("end");
-  if (!spectating && online && online.guest) guestEndLinks(); else endLinks();
+  if (guest) {
+    // A visitor's title is short: the result alone
+    const winner = matchResult.matchWinnerSeat || matchResult.winnerSeat;
+    box.replaceChildren(el("div", "guest-title", !winner ? "Draw" : isMe(winner) ? "You won!" : "You lost"));
+    guestEndLinks();
+  } else endLinks();
   box.append(endHideButton());
 }
 
