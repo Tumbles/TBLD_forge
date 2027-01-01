@@ -22,6 +22,7 @@ import forge.game.card.CardLists;
 import forge.game.combat.Combat;
 import forge.game.combat.CombatUtil;
 import forge.game.cost.Cost;
+import forge.game.cost.CostSacrifice;
 import forge.game.keyword.Keyword;
 import forge.game.phase.PhaseHandler;
 import forge.game.phase.PhaseType;
@@ -1461,9 +1462,165 @@ public final class MyrPilotAi {
         return Integer.MAX_VALUE;
     }
 
+    private static final String WINNOWER = "Myr Winnower";
+
+    /** The TumbleBot player's own Urtet untap trigger is the next thing to resolve (any deck; Brett, 2027-01-01). */
+    static boolean urtetUntapNext(final Player ai) {
+        if (!isAi(ai) || ai.getGame().getStack().isEmpty()) {
+            return false;
+        }
+        final SpellAbility top = ai.getGame().getStack().peekAbility();
+        return top != null && top.isTrigger() && ai.equals(top.getActivatingPlayer())
+                && top.getApi() == ApiType.UntapAll && named(top.getHostCard(), "Urtet Remnant of Memnarch");
+    }
+
+    /**
+     * (Brett, 2027-01-01, any deck) Before Urtet's untap resolves, every Myr that can uses a tap ability: mana first
+     * (the other abilities can spend it), then Urtet's own, the rest, the Dabblers last. A Galvanizer's untap is not
+     * one it has to use.
+     */
+    private static SpellAbility urtetTap(final Player ai, final Predicate<SpellAbility> approve) {
+        if (!urtetUntapNext(ai)) {
+            return null;
+        }
+        final CardCollection myrs = new CardCollection();
+        for (final Card c : play(ai)) {
+            if (MyrComboAi.isMyr(c) && !c.isTapped()) {
+                myrs.add(c);
+            }
+        }
+        for (final Card c : myrs) {
+            final SpellAbility mana = MyrComboAi.manaAbility(ai, c);
+            if (mana != null && approve.test(mana)) {
+                return mana;
+            }
+        }
+        myrs.sort(Comparator.comparingInt(c -> named(c, "Urtet Remnant of Memnarch") ? 0 : named(c, "Myr Dabblers") ? 2 : 1));
+        for (final Card c : myrs) {
+            if (named(c, "Myr Dabblers")) {
+                final SpellAbility dab = dabblerTapBeforeUntap(ai, c, approve);
+                if (dab != null) {
+                    return dab;
+                }
+                continue;
+            }
+            for (final SpellAbility sa : c.getSpellAbilities()) {
+                if (sa.isActivatedAbility() && !sa.isManaAbility() && sa.getPayCosts() != null && sa.getPayCosts().hasTapCost()
+                        && !(named(c, MyrComboAi.GALVANIZER) && sa.getApi() == ApiType.UntapAll) && approve.test(sa)) {
+                    return sa;
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Which of its abilities a Dabblers taps for before Urtet's untap: energy; else untap a tapped artifact or tap an
+     * opponent's; else draw with an artifact to discard; else any artifact. One Dabblers ability at a time.
+     */
+    private static SpellAbility dabblerTapBeforeUntap(final Player ai, final Card dabblers, final Predicate<SpellAbility> approve) {
+        SpellAbility energy = null;
+        SpellAbility tapOrUntap = null;
+        SpellAbility draw = null;
+        for (final SpellAbility sa : dabblers.getSpellAbilities()) {
+            if (sa.getApi() == ApiType.PutCounter) {
+                energy = sa;
+            } else if (sa.getApi() == ApiType.TapOrUntap) {
+                tapOrUntap = sa;
+            } else if (sa.getApi() == ApiType.Draw) {
+                draw = sa;
+            }
+        }
+        if (energy != null && approve.test(energy)) {
+            return energy;
+        }
+        final boolean free = tapOrUntap != null && !MyrComboAi.ownDabblerAbilityOnStack(ai);
+        if (free) {
+            for (final Card c : ai.getGame().getCardsIn(ZoneType.Battlefield)) {
+                final boolean mine = ai.equals(c.getController());
+                if (c.isArtifact() && !c.equals(dabblers) && (mine ? c.isTapped() && !MyrComboAi.isMyr(c) : !c.isTapped())
+                        && aim(tapOrUntap, c, approve)) {
+                    return tapOrUntap;
+                }
+            }
+        }
+        if (draw != null && any(hand(ai), Card::isArtifact) && approve.test(draw)) {
+            return draw;
+        }
+        return free && aim(tapOrUntap, dabblers, approve) ? tapOrUntap : null;
+    }
+
+    private static boolean aim(final SpellAbility sa, final Card target, final Predicate<SpellAbility> approve) {
+        sa.setActivatingPlayer(target.getGame().getPhaseHandler().getPlayerTurn());
+        sa.resetTargets();
+        if (!sa.canTarget(target)) {
+            return false;
+        }
+        sa.getTargets().add(target);
+        return approve.test(sa);
+    }
+
+    /**
+     * (Brett, 2027-01-01, Myr Tribal decklist) Myr Winnower taps for its +1/+1 counter in an end step before this
+     * player's turn; and in their own turn while it has power 4 or less, a combat is left, no lethal attack is expected
+     * and they control something tenth or higher on the Sacrifice List.
+     */
+    private static SpellAbility winnowerGrow(final Player ai, final Predicate<SpellAbility> approve) {
+        if (!myrTribalDecklist(ai)) {
+            return null;
+        }
+        final PhaseHandler ph = ai.getGame().getPhaseHandler();
+        for (final Card c : play(ai)) {
+            if (!named(c, WINNOWER) || c.isTapped()) {
+                continue;
+            }
+            final SpellAbility grow = MyrComboAi.ability(c, ApiType.PutCounter);
+            if (grow == null || !approve.test(grow)) {
+                continue;
+            }
+            if (inRightOpponentsEndStep(ai) || c.getNetPower() <= 4 && ph.isPlayerTurn(ai)
+                    && (ph.getPhase().isBefore(PhaseType.COMBAT_END) || ph.hasLaterCombatPhase())
+                    && any(play(ai), x -> sacrificeRank(ai, x) <= 10) && !expectsLethalAttack(ai)) {
+                return grow;
+            }
+        }
+        return null;
+    }
+
+    /** Whether the attack declared, or the one the AI expects to declare, takes an opponent to 0 through its blocks. */
+    private static boolean expectsLethalAttack(final Player ai) {
+        Combat combat = ai.getGame().getCombat();
+        if (combat == null || CardLists.filterControlledBy(combat.getAttackers(), ai).isEmpty()) {
+            combat = new Combat(ai);
+            new AiAttackController(ai).declareAttackers(combat);
+        }
+        for (final Player opp : ai.getOpponents()) {
+            if (!opp.hasLost() && !combat.getAttackersOf(opp).isEmpty()
+                    && ComputerUtilCombat.lifeThatWouldRemain(opp, expectedBlocks(ai, combat, opp, null)) <= 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The artifact Myr Winnower's "becomes tapped" sacrifice takes: one tenth or higher on the Sacrifice List, or null. */
+    static CardCollection winnowerFodder(final Player ai, final SpellAbility sa) {
+        if (sa == null || sa.getHostCard() == null || !named(sa.getHostCard(), WINNOWER) || !isAi(ai) || !myrTribalDecklist(ai)
+                || sa.getPayCosts() == null || !sa.getPayCosts().hasSpecificCostType(CostSacrifice.class)) {
+            return null;
+        }
+        final CardCollection artifacts = CardLists.filter(play(ai), x -> x.isArtifact() && x.canBeSacrificedBy(sa, false));
+        final CardCollection best = orderSacrifices(ai, artifacts, 1, null);
+        return best.isEmpty() || sacrificeRank(ai, best.getFirst()) > 10 ? null : new CardCollection(best.getFirst());
+    }
+
     /** What a sacrifice cost takes instead of the AI's own choice, for a Myr Tribal decklist; else the choice. */
     static CardCollection sacrificeForCost(final Player ai, final String type, final SpellAbility ability,
             final CardCollectionView exclude, final CardCollection chosen) {
+        final CardCollection winnower = winnowerFodder(ai, ability);
+        if (winnower != null) {
+            return winnower;
+        }
         if (chosen == null || chosen.isEmpty() || !isAi(ai) || !myrTribalDecklist(ai) || type.contains("CARDNAME")) {
             return chosen;
         }
@@ -2465,6 +2622,14 @@ public final class MyrPilotAi {
         final SpellAbility top = game.getStack().isEmpty() ? null : game.getStack().peekAbility();
         final List<SpellAbility> all = Lists.newArrayList(options);
 
+        // (Brett, 2027-01-01) Urtet's untap next on the stack: the Myr use their tap abilities first; then Myr Winnower
+        SpellAbility first = urtetTap(ai, approve);
+        if (first == null) {
+            first = winnowerGrow(ai, approve);
+        }
+        if (first != null) {
+            return first;
+        }
         // 0. Isochron Scepter imprinting Industry Charm, and its copies of the best Myr
         final SpellAbility scepter = deck ? scepterCast(ai, all, approve) : null;
         if (scepter != null) {

@@ -648,7 +648,7 @@ public class PlayerControllerAi extends PlayerController {
             return false; // (Brett, 2026-12-19) no imprint of a card with X in its cost
         }
         if (wrapper.isMandatory() || MyrPilotAi.imprintsCharm(player, sa) || MyrPilotAi.acceptsSpirited(player, sa)
-                || MyrPilotAi.acceptsLichExploit(player, sa)) {
+                || MyrPilotAi.acceptsLichExploit(player, sa) || MyrPilotAi.winnowerFodder(player, sa) != null) {
             return true;
         }
         // Store/replace target choices more properly to get this SA cleared.
@@ -1164,7 +1164,8 @@ public class PlayerControllerAi extends PlayerController {
      */
     private boolean passesForOnlyManaAbilities() {
         final Game game = player.getGame();
-        if (!ONLY_MANA_ABILITIES_PASS || game.isSimulationCopy() || game.isGameOver() || forge.game.tbld.TbldAutoPass.stopsInThisStep(player, false)) {
+        if (!ONLY_MANA_ABILITIES_PASS || game.isSimulationCopy() || game.isGameOver() || forge.game.tbld.TbldAutoPass.stopsInThisStep(player, false)
+                || MyrPilotAi.urtetUntapNext(player)) { // (Brett, 2027-01-01) a mana tap counts then
             return false;
         }
         if (AvailableActions.compute(player, forge.game.tbld.TbldAutoPass.defaultAvailableActionsBudgetMs(player))) {

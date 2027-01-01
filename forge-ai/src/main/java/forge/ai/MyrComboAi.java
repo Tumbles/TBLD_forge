@@ -511,7 +511,7 @@ public final class MyrComboAi {
         return null;
     }
 
-    private static SpellAbility ability(final Card c, final ApiType api) {
+    static SpellAbility ability(final Card c, final ApiType api) {
         for (final SpellAbility sa : c.getSpellAbilities()) {
             if (sa.isActivatedAbility() && !sa.isManaAbility() && sa.getApi() == api) {
                 return sa;
@@ -1228,7 +1228,7 @@ public final class MyrComboAi {
     }
 
     /** The Myr's mana ability for the colour the pool has least of (with several mana Myr, each grants one). */
-    private static SpellAbility manaAbility(final Player ai, final Card c) {
+    static SpellAbility manaAbility(final Player ai, final Card c) {
         SpellAbility chosen = null;
         int fewest = Integer.MAX_VALUE;
         // (Brett, 2026-12-21) with 30 or more floating, a Palladium Myr that can tap for coloured mana does, not for CC
