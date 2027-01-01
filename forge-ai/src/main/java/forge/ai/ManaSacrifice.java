@@ -169,8 +169,8 @@ public final class ManaSacrifice {
         if (AiCardMemory.getMemorySet(ai, MemorySet.PAYS_SAC_COST) != null) {
             exclude.addAll(AiCardMemory.getMemorySet(ai, MemorySet.PAYS_SAC_COST));
         }
-        return ComputerUtil.chooseSacrificeType(ai, part.getType(), ma, ma.getTargetCard(), false,
-                part.getAbilityAmount(ma), exclude);
+        return MyrPilotAi.sacrificeForCost(ai, part.getType(), ma, exclude, ComputerUtil.chooseSacrificeType(ai, part.getType(), ma,
+                ma.getTargetCard(), false, part.getAbilityAmount(ma), exclude));
     }
 
     /**

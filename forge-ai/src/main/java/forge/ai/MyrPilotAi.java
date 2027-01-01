@@ -1376,51 +1376,82 @@ public final class MyrPilotAi {
     }
 
     /**
-     * Where a permanent stands in the order TumbleBot sacrifices (1 first), or {@link Integer#MAX_VALUE} for one not
-     * on the list (Brett's fifteen kinds).
+     * Where a permanent stands on the Sacrifice List of a Galvanizer Combo decklist (1 first), or
+     * {@link Integer#MAX_VALUE} for one not on it (Brett, 2027-01-01). The first entry that fits counts.
      */
     static int sacrificeRank(final Player ai, final Card c) {
         final boolean creature = c.isCreature();
         final boolean artifact = c.isArtifact();
-        final boolean myr = MyrComboAi.isMyr(c);
-        if (named(c, "Myr Servitor")) {
-            // (Brett, 2026-12-18) only with more than one in play: orderSacrifices always leaves one
-            return count(play(ai), x -> named(x, "Myr Servitor")) >= 2 ? 1 : Integer.MAX_VALUE;
+        final boolean servitor = named(c, "Myr Servitor");
+        final boolean manaMyr = any(play(ai), MyrComboAi::isManaMyr);
+        if (servitor && count(play(ai), x -> named(x, "Myr Servitor")) >= 2) {
+            return 1;
         }
-        if (named(c, "Myr Sire")) {
+        if (c.isToken() && c.getType().hasSubtype("Food")) {
             return 2;
         }
-        if (named(c, "Myr Retriever") && any(yard(ai), x -> x.isArtifact() && !x.isLand())) {
+        if (named(c, "Myr Sire")) {
             return 3;
         }
-        if (artifact && !creature && hasLeavesPlayTrigger(c)) {
+        if (named(c, "Myr Retriever") && any(yard(ai), x -> x.isArtifact() && !x.isLand())) {
             return 4;
         }
-        if (named(c, "Perilous Myr")) {
+        if (artifact && !creature && hasLeavesPlayTrigger(c)) {
             return 5;
         }
-        if (creature && hasLeavesPlayTrigger(c)) {
+        if (named(c, "Perilous Myr")) {
             return 6;
         }
-        if (c.isToken() && !artifact && creature && c.getNetPower() <= 1) {
+        if (!servitor && creature && hasLeavesPlayTrigger(c)) {
             return 7;
         }
-        if (c.isToken() && artifact && !creature) {
+        if (c.isToken() && c.getType().hasSubtype("Treasure")) {
             return 8;
         }
-        if (c.isToken() && !artifact && creature && c.getNetPower() + c.getNetToughness() <= 5) {
+        if (c.isToken() && artifact && !creature) {
             return 9;
         }
-        if (c.isToken() && myr && creature && c.getNetPower() <= 2) {
+        if (c.isLand() && manaMyr) {
             return 10;
         }
-        if (artifact && !creature && c.getCMC() <= 1) {
+        if (c.isToken() && creature && (!artifact && (c.getNetPower() <= 1 || c.getNetPower() + c.getNetToughness() <= 5)
+                || MyrComboAi.isMyr(c) && c.getNetPower() <= 2)) {
             return 11;
         }
-        if (MyrComboAi.isManaMyr(c) && c.getCMC() <= 2 && count(play(ai), MyrComboAi::isManaMyr) >= 2) {
+        if (artifact && !creature && c.getCMC() <= 1) {
             return 12;
         }
-        return Integer.MAX_VALUE; // (Brett, 2026-12-18) the old items 13 to 15 are gone
+        if (MyrComboAi.isManaMyr(c) && c.getCMC() <= 2 && count(play(ai), MyrComboAi::isManaMyr) >= 2) {
+            return 13;
+        }
+        if (servitor && !any(yard(ai), x -> named(x, "Myr Servitor"))) {
+            return 14;
+        }
+        if (!servitor && creature && c.getCMC() == 1) {
+            return 15;
+        }
+        if (c.isLand()) {
+            return 16;
+        }
+        return Integer.MAX_VALUE;
+    }
+
+    /** What a sacrifice cost takes instead of the AI's own choice, for a Galvanizer Combo decklist; else the choice. */
+    static CardCollection sacrificeForCost(final Player ai, final String type, final SpellAbility ability,
+            final CardCollectionView exclude, final CardCollection chosen) {
+        if (chosen == null || chosen.isEmpty() || !isAi(ai) || !galvanizerComboDecklist(ai) || type.contains("CARDNAME")) {
+            return chosen;
+        }
+        try {
+            final CardCollection valid = CardLists.getValidCards(ai.getCardsIn(ZoneType.Battlefield), type.split(";"),
+                    ai, ability.getHostCard(), ability);
+            if (exclude != null) {
+                valid.removeAll(exclude);
+            }
+            return valid.containsAll(chosen) ? orderSacrifices(ai, valid, chosen.size(), chosen) : chosen;
+        } catch (final RuntimeException e) {
+            return chosen; // a type the filter can't read: the AI's own choice
+        }
     }
 
     /**
@@ -1437,7 +1468,8 @@ public final class MyrPilotAi {
         ranked.sort(Comparator.<Card>comparingInt(c -> sacrificeRank(ai, c))
                 .thenComparingInt(c -> c.isCreature() ? ComputerUtilCard.evaluateCreature(c) : c.getCMC() * 20));
         final CardCollection out = new CardCollection();
-        int servitorsLeft = count(play(ai), x -> named(x, "Myr Servitor")) - 1; // at least one stays in play
+        final int servitors = count(play(ai), x -> named(x, "Myr Servitor"));
+        int servitorsLeft = servitors >= 2 ? servitors - 1 : 1; // of two or more at least one stays in play
         for (final Card c : ranked) {
             if (out.size() >= amount) {
                 break;
@@ -2392,9 +2424,7 @@ public final class MyrPilotAi {
         if (untapped && !any(play(ai), c -> named(c, ALTAR) && !c.isTapped())) {
             return false;
         }
-        // entries 14 and 15 count too when the hand holds no creature card of mana value 5 or less (Brett, 2026-12-16)
-        final int worst = any(hand(ai), c -> c.isCreature() && c.getCMC() <= 5) ? 13 : 15;
-        return any(play(ai), c -> c.isCreature() && sacrificeRank(ai, c) <= worst);
+        return any(play(ai), c -> c.isCreature() && sacrificeRank(ai, c) != Integer.MAX_VALUE);
     }
 
     /**

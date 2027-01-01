@@ -4248,22 +4248,8 @@ public class AiController {
             return simPicker.chooseSacrificeType(type, ability, effect, amount, exclude);
         }
         final CardCollection chosen = ComputerUtil.chooseSacrificeType(player, type, ability, ability.getTargetCard(), effect, amount, exclude);
-        // TBLD (Brett, 2026-12-16): a Galvanizer Combo decklist sacrifices in its own order
-        if (chosen != null && !chosen.isEmpty() && MyrPilotAi.isAi(player) && MyrPilotAi.galvanizerComboDecklist(player) && !type.contains("CARDNAME")) {
-            try {
-                CardCollection valid = CardLists.getValidCards(player.getCardsIn(ZoneType.Battlefield), type.split(";"),
-                        player, ability.getHostCard(), ability);
-                if (exclude != null) {
-                    valid.removeAll(exclude);
-                }
-                if (valid.containsAll(chosen)) {
-                    return MyrPilotAi.orderSacrifices(player, valid, chosen.size(), chosen);
-                }
-            } catch (final RuntimeException e) {
-                // a type the filter can't read: the AI's own choice
-            }
-        }
-        return chosen;
+        // TBLD (Brett, 2027-01-01): a Galvanizer Combo decklist sacrifices by its Sacrifice List
+        return MyrPilotAi.sacrificeForCost(player, type, ability, exclude, chosen);
     }
 
     private boolean checkAiSpecificRestrictions(final SpellAbility sa) {
