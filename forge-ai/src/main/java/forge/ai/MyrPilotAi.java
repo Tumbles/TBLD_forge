@@ -136,6 +136,27 @@ public final class MyrPilotAi {
     }
 
     private static final PlayerKeyed<Boolean> DECKLIST = new PlayerKeyed<>();
+    private static final PlayerKeyed<Boolean> MYR_DECKLIST = new PlayerKeyed<>();
+
+    /**
+     * Whether a decklist is a Myr decklist: at least ten Myr cards, main deck and sideboard together, a Changeling not
+     * counting (Brett, 2027-01-01). A decklist can also be a Galvanizer Combo decklist.
+     */
+    public static boolean isMyrDeck(final Deck deck) {
+        return cardsMatching(deck, c -> c.getRules().getType().hasCreatureType("Myr") && !c.getRules().hasKeyword("Changeling")) >= 10;
+    }
+
+    /** Whether the player's decklist is a Myr decklist. The Sacrifice List asks this. */
+    public static boolean myrDecklist(final Player ai) {
+        return decklist(ai, MYR_DECKLIST, MyrPilotAi::isMyrDeck);
+    }
+
+    /** Sets the answer of {@link #myrDecklist} for a player (a test game has no decklist to read). */
+    public static void forceMyrDecklist(final Player ai, final boolean value) {
+        synchronized (MYR_DECKLIST) {
+            MYR_DECKLIST.put(ai, value);
+        }
+    }
 
     /**
      * The ways a decklist meets the second condition of the Galvanizer Combo decklist check, any one being enough
@@ -178,23 +199,27 @@ public final class MyrPilotAi {
 
     /** Whether the player's decklist is a Galvanizer Combo decklist. The rules for specific cards ask this. */
     public static boolean galvanizerComboDecklist(final Player ai) {
+        return decklist(ai, DECKLIST, MyrPilotAi::isGalvanizerComboDeck);
+    }
+
+    private static boolean decklist(final Player ai, final PlayerKeyed<Boolean> answers, final Predicate<Deck> check) {
         if (!isAi(ai)) {
             return false;
         }
-        synchronized (DECKLIST) {
-            final Boolean known = DECKLIST.get(ai);
+        synchronized (answers) {
+            final Boolean known = answers.get(ai);
             if (known != null) {
                 return known;
             }
         }
         boolean result = false;
         try {
-            result = isGalvanizerComboDeck(ai.getRegisteredPlayer().getDeck());
+            result = check.test(ai.getRegisteredPlayer().getDeck());
         } catch (final RuntimeException e) {
             result = false; // no decklist to read
         }
-        synchronized (DECKLIST) {
-            DECKLIST.put(ai, result);
+        synchronized (answers) {
+            answers.put(ai, result);
         }
         return result;
     }
@@ -1376,7 +1401,7 @@ public final class MyrPilotAi {
     }
 
     /**
-     * Where a permanent stands on the Sacrifice List of a Galvanizer Combo decklist (1 first), or
+     * Where a permanent stands on the Sacrifice List of a Myr decklist (1 first), or
      * {@link Integer#MAX_VALUE} for one not on it (Brett, 2027-01-01). The first entry that fits counts.
      */
     static int sacrificeRank(final Player ai, final Card c) {
@@ -1436,10 +1461,10 @@ public final class MyrPilotAi {
         return Integer.MAX_VALUE;
     }
 
-    /** What a sacrifice cost takes instead of the AI's own choice, for a Galvanizer Combo decklist; else the choice. */
+    /** What a sacrifice cost takes instead of the AI's own choice, for a Myr decklist; else the choice. */
     static CardCollection sacrificeForCost(final Player ai, final String type, final SpellAbility ability,
             final CardCollectionView exclude, final CardCollection chosen) {
-        if (chosen == null || chosen.isEmpty() || !isAi(ai) || !galvanizerComboDecklist(ai) || type.contains("CARDNAME")) {
+        if (chosen == null || chosen.isEmpty() || !isAi(ai) || !myrDecklist(ai) || type.contains("CARDNAME")) {
             return chosen;
         }
         try {
@@ -1501,12 +1526,12 @@ public final class MyrPilotAi {
     /** The sacrifice choices of an effect (exploit, edicts) in the Myr order; null to keep the AI's own. */
     public static CardCollectionView sacrificeForEffect(final Player ai, final SpellAbility sa, final int min, final int max,
             final CardCollectionView valid, final CardCollectionView aiChoice) {
-        if (!isAi(ai) || !galvanizerComboDecklist(ai) || valid == null || valid.isEmpty()) {
+        if (!isAi(ai) || !myrDecklist(ai) || valid == null || valid.isEmpty()) {
             return null;
         }
         final Card host = sa == null ? null : sa.getHostCard();
         int amount = aiChoice == null ? min : aiChoice.size();
-        if (named(host, CRYPTIC_LICH) && min == 0) {
+        if (named(host, CRYPTIC_LICH) && min == 0 && galvanizerComboDecklist(ai)) {
             amount = lichExploitUseful(ai) ? 1 : 0; // exploit only for a mode that does something
         }
         amount = Math.max(min, Math.min(max, amount));

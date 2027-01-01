@@ -37,4 +37,16 @@ public class TbldSacrificeListTest extends TbldCardTest {
         AssertJUnit.assertEquals("Myr Servitor", two.get(0).getName());
         AssertJUnit.assertEquals(sire, two.get(1));
     }
+
+    /** Ten Myr cards make a Myr decklist, with or without the Galvanizer Combo. */
+    @Test
+    public void tenMyrCardsMakeAMyrDecklist() {
+        newGame();
+        final forge.deck.Deck deck = new forge.deck.Deck("test");
+        deck.getMain().add(forge.model.FModel.getMagicDb().getCommonCards().getCard("Iron Myr"), 9);
+        AssertJUnit.assertFalse(MyrPilotAi.isMyrDeck(deck));
+        deck.getMain().add(forge.model.FModel.getMagicDb().getCommonCards().getCard("Iron Myr"), 1);
+        AssertJUnit.assertTrue(MyrPilotAi.isMyrDeck(deck));
+        AssertJUnit.assertFalse(MyrPilotAi.isGalvanizerComboDeck(deck));
+    }
 }

@@ -364,7 +364,7 @@ public class PlayerControllerAi extends PlayerController {
     @Override
     public CardCollectionView choosePermanentsToSacrifice(SpellAbility sa, int min, int max, CardCollectionView validTargets, String message) {
         final CardCollectionView aiChoice = ComputerUtil.choosePermanentsToSacrifice(player, validTargets, max, sa, false, min == 0);
-        // TBLD (Brett, 2026-12-16): a Galvanizer Combo decklist sacrifices in its own order (exploit included)
+        // TBLD (Brett, 2026-12-16): a Myr decklist sacrifices by its Sacrifice List (exploit included)
         final CardCollectionView myrOrder = MyrPilotAi.sacrificeForEffect(player, sa, min, max, validTargets, aiChoice);
         final CardCollectionView sacrificed = myrOrder != null ? myrOrder : aiChoice;
         if (sacrificed != null && min == 0 && max > 1 && forge.ai.ability.SacrificeWorth.applies(sa)) {

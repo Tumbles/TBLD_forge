@@ -4248,7 +4248,7 @@ public class AiController {
             return simPicker.chooseSacrificeType(type, ability, effect, amount, exclude);
         }
         final CardCollection chosen = ComputerUtil.chooseSacrificeType(player, type, ability, ability.getTargetCard(), effect, amount, exclude);
-        // TBLD (Brett, 2027-01-01): a Galvanizer Combo decklist sacrifices by its Sacrifice List
+        // TBLD (Brett, 2027-01-01): a Myr decklist sacrifices by its Sacrifice List
         return MyrPilotAi.sacrificeForCost(player, type, ability, exclude, chosen);
     }
 
