@@ -952,7 +952,7 @@ public final class MyrComboAi {
     private static final PlayerKeyed<Integer> GALVANIZER_PAIR_MANA_ROUND = new PlayerKeyed<>();
 
     /**
-     * Whether this player's AI chooses its first main phase plays as if in the second: always with a Galvanizer Combo decklist
+     * Whether this player's AI chooses its first main phase plays as if in the second: always with a Myr Tribal decklist
      * (Brett, 2026-12-30), otherwise with an empty stack while it controls a Myr Galvanizer (2026-12-16).
      */
     public static boolean spendsBeforeCombat(final Player ai) {
@@ -960,7 +960,7 @@ public final class MyrComboAi {
                 || ai.getGame().getPhaseHandler().getPhase() != PhaseType.MAIN1) {
             return false;
         }
-        if (MyrPilotAi.galvanizerComboDecklist(ai)) {
+        if (MyrPilotAi.myrTribalDecklist(ai)) {
             return true;
         }
         return ai.getGame().getStack().isEmpty() && countInPlay(ai, c -> named(c, GALVANIZER) && c.isCreature()) > 0;

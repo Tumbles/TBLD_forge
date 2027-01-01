@@ -237,9 +237,9 @@ public class TbldMyrComboAiTest extends TbldCardTest {
 
     /** Brett, 2026-12-30: a Galvanizer Combo decklist plays its first main phase as the second, so Back to Roots gets Overclock back before combat. */
     @Test
-    public void galvanizerComboDecklistCastsBackToRootsInTheFirstMainPhase() {
+    public void myrTribalDecklistCastsBackToRootsInTheFirstMainPhase() {
         newGame();
-        MyrPilotAi.forceGalvanizerComboDecklist(me, true);
+        MyrPilotAi.forceMyrTribalDecklist(me, true);
         for (int i = 0; i < 4; i++) {
             creature("Forest", me);
         }
