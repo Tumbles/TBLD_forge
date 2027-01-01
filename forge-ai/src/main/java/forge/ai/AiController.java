@@ -4244,12 +4244,11 @@ public class AiController {
     }
 
     public CardCollectionView chooseSacrificeType(String type, SpellAbility ability, boolean effect, int amount, final CardCollectionView exclude) {
-        if (simPicker != null) {
-            return simPicker.chooseSacrificeType(type, ability, effect, amount, exclude);
-        }
-        final CardCollection chosen = ComputerUtil.chooseSacrificeType(player, type, ability, ability.getTargetCard(), effect, amount, exclude);
-        // TBLD (Brett, 2027-01-01): a Myr Tribal decklist sacrifices by its Sacrifice List
-        return MyrPilotAi.sacrificeForCost(player, type, ability, exclude, chosen);
+        final CardCollectionView picked = simPicker != null
+                ? simPicker.chooseSacrificeType(type, ability, effect, amount, exclude)
+                : ComputerUtil.chooseSacrificeType(player, type, ability, ability.getTargetCard(), effect, amount, exclude);
+        // TBLD (Brett, 2027-01-01): a Myr Tribal decklist sacrifices by its Sacrifice List, whichever picked
+        return MyrPilotAi.sacrificeForCost(player, type, ability, exclude, picked == null ? null : new CardCollection(picked));
     }
 
     private boolean checkAiSpecificRestrictions(final SpellAbility sa) {

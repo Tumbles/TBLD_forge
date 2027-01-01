@@ -79,4 +79,27 @@ public class TbldUrtetWinnowerTest extends TbldCardTest {
         AssertJUnit.assertFalse(sa != null && sa.getHostCard() == dabblers
                 && sa.getPayCosts().hasSpecificCostType(forge.game.cost.CostPayEnergy.class));
     }
+
+    /** The sacrifice itself follows the list: the Food token goes before a Myr token. */
+    @Test
+    public void winnowerSacrificesTheFoodBeforeAMyrToken() {
+        newGame();
+        MyrPilotAi.forceMyrTribalDecklist(me, true);
+        enter("Extravagant Patisserie", me);
+        final Card sire = enter("Myr Sire", me);
+        sire.setDamage(5);
+        game.copyLastState();
+        resolve();
+        final Card winnower = creature("Myr Winnower", me);
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN1, me);
+        game.getAction().checkStateEffects(true);
+        AssertJUnit.assertEquals("a Food and a Myr token to start", 2L,
+                me.getCardsIn(ZoneType.Battlefield).stream().filter(Card::isToken).count());
+        final SpellAbility grow = choose();
+        AssertJUnit.assertEquals(winnower, grow.getHostCard());
+        ComputerUtil.handlePlayingSpellAbility(me, grow, null);
+        resolve();
+        AssertJUnit.assertEquals("the Food went, the Myr token stayed", "[Myr Token]",
+                me.getCardsIn(ZoneType.Battlefield).stream().filter(Card::isToken).map(c -> c.getName()).toList().toString());
+    }
 }
