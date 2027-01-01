@@ -209,6 +209,24 @@ export async function publishSite(log = () => {}, { renames = {}, allow = [], re
     } finally { fs.rmSync(list, { force: true }); }
   }
 
+  // Large copies of this launch's new pictures, next to (never instead of) the normal ones; a failure here never stops the launch
+  if (missing.length) {
+    const tmp = path.join(os.tmpdir(), `tbld-large-${Date.now()}`);
+    try {
+      const { makeLargeCopies, sendLargeCopies } = await import("./large-copies.mjs");
+      const { made } = await makeLargeCopies({ newPics: missing, picsDir, outDir: tmp, log });
+      await sendLargeCopies(made, (files) => new Promise((res, rej) => {
+        const list = path.join(tmp, "list.txt"); fs.writeFileSync(list, files.map((f) => path.basename(f)).join("\n"));
+        const tar = spawn("tar", ["-C", tmp, "-cf", "-", "-T", list], { windowsHide: true });
+        const rem = spawn("ssh", [...SSH, HOST, `mkdir -p ${REMOTE}/pictures-large && tar -C ${REMOTE}/pictures-large -xf -`], { windowsHide: true });
+        let err = ""; rem.stderr.on("data", (d) => (err += d)); tar.stderr.on("data", (d) => (err += d));
+        tar.stdout.pipe(rem.stdin); tar.on("error", rej); rem.on("error", rej);
+        rem.on("close", (c) => (c === 0 ? res() : rej(new Error("upload failed: " + err.slice(0, 300)))));
+      }), log);
+    } catch (e) { log(`NOTE: no large picture copies this time (${String(e.message ?? e).slice(0, 200)}). The launch is not affected.`); }
+    finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+  }
+
   log("Sending the card list...");
   ssh(`cp -n ${REMOTE}/data/cards.json ${REMOTE}/data/cards.json.bak-$(date +%Y%m%d) || true`);
   const r = spawnSync("scp", [...SSH, cardsJson, `${HOST}:${REMOTE}/data/cards.json.new`], { encoding: "utf8", windowsHide: true });
