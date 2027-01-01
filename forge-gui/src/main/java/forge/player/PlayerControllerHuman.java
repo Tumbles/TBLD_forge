@@ -2727,6 +2727,17 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         presetManaCard = cardId;
     }
 
+    /** Takes the colour the player picked on {@code cardId}'s mana symbol (0 if none), so the payment can use exactly it. */
+    public byte takePresetManaChoice(final int cardId) {
+        if (presetManaCard != cardId) {
+            return 0;
+        }
+        final byte picked = presetManaColor;
+        presetManaColor = 0;
+        presetManaCard = -1;
+        return picked;
+    }
+
     private byte chooseColorCommon(final String message, final Card c, final ColorSet colors,
                                    final boolean withColorless) {
         if (c != null && presetManaCard == c.getId() && presetManaColor != 0 && colors.hasAnyColor(presetManaColor)) {

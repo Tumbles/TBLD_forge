@@ -582,6 +582,13 @@ public abstract class InputPayMana extends InputSyncronizedBase {
             }
         }
 
+        // TBLD: a colour the player clicked on the permanent's symbol is the colour paid, not the cost's own first guess
+        if (chosenAbility != null && player.getController() instanceof forge.player.PlayerControllerHuman human) {
+            final byte picked = human.takePresetManaChoice(chosen.getHostCard().getId());
+            if (picked != 0 && (producedColorMask & picked) != 0) {
+                producedColorMask = picked;
+            }
+        }
         chosen.setManaExpressChoice(ColorSet.fromMask(producedColorMask));
 
         // System.out.println("Chosen sa=" + chosen + " of " + chosen.getHostCard() + " to pay mana");
