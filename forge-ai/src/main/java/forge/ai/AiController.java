@@ -1869,6 +1869,7 @@ public class AiController {
         MyrPilotAi.holdBackDabblers(attacker, combat); // TBLD (Brett, 2026-12-16)
         MyrPilotAi.holdBackGalvanizers(attacker, combat); // TBLD (Brett, 2026-12-17)
         MyrPilotAi.holdBackSuperion(attacker, combat); // TBLD (Brett, 2026-12-19)
+        MyrPilotAi.attackWithSuperion(attacker, combat); // TBLD (Brett, 2026-12-31): last, it overrides the hold-backs
 
         // if invalid: just try an attack declaration that we know to be legal
         if (!CombatUtil.validateAttackers(combat)) {

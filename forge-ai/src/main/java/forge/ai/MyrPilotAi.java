@@ -20,6 +20,7 @@ import forge.game.card.CardCollection;
 import forge.game.card.CardCollectionView;
 import forge.game.card.CardLists;
 import forge.game.combat.Combat;
+import forge.game.combat.CombatUtil;
 import forge.game.cost.Cost;
 import forge.game.keyword.Keyword;
 import forge.game.phase.PhaseHandler;
@@ -2190,6 +2191,69 @@ public final class MyrPilotAi {
                 combat.removeFromCombat(c);
             }
         }
+    }
+
+    /**
+     * A Myr Superion always attacks when the attack is expected to deal the opponent more damage or make them block it with a
+     * smaller creature, and TumbleBot controls an untapped Myr Galvanizer that can activate its untap (Brett, 2026-12-31).
+     * This goes before every other reason to stay home.
+     */
+    public static void attackWithSuperion(final Player ai, final Combat combat) {
+        if (combat == null || !isAi(ai) || !any(play(ai), c -> readyGalvanizer(ai, c, combat))) {
+            return;
+        }
+        Player defender = null;
+        for (final forge.game.GameEntity e : combat.getDefenders()) {
+            if (e instanceof Player p && p.isOpponentOf(ai) && !p.hasLost() && (defender == null || !combat.getAttackersOf(p).isEmpty())) {
+                defender = p;
+            }
+        }
+        if (defender == null) {
+            return;
+        }
+        for (final Card c : play(ai)) {
+            if (named(c, "Myr Superion") && c.isCreature() && !combat.isAttacking(c) && CombatUtil.canAttack(c, defender)
+                    && CombatUtil.getAttackCost(ai.getGame(), c, defender) == null && superionGains(ai, combat, defender, c)) {
+                combat.addAttacker(c, defender);
+            }
+        }
+    }
+
+    private static boolean readyGalvanizer(final Player ai, final Card c, final Combat combat) {
+        if (!named(c, MyrComboAi.GALVANIZER) || !c.isCreature() || c.isTapped() || MyrComboAi.cantAct(c)
+                || combat.isAttacking(c) && !c.hasKeyword(Keyword.VIGILANCE)) {
+            return false;
+        }
+        final SpellAbility untap = activated(c, ApiType.UntapAll);
+        if (untap == null) {
+            return false;
+        }
+        untap.setActivatingPlayer(ai);
+        return ComputerUtilCost.canPayCost(untap, ai, false);
+    }
+
+    /** Whether the opponent's expected blocks lose them more life with the Superion, or put a smaller creature in its way. */
+    private static boolean superionGains(final Player ai, final Combat combat, final Player defender, final Card superion) {
+        final Combat without = expectedBlocks(ai, combat, defender, null);
+        final Combat with = expectedBlocks(ai, combat, defender, superion);
+        if (ComputerUtilCombat.lifeThatWouldRemain(defender, with) < ComputerUtilCombat.lifeThatWouldRemain(defender, without)) {
+            return true;
+        }
+        final int size = superion.getNetPower() + superion.getNetToughness();
+        final CardCollection blockers = with.getBlockers(superion);
+        return !blockers.isEmpty() && blockers.stream().allMatch(b -> b.getNetPower() + b.getNetToughness() < size);
+    }
+
+    private static Combat expectedBlocks(final Player ai, final Combat combat, final Player defender, final Card extra) {
+        final Combat guess = new Combat(ai);
+        for (final Card a : combat.getAttackersOf(defender)) {
+            guess.addAttacker(a, defender);
+        }
+        if (extra != null) {
+            guess.addAttacker(extra, defender);
+        }
+        new AiBlockController(defender, true).assignBlockersForCombat(guess);
+        return guess;
     }
 
     /** The Dabblers stay home unless the attack is lethal, the energy can't be made or they have 2 power. */

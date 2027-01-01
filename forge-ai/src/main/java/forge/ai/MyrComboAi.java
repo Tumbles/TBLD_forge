@@ -606,8 +606,8 @@ public final class MyrComboAi {
     }
 
     /**
-     * Per player: {turn, 1 while the last untap before combat has tapped Myr and not untapped them yet}, and the ids of the
-     * Galvanizers that did their untap before combat in this first main phase.
+     * Per player: {turn, 1 while the last untap of a main phase has tapped Myr and not untapped them yet, which main phase of
+     * the turn}, and the ids of the Galvanizers that did their last untap in this main phase.
      */
     private static final PlayerKeyed<int[]> GALVANIZER_PRE_COMBAT_TURN = new PlayerKeyed<>();
     private static final PlayerKeyed<java.util.Set<Integer>> GALVANIZER_PRE_COMBAT_USED = new PlayerKeyed<>();
@@ -615,8 +615,8 @@ public final class MyrComboAi {
     private static java.util.Set<Integer> galvanizerPreCombatUsed(final Player ai) {
         final PhaseHandler ph = ai.getGame().getPhaseHandler();
         final int[] t = GALVANIZER_PRE_COMBAT_TURN.get(ai);
-        if (t == null || t[0] != ph.getTurn() || ph.getRealPhase() != PhaseType.MAIN1) {
-            GALVANIZER_PRE_COMBAT_TURN.put(ai, new int[] {ph.getTurn(), 0});
+        if (t == null || t[0] != ph.getTurn() || t[2] != ph.getNumMain()) {
+            GALVANIZER_PRE_COMBAT_TURN.put(ai, new int[] {ph.getTurn(), 0, ph.getNumMain()});
             GALVANIZER_PRE_COMBAT_USED.put(ai, new java.util.HashSet<>());
         }
         return GALVANIZER_PRE_COMBAT_USED.get(ai);
@@ -967,7 +967,7 @@ public final class MyrComboAi {
     }
 
     /**
-     * Before combat (Brett, 2026-12-17): every Myr that can taps for mana, then a Galvanizer that has not yet done so
+     * Before ending any main phase (Brett, 2026-12-31; before combat only since 2026-12-17): every Myr that can taps for mana, then a Galvanizer that has not yet done so
      * untaps them, again and again until every Galvanizer has had its one untap of the phase. (Brett, 2026-12-31) A
      * Galvanizer that has done it only can't do this last untap again; it can still be used for anything else.
      */
@@ -977,7 +977,7 @@ public final class MyrComboAi {
         }
         final Game game = ai.getGame();
         final PhaseHandler ph = game.getPhaseHandler();
-        if (!game.getStack().isEmpty() || !ph.isPlayerTurn(ai) || ph.getRealPhase() != PhaseType.MAIN1) {
+        if (!game.getStack().isEmpty() || !ph.isPlayerTurn(ai) || !ph.getRealPhase().isMain()) {
             return null;
         }
         // (Brett, 2026-12-17) with 22 or more floating the Myr are not tapped for mana first; the untaps still happen
