@@ -63,4 +63,20 @@ public class TbldUrtetWinnowerTest extends TbldCardTest {
         final SpellAbility sa = choose();
         AssertJUnit.assertFalse(sa != null && sa.getHostCard() == winnower);
     }
+
+    /** A Dabblers ability that costs energy is not one it has to use before the untap. */
+    @Test
+    public void energyAbilitiesAreExemptFromTheUrtetRule() {
+        newGame();
+        enter("Urtet Remnant of Memnarch", me);
+        final Card dabblers = creature("Myr Dabblers", me);
+        me.setCounters(forge.game.card.CounterEnumType.ENERGY, 1, me, false);
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN1, me);
+        game.getPhaseHandler().devAdvanceToPhase(PhaseType.COMBAT_BEGIN);
+        game.getTriggerHandler().runWaitingTriggers();
+        game.getStack().addAllTriggeredAbilitiesToStack();
+        final SpellAbility sa = choose();
+        AssertJUnit.assertFalse(sa != null && sa.getHostCard() == dabblers
+                && sa.getPayCosts().hasSpecificCostType(forge.game.cost.CostPayEnergy.class));
+    }
 }

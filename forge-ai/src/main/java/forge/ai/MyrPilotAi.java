@@ -22,6 +22,7 @@ import forge.game.card.CardLists;
 import forge.game.combat.Combat;
 import forge.game.combat.CombatUtil;
 import forge.game.cost.Cost;
+import forge.game.cost.CostPayEnergy;
 import forge.game.cost.CostSacrifice;
 import forge.game.keyword.Keyword;
 import forge.game.phase.PhaseHandler;
@@ -1476,8 +1477,8 @@ public final class MyrPilotAi {
 
     /**
      * (Brett, 2027-01-01, any deck) Before Urtet's untap resolves, every Myr that can uses a tap ability: mana first
-     * (the other abilities can spend it), then Urtet's own, the rest, the Dabblers last. A Galvanizer's untap is not
-     * one it has to use.
+     * (the other abilities can spend it), then Urtet's own, then the rest. A Galvanizer's untap and abilities that cost
+     * energy are not ones it has to use.
      */
     private static SpellAbility urtetTap(final Player ai, final Predicate<SpellAbility> approve) {
         if (!urtetUntapNext(ai)) {
@@ -1495,69 +1496,17 @@ public final class MyrPilotAi {
                 return mana;
             }
         }
-        myrs.sort(Comparator.comparingInt(c -> named(c, "Urtet Remnant of Memnarch") ? 0 : named(c, "Myr Dabblers") ? 2 : 1));
+        myrs.sort(Comparator.comparingInt(c -> named(c, "Urtet Remnant of Memnarch") ? 0 : 1));
         for (final Card c : myrs) {
-            if (named(c, "Myr Dabblers")) {
-                final SpellAbility dab = dabblerTapBeforeUntap(ai, c, approve);
-                if (dab != null) {
-                    return dab;
-                }
-                continue;
-            }
             for (final SpellAbility sa : c.getSpellAbilities()) {
                 if (sa.isActivatedAbility() && !sa.isManaAbility() && sa.getPayCosts() != null && sa.getPayCosts().hasTapCost()
+                        && !sa.getPayCosts().hasSpecificCostType(CostPayEnergy.class)
                         && !(named(c, MyrComboAi.GALVANIZER) && sa.getApi() == ApiType.UntapAll) && approve.test(sa)) {
                     return sa;
                 }
             }
         }
         return null;
-    }
-
-    /**
-     * Which of its abilities a Dabblers taps for before Urtet's untap: energy; else untap a tapped artifact or tap an
-     * opponent's; else draw with an artifact to discard; else any artifact. One Dabblers ability at a time.
-     */
-    private static SpellAbility dabblerTapBeforeUntap(final Player ai, final Card dabblers, final Predicate<SpellAbility> approve) {
-        SpellAbility energy = null;
-        SpellAbility tapOrUntap = null;
-        SpellAbility draw = null;
-        for (final SpellAbility sa : dabblers.getSpellAbilities()) {
-            if (sa.getApi() == ApiType.PutCounter) {
-                energy = sa;
-            } else if (sa.getApi() == ApiType.TapOrUntap) {
-                tapOrUntap = sa;
-            } else if (sa.getApi() == ApiType.Draw) {
-                draw = sa;
-            }
-        }
-        if (energy != null && approve.test(energy)) {
-            return energy;
-        }
-        final boolean free = tapOrUntap != null && !MyrComboAi.ownDabblerAbilityOnStack(ai);
-        if (free) {
-            for (final Card c : ai.getGame().getCardsIn(ZoneType.Battlefield)) {
-                final boolean mine = ai.equals(c.getController());
-                if (c.isArtifact() && !c.equals(dabblers) && (mine ? c.isTapped() && !MyrComboAi.isMyr(c) : !c.isTapped())
-                        && aim(tapOrUntap, c, approve)) {
-                    return tapOrUntap;
-                }
-            }
-        }
-        if (draw != null && any(hand(ai), Card::isArtifact) && approve.test(draw)) {
-            return draw;
-        }
-        return free && aim(tapOrUntap, dabblers, approve) ? tapOrUntap : null;
-    }
-
-    private static boolean aim(final SpellAbility sa, final Card target, final Predicate<SpellAbility> approve) {
-        sa.setActivatingPlayer(target.getGame().getPhaseHandler().getPlayerTurn());
-        sa.resetTargets();
-        if (!sa.canTarget(target)) {
-            return false;
-        }
-        sa.getTargets().add(target);
-        return approve.test(sa);
     }
 
     /**
