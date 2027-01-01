@@ -78,6 +78,15 @@
   #notice.end .pills .pair a { min-height: 0; font-size: 14.5px; padding: 0 12px; white-space: nowrap; }
   #notice .pills .pair { flex: 0 0 auto; }
   #notice .pills .pair a { white-space: nowrap; }
+  /* The visitors' end-of-game window: two rows of two outlined buttons, stacked on a narrow screen */
+  #notice.end.guest { width: min(560px, calc(100% - 24px)); box-sizing: border-box; max-height: calc(100% - 24px); overflow: auto; }
+  #notice .guest-end { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 15px; }
+  #notice .guest-end a { display: flex; align-items: center; justify-content: center; min-height: 56px; margin: 0; padding: 6px 12px; border: 1px solid #a4e3a0;
+    border-radius: 8px; color: #a4e3a0; font-size: 17px; font-weight: 600; text-align: center; text-decoration: none; }
+  #notice .guest-end a.plain { border-color: #6b6b6b; color: #fff; }
+  #notice .guest-end a:hover { background: rgba(164, 227, 160, .12); }
+  #notice a.guest-home { display: inline-block; margin: 14px 0 0; font-size: 14px; text-decoration: underline; }
+  @media (max-width: 560px) { #notice .guest-end { grid-template-columns: 1fr; } }
   /* Before game 1 (ready countdown) and between games (sideboarding) */
   #prematch { display: none; position: fixed; inset: 0; z-index: 90; background: rgba(6, 8, 12, .72); align-items: center; justify-content: center; }
   #prematch.shown { display: flex; }
@@ -4524,7 +4533,7 @@ for (const id of ["decision", "stack", "half-me", "half-opp"]) {
 function notice(text, label, action) {
   const box = document.getElementById("notice");
   box.textContent = text;
-  box.classList.remove("end", "hidden");
+  box.classList.remove("end", "hidden", "guest");
   document.getElementById("end-reopen").classList.remove("shown");
   box.classList.toggle("shown", !!text);
   if (text && label) {
@@ -4637,8 +4646,27 @@ function resultText(r) {
 
 function showResult() {
   if (!matchResult) return;
-  if (matchResult.matchOver) { notice("Match over. " + resultText(matchResult)); document.getElementById("notice").classList.add("end"); endLinks(); document.getElementById("notice").append(endHideButton()); }
-  else notice(resultText(matchResult));
+  if (!matchResult.matchOver) { notice(resultText(matchResult)); return; }
+  notice("Match over. " + resultText(matchResult));
+  const box = document.getElementById("notice");
+  box.classList.add("end");
+  if (!spectating && online && online.guest) guestEndLinks(); else endLinks();
+  box.append(endHideButton());
+}
+
+/** The end-of-game buttons of a visitor with no account (the site says so in hello): another game, or on into the site. */
+function guestEndLinks() {
+  let base; try { base = new URL(online.returnUrl).origin; } catch (e) { return; }
+  const deck = encodeURIComponent(online.guest.deckId);
+  const box = document.getElementById("notice"), grid = el("div", "guest-end");
+  box.classList.add("guest");
+  const link = (into, text, path, cls) => { const a = el("a", cls || "", text); a.href = base + path; into.append(a); };
+  link(grid, "Play Again", "/play/tumblebot/again?deck=" + deck + "&match=" + encodeURIComponent(onlineMatch));
+  link(grid, "Try Another Deck", "/play/tumblebot");
+  link(grid, "Play Against a Player", "/sign-in?next=/play");
+  link(grid, "Edit This Deck", "/sign-in?next=" + encodeURIComponent("/build?from=" + deck), "plain");
+  box.append(grid);
+  link(box, "Return to Home Page", "/", "guest-home");
 }
 
 function clockText(ms) {

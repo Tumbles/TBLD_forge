@@ -573,6 +573,11 @@ public final class TbldOnlineMatch {
         o.addProperty("ready", readyMillis > 0 && !started);
         o.addProperty("returnUrl", returnUrl);
         addTournamentUrl(o);
+        // A visitor with no account gets their own end-of-game window; the site says whose seat that is
+        final JsonElement guest = description.get("guest");
+        if (guest != null && guest.isJsonObject() && guest.getAsJsonObject().get("seat").getAsInt() == seat) {
+            o.add("guest", guest.deepCopy());
+        }
         // Avatar pictures by player name, as the game state names players
         final JsonObject avatars = new JsonObject();
         for (final Seat p : players) {
