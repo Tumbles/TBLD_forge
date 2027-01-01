@@ -136,25 +136,25 @@ public final class MyrPilotAi {
     }
 
     private static final PlayerKeyed<Boolean> DECKLIST = new PlayerKeyed<>();
-    private static final PlayerKeyed<Boolean> MYR_DECKLIST = new PlayerKeyed<>();
+    private static final PlayerKeyed<Boolean> MYR_TRIBAL_DECKLIST = new PlayerKeyed<>();
 
     /**
-     * Whether a decklist is a Myr decklist: at least ten Myr cards, main deck and sideboard together, a Changeling not
+     * Whether a decklist is a Myr Tribal decklist: at least thirteen Myr cards, main deck and sideboard together, a Changeling not
      * counting (Brett, 2027-01-01). A decklist can also be a Galvanizer Combo decklist.
      */
-    public static boolean isMyrDeck(final Deck deck) {
-        return cardsMatching(deck, c -> c.getRules().getType().hasCreatureType("Myr") && !c.getRules().hasKeyword("Changeling")) >= 10;
+    public static boolean isMyrTribalDeck(final Deck deck) {
+        return cardsMatching(deck, c -> c.getRules().getType().hasCreatureType("Myr") && !c.getRules().hasKeyword("Changeling")) >= 13;
     }
 
-    /** Whether the player's decklist is a Myr decklist. The Sacrifice List asks this. */
-    public static boolean myrDecklist(final Player ai) {
-        return decklist(ai, MYR_DECKLIST, MyrPilotAi::isMyrDeck);
+    /** Whether the player's decklist is a Myr Tribal decklist. The Sacrifice List asks this. */
+    public static boolean myrTribalDecklist(final Player ai) {
+        return decklist(ai, MYR_TRIBAL_DECKLIST, MyrPilotAi::isMyrTribalDeck);
     }
 
-    /** Sets the answer of {@link #myrDecklist} for a player (a test game has no decklist to read). */
-    public static void forceMyrDecklist(final Player ai, final boolean value) {
-        synchronized (MYR_DECKLIST) {
-            MYR_DECKLIST.put(ai, value);
+    /** Sets the answer of {@link #myrTribalDecklist} for a player (a test game has no decklist to read). */
+    public static void forceMyrTribalDecklist(final Player ai, final boolean value) {
+        synchronized (MYR_TRIBAL_DECKLIST) {
+            MYR_TRIBAL_DECKLIST.put(ai, value);
         }
     }
 
@@ -1401,7 +1401,7 @@ public final class MyrPilotAi {
     }
 
     /**
-     * Where a permanent stands on the Sacrifice List of a Myr decklist (1 first), or
+     * Where a permanent stands on the Sacrifice List of a Myr Tribal decklist (1 first), or
      * {@link Integer#MAX_VALUE} for one not on it (Brett, 2027-01-01). The first entry that fits counts.
      */
     static int sacrificeRank(final Player ai, final Card c) {
@@ -1461,10 +1461,10 @@ public final class MyrPilotAi {
         return Integer.MAX_VALUE;
     }
 
-    /** What a sacrifice cost takes instead of the AI's own choice, for a Myr decklist; else the choice. */
+    /** What a sacrifice cost takes instead of the AI's own choice, for a Myr Tribal decklist; else the choice. */
     static CardCollection sacrificeForCost(final Player ai, final String type, final SpellAbility ability,
             final CardCollectionView exclude, final CardCollection chosen) {
-        if (chosen == null || chosen.isEmpty() || !isAi(ai) || !myrDecklist(ai) || type.contains("CARDNAME")) {
+        if (chosen == null || chosen.isEmpty() || !isAi(ai) || !myrTribalDecklist(ai) || type.contains("CARDNAME")) {
             return chosen;
         }
         try {
@@ -1526,7 +1526,7 @@ public final class MyrPilotAi {
     /** The sacrifice choices of an effect (exploit, edicts) in the Myr order; null to keep the AI's own. */
     public static CardCollectionView sacrificeForEffect(final Player ai, final SpellAbility sa, final int min, final int max,
             final CardCollectionView valid, final CardCollectionView aiChoice) {
-        if (!isAi(ai) || !myrDecklist(ai) || valid == null || valid.isEmpty()) {
+        if (!isAi(ai) || !myrTribalDecklist(ai) || valid == null || valid.isEmpty()) {
             return null;
         }
         final Card host = sa == null ? null : sa.getHostCard();
