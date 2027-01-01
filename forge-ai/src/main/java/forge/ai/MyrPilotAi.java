@@ -2528,6 +2528,14 @@ public final class MyrPilotAi {
                 return sa;
             }
         }
+        // (Brett, 2027-01-01, any deck) Glowing Sunrise while no player has one in play
+        if (!any(game.getCardsIn(ZoneType.Battlefield), c -> named(c, "Glowing Sunrise"))) {
+            for (final SpellAbility sa : all) {
+                if (sa.isSpell() && named(sa.getHostCard(), "Glowing Sunrise") && approve.test(sa)) {
+                    return sa;
+                }
+            }
+        }
         // 4. Industry Charm copies the only Galvanizer in the end step before TumbleBot's turn
         if (deck && inRightOpponentsEndStep(ai) && top == null) {
             final CardCollection galvanizers = CardLists.filter(play(ai), c -> named(c, MyrComboAi.GALVANIZER));
