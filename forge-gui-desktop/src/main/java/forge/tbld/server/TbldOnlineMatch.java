@@ -424,6 +424,14 @@ public final class TbldOnlineMatch {
         return createdAt + readyMillis;
     }
 
+    /** A tournament match tells the client where the tournament is, for the button back in the end-of-match popup. */
+    private void addTournamentUrl(final JsonObject o) {
+        final String url = str(description, "tournamentUrl");
+        if (url != null) {
+            o.addProperty("tournamentUrl", url);
+        }
+    }
+
     private static String str(final JsonObject o, final String key) {
         final JsonElement e = o.get(key);
         return e == null || e.isJsonNull() ? null : e.getAsString();
@@ -564,6 +572,7 @@ public final class TbldOnlineMatch {
         o.addProperty("clock", clockMillis > 0);
         o.addProperty("ready", readyMillis > 0 && !started);
         o.addProperty("returnUrl", returnUrl);
+        addTournamentUrl(o);
         // Avatar pictures by player name, as the game state names players
         final JsonObject avatars = new JsonObject();
         for (final Seat p : players) {
@@ -797,6 +806,7 @@ public final class TbldOnlineMatch {
         hello.addProperty("match", id);
         hello.addProperty("bestOf", bestOf);
         hello.addProperty("returnUrl", returnUrl);
+        addTournamentUrl(hello);
         final JsonArray names = new JsonArray();
         final JsonObject avatars = new JsonObject();
         for (final Seat p : players) {

@@ -84,6 +84,8 @@ public class TbldOnlineMatchTest extends AITest {
             final Listener first = listen(http, port, "match=m1&token=" + token("u1", "m1", 1, now + 3600, SECRET));
             AssertJUnit.assertTrue(waitFor(() -> first.first("hello") != null, 5));
             AssertJUnit.assertTrue(first.first("hello").get("online").getAsBoolean());
+            // A tournament match tells the client where to send the players after the match (the end-of-match popup's button)
+            AssertJUnit.assertEquals("https://site.test/tournaments/t1", first.first("hello").get("tournamentUrl").getAsString());
             // Avatars by player name: Ann has one, Bo none (the client shows initials)
             final JsonObject avatars = first.first("hello").getAsJsonObject("avatars");
             AssertJUnit.assertEquals("https://site.test/api/avatars/ann", avatars.get("Ann").getAsString());
@@ -827,7 +829,7 @@ public class TbldOnlineMatchTest extends AITest {
                 + ",\"disconnectSeconds\":" + disconnectSeconds
                 + ",\"players\":[{\"seat\":1,\"userId\":\"u1\",\"name\":\"Ann\",\"avatar\":\"https://site.test/api/avatars/ann\",\"deck\":{\"main\":" + deck1 + ",\"sideboard\":[]}},"
                 + "{\"seat\":2,\"userId\":\"u2\",\"name\":\"Bo\",\"deck\":{\"main\":" + deck2 + ",\"sideboard\":[]}}]"
-                + ",\"eventsUrl\":\"" + eventsUrl + "\",\"returnUrl\":\"https://site.test/matches/" + id + "\"}";
+                + ",\"eventsUrl\":\"" + eventsUrl + "\",\"returnUrl\":\"https://site.test/matches/" + id + "\",\"tournamentUrl\":\"https://site.test/tournaments/t1\"}";
     }
 
     private static String token(final String user, final String match, final int seat, final long exp, final String secret) {

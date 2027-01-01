@@ -4534,7 +4534,7 @@ function notice(text, label, action) {
   }
 }
 
-/** Under the match-over message: pill buttons to the match summary, Play Online and the deckbuilder with either deck. */
+/** Under the match-over message: pill buttons to Play Online (and, in a tournament game, back to the tournament) and the deckbuilder with either deck. */
 function endLinks() {
   const url = (online && online.returnUrl) || sessionStorage.getItem("tbld.return." + onlineMatch);
   if (!url || !onlineMatch) return;
@@ -4547,7 +4547,7 @@ function endLinks() {
     x.textContent = b ? a + " " + b : a;
     (into || row).append(x);
   };
-  pill(base + "/matches/" + m, "Match Summary");
+  if (online && online.tournamentUrl) pill(online.tournamentUrl, "Back to Tournament");
   pill(base + "/play", "Play Online");
   if (spectating) { document.getElementById("notice").append(row); return; }
   const pair = el("div", "pair");
