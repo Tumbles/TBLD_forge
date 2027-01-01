@@ -1437,7 +1437,7 @@ public final class MyrPilotAi {
         if (c.isToken() && artifact && !creature) {
             return 9;
         }
-        if (c.isLand() && manaMyr) {
+        if (c.isLand() && c.isArtifact() && manaMyr) {
             return 10;
         }
         if (c.isToken() && creature && (!artifact && (c.getNetPower() <= 1 || c.getNetPower() + c.getNetToughness() <= 5)

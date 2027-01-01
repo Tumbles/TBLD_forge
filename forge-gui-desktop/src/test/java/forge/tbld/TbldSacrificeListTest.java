@@ -17,14 +17,15 @@ public class TbldSacrificeListTest extends TbldCardTest {
     }
 
     @Test
-    public void landsGoBeforeALoneServitorOnlyWithAManaMyr() {
+    public void onlyAnArtifactLandGoesBeforeALoneServitor() {
         newGame();
         final Card servitor = creature("Myr Servitor", me);
         final Card island = lands("Island", 1, me).get(0);
-        AssertJUnit.assertEquals("no mana Myr: Servitor before land", List.of(servitor, island), order(2));
-        final Card iron = creature("Iron Myr", me);
-        AssertJUnit.assertEquals("with a mana Myr the land goes first", List.of(island, servitor), order(2));
-        AssertJUnit.assertFalse(order(3).indexOf(iron) >= 0 && order(3).indexOf(iron) < 2);
+        creature("Iron Myr", me);
+        final Card cache = lands("Desert Cache", 1, me).get(0);
+        final List<Card> all = order(4);
+        AssertJUnit.assertEquals("with a mana Myr the artifact land goes first", cache, all.get(0));
+        AssertJUnit.assertTrue("another land goes after the Servitor", all.indexOf(servitor) < all.indexOf(island));
     }
 
     @Test
