@@ -34,6 +34,7 @@ import forge.game.cost.Cost;
 import forge.game.keyword.Keyword;
 import forge.game.keyword.KeywordInterface;
 import forge.game.keyword.Protection;
+import forge.game.phase.PhaseHandler;
 import forge.game.player.Player;
 import forge.game.player.PlayerCollection;
 import forge.game.spellability.SpellAbility;
@@ -390,8 +391,21 @@ public class AiAttackController {
     }
 
     // this checks to make sure that the computer player doesn't lose when the human player attacks
+    /**
+     * TBLD (Brett, 2026-12-31): TumbleBot saves no blockers and does not mind counterattacks while it has an extra turn
+     * banked, or a combat phase besides the one it is choosing attackers for.
+     */
+    public static boolean noCounterattackWorry(final Player ai) {
+        final PhaseHandler ph = ai.getGame().getPhaseHandler();
+        return ai.getController().isAI()
+                && (ph.getExtraTurnsBanked(ai) >= 1 || ph.isPlayerTurn(ai) && ph.hasLaterCombatPhase());
+    }
+
     public final List<Card> notNeededAsBlockers(final List<Card> currentAttackers, final List<Card> potentialAttackers) {
         AITimeoutTracker.check();
+        if (noCounterattackWorry(ai)) {
+            return potentialAttackers;
+        }
         // check for time walks
         if (ai.getGame().getPhaseHandler().isPlayerNextTurn(ai)) {
             return potentialAttackers;
@@ -1187,7 +1201,7 @@ public class AiAttackController {
             for (final Card pCard : categorizedOppList) {
                 AITimeoutTracker.check();
                 // if the creature can attack next turn add it to counter attackers list
-                if (pCard.getNetCombatDamage() > 0 && ComputerUtilCombat.canAttackNextTurn(pCard)) {
+                if (pCard.getNetCombatDamage() > 0 && ComputerUtilCombat.canAttackNextTurn(pCard) && !noCounterattackWorry(ai)) {
                     nextTurnAttackers.add(pCard);
                     candidateCounterAttackDamage += pCard.getNetCombatDamage();
                     humanForces++; // player forces they might use to attack

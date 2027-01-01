@@ -2156,8 +2156,8 @@ public final class MyrPilotAi {
      * next attack is expected to deal (Brett, 2026-12-19). The creatures attacking (without vigilance) can't block that attack.
      */
     public static void holdBackSuperion(final Player ai, final Combat combat) {
-        if (combat == null || !isAi(ai)) {
-            return;
+        if (combat == null || !isAi(ai) || AiAttackController.noCounterattackWorry(ai)) {
+            return; // it stays home only to block, which does not matter then (Brett, 2026-12-31)
         }
         boolean behind = false;
         int life = Integer.MAX_VALUE;

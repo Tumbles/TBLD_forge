@@ -147,6 +147,26 @@ public class PhaseHandler implements IHasForgeLog {
      * every other player has none.
      */
     private void updateCombatPhases() {
+        final int left = combatPhasesLeft();
+        // An effect has added one when the turn has (or had) more than the normal combat phase
+        final boolean granted = combatsBegunThisTurn + left > 1;
+        for (final Player p : game.getPlayers()) {
+            final boolean active = p.equals(playerTurn);
+            p.getView().setCombatPhases(active ? left : 0, active && granted ? 1 : 0);
+        }
+    }
+
+    /**
+     * Whether the active player still has a combat phase this turn besides the one in progress or, before combat, the next
+     * one (TumbleBot's attacks, Brett, 2026-12-31).
+     */
+    public final boolean hasLaterCombatPhase() {
+        final boolean inCombatPhase = phase != null && !phase.isBefore(PhaseType.COMBAT_BEGIN) && !phase.isAfter(PhaseType.COMBAT_END);
+        return combatPhasesLeft() >= (inCombatPhase ? 1 : 2);
+    }
+
+    /** The combat phases of this turn that have not begun. */
+    private int combatPhasesLeft() {
         // Walk the rest of the turn the way the phases will run (extra phases come LIFO, as in nextPhase) and count the combat
         // phases that will begin; the combat phase now in progress, or already over, is not counted
         final Map<PhaseType, Stack<ExtraPhase>> ahead = Maps.newEnumMap(PhaseType.class);
@@ -173,12 +193,7 @@ public class PhaseHandler implements IHasForgeLog {
             }
             cur = next;
         }
-        // An effect has added one when the turn has (or had) more than the normal combat phase
-        final boolean granted = combatsBegunThisTurn + left > 1;
-        for (final Player p : game.getPlayers()) {
-            final boolean active = p.equals(playerTurn);
-            p.getView().setCombatPhases(active ? left : 0, active && granted ? 1 : 0);
-        }
+        return left;
     }
 
     public final int getTurn() {
