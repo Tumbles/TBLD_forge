@@ -1416,7 +1416,7 @@ color=W
 tags=ANGEL
 
 [Battlemages Wand]
-cost=1R
+cost=R
 type=Artifact
 text=T, Sacrifice this: This deals 2 damage to any target.\n1R, T: Creatures you control get +1/+0 this turn. Can’t be activated at flash speed.
 rarity=Rare
