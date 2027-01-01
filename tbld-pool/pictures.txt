@@ -1540,7 +1540,7 @@ TBLD Lexmondus Fleshlord of Unx.jpg	CUSTOM/TBLD Lexmondus Fleshlord of Unx.png	7
 TBLD Leyfire.jpg	CUSTOM/TBLD Leyfire.png	41d0555adb71e8b8/jpeg90-375
 TBLD Leyline Whomper.jpg	CUSTOM/TBLD Leyline Whomper.png	29b14907c90ba6a7/jpeg90-375
 TBLD Lichs Wand.jpg	Next Patch - Backup/TBLD Lichs Wand.png	67edfac78abb683b/jpeg90-375
-TBLD Lifelink.jpg	CUSTOM/TBLD Lifelink.png	5606146babb2cd99/jpeg90-375
+TBLD Lifelink.jpg	Pictures/TBLD Lifelink.png	1fc00db008eeaa22/jpeg90-375
 TBLD Light of Promise.jpg	CUSTOM/TBLD Light of Promise.png	5a26d073e57c7976/jpeg90-375
 TBLD Light of Revelation.jpg	CUSTOM/TBLD Light of Revelation.png	4fe0ffecbb3bbbe1/jpeg90-375
 TBLD Lightning Axe.jpg	Next Patch - Backup/TBLD Lightning Axe.png	807d371ec67cfca4/jpeg90-375

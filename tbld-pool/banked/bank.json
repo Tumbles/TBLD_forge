@@ -1280,6 +1280,13 @@
    "oldName": "Mountain59",
    "patch": 30,
    "at": "2026-12-31T23:17:10.046Z"
+  },
+  {
+   "kind": "edit",
+   "name": "Lifelink",
+   "oldName": "Lifelink",
+   "patch": 31,
+   "at": "2027-01-01T04:29:41.548Z"
   }
  ]
 }

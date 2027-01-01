@@ -10867,9 +10867,9 @@ tags=ARTIFACTS CHANGED NEW RAMP SACOUTLET
 
 [Lifelink]
 cost=W
-type=Flash Enchantment - Aura
+type=Enchantment - Aura
 text=Enchant creature\nEnchanted creature has lifelink.
-rarity=Uncommon
+rarity=Common
 color=W
 tags=CHANGED NEW
 

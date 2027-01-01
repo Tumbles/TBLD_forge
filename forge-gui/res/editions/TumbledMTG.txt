@@ -156,7 +156,7 @@ Type=Custom_Set
 150 C Lantern of Insight
 151 C Lava Dart
 152 C Lay Claim
-153 U Lifelink
+153 C Lifelink
 154 C Lightning Axe
 155 C Lock and Load
 156 C Lucid Dreams
