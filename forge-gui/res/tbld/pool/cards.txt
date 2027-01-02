@@ -102,8 +102,8 @@ tags=CHANGED NEW UTILITY
 cost=1
 type=Artifact Creature - Shapeshifter
 pt=1/1
-text=Changeling (This is every creature type at all times.)\n4: This becomes a copy of target creature you control, except it’s an artifact in addition to its other types.
-rarity=Rar
+text=Changeling (This is every creature type at all times.)\n5: This becomes a copy of target creature you control, except it’s an artifact in addition to its other types.
+rarity=Rare
 color=C
 tags=ADDED ANGEL ARTIFACTS CAT DRAGON DWARF ELDRAZI ELF FAERIE FUNGUS GOBLIN HYDRA MERFOLK MINOTAUR MYR NEW OOZE PLANT RAT SPIRIT VAMPIRE WEREWOLF ZOMBIE
 

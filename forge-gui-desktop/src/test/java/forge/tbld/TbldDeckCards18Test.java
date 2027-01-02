@@ -149,7 +149,7 @@ public class TbldDeckCards18Test extends TbldCardTest {
     @Test
     public void adaptabilityUnit() {
         newGame();
-        lands("Wastes", 4, me);
+        lands("Wastes", 5, me);
         final Card u = creature("Adaptability Unit", me);
         AssertJUnit.assertEquals(101, pt(current(u)));
         AssertJUnit.assertTrue("changeling", current(u).getType().hasCreatureType("Goblin"));
@@ -159,7 +159,7 @@ public class TbldDeckCards18Test extends TbldCardTest {
         AssertJUnit.assertEquals(604, pt(current(u)));
         AssertJUnit.assertTrue("an artifact in addition", current(u).isArtifact() && current(u).isCreature());
         AssertJUnit.assertTrue(current(u).getType().hasCreatureType("Beast"));
-        AssertJUnit.assertEquals("costs 4", 4, tapped(me));
+        AssertJUnit.assertEquals("costs 5", 5, tapped(me));
         playUntil(opp, PhaseType.UPKEEP);
         AssertJUnit.assertEquals("a permanent copy", "Woolly Thoctar", current(u).getName());
     }

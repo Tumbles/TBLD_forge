@@ -10,7 +10,7 @@ TBLD Abzan Ascendancy.jpg	CUSTOM/TBLD Abzan Ascendancy.png	ca17067edb4b213c/jpeg
 TBLD Academy Loremaster.jpg	CUSTOM/TBLD Academy Loremaster.png	95b9e507afa315d0/jpeg90-375
 TBLD Academy Nuisance.jpg	CUSTOM/TBLD Academy Nuisance.png	2c8a1db4e762442d/jpeg90-375
 TBLD Active Eruptions.jpg	CUSTOM/TBLD Active Eruptions.png	bcb9f51ca22717e7/jpeg90-375
-TBLD Adaptability Unit.jpg	CUSTOM/TBLD Adaptability Unit.png	7b4530c32b1fd041/jpeg90-375
+TBLD Adaptability Unit.jpg	Pictures/TBLD Adaptability Unit.png	aa3a4ea3ce0b15d0/jpeg90-375
 TBLD Adaptive Blessing.jpg	CUSTOM/TBLD Adaptive Blessing.png	bad60d2c894ddf5d/jpeg90-375
 TBLD Addled Thoughts.jpg	CUSTOM/TBLD Addled Thoughts.png	54e8c16d8db74331/jpeg90-375
 TBLD Adjudicate.jpg	Pictures/TBLD Adjudicate.png	535d0a3c28903050/jpeg90-375
