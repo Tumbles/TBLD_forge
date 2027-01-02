@@ -605,6 +605,7 @@
   /* Hovering a target thickens every line that points at it */
   #arrows path.hot { stroke-width: 6; opacity: 1; filter: drop-shadow(0 0 7px rgba(63, 210, 192, 1)); }
   #arrows circle.hot { stroke-width: 3.5; r: 11; }
+  #arrows circle.block.hot { stroke-width: 3; r: 7; }
   #settings { flex: none; display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: var(--muted); }
   #settings .set-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
   #settings label { cursor: pointer; display: flex; align-items: center; gap: 6px; white-space: nowrap; min-width: 0; }
@@ -4485,8 +4486,8 @@ function drawArrows() {
         const below = br.top + br.height / 2 > ar.top + ar.height / 2;
         const sx = br.left + br.width / 2, sy = below ? br.top : br.bottom;
         const ex = ar.left + ar.width / 2, ey = below ? ar.bottom : ar.top;
-        lines.push(svgEl("path", { class: "block", d: `M ${sx} ${sy} L ${ex} ${ey}`, "data-blocker": c.id, "data-attacker": aid }));
-        badges.push(svgEl("circle", { class: "block", cx: sx, cy: sy, r: 4 }), svgEl("circle", { class: "block", cx: ex, cy: ey, r: 4 }));
+        lines.push(svgEl("path", { class: "block", d: `M ${sx} ${sy} L ${ex} ${ey}`, "data-blocker": c.id, "data-attacker": aid, "data-t": "c:" + c.id + " c:" + aid }));
+        badges.push(svgEl("circle", { class: "block", cx: sx, cy: sy, r: 4, "data-t": "c:" + c.id + " c:" + aid }), svgEl("circle", { class: "block", cx: ex, cy: ey, r: 4, "data-t": "c:" + c.id + " c:" + aid }));
       }
     }
   }
@@ -4559,7 +4560,7 @@ function drawArrows() {
 /** The target under the pointer ("c:<card id>" or "p:<player name>"), whose lines are drawn thick. */
 let hotTarget = null;
 function markHotLines() {
-  for (const e of document.querySelectorAll("#arrows [data-t]")) e.classList.toggle("hot", e.getAttribute("data-t") === hotTarget);
+  for (const e of document.querySelectorAll("#arrows [data-t]")) e.classList.toggle("hot", (e.getAttribute("data-t") || "").split(" ").includes(hotTarget));
 }
 function targetKeyOf(node) {
   const c = node && node.closest && node.closest(".card[data-id], .stack-item[data-source], .who[data-player-name]");
