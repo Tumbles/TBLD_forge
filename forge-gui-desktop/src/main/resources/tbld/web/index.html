@@ -2061,13 +2061,13 @@ function handle(msg) {
   if (msg.t === "result") { matchResult = msg; showResult(); renderDecision(); return; }
   if (msg.t === "tapped") { if (settleTaps(msg.ids || [], !!msg.dropped)) { if (state) render(); } return; }
   if (msg.t === "toggles") { showToggles(msg.toggles); return; }
-  if (msg.t === "state") { state = msg.state; mergeLog(state.logStart || 0, state.log || []); purgeTaps(); render(); return; }
+  if (msg.t === "state") { state = msg.state; dropLeftHand(); mergeLog(state.logStart || 0, state.log || []); purgeTaps(); render(); return; }
   if (msg.t === "log") { logAsked = false; mergeLog(msg.from, msg.log); renderLog(); return; }
   if (msg.t === "reset") {
     matchResult = null; notice("");
     togglesSeq = 0;   // the server switches TumbleBot, Yield all, Autopay and Hold priority off for the new game and reports it
     tapPending.clear(); tapPlayed.clear(); tapGap = false; heldSelection = null; clearTimeout(tapGapTimer);
-    dialogQueue = []; selection = null; promptCard = null; promptAbout = "";
+    dialogQueue = []; selection = null; promptCard = null; promptAbout = ""; clearLeavingHand();
     setSpotlight(false);
     closeDialogBox();
     setPrompt("");
@@ -2196,7 +2196,31 @@ function renderButtons(l1, l2, en1, en2, reset) {
  * second press (or a second tap of the space bar) can't pass the next priority by accident. If the
  * engine sends nothing (the press had no effect), they come back after a second.
  */
+// Cards chosen from the hand when OK was pressed (discard, put on the bottom after a mulligan). The game clears the selection as
+// soon as the prompt ends, but moves the cards a moment later: until the next snapshot they stay out of the hand instead of
+// reappearing there for an instant (Brett, 2027-01-02).
+let leavingHand = new Set(), leavingTimer = null;
+/** A snapshot that still has a card in the hand keeps it hidden (the game may send one just before it moves the cards). */
+function dropLeftHand() {
+  const mine = state && state.players && state.players.find(p => p.id === state.me);
+  const inHand = new Set(mine && Array.isArray(mine.hand) ? mine.hand.map(c => c.id) : []);
+  leavingHand = new Set([...leavingHand].filter(i => inHand.has(i)));
+}
+function clearLeavingHand() {
+  clearTimeout(leavingTimer);
+  if (leavingHand.size) { leavingHand = new Set(); }
+}
 function press(m, id) {
+  if (m === "ok" && !spectating) {
+    const mine = state && state.players && state.players.find(p => p.id === state.me);
+    const inHand = new Set(mine && Array.isArray(mine.hand) ? mine.hand.map(c => c.id) : []);
+    const ids = [...chosenCardIds()].filter(i => inHand.has(i));
+    if (ids.length) {
+      clearTimeout(leavingTimer);
+      leavingHand = new Set(ids);
+      leavingTimer = setTimeout(() => { leavingHand = new Set(); if (state) render(); }, 3000);
+    }
+  }
   const buttons = [...document.querySelectorAll("button.dbtn")];
   const enabled = buttons.map(x => !x.disabled);
   buttons.forEach(x => { x.disabled = true; x.blur(); });
@@ -2744,7 +2768,7 @@ function renderHalf(sec, p, mine, attachments) {
     // Cards chosen for the current prompt leave the hand and are shown in the decision panel
     const chosen = chosenCardIds();
     const hand = sec.querySelector(".hand");
-    setChildren(hand, p.hand.filter(c => !chosen.has(c.id)).map(c => cardEl(c, "hand")));
+    setChildren(hand, p.hand.filter(c => !chosen.has(c.id) && !leavingHand.has(c.id)).map(c => cardEl(c, "hand")));
     hand.classList.toggle("choosing", handIsLit(p));
   }
   applyFan(sec);
