@@ -975,7 +975,14 @@ public class PlayerControllerAi extends PlayerController {
 
     @Override
     public Mana chooseManaFromPool(List<Mana> manaChoices) {
-        return manaChoices.get(0); // no brains used
+        // TBLD (Brett, 2027-01-01): a generic cost comes out of the colour floating most, keeping the scarce ones
+        Mana best = manaChoices.get(0);
+        for (final Mana m : manaChoices) {
+            if (player.getManaPool().getAmountOfColor(m.getColor()) > player.getManaPool().getAmountOfColor(best.getColor())) {
+                best = m;
+            }
+        }
+        return best;
     }
 
     @Override
