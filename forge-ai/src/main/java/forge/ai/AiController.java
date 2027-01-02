@@ -3046,7 +3046,8 @@ public class AiController {
             }
         }
         for (final SpellAbility sa : new ArrayList<>(extras)) {
-            final String problem = guardProblem(sa, null, saveCantrips);
+            // TBLD (Brett, 2027-01-02): a play a TumbleBot rule forbids is not one for the rollouts either
+            final String problem = MyrPilotAi.forbids(player, sa) ? "TumbleBot rule" : guardProblem(sa, null, saveCantrips);
             if (problem != null) {
                 extras.remove(sa);
                 FlatMonteCarloStats.noteRejected("ComboGuard:" + problem);
