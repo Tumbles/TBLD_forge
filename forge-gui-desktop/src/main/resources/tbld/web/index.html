@@ -3170,7 +3170,8 @@ function costTip(costs, cardId, lands) {
     if (c.alt) row.append(richEl("div", "ct-note", c.alt));
     const toks = (c.mana || "").match(/\{[^}]+\}/g) || [];
     if (toks.length) { const m = el("div", "ct-mana"); for (const t of toks) m.append(costSym(t)); row.append(m); }
-    if (c.extra) row.append(richEl("div", "ct-note", c.extra));
+    // Only the symbols: written-out additional costs are in the card text and the payment prompt (Brett, 2026-01-02); a cost with no symbols keeps its words
+    if (c.extra && !toks.length && !c.alt) row.append(richEl("div", "ct-note", c.extra));
     if (c.dot) { row.classList.add("dotted"); row.title += " (has other costs)"; }
     tip.append(row);
   }
