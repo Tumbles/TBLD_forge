@@ -364,7 +364,7 @@ public class TbldBlueCards2Test extends TbldCardTest {
     @Test
     public void horriblyAwry() {
         newGame();
-        islands(2);
+        islands(1);
         lands("Forest", 1, opp);
         lands("Mountain", 1, opp);
         lands("Plains", 1, opp);
