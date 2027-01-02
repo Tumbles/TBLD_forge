@@ -217,8 +217,8 @@ public class ComputerUtilMana {
     }
 
     private static Integer scoreManaProducingCardNow(final Card card) {
-        // TBLD (Brett, 2027-01-02): an emblem's mana is used up for good (Player Two), so it is the last source taken
-        int score = card.isEmblem() && card.isInZone(ZoneType.Command) ? 1000 : 0;
+        // TBLD (Brett, 2027-01-02): a source that making mana uses up is the last one taken
+        int score = isUsedUpByMana(card) ? 1000 : 0;
 
         for (SpellAbility ability : card.getSpellAbilities()) {
             ability.setActivatingPlayer(card.getController());
@@ -1264,8 +1264,26 @@ public class ComputerUtilMana {
     }
 
     private static boolean usesUpSource(final SpellAbility ma) {
-        return ComputerUtilCost.isSacrificeSelfCost(ma.getPayCosts()) || ManaSacrifice.isSacrificeMana(ma)
+        return usesUpItself(ma) || ManaSacrifice.isSacrificeMana(ma);
+    }
+
+    private static boolean usesUpItself(final SpellAbility ma) {
+        return ComputerUtilCost.isSacrificeSelfCost(ma.getPayCosts())
                 || ma.getPayCosts().getCostParts().stream().anyMatch(part -> part instanceof CostExile && part.payCostFromSource());
+    }
+
+    /** Whether every mana ability of the card sacrifices or exiles the card. */
+    private static boolean isUsedUpByMana(final Card card) {
+        boolean any = false;
+        for (final SpellAbility ability : card.getSpellAbilities()) {
+            if (ability.isManaAbility()) {
+                if (!usesUpItself(ability)) {
+                    return false;
+                }
+                any = true;
+            }
+        }
+        return any;
     }
 
     private static int producedColors(final SpellAbility ma, final Player ai) {
