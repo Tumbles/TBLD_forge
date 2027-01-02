@@ -4709,7 +4709,6 @@ function guestEndLinks() {
   box.classList.add("guest");
   const link = (into, text, path, cls) => { const a = el("a", cls || "", text); a.href = base + path; into.append(a); };
   if (online.rematch) link(box, "Rematch", "/matches/" + encodeURIComponent(onlineMatch) + "/rematch", "guest-rematch");
-  link(grid, "Play Again", "/play/tumblebot/again?deck=" + deck + "&match=" + encodeURIComponent(onlineMatch));
   link(grid, "Try Another Deck", "/play/tumblebot");
   link(grid, "Play Against a Player", "/sign-in?next=/play");
   link(grid, "Edit This Deck", "/sign-in?next=" + encodeURIComponent("/build?from=" + deck), "plain");
