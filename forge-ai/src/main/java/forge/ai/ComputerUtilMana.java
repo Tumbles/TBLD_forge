@@ -217,7 +217,8 @@ public class ComputerUtilMana {
     }
 
     private static Integer scoreManaProducingCardNow(final Card card) {
-        int score = 0;
+        // TBLD (Brett, 2027-01-02): an emblem's mana is used up for good (Player Two), so it is the last source taken
+        int score = card.isEmblem() && card.isInZone(ZoneType.Command) ? 1000 : 0;
 
         for (SpellAbility ability : card.getSpellAbilities()) {
             ability.setActivatingPlayer(card.getController());
