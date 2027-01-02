@@ -1,5 +1,6 @@
 package forge.ai;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -715,6 +716,26 @@ public final class MyrComboAi {
         return step;
     }
 
+    /** An untapped Myr Winnower with power less than an opponent's life total plus 4 taps for its counter, or null. */
+    private static SpellAbility galvanizerActionWinnower(final Player ai, final Predicate<SpellAbility> approve) {
+        int life = 0;
+        for (final Player opp : ai.getOpponents()) {
+            life = Math.max(life, opp.getLife());
+        }
+        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
+            if (named(c, "Myr Winnower") && c.isCreature() && !cantAct(c) && !c.isTapped() && c.getNetPower() < life + 4) {
+                final SpellAbility grow = ability(c, ApiType.PutCounter);
+                if (grow != null) {
+                    grow.setActivatingPlayer(ai);
+                    if (!RunawayLoop.exceeded(grow, SAFETY_LIMIT) && approve.test(grow)) {
+                        return grow;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
     private static SpellAbility galvanizerActionRound(final Player ai, final Predicate<SpellAbility> approve) {
         if (!ai.getGame().getStack().isEmpty()) {
             return null; // (Brett, 2026-12-17) only with an empty stack
@@ -726,6 +747,11 @@ public final class MyrComboAi {
             GALVANIZER_ACTION_ROUND.put(ai, st);
         }
         if (st[1] == 0) {
+            // (Brett, 2027-01-02) before anything else: each Myr Winnower under the opponent's life plus 4 in power grows
+            final SpellAbility grow = galvanizerActionWinnower(ai, approve);
+            if (grow != null) {
+                return taps(st, grow);
+            }
             // (Brett, 2026-12-21) first: a Dabblers untaps a tapped artifact; if it does, only the Galvanizer's untap follows
             // (Brett, 2026-12-22) immediately before that: with an untapped Dabblers, non-Myr artifacts tap for the colours short of 6
             final SpellAbility artifactMana = galvanizerActionArtifactMana(ai, approve);
@@ -1156,6 +1182,9 @@ public final class MyrComboAi {
         RunawayLoop.forget(ai);
     }
 
+    /** The mana Myr the start-of-main taps have tapped this turn. */
+    private static final PlayerKeyed<Set<Integer>> GALVANIZER_START_TAPPED = new PlayerKeyed<>();
+
     /**
      * (Brett, 2026-12-18) At the start of the precombat main phase, with a Galvanizer and a mana Myr both untapped and
      * without summoning sickness: every non-Galvanizer Myr that can add mana does, then, with at least two mana
@@ -1173,6 +1202,7 @@ public final class MyrComboAi {
         if (st == null || st[0] != ph.getTurn()) {
             st = new int[] {ph.getTurn(), 0}; // 0: not looked at yet, 1: done or not applicable, 2: running
             GALVANIZER_START_TURN.put(ai, st);
+            GALVANIZER_START_TAPPED.put(ai, new HashSet<>());
         }
         if (st[1] == 1) {
             return null;
@@ -1197,10 +1227,18 @@ public final class MyrComboAi {
                 return dab;
             }
         }
+        final Set<Integer> tapped = GALVANIZER_START_TAPPED.get(ai);
         for (final Card c : otherManaMyr(ai)) {
             if (!c.isTapped()) {
+                if (tapped.contains(c.getId())) {
+                    // untapped again: a Galvanizer untap came in between (in answer to Myr Winnower's trigger), so these
+                    // taps are over; going on with them tapped the same Myr for ever
+                    st[1] = 1;
+                    return null;
+                }
                 final SpellAbility tap = manaAbility(ai, c);
                 if (tap != null && approve.test(tap)) {
+                    tapped.add(c.getId());
                     return tap;
                 }
             }

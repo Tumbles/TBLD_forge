@@ -732,6 +732,9 @@ public final class MyrPilotAi {
 
     /** Whether the Myr rules forbid TumbleBot to cast or activate {@code sa} now (checked in AiController.canPlaySa). */
     public static boolean forbids(final Player ai, final SpellAbility sa) {
+        if (foodRuleForbids(ai, sa)) {
+            return true;
+        }
         if (sa != null && isAi(ai) && ai.getGame().getPhaseHandler().getExtraTurnsBanked(ai) >= 7) {
             for (SpellAbility s = sa; s != null; s = s.getSubAbility()) {
                 if (s.getApi() == ApiType.AddTurn) {
@@ -1464,6 +1467,63 @@ public final class MyrPilotAi {
     }
 
     private static final String WINNOWER = "Myr Winnower";
+
+    private static boolean isFoodLifegain(final SpellAbility sa) {
+        return sa != null && sa.isActivatedAbility() && sa.getApi() == ApiType.GainLife && sa.getHostCard() != null
+                && sa.getHostCard().getType().hasSubtype("Food");
+    }
+
+    /** (Brett, 2027-01-02) A Myr Tribal decklist keeps its Food's lifegain for when it prevents a lethal hit. */
+    static boolean foodRuleForbids(final Player ai, final SpellAbility sa) {
+        return isFoodLifegain(sa) && isAi(ai) && myrTribalDecklist(ai) && !foodPreventsLethal(ai);
+    }
+
+    /**
+     * Whether the combat after blocks, or an opponent's damage or life loss on the stack, would take this player to 0
+     * or less, and their untapped Foods give enough life to stay above it.
+     */
+    private static boolean foodPreventsLethal(final Player ai) {
+        final Game game = ai.getGame();
+        int gain = 0;
+        for (final Card c : play(ai)) {
+            for (final SpellAbility sa : c.getSpellAbilities()) {
+                if (isFoodLifegain(sa) && !c.isTapped()) {
+                    gain += lifeAmount(sa);
+                }
+            }
+        }
+        int coming = 0;
+        int eaten = 0;
+        for (final SpellAbilityStackInstance si : game.getStack()) {
+            for (SpellAbility s = si.getSpellAbility(); s != null; s = s.getSubAbility()) {
+                if (ai.equals(si.getActivatingPlayer())) {
+                    eaten += isFoodLifegain(s) ? lifeAmount(s) : 0;
+                } else if ((s.getApi() == ApiType.DealDamage || s.getApi() == ApiType.LoseLife) && s.getHostCard() != null) {
+                    try {
+                        final String amount = s.getApi() == ApiType.DealDamage ? "NumDmg" : "LifeAmount";
+                        final boolean hits = s.usesTargeting() ? Lists.newArrayList(s.getTargets().getTargetPlayers()).contains(ai)
+                                : Lists.newArrayList(AbilityUtils.getDefinedPlayers(s.getHostCard(), s.getParamOrDefault("Defined", "You"), s)).contains(ai);
+                        if (hits) {
+                            coming += AbilityUtils.calculateAmount(s.getHostCard(), s.getParamOrDefault(amount, "0"), s);
+                        }
+                    } catch (final RuntimeException e) {
+                        // an amount that can't be read ahead of time
+                    }
+                }
+            }
+        }
+        int remain = ai.getLife() - coming;
+        final PhaseHandler ph = game.getPhaseHandler();
+        if (ph.is(PhaseType.COMBAT_DECLARE_BLOCKERS) && game.getCombat() != null) {
+            remain = Math.min(remain, ComputerUtilCombat.lifeThatWouldRemain(ai, game.getCombat()) - coming);
+        }
+        remain += eaten;
+        return remain <= 0 && remain + gain - eaten > 0;
+    }
+
+    private static int lifeAmount(final SpellAbility sa) {
+        return AbilityUtils.calculateAmount(sa.getHostCard(), sa.getParamOrDefault("LifeAmount", "0"), sa);
+    }
 
     /** The TumbleBot player's own Urtet untap trigger is the next thing to resolve (any deck; Brett, 2027-01-01). */
     static boolean urtetUntapNext(final Player ai) {
@@ -2571,6 +2631,16 @@ public final class MyrPilotAi {
         final SpellAbility top = game.getStack().isEmpty() ? null : game.getStack().peekAbility();
         final List<SpellAbility> all = Lists.newArrayList(options);
 
+        // (Brett, 2027-01-02, Myr Tribal decklist) a Food is eaten when that is what stops a lethal hit
+        if (myrTribalDecklist(ai) && foodPreventsLethal(ai)) {
+            for (final Card c : play(ai)) {
+                for (final SpellAbility sa : c.getSpellAbilities()) {
+                    if (isFoodLifegain(sa) && approve.test(sa)) {
+                        return sa;
+                    }
+                }
+            }
+        }
         // (Brett, 2027-01-01) Urtet's untap next on the stack: the Myr use their tap abilities first; then Myr Winnower
         SpellAbility first = urtetTap(ai, approve);
         if (first == null) {

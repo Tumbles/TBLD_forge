@@ -261,6 +261,34 @@ public class TbldMyrComboAiTest extends TbldCardTest {
         AssertJUnit.assertTrue("Overclock came back", me.getCardsIn(ZoneType.Hand).anyMatch(c -> "Overclock".equals(c.getName())));
     }
 
+    /** Brett, 2027-01-02: the Action Round starts by tapping each Myr Winnower under the opponent's life plus 4. */
+    @Test
+    public void theActionRoundGrowsMyrWinnower() {
+        newGame();
+        MyrPilotAi.forceGalvanizerComboDecklist(me, true);
+        creature("Myr Galvanizer", me);
+        creature("Myr Galvanizer", me);
+        creature("Silver Myr", me);
+        final Card winnower = creature("Myr Winnower", me);
+        final Card forest = lands("Forest", 1, me).get(0);
+        forest.setTapped(true);
+        for (int i = 0; i < 30; i++) {
+            me.getManaPool().addMana(new forge.game.mana.Mana(forge.card.MagicColor.BLUE, forest, null, me));
+            me.getManaPool().addMana(new forge.game.mana.Mana(forge.card.MagicColor.GREEN, forest, null, me));
+        }
+        for (int i = 0; i < 3000 && winnower.getNetPower() < 3; i++) {
+            final List<SpellAbility> chosen = me.getController().chooseSpellAbilityToPlay();
+            if (chosen == null || chosen.isEmpty()) {
+                break;
+            }
+            for (final SpellAbility sa : chosen) {
+                ComputerUtil.handlePlayingSpellAbility(me, sa, null);
+            }
+            resolve();
+        }
+        AssertJUnit.assertTrue("the Winnower grew: " + winnower.getNetPower(), winnower.getNetPower() >= 3);
+    }
+
     /** Brett, 2026-12-22: in the Action Round, with an untapped Dabblers, a non-Myr artifact taps for a colour short of 6 floating. */
     @Test
     public void anArtifactTapsForAColourShortOfSix() {
