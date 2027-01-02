@@ -1,7 +1,7 @@
 Name:Split Decision
 ManaCost:U U
 Types:Flash Sorcery
-A:SP$ TargetOnly | TargetType$ Spell | ValidTgts$ Card | TgtPrompt$ Choose target spell | SubAbility$ DBVote | StackDescription$ None | SpellDescription$ Choose target spell. Your opponents vote to choose either duplication or denial. If duplication is chosen, copy the spell twice. If denial is chosen, counter the spell.
+A:SP$ TargetOnly | TargetType$ Spell | ValidTgts$ Card | TgtZone$ Stack | TgtPrompt$ Choose target spell | SubAbility$ DBVote | StackDescription$ None | SpellDescription$ Choose target spell. Your opponents vote to choose either duplication or denial. If duplication is chosen, copy the spell twice. If denial is chosen, counter the spell.
 SVar:DBVote:DB$ Vote | Defined$ Opponent | Choices$ DBDuplication,DBDenial | TieBreaker$ You
 SVar:DBDuplication:DB$ CopySpellAbility | Defined$ Targeted | Amount$ 2 | SpellDescription$ Duplication
 SVar:DBDenial:DB$ Counter | Defined$ Targeted | SpellDescription$ Denial

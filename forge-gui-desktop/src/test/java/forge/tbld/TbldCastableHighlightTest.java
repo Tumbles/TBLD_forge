@@ -43,6 +43,21 @@ public class TbldCastableHighlightTest extends TbldCardTest {
         AssertJUnit.assertTrue("a spell that targets a permanent", highlighted(me, confound));
     }
 
+    /** Split Decision was never highlighted against an artifact creature spell, though Mana Leak and Deprive were (Brett, 2027-01-02). */
+    @Test
+    public void everyCounterspellIsHighlightedAgainstAnyOpposingSpell() {
+        newGame();
+        lands("Island", 4, me);
+        lands("Mountain", 4, opp);
+        final Card leak = hand("Mana Leak", me);
+        final Card deprive = hand("Deprive", me);
+        final Card split = hand("Split Decision", me);
+        oppCasts("Ornithopter");
+        AssertJUnit.assertTrue("Mana Leak", highlighted(me, leak));
+        AssertJUnit.assertTrue("Deprive", highlighted(me, deprive));
+        AssertJUnit.assertTrue("Split Decision", highlighted(me, split));
+    }
+
     /** Phyrexian mana can be paid with 2 life, so Broken Angel ({4}{W/P}{W/P}) is playable with four lands (Brett, 2026-12-11). */
     @Test
     public void phyrexianManaCountsLifeAsPayment() {
