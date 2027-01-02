@@ -1,6 +1,5 @@
 package forge.ai;
 
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -1182,32 +1181,32 @@ public final class MyrComboAi {
         RunawayLoop.forget(ai);
     }
 
-    /** The mana Myr the start-of-main taps have tapped this turn. */
-    private static final PlayerKeyed<Set<Integer>> GALVANIZER_START_TAPPED = new PlayerKeyed<>();
-
     /**
      * (Brett, 2026-12-18) At the start of the precombat main phase, with a Galvanizer and a mana Myr both untapped and
      * without summoning sickness: every non-Galvanizer Myr that can add mana does, then, with at least two mana
-     * floating, a Galvanizer untaps them. Once each turn.
+     * floating, a Galvanizer untaps them. Once each turn. Once begun it finishes before anything else of this player's own,
+     * even with something waiting on the stack (Myr Winnower's trigger): the mana loop's untap cutting in made it begin again.
      */
     public static SpellAbility galvanizerStartOfMainTaps(final Player ai, final Predicate<SpellAbility> approve) {
         if (!isAi(ai) || ownDabblerAbilityOnStack(ai)) { // (Brett, 2026-12-30) no mana loop while their Dabblers ability waits
             return null;
         }
         final PhaseHandler ph = ai.getGame().getPhaseHandler();
-        if (!ai.getGame().getStack().isEmpty() || !ph.isPlayerTurn(ai) || ph.getRealPhase() != PhaseType.MAIN1) {
+        if (!ph.isPlayerTurn(ai) || ph.getRealPhase() != PhaseType.MAIN1) {
             return null;
         }
         int[] st = GALVANIZER_START_TURN.get(ai);
         if (st == null || st[0] != ph.getTurn()) {
             st = new int[] {ph.getTurn(), 0}; // 0: not looked at yet, 1: done or not applicable, 2: running
             GALVANIZER_START_TURN.put(ai, st);
-            GALVANIZER_START_TAPPED.put(ai, new HashSet<>());
         }
         if (st[1] == 1) {
             return null;
         }
         if (st[1] == 0) {
+            if (!ai.getGame().getStack().isEmpty()) {
+                return null; // it begins with an empty stack
+            }
             boolean galvanizer = false;
             boolean manaMyr = false;
             for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
@@ -1227,18 +1226,10 @@ public final class MyrComboAi {
                 return dab;
             }
         }
-        final Set<Integer> tapped = GALVANIZER_START_TAPPED.get(ai);
         for (final Card c : otherManaMyr(ai)) {
             if (!c.isTapped()) {
-                if (tapped.contains(c.getId())) {
-                    // untapped again: a Galvanizer untap came in between (in answer to Myr Winnower's trigger), so these
-                    // taps are over; going on with them tapped the same Myr for ever
-                    st[1] = 1;
-                    return null;
-                }
                 final SpellAbility tap = manaAbility(ai, c);
                 if (tap != null && approve.test(tap)) {
-                    tapped.add(c.getId());
                     return tap;
                 }
             }
