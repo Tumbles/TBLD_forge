@@ -8997,7 +8997,7 @@ color=MRG
 tags=ADDED NEW
 
 [Horribly Awry]
-cost=1U
+cost=U
 type=Flash Sorcery
 text=Devoid (This card has no color.)\nCounter target creature spell with mana value 2 or less. If you do, exile it instead of putting it into a graveyard.
 rarity=Uncommon
