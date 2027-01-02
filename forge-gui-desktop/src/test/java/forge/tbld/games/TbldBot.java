@@ -346,7 +346,7 @@ final class TbldBot implements WebSocket.Listener {
     private synchronized void handle(final JsonObject msg) {
         lastMessage = System.currentTimeMillis();
         final String t = msg.get("t").getAsString();
-        if (List.of("ready", "ready_over", "sideboard", "sideboard_refused", "sideboard_over", "clock", "elapsed").contains(t)) {
+        if (List.of("ready", "ready_over", "sideboard", "sideboard_refused", "sideboard_over", "clock", "elapsed", "rematch").contains(t)) {
             matchMessages.add(msg);
         }
         if ("elapsed".equals(t) && state != null && state.has("yieldAll") && state.get("yieldAll").getAsBoolean()

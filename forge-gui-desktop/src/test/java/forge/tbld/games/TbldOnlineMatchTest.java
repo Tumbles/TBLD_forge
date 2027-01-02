@@ -512,6 +512,59 @@ public class TbldOnlineMatchTest extends AITest {
         }
     }
 
+    /** Rematch (Brett, 2027-01-02): offered in a match that isn't competitive; one player pressing shows on the other's popup, both sends them on. */
+    @Test(timeOut = 60000)
+    public void rematchNeedsBothPlayersAndIsNotOfferedInCompetitiveMatches() throws Exception {
+        final Sink sink = new Sink(0);
+        final TbldWebServer server = new TbldWebServer(2, seat -> TbldWebServer.testDeck(), SECRET, false);
+        final int port = server.start(0);
+        final HttpClient http = HttpClient.newHttpClient();
+        TbldBot h1 = null;
+        TbldBot h2 = null;
+        try {
+            AssertJUnit.assertEquals(201, call(http, port, "POST", "/internal/matches",
+                    spec("R", 1, null, 180, RED, GREEN, sink.url()), SECRET).statusCode());
+            AssertJUnit.assertEquals(201, call(http, port, "POST", "/internal/matches",
+                    spec("C", 1, null, 180, RED, GREEN, sink.url()).replace("\"matchId\"", "\"competitive\":true,\"matchId\""), SECRET).statusCode());
+            h1 = new TbldBot(http, port, "R", token("u1", "R", 1, System.currentTimeMillis() / 1000 + 3600, SECRET), 1);
+            h2 = new TbldBot(http, port, "R", token("u2", "R", 2, System.currentTimeMillis() / 1000 + 3600, SECRET), 2);
+            final TbldBot a = h1;
+            final TbldBot b = h2;
+            final JsonObject concede = new JsonObject();
+            concede.addProperty("t", "act");
+            concede.addProperty("m", "concedeMatch");
+            a.sendMessage(concede);
+            AssertJUnit.assertTrue(waitFor(() -> b.results.size() == 1 && b.results.get(0).get("matchOver").getAsBoolean(), 20));
+            final JsonObject press = new JsonObject();
+            press.addProperty("t", "rematch");
+            a.sendMessage(press);
+            AssertJUnit.assertTrue("the other player is told", waitFor(() -> b.matchMessages.stream().anyMatch(m -> "rematch".equals(m.get("t").getAsString())
+                    && m.get("pressed").getAsJsonArray().get(0).getAsBoolean() && !m.get("pressed").getAsJsonArray().get(1).getAsBoolean() && !m.has("go")), 10));
+            b.sendMessage(press);
+            AssertJUnit.assertTrue("both pressed: go", waitFor(() -> a.matchMessages.stream().anyMatch(m -> "rematch".equals(m.get("t").getAsString()) && m.has("go")), 10));
+            // A competitive match offers none and ignores the press
+            final TbldBot c1 = new TbldBot(http, port, "C", token("u1", "C", 1, System.currentTimeMillis() / 1000 + 3600, SECRET), 1);
+            try {
+                c1.sendMessage(concede);
+                AssertJUnit.assertTrue(waitFor(() -> c1.results.size() == 1, 20));
+                c1.sendMessage(press);
+                Thread.sleep(500);
+                AssertJUnit.assertTrue(c1.matchMessages.stream().noneMatch(m -> "rematch".equals(m.get("t").getAsString())));
+            } finally {
+                c1.close();
+            }
+        } finally {
+            if (h1 != null) {
+                h1.close();
+            }
+            if (h2 != null) {
+                h2.close();
+            }
+            server.stop();
+            sink.stop();
+        }
+    }
+
     /** A Grand Final: best of 5 where seat 1 starts a game up, so two games seat 2 concedes end it 3-0. */
     @Test(timeOut = 120000)
     public void headStartCountsTowardTheMatch() throws Exception {

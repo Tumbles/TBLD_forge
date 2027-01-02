@@ -168,6 +168,8 @@ public final class TbldOnlineMatch {
     private boolean started;
     private boolean gameRunning;
     private boolean over;
+    /** Which seats pressed Rematch on the match-over popup (Brett, 2027-01-02); both pressing sends them on to the site's deck selection. */
+    private final boolean[] rematch = new boolean[2];
     private boolean deleted;
     /** The game being played or last played, from 1. */
     private int game;
@@ -478,6 +480,9 @@ public final class TbldOnlineMatch {
         seats.get(i).resend();
         if (lastResult != null && !gameRunning) {
             write(ch, lastResult);
+            if (over && rematchKind() != null) {
+                write(ch, rematchMessage());
+            }
         }
         if (clockMillis > 0) {
             write(ch, clocks(i, lastRunning));
@@ -507,6 +512,8 @@ public final class TbldOnlineMatch {
             concede(seat - 1);
         } else if ("act".equals(type) && msg.has("m") && "concedeMatch".equals(msg.get("m").getAsString())) {
             concedeMatch(seat - 1);
+        } else if ("rematch".equals(type)) {
+            pressRematch(seat - 1);
         } else if ("ready".equals(type)) {
             setReady(seat - 1);
         } else if ("sideboard".equals(type)) {
@@ -514,6 +521,44 @@ public final class TbldOnlineMatch {
         } else if (!"restart".equals(type) && !"deck".equals(type)) {
             seats.get(seat - 1).receive(msg);
         }
+    }
+
+    /**
+     * What the match-over popup offers as a Rematch (Brett, 2027-01-02): "bot" against TumbleBot, "human" between two people, and
+     * nothing in competitive matches (ranked, league, tournament), between two TumbleBots, or for a visitor with no account.
+     */
+    private String rematchKind() {
+        if ((description.has("competitive") && description.get("competitive").getAsBoolean()) || endless() || description.has("guest") || players.size() != 2) {
+            return null;
+        }
+        final long bots = players.stream().filter(Seat::ai).count();
+        return bots == 0 ? "human" : bots == 1 ? "bot" : null;
+    }
+
+    private JsonObject rematchMessage() {
+        final JsonObject o = message("rematch");
+        final JsonArray a = new JsonArray();
+        for (final boolean b : rematch) {
+            a.add(b);
+        }
+        o.add("pressed", a);
+        return o;
+    }
+
+    /** A player pressed Rematch: the other player's popup shows it; with both pressed, both go on to the site's deck selection. */
+    private synchronized void pressRematch(final int i) {
+        if (!over || deleted || !"human".equals(rematchKind()) || lastResult == null || "abandoned".equals(lastResult.get("reason").getAsString())) {
+            return;
+        }
+        if (!rematch[i]) {
+            rematch[i] = true;
+            log("seat " + (i + 1) + " wants a rematch");
+        }
+        final JsonObject o = rematchMessage();
+        if (rematch[0] && rematch[1]) {
+            o.addProperty("go", true);
+        }
+        broadcast(o);
     }
 
     /** A player concedes the current game. */
@@ -573,6 +618,10 @@ public final class TbldOnlineMatch {
         o.addProperty("ready", readyMillis > 0 && !started);
         o.addProperty("returnUrl", returnUrl);
         addTournamentUrl(o);
+        final String rematchKind = rematchKind();
+        if (rematchKind != null) {
+            o.addProperty("rematch", rematchKind);
+        }
         // A visitor with no account gets their own end-of-game window; the site says whose seat that is
         final JsonElement guest = description.get("guest");
         if (guest != null && guest.isJsonObject() && guest.getAsJsonObject().get("seat").getAsInt() == seat) {

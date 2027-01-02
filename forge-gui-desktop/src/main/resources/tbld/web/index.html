@@ -70,6 +70,11 @@
   #end-reopen { display: none; position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 1001;
     box-shadow: 0 6px 24px rgba(0, 0, 0, .6); }
   #end-reopen.shown { display: block; }
+  #notice .pills a.rematch { cursor: pointer; }
+  #notice .pills a.rematch.mine { border-style: dashed; opacity: .8; cursor: default; }
+  /* The other player pressed Rematch (Brett, 2027-01-02): the button is lit and pulses until this player answers */
+  #notice .pills a.rematch.theirs { background: var(--accent); color: #062420; font-weight: 700; animation: rematch-call 1s ease-in-out infinite; }
+  @keyframes rematch-call { 0%, 100% { box-shadow: 0 0 0 0 rgba(63, 210, 192, .8); transform: scale(1); } 50% { box-shadow: 0 0 14px 6px rgba(63, 210, 192, .55); transform: scale(1.06); } }
   #notice.end .pills { gap: 12px; margin-top: 15px; }
   #notice.end .pills a { min-height: 60px; font-size: 18.75px; padding: 6px 18px; }
   /* The two Deckbuilder links share one button slot: one line each, stacked, together as tall as the other buttons */
@@ -2047,6 +2052,12 @@ function handle(msg) {
   if (msg.t === "sideboard") { showSideboard(msg); return; }
   if (msg.t === "sideboard_refused") { const e = document.querySelector("#prematch .err"); if (e) e.textContent = msg.text; return; }
   if (msg.t === "sideboard_over") { closePrematch(); return; }
+  if (msg.t === "rematch") {
+    rematchPressed = msg.pressed || [false, false];
+    paintRematch();
+    if (msg.go && rematchUrl) location.href = rematchUrl;
+    return;
+  }
   if (msg.t === "result") { matchResult = msg; showResult(); renderDecision(); return; }
   if (msg.t === "tapped") { if (settleTaps(msg.ids || [], !!msg.dropped)) { if (state) render(); } return; }
   if (msg.t === "toggles") { showToggles(msg.toggles); return; }
@@ -4548,6 +4559,29 @@ function notice(text, label, action) {
 }
 
 /** Under the match-over message: pill buttons to Play Online (and, in a tournament game, back to the tournament) and the deckbuilder with either deck. */
+/** The Rematch button of a match that isn't competitive: against TumbleBot it starts the next game on the site; against a person it tells them, and both pressing goes on to the site's deck selection. */
+let rematchPressed = [false, false];
+let rematchEl = null, rematchUrl = "";
+function rematchPill(row, url) {
+  const a = el("a", "rematch", "Rematch");
+  rematchEl = a;
+  rematchUrl = url;
+  if (online.rematch === "bot") a.href = url;
+  else {
+    a.href = "#";
+    a.onclick = e => { e.preventDefault(); if (!rematchPressed[Number(seat) - 1]) send({ t: "rematch" }); };
+  }
+  row.prepend(a);
+  paintRematch();
+}
+function paintRematch() {
+  if (!rematchEl || !online || online.rematch !== "human") return;
+  const mine = !!rematchPressed[Number(seat) - 1], theirs = !!rematchPressed[isMe(1) ? 1 : 0];
+  rematchEl.classList.toggle("mine", mine && !theirs);
+  rematchEl.classList.toggle("theirs", theirs && !mine);
+  rematchEl.textContent = mine && !theirs ? "Rematch: waiting for your opponent" : "Rematch";
+  rematchEl.title = theirs && !mine ? "Your opponent wants a rematch" : "Both players choose a deck, then a new match starts";
+}
 function endLinks() {
   const url = (online && online.returnUrl) || sessionStorage.getItem("tbld.return." + onlineMatch);
   if (!url || !onlineMatch) return;
@@ -4562,6 +4596,7 @@ function endLinks() {
   };
   if (online && online.tournamentUrl) pill(online.tournamentUrl, "Back to Tournament");
   pill(base + "/play", "Play Online");
+  if (!spectating && online && online.rematch) rematchPill(row, base + "/matches/" + m + "/rematch");
   if (spectating) { document.getElementById("notice").append(row); return; }
   const pair = el("div", "pair");
   pill(base + "/matches/" + m + "/deck?who=mine", "Deckbuilder", "(your deck)", pair);
