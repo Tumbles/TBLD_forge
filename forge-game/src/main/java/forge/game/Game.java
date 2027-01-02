@@ -466,10 +466,12 @@ public class Game {
     }
 
     /**
-     * Gets the players who are still fighting to win.
+     * Gets the players who are still fighting to win. Once the game is over everyone who played is still at the table, the
+     * player who lost included: what is looked at afterwards (the web client's frozen board) is the board as it stood, and a
+     * lost player's cards are part of it.
      */
     public final PlayerCollection getPlayers() {
-        return ingamePlayers;
+        return age == GameStage.GameOver ? allPlayers : ingamePlayers;
     }
 
     public final PlayerCollection getLostPlayers() {
