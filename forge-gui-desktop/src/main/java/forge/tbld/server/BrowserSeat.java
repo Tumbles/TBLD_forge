@@ -2615,7 +2615,7 @@ public final class BrowserSeat implements IRemote {
     }
 
     /** What is printed on the card: name, cost, type, text, power and toughness, colors and a picture. */
-    private static void addFace(final JsonObject j, final CardView cv) {
+    static void addFace(final JsonObject j, final CardView cv) {
         addFace(j, cv, cv.getCurrentState(), false);
         addBothFaces(j, cv);
     }
@@ -2672,6 +2672,17 @@ public final class BrowserSeat implements IRemote {
         if (effect && img == null) {
             // The game's own effects (The Monarch, City's Blessing) have TBLD pictures named after them
             img = TbldPictures.urlFor(s.getName().replace("'", ""), 0);
+        }
+        if (effect && img == null && ExileMarks.RULE_EFFECT_HOLDERS.containsKey(s.getName())) {
+            // A rule effect with no card behind it shows its holder's art (Brett, 2027-01-02: Journey's trigger had none)
+            final String[] art = ExileMarks.holderArt(ExileMarks.RULE_EFFECT_HOLDERS.get(s.getName()));
+            img = art[0];
+            if (art[1] != null) {
+                j.addProperty("plain", true);
+            }
+            if (art[2] != null) {
+                j.addProperty("artist", art[2]);
+            }
         }
         // Brett cropped marker picture for the effect (TBLD The Monarch Marker_Alex Stone.png): fills the marker, with its artist credit
         final String[] marker = effect ? ExileMarks.markerFile(s.getName().replace("'", "")) : null;

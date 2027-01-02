@@ -54,6 +54,40 @@ final class ExileMarks {
         return NONE;
     }
 
+    /**
+     * The art of a holder kind as {picture URL, "plain" or null, artist or null}. The holder is an effect marker (Brett, 2026-12-15):
+     * his cropped "TBLD <holder> Marker" picture fills it as it is; until there is one, the holder's card picture is cropped to the
+     * marker's art box. Higure Exile uses Higure's own art (Brett, 2026-12-16).
+     */
+    static String[] holderArt(final String kind) {
+        final String holder = HOLDERS.get(kind);
+        final String[] out = new String[3];
+        if (holder == null) {
+            return out;
+        }
+        final String[] marker = markerFile(holder);
+        if (marker != null) {
+            out[0] = TbldPictures.URL_PREFIX + java.net.URLEncoder.encode(marker[0], java.nio.charset.StandardCharsets.UTF_8).replace("+", "%20");
+            out[1] = "plain";
+            if (!marker[1].isEmpty()) {
+                out[2] = marker[1];
+            }
+        }
+        if (out[0] == null) {
+            out[0] = TbldPictures.urlFor("ninjutsu".equals(kind) ? "Higure the Still Wind" : holder, 0);
+            if ("ninjutsu".equals(kind)) {
+                out[2] = "Christopher Moeller";
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Rule effects that the engine puts in the command zone for a holder-backed mechanic, by effect name, with no card of their
+     * own to take art from: they show the art of their holder (so does a trigger of one on the stack).
+     */
+    static final java.util.Map<String, String> RULE_EFFECT_HOLDERS = java.util.Map.of("Journey", "journeyed");
+
     private static void add(final JsonArray marks, final String kind, final String label) {
         final JsonObject m = new JsonObject();
         m.addProperty("kind", kind);
@@ -61,26 +95,15 @@ final class ExileMarks {
         final String holder = HOLDERS.get(kind);
         if (holder != null) {
             m.addProperty("holder", holder);
-            // The holder is an effect marker (Brett, 2026-12-15): his cropped "TBLD <holder> Marker" picture fills it as it is;
-            // until there is one, the holder's card picture is cropped to the marker's art box
-            String img = null;
-            final String[] marker = markerFile(holder);
-            if (marker != null) {
-                img = TbldPictures.URL_PREFIX + java.net.URLEncoder.encode(marker[0], java.nio.charset.StandardCharsets.UTF_8).replace("+", "%20");
+            final String[] art = holderArt(kind);
+            if (art[0] != null) {
+                m.addProperty("holderImg", art[0]);
+            }
+            if (art[1] != null) {
                 m.addProperty("holderPlain", true);
-                if (!marker[1].isEmpty()) {
-                    m.addProperty("holderArtist", marker[1]);
-                }
             }
-            if (img == null) {
-                // Higure Exile uses Higure's own art (Brett, 2026-12-16)
-                img = TbldPictures.urlFor("ninjutsu".equals(kind) ? "Higure the Still Wind" : holder, 0);
-                if ("ninjutsu".equals(kind)) {
-                    m.addProperty("holderArtist", "Christopher Moeller");
-                }
-            }
-            if (img != null) {
-                m.addProperty("holderImg", img);
+            if (art[2] != null) {
+                m.addProperty("holderArtist", art[2]);
             }
         }
         marks.add(m);

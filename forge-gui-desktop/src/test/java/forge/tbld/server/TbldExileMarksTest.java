@@ -449,4 +449,23 @@ public class TbldExileMarksTest extends TbldCardTest {
         AssertJUnit.assertTrue(BrowserSeat.grantedKeywords(sick.getView()).toString().contains("Haste"));
         AssertJUnit.assertFalse(BrowserSeat.grantedKeywords(settled.getView()).toString().contains("Haste"));
     }
+
+    /**
+     * The rule effect that a holder-backed mechanic puts in the command zone (Journey) has no card to take art from, so its
+     * trigger on the stack showed no picture (Brett, 2027-01-02). It shows the art of its holder, as the Effects area does.
+     */
+    @Test
+    public void aHolderBackedRuleEffectShowsItsHoldersArt() {
+        newGame();
+        creature("Jadelight Voyager", me);
+        playUntil(me, forge.game.phase.PhaseType.COMBAT_BEGIN);
+        final Card rule = me.getCardsIn(ZoneType.Command).stream().filter(c -> "Journey".equals(c.getName())).findFirst().orElseThrow();
+        final com.google.gson.JsonObject face = new com.google.gson.JsonObject();
+        BrowserSeat.addFace(face, rule.getView());
+        final Card journeyed = addCardToZone("Woolly Thoctar", me, ZoneType.Exile);
+        journeyed.setJourneyed(true);
+        final String holderImg = ExileMarks.of(journeyed).get(0).getAsJsonObject().get("holderImg").getAsString();
+        AssertJUnit.assertTrue("the rule effect has no art: " + face, face.has("img"));
+        AssertJUnit.assertEquals("not the holder's art", holderImg, face.get("img").getAsString());
+    }
 }
