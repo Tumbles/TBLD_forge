@@ -2882,7 +2882,7 @@ function permanentStacks(cards, attachments) {
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(c);
   }
-  const seen = (a, b) => bfSeen.get(a.id) - bfSeen.get(b.id);
+  const seen = (a, b) => bfSeen.get(b.id) - bfSeen.get(a.id);
   return [...groups.values()].map(g => { g.sort(seen); return [...g.filter(c => c.tapped), ...g.filter(c => !c.tapped)]; });
 }
 
@@ -2901,7 +2901,7 @@ function landStack(group) {
   const chosen = selectingOnBoard() ? chosenCardIds() : new Set();
   const declaring = selectingOnBoard() && !!selection.declaring;
   const done = c => chosen.has(c.id) || (declaring && (c.attacking !== undefined || c.blocking !== undefined)) ? 1 : 0;
-  const byRank = [...group].sort((a, b) => done(a) - done(b) || bfSeen.get(a.id) - bfSeen.get(b.id));
+  const byRank = [...group].sort((a, b) => done(a) - done(b) || bfSeen.get(b.id) - bfSeen.get(a.id));
   const upright = byRank.filter(c => !c.tapped), lying = byRank.filter(c => c.tapped);
   // The tapped ones lie behind the upright ones, bottoms aligned, half of each sticking out to the right of the column
   const colRight = `(${u - 1} * 13px + var(--ch) * .716)`;
