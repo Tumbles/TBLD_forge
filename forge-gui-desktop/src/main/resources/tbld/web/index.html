@@ -2506,7 +2506,8 @@ document.addEventListener("pointerdown", e => { if (!sfxPop.contains(e.target) &
 sfxVolBox.value = sfxGet(sfxVolKey) || "50";
 sfxVolBox.disabled = !sfxOnBox.checked;
 let sfxCtx = null, sfxOut = null, sfxPrev = null;
-function sfxLevel() { return sfxOnBox.checked ? Math.pow(Number(sfxVolBox.value) / 100, 1.5) * 0.78 : 0; }
+// Maximum is 2.0 (2.56 times the old 0.78, about 8 dB louder); the limiter after it keeps peaks from distorting (Brett, 2027-01-02)
+function sfxLevel() { return sfxOnBox.checked ? Math.pow(Number(sfxVolBox.value) / 100, 1.5) * 2.0 : 0; }
 // Browsers allow audio only after the player has clicked or pressed a key
 function sfxUnlock() {
   if (!sfxCtx) {
@@ -2515,7 +2516,9 @@ function sfxUnlock() {
     sfxCtx = new AC();
     sfxOut = sfxCtx.createGain();
     sfxOut.gain.value = sfxLevel();
-    sfxOut.connect(sfxCtx.destination);
+    const lim = sfxCtx.createDynamicsCompressor();   // a limiter: only peaks above -3 dB are pressed down, quieter settings pass unchanged
+    lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.1;
+    sfxOut.connect(lim).connect(sfxCtx.destination);
   }
   if (sfxCtx.state === "suspended") sfxCtx.resume();
 }
