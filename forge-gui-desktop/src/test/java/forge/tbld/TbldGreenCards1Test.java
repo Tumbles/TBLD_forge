@@ -791,17 +791,17 @@ public class TbldGreenCards1Test extends TbldCardTest {
         AssertJUnit.assertTrue(in(rite2, ZoneType.Hand));
         AssertJUnit.assertTrue(in(forest2, ZoneType.Graveyard));
 
-        // Flashback 7GG
+        // Flashback 6GG
         newGame();
-        forests(8);
+        forests(7);
         final Card fb = grave("Creeping Renaissance", me);
         final Card orn2 = grave("Ornithopter", me);
         choices(me).type = "Creature";
-        AssertJUnit.assertFalse("8 lands are not enough", canPay(alternative(fb, SpellAbility::isFlashback)));
+        AssertJUnit.assertFalse("7 lands are not enough", canPay(alternative(fb, SpellAbility::isFlashback)));
         forests(1);
-        AssertJUnit.assertTrue("9 are", canPay(alternative(fb, SpellAbility::isFlashback)));
+        AssertJUnit.assertTrue("8 are", canPay(alternative(fb, SpellAbility::isFlashback)));
         cast(me, alternative(fb, SpellAbility::isFlashback), null);
-        AssertJUnit.assertEquals("paid 7GG", 9, tapped(me.getCardsIn(ZoneType.Battlefield)));
+        AssertJUnit.assertEquals("paid 6GG", 8, tapped(me.getCardsIn(ZoneType.Battlefield)));
         AssertJUnit.assertTrue(in(orn2, ZoneType.Hand));
         AssertJUnit.assertTrue("exiled", in(fb, ZoneType.Exile));
     }

@@ -3548,7 +3548,7 @@ tags=XCOST
 [Creeping Renaissance]
 cost=3GG
 type=Sorcery
-text=Choose a permanent type. Return all cards of the chosen type from your graveyard to your hand.\nFlashback 7GG (You may cast this from your graveyard for its flashback cost. Then exile it.)
+text=Choose a permanent type. Return all cards of the chosen type from your graveyard to your hand.\nFlashback 6GG (You may cast this from your graveyard for its flashback cost. Then exile it.)
 rarity=Uncommon
 color=G
 tags=CHANGED NEW
