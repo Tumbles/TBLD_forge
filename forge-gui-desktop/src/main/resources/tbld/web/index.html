@@ -88,8 +88,6 @@
   #notice .guest-end { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 15px; }
   #notice .guest-end a { display: flex; align-items: center; justify-content: center; min-height: 56px; margin: 0; padding: 6px 12px; border: 1px solid #a4e3a0;
     border-radius: 8px; color: #a4e3a0; font-size: 17px; font-weight: 600; text-align: center; text-decoration: none; }
-  #notice a.guest-rematch { display: flex; align-items: center; justify-content: center; min-height: 56px; margin: 15px 0 0; border: 1px solid #a4e3a0; border-radius: 8px; color: #a4e3a0; font-size: 17px; font-weight: 600; text-decoration: none; }
-  #notice a.guest-rematch:hover { background: rgba(164, 227, 160, .12); }
   #notice .guest-end a.plain { border-color: #6b6b6b; color: #fff; }
   #notice .guest-end a:hover { background: rgba(164, 227, 160, .12); }
   #notice .guest-title { font-size: 34px; font-weight: 800; line-height: 1.2; }
@@ -4708,7 +4706,7 @@ function guestEndLinks() {
   const box = document.getElementById("notice"), grid = el("div", "guest-end");
   box.classList.add("guest");
   const link = (into, text, path, cls) => { const a = el("a", cls || "", text); a.href = base + path; into.append(a); };
-  if (online.rematch) link(box, "Rematch", "/matches/" + encodeURIComponent(onlineMatch) + "/rematch", "guest-rematch");
+  link(grid, "Play Again", "/play/tumblebot/again?deck=" + deck + "&match=" + encodeURIComponent(onlineMatch));
   link(grid, "Try Another Deck", "/play/tumblebot");
   link(grid, "Play Against a Player", "/sign-in?next=/play");
   link(grid, "Edit This Deck", "/sign-in?next=" + encodeURIComponent("/build?from=" + deck), "plain");

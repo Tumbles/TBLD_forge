@@ -528,7 +528,7 @@ public final class TbldOnlineMatch {
      * nothing in competitive matches (ranked, league, tournament), between two TumbleBots, or for a visitor with no account.
      */
     private String rematchKind() {
-        if ((description.has("competitive") && description.get("competitive").getAsBoolean()) || endless() || players.size() != 2) {
+        if ((description.has("competitive") && description.get("competitive").getAsBoolean()) || endless() || description.has("guest") || players.size() != 2) {
             return null;
         }
         final long bots = players.stream().filter(Seat::ai).count();
