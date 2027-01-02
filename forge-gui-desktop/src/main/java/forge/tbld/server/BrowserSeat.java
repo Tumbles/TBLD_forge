@@ -2708,7 +2708,9 @@ public final class BrowserSeat implements IRemote {
             // as printed, and so does a keyword whose name is in the text with another cost
             final String name = k.keyword() == null ? "" : plainText(k.keyword().toString());
             final boolean isPrinted = printed.contains(plainText(title)) || !name.isEmpty() && printed.contains(name);
-            if (!isPrinted && seen.add(title)) {
+            // Haste given by an effect only matters to a creature that would be summoning sick without it (Brett, 2026-01-02)
+            final boolean idleHaste = "Haste".equalsIgnoreCase(title) && cv.getZone() == ZoneType.Battlefield && !cv.isFirstTurnControlled();
+            if (!isPrinted && !idleHaste && seen.add(title)) {
                 granted.add(title);
             }
         }

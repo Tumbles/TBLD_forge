@@ -436,4 +436,17 @@ public class TbldExileMarksTest extends TbldCardTest {
         }
         AssertJUnit.assertEquals("no marker expected:\n" + seen, "", seen.toString());
     }
+
+    /** Haste an effect gives is listed as granted only while the creature would be summoning sick without it (Brett, 2026-01-02). */
+    @Test
+    public void grantedHasteShowsOnlyOnACreatureThatWouldBeSick() {
+        newGame();
+        final Card sick = enter("Woolly Thoctar", me);
+        final Card settled = creature("Woolly Thoctar", me);
+        for (final Card c : new Card[] {sick, settled}) {
+            c.addChangedCardKeywords(List.of("Haste"), null, false, game.getNextTimestamp(), null);
+        }
+        AssertJUnit.assertTrue(BrowserSeat.grantedKeywords(sick.getView()).toString().contains("Haste"));
+        AssertJUnit.assertFalse(BrowserSeat.grantedKeywords(settled.getView()).toString().contains("Haste"));
+    }
 }
