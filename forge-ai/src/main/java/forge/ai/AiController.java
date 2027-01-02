@@ -594,7 +594,8 @@ public class AiController {
                         || reSA.hasParam("ConditionDefined") || reSA.hasParam("UnlessCost");
                 kind = Math.min(kind, conditional ? 1 : 0);
             }
-            if (kind == 0) {
+            // (Brett, 2027-01-02) a Myr Tribal decklist counts Extravagant Patisserie as always entering tapped
+            if (kind == 0 || "Extravagant Patisserie".equals(land.getName()) && MyrPilotAi.myrTribalDecklist(player)) {
                 always.add(land);
             } else if (kind == 1) {
                 sometimes.add(land);
